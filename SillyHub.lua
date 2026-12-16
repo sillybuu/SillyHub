@@ -13540,6 +13540,7 @@ do
             note("pw_void",safePosition and "Posição segura registrada" or "Aguardando solo",safePosition and "on" or "busy")
         end)
     end
+    Ext._instantInteractController = (function()
     -- Instant Interact: event-driven, no repeated full-map scans on Heartbeat.
     -- Reuse setProp/restoreObject/release for symmetric property restoration.
     local PromptService=game:GetService("ProximityPromptService")
@@ -13683,6 +13684,18 @@ do
         end)
     end
 
+    return {
+        start=startInstantInteract,
+        stop=stopInstantInteract,
+        status=function()
+            if promptFailures>0 then
+                return string.format("%d ajustados · %d falhas",promptPrepared,promptFailures)
+            end
+            return string.format("%d prompts ajustados",promptPrepared)
+        end
+    }
+    end)()
+
     local function tick(dt)
         if Destroyed then return end
         local c,h,r=alive()
@@ -13711,9 +13724,9 @@ do
             enabled[id]=true
             powerStats[id]=nil
             if id=="pw_interact" then
-                local ok,why=pcall(startInstantInteract)
+                local ok,why=pcall(Ext._instantInteractController.start)
                 if not ok then
-                    stopInstantInteract()
+                    Ext._instantInteractController.stop()
                     enabled[id]=nil
                     release(id)
                     warn("[Silly Hub / Instant Interact] "..tostring(why))
@@ -13735,7 +13748,7 @@ do
         end
         if id=="pw_void" then safePosition=nil end
         if id=="pw_invisibility" then cleanupInvisibility();invisState.activeMethod=nil end
-        if id=="pw_interact" then stopInstantInteract() end
+        if id=="pw_interact" then Ext._instantInteractController.stop() end
         release(id)
         if (id=="pw_reveal" or id=="pw_anti_invis")
             and (enabled.pw_reveal or enabled.pw_anti_invis) then
@@ -13777,8 +13790,7 @@ do
     power("pw_freeze","Anti Freeze","Tenta liberar a raiz ancorada localmente.","power_freeze","PROTEÇÕES",localStatus)
     power("pw_trip","Anti Trip","Tenta impedir o estado local FallingDown.","power_trip","PROTEÇÕES",localStatus)
     power("pw_interact","Instant Interact","Aplica interação imediata aos ProximityPrompts exibidos e novos; o servidor pode exigir a duração original.","power_interact","UTILIDADES",function()
-        if promptFailures>0 then return string.format("%d ajustados · %d falhas",promptPrepared,promptFailures) end
-        return string.format("%d prompts ajustados",promptPrepared)
+        return Ext._instantInteractController.status()
     end)
 end
 
