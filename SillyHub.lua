@@ -12450,12 +12450,12 @@ do
         pw_knock={"Linear","Angular","Hybrid"},
         pw_freeze={"Root","Character"},
 
-        pw_invisibility={"Position","Physics","Sleep Desync","Sender Rate","Bandwidth Limit","Origin Lock","WorldStep Pulse"},
+        pw_invisibility={"Void Proxy","Far Proxy","Seat Weld","Position","Physics","Sleep Desync","Sender Rate","Bandwidth Limit","Origin Lock","WorldStep Pulse"},
     }
 
-    -- Metodos fisicos experimentais. Nenhum altera visibilidade de partes ou cria clones.
+    -- Metodos experimentais: proxies deslocam o corpo real; os demais alteram
+    -- fisica/flags. A restauracao ocorre na troca, respawn e desligamento.
     -- Flags usam a camada central de ownership/restauracao do hub.
-    -- Nenhuma velocidade ou CFrame antigo e restaurado: isso causaria teleporte.
     local INVIS_FLAG_OWNER="pw_invisibility_desync"
     local function restoreWorldStep()
         local original=invisState.worldStepOriginal
@@ -12476,8 +12476,69 @@ do
         end
         return false,"Restauracao de WorldStepMax nao confirmada"
     end
+    -- Proxy local: o corpo real e deslocado para outra posicao fisica. Apenas
+    -- o movimento/posicao do corpo real pode ser replicado; o clone nao replica.
+    -- Nao altera LocalPlayer.Character para nao quebrar os outros modulos.
+    local function restoreInvisProxy()
+        local fake=invisState.proxy
+        local fakeRoot=invisState.proxyRoot
+        local fakeHum=invisState.proxyHumanoid
+        local real=invisState.proxyCharacter
+        local realRoot=invisState.proxyRealRoot
+        local realHum=invisState.proxyRealHumanoid
+        local camera=Workspace.CurrentCamera
+        if camera and fakeHum and camera.CameraSubject==fakeHum then
+            local previous=invisState.proxyCameraSubject
+            pcall(function()
+                camera.CameraSubject=(previous and previous.Parent and previous) or realHum
+            end)
+        end
+        if real and LocalPlayer.Character==real and realRoot and realRoot.Parent
+            and realHum and realHum.Parent and realHum.Health>0 then
+            local dest=(fakeRoot and fakeRoot.Parent and fakeRoot.CFrame)
+                or invisState.proxyStartCFrame
+            if dest then
+                pcall(function()
+                    real:PivotTo(dest)
+                    realRoot.AssemblyLinearVelocity=Vector3.zero
+                    realRoot.AssemblyAngularVelocity=Vector3.zero
+                end)
+            end
+        end
+        if fake then pcall(function() fake:Destroy() end) end
+        local pad=invisState.proxySupport
+        if pad then pcall(function() pad:Destroy() end) end
+        invisState.proxy=nil
+        invisState.proxyRoot=nil
+        invisState.proxyHumanoid=nil
+        invisState.proxyCharacter=nil
+        invisState.proxyRealRoot=nil
+        invisState.proxyRealHumanoid=nil
+        invisState.proxyCameraSubject=nil
+        invisState.proxyStartCFrame=nil
+        invisState.proxyRemoteCFrame=nil
+        invisState.proxySupport=nil
+    end
+    local function restoreSeatWeld()
+        if invisState.seat then pcall(function() invisState.seat:Destroy() end) end
+        if invisState.seatRealCharacter and LocalPlayer.Character==invisState.seatRealCharacter
+            and invisState.seatRoot and invisState.seatRoot.Parent and invisState.seatStart then
+            pcall(function()
+                invisState.seatRealCharacter:PivotTo(invisState.seatStart)
+                invisState.seatRoot.AssemblyLinearVelocity=Vector3.zero
+                invisState.seatRoot.AssemblyAngularVelocity=Vector3.zero
+            end)
+        end
+        invisState.seat=nil
+        invisState.seatWeld=nil
+        invisState.seatRealCharacter=nil
+        invisState.seatRoot=nil
+        invisState.seatStart=nil
+    end
     local function cleanupInvisibility()
         invisState.generation=(invisState.generation or 0)+1
+        restoreInvisProxy()
+        restoreSeatWeld()
         if invisState.sleepConn then
             invisState.sleepConn:Disconnect()
             invisState.sleepConn=nil
@@ -12511,6 +12572,11 @@ do
         invisState.flagResult=nil
         invisState.flagSuccess=nil
         invisState.pulseResult=nil
+        invisState.proxyAttempted=nil
+        invisState.proxyFailure=nil
+        invisState.proxyCorrectionCount=nil
+        invisState.seatAttempted=nil
+        invisState.seatFailure=nil
     end
     local function mode(id)
         local opt=G.ById[id]
@@ -12518,6 +12584,187 @@ do
     end
     local function note(id, msg, kind)
         powerStats[id]={text=msg,kind=kind or "on"}
+    end
+    local function beginInvisProxy(c,h,r,selected)
+        if invisState.proxyAttempted then return end
+        invisState.proxyAttempted=true
+        if not (c and h and r and c:IsDescendantOf(Workspace)) then
+            invisState.proxyFailure="Personagem incompleto"
+            return
+        end
+        if h.Sit or h.PlatformStand or r.Anchored then
+            invisState.proxyFailure="Desative assento, stun ou ancoragem antes de usar"
+            return
+        end
+        local oldArchivable=c.Archivable
+        local ok,fake=pcall(function()
+            c.Archivable=true
+            return c:Clone()
+        end)
+        pcall(function() c.Archivable=oldArchivable end)
+        if not ok or not fake then
+            invisState.proxyFailure="Nao foi possivel clonar o personagem"
+            return
+        end
+        local fRoot=fake:FindFirstChild("HumanoidRootPart")
+        local fHum=fake:FindFirstChildOfClass("Humanoid")
+        if not (fRoot and fRoot:IsA("BasePart") and fHum) then
+            fake:Destroy()
+            invisState.proxyFailure="Clone sem Humanoid/RootPart"
+            return
+        end
+        local prepared,prepareError=pcall(function()
+            for _,obj in ipairs(fake:GetDescendants()) do
+                if obj:IsA("BaseScript") or obj:IsA("Tool") then
+                    obj:Destroy()
+                elseif obj:IsA("BasePart") then
+                    obj.Anchored=false
+                    obj.AssemblyLinearVelocity=Vector3.zero
+                    obj.AssemblyAngularVelocity=Vector3.zero
+                end
+            end
+        end)
+        if not prepared then
+            fake:Destroy()
+            invisState.proxyFailure="Falha ao preparar proxy: "..tostring(prepareError)
+            return
+        end
+        local start=r.CFrame
+        local floor=Workspace.FallenPartsDestroyHeight
+        local hidden
+        if selected=="Void Proxy" then
+            hidden=Vector3.new(start.Position.X+512,
+                math.max(floor+45,start.Position.Y-180),start.Position.Z+512)
+        else
+            hidden=start.Position+Vector3.new(3400,24,3400)
+        end
+        local remote=CFrame.new(hidden)*(start-start.Position)
+        local support=Instance.new("Part")
+        support.Name="SillyInvisLocalSupport"
+        support.Size=Vector3.new(12,1,12)
+        support.Anchored=true
+        support.CanCollide=true
+        support.Transparency=1
+        support.CFrame=CFrame.new(hidden-Vector3.new(0,4,0))
+        support.Parent=Workspace
+        fake.Name="SillyInvisProxy"
+        fake.Parent=Workspace
+        local positioned,why=pcall(function()
+            fake:PivotTo(start)
+            c:PivotTo(remote)
+            r.AssemblyLinearVelocity=Vector3.zero
+            r.AssemblyAngularVelocity=Vector3.zero
+        end)
+        if not positioned then
+            pcall(function() c:PivotTo(start) end)
+            fake:Destroy()
+            support:Destroy()
+            invisState.proxyFailure="Falha ao deslocar corpo real: "..tostring(why)
+            return
+        end
+        local camera=Workspace.CurrentCamera
+        invisState.proxy=fake
+        invisState.proxyRoot=fRoot
+        invisState.proxyHumanoid=fHum
+        invisState.proxyCharacter=c
+        invisState.proxyRealRoot=r
+        invisState.proxyRealHumanoid=h
+        invisState.proxyCameraSubject=camera and camera.CameraSubject or nil
+        invisState.proxyStartCFrame=start
+        invisState.proxyRemoteCFrame=remote
+        invisState.proxySupport=support
+        invisState.proxyCorrectionCount=0
+        if camera then pcall(function() camera.CameraSubject=fHum end) end
+    end
+    local function stepInvisProxy(c,h,r,selected)
+        if not invisState.proxyAttempted then beginInvisProxy(c,h,r,selected) end
+        if invisState.proxyFailure then
+            note("pw_invisibility",invisState.proxyFailure,"warn")
+            return
+        end
+        local fake=invisState.proxy
+        local fakeHum=invisState.proxyHumanoid
+        local fRoot=invisState.proxyRoot
+        if not (fake and fake.Parent and fakeHum and fakeHum.Health>0
+            and fRoot and fRoot.Parent and h.Health>0) then
+            restoreInvisProxy()
+            invisState.proxyFailure="Proxy perdeu o personagem ou Humanoid"
+            note("pw_invisibility",invisState.proxyFailure,"warn")
+            return
+        end
+        -- Input continua pertencendo ao Humanoid real. Aplicamos sua direcao
+        -- ao Humanoid local sem tocar no Player.Character nem no PlayerModule.
+        fakeHum:Move(h.MoveDirection,false)
+        local remote=invisState.proxyRemoteCFrame
+        if remote and (r.Position-remote.Position).Magnitude>10 then
+            invisState.proxyCorrectionCount=(invisState.proxyCorrectionCount or 0)+1
+            if invisState.proxyCorrectionCount>=8 then
+                restoreInvisProxy()
+                invisState.proxyFailure="Servidor/engine corrigindo deslocamento: metodo interrompido"
+                note("pw_invisibility",invisState.proxyFailure,"warn")
+                return
+            end
+            pcall(function() c:PivotTo(remote) end)
+        else
+            invisState.proxyCorrectionCount=0
+        end
+        local velocity=r.AssemblyLinearVelocity
+        if velocity.Magnitude<math.huge then
+            pcall(function() r.AssemblyLinearVelocity=Vector3.zero end)
+        end
+        note("pw_invisibility",selected..": corpo real deslocado; efeito remoto nao confirmado","warn")
+    end
+    -- Variante documentada em scripts FE: Seat/Weld local apos mover o corpo.
+    -- Nao garante replicacao do weld criado no cliente.
+    local function beginSeatWeld(c,h,r)
+        if invisState.seatAttempted then return end
+        invisState.seatAttempted=true
+        local torso=c:FindFirstChild("UpperTorso") or c:FindFirstChild("Torso")
+        if not (torso and torso:IsA("BasePart")) or h.Sit or r.Anchored then
+            invisState.seatFailure="Seat Weld: torso ausente ou personagem impedido"
+            return
+        end
+        local original=r.CFrame
+        local hidden=original+Vector3.new(0,0,2600)
+        local generation=invisState.generation
+        local ok,why=pcall(function()
+            c:PivotTo(hidden)
+            r.AssemblyLinearVelocity=Vector3.zero
+        end)
+        if not ok then
+            pcall(function() c:PivotTo(original) end)
+            invisState.seatFailure="Seat Weld: deslocamento recusado: "..tostring(why)
+            return
+        end
+        invisState.seatRealCharacter=c
+        invisState.seatRoot=r
+        invisState.seatStart=original
+        G.delay(0.15,function()
+            if Destroyed or not enabled.pw_invisibility or LocalPlayer.Character~=c
+                or invisState.generation~=generation
+                or invisState.activeMethod~="Seat Weld" or not torso.Parent then return end
+            local success,err=pcall(function()
+                local seat=Instance.new("Seat")
+                seat.Name="SillyInvisSeat"
+                seat.Anchored=false
+                seat.CanCollide=false
+                seat.Transparency=1
+                seat.Size=Vector3.new(2,1,2)
+                seat.CFrame=hidden
+                seat.Parent=Workspace
+                invisState.seat=seat
+                local weld=Instance.new("Weld")
+                weld.Name="SillyInvisJoint"
+                weld.Part0=seat
+                weld.Part1=torso
+                weld.C0=seat.CFrame:ToObjectSpace(torso.CFrame)
+                weld.C1=CFrame.identity
+                weld.Parent=seat
+                invisState.seatWeld=weld
+                seat.CFrame=original
+            end)
+            if not success then invisState.seatFailure="Seat Weld: "..tostring(err) end
+        end)
     end
     local function attempt(id,fn)
         if not enabled[id] then return end
@@ -12792,6 +13039,16 @@ do
             end
             if not r or not r:IsDescendantOf(Workspace) then
                 note("pw_invisibility","Aguardando HumanoidRootPart no Workspace","busy")
+                return
+            end
+            if selected=="Void Proxy" or selected=="Far Proxy" then
+                stepInvisProxy(c,h,r,selected)
+                return
+            end
+            if selected=="Seat Weld" then
+                if not invisState.seatAttempted then beginSeatWeld(c,h,r) end
+                note("pw_invisibility",invisState.seatFailure
+                    or "Seat Weld: tentativa de desync via solda; servidor nao confirmado","warn")
                 return
             end
             -- Experimentos de rede independem de MoveDirection e ownership local.
@@ -13095,7 +13352,7 @@ do
     local function localStatus() return "Local · servidor não confirmado" end
     G.POWERS_OPTIONS={}
     power("pw_god","God Mode","8 modos locais: ForceField, Health, Hybrid, Infinite Health, HealthChanged Recovery, Disable Dead State, Joint Protection e Physics Protection. Proteção no servidor não garantida.","power_god","PODERES",localStatus)
-    power("pw_invisibility","Invisibility","Position/Physics e 5 experimentos de replicação: Sleep Desync, Sender Rate, Bandwidth Limit, Origin Lock e WorldStep Pulse. Podem interromper interações; efeito remoto não confirmado.","power_invisible","PODERES")
+    power("pw_invisibility","Invisibility","Void Proxy, Far Proxy e Seat Weld primeiro; Position/Physics e 5 experimentos de rede depois. O corpo real pode ser deslocado; efeitos remotos dependem do servidor.","power_invisible","PODERES")
     power("pw_anti_invis","Anti Invisibility","Tenta recuperar a geometria oculta recebida pelo cliente.","power_anti_invis","PODERES",function() return (powerStats.hidden or 0).." detectado(s)" end)
     power("pw_reveal","Reveal Invisible","Destaca modelos ocultos disponíveis no cliente.","power_reveal","PODERES",function() return (powerStats.hidden or 0).." detectado(s)" end)
     local clip=G.ById.mv_noclip;clip.cat="PODERES";clip.icon="power_clip";G.POWERS_OPTIONS[#G.POWERS_OPTIONS+1]=clip
