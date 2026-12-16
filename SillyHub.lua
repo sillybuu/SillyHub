@@ -12435,14 +12435,16 @@ end)
 do
     local enabled, saved, stateSaved, highlights = {}, {}, {}, {}
     local connection, forceField, char, safePosition, promptStop, promptItems
-    -- Estado exclusivo do God Mode: somente uma conexao HealthChanged por Humanoid.
-    local godState={hum=nil,activeMode=nil,healthConn=nil,recovering=false}
+    -- God Mode: conexoes e snapshots exclusivos, restaurados em toda transicao.
+    local godState={hum=nil,activeMode=nil,healthConn=nil,diedConn=nil,touchConn=nil,
+        touchParts=nil,touchFailures=0,recovering=false,adjustingMax=false,
+        lastHealth=nil,lastMaxHealth=nil}
     local GOD_HEALTH_CAP=1000000000 -- limite finito: nao usar math.huge na barra de vida
     local elapsed, promptIndex = 0, 1
     local powerStats = {}
     local invisState = {}
     local modes = {
-        pw_god={"ForceField","Health","Hybrid","Infinite Health","HealthChanged Recovery","Disable Dead State","Joint Protection","Physics Protection"},
+        pw_god={"ForceField","Health","Hybrid","Infinite Health","HealthChanged Recovery","Disable Dead State","Joint Protection","Physics Protection","Touch Guard"},
         pw_ragdoll={"State","Recover","Hybrid"},
         pw_trip={"State","Recover","Hybrid"},
         pw_stun={"PlatformStand","State","Hybrid"},
@@ -12828,87 +12830,347 @@ do
         if h:GetStateEnabled(st) then h:SetStateEnabled(st,false) end
         if recover and h:GetState()==st then h:ChangeState(Enum.HumanoidStateType.GettingUp) end
     end
-    local function destroyHighlight(c)
-        local r=highlights[c];if not r then return end
-        for _,v in ipairs(r) do pcall(function() v:Destroy() end) end
-        highlights[c]=nil
+    -- Anti Invisibility e Reveal usam apenas referencias de geometria recebidas
+    -- pelo cliente. Nao sobrescrever Transparency evita snapshots obsoletos quando
+    -- a habilidade do jogo termina. Ambos desenham ACIMA da geometria do mapa.
+    local function destroyHighlight(character)
+        local entry=highlights[character]
+        if not entry then return end
+        highlights[character]=nil
+        for part,adornment in pairs(entry.boxes) do
+            pcall(function() adornment:Destroy() end)
+            entry.boxes[part]=nil
+        end
+        if entry.highlight then pcall(function() entry.highlight:Destroy() end) end
+        if entry.marker then pcall(function() entry.marker:Destroy() end) end
     end
     local function clearHighlights()
-        for c in pairs(highlights) do destroyHighlight(c) end
+        for character in pairs(highlights) do destroyHighlight(character) end
+        powerStats.hidden=0
     end
-    local function playerParts(c)
+    local function playerParts(character)
+        -- So geometria corporal para a classificacao: Accessories, Tools,
+        -- hitboxes e o HumanoidRootPart nao devem inflar o denominador.
         local parts={}
-        for _,p in ipairs(c:GetDescendants()) do
-            if p:IsA("BasePart") and p.Name~="HumanoidRootPart" and p.Name~="RootPart" then
-                local a=p:FindFirstAncestorWhichIsA("Accoutrement")
-                local name=string.lower(p.Name)
-                if not p:FindFirstAncestorWhichIsA("Tool") and not name:find("hitbox",1,true) and not name:find("collider",1,true) and not name:find("collision",1,true) and (p.Parent==c or a or p:IsA("MeshPart")) then parts[#parts+1]=p end
+        for _,part in ipairs(character:GetChildren()) do
+            if part:IsA("BasePart") and part.Name~="HumanoidRootPart" and part.Name~="RootPart" then
+                local name=string.lower(part.Name)
+                if not name:find("hitbox",1,true) and not name:find("collider",1,true)
+                    and not name:find("collision",1,true) then
+                    parts[#parts+1]=part
+                end
             end
         end
         return parts
     end
-    local function original(owner,obj,key)
-        local r=saved[owner] and saved[owner][obj] and saved[owner][obj][key]
-        local current=obj[key]
-        if r and current==r.last then return r.original end
-        return current
-    end
-    local function visibilityStep(c)
-
-        if not (enabled.pw_anti_invis or enabled.pw_reveal) then return end
-        local seen,seenParts={},{}
-        local count=0
-        for _,pl in ipairs(Players:GetPlayers()) do
-            local target=pl~=LocalPlayer and pl.Character
-            local root=target and (target:FindFirstChild("HumanoidRootPart") or target.PrimaryPart or target:FindFirstChildWhichIsA("BasePart",true))
-            if target and root and target:IsDescendantOf(Workspace) then
-                local parts=playerParts(target);local hidden=0
-                for _,p in ipairs(parts) do
-                    local trans=original("pw_anti_invis",p,"Transparency")
-                    local localTrans=original("pw_anti_invis",p,"LocalTransparencyModifier")
-                    if trans>=.95 or localTrans>=.95 then hidden=hidden+1 end
+    local function invisibleBody(parts)
+        local hidden=0
+        local mainBodyHidden=false
+        for _,part in ipairs(parts) do
+            -- Propriedades originais; nenhum dos dois modos as modifica.
+            if part.Transparency>=.92 or part.LocalTransparencyModifier>=.92 then
+                hidden=hidden+1
+                if part.Name=="Torso" or part.Name=="UpperTorso" or part.Name=="LowerTorso" then
+                    mainBodyHidden=true
                 end
+            end
+        end
+        local total=#parts
+        -- Personagens R6/R15: maioria do corpo oculto, ou quase metade
+        -- incluindo torso. Cabecas/acessorios sozinhos nao ativam o detector.
+        return total>=2 and (hidden>=math.ceil(total*.6)
+            or (mainBodyHidden and hidden>=math.ceil(total*.45)))
+    end
+    local function makeRevealEntry(character,root)
+        local h=Instance.new("Highlight")
+        h.Name="SillyInvisibleXRay"
+        h.Adornee=character
+        h.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
+        h.FillTransparency=.76
+        h.OutlineTransparency=0
+        h.Parent=character
 
-                local invisible=#parts>0 and hidden/math.max(1,#parts)>=.5
-                if invisible then
-                    count=count+1
-                    if enabled.pw_anti_invis then
-                        for _,p in ipairs(parts) do
-                            seenParts[p]=true
-                            local props=saved.pw_anti_invis and saved.pw_anti_invis[p]
-                            if p.Transparency>=.95 or props and props.Transparency then setProp("pw_anti_invis",p,"Transparency",0) end
-                            if p.LocalTransparencyModifier>=.95 or props and props.LocalTransparencyModifier then setProp("pw_anti_invis",p,"LocalTransparencyModifier",0) end
+        -- O marcador continua visivel se o Highlight nao renderizar em
+        -- personagens totalmente transparentes (comportamento dependente do cliente).
+        local marker=Instance.new("BillboardGui")
+        marker.Name="SillyInvisibleMarker"
+        marker.Adornee=root
+        marker.AlwaysOnTop=true
+        marker.MaxDistance=0
+        marker.Size=UDim2.fromOffset(160,28)
+        marker.StudsOffsetWorldSpace=Vector3.new(0,3,0)
+        marker.ResetOnSpawn=false
+        marker.Parent=character
+        local label=Instance.new("TextLabel")
+        label.Name="Title"
+        label.Size=UDim2.fromScale(1,1)
+        label.BackgroundTransparency=1
+        label.Font=F.Semi
+        label.TextSize=13
+        label.TextScaled=false
+        label.TextStrokeColor3=C.Ink
+        label.TextStrokeTransparency=.2
+        label.TextXAlignment=Enum.TextXAlignment.Center
+        label.Parent=marker
+
+        local entry={highlight=h,marker=marker,label=label,boxes={}}
+        highlights[character]=entry
+        return entry
+    end
+    local function syncRevealEntry(entry,player,character,root,parts)
+        local isReveal=enabled.pw_reveal==true
+        local accent=isReveal and C.Pink or C.Good
+        local line=isReveal and C.Blush or C.Text
+        entry.highlight.Adornee=character
+        entry.highlight.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
+        entry.highlight.FillColor=accent
+        entry.highlight.OutlineColor=line
+        entry.marker.Adornee=root
+        entry.marker.AlwaysOnTop=true
+        entry.label.Text=player.DisplayName.." · invisível"
+        entry.label.TextColor3=line
+
+        -- Fallback de corpo inteiro: BoxHandleAdornment nao depende da
+        -- transparencia das BaseParts, nem da visibilidade do Highlight.
+        -- Shading.AlwaysOnTop impede a parede de ocultar a geometria extra.
+        local present={}
+        for _,part in ipairs(parts) do
+            present[part]=true
+            local adornment=entry.boxes[part]
+            if not adornment or not adornment.Parent then
+                adornment=Instance.new("BoxHandleAdornment")
+                adornment.Name="SillyInvisibleBody"
+                adornment.Adornee=part
+                adornment.AlwaysOnTop=true
+                pcall(function()
+                    adornment.Shading=Enum.AdornShading.AlwaysOnTop
+                end)
+                adornment.ZIndex=2
+                adornment.Parent=character
+                entry.boxes[part]=adornment
+            end
+            adornment.Size=part.Size
+            adornment.CFrame=CFrame.new()
+            adornment.Color3=isReveal and accent or part.Color:Lerp(C.Good,.45)
+            adornment.Transparency=isReveal and .68 or .48
+        end
+        for part,adornment in pairs(entry.boxes) do
+            if not present[part] or not part.Parent then
+                pcall(function() adornment:Destroy() end)
+                entry.boxes[part]=nil
+            end
+        end
+    end
+    local function visibilityStep()
+        if not (enabled.pw_anti_invis or enabled.pw_reveal) then
+            if next(highlights) then clearHighlights() end
+            powerStats.hidden=0
+            return
+        end
+        local seen={}
+        local count=0
+        for _,player in ipairs(Players:GetPlayers()) do
+            local character=player~=LocalPlayer and player.Character
+            if character and character:IsDescendantOf(Workspace) then
+                local humanoid=character:FindFirstChildOfClass("Humanoid")
+                local root=character:FindFirstChild("HumanoidRootPart")
+                    or character.PrimaryPart
+                    or character:FindFirstChildWhichIsA("BasePart",true)
+                if humanoid and humanoid.Health>0 and root and root:IsA("BasePart") then
+                    local parts=playerParts(character)
+                    if invisibleBody(parts) then
+                        count=count+1
+                        seen[character]=true
+                        local entry=highlights[character]
+                        if entry and (not entry.highlight.Parent or not entry.marker.Parent) then
+                            destroyHighlight(character)
+                            entry=nil
                         end
-                    end
-                    if enabled.pw_reveal then
-                        seen[target]=true
-                        if not highlights[target] then
-                            local h=Instance.new("Highlight");h.Name="SillyReveal";h.Adornee=target;h.DepthMode=Enum.HighlightDepthMode.Occluded;h.FillColor=Color3.fromRGB(220,160,255);h.FillTransparency=.45;h.OutlineColor=Color3.fromRGB(255,210,240);h.Parent=target
-                            local marker=Instance.new("BillboardGui");marker.Name="SillyRevealMarker";marker.Adornee=root;marker.Size=UDim2.fromOffset(150,24);marker.StudsOffset=Vector3.new(0,3,0);marker.AlwaysOnTop=false;marker.MaxDistance=500;marker.Parent=target
-                            local t=Instance.new("TextLabel");t.Size=UDim2.fromScale(1,1);t.BackgroundTransparency=1;t.Text=pl.DisplayName.." · invisível";t.TextColor3=Color3.fromRGB(240,190,255);t.TextStrokeTransparency=.25;t.TextSize=13;t.Parent=marker
-                            highlights[target]={h,marker}
-                        end
+                        if not entry then entry=makeRevealEntry(character,root) end
+                        syncRevealEntry(entry,player,character,root,parts)
                     end
                 end
             end
         end
-        for p in pairs(saved.pw_anti_invis or {}) do if not seenParts[p] then restoreObject("pw_anti_invis",p) end end
-        for target in pairs(highlights) do if not seen[target] then destroyHighlight(target) end end
+        for character in pairs(highlights) do
+            if not seen[character] then destroyHighlight(character) end
+        end
         powerStats.hidden=count
     end
-    -- Restaura exclusivamente as alteracoes feitas pelo God Mode.
-    -- Outras protecoes continuam independentes.
-    local function releaseGod()
-        if godState.healthConn then
-            godState.healthConn:Disconnect()
-            godState.healthConn=nil
-        end
+    -- God Mode: nenhum metodo abaixo confirma imunidade no servidor.
+    -- Cada recurso usa o mesmo owner para restauracao com comparacao de valor.
+    local function godFinite(n)
+        return type(n)=="number" and n==n and n> -math.huge and n<math.huge
+    end
+    local function godFiniteVector(v)
+        return typeof(v)=="Vector3" and godFinite(v.X) and godFinite(v.Y) and godFinite(v.Z)
+    end
+    local function godSetProp(obj,key,value)
+        if not setProp("pw_god",obj,key,value) then return false end
+        local ok,actual=pcall(function() return obj[key] end)
+        return ok and actual==value
+    end
+    local function godHealthy(h)
+        if not h or not h.Parent or not godFinite(h.Health) or h.Health<=0 then return false end
+        return h:GetState()~=Enum.HumanoidStateType.Dead
+    end
+    local function godRaiseCap(h)
+        if not godHealthy(h) then return false end
+        local maxHealth=h.MaxHealth
+        if not godFinite(maxHealth) or maxHealth<=0 then return false end
+        if maxHealth>=GOD_HEALTH_CAP then return true end
+        godState.adjustingMax=true
+        local ok,changed=pcall(godSetProp,h,"MaxHealth",GOD_HEALTH_CAP)
+        godState.adjustingMax=false
+        godState.lastMaxHealth=h.MaxHealth
+        if not ok then error(changed,0) end
+        return changed
+    end
+    local function godHeal(h,useCap)
+        if godState.recovering or not godHealthy(h) then return false end
+        local maximum=h.MaxHealth
+        if not godFinite(maximum) or maximum<=0 then return false end
+        local target=useCap and math.min(maximum,GOD_HEALTH_CAP) or maximum
+        if not godFinite(target) or h.Health>=target then return false end
+        godState.recovering=true
+        local ok,worked=pcall(function()
+            if useCap then
+                -- So a vida elevada para o cap e registrada para restauracao;
+                -- outros modos nao reescrevem a vida ao desligar.
+                return godSetProp(h,"Health",target)
+            end
+            h.Health=target
+            return h.Health==target
+        end)
         godState.recovering=false
+        godState.lastHealth=h.Health
+        godState.lastMaxHealth=h.MaxHealth
+        if not ok then error(worked,0) end
+        return worked
+    end
+    local function godHealthMonitor(c,h,modeName)
+        if godState.healthConn then return end
+        godState.lastHealth=h.Health
+        godState.lastMaxHealth=h.MaxHealth
+        godState.healthConn=h.HealthChanged:Connect(function(value)
+            local previous=godState.lastHealth
+            local previousMax=godState.lastMaxHealth
+            godState.lastHealth=value
+            godState.lastMaxHealth=h.MaxHealth
+            if godState.recovering or godState.adjustingMax or not enabled.pw_god
+                or godState.hum~=h or godState.activeMode~=modeName
+                or LocalPlayer.Character~=c then return end
+            -- HealthChanged tambem pode disparar ao mudar MaxHealth.
+            -- So recuperar dano positivo, nunca tentar ressuscitar apos 0 HP.
+            if not godFinite(value) or value<=0 or not godFinite(previous)
+                or value>=previous or h.MaxHealth~=previousMax then return end
+            local boost=modeName=="Hybrid" or modeName=="Infinite Health"
+            local ok,err=pcall(godHeal,h,boost)
+            if not ok then warn("[Silly Hub / God Mode / HealthChanged] "..tostring(err)) end
+        end)
+    end
+    local function godTouchPart(part)
+        if not godState.touchParts or not part:IsA("BasePart")
+            or part:FindFirstAncestorWhichIsA("Tool") then return end
+        godState.touchParts[part]=true
+        if not godSetProp(part,"CanTouch",false) then
+            godState.touchFailures+=1
+        end
+    end
+    local function godTouchStart(c)
+        if godState.touchConn then return end
+        godState.touchParts=setmetatable({},{__mode="k"})
+        godState.touchFailures=0
+        for _,child in ipairs(c:GetDescendants()) do
+            if child:IsA("BasePart") then godTouchPart(child) end
+        end
+        godState.touchConn=c.DescendantAdded:Connect(function(child)
+            if enabled.pw_god and godState.hum and godState.hum.Parent
+                and LocalPlayer.Character==c then
+                if child:IsA("BasePart") then godTouchPart(child) end
+            end
+        end)
+    end
+    local function godTouchMaintain(c)
+        if not godState.touchParts then return end
+        godState.touchFailures=0
+        for part in pairs(godState.touchParts) do
+            if part.Parent and part:IsDescendantOf(c) then
+                if part.CanTouch and not godSetProp(part,"CanTouch",false) then
+                    godState.touchFailures+=1
+                end
+            else
+                godState.touchParts[part]=nil
+            end
+        end
+    end
+    local function godPhysics(h,r)
+        if not r then return "raiz ausente",false end
+        if r.Anchored or h.Sit or Active.mv_fly or Active.mv_cfly
+            or Active.mm2_airmove or Active.mv_speed then
+            return "pausado para movimento",false
+        end
+        local velocity=r.AssemblyLinearVelocity
+        local angular=r.AssemblyAngularVelocity
+        if not godFiniteVector(velocity) or not godFiniteVector(angular) then
+            return "velocidade inválida; nenhuma escrita",false
+        end
+        local adjusted=false
+        local horizontal=Vector3.new(velocity.X,0,velocity.Z)
+        local limit=math.max(95,math.min(h.WalkSpeed*3,300))
+        if not godFinite(limit) then return "WalkSpeed inválido",false end
+        local speed=horizontal.Magnitude
+        if speed>limit then
+            horizontal=horizontal*(limit/speed)
+            adjusted=true
+        end
+        local vertical=velocity.Y
+        if h.FloorMaterial==Enum.Material.Air and vertical< -65 then
+            vertical=-65
+            adjusted=true
+        end
+        if adjusted then
+            r.AssemblyLinearVelocity=Vector3.new(horizontal.X,vertical,horizontal.Z)
+        end
+        if not Active.mv_spin then
+            local spin=angular.Magnitude
+            if spin>24 then
+                r.AssemblyAngularVelocity=angular*(24/spin)
+                adjusted=true
+            end
+        end
+        return adjusted and "impulso limitado" or "monitorando",true
+    end
+    -- Restaura somente os recursos que o modulo God Mode assumiu.
+    local function releaseGod()
+        if godState.healthConn then godState.healthConn:Disconnect();godState.healthConn=nil end
+        if godState.diedConn then godState.diedConn:Disconnect();godState.diedConn=nil end
+        if godState.touchConn then godState.touchConn:Disconnect();godState.touchConn=nil end
+        godState.touchParts=nil
+        godState.recovering=false
+        godState.adjustingMax=false
+        godState.lastHealth=nil
+        godState.lastMaxHealth=nil
+        local previousHumanoid=godState.hum
         godState.hum=nil
         godState.activeMode=nil
         if forceField then
             forceField:Destroy()
             forceField=nil
+        end
+        -- A vida elevada deve ser restaurada antes de MaxHealth: o clamp
+        -- automatico do Humanoid tornaria a ordem aleatoria do pairs incorreta.
+        local hum=previousHumanoid
+        local records=hum and saved.pw_god and saved.pw_god[hum]
+        if records and records.Health then
+            local record=records.Health
+            pcall(function()
+                if record.last~=nil and hum.Health==record.last
+                    and godFinite(record.original) and record.original>0 then
+                    hum.Health=math.min(record.original,hum.MaxHealth)
+                end
+            end)
+            records.Health=nil
         end
         release("pw_god")
     end
@@ -12918,98 +13180,61 @@ do
             releaseGod()
             godState.hum=h
             godState.activeMode=selected
-        end
-
-        if selected=="ForceField" or selected=="Hybrid" then
-            if not forceField or forceField.Parent~=c then
-                if forceField then forceField:Destroy() end
-                forceField=Instance.new("ForceField")
-                forceField.Name="SillyLocalProtection"
-                forceField.Visible=false
-                forceField.Parent=c
-            end
-        end
-        if selected=="Health" or selected=="Hybrid" then
-            if h.Health>0 and h.Health<h.MaxHealth then h.Health=h.MaxHealth end
-
-        elseif selected=="Infinite Health" then
-            if h.MaxHealth>0 and h.MaxHealth<GOD_HEALTH_CAP then
-                if not setProp("pw_god",h,"MaxHealth",GOD_HEALTH_CAP) then
-                    error("Falha ao ajustar MaxHealth")
+            godState.diedConn=h.Died:Connect(function()
+                if godState.hum==h then
+                    releaseGod()
+                    note("pw_god","Morte registrada; aguardando respawn","warn")
                 end
-            end
-            local maxHealth=h.MaxHealth
-            local goal=math.min(maxHealth,GOD_HEALTH_CAP)
-            if goal>0 and h.Health>0 and h.Health<goal then h.Health=goal end
-
-        elseif selected=="HealthChanged Recovery" then
-            if not godState.healthConn then
-                local watched=h
-                godState.healthConn=watched.HealthChanged:Connect(function(health)
-                    if godState.recovering or not enabled.pw_god or godState.hum~=watched
-                        or mode("pw_god")~="HealthChanged Recovery" or LocalPlayer.Character~=c then return end
-                    -- A vida em zero ja indica morte; nao tentar ressuscitar um Humanoid morto.
-                    if health<=0 or health>=watched.MaxHealth then return end
-                    godState.recovering=true
-                    local ok,err=pcall(function()
-                        if watched.Parent and watched.Health>0 then watched.Health=watched.MaxHealth end
-                    end)
-                    godState.recovering=false
-                    if not ok then
-                        warn("[Silly Hub / God Mode / HealthChanged] "..tostring(err))
-                    end
-                end)
-                -- Cobre dano ocorrido antes da conexao ser instalada.
-                if h.Health>0 and h.Health<h.MaxHealth then h.Health=h.MaxHealth end
-            end
-
-        elseif selected=="Disable Dead State" then
+            end)
+        end
+        local hybrid=selected=="Hybrid"
+        local useForce=hybrid or selected=="ForceField"
+        local useCap=hybrid or selected=="Infinite Health"
+        local useRegen=hybrid or selected=="Health"
+        local useEvent=hybrid or selected=="HealthChanged Recovery" or selected=="Infinite Health"
+        local useDead=hybrid or selected=="Disable Dead State"
+        local useJoints=hybrid or selected=="Joint Protection"
+        local useTouch=hybrid or selected=="Touch Guard"
+        local usePhysics=hybrid or selected=="Physics Protection"
+        if useForce and (not forceField or forceField.Parent~=c) then
+            if forceField then forceField:Destroy() end
+            forceField=Instance.new("ForceField")
+            forceField.Name="SillyLocalProtection"
+            forceField.Visible=false
+            forceField.Parent=c
+        end
+        if useDead then
             disableState("pw_god",h,Enum.HumanoidStateType.Dead,false)
-
-        elseif selected=="Joint Protection" then
-            local joints=setProp("pw_god",h,"BreakJointsOnDeath",false)
-            local neck=setProp("pw_god",h,"RequiresNeck",false)
-            if not joints or not neck then error("Falha ao proteger propriedades das juntas") end
-
-        elseif selected=="Physics Protection" then
-            if not r then
-                note("pw_god","Physics Protection · raiz ausente","warn")
-                return
-            end
-            if r.Anchored or h.Sit or Active.mv_fly or Active.mv_cfly or Active.mm2_airmove then
-                note("pw_god","Physics Protection · pausado para movimento","busy")
-                return
-            end
-            local velocity=r.AssemblyLinearVelocity
-            local horizontal=Vector3.new(velocity.X,0,velocity.Z)
-            local horizontalLimit=math.max(95,math.min(h.WalkSpeed*3,300))
-            local downwardLimit=-65
-            local adjusted=false
-            local hSpeed=horizontal.Magnitude
-            if hSpeed>horizontalLimit and hSpeed<math.huge then
-                horizontal=horizontal*(horizontalLimit/hSpeed)
-                adjusted=true
-            end
-            local vertical=velocity.Y
-            if h.FloorMaterial==Enum.Material.Air and vertical<downwardLimit then
-                vertical=downwardLimit
-                adjusted=true
-            end
-            if adjusted then
-                r.AssemblyLinearVelocity=Vector3.new(horizontal.X,vertical,horizontal.Z)
-            end
-            if not Active.mv_spin then
-                local angular=r.AssemblyAngularVelocity
-                local angularSpeed=angular.Magnitude
-                if angularSpeed>24 and angularSpeed<math.huge then
-                    r.AssemblyAngularVelocity=angular*(24/angularSpeed)
-                    adjusted=true
-                end
-            end
-            note("pw_god",adjusted and "Physics Protection · impulso limitado" or "Physics Protection · monitorando","warn")
-            return
         end
-        note("pw_god",selected.." · apenas cliente; servidor não confirmado","warn")
+        if useJoints then
+            if not godSetProp(h,"BreakJointsOnDeath",false)
+                or not godSetProp(h,"RequiresNeck",false) then
+                error("Falha ao configurar protecao das juntas")
+            end
+        end
+        if useTouch then
+            godTouchStart(c)
+            godTouchMaintain(c)
+        end
+        if useCap and not godRaiseCap(h) then
+            note("pw_god",selected.." · MaxHealth nao ajustavel","warn")
+        end
+        if useEvent then godHealthMonitor(c,h,selected) end
+        if useCap or useRegen then godHeal(h,useCap) end
+        local status="somente cliente; servidor nao confirmado"
+        if usePhysics then
+            local info=godPhysics(h,r)
+            if not hybrid then status=info end
+        end
+        if selected=="Touch Guard" then
+            status=godState.touchFailures>0
+                and ("falhas em "..godState.touchFailures.." partes")
+                or "CanTouch desativado; somente dano por contato"
+        elseif hybrid then
+            status="protecoes combinadas; efeito remoto nao confirmado"
+            if godState.touchFailures>0 then status=status.." (touch parcial)" end
+        end
+        note("pw_god",selected.." · "..status,"warn")
     end
     local function releaseChar()
         releaseGod()
@@ -13298,7 +13523,7 @@ do
         elapsed=elapsed+dt
         if elapsed>=.25 then
             elapsed=0
-            local worked,why=pcall(visibilityStep,c)
+            local worked,why=pcall(visibilityStep)
             if not worked and powerStats.visibilityError~=why then powerStats.visibilityError=why;warn("[Silly Hub / Powers / Visibility] "..tostring(why)) end
             if promptItems then
                 local stop=math.min(#promptItems,promptIndex+199)
@@ -13320,16 +13545,28 @@ do
                 promptItems,promptStop=Ext.indexWorkspace(function(o) return o:IsA("ProximityPrompt") end,function(o) restoreObject(id,o) end);promptIndex=1
             end
             if id=="pw_void" then safePosition=nil end
+            if id=="pw_reveal" or id=="pw_anti_invis" then
+                local ok,err=pcall(visibilityStep)
+                if not ok then warn("[Silly Hub / Powers / Visibility] "..tostring(err)) end
+            end
             sync();return true
         end
         enabled[id]=nil
         powerStats[id]=nil
         if id=="pw_god" then releaseGod() end
-        if id=="pw_reveal" then clearHighlights() end
+        if id=="pw_reveal" or id=="pw_anti_invis" then
+            clearHighlights()
+        end
         if id=="pw_void" then safePosition=nil end
         if id=="pw_invisibility" then cleanupInvisibility();invisState.activeMethod=nil end
         if id=="pw_interact" and promptStop then promptStop();promptStop=nil;promptItems=nil end
-        release(id);sync();return true
+        release(id)
+        if (id=="pw_reveal" or id=="pw_anti_invis")
+            and (enabled.pw_reveal or enabled.pw_anti_invis) then
+            local ok,err=pcall(visibilityStep)
+            if not ok then warn("[Silly Hub / Powers / Visibility] "..tostring(err)) end
+        end
+        sync();return true
     end
     local function power(id,title,desc,icon,cat,status)
         local opt={id=id,title=title,desc=desc,icon=icon,cat=cat,manualOnly=true,custom={on=function() return toggle(id,true) end,off=function() return toggle(id,false) end},statusText=status}
@@ -13351,10 +13588,10 @@ do
     end
     local function localStatus() return "Local · servidor não confirmado" end
     G.POWERS_OPTIONS={}
-    power("pw_god","God Mode","8 modos locais: ForceField, Health, Hybrid, Infinite Health, HealthChanged Recovery, Disable Dead State, Joint Protection e Physics Protection. Proteção no servidor não garantida.","power_god","PODERES",localStatus)
+    power("pw_god","God Mode","9 modos locais. Hybrid combina ForceField, recuperação, vida elevada, estado Dead, juntas, Touch Guard e proteção física; efeito no servidor não garantido.","power_god","PODERES",localStatus)
     power("pw_invisibility","Invisibility","Void Proxy, Far Proxy e Seat Weld primeiro; Position/Physics e 5 experimentos de rede depois. O corpo real pode ser deslocado; efeitos remotos dependem do servidor.","power_invisible","PODERES")
-    power("pw_anti_invis","Anti Invisibility","Tenta recuperar a geometria oculta recebida pelo cliente.","power_anti_invis","PODERES",function() return (powerStats.hidden or 0).." detectado(s)" end)
-    power("pw_reveal","Reveal Invisible","Destaca modelos ocultos disponíveis no cliente.","power_reveal","PODERES",function() return (powerStats.hidden or 0).." detectado(s)" end)
+    power("pw_anti_invis","Anti Invisibility","Exibe o corpo oculto em 3D através de paredes, sem alterar as transparências do jogo.","power_anti_invis","PODERES",function() return (powerStats.hidden or 0).." detectado(s)" end)
+    power("pw_reveal","Reveal Invisible","Destaque, contorno e marcador AlwaysOnTop, inclusive através de paredes.","power_reveal","PODERES",function() return (powerStats.hidden or 0).." detectado(s)" end)
     local clip=G.ById.mv_noclip;clip.cat="PODERES";clip.icon="power_clip";G.POWERS_OPTIONS[#G.POWERS_OPTIONS+1]=clip
     power("pw_ragdoll","Anti Ragdoll","Tenta impedir o estado local de ragdoll.","power_ragdoll","PROTEÇÕES",localStatus)
     power("pw_fall","Anti Fall","Limita a velocidade de queda local; não garante proteção contra dano.","power_fall","PROTEÇÕES",localStatus)
