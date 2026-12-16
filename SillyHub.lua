@@ -12450,17 +12450,67 @@ do
         pw_knock={"Linear","Angular","Hybrid"},
         pw_freeze={"Root","Character"},
 
-        pw_invisibility={"Position","Physics"},
+        pw_invisibility={"Position","Physics","Sleep Desync","Sender Rate","Bandwidth Limit","Origin Lock","WorldStep Pulse"},
     }
 
-    -- Os modos remanescentes alteram somente o estado fisico do proprio personagem.
-    -- Nenhum deles cria clones, remove o Character ou altera network ownership.
-    -- Nao restaurar CFrame/velocidade antiga ao desligar: isso causaria teleportes.
+    -- Metodos fisicos experimentais. Nenhum altera visibilidade de partes ou cria clones.
+    -- Flags usam a camada central de ownership/restauracao do hub.
+    -- Nenhuma velocidade ou CFrame antigo e restaurado: isso causaria teleporte.
+    local INVIS_FLAG_OWNER="pw_invisibility_desync"
+    local function restoreWorldStep()
+        local original=invisState.worldStepOriginal
+        if original==nil then return true,"Sem pulso ativo" end
+        local last=invisState.worldStepLast
+        local okRead,current=pcall(Env.getfflag,"WorldStepMax")
+        if okRead and tostring(current)~=last then
+            invisState.worldStepOriginal=nil
+            invisState.worldStepLast=nil
+            return false,"WorldStepMax alterada por outro ajuste; restauracao nao aplicada"
+        end
+        local okWrite,result=pcall(Env.setfflag,"WorldStepMax",original)
+        local okVerify,actual=pcall(Env.getfflag,"WorldStepMax")
+        if okWrite and result~=false and (not okVerify or tostring(actual)==original) then
+            invisState.worldStepOriginal=nil
+            invisState.worldStepLast=nil
+            return true,"WorldStepMax restaurada"
+        end
+        return false,"Restauracao de WorldStepMax nao confirmada"
+    end
     local function cleanupInvisibility()
+        invisState.generation=(invisState.generation or 0)+1
+        if invisState.sleepConn then
+            invisState.sleepConn:Disconnect()
+            invisState.sleepConn=nil
+        end
+        local root=invisState.sleepRoot
+        if root and root.Parent and invisState.sleepOriginal~=nil
+            and invisState.sleepLast~=nil and Env.gethiddenproperty and Env.sethiddenproperty then
+            local ok,current=pcall(Env.gethiddenproperty,root,"NetworkIsSleeping")
+            if ok and current==invisState.sleepLast then
+                pcall(Env.sethiddenproperty,root,"NetworkIsSleeping",invisState.sleepOriginal)
+            end
+        end
+        if invisState.worldStepOriginal~=nil then
+            local ok,why=restoreWorldStep()
+            if not ok then warn("[Silly Hub / Invisibility] "..tostring(why)) end
+        end
+        if Ext.FF.expSessions[INVIS_FLAG_OWNER] then
+            local ok,why=Ext.FF.expReset(INVIS_FLAG_OWNER)
+            if not ok then warn("[Silly Hub / Invisibility] "..tostring(why)) end
+        end
         invisState.activeMethod=nil
         invisState.character=nil
         invisState.root=nil
         invisState.desyncCFrame=nil
+        invisState.sleepRoot=nil
+        invisState.sleepOriginal=nil
+        invisState.sleepLast=nil
+        invisState.sleepAttempted=nil
+        invisState.sleepFailed=nil
+        invisState.flagAttempted=nil
+        invisState.flagResult=nil
+        invisState.flagSuccess=nil
+        invisState.pulseResult=nil
     end
     local function mode(id)
         local opt=G.ById[id]
@@ -12744,6 +12794,116 @@ do
                 note("pw_invisibility","Aguardando HumanoidRootPart no Workspace","busy")
                 return
             end
+            -- Experimentos de rede independem de MoveDirection e ownership local.
+            if selected=="Sleep Desync" then
+                if not invisState.sleepAttempted then
+                    invisState.sleepAttempted=true
+                    if not (Env.gethiddenproperty and Env.sethiddenproperty) then
+                        invisState.sleepFailed="Executor sem gethiddenproperty/sethiddenproperty"
+                    else
+                        local ok,original=pcall(Env.gethiddenproperty,r,"NetworkIsSleeping")
+                        if not ok or type(original)~="boolean" then
+                            invisState.sleepFailed="NetworkIsSleeping nao pode ser lido"
+                        else
+                            invisState.sleepRoot=r
+                            invisState.sleepOriginal=original
+                            invisState.sleepLast=original
+                            local flip=false
+                            local connected,conn=pcall(function()
+                                return RunService.PostSimulation:Connect(function()
+                                    if Destroyed or not enabled.pw_invisibility or LocalPlayer.Character~=c
+                                        or not r.Parent or h.Health<=0
+                                        or invisState.activeMethod~="Sleep Desync" then return end
+                                    flip=not flip
+                                    local okWrite,result=pcall(Env.sethiddenproperty,r,"NetworkIsSleeping",flip)
+                                    if not okWrite or result==false then
+                                        invisState.sleepFailed="Executor recusou NetworkIsSleeping"
+                                        if invisState.sleepConn then invisState.sleepConn:Disconnect();invisState.sleepConn=nil end
+                                    else
+                                        invisState.sleepLast=flip
+                                    end
+                                end)
+                            end)
+                            if connected and conn then
+                                invisState.sleepConn=conn
+                            else
+                                invisState.sleepFailed="PostSimulation indisponivel neste cliente"
+                            end
+                        end
+                    end
+                end
+                note("pw_invisibility",invisState.sleepFailed
+                    or "Sleep Desync: alternancia fisica em curso; replicacao nao confirmada",
+                    "warn")
+                return
+            end
+            if selected=="Sender Rate" or selected=="Bandwidth Limit" or selected=="Origin Lock" or selected=="WorldStep Pulse" then
+                if not invisState.flagAttempted then
+                    invisState.flagAttempted=true
+                    if not (Env.getfflag and Env.setfflag) then
+                        invisState.flagResult="Executor sem leitura/escrita de FastFlags"
+                        invisState.flagSuccess=false
+                    else
+                        local flags
+                        if selected=="WorldStep Pulse" then
+                            -- WorldStepMax nao tem prefixo DFInt/FInt. A camada
+                            -- central do hub rejeita essa chave por design.
+                            -- Fazer pulso isolado, com estado original rastreado.
+                            local okRead,original=pcall(Env.getfflag,"WorldStepMax")
+                            if not okRead or original==nil then
+                                invisState.flagSuccess=false
+                                invisState.flagResult="WorldStepMax indisponivel para leitura"
+                            else
+                                local value="-99999999999999"
+                                local okWrite,result=pcall(Env.setfflag,"WorldStepMax",value)
+                                if okWrite and result~=false then
+                                    invisState.worldStepOriginal=tostring(original)
+                                    invisState.worldStepLast=value
+                                    invisState.flagSuccess=true
+                                    invisState.flagResult="Pulso solicitado; aguardando restauracao"
+                                    local gen=invisState.generation
+                                    G.delay(1,function()
+                                        if Destroyed or invisState.generation~=gen then return end
+                                        local ok,why=restoreWorldStep()
+                                        invisState.pulseResult=ok
+                                            and "WorldStep Pulse: pulso finalizado; original restaurado"
+                                            or ("WorldStep Pulse: "..tostring(why))
+                                    end)
+                                else
+                                    invisState.flagSuccess=false
+                                    invisState.flagResult="WorldStepMax: escrita recusada"
+                                end
+                            end
+                        else
+                            local flags
+                            if selected=="Sender Rate" then
+                                flags={DFIntS2PhysicsSenderRate="-30"}
+                            elseif selected=="Bandwidth Limit" then
+                                flags={DFIntPhysicsSenderMaxBandwidthBps="1",DFIntPhysicsSenderMaxBandwidthBpsScaling="0"}
+                            else
+                                flags={DFIntGameNetPVHeaderTranslationZeroCutoffExponent="10"}
+                            end
+                            local success,result=Ext.FF.expSet(INVIS_FLAG_OWNER,flags)
+                            invisState.flagSuccess=success
+                            invisState.flagResult=result
+                            if selected=="Bandwidth Limit" and success then
+                                local report=Ext.FF.reports[INVIS_FLAG_OWNER]
+                                if not report or report.partial or report.total~=2 or report.unverified>0 then
+                                    local restored,why=Ext.FF.expReset(INVIS_FLAG_OWNER)
+                                    invisState.flagSuccess=false
+                                    invisState.flagResult="Bandwidth Limit: conjunto incompleto, revertido ("..tostring(why)..")"
+                                    if not restored then warn("[Silly Hub / Invisibility] Restauracao de bandwidth pendente") end
+                                end
+                            end
+                        end
+                    end
+                end
+                local prefix=selected
+                note("pw_invisibility",invisState.pulseResult
+                    or (prefix..": "..tostring(invisState.flagResult or "aguardando")),"warn")
+                return
+            end
+
             if r.Anchored or h.Sit or h.PlatformStand then
                 note("pw_invisibility","Pausado: personagem ancorado, sentado ou imobilizado","busy")
                 return
@@ -12935,7 +13095,7 @@ do
     local function localStatus() return "Local · servidor não confirmado" end
     G.POWERS_OPTIONS={}
     power("pw_god","God Mode","8 modos locais: ForceField, Health, Hybrid, Infinite Health, HealthChanged Recovery, Disable Dead State, Joint Protection e Physics Protection. Proteção no servidor não garantida.","power_god","PODERES",localStatus)
-    power("pw_invisibility","Invisibility","Position/Physics: experimentos de física em partes possivelmente controladas pelo cliente. Não tornam o avatar invisível por si sós; replicação e efeito sobre outros jogadores não confirmados.","power_invisible","PODERES")
+    power("pw_invisibility","Invisibility","Position/Physics e 5 experimentos de replicação: Sleep Desync, Sender Rate, Bandwidth Limit, Origin Lock e WorldStep Pulse. Podem interromper interações; efeito remoto não confirmado.","power_invisible","PODERES")
     power("pw_anti_invis","Anti Invisibility","Tenta recuperar a geometria oculta recebida pelo cliente.","power_anti_invis","PODERES",function() return (powerStats.hidden or 0).." detectado(s)" end)
     power("pw_reveal","Reveal Invisible","Destaca modelos ocultos disponíveis no cliente.","power_reveal","PODERES",function() return (powerStats.hidden or 0).." detectado(s)" end)
     local clip=G.ById.mv_noclip;clip.cat="PODERES";clip.icon="power_clip";G.POWERS_OPTIONS[#G.POWERS_OPTIONS+1]=clip
