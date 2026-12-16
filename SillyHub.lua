@@ -9,7 +9,8 @@ end
 local function SillyMain(session)
 	session.started = os.clock()
 
-local G = { ThemeSwitching = false }
+local G = { ThemeSwitching = false,
+    MurderMotion = { fling=false, recovering=false, antiPaused=false, gunPickup=false } }
 
 local restartEnvelope = session.restartEnvelope
 session.restartEnvelope = nil
@@ -7146,9 +7147,15 @@ Ext.run(function()
 		register(opt)
 	end
 
-	local FL = { conns = {}, safe = nil, saves = 0, coll = setmetatable({}, { __mode = "k" }) }
+	local FL = { conns = {}, safe = nil, saves = 0, coll = setmetatable({}, { __mode = "k" }), paused=false }
 	G.protectSession = { effects = 0, blocks = 0, flings = function() return FL.saves end }
 	local function flOn()
+        if G.MurderMotion.fling then
+            FL.paused=true; G.MurderMotion.antiPaused=true
+            return true
+        end
+        if #FL.conns>0 then return true end
+        FL.paused=false; G.MurderMotion.antiPaused=false
 		table.insert(FL.conns, RunService.Stepped:Connect(function()
 			for _, plr in ipairs(Players:GetPlayers()) do
 				local ch = plr ~= LocalPlayer and plr.Character
@@ -7185,6 +7192,7 @@ Ext.run(function()
 		return true
 	end
 	local function flOff()
+        FL.paused=false
 		for _, c in ipairs(FL.conns) do
 			c:Disconnect()
 		end
@@ -7197,6 +7205,18 @@ Ext.run(function()
 		table.clear(FL.coll)
 		FL.safe = nil
 	end
+    -- Estado de preferência fica em Active.antifling. Durante Fling, desligamos
+    -- somente os handlers; a escolha da pessoa não é regravada ou perdida.
+    G.MurderMotion.pauseAnti=function()
+        if not Active.antifling then return end
+        flOff()
+        FL.paused=true; G.MurderMotion.antiPaused=true
+    end
+    G.MurderMotion.resumeAnti=function()
+        G.MurderMotion.antiPaused=false
+        if Destroyed or G.MurderMotion.fling then return end
+        if Active.antifling then flOn() else FL.paused=false end
+    end
 
 	local STR = { store = {}, conns = {}, list = nil }
 	local function strHum(h)
@@ -7261,6 +7281,7 @@ Ext.run(function()
 		{ id = "antifling", cat = "PROTEÇÃO", tab = "protect", title = "Anti-fling",
 		  desc = "Ninguém consegue te arremessar encostando em você",
 		  statusText = function()
+              if FL.paused then return Prefs.lang=="en" and "Paused during Fling" or "Pausado durante Fling" end
 			  return T("Ativo") .. " · " .. FL.saves .. " " .. T("arremessos bloqueados")
 		  end,
 		  custom = { on = flOn, off = flOff } },
@@ -12227,6 +12248,10 @@ Ext.run(function()
 	local syncMovementHeartbeat
 	local EXTRA = { hop=false, air=false, char=nil, lastHop=-math.huge, held={}, inputs={}, airApplied=false }
 	local function extraStep(dt, ch, hum)
+        if G.MurderMotion.fling or G.MurderMotion.gunPickup then
+            EXTRA.airApplied=false
+            return
+        end
 		if EXTRA.char~=ch then
 			EXTRA.char=ch
 			EXTRA.lastHop=-math.huge
@@ -12406,7 +12431,7 @@ Ext.run(function()
         if SPIN.conn then return true end
         SPIN.conn=RunService.Heartbeat:Connect(function(dt)
             local ch=LocalPlayer.Character;local hum=myHum();local root=ch and ch:FindFirstChild("HumanoidRootPart")
-            if not hum or hum.Health<=0 or not root or root.Anchored or Active.mv_fly or Active.mv_cfly then spinRelease();return end
+            if not hum or hum.Health<=0 or not root or root.Anchored or Active.mv_fly or Active.mv_cfly or G.MurderMotion.fling or G.MurderMotion.gunPickup then spinRelease();return end
             if SPIN.hum~=hum then spinRelease();SPIN.hum=hum;SPIN.original=hum.AutoRotate end
             hum.AutoRotate=false
             root.CFrame=root.CFrame*CFrame.Angles(0,math.rad(Ext.mv.spinSpeed)*math.clamp(dt,0,.1),0)
@@ -30234,13 +30259,22 @@ function Ext.buildMM2SkinStudio(panel, accent)
 		end
 	end
 	local function prepareReplica(anchor,target)
-		local snap={key=target.skin.key,kind=target.skin.kind,template=target.template,parts={},hidden={},sounds={},effects={},anchor=anchor,tool=target.tool,grip=target.grip,offset=target.offset,slot=target.slot,approximate=target.approximate}
+		local snap={key=target.skin.key,kind=target.skin.kind,template=target.template,parts={},hidden={},sounds={},effects={},anchor=anchor,owner=LocalPlayer.Character,tool=target.tool,grip=target.grip,offset=target.offset,slot=target.slot,approximate=target.approximate}
 		local ok,err=pcall(function()
 			local hasVisible=false
 			for _,entry in ipairs(target.template.parts) do if entry.obj.Transparency<1 and nativeMesh(entry.obj) then hasVisible=true end end
 			if not hasVisible then error("no visible mesh geometry") end
 			for _,entry in ipairs(target.template.parts) do
 				local p=entry.obj:Clone(); if not p then error("clone unavailable") end
+                -- Somente geometria/efeitos da arma: nunca transportar scripts,
+                -- Humanoids ou juntas físicas de um asset para o avatar.
+                for _,child in ipairs(p:GetDescendants()) do
+                    if child:IsA("BaseScript") or child:IsA("Humanoid")
+                        or child:IsA("AnimationController") or child:IsA("JointInstance")
+                        or child:IsA("WeldConstraint") then
+                        child:Destroy()
+                    end
+                end
 				snap.parts[#snap.parts+1]={obj=p,rel=entry.rel,name=entry.name}
 				configurePart(p); p.LocalTransparencyModifier=0; p.Name="SillyWeaponCosmetic"
 				p.CFrame=replicaFrame(anchor,target)*entry.rel
@@ -30421,7 +30455,7 @@ function Ext.buildMM2SkinStudio(panel, accent)
 		local char=LocalPlayer.Character
 		local camera=Workspace.CurrentCamera or Workspace
 		for anchor,snap in pairs(S.original) do
-			if not anchor.Parent or (snap.tool and (snap.tool.Parent~=char or snap.tool:FindFirstChild("Handle")~=anchor)) then restoreReplica(snap); S.original[anchor]=nil
+            if snap.owner~=char or not anchor.Parent or (snap.tool and (snap.tool.Parent~=char or snap.tool:FindFirstChild("Handle")~=anchor)) then restoreReplica(snap); S.original[anchor]=nil
 			else
 				for obj in pairs(snap.hidden) do
 					if not obj.Parent then snap.hidden[obj]=nil
@@ -30459,7 +30493,16 @@ function Ext.buildMM2SkinStudio(panel, accent)
 	end
 	local function renderSafely()
 		if S.closed or not S.enabled or (not next(S.selected) and not next(S.original)) then return end
-		local ok,err=pcall(function() S.syncHeld(); renderCosmetics() end)
+        -- A sincronização de ferramentas não precisa rodar 60+ vezes/segundo.
+        -- O render continua em cada frame para acompanhar a arma equipada.
+		local ok,err=pcall(function()
+            local now=os.clock()
+            if now>=(S.nextHeldSyncAt or 0) then
+                S.nextHeldSyncAt=now+.15
+                S.syncHeld()
+            end
+            renderCosmetics()
+        end)
 		if not ok then local msg=tostring(err); if S.renderError~=msg then S.renderError=msg; warn("[SillyHub / Atelier] Render: "..msg) end end
 	end
 	local renderName="SillyAtelier_"..tostring(S)
@@ -30938,6 +30981,13 @@ function Ext.buildMM2SkinStudio(panel, accent)
 	end
 	setEnabled=function(on)
 		S.enabled=on
+        if on then
+            local char=LocalPlayer.Character
+            local hum=char and char:FindFirstChildOfClass("Humanoid")
+            if hum and hum.PlatformStand and not G.MurderMotion.fling and not Active.mv_fly and not Active.mv_cfly then
+                warn("[SillyHub / Murder Skin] PlatformStand já ativo antes da troca; Skin Changer não altera Humanoid.")
+            end
+        end
 		S.setRenderActive(on)
 		if not on then table.clear(S.requested); table.clear(S.failures); restoreAll(); S.applied={}; S.lastCount=0 end
 		refreshSelection(); runUpdate(); refreshTiles(true); pruneTemplates()
@@ -31229,10 +31279,10 @@ function Ext.buildMM2SkinStudio(panel, accent)
 	track(G.FitScale:GetPropertyChangedSignal("Scale"):Connect(requestLayout))
 	local accumulator=0
 	track(LocalPlayer.CharacterRemoving:Connect(function(char)
-		S.removingCharacter=char; restoreAll(); table.clear(S.heldRetry); accumulator=0
+		S.removingCharacter=char; restoreAll(); table.clear(S.heldRetry); accumulator=0; S.nextHeldSyncAt=nil
 	end))
 	track(LocalPlayer.CharacterAdded:Connect(function()
-		S.removingCharacter=nil
+		S.removingCharacter=nil; S.nextHeldSyncAt=nil
 		if not S.closed and S.enabled then accumulator=.35 end
 	end))
 	track(RunService.Heartbeat:Connect(function(dt)
@@ -33232,16 +33282,23 @@ G.onFirstVisit("murder", function()
 				warn("[SillyHub / Fling / "..tostring(fling.active or "idle").."] "..tostring(message))
 				if notify and not Destroyed then pcall(toast,"Fling: "..tostring(message),C.Warn) end
 			end
-			local function voidGuard(on)
-				pcall(function()
-					if on then
-						if fling.fpdh==nil then fling.fpdh=Workspace.FallenPartsDestroyHeight end
-						Workspace.FallenPartsDestroyHeight=0/0
-					elseif fling.fpdh~=nil then
-						Workspace.FallenPartsDestroyHeight=fling.fpdh; fling.fpdh=nil
-					end
-				end)
-			end
+            -- Evita escrever NaN em FallenPartsDestroyHeight: valor inválido
+            -- poderia deixar a física global em estado inconsistente.
+            local function voidGuard(on)
+                if not on and fling.fpdh~=nil then
+                    pcall(function() Workspace.FallenPartsDestroyHeight=fling.fpdh end)
+                    fling.fpdh=nil
+                end
+            end
+            function fling.finishMotionGate()
+                if fling.active or fling.flinging then return end
+                G.MurderMotion.fling=false
+                G.MurderMotion.recovering=false
+                if G.MurderMotion.resumeAnti then
+                    local ok,err=pcall(G.MurderMotion.resumeAnti)
+                    if not ok then warn("[SillyHub / Fling / AntiFling] "..tostring(err)) end
+                end
+            end
 
 			local function settle(snap)
 				if not snap or LocalPlayer.Character~=snap.char or not snap.root.Parent then return end
@@ -33267,7 +33324,8 @@ G.onFirstVisit("murder", function()
 				elseif not fling.flinging then
 					restore(origin)
 				end
-				if not fling.flinging then voidGuard(false) end
+				if not fling.flinging then voidGuard(false); fling.finishMotionGate()
+                else G.MurderMotion.recovering=true end
 				if key then
 					if fling.buttons[key] then fling.buttons[key](false) else sheriffState[key]=false end
 					if not Destroyed and scheduleSave then scheduleSave() end
@@ -33275,7 +33333,7 @@ G.onFirstVisit("murder", function()
 			end
 			local function current(serial)
 				local origin=fling.origin
-				return not Destroyed and fling.active~=nil and fling.serial==serial and origin and LocalPlayer.Character==origin.char and liveRoot(LocalPlayer)==origin.root and sheriffState.autoFarm~=true and not farm.busy and not Active.antifling
+				return not Destroyed and fling.active~=nil and fling.serial==serial and origin and LocalPlayer.Character==origin.char and liveRoot(LocalPlayer)==origin.root and sheriffState.autoFarm~=true and not farm.busy
 			end
 			local function roleOfPlayer(plr)
 				local info=shotUtil.data[plr.Name]
@@ -33340,7 +33398,7 @@ G.onFirstVisit("murder", function()
 					if part:IsA("BasePart") then
 
 						oldProps[part]=part.CustomPhysicalProperties or false
-						pcall(function() part.CustomPhysicalProperties=PhysicalProperties.new(math.huge,0.3,0.5) end)
+						pcall(function() part.CustomPhysicalProperties=PhysicalProperties.new(100,0.3,0.5) end)
 					end
 				end
 				pcall(function() hum.PlatformStand=true end)
@@ -33367,7 +33425,7 @@ G.onFirstVisit("murder", function()
 				if fling.serial==serial or fling.active==nil then settle(origin) end
 				fling.recovery=nil
 				fling.flinging=false
-				if fling.active==nil then voidGuard(false) end
+				if fling.active==nil then voidGuard(false); fling.finishMotionGate() end
 				if fling.serial~=serial then return false,"sessão cancelada" end
 				if moved then return true,"alvo arremessado" end
 				return false,"alvo não saiu do lugar em 3,5 s"
@@ -33383,8 +33441,10 @@ G.onFirstVisit("murder", function()
 						local vel=root.AssemblyLinearVelocity
 						root.AssemblyLinearVelocity=vel*10000+Vector3.new(0,10000,0)
 						RunService.RenderStepped:Wait()
+                        if not current(serial) then break end
 						if root.Parent then root.AssemblyLinearVelocity=vel end
 						RunService.Stepped:Wait()
+                        if not current(serial) then break end
 						if root.Parent then root.AssemblyLinearVelocity=vel+Vector3.new(0,movel,0); movel=-movel end
 					end
 				else
@@ -33426,14 +33486,20 @@ G.onFirstVisit("murder", function()
 					end
 				end
 				if fling.serial==serial then
-					if Active.antifling then report("Anti-fling ativo: operação interrompida",true) end
 					stopFling()
 				end
 			end
 			local function toggleFling(key,v)
 				if not v then if fling.active==key then stopFling() end; return true end
 				if fling.active or fling.flinging then pcall(toast,"Desligue o Fling ativo ou aguarde a restauração.",C.Warn); return false end
-				if Active.antifling then report("conflito com Anti-fling em Proteção; nenhuma alteração automática foi feita",true); return false end
+                if Active.mv_fly or Active.mv_cfly then
+                    pcall(toast,"Desligue Fly/CFly antes de iniciar Fling.",C.Warn)
+                    return false
+                end
+                if G.MurderMotion.gunPickup then
+                    pcall(toast,"Aguarde a conclusão do Get Gun.",C.Warn)
+                    return false
+                end
 				if sheriffState.autoFarm==true or farm.busy then pcall(toast,"Desligue o Auto Farm primeiro.",C.Warn); return false end
 				if key=="flingTarget" then
 					local player=fling.selected and Players:GetPlayerByUserId(fling.selected)
@@ -33444,6 +33510,11 @@ G.onFirstVisit("murder", function()
 				if not origin then report("personagem vivo indisponível; aguarde respawn",true); return false end
 				if root.Anchored then report("personagem local ancorado",true); return false end
 				fling.serial+=1; fling.active=key; fling.origin=origin; fling.lastReport=-math.huge
+                G.MurderMotion.fling=true; G.MurderMotion.recovering=false
+                if G.MurderMotion.pauseAnti then
+                    local ok,err=pcall(G.MurderMotion.pauseAnti)
+                    if not ok then warn("[SillyHub / Fling / AntiFling] "..tostring(err)) end
+                end
 				local serial=fling.serial
 				G.defer(function()
 					local ok,err=pcall(runFling,key,serial)
@@ -33452,7 +33523,8 @@ G.onFirstVisit("murder", function()
 						if fling.recovery then restore(fling.recovery); fling.recovery=nil end
 						fling.flinging=false
 						if fling.serial==serial then stopFling() end
-						voidGuard(false); warn("[SillyHub / Fling] "..tostring(err))
+						voidGuard(false); fling.finishMotionGate()
+                        warn("[SillyHub / Fling] "..tostring(err))
 					end
 				end)
 				return true
@@ -33775,7 +33847,7 @@ G.onFirstVisit("murder", function()
 				shotUtil.onFlingData=nil
 				if fling.cleanup then fling.cleanup() end
 				if fling.recovery then restore(fling.recovery); fling.recovery=nil end
-				fling.flinging=false; stopFling(); voidGuard(false); Ext.mm2FlingDestroy=nil
+				fling.flinging=false; stopFling(); voidGuard(false); fling.finishMotionGate(); Ext.mm2FlingDestroy=nil
 			end
 			layoutFling(); repaint()
 			end
@@ -33861,9 +33933,10 @@ G.onFirstVisit("murder", function()
 				end
 				local drops=pickup.drops
 				if manual then drops={}; scanDrops(drops) end
-				local drop,part=choose(root,drops,false)
+				local drop,part=choose(root,drops,not manual)
 				if not part then if manual then toast("Nenhuma Gun derrubada disponível.",C.Warn) end; return end
 				pickup.busy=true
+                G.MurderMotion.gunPickup=true
 				G.spawn(function()
 					local origin=root.CFrame
 					local function restoreOrigin()
@@ -33899,10 +33972,14 @@ G.onFirstVisit("murder", function()
 					end)
 					restoreOrigin()
 					pickup.busy=false
+                    G.MurderMotion.gunPickup=false
 					if Destroyed then return end
 					if got then toast("Gun recebida.",C.Good)
 					elseif manual then toast("Não consegui pegar a Gun; veja se ela ainda está no mapa.",C.Warn) end
-					if pickup.active and not got then scheduleAuto(1.5) end
+                    if pickup.active and not got then
+                        pickup.tries[drop]=(pickup.tries[drop] or 0)+1
+                        scheduleAuto(1.5)
+                    end
 				end)
 			end
 			scheduleAuto=function(delay)
@@ -33942,6 +34019,7 @@ G.onFirstVisit("murder", function()
 				stopAuto()
 				if pickup.restoreOrigin then pickup.restoreOrigin() end
 				pickup.busy=false
+                G.MurderMotion.gunPickup=false
 				Ext.mm2GunPickupDestroy=nil
 			end
 			local card=Ext.card(sheriffPanel,4,cardH)
