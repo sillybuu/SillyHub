@@ -12459,13 +12459,13 @@ end)
 
 do
     local enabled, saved, stateSaved, highlights = {}, {}, {}, {}
-    local connection, forceField, char, safePosition, promptStop, promptItems
+    local connection, forceField, char, safePosition
     -- God Mode: conexoes e snapshots exclusivos, restaurados em toda transicao.
     local godState={hum=nil,activeMode=nil,healthConn=nil,diedConn=nil,touchConn=nil,
         touchParts=nil,touchFailures=0,recovering=false,adjustingMax=false,
         lastHealth=nil,lastMaxHealth=nil}
     local GOD_HEALTH_CAP=1000000000 -- limite finito: nao usar math.huge na barra de vida
-    local elapsed, promptIndex = 0, 1
+    local elapsed = 0
     local powerStats = {}
     local invisState = {}
     local modes = {
@@ -13540,6 +13540,149 @@ do
             note("pw_void",safePosition and "Posição segura registrada" or "Aguardando solo",safePosition and "on" or "busy")
         end)
     end
+    -- Instant Interact: event-driven, no repeated full-map scans on Heartbeat.
+    -- Reuse setProp/restoreObject/release for symmetric property restoration.
+    local PromptService=game:GetService("ProximityPromptService")
+    local promptGeneration=0
+    local promptSignals={}
+    local promptWatched={}
+    local promptWatchCount=0
+    local promptSeen=setmetatable({}, {__mode="k"})
+    local promptPrepared=0
+    local promptFailures=0
+
+    local function unwatchPrompt(prompt)
+        local conn=promptWatched[prompt]
+        if conn then
+            promptWatched[prompt]=nil
+            promptWatchCount=math.max(0,promptWatchCount-1)
+            conn:Disconnect()
+        end
+    end
+
+    local applyPrompt
+    local function watchPrompt(prompt)
+        if promptWatched[prompt] then return end
+        -- Only nearby, newly created or shown prompts need live listeners.
+        -- Bound listener memory even on games generating many prompts.
+        if promptWatchCount>=160 then
+            for previous in pairs(promptWatched) do
+                unwatchPrompt(previous)
+                break
+            end
+        end
+        local watchGeneration=promptGeneration
+        promptWatched[prompt]=prompt:GetPropertyChangedSignal("HoldDuration"):Connect(function()
+            if promptGeneration==watchGeneration and enabled.pw_interact and not Destroyed then
+                applyPrompt(prompt,false)
+            end
+        end)
+        promptWatchCount+=1
+    end
+
+    applyPrompt=function(prompt,watch)
+        if Destroyed or not enabled.pw_interact or not prompt
+            or not prompt:IsA("ProximityPrompt") or not prompt:IsDescendantOf(Workspace) then return end
+        local ok,current=pcall(function() return prompt.HoldDuration end)
+        if not ok then
+            promptFailures+=1
+            return
+        end
+        if current>0 then
+            -- The game may change the duration after the first application.
+            -- Remember its most recent value instead of restoring a stale one.
+            local props=saved.pw_interact and saved.pw_interact[prompt]
+            local record=props and props.HoldDuration
+            if record and record.last==0 then record.original=current end
+            if setProp("pw_interact",prompt,"HoldDuration",0) then
+                if not promptSeen[prompt] then
+                    promptSeen[prompt]=true
+                    promptPrepared+=1
+                end
+            else
+                promptFailures+=1
+            end
+        end
+        if watch then watchPrompt(prompt) end
+    end
+
+    local function stopInstantInteract()
+        promptGeneration+=1
+        for _,conn in pairs(promptSignals) do conn:Disconnect() end
+        table.clear(promptSignals)
+        for prompt in pairs(promptWatched) do unwatchPrompt(prompt) end
+        promptWatchCount=0
+        promptSeen=setmetatable({}, {__mode="k"})
+        promptPrepared=0
+        promptFailures=0
+    end
+
+    local function startInstantInteract()
+        promptGeneration+=1
+        local sessionId=promptGeneration
+        promptSeen=setmetatable({}, {__mode="k"})
+        promptPrepared=0
+        promptFailures=0
+
+        -- Register first: shown/new prompts receive immediate priority.
+        promptSignals.shown=PromptService.PromptShown:Connect(function(prompt)
+            if promptGeneration==sessionId then applyPrompt(prompt,true) end
+        end)
+        promptSignals.hidden=PromptService.PromptHidden:Connect(function(prompt)
+            if promptGeneration==sessionId then unwatchPrompt(prompt) end
+        end)
+        promptSignals.added=Workspace.DescendantAdded:Connect(function(obj)
+            if promptGeneration==sessionId and obj:IsA("ProximityPrompt") then
+                applyPrompt(obj,true)
+            end
+        end)
+        promptSignals.removing=Workspace.DescendantRemoving:Connect(function(obj)
+            if promptGeneration==sessionId and obj:IsA("ProximityPrompt") then
+                unwatchPrompt(obj)
+                restoreObject("pw_interact",obj)
+            end
+        end)
+
+        -- Prime prompts already on screen, without enumerating the whole map.
+        G.defer(function()
+            if promptGeneration~=sessionId or not enabled.pw_interact then return end
+            local character=LocalPlayer.Character
+            local root=character and character:FindFirstChild("HumanoidRootPart")
+            if root and root:IsA("BasePart") then
+                local ok,parts=pcall(function()
+                    local params=OverlapParams.new()
+                    params.FilterType=Enum.RaycastFilterType.Exclude
+                    params.FilterDescendantsInstances={character}
+                    params.MaxParts=128
+                    return Workspace:GetPartBoundsInRadius(root.Position,38,params)
+                end)
+                if ok then
+                    for i,part in ipairs(parts) do
+                        if promptGeneration~=sessionId then return end
+                        for _,child in ipairs(part:GetChildren()) do
+                            if child:IsA("ProximityPrompt") then
+                                applyPrompt(child,true)
+                            elseif child:IsA("Attachment") then
+                                for _,item in ipairs(child:GetChildren()) do
+                                    if item:IsA("ProximityPrompt") then applyPrompt(item,true) end
+                                end
+                            end
+                        end
+                        if i%32==0 then task.wait() end
+                    end
+                end
+            end
+        end)
+
+        -- One incremental pass only. Ext.visualWalk budgets work over frames
+        -- and cancels its visit predicate on disable/rapid re-enable.
+        Ext.visualWalk(Workspace,function()
+            return not Destroyed and enabled.pw_interact and promptGeneration==sessionId
+        end,function(obj)
+            if obj:IsA("ProximityPrompt") then applyPrompt(obj,false) end
+        end)
+    end
+
     local function tick(dt)
         if Destroyed then return end
         local c,h,r=alive()
@@ -13550,15 +13693,16 @@ do
             elapsed=0
             local worked,why=pcall(visibilityStep)
             if not worked and powerStats.visibilityError~=why then powerStats.visibilityError=why;warn("[Silly Hub / Powers / Visibility] "..tostring(why)) end
-            if promptItems then
-                local stop=math.min(#promptItems,promptIndex+199)
-                for i=promptIndex,stop do local p=promptItems[i];if p and p.Parent then setProp("pw_interact",p,"HoldDuration",0) end end
-                promptIndex=stop>=#promptItems and 1 or stop+1
-            end
         end
     end
     local function sync()
-        if next(enabled) and not Destroyed then if not connection then connection=RunService.Heartbeat:Connect(tick) end
+        -- Instant Interact is event-driven and does not need a Heartbeat loop.
+        local needsHeartbeat=false
+        for id in pairs(enabled) do
+            if id~="pw_interact" then needsHeartbeat=true;break end
+        end
+        if needsHeartbeat and not Destroyed then
+            if not connection then connection=RunService.Heartbeat:Connect(tick) end
         elseif connection then connection:Disconnect();connection=nil end
     end
     local function toggle(id,on)
@@ -13567,7 +13711,14 @@ do
             enabled[id]=true
             powerStats[id]=nil
             if id=="pw_interact" then
-                promptItems,promptStop=Ext.indexWorkspace(function(o) return o:IsA("ProximityPrompt") end,function(o) restoreObject(id,o) end);promptIndex=1
+                local ok,why=pcall(startInstantInteract)
+                if not ok then
+                    stopInstantInteract()
+                    enabled[id]=nil
+                    release(id)
+                    warn("[Silly Hub / Instant Interact] "..tostring(why))
+                    return false
+                end
             end
             if id=="pw_void" then safePosition=nil end
             if id=="pw_reveal" or id=="pw_anti_invis" then
@@ -13584,7 +13735,7 @@ do
         end
         if id=="pw_void" then safePosition=nil end
         if id=="pw_invisibility" then cleanupInvisibility();invisState.activeMethod=nil end
-        if id=="pw_interact" and promptStop then promptStop();promptStop=nil;promptItems=nil end
+        if id=="pw_interact" then stopInstantInteract() end
         release(id)
         if (id=="pw_reveal" or id=="pw_anti_invis")
             and (enabled.pw_reveal or enabled.pw_anti_invis) then
@@ -13625,7 +13776,10 @@ do
     power("pw_stun","Anti Stun","Recupera o estado local PlatformStand, quando permitido.","power_stun","PROTEÇÕES",localStatus)
     power("pw_freeze","Anti Freeze","Tenta liberar a raiz ancorada localmente.","power_freeze","PROTEÇÕES",localStatus)
     power("pw_trip","Anti Trip","Tenta impedir o estado local FallingDown.","power_trip","PROTEÇÕES",localStatus)
-    power("pw_interact","Instant Interact","Reduz a espera local de ProximityPrompts; o servidor pode exigir a duração original.","power_interact","UTILIDADES",function() return "Espera local" end)
+    power("pw_interact","Instant Interact","Aplica interação imediata aos ProximityPrompts exibidos e novos; o servidor pode exigir a duração original.","power_interact","UTILIDADES",function()
+        if promptFailures>0 then return string.format("%d ajustados · %d falhas",promptPrepared,promptFailures) end
+        return string.format("%d prompts ajustados",promptPrepared)
+    end)
 end
 
 Ext.waypoints={}
