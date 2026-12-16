@@ -31779,6 +31779,13 @@ G.onFirstVisit("murder", function()
 	silentHook.owner=session
 	silentHook.enabled=false
 	silentHook.knifeEnabled=false
+	-- A previous direct-input fallback has no global hook to reuse on reload.
+	-- Xeno is routed through direct input even if an older script cached a hook.
+	local isXenoEnvironment=(type(Env.executor)=="string" and Env.executor:lower():find("xeno",1,true)~=nil)
+		or type(rawget(GENV,"Xeno"))=="table" or type(Xeno)=="table"
+	if silentHook.method=="direct-input" or isXenoEnvironment then silentHook.installed=false end
+	silentHook.directInput=false
+	local syncDirectInput=function() end
 	do
 		local cache={}
 		local function refresh()
@@ -31786,7 +31793,11 @@ G.onFirstVisit("murder", function()
 			local char=LocalPlayer.Character
 			cache.char=char; cache.knifeRemote=nil; cache.knifeRoot=nil; cache.knifeHum=nil; cache.knifeTool=nil; cache.knifeFire=nil
 			cache.gunRemote=nil; cache.gunRoot=nil; cache.gunHum=nil; cache.gunTool=nil; cache.gunKind=nil
-			if not char then shotUtil.stopKnifePrediction(); shotUtil.stopSilentPrediction(); return end
+			if not char then
+				shotUtil.stopKnifePrediction(); shotUtil.stopSilentPrediction()
+				syncDirectInput(cache)
+				return
+			end
 			if silentHook.knifeEnabled then
 				local knife=char:FindFirstChild("Knife")
 				local events=knife and knife:IsA("Tool") and knife:FindFirstChild("Events")
@@ -31809,6 +31820,7 @@ G.onFirstVisit("murder", function()
 					cache.gunRoot=root; cache.gunHum=root and root.Parent and root.Parent:FindFirstChildOfClass("Humanoid")
 				end
 			end
+			syncDirectInput(cache)
 		end
 		local function updatePredictions()
 			if Destroyed then return end
@@ -31817,6 +31829,7 @@ G.onFirstVisit("murder", function()
 		end
 		function shotUtil.stopSilentCache()
 			if cache.connection then cache.connection:Disconnect(); Connections[cache.connection]=nil; cache.connection=nil end
+			syncDirectInput(nil)
 			table.clear(cache)
 			shotUtil.stopKnifePrediction(); shotUtil.stopSilentPrediction()
 		end
@@ -31874,40 +31887,149 @@ G.onFirstVisit("murder", function()
 			return args
 		end
 	end
+	-- Xeno and limited-UNC executors may not support outgoing remote hooks.
+	-- This fallback uses ordinary input + the already-known MM2 remotes, only on PC.
+	-- The original namecall path is unchanged for Delta/Vortex and other full-hook executors.
+	local direct={originals=setmetatable({},{__mode="k"}),nextGun=0,nextKnife=0,connection=nil,warned=false}
+	local function restoreDirectTool(tool)
+		local saved=direct.originals[tool]
+		if saved==nil then return end
+		direct.originals[tool]=nil
+		if typeof(tool)=="Instance" then pcall(function() tool.ManualActivationOnly=saved end) end
+	end
+	syncDirectInput=function(cache)
+		local desired={}
+		if silentHook.directInput and not Destroyed and cache and cache.char==LocalPlayer.Character then
+			if silentHook.enabled and cache.gunTool and cache.gunRemote and cache.gunRoot then desired[cache.gunTool]=true end
+			if silentHook.knifeEnabled and cache.knifeTool and cache.knifeRemote and cache.knifeRoot then desired[cache.knifeTool]=true end
+		end
+		for tool in pairs(direct.originals) do if not desired[tool] then restoreDirectTool(tool) end end
+		for tool in pairs(desired) do
+			if tool.Parent==cache.char then
+				if direct.originals[tool]==nil then
+					local ok,originalValue=pcall(function() return tool.ManualActivationOnly end)
+					if ok then
+						local applied=pcall(function() tool.ManualActivationOnly=true end)
+						if applied and tool.ManualActivationOnly==true then
+							direct.originals[tool]=originalValue
+						elseif not direct.warned then
+							direct.warned=true
+							warn("[SillyHub / MM2 Silent] O executor não conseguiu bloquear o disparo nativo; fallback suspenso para evitar tiros duplicados.")
+						end
+					end
+				end
+			end
+		end
+	end
+	local function directSilentShot()
+		if not silentHook.directInput or Destroyed or not (silentHook.enabled or silentHook.knifeEnabled) then return end
+		local char=LocalPlayer.Character
+		local hum=char and char:FindFirstChildOfClass("Humanoid")
+		if not (char and hum and hum.Health>0) then return end
+		local gun=char:FindFirstChild(sheriffToolName)
+		local knife=char:FindFirstChild("Knife")
+		local useGun=silentHook.enabled and gun and gun:IsA("Tool") and direct.originals[gun]~=nil
+		local useKnife=silentHook.knifeEnabled and knife and knife:IsA("Tool") and direct.originals[knife]~=nil
+		if not (useGun or useKnife) then return end
+		local now=os.clock()
+		local tool=useGun and gun or knife
+		if not tool.Enabled then return end
+		local root=char:FindFirstChild("HumanoidRootPart")
+		if not root then return end
+		if useGun then
+			if now<direct.nextGun then return end
+			local remote=getGunRemote(gun)
+			local target,mchar=findMurderer()
+			local mh=mchar and mchar:FindFirstChildOfClass("Humanoid")
+			if not (remote and target and mh and mh.Health>0) then return end
+			local pos=target.Position
+			if sheriffState.silentPrediction then
+				shotUtil.sampleSilent(target,mh,char,gun)
+				pos=shotUtil.predictSilent(target,pos)
+			end
+			if (pos-root.Position).Magnitude<0.5 then return end
+			direct.nextGun=now+SHOOT_COOLDOWN
+			local ok,result=pcall(function()
+				if remote:IsA("RemoteEvent") then
+					local ray=root:FindFirstChild("GunRaycastAttachment")
+					local origin=ray and ray:IsA("Attachment") and ray.WorldCFrame or root.CFrame
+					remote:FireServer(origin,CFrame.new(pos))
+				else
+					return remote:InvokeServer(1,pos,SHOOT_TOKEN)
+				end
+			end)
+			if not ok then warn("[SillyHub / MM2 Silent / Xeno] Gun: "..tostring(result))
+			elseif result==false then warn("[SillyHub / MM2 Silent / Xeno] O servidor recusou o tiro.") end
+		elseif useKnife then
+			if now<direct.nextKnife then return end
+			local events=knife:FindFirstChild("Events")
+			local remote=events and events:FindFirstChild("KnifeThrown")
+			local target=silentHook.getKnifeRoot and silentHook.getKnifeRoot()
+			if not (remote and remote:IsA("RemoteEvent") and target) then return end
+			local mh=target.Parent and target.Parent:FindFirstChildOfClass("Humanoid")
+			if not (mh and mh.Health>0) then return end
+			local pos=target.Position
+			if sheriffState.knifePrediction then
+				shotUtil.sampleKnife(target,mh,char,knife)
+				pos=shotUtil.predictKnife(target,pos)
+			end
+			if (pos-root.Position).Magnitude<0.5 then return end
+			direct.nextKnife=now+0.55
+			local ok,err=pcall(function()
+				remote:FireServer(CFrame.new(root.Position),CFrame.new(pos))
+			end)
+			if not ok then warn("[SillyHub / MM2 Silent / Xeno] Knife: "..tostring(err)) end
+		end
+	end
+	local function enableDirectInput()
+		if touch then return false end
+		if not direct.connection then
+			direct.connection=track(UserInputService.InputBegan:Connect(function(input)
+				if input.UserInputType~=Enum.UserInputType.MouseButton1 then return end
+				if G.isOpen or GuiService.MenuIsOpen or UserInputService:GetFocusedTextBox() then return end
+				G.spawn(directSilentShot)
+			end))
+		end
+		silentHook.installed=true
+		silentHook.method="direct-input"
+		silentHook.directInput=true
+		warn("[SillyHub / MM2 Silent] Modo de compatibilidade ativado: disparos por input direto, sem hooks de remote.")
+		return true
+	end
 	local function installSilentHook(kind)
 		if kind~="gun" and kind~="knife" then return false end
 		if silentHook.installed then return true end
 		local hm=asFn(hookmetamethod,"hookmetamethod")
 		local getMethod=asFn(getnamecallmethod,"getnamecallmethod")
 		local wrap=asFn(newcclosure,"newcclosure")
-		if not (hm and getMethod) then
-			warn("[SillyHub / Silent Aim] hookmetamethod/getnamecallmethod indisponíveis; tiro manual preservado.")
-			return false
-		end
-		local old
-		local function callback(self,...)
-			if (silentHook.enabled or silentHook.knifeEnabled) and silentHook.rewrite then
-				local ok,method=pcall(getMethod)
-				if ok and (method=="FireServer" or method=="InvokeServer") then
-					local pass,args,member=pcall(silentHook.rewrite,method,self,...)
-					if pass and args then
-						if type(member)=="function" then return member(self,table.unpack(args,1,args.n)) end
-						return old(self,table.unpack(args,1,args.n))
+		if isXenoEnvironment then return enableDirectInput() end
+		if hm and getMethod then
+			local old
+			local function callback(self,...)
+				if (silentHook.enabled or silentHook.knifeEnabled) and silentHook.rewrite then
+					local ok,method=pcall(getMethod)
+					if ok and (method=="FireServer" or method=="InvokeServer") then
+						local pass,args,member=pcall(silentHook.rewrite,method,self,...)
+						if pass and args then
+							if type(member)=="function" then return member(self,table.unpack(args,1,args.n)) end
+							return old(self,table.unpack(args,1,args.n))
+						end
 					end
 				end
+				return old(self,...)
 			end
-			return old(self,...)
+			local hook=callback
+			if wrap then local ok,fn=pcall(wrap,callback); if ok and type(fn)=="function" then hook=fn end end
+			local ok,previous=pcall(hm,game,"__namecall",hook)
+			if ok and type(previous)=="function" then
+				old=previous
+				silentHook.installed=true; silentHook.method="hookmetamethod __namecall"
+				return true
+			end
+			warn("[SillyHub / Silent Aim] hookmetamethod falhou: "..tostring(previous))
 		end
-		local hook=callback
-		if wrap then local ok,fn=pcall(wrap,callback); if ok and type(fn)=="function" then hook=fn end end
-		local ok,previous=pcall(hm,game,"__namecall",hook)
-		if not ok or type(previous)~="function" then
-			warn("[SillyHub / Silent Aim] Instalação do hook não confirmada: "..tostring(previous))
-			return false
-		end
-		old=previous
-		silentHook.installed=true; silentHook.method="hookmetamethod __namecall"
-		return true
+		-- No hook API is required for the desktop direct-input path.
+		return enableDirectInput()
 	end
 	do
 		local cardH=touch and 96 or 84
@@ -34174,6 +34296,8 @@ G.onFirstVisit("murder", function()
 		shotUtil.stopPrediction(); shotUtil.stopSilentCache()
 		if silentHook.owner==session then
 			silentHook.enabled=false; silentHook.knifeEnabled=false
+			silentHook.directInput=false
+			syncDirectInput(nil)
 			silentHook.getRoot=nil; silentHook.getKnifeRoot=nil; silentHook.rewrite=nil; silentHook.owner=nil
 		end
 		if not running then return end
