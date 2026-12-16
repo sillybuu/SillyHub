@@ -195,6 +195,18 @@ local Env = {
 	setclipboard = asFn(setclipboard, "setclipboard") or asFn(toclipboard, "toclipboard"),
 	touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
 }
+-- Executor compatibility: do not change native functions that already work.
+-- Some builds implement readfile/writefile but omit the optional isfile helper.
+-- A successful read is enough to detect an existing file on those builds.
+if not Env.isfile and Env.readfile then
+    Env.isfile = function(path)
+        if type(path) ~= "string" or path == "" then return false end
+        local ok, contents = pcall(Env.readfile, path)
+        return ok and type(contents) == "string"
+    end
+end
+-- Keep sethiddenproperty unchanged: per the sUNC contract, a false return
+-- can mean a successful write to a non-hidden property, not an error.
 Env.canSave = Env.writefile ~= nil and Env.readfile ~= nil and Env.isfile ~= nil
 
 Env.lite = UserInputService.TouchEnabled and not UserInputService.MouseEnabled
@@ -1721,6 +1733,19 @@ ICON_DATA.studio_hd10_shaders4 = "/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAQCAwMDAgQDAw
 				ok, id = pcall(Env.getcustomasset, path)
 			end
 		end
+        -- On some desktop executors file I/O works, but makefolder does not.
+        -- Try a flat filename only if the normal, unchanged atlas path failed.
+        if not (ok and type(id) == "string" and id ~= "") then
+            local suffix = (name=="hud_twilight_v1" or name:sub(1,12)=="studio_hd10_") and ".jpg" or ".png"
+            local flatPath = "SillyOptimizer_" .. name .. "_" .. assetVersion .. suffix
+            local okWrite, writeResult = pcall(Env.writefile, flatPath, b64decode(data))
+            if okWrite and writeResult ~= false then
+                local okAsset, flatId = pcall(Env.getcustomasset, flatPath)
+                if okAsset and type(flatId) == "string" and flatId ~= "" then
+                    ok, id = true, flatId
+                end
+            end
+        end
 		if ok and type(id) == "string" and id ~= "" then
 			Ext.iconIds[name] = id
 
@@ -16878,8 +16903,9 @@ G.onFirstVisit("players", function()
 
 	local function setClipboard(value)
 		if not Env.setclipboard then toast("Clipboard indisponível neste executor", C.Warn); return end
-		local ok = pcall(Env.setclipboard, tostring(value))
-		toast(ok and "Copiado para a área de transferência" or "Não foi possível copiar", ok and C.Good or C.Warn)
+        local ok, result = pcall(Env.setclipboard, tostring(value))
+        local copied = ok and result ~= false
+		toast(copied and "Copiado para a área de transferência" or "Não foi possível copiar", copied and C.Good or C.Warn)
 	end
 
 	local function stopSpectate()
@@ -18243,23 +18269,67 @@ Ext.run(function()
 	local A = tab.accent
 
 	local REQ = asFn(request, "request") or asFn(http_request, "http_request")
+    local HTTP_GET
+    -- Preserve request's existing precedence. Other UNC variants are fallbacks.
 	pcall(function()
-		REQ = REQ or (type(syn) == "table" and asFn(syn.request)) or (type(fluxus) == "table" and asFn(fluxus.request))
+        local synNamespace = type(syn) == "table" and syn or rawget(GENV, "syn")
+        local fluxusNamespace = type(fluxus) == "table" and fluxus or rawget(GENV, "fluxus")
+        REQ = REQ or (type(synNamespace) == "table" and asFn(synNamespace.request))
+            or (type(fluxusNamespace) == "table" and asFn(fluxusNamespace.request))
+        if not REQ then
+            local httpNamespace = rawget(GENV, "http")
+            if type(httpNamespace) ~= "table" then httpNamespace = http end
+            if type(httpNamespace) == "table" then
+                REQ = asFn(httpNamespace.request)
+                HTTP_GET = asFn(httpNamespace.get)
+            end
+        end
 	end)
 	local function httpGet(url)
 		local lastErr = "sem resposta"
+        local function decodeResponse(res)
+            if type(res) == "string" and res ~= "" then return res end
+            if type(res) ~= "table" then return nil end
+            local code = tonumber(res.StatusCode or res.status_code or res.Status or res.status)
+            if code == 429 then
+                lastErr = "muitas buscas, espere alguns segundos"
+                return nil
+            end
+            if code and (code < 200 or code >= 300) then
+                lastErr = "HTTP " .. tostring(code)
+                return nil
+            end
+            if res.Success == false or res.success == false then
+                lastErr = "requisição recusada"
+                return nil
+            end
+            local body = res.Body or res.body or res.Data or res.data
+            return type(body) == "string" and body ~= "" and body or nil
+        end
 		if REQ then
-			local ok, res = pcall(REQ, { Url = url, Method = "GET", Headers = { ["Accept"] = "application/json" } })
-			if ok and type(res) == "table" and type(res.Body) == "string" and res.Body ~= "" then
-				if (res.StatusCode or 200) == 429 then
-					lastErr = "muitas buscas, espere alguns segundos"
-				else
-					return res.Body
-				end
-			elseif not ok then
-				lastErr = tostring(res)
-			end
+            local attempts = {
+                {Url = url, Method = "GET", Headers = { ["Accept"] = "application/json" }},
+                {url = url, method = "GET", headers = { ["Accept"] = "application/json" }},
+            }
+            for _, args in ipairs(attempts) do
+                local ok, res = pcall(REQ, args)
+                if ok then
+                    local body = decodeResponse(res)
+                    if body then return body end
+                else
+                    lastErr = tostring(res)
+                end
+            end
 		end
+        if HTTP_GET then
+            local ok, res = pcall(HTTP_GET, url)
+            if ok then
+                local body = decodeResponse(res)
+                if body then return body end
+            else
+                lastErr = tostring(res)
+            end
+        end
 		for _, m in ipairs({ "HttpGet", "HttpGetAsync" }) do
 			local ok, res = pcall(function()
 				return game[m](game, url)
@@ -18290,8 +18360,15 @@ Ext.run(function()
 			end
 		end
 
+        -- Prefer the existing HttpGet on full-UNC executors, then the shared
+        -- request bridge when that member is missing or blocked.
 		local ok, body = pcall(function() return game:HttpGet(G.UPDATE_URL) end)
-		return ok and type(body) == "string" and body:match(pattern) or nil
+        if ok and type(body) == "string" then
+            local found = body:match(pattern)
+            if found then return found end
+        end
+        local fallback = httpGet(G.UPDATE_URL)
+        return type(fallback) == "string" and fallback:match(pattern) or nil
 	end
 
 	-- Shared exact-destination attempts
@@ -18368,12 +18445,53 @@ Ext.run(function()
 
 	local function teleport(placeId,jobId)
 		if type(placeId)~="number" or placeId<=0 or type(jobId)~="string" or not jobId:find("%S") then return false end
-		pcall(function()
-			local q = asFn(queue_on_teleport, "queue_on_teleport") or (type(syn) == "table" and asFn(syn.queue_on_teleport))
-			if q then
-				q('loadstring(game:HttpGet("' .. G.UPDATE_URL .. '"))()')
-			end
-		end)
+        pcall(function()
+            local synNamespace = type(syn) == "table" and syn or rawget(GENV, "syn")
+            local fluxusNamespace = type(fluxus) == "table" and fluxus or rawget(GENV, "fluxus")
+            local q = asFn(queue_on_teleport, "queue_on_teleport")
+                or asFn(queueonteleport, "queueonteleport")
+                or (type(synNamespace) == "table" and (asFn(synNamespace.queue_on_teleport) or asFn(synNamespace.queueonteleport)))
+                or (type(fluxusNamespace) == "table" and asFn(fluxusNamespace.queue_on_teleport))
+            if q then
+                -- Queued scripts run in a fresh VM after joining the next server.
+                -- The bootstrap must therefore contain its own HTTP fallback.
+                local bootstrap = string.format([[
+local url = %q
+local source
+local ok, result = pcall(function() return game:HttpGet(url) end)
+if ok and type(result) == "string" and result ~= "" then source = result end
+if not source then
+    local env = {}
+    if type(getgenv) == "function" then
+        local envOk, value = pcall(getgenv)
+        if envOk and type(value) == "table" then env = value end
+    end
+    local r = request or http_request or env.request or env.http_request
+    local synNamespace = type(syn) == "table" and syn or env.syn
+    local httpNamespace = type(http) == "table" and http or env.http
+    if type(r) ~= "function" and type(synNamespace) == "table" then r = synNamespace.request end
+    if type(r) ~= "function" and type(httpNamespace) == "table" then r = httpNamespace.request end
+    if type(r) == "function" then
+        local good, response = pcall(r, {Url = url, Method = "GET"})
+        if good then
+            if type(response) == "string" then source = response end
+            if type(response) == "table" then
+                local status = tonumber(response.StatusCode or response.status_code)
+                if not status or (status >= 200 and status < 300) then
+                    source = response.Body or response.body
+                end
+            end
+        end
+    end
+end
+if type(source) == "string" and type(loadstring) == "function" then
+    local f = loadstring(source)
+    if type(f) == "function" then f() end
+end
+]], G.UPDATE_URL)
+                q(bootstrap)
+            end
+        end)
 		local ok,err=pcall(function()
 			TeleportService:TeleportToPlaceInstance(placeId,jobId,LocalPlayer)
 		end)
@@ -27471,10 +27589,23 @@ G.onFirstVisit("compat", function()
 	Button(repRow.frame, { text = "Copiar", style = "tinted", accent = A, size = UDim2.fromOffset(100, Env.touch and 42 or 34), anchor = Vector2.new(1, 0.5), position = UDim2.new(1, -16, 0.5, 0) }).Activated:Connect(function()
 		local lines = { "Silly Hub v" .. VERSION .. " · " .. tostring(Env.executor or "?") .. " · place " .. tostring(game.PlaceId) }
 		local fns = {}
-		for _, k in ipairs({ "setfpscap", "writefile", "gethui", "setfflag", "getfflag", "sethiddenproperty", "getcustomasset", "setclipboard" }) do
+		for _, k in ipairs({ "setfpscap", "writefile", "readfile", "isfile", "gethui", "setfflag", "getfflag", "sethiddenproperty", "gethiddenproperty", "getcustomasset", "setclipboard" }) do
 			fns[#fns + 1] = k .. "=" .. (Env[k] and "sim" or "não")
 		end
 		lines[#lines + 1] = table.concat(fns, " ")
+        local apiFunctions = {
+            hookmetamethod = hookmetamethod, getnamecallmethod = getnamecallmethod,
+            newcclosure = newcclosure, request = request, http_request = http_request,
+            firetouchinterest = firetouchinterest, queue_on_teleport = queue_on_teleport,
+            queueonteleport = queueonteleport,
+        }
+        local apiNames = {"hookmetamethod", "getnamecallmethod", "newcclosure", "request", "http_request", "firetouchinterest", "queue_on_teleport", "queueonteleport"}
+        local apiResults={}
+        for _,apiName in ipairs(apiNames) do
+            apiResults[#apiResults+1]=apiName .. "=" .. (asFn(apiFunctions[apiName],apiName) and "sim" or "não")
+        end
+        lines[#lines+1]="APIs complementares: " .. table.concat(apiResults, " ")
+        lines[#lines+1]="Observação: detecção de funções não garante sua execução neste cliente."
 		local okId, idn = pcall(function()
 			local f = asFn(getthreadidentity, "getthreadidentity") or asFn(getidentity, "getidentity")
 			return f and f()
