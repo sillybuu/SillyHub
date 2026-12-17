@@ -22852,7 +22852,7 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
 end
 
 function Ext.buildPowers(body,A,nextOrder)
-    -- Apresentação da aba Powers. As rotinas de powers e de waypoints permanecem as originais.
+    -- Seletor compacto e pontos salvos. A seleção de modo não altera o interruptor.
     local touch=Env.touch
     -- C ja corresponde a Prefs.theme; A e o acento da propria aba Universal.
     -- O reinicio do tema reconstrói esta aba com a paleta selecionada.
@@ -22938,6 +22938,76 @@ function Ext.buildPowers(body,A,nextOrder)
     local sections={}
     local entries={}
     local updateLayout,updateSummary,openModes
+    local function tr(pt,en)
+        return Prefs.lang=="en" and en or pt
+    end
+    -- Os traços evitam glifos ausentes nas fontes de alguns aparelhos.
+    local function glyph(parent,kind,position,color,z)
+        local g=frame(parent,kind,position,UDim2.fromOffset(16,16),color,nil,z)
+        g.AnchorPoint=Vector2.new(.5,.5)
+        g.BackgroundTransparency=1
+        local function bar(x,y,w,angle)
+            local f=frame(g,"Line",UDim2.fromOffset(x,y),UDim2.fromOffset(w,2),color,"full",z)
+            f.AnchorPoint=Vector2.new(.5,.5)
+            f.Rotation=angle
+        end
+        if kind=="Check" then bar(4.5,10,7,44);bar(10.5,8,12,-47)
+        else bar(5.5,8,8,43);bar(10.5,8,8,-43) end
+        return g
+    end
+    local function modeChip(button,title,opt,api)
+        local normal=surface2:Lerp(white,.075)
+        local chip=frame(button,"CurrentMode",UDim2.new(),UDim2.fromOffset(116,33),normal,7,6)
+        local edge=stroke(line:Lerp(white,.15),1,.25)
+        edge.Parent=chip
+        local caption=label(chip,"",UDim2.fromOffset(9,1),UDim2.new(1,-34,1,-2),F.Semi,12,white,7)
+        caption.TextWrapped=true
+        caption.TextTruncate=Enum.TextTruncate.None
+        Ext.fitCaption(caption,10)
+        local arrow=glyph(chip,"Chevron",UDim2.new(1,-14,.5,0),accent,7)
+        local hovering,opened=false,false
+        local function tint()
+            if Destroyed then return end
+            local weight=opened and .2 or (hovering and .1 or 0)
+            animate(chip,.12,{BackgroundColor3=normal:Lerp(accent,weight)})
+            animate(edge,.12,{Color=(opened or hovering) and accent or line:Lerp(white,.15)})
+        end
+        if not touch then
+            button.MouseEnter:Connect(function() hovering=true;tint() end)
+            button.MouseLeave:Connect(function() hovering=false;tint() end)
+        end
+        api.chip=chip
+        function api.Opened(on)
+            opened=on
+            hovering=false
+            animate(arrow,.14,{Rotation=on and 180 or 0})
+            tint()
+        end
+        function api.Fit(width)
+            local stacked=width<317
+            local w=math.clamp(math.floor(width*.315),108,144)
+            title.Size=stacked and UDim2.new(1,-3,0,23) or UDim2.new(1,-w-10,1,0)
+            chip.Position=stacked and UDim2.fromOffset(0,23) or UDim2.new(1,-w-3,.5,-17)
+            chip.Size=stacked and UDim2.new(1,-4,0,29) or UDim2.fromOffset(w,34)
+        end
+        function api.SetMode(i)
+            if not opt.choices[i] or api.modeIndex==i then return end
+            api.modeIndex=i
+            caption.Text=tostring(opt.choices[i])
+        end
+        api.SetMode(opt.choiceIndex or 1)
+        api.Fit(370)
+        Ext.fitCaption(title,11)
+        local old=opt.stepper
+        if old and old.listeners then
+            table.insert(old.listeners,api.SetMode)
+        else
+            opt.stepper={Set=function(i,silent)
+                api.SetMode(i)
+                if old and old.Set then old.Set(i,silent) end
+            end}
+        end
+    end
 
     for index,category in ipairs(categories) do
         local section=frame(root,"PowersGroup"..index,UDim2.new(),UDim2.fromOffset(1,1),cardSurface,16,2)
@@ -22982,12 +23052,7 @@ function Ext.buildPowers(body,A,nextOrder)
                 iconHolder.Position=UDim2.fromOffset(14,math.floor((itemH-24)/2))
                 iconHolder.ZIndex=4
                 local titleButton=click(row,"",UDim2.fromOffset(48,0),UDim2.new(1,-111,1,0),nil,nil,4)
-                local name=label(titleButton,opt.title,UDim2.fromOffset(0,0),UDim2.new(1,opt.choices and -52 or -4,1,0),F.Semi,touch and 14 or 15,white,5)
-                name.TextScaled=false
-                if opt.choices then
-                    local mode=label(titleButton,"Modo  ⌄",UDim2.new(1,-58,0,0),UDim2.fromOffset(58,itemH),F.Reg,11,muted,5)
-                    mode.TextXAlignment=Enum.TextXAlignment.Right
-                end
+                local name=label(titleButton,opt.title,UDim2.new(),UDim2.new(1,-4,1,0),F.Semi,touch and 14 or 15,white,5)
                 local switchHit=click(row,"",UDim2.new(1,-62,0,0),UDim2.fromOffset(62,itemH),nil,nil,5)
                 local trackSwitch=frame(switchHit,"Track",UDim2.new(.5,-22, .5,-13),UDim2.fromOffset(45,26),inactive,"full",6)
                 local knob=frame(trackSwitch,"Knob",UDim2.fromOffset(3,3),UDim2.fromOffset(20,20),white,"full",7)
@@ -23015,6 +23080,7 @@ function Ext.buildPowers(body,A,nextOrder)
                 end
                 function rowAPI.Set(v)
                     if value~=(v==true) then paint(v) end
+                    if rowAPI.SetMode then rowAPI.SetMode(opt.choiceIndex) end
                     if updateSummary then updateSummary() end
                 end
                 function rowAPI.SetLocked(v)
@@ -23042,13 +23108,9 @@ function Ext.buildPowers(body,A,nextOrder)
                 paint(Active[opt.id] and not rowAPI.locked,true)
                 switchHit.Activated:Connect(rowAPI.Toggle)
                 titleButton.Activated:Connect(function()
-                    if opt.choices then openModes(opt) else rowAPI.Toggle() end
+                    if opt.choices then openModes(opt,rowAPI) else rowAPI.Toggle() end
                 end)
-                if opt.choices then
-                    opt.stepper={Set=function(i)
-                        rowAPI.modeIndex=i
-                    end}
-                end
+                if opt.choices then modeChip(titleButton,name,opt,rowAPI) end
                 sec.rows[#sec.rows+1]=rowAPI
                 entries[#entries+1]={opt=opt,api=rowAPI,section=sec}
                 G.registerRow(opt.id,rowAPI)
@@ -23122,6 +23184,10 @@ function Ext.buildPowers(body,A,nextOrder)
             -- UDim2 relativo impede que as colunas ultrapassem a borda do root.
             local colScale=two and .5 or 1
             local colOffset=two and -(inset+gap/2) or -2*inset
+            local rowWidth=colScale*width+colOffset-2
+            for _,api in ipairs(sec.rows) do
+                if api.Fit then api.Fit(rowWidth) end
+            end
             animate(sec.frame,duration,{Size=UDim2.new(colScale,colOffset,0,sec.targetHeight)},not smooth)
             local groupTween=animate(sec.group,duration,{Size=UDim2.new(1,-2,0,rowsH)},not smooth)
             animate(sec.arrow,.19,{Rotation=sec.category.open and 180 or 0},not smooth)
@@ -23172,267 +23238,453 @@ function Ext.buildPowers(body,A,nextOrder)
     end
     track(G.FitScale:GetPropertyChangedSignal("Scale"):Connect(function() updateLayout(false) end))
 
-    -- Janela da aba (não aparece nas outras sub-abas).
+    -- A camada de seleção fica por cima da rolagem e usa coordenadas locais da página.
     local page=G.Pages[G.TI.universal]
     local shade=frame(page,"PowersModalBackdrop",UDim2.new(),UDim2.fromScale(1,1),dark:Lerp(C.Black,.6),nil,70)
     shade.Visible=false
-    shade.BackgroundTransparency=.20
     shade.Active=true
     local dismiss=click(shade,"",UDim2.new(),UDim2.fromScale(1,1),nil,nil,71)
-    local popup=make("CanvasGroup",{
-        Name="PowersModal",Position=UDim2.new(.5,0,.5,0),
-        Size=UDim2.fromOffset(620,470),BackgroundColor3=dark,
-        BorderSizePixel=0,ZIndex=72,Active=true,GroupTransparency=0,Parent=shade,
-    },{corner(20),stroke(line,1,.18)})
-    popup.AnchorPoint=Vector2.new(.5,.5)
+    local popup=make("CanvasGroup",{Name="PowersModal",BackgroundColor3=surface,Active=true,
+        BorderSizePixel=0,GroupTransparency=0,ZIndex=72,Parent=shade},{corner(12),stroke(line:Lerp(white,.12),1,.2)})
     local popupScale=make("UIScale",{Scale=1,Parent=popup})
-    local modalVersion=0
+    local canFade=popup:IsA("CanvasGroup")
+    local header=label(popup,"",UDim2.fromOffset(15,0),UDim2.new(1,-145,0,48),F.Bold,15,white,74)
+    Ext.fitCaption(header,11)
+    local countLabel=label(popup,"",UDim2.new(1,-123,0,0),UDim2.fromOffset(75,48),F.Semi,11,muted,74)
+    countLabel.TextXAlignment=Enum.TextXAlignment.Right
+    local closeButton=click(popup,"×",UDim2.new(1,-45,0,1),UDim2.fromOffset(44,44),nil,nil,76)
+    closeButton.TextSize=23
+    closeButton.TextColor3=muted
+    divider(popup,47,74)
+    local modePane=make("ScrollingFrame",{Name="ModeOptions",Position=UDim2.fromOffset(7,54),
+        Size=UDim2.new(1,-14,1,-61),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,
+        ScrollBarImageColor3=accent,ScrollingDirection=Enum.ScrollingDirection.Y,CanvasSize=UDim2.new(),
+        ClipsDescendants=true,ZIndex=73,Visible=false,Parent=popup})
+    local pointsPane=frame(popup,"SavedPoints",UDim2.fromOffset(12,58),UDim2.new(1,-24,1,-70),dark,nil,73)
+    pointsPane.BackgroundTransparency=1
+    pointsPane.Visible=false
+    local kind,owner,updatePanel,onDismiss
+    local generation=0
     local function closeModal(instant)
-        if not shade.Visible then return end
-        modalVersion+=1
-        local version=modalVersion
-        local smooth=instant~=true and not Prefs.reduceMotion and not G.performanceReduceMotion
-        if not smooth then
-            shade.Visible=false
-            popupScale.Scale=1
-            popup.GroupTransparency=0
-            return
+        if not kind then return end
+        generation+=1
+        local ticket=generation
+        kind=nil
+        if owner then owner.Opened(false);owner=nil end
+        if onDismiss then onDismiss() end
+        onDismiss,updatePanel=nil,nil
+        local function finish()
+            if not Destroyed and generation==ticket then
+                shade.Visible=false
+                modePane.Visible=false
+                pointsPane.Visible=false
+                modePane:ClearAllChildren()
+            end
         end
-        animate(shade,.18,{BackgroundTransparency=1})
-        animate(popupScale,.18,{Scale=.965})
-        local finishing=animate(popup,.18,{GroupTransparency=1})
-        if finishing then
-            finishing.Completed:Once(function(state)
-                if version==modalVersion and state==Enum.PlaybackState.Completed and shade.Parent then
-                    shade.Visible=false
-                    popup.GroupTransparency=0
-                    popupScale.Scale=1
-                end
-            end)
+        if instant or Prefs.reduceMotion or G.performanceReduceMotion or not G.isOpen or not Gui.Enabled then
+            finish()
         else
-            shade.Visible=false
+            animate(shade,.11,{BackgroundTransparency=1})
+            if canFade then animate(popup,.11,{GroupTransparency=1}) end
+            animate(popupScale,.11,{Scale=.975})
+            G.delay(.12,finish)
         end
     end
-    dismiss.Activated:Connect(function() closeModal() end)
-    track(root:GetPropertyChangedSignal("Visible"):Connect(function()
-        if not root.Visible then closeModal(true) end
-    end))
-    track(page:GetPropertyChangedSignal("Visible"):Connect(function()
-        if not page.Visible then closeModal(true) end
-    end))
-    local modalTitle=label(popup,"",UDim2.fromOffset(20,12),UDim2.new(1,-90,0,34),F.Bold,23,white,75)
-    local modalSub=label(popup,"",UDim2.fromOffset(21,45),UDim2.new(1,-90,0,20),F.Reg,13,muted,75)
-    local closeButton=click(popup,"×",UDim2.new(1,-59,0,15),UDim2.fromOffset(40,40),surface2,"full",76)
-    closeButton.TextSize=24
-    closeButton.Activated:Connect(function() closeModal() end)
-    hoverTint(closeButton,surface2)
-    local modePane=make("ScrollingFrame",{
-        Name="ModeOptions",Position=UDim2.fromOffset(16,82),Size=UDim2.new(1,-32,1,-99),
-        BackgroundColor3=surface,BorderSizePixel=0,ScrollBarThickness=3,
-        ScrollBarImageColor3=accent,ScrollingDirection=Enum.ScrollingDirection.Y,
-        CanvasSize=UDim2.new(),ClipsDescendants=true,ZIndex=73,Parent=popup,
-    },{corner(12),stroke(line,1,.62)})
-    local pointsPane=frame(popup,"SavedPoints",UDim2.fromOffset(16,82),UDim2.new(1,-32,1,-99),dark,nil,73)
-    pointsPane.BackgroundTransparency=1
-    local activeModeOpt
-    local function openModal(kind)
+    local function metrics()
+        local scale=math.max(.01,G.FitScale.Scale)
+        return math.floor(page.AbsoluteSize.X/scale),math.floor(page.AbsoluteSize.Y/scale),scale
+    end
+    local function present(which,layout,anchor,cleanup)
+        if kind then closeModal(true) end
+        generation+=1
+        kind,owner,updatePanel,onDismiss=which,anchor,layout,cleanup
         modePane.Visible=kind=="modes"
         pointsPane.Visible=kind=="points"
-        modalVersion+=1
+        if owner then owner.Opened(true) end
+        local smooth=G.isOpen and Gui.Enabled and not (Prefs.reduceMotion or G.performanceReduceMotion)
+        local opacity=owner and .84 or .24
+        popupScale.Scale=smooth and .975 or 1
+        if canFade then popup.GroupTransparency=smooth and 1 or 0 end
+        shade.BackgroundTransparency=smooth and 1 or opacity
         shade.Visible=true
-        local ratio=page.AbsoluteSize.X/math.max(.01,G.FitScale.Scale)
-        local h=page.AbsoluteSize.Y/math.max(.01,G.FitScale.Scale)
-        local narrow=touch or ratio<700
-        local ww=math.max(220,math.min(ratio-24,kind=="modes" and 400 or (narrow and 500 or 690)))
-        local modeHeight=activeModeOpt and (#activeModeOpt.choices*56+107) or 350
-        local hh=math.max(185,math.min(h-18,kind=="modes" and modeHeight or (narrow and 565 or 486)))
-        popup.Size=UDim2.fromOffset(ww,hh)
-        local target=narrow and UDim2.new(.5,0,1,-4) or UDim2.fromScale(.5,.5)
-        popup.AnchorPoint=Vector2.new(.5,narrow and 1 or .5)
-        local smooth=not Prefs.reduceMotion and not G.performanceReduceMotion
-        popup.Position=smooth and target+UDim2.fromOffset(0,16) or target
-        popup.GroupTransparency=smooth and 1 or 0
-        popupScale.Scale=smooth and .96 or 1
-        shade.BackgroundTransparency=smooth and 1 or .20
-        animate(shade,.19,{BackgroundTransparency=.20},not smooth)
-        animate(popup,.24,{Position=target,GroupTransparency=0},not smooth)
-        animate(popupScale,.24,{Scale=1},not smooth)
-        return ww,hh,narrow
+        layout(metrics())
+        animate(shade,.15,{BackgroundTransparency=opacity},not smooth)
+        if canFade then animate(popup,.15,{GroupTransparency=0},not smooth) end
+        animate(popupScale,.15,{Scale=1},not smooth)
     end
+    local function resizePanel()
+        if updatePanel and not Destroyed then updatePanel(metrics()) end
+    end
+    dismiss.Activated:Connect(function() closeModal() end)
+    closeButton.Activated:Connect(function() closeModal() end)
+    for _,object in ipairs({root,page,Root}) do
+        track(object:GetPropertyChangedSignal("Visible"):Connect(function()
+            if not object.Visible then closeModal(true) end
+        end))
+    end
+    track(Gui:GetPropertyChangedSignal("Enabled"):Connect(function() if not Gui.Enabled then closeModal(true) end end))
+    track(page:GetPropertyChangedSignal("AbsoluteSize"):Connect(resizePanel))
+    track(G.FitScale:GetPropertyChangedSignal("Scale"):Connect(resizePanel))
+    track(body:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+        if owner then closeModal(true) end
+    end))
+    track(UserInputService.InputBegan:Connect(function(input)
+        if kind and input.KeyCode==Enum.KeyCode.Escape and not UserInputService:GetFocusedTextBox() then closeModal() end
+    end))
 
-    openModes=function(opt)
-        activeModeOpt=opt
-        modalTitle.Text=opt.title
-        modalSub.Text="Modo de exibição"
-        local ww,hh=openModal("modes")
-        for _,child in ipairs(modePane:GetChildren()) do
-            if child:IsA("GuiObject") then child:Destroy() end
-        end
+    local describe
+    do
+        local hints={
+            pw_god={ForceField="Campo de força local", Health="Recupera vida", Hybrid="Combina as proteções",
+                ["Infinite Health"]="Eleva a vida máxima", ["HealthChanged Recovery"]="Reage à perda de vida",
+                ["Disable Dead State"]="Desativa o estado de morte", ["Joint Protection"]="Preserva articulações",
+                ["Physics Protection"]="Limita a velocidade", ["Touch Guard"]="Contato entre peças"},
+            pw_invisibility={["Void Proxy"]="Cópia local e deslocamento", ["Far Proxy"]="Cópia local distante",
+                ["Seat Weld"]="Vínculo com assento", Position="Ajuste de posição", Physics="Movimento físico",
+                ["Sleep Desync"]="Repouso experimental", ["Sender Rate"]="Taxa de envio experimental",
+                ["Bandwidth Limit"]="Limite de banda experimental", ["Origin Lock"]="Origem experimental",
+                ["WorldStep Pulse"]="Pulso de simulação"},
+            pw_ragdoll={Structural="Verifica as articulações"},
+            pw_trip={Stability="Amortece a rotação"},
+            pw_fall={Clamp="Limita a queda",Soft="Desacelera aos poucos",Predictive="Estima a distância do chão"},
+            pw_void={Checkpoint="Último piso estável",Predictive="Antecipa a queda",Emergency="Plataforma temporária"},
+            pw_knock={Linear="Movimento horizontal",Angular="Rotação",Hybrid="Movimento e rotação",
+                Resistance="Suaviza impulsos",Adaptive="Combina limites e suavização"},
+            pw_stun={PlatformStand="Libera a postura",State="Recupera o estado",Hybrid="Postura e estado",Mobility="Caminhada e salto"},
+            pw_freeze={Root="Peça central",Character="Partes do personagem",Mobility="Velocidade de caminhada",Hybrid="Corpo e mobilidade"},
+            mv_noclip={Physics="A cada simulação",Events="Quando a colisão muda",Hybrid="Simulação e eventos"}
+        }
+        local shared={State="Bloqueia o estado",Recover="Recupera a postura",Hybrid="Bloqueia e recupera"}
+        describe=function(id,key) return (hints[id] and hints[id][key]) or shared[key] end
+    end
+    openModes=function(opt,api)
+        if Destroyed or api.locked or not api.chip or not opt.choices or #opt.choices==0 then return end
+        if kind then closeModal(true) end
+        modePane:ClearAllChildren()
         local choices=opt.choices
-        local many=#choices>5
-        local optionH=many and (touch and 48 or 50) or math.max(24,math.min(57,(hh-106)/#choices))
-        modePane.CanvasPosition=Vector2.zero
-        modePane.CanvasSize=UDim2.fromOffset(0,#choices*optionH+8)
-        for i,choice in ipairs(choices) do
-            local y=(i-1)*optionH
-            local chosen=opt.choiceIndex==i
-            local btn=click(modePane,tostring(choice),UDim2.fromOffset(7,y+2),UDim2.new(1,-14,0,optionH-4),
-                chosen and surface2:Lerp(accent,.14) or surface2,10,74)
-            btn.TextColor3=chosen and accent or white
-            btn.TextXAlignment=Enum.TextXAlignment.Left
-            btn.TextSize=14
-            make("UIPadding",{PaddingLeft=UDim.new(0,17),PaddingRight=UDim.new(0,16),Parent=btn})
-            local edge=stroke(chosen and accent or line,1,chosen and .14 or .72)
-            edge.Parent=btn
-            if chosen then
-                label(btn,"✓",UDim2.new(1,-33,0,0),UDim2.fromOffset(20,btn.Size.Y.Offset),F.Bold,18,accent,75)
-            else
-                hoverTint(btn,surface2)
+        local total=#choices
+        header.Text=opt.title
+        countLabel.Text=tostring(total)..tr(" modos"," modes")
+        local options={}
+        local cell=touch and 59 or 53
+        local function place(w,h,scale)
+            local columns=total>5 and w>=456 and 2 or 1
+            local rows=math.ceil(total/columns)
+            local ww=math.min(math.max(1,w-16),columns==2 and 500 or (touch and 318 or 274))
+            local hh=math.min(math.max(1,h-16),61+rows*cell)
+            local pos=api.chip.AbsolutePosition-page.AbsolutePosition
+            local x=(pos.X+api.chip.AbsoluteSize.X)/scale-ww
+            local y=(pos.Y+api.chip.AbsoluteSize.Y)/scale+6
+            local above=pos.Y/scale-6-hh
+            if y+hh>h-8 then y=above>=8 and above or (h-hh)/2 end
+            if touch and w<456 then x=(w-ww)/2;y=h-hh-8 end
+            popup.AnchorPoint=Vector2.zero
+            popup.Position=UDim2.fromOffset(math.clamp(x,8,math.max(8,w-ww-8)),math.clamp(y,8,math.max(8,h-hh-8)))
+            popup.Size=UDim2.fromOffset(ww,hh)
+            local colW=math.floor((ww-18)/columns)
+            for i,b in ipairs(options) do
+                b.Position=UDim2.fromOffset(((i-1)%columns)*colW+2,math.floor((i-1)/columns)*cell+2)
+                b.Size=UDim2.fromOffset(colW-4,cell-4)
             end
-            btn.Activated:Connect(function()
-                animate(btn,.12,{BackgroundColor3=surface2:Lerp(accent,.25),TextColor3=accent})
-                animate(edge,.12,{Color=accent,Transparency=.08})
-                setChoice(opt,choice)
-                if scheduleSave then scheduleSave() end
-                if Prefs.reduceMotion or G.performanceReduceMotion then
-                    closeModal()
-                else
-                    local openedVersion=modalVersion
-                    G.delay(.12,function()
-                        if not Destroyed and modalVersion==openedVersion then closeModal() end
-                    end)
-                end
+            modePane.CanvasSize=UDim2.fromOffset(0,rows*cell)
+            local focus=math.floor(((opt.choiceIndex or 1)-1)/columns)*cell
+            local room=math.max(1,hh-61)
+            modePane.CanvasPosition=Vector2.new(0,math.clamp(focus-math.floor((room-cell)/2),0,math.max(0,rows*cell-room)))
+        end
+        for i,choice in ipairs(choices) do
+            local chosen=opt.choiceIndex==i
+            local fill=chosen and surface2:Lerp(accent,.18) or surface
+            local button=click(modePane,"",nil,nil,fill,7,74)
+            button.Name="Choice_"..i
+            options[i]=button
+            local hint=Prefs.lang~="en" and describe(opt.id,choice)
+            local title=label(button,tostring(choice),UDim2.fromOffset(11,hint and 3 or 0),
+                UDim2.new(1,-40,hint and 0 or 1,hint and 23 or 0),F.Semi,14,chosen and accent or white,75)
+            Ext.fitCaption(title,10)
+            if hint then
+                local help=label(button,hint,UDim2.fromOffset(11,25),UDim2.new(1,-22,1,-29),F.Reg,11,muted,75)
+                Ext.fitCaption(help,10)
+            end
+            if chosen then
+                stroke(accent,1,.5).Parent=button
+                glyph(button,"Check",UDim2.new(1,-18,.5,0),accent,76)
+            elseif not touch then hoverTint(button,fill) end
+            button.Activated:Connect(function()
+                if owner~=api or options[i]~=button or api.locked or not button.Parent then return end
+                closeModal()
+                if opt.choiceIndex~=i and setChoice(opt,choice) and scheduleSave then scheduleSave() end
             end)
         end
+        present("modes",place,api)
     end
 
-    -- Waypoints: mesmas rotinas de salvar, selecionar, visitar e excluir do original.
-    local selected=1
-    local marker
-    local function clearMarker()
-        if marker then marker:Destroy();marker=nil end
-    end
-    Ext.clearPowerWaypointMarker=clearMarker
-    local name=make("TextBox",{Text="",PlaceholderText="Nome do ponto",TextColor3=white,PlaceholderColor3=muted,Font=F.Semi,TextSize=14,ClearTextOnFocus=false,BackgroundColor3=surface2,BorderSizePixel=0,Position=UDim2.fromOffset(0,0),Size=UDim2.fromOffset(330,46),ZIndex=75,Parent=pointsPane},{corner(11),stroke(line,1,.3),pad(14,0,10,0)})
-    local saveButton=click(pointsPane,"Salvar posição",UDim2.new(1,-155,0,0),UDim2.fromOffset(155,46),accent,11,75)
-    saveButton.TextColor3=dark
-    saveButton.TextSize=13
-    hoverTint(saveButton,accent)
-    local list=make("ScrollingFrame",{Name="WaypointList",Position=UDim2.fromOffset(0,67),Size=UDim2.new(.5,-7,1,-97),BackgroundColor3=surface,BorderSizePixel=0,ScrollBarThickness=3,ScrollBarImageColor3=accent,CanvasSize=UDim2.new(),ZIndex=74,ClipsDescendants=true,Parent=pointsPane},{corner(13),stroke(line,1,.4)})
-    local details=frame(pointsPane,"WaypointDetails",UDim2.new(.5,7,0,67),UDim2.new(.5,-7,1,-97),surface,13,74)
-    stroke(line,1,.4).Parent=details
-    local pointTitle=label(details,"",UDim2.fromOffset(15,11),UDim2.new(1,-70,0,27),F.Bold,18,white,75)
-    local nextButton=click(details,"›",UDim2.new(1,-47,0,5),UDim2.fromOffset(38,36),nil,nil,75)
-    nextButton.TextSize=27
-    local coordCaption=label(details,"Coordenadas",UDim2.fromOffset(16,46),UDim2.new(1,-32,0,20),F.Reg,13,muted,75)
-    local coords=label(details,"",UDim2.fromOffset(16,68),UDim2.new(1,-32,0,36),F.Semi,13,white,75)
-    local goButton=click(details,"Ir ao ponto",UDim2.fromOffset(13,111),UDim2.new(1,-26,0,43),accent,10,75)
-    goButton.TextColor3=dark
-    local deleteButton=click(details,"Excluir ponto",UDim2.fromOffset(13,165),UDim2.new(1,-26,0,43),surface2,10,75)
-    deleteButton.TextColor3=C.Warn
-    hoverTint(goButton,accent)
-    hoverTint(deleteButton,surface2)
-    local message=label(pointsPane,"",UDim2.new(0,0,1,-22),UDim2.new(1,0,0,21),F.Reg,12,muted,75)
-    message.TextXAlignment=Enum.TextXAlignment.Center
-    local info=text({Text="",TextSize=12,TextColor3=muted,Size=UDim2.fromOffset(1,1),Visible=false,Parent=pointsPane})
-    local refresh
-    refresh=function()
-        local n=#Ext.waypoints
-        selected=math.clamp(selected,1,math.max(n,1))
-        local v=Ext.waypoints[selected]
-        info.Text=v and (selected.."/"..n.." · "..v.name.." · "..string.format("%.0f, %.0f, %.0f",v.x,v.y,v.z)) or "Nenhum ponto salvo neste mapa"
-        clearMarker()
-        if v then
-            marker=Instance.new("Attachment");marker.Name="SillyWaypoint";marker.Parent=Workspace.Terrain;marker.WorldPosition=Vector3.new(v.x,v.y+2,v.z)
-            local tag=Instance.new("BillboardGui");tag.Name="SillyWaypointLabel";tag.Size=UDim2.fromOffset(160,30);tag.AlwaysOnTop=false;tag.MaxDistance=1000;tag.Adornee=marker;tag.Parent=marker
-            local caption=Instance.new("TextLabel");caption.BackgroundTransparency=1;caption.Text=v.name;caption.Size=UDim2.fromScale(1,1);caption.TextSize=15;caption.TextColor3=A;caption.TextStrokeTransparency=.25;caption.Parent=tag
+    -- Pontos deste mapa. Uma única ficha de ações acompanha a linha expandida.
+    do
+        local points=Ext.waypoints
+        local selected,expanded,armed=1,true,nil
+        local marker,marked
+        local function clearMarker()
+            if marker then marker:Destroy() end
+            marker,marked=nil,nil
         end
-        pointsCount.Text="Pontos   "..n
-        if pointsPane.Visible then modalSub.Text=n.." de 32 · Este mapa" end
-        for _,child in ipairs(list:GetChildren()) do if child:IsA("GuiObject") then child:Destroy() end end
-        list.CanvasSize=UDim2.fromOffset(0,math.max(54,n*56))
-        for i,point in ipairs(Ext.waypoints) do
-            local chosen=i==selected
-            local b=click(list,"",UDim2.fromOffset(0,(i-1)*56),UDim2.new(1,0,0,56),surface2,nil,75)
-            b.BackgroundTransparency=chosen and 0 or 1
-            if chosen then
-                b.BackgroundColor3=surface2
-                animate(b,.20,{BackgroundColor3=surface2:Lerp(accent,.18)})
+        Ext.clearPowerWaypointMarker=clearMarker
+        local function syncMarker()
+            local v=points[selected]
+            if v==marked and marker and marker.Parent then return end
+            clearMarker()
+            if not v then return end
+            marker=Instance.new("Attachment")
+            marker.Name="SillyWaypoint"
+            marker.Parent=Workspace.Terrain
+            marker.WorldPosition=Vector3.new(v.x,v.y+2,v.z)
+            local tag=Instance.new("BillboardGui")
+            tag.Name="SillyWaypointLabel";tag.Size=UDim2.fromOffset(160,30)
+            tag.AlwaysOnTop=false;tag.MaxDistance=1000;tag.Adornee=marker;tag.Parent=marker
+            local caption=Instance.new("TextLabel")
+            caption.BackgroundTransparency=1;caption.Text=v.name;caption.Size=UDim2.fromScale(1,1)
+            caption.TextSize=15;caption.TextColor3=A;caption.TextStrokeTransparency=.25;caption.Parent=tag
+            marked=v
+        end
+        local function syncCount()
+            pointsCount.Text=tr("Pontos   ","Points   ")..#points
+            if kind=="points" then countLabel.Text=tostring(#points).." / 32" end
+        end
+        syncCount()
+        syncMarker()
+        local showPoints
+        local function buildPoints()
+            local name=make("TextBox",{
+                Name="PointName",Text="",PlaceholderText=tr("Nome do ponto","Point name"),
+                TextColor3=white,PlaceholderColor3=muted,Font=F.Reg,TextSize=14,ClearTextOnFocus=false,
+                TextXAlignment=Enum.TextXAlignment.Left,BackgroundColor3=surface2,BorderSizePixel=0,
+                Position=UDim2.new(),Size=UDim2.new(1,-162,0,44),ZIndex=75,Parent=pointsPane,
+            },{corner(8),stroke(line,1,.18),pad(12,0,10,0)})
+            local save=click(pointsPane,"",UDim2.new(1,-152,0,0),UDim2.fromOffset(152,44),accent,8,75)
+            save.Name="SavePoint"
+            save.TextColor3=C.Ink
+            save.TextSize=13
+            local list=make("ScrollingFrame",{
+                Name="WaypointList",Position=UDim2.fromOffset(0,56),Size=UDim2.new(1,0,1,-56),
+                ScrollingDirection=Enum.ScrollingDirection.Y,BackgroundTransparency=1,BorderSizePixel=0,
+                ScrollBarThickness=3,ScrollBarImageColor3=accent,CanvasSize=UDim2.new(),
+                ZIndex=74,ClipsDescendants=true,Parent=pointsPane,
+            })
+            local empty=label(list,tr("Nenhum ponto salvo neste mapa","No saved points on this map"),
+                UDim2.new(),UDim2.new(1,0,1,0),F.Semi,14,muted,76)
+            empty.TextXAlignment=Enum.TextXAlignment.Center
+            empty.TextWrapped=true
+            local nextPoint=click(popup,tr("Próximo","Next"),UDim2.new(1,-200,0,2),UDim2.fromOffset(78,44),nil,nil,75)
+            nextPoint.TextSize=12
+            nextPoint.TextColor3=accent
+            nextPoint.Visible=false
+            local rowH=touch and 56 or 52
+            local extra=88
+            local cards={}
+            local detail=frame(list,"PointActions",nil,UDim2.new(1,-26,0,extra),surface2,nil,78)
+            detail.BackgroundTransparency=1
+            local coord=label(detail,"",UDim2.new(),UDim2.new(1,0,0,25),F.Semi,12,muted,79)
+            Ext.fitCaption(coord,10)
+            local go=click(detail,"",UDim2.fromOffset(0,32),UDim2.new(.6,-4,0,44),accent,8,79)
+            local delete=click(detail,"",UDim2.new(.6,4,0,32),UDim2.new(.4,-4,0,44),surface,8,79)
+            go.Name="VisitPoint"
+            delete.Name="DeletePoint"
+            go.TextSize=13
+            delete.TextSize=13
+            Ext.fitCaption(go,10)
+            Ext.fitCaption(delete,10)
+            local height,width=240,400
+            local function currentRoot()
+                local c=LocalPlayer.Character
+                local r=c and c:FindFirstChild("HumanoidRootPart")
+                return r and r:IsA("BasePart") and r or nil
             end
-            local waypointGlyph=pictogram(b,"power_waypoint",18,chosen and accent or muted)
-            waypointGlyph.Position=UDim2.fromOffset(14,18)
-            waypointGlyph.ZIndex=76
-            label(b,point.name,UDim2.fromOffset(45,0),UDim2.new(1,-81,1,0),F.Semi,14,chosen and accent or white,76)
-            if chosen then label(b,"✓",UDim2.new(1,-29,0,0),UDim2.fromOffset(20,56),F.Bold,17,accent,76) end
-            b.Activated:Connect(function() selected=i;message.Text="";refresh() end)
+            local function distance()
+                local r=currentRoot()
+                local pos=r and r.Position
+                for i,p in ipairs(points) do
+                    local card=cards[i]
+                    if card then
+                        local d=pos and math.floor((pos-Vector3.new(p.x,p.y,p.z)).Magnitude+.5)
+                        if card.lastDistance~=d then
+                            card.lastDistance=d
+                            card.distance.Text=d and (tostring(d).." studs") or "—"
+                        end
+                    end
+                end
+            end
+            local function actions()
+                local p=points[selected]
+                detail.Visible=expanded and p~=nil
+                if not detail.Visible then return end
+                local ask=armed==p
+                coord.Text=ask and tr("Excluir este ponto?","Delete this point?") or string.format("X  %.0f     Y  %.0f     Z  %.0f",p.x,p.y,p.z)
+                coord.TextColor3=ask and C.Warn or muted
+                go.Text=ask and tr("Cancelar","Cancel") or tr("Ir ao ponto","Go to point")
+                go.BackgroundColor3=ask and surface or accent
+                go.TextColor3=ask and white or C.Ink
+                delete.Text=ask and tr("Confirmar","Confirm") or tr("Excluir","Delete")
+                delete.BackgroundColor3=ask and C.Warn or surface
+                delete.TextColor3=ask and C.Ink or C.Warn
+            end
+            local render
+            local function newCard(i)
+                local panel=frame(list,"Waypoint_"..i,UDim2.new(),UDim2.new(1,-7,0,rowH),surface2,9,75)
+                local border=stroke(line,1,.3)
+                border.Parent=panel
+                local hit=click(panel,"",UDim2.new(),UDim2.new(1,0,0,rowH),nil,nil,76)
+                local pin,image=pictogram(hit,"power_waypoint",18,muted)
+                pin.Position=UDim2.new(0,11,.5,-10)
+                pin.ZIndex=77
+                local title=label(hit,"",UDim2.fromOffset(40,0),UDim2.new(1,-174,1,0),F.Semi,14,white,77)
+                local dist=label(hit,"—",UDim2.new(1,-134,0,0),UDim2.fromOffset(96,rowH),F.Reg,12,muted,77)
+                dist.TextXAlignment=Enum.TextXAlignment.Right
+                Ext.fitCaption(dist,10)
+                local arrow=glyph(hit,"Chevron",UDim2.new(1,-18,.5,0),muted,77)
+                hit.Activated:Connect(function()
+                    if kind~="points" or not points[i] then return end
+                    armed=nil
+                    expanded=selected~=i or not expanded
+                    selected=i
+                    render(true)
+                end)
+                return {panel=panel,edge=border,image=image,title=title,distance=dist,arrow=arrow}
+            end
+            render=function(reveal)
+                local n=#points
+                selected=math.clamp(selected,1,math.max(n,1))
+                syncCount()
+                syncMarker()
+                nextPoint.Visible=n>1 and width>=376
+                header.Size=UDim2.new(1,nextPoint.Visible and -214 or -128,0,48)
+                save.Text=n>=32 and tr("Limite 32","Full 32") or
+                    (width<372 and tr("Salvar","Save") or tr("Salvar posição","Save position"))
+                save.BackgroundColor3=n>=32 and inactive or accent
+                save.TextColor3=n>=32 and white or C.Ink
+                empty.Visible=n==0
+                local y,top,bottom=2,0,0
+                for i,p in ipairs(points) do
+                    local card=cards[i]
+                    if not card then card=newCard(i);cards[i]=card end
+                    local chosen=i==selected
+                    local open=chosen and expanded
+                    local h=rowH+(open and extra or 0)
+                    card.panel.Visible=true
+                    card.panel.Position=UDim2.fromOffset(2,y)
+                    card.panel.Size=UDim2.new(1,-8,0,h)
+                    card.panel.BackgroundColor3=chosen and surface2:Lerp(accent,.105) or surface2
+                    card.edge.Color=chosen and accent or line
+                    card.edge.Transparency=chosen and .42 or .52
+                    card.title.Text=p.name
+                    card.title.TextColor3=chosen and accent or white
+                    if typeof(card.image)=="Instance" and card.image:IsA("ImageLabel") then
+                        card.image.ImageColor3=chosen and accent or muted
+                    end
+                    local stacked=width<382
+                    card.title.Position=UDim2.fromOffset(40,stacked and 4 or 0)
+                    card.title.Size=UDim2.new(1,stacked and -78 or -174,0,stacked and 23 or rowH)
+                    card.distance.Position=stacked and UDim2.fromOffset(40,26) or UDim2.new(1,-134,0,0)
+                    card.distance.Size=UDim2.fromOffset(96,stacked and 20 or rowH)
+                    card.distance.TextXAlignment=stacked and Enum.TextXAlignment.Left or Enum.TextXAlignment.Right
+                    card.arrow.Rotation=open and 180 or 0
+                    if chosen then
+                        top,bottom=y,y+h
+                        detail.Position=UDim2.fromOffset(12,y+rowH)
+                    end
+                    y+=h+8
+                end
+                for i=n+1,#cards do cards[i].panel.Visible=false end
+                actions()
+                distance()
+                local content=math.max(0,y-6)
+                list.CanvasSize=UDim2.fromOffset(0,content)
+                local scroll=list.CanvasPosition.Y
+                if reveal and (top<scroll or bottom>scroll+height) then
+                    scroll=math.min(top,math.max(0,bottom-height))
+                end
+                list.CanvasPosition=Vector2.new(0,math.clamp(scroll,0,math.max(0,content-height)))
+            end
+            local function addPoint()
+                if kind~="points" then return end
+                if #points>=32 then toast(tr("Limite de 32 pontos neste mapa","32 points per map"),C.Warn);return end
+                local r=currentRoot()
+                local v=r and r.Position
+                if not (v and math.abs(v.X)<1e7 and math.abs(v.Y)<1e7 and math.abs(v.Z)<1e7) then
+                    toast(tr("Posição indisponível","Position unavailable"),C.Warn);return
+                end
+                local value=string.sub(name.Text:match("^%s*(.-)%s*$"),1,32)
+                -- O armazenamento original reserva 32 bytes. Preserve o último caractere UTF-8 completo.
+                local _,bad=utf8.len(value)
+                if bad then value=value:sub(1,bad-1) end
+                if value=="" then value=tr("Ponto ","Point ")..(#points+1) end
+                points[#points+1]={name=value,x=v.X,y=v.Y,z=v.Z}
+                selected,expanded,armed=#points,true,nil
+                name.Text=""
+                render(true)
+                if scheduleSave then scheduleSave() end
+            end
+            save.Activated:Connect(addPoint)
+            nextPoint.Activated:Connect(function()
+                if kind~="points" or #points<2 then return end
+                selected,expanded,armed=selected%#points+1,true,nil
+                render(true)
+            end)
+            go.Activated:Connect(function()
+                if kind~="points" or not expanded then return end
+                if armed then armed=nil;actions();return end
+                local v=points[selected]
+                local r=currentRoot()
+                if not v or not r or r.Anchored then toast("Ponto ou personagem indisponível",C.Warn);return end
+                local ok=pcall(function() r.CFrame=CFrame.new(v.x,v.y,v.z)*r.CFrame.Rotation;r.AssemblyLinearVelocity=Vector3.zero end)
+                toast(ok and "Posição solicitada localmente" or "Falha ao mover personagem",ok and A or C.Warn)
+            end)
+            delete.Activated:Connect(function()
+                if kind~="points" or not expanded or not points[selected] then return end
+                if armed~=points[selected] then armed=points[selected];actions();return end
+                armed=nil
+                table.remove(points,selected)
+                render(true)
+                if scheduleSave then scheduleSave() end
+            end)
+            local function layout(w,h)
+                local ww=math.max(1,math.min(w-16,568))
+                local hh=math.max(1,math.min(h-16,516))
+                width,height=ww-24,math.max(1,hh-126)
+                local saveW=width<372 and 94 or 152
+                popup.AnchorPoint=Vector2.new(.5,.5)
+                popup.Position=UDim2.fromScale(.5,.5)
+                popup.Size=UDim2.fromOffset(ww,hh)
+                save.Position=UDim2.new(1,-saveW,0,0)
+                save.Size=UDim2.fromOffset(saveW,44)
+                name.Size=UDim2.new(1,-saveW-8,0,44)
+                render(true)
+            end
+            local timer
+            local function stop()
+                if timer then G.cancel(timer);timer=nil end
+                if name:IsFocused() then name:ReleaseFocus() end
+                armed=nil
+                nextPoint.Visible=false
+                header.Size=UDim2.new(1,-145,0,48)
+            end
+            local function tick()
+                timer=nil
+                if Destroyed or kind~="points" or not G.isOpen or not page.Visible then return end
+                if #points>0 then distance() end
+                timer=G.delay(.5,tick)
+            end
+            return function()
+                if kind then return end
+                header.Text=tr("Pontos salvos","Saved points")
+                armed=nil
+                present("points",layout,nil,stop)
+                timer=G.delay(.5,tick)
+            end
         end
-        pointTitle.Text=v and v.name or "Nenhum ponto salvo"
-        coords.Text=v and string.format("X  %.0f     Y  %.0f     Z  %.0f",v.x,v.y,v.z) or ""
-        coordCaption.Visible=v~=nil
-        nextButton.Visible=n>1
-        goButton.Visible=v~=nil
-        deleteButton.Visible=v~=nil
+        openPoints.Activated:Connect(function()
+            if not showPoints then showPoints=buildPoints() end
+            showPoints()
+        end)
     end
-    saveButton.Activated:Connect(function()
-        local c=LocalPlayer.Character;local r=c and c:FindFirstChild("HumanoidRootPart")
-        if not r or #Ext.waypoints>=32 then toast("Posição indisponível ou limite de 32 pontos",C.Warn);return end
-        local v=r.Position;local value=string.sub(name.Text,1,32);if value=="" then value="Ponto "..(#Ext.waypoints+1) end
-        Ext.waypoints[#Ext.waypoints+1]={name=value,x=v.X,y=v.Y,z=v.Z};selected=#Ext.waypoints;name.Text="";message.Text="";refresh();if scheduleSave then scheduleSave() end
-    end)
-    nextButton.Activated:Connect(function() if #Ext.waypoints>0 then selected=selected%#Ext.waypoints+1;refresh() end end)
-    goButton.Activated:Connect(function()
-        local v=Ext.waypoints[selected];local c=LocalPlayer.Character;local r=c and c:FindFirstChild("HumanoidRootPart")
-        if not v or not r or r.Anchored then toast("Ponto ou personagem indisponível",C.Warn);return end
-        local ok=pcall(function() r.CFrame=CFrame.new(v.x,v.y,v.z)*r.CFrame.Rotation;r.AssemblyLinearVelocity=Vector3.zero end)
-        toast(ok and "Posição solicitada localmente" or "Falha ao mover personagem",ok and A or C.Warn)
-    end)
-    deleteButton.Activated:Connect(function() if Ext.waypoints[selected] then table.remove(Ext.waypoints,selected);refresh();if scheduleSave then scheduleSave() end end end)
-    local function layoutPoints(w,h,narrow)
-        local innerW=w-32
-        local available=h-99
-        if narrow then
-            name.Size=UDim2.new(1,0,0,45)
-            saveButton.Position=UDim2.fromOffset(0,54)
-            saveButton.Size=UDim2.new(1,0,0,43)
-            list.Position=UDim2.fromOffset(0,109)
-            list.Size=UDim2.new(1,0,0,math.max(60,math.min(142,(available-114)*.43)))
-            local listBottom=109+list.Size.Y.Offset+8
-            details.Position=UDim2.fromOffset(0,listBottom)
-            details.Size=UDim2.new(1,0,0,math.max(74,available-listBottom-20))
-            pointTitle.Position=UDim2.fromOffset(14,2)
-            coordCaption.Visible=false
-            coords.Position=UDim2.fromOffset(14,37)
-            coords.Size=UDim2.new(1,-28,0,24)
-            goButton.Position=UDim2.fromOffset(12,68)
-            goButton.Size=UDim2.new(.5,-18,0,38)
-            deleteButton.Position=UDim2.new(.5,6,0,68)
-            deleteButton.Size=UDim2.new(.5,-18,0,38)
-        else
-            name.Size=UDim2.new(1,-164,0,46)
-            saveButton.Position=UDim2.new(1,-155,0,0)
-            saveButton.Size=UDim2.fromOffset(155,46)
-            list.Position=UDim2.fromOffset(0,67)
-            list.Size=UDim2.new(.5,-7,1,-98)
-            details.Position=UDim2.new(.5,7,0,67)
-            details.Size=UDim2.new(.5,-7,1,-98)
-            pointTitle.Position=UDim2.fromOffset(15,11)
-            coordCaption.Visible=true
-            coords.Position=UDim2.fromOffset(16,68)
-            coords.Size=UDim2.new(1,-32,0,36)
-            goButton.Position=UDim2.fromOffset(13,111)
-            goButton.Size=UDim2.new(1,-26,0,43)
-            deleteButton.Position=UDim2.fromOffset(13,165)
-            deleteButton.Size=UDim2.new(1,-26,0,43)
-        end
-    end
-    openPoints.Activated:Connect(function()
-        modalTitle.Text="Pontos salvos"
-        local w,h,narrow=openModal("points")
-        layoutPoints(w,h,narrow)
-        message.Text=""
-        refresh()
-    end)
-    refresh()
     updateSummary()
     updateLayout()
 end
