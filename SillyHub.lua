@@ -366,7 +366,7 @@ do
 		fabSide=ui.fabSide=="left" and "left" or "right",
 		fabHeight=type(ui.fabHeight)=="number" and ui.fabHeight>=0 and ui.fabHeight<=1 and ui.fabHeight or .5,
 		outfit=G.preferenceIndex(ui.outfit,3,1),
-		universal=G.preferenceIndex(ui.universal,12,1)
+		universal=G.preferenceIndex(ui.universal,6,1)
 	}
 	if not G.RestartHydrate then Prefs.hudVisible=false end
 end
@@ -8285,7 +8285,7 @@ G.releaseSystems = function(clean)
 	clean(Ext.mm2Destroy)
 	clean(Ext.aimDestroy)
 	clean(Ext.resetAvatarClone)
-    if Ext.clearPowerWaypointMarker then clean(Ext.clearPowerWaypointMarker) end
+    if Ext.clearWaypointMarker then clean(Ext.clearWaypointMarker) end
 	clean(G.syncMonitor)
 	if G.SpectateActive then clean(G.StopPlayerSpectate, false) end
 	clean(G.stopClassObservers)
@@ -9955,8 +9955,11 @@ Ext.universalNav = {
 	{ id = "visual", name = "ESP", glyph = "eye", pic = "eye" },
 	{ id = "movement", name = "Movement", glyph = "move", pic = "move" },
 	{ id = "aim", name = "AIM", glyph = "target", pic = "aim_reticle", sub = "AIM para NPCs · câmera e ferramentas locais." },
-	{ id = "camera", name = "Câmera", glyph = "camera", pic = "camera" },
-	{ id = "powers", name = "Powers", glyph = "zap", pic = "power_god", sub = "Poderes e proteção local do personagem." },
+	-- A ordem da barra é visual. Os números já salvos continuam identificando as abas antigas.
+	{ id = "powers", pref = 5, name = "Powers", glyph = "zap", pic = "power_god", sub = "Poderes e proteção local do personagem." },
+	{ id = "waypoints", pref = 6, name = "Waypoints", glyph = "target", pic = "power_waypoint",
+	  sub = Prefs.lang=="en" and "Saved locations on this map" or "Locais salvos neste mapa" },
+	{ id = "camera", pref = 4, name = "Câmera", glyph = "camera", pic = "camera" },
 }
 Ext.outfitNav = {
 	{ id = "skin", name = "Skin Changer", glyph = "card", pic = "skin_hanger", accent = Prefs.theme=="classic" and C.Coral or C.Pink, sub = "Personalize a aparência do seu avatar." },
@@ -22852,7 +22855,7 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
 end
 
 function Ext.buildPowers(body,A,nextOrder)
-    -- Seletor compacto e pontos salvos. A seleção de modo não altera o interruptor.
+    -- Seletor compacto. A seleção de modo não altera o interruptor.
     local touch=Env.touch
     -- C ja corresponde a Prefs.theme; A e o acento da propria aba Universal.
     -- O reinicio do tema reconstrói esta aba com a paleta selecionada.
@@ -22921,13 +22924,6 @@ function Ext.buildPowers(body,A,nextOrder)
     label(head,"Powers",UDim2.fromOffset(19,14),UDim2.fromOffset(180,34),F.Bold,touch and 26 or 29,white)
     local statusDot=frame(head,"ActiveDot",UDim2.fromOffset(21,56),UDim2.fromOffset(8,8),faint,"full",3)
     local activeText=label(head,"0 ativos",UDim2.fromOffset(35,50),UDim2.fromOffset(150,21),F.Semi,12,muted)
-    local openPoints=click(head,"",UDim2.new(1,-150,0,17),UDim2.fromOffset(133,43),surface2,11)
-    local pointsCount=label(openPoints,"Pontos   0",UDim2.fromOffset(42,0),UDim2.new(1,-46,1,0),F.Semi,touch and 13 or 14,white,5)
-    local pointGlyph=pictogram(openPoints,"power_waypoint",18,white)
-    pointGlyph.Position=UDim2.fromOffset(14,12)
-    pointGlyph.ZIndex=5
-    stroke(line,1,0.28).Parent=openPoints
-    hoverTint(openPoints,surface2)
     divider(root,77,2)
 
     local categories={
@@ -23260,24 +23256,18 @@ function Ext.buildPowers(body,A,nextOrder)
         Size=UDim2.new(1,-14,1,-61),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,
         ScrollBarImageColor3=accent,ScrollingDirection=Enum.ScrollingDirection.Y,CanvasSize=UDim2.new(),
         ClipsDescendants=true,ZIndex=73,Visible=false,Parent=popup})
-    local pointsPane=frame(popup,"SavedPoints",UDim2.fromOffset(12,58),UDim2.new(1,-24,1,-70),dark,nil,73)
-    pointsPane.BackgroundTransparency=1
-    pointsPane.Visible=false
-    local kind,owner,updatePanel,onDismiss
+    local owner,updatePanel
     local generation=0
     local function closeModal(instant)
-        if not kind then return end
+        if not owner then return end
         generation+=1
         local ticket=generation
-        kind=nil
         if owner then owner.Opened(false);owner=nil end
-        if onDismiss then onDismiss() end
-        onDismiss,updatePanel=nil,nil
+        updatePanel=nil
         local function finish()
             if not Destroyed and generation==ticket then
                 shade.Visible=false
                 modePane.Visible=false
-                pointsPane.Visible=false
                 modePane:ClearAllChildren()
             end
         end
@@ -23294,15 +23284,14 @@ function Ext.buildPowers(body,A,nextOrder)
         local scale=math.max(.01,G.FitScale.Scale)
         return math.floor(page.AbsoluteSize.X/scale),math.floor(page.AbsoluteSize.Y/scale),scale
     end
-    local function present(which,layout,anchor,cleanup)
-        if kind then closeModal(true) end
+    local function present(layout,anchor)
+        if owner then closeModal(true) end
         generation+=1
-        kind,owner,updatePanel,onDismiss=which,anchor,layout,cleanup
-        modePane.Visible=kind=="modes"
-        pointsPane.Visible=kind=="points"
+        owner,updatePanel=anchor,layout
+        modePane.Visible=true
         if owner then owner.Opened(true) end
         local smooth=G.isOpen and Gui.Enabled and not (Prefs.reduceMotion or G.performanceReduceMotion)
-        local opacity=owner and .84 or .24
+        local opacity=.84
         popupScale.Scale=smooth and .975 or 1
         if canFade then popup.GroupTransparency=smooth and 1 or 0 end
         shade.BackgroundTransparency=smooth and 1 or opacity
@@ -23329,7 +23318,7 @@ function Ext.buildPowers(body,A,nextOrder)
         if owner then closeModal(true) end
     end))
     track(UserInputService.InputBegan:Connect(function(input)
-        if kind and input.KeyCode==Enum.KeyCode.Escape and not UserInputService:GetFocusedTextBox() then closeModal() end
+        if owner and input.KeyCode==Enum.KeyCode.Escape and not UserInputService:GetFocusedTextBox() then closeModal() end
     end))
 
     local describe
@@ -23359,7 +23348,7 @@ function Ext.buildPowers(body,A,nextOrder)
     end
     openModes=function(opt,api)
         if Destroyed or api.locked or not api.chip or not opt.choices or #opt.choices==0 then return end
-        if kind then closeModal(true) end
+        if owner then closeModal(true) end
         modePane:ClearAllChildren()
         local choices=opt.choices
         local total=#choices
@@ -23415,279 +23404,500 @@ function Ext.buildPowers(body,A,nextOrder)
                 if opt.choiceIndex~=i and setChoice(opt,choice) and scheduleSave then scheduleSave() end
             end)
         end
-        present("modes",place,api)
+        present(place,api)
     end
 
-    -- Pontos deste mapa. Uma única ficha de ações acompanha a linha expandida.
-    do
-        local points=Ext.waypoints
-        local selected,expanded,armed=1,true,nil
-        local marker,marked
-        local function clearMarker()
-            if marker then marker:Destroy() end
-            marker,marked=nil,nil
-        end
-        Ext.clearPowerWaypointMarker=clearMarker
-        local function syncMarker()
-            local v=points[selected]
-            if v==marked and marker and marker.Parent then return end
-            clearMarker()
-            if not v then return end
-            marker=Instance.new("Attachment")
-            marker.Name="SillyWaypoint"
-            marker.Parent=Workspace.Terrain
-            marker.WorldPosition=Vector3.new(v.x,v.y+2,v.z)
-            local tag=Instance.new("BillboardGui")
-            tag.Name="SillyWaypointLabel";tag.Size=UDim2.fromOffset(160,30)
-            tag.AlwaysOnTop=false;tag.MaxDistance=1000;tag.Adornee=marker;tag.Parent=marker
-            local caption=Instance.new("TextLabel")
-            caption.BackgroundTransparency=1;caption.Text=v.name;caption.Size=UDim2.fromScale(1,1)
-            caption.TextSize=15;caption.TextColor3=A;caption.TextStrokeTransparency=.25;caption.Parent=tag
-            marked=v
-        end
-        local function syncCount()
-            pointsCount.Text=tr("Pontos   ","Points   ")..#points
-            if kind=="points" then countLabel.Text=tostring(#points).." / 32" end
-        end
-        syncCount()
-        syncMarker()
-        local showPoints
-        local function buildPoints()
-            local name=make("TextBox",{
-                Name="PointName",Text="",PlaceholderText=tr("Nome do ponto","Point name"),
-                TextColor3=white,PlaceholderColor3=muted,Font=F.Reg,TextSize=14,ClearTextOnFocus=false,
-                TextXAlignment=Enum.TextXAlignment.Left,BackgroundColor3=surface2,BorderSizePixel=0,
-                Position=UDim2.new(),Size=UDim2.new(1,-162,0,44),ZIndex=75,Parent=pointsPane,
-            },{corner(8),stroke(line,1,.18),pad(12,0,10,0)})
-            local save=click(pointsPane,"",UDim2.new(1,-152,0,0),UDim2.fromOffset(152,44),accent,8,75)
-            save.Name="SavePoint"
-            save.TextColor3=C.Ink
-            save.TextSize=13
-            local list=make("ScrollingFrame",{
-                Name="WaypointList",Position=UDim2.fromOffset(0,56),Size=UDim2.new(1,0,1,-56),
-                ScrollingDirection=Enum.ScrollingDirection.Y,BackgroundTransparency=1,BorderSizePixel=0,
-                ScrollBarThickness=3,ScrollBarImageColor3=accent,CanvasSize=UDim2.new(),
-                ZIndex=74,ClipsDescendants=true,Parent=pointsPane,
-            })
-            local empty=label(list,tr("Nenhum ponto salvo neste mapa","No saved points on this map"),
-                UDim2.new(),UDim2.new(1,0,1,0),F.Semi,14,muted,76)
-            empty.TextXAlignment=Enum.TextXAlignment.Center
-            empty.TextWrapped=true
-            local nextPoint=click(popup,tr("Próximo","Next"),UDim2.new(1,-200,0,2),UDim2.fromOffset(78,44),nil,nil,75)
-            nextPoint.TextSize=12
-            nextPoint.TextColor3=accent
-            nextPoint.Visible=false
-            local rowH=touch and 56 or 52
-            local extra=88
-            local cards={}
-            local detail=frame(list,"PointActions",nil,UDim2.new(1,-26,0,extra),surface2,nil,78)
-            detail.BackgroundTransparency=1
-            local coord=label(detail,"",UDim2.new(),UDim2.new(1,0,0,25),F.Semi,12,muted,79)
-            Ext.fitCaption(coord,10)
-            local go=click(detail,"",UDim2.fromOffset(0,32),UDim2.new(.6,-4,0,44),accent,8,79)
-            local delete=click(detail,"",UDim2.new(.6,4,0,32),UDim2.new(.4,-4,0,44),surface,8,79)
-            go.Name="VisitPoint"
-            delete.Name="DeletePoint"
-            go.TextSize=13
-            delete.TextSize=13
-            Ext.fitCaption(go,10)
-            Ext.fitCaption(delete,10)
-            local height,width=240,400
-            local function currentRoot()
-                local c=LocalPlayer.Character
-                local r=c and c:FindFirstChild("HumanoidRootPart")
-                return r and r:IsA("BasePart") and r or nil
-            end
-            local function distance()
-                local r=currentRoot()
-                local pos=r and r.Position
-                for i,p in ipairs(points) do
-                    local card=cards[i]
-                    if card then
-                        local d=pos and math.floor((pos-Vector3.new(p.x,p.y,p.z)).Magnitude+.5)
-                        if card.lastDistance~=d then
-                            card.lastDistance=d
-                            card.distance.Text=d and (tostring(d).." studs") or "—"
-                        end
-                    end
-                end
-            end
-            local function actions()
-                local p=points[selected]
-                detail.Visible=expanded and p~=nil
-                if not detail.Visible then return end
-                local ask=armed==p
-                coord.Text=ask and tr("Excluir este ponto?","Delete this point?") or string.format("X  %.0f     Y  %.0f     Z  %.0f",p.x,p.y,p.z)
-                coord.TextColor3=ask and C.Warn or muted
-                go.Text=ask and tr("Cancelar","Cancel") or tr("Ir ao ponto","Go to point")
-                go.BackgroundColor3=ask and surface or accent
-                go.TextColor3=ask and white or C.Ink
-                delete.Text=ask and tr("Confirmar","Confirm") or tr("Excluir","Delete")
-                delete.BackgroundColor3=ask and C.Warn or surface
-                delete.TextColor3=ask and C.Ink or C.Warn
-            end
-            local render
-            local function newCard(i)
-                local panel=frame(list,"Waypoint_"..i,UDim2.new(),UDim2.new(1,-7,0,rowH),surface2,9,75)
-                local border=stroke(line,1,.3)
-                border.Parent=panel
-                local hit=click(panel,"",UDim2.new(),UDim2.new(1,0,0,rowH),nil,nil,76)
-                local pin,image=pictogram(hit,"power_waypoint",18,muted)
-                pin.Position=UDim2.new(0,11,.5,-10)
-                pin.ZIndex=77
-                local title=label(hit,"",UDim2.fromOffset(40,0),UDim2.new(1,-174,1,0),F.Semi,14,white,77)
-                local dist=label(hit,"—",UDim2.new(1,-134,0,0),UDim2.fromOffset(96,rowH),F.Reg,12,muted,77)
-                dist.TextXAlignment=Enum.TextXAlignment.Right
-                Ext.fitCaption(dist,10)
-                local arrow=glyph(hit,"Chevron",UDim2.new(1,-18,.5,0),muted,77)
-                hit.Activated:Connect(function()
-                    if kind~="points" or not points[i] then return end
-                    armed=nil
-                    expanded=selected~=i or not expanded
-                    selected=i
-                    render(true)
-                end)
-                return {panel=panel,edge=border,image=image,title=title,distance=dist,arrow=arrow}
-            end
-            render=function(reveal)
-                local n=#points
-                selected=math.clamp(selected,1,math.max(n,1))
-                syncCount()
-                syncMarker()
-                nextPoint.Visible=n>1 and width>=376
-                header.Size=UDim2.new(1,nextPoint.Visible and -214 or -128,0,48)
-                save.Text=n>=32 and tr("Limite 32","Full 32") or
-                    (width<372 and tr("Salvar","Save") or tr("Salvar posição","Save position"))
-                save.BackgroundColor3=n>=32 and inactive or accent
-                save.TextColor3=n>=32 and white or C.Ink
-                empty.Visible=n==0
-                local y,top,bottom=2,0,0
-                for i,p in ipairs(points) do
-                    local card=cards[i]
-                    if not card then card=newCard(i);cards[i]=card end
-                    local chosen=i==selected
-                    local open=chosen and expanded
-                    local h=rowH+(open and extra or 0)
-                    card.panel.Visible=true
-                    card.panel.Position=UDim2.fromOffset(2,y)
-                    card.panel.Size=UDim2.new(1,-8,0,h)
-                    card.panel.BackgroundColor3=chosen and surface2:Lerp(accent,.105) or surface2
-                    card.edge.Color=chosen and accent or line
-                    card.edge.Transparency=chosen and .42 or .52
-                    card.title.Text=p.name
-                    card.title.TextColor3=chosen and accent or white
-                    if typeof(card.image)=="Instance" and card.image:IsA("ImageLabel") then
-                        card.image.ImageColor3=chosen and accent or muted
-                    end
-                    local stacked=width<382
-                    card.title.Position=UDim2.fromOffset(40,stacked and 4 or 0)
-                    card.title.Size=UDim2.new(1,stacked and -78 or -174,0,stacked and 23 or rowH)
-                    card.distance.Position=stacked and UDim2.fromOffset(40,26) or UDim2.new(1,-134,0,0)
-                    card.distance.Size=UDim2.fromOffset(96,stacked and 20 or rowH)
-                    card.distance.TextXAlignment=stacked and Enum.TextXAlignment.Left or Enum.TextXAlignment.Right
-                    card.arrow.Rotation=open and 180 or 0
-                    if chosen then
-                        top,bottom=y,y+h
-                        detail.Position=UDim2.fromOffset(12,y+rowH)
-                    end
-                    y+=h+8
-                end
-                for i=n+1,#cards do cards[i].panel.Visible=false end
-                actions()
-                distance()
-                local content=math.max(0,y-6)
-                list.CanvasSize=UDim2.fromOffset(0,content)
-                local scroll=list.CanvasPosition.Y
-                if reveal and (top<scroll or bottom>scroll+height) then
-                    scroll=math.min(top,math.max(0,bottom-height))
-                end
-                list.CanvasPosition=Vector2.new(0,math.clamp(scroll,0,math.max(0,content-height)))
-            end
-            local function addPoint()
-                if kind~="points" then return end
-                if #points>=32 then toast(tr("Limite de 32 pontos neste mapa","32 points per map"),C.Warn);return end
-                local r=currentRoot()
-                local v=r and r.Position
-                if not (v and math.abs(v.X)<1e7 and math.abs(v.Y)<1e7 and math.abs(v.Z)<1e7) then
-                    toast(tr("Posição indisponível","Position unavailable"),C.Warn);return
-                end
-                local value=string.sub(name.Text:match("^%s*(.-)%s*$"),1,32)
-                -- O armazenamento original reserva 32 bytes. Preserve o último caractere UTF-8 completo.
-                local _,bad=utf8.len(value)
-                if bad then value=value:sub(1,bad-1) end
-                if value=="" then value=tr("Ponto ","Point ")..(#points+1) end
-                points[#points+1]={name=value,x=v.X,y=v.Y,z=v.Z}
-                selected,expanded,armed=#points,true,nil
-                name.Text=""
-                render(true)
-                if scheduleSave then scheduleSave() end
-            end
-            save.Activated:Connect(addPoint)
-            nextPoint.Activated:Connect(function()
-                if kind~="points" or #points<2 then return end
-                selected,expanded,armed=selected%#points+1,true,nil
-                render(true)
-            end)
-            go.Activated:Connect(function()
-                if kind~="points" or not expanded then return end
-                if armed then armed=nil;actions();return end
-                local v=points[selected]
-                local r=currentRoot()
-                if not v or not r or r.Anchored then toast("Ponto ou personagem indisponível",C.Warn);return end
-                local ok=pcall(function() r.CFrame=CFrame.new(v.x,v.y,v.z)*r.CFrame.Rotation;r.AssemblyLinearVelocity=Vector3.zero end)
-                toast(ok and "Posição solicitada localmente" or "Falha ao mover personagem",ok and A or C.Warn)
-            end)
-            delete.Activated:Connect(function()
-                if kind~="points" or not expanded or not points[selected] then return end
-                if armed~=points[selected] then armed=points[selected];actions();return end
-                armed=nil
-                table.remove(points,selected)
-                render(true)
-                if scheduleSave then scheduleSave() end
-            end)
-            local function layout(w,h)
-                local ww=math.max(1,math.min(w-16,568))
-                local hh=math.max(1,math.min(h-16,516))
-                width,height=ww-24,math.max(1,hh-126)
-                local saveW=width<372 and 94 or 152
-                popup.AnchorPoint=Vector2.new(.5,.5)
-                popup.Position=UDim2.fromScale(.5,.5)
-                popup.Size=UDim2.fromOffset(ww,hh)
-                save.Position=UDim2.new(1,-saveW,0,0)
-                save.Size=UDim2.fromOffset(saveW,44)
-                name.Size=UDim2.new(1,-saveW-8,0,44)
-                render(true)
-            end
-            local timer
-            local function stop()
-                if timer then G.cancel(timer);timer=nil end
-                if name:IsFocused() then name:ReleaseFocus() end
-                armed=nil
-                nextPoint.Visible=false
-                header.Size=UDim2.new(1,-145,0,48)
-            end
-            local function tick()
-                timer=nil
-                if Destroyed or kind~="points" or not G.isOpen or not page.Visible then return end
-                if #points>0 then distance() end
-                timer=G.delay(.5,tick)
-            end
-            return function()
-                if kind then return end
-                header.Text=tr("Pontos salvos","Saved points")
-                armed=nil
-                present("points",layout,nil,stop)
-                timer=G.delay(.5,tick)
-            end
-        end
-        openPoints.Activated:Connect(function()
-            if not showPoints then showPoints=buildPoints() end
-            showPoints()
-        end)
-    end
     updateSummary()
     updateLayout()
 end
+
+-- Waypoints fica montada uma vez, sob demanda, como as outras páginas de Universal.
+function Ext.buildWaypoints(body,A,nextOrder)
+    local U,px=UDim2.new,UDim2.fromOffset
+    local touch=Env.touch
+    local page=G.Pages[G.TI.universal]
+    local points=Ext.waypoints
+    local cards={}
+    local selected,armed,marker,marked=points[1],nil,nil,nil
+    local render,layout
+    local function tr(pt,en)
+        return Prefs.lang=="en" and en or pt
+    end
+    local function box(parent,id,bg,radius)
+        local f=make("Frame",{Name=id,BackgroundTransparency=bg and 0 or 1,
+            BackgroundColor3=bg or C.Surface,BorderSizePixel=0,Parent=parent})
+        if radius then corner(radius).Parent=f end
+        return f
+    end
+    local function place(obj,x,y,w,h)
+        obj.Position=px(math.floor(x),math.floor(y))
+        obj.Size=px(math.max(1,math.floor(w)),math.max(1,math.floor(h)))
+    end
+    local function caption(parent,id,value,sz,font,color)
+        local t=text({Name=id,Text=value,Font=font,TextColor3=color,TextSize=sz,TextTruncate=Enum.TextTruncate.AtEnd,Parent=parent})
+        Ext.fitCaption(t,10)
+        return t
+    end
+    local function button(parent,id,value,bg,color)
+        local b=make("TextButton",{Name=id,Text=value,AutoButtonColor=false,Font=F.Bold,TextSize=14,
+            TextColor3=color,BorderSizePixel=0,BackgroundColor3=bg or C.Surface,BackgroundTransparency=bg and 0 or 1,
+            Parent=parent},{corner(9)})
+        if value~="" then Ext.fitCaption(b,11) end
+        if not touch then
+            local function shade(inside)
+                if Destroyed or not b.Parent then return end
+                local base=bg or C.Surface2
+                tween(b,.13,{BackgroundColor3=inside and base:Lerp(color,.09) or base,
+                    BackgroundTransparency=(bg or inside) and 0 or 1})
+            end
+            b.MouseEnter:Connect(function() shade(true) end)
+            b.MouseLeave:Connect(function() shade(false) end)
+        end
+        return b
+    end
+    local function field(parent,id,placeholder,left,right)
+        return make("TextBox",{Name=id,Text="",PlaceholderText=placeholder,PlaceholderColor3=C.Sub,TextColor3=C.Text,
+            Font=F.Reg,TextSize=14,TextXAlignment=Enum.TextXAlignment.Left,ClearTextOnFocus=false,
+            BackgroundColor3=C.Bg,BorderSizePixel=0,ClipsDescendants=true,Parent=parent},
+            {corner(9),stroke(C.Stroke,1,.1),pad(left,0,right,0)})
+    end
+    local function symbol(parent,key,size,tint,fallback)
+        local img=Ext.icon(parent,key,size,tint)
+        if img then return img end
+        local alt=caption(parent,"Symbol",fallback,16,F.Bold,tint)
+        alt.Size=UDim2.fromScale(1,1)
+        alt.TextXAlignment=Enum.TextXAlignment.Center
+        return alt
+    end
+    local panel=box(body,"WaypointsPage")
+    panel.LayoutOrder=nextOrder()
+    panel.Size=px(1,1)
+    local canvas=box(panel,"Content")
+    local zoom=make("UIScale",{Scale=1,Parent=canvas})
+    local banner=box(canvas,"CurrentPosition",C.Surface,14)
+    stroke(C.Stroke,1,.2).Parent=banner
+    local locator=box(banner,"LocationIcon",C.Surface2:Lerp(A,.08),10)
+    symbol(locator,"power_waypoint",touch and 29 or 25,A,"+")
+    local here=caption(banner,"Here",tr("Posição atual","Current position"),16,F.Bold,C.Text)
+    local hereXYZ=caption(banner,"CurrentXYZ","—",13,F.Semi,C.Sub)
+    local titleField=field(banner,"PointName",tr("Nome do ponto","Point name"),13,10)
+    local save=button(banner,"SavePoint","",A,C.Ink)
+    local saveLabel=caption(save,"SaveLabel","",14,F.Bold,C.Ink)
+    saveLabel.Position=px(6,0)
+    saveLabel.Size=U(1,-12,1,0)
+    saveLabel.TextXAlignment=Enum.TextXAlignment.Center
+    local heading=caption(canvas,"SavedTitle",tr("Pontos salvos","Saved points"),16,F.Bold,C.Text)
+    local counter=box(canvas,"CountBadge",C.Surface2,10)
+    local count=caption(counter,"Count","",12,F.Semi,A)
+    count.TextXAlignment=Enum.TextXAlignment.Center
+    count.Position=px(4,0)
+    count.Size=U(1,-8,1,0)
+    local search=box(canvas,"Search")
+    local query=field(search,"Query",tr("Buscar ponto","Search points"),38,36)
+    query.Size=UDim2.fromScale(1,1)
+    local glass=box(search,"SearchIcon")
+    glass.Position=U(0,9,.5,-11)
+    glass.Size=px(22,22)
+    glass.ZIndex=2
+    symbol(glass,"fling_search",17,C.Sub,"⌕")
+    local reset=button(search,"ClearQuery","×",nil,C.Sub)
+    reset.Size=U(0,40,1,0)
+    reset.Position=U(1,-40,0,0)
+    reset.ZIndex=3
+    reset.Visible=false
+    local grid=make("ScrollingFrame",{Name="WaypointList",BackgroundTransparency=1,BorderSizePixel=0,
+        CanvasSize=UDim2.new(),ScrollBarThickness=4,ScrollBarImageColor3=A,ScrollBarImageTransparency=.4,
+        ScrollingDirection=Enum.ScrollingDirection.Y,Active=true,ClipsDescendants=true,Parent=canvas})
+    local empty=box(canvas,"EmptyState",C.Surface,14)
+    stroke(C.Stroke,1,.24).Parent=empty
+    local emptyPin=box(empty,"EmptyIcon",C.Surface2,12)
+    symbol(emptyPin,"power_waypoint",26,A,"+")
+    local emptyTitle=caption(empty,"Title","",17,F.Bold,C.Text)
+    local emptySub=caption(empty,"Tip","",13,F.Reg,C.Sub)
+    emptyTitle.TextXAlignment=Enum.TextXAlignment.Center
+    emptySub.TextXAlignment=Enum.TextXAlignment.Center
+
+    local function clearMarker()
+        if marker then marker:Destroy() end
+        marker,marked=nil,nil
+    end
+    Ext.clearWaypointMarker=clearMarker
+    local function syncMarker()
+        local v=selected
+        if marked==v and marker and marker.Parent then return end
+        clearMarker()
+        if not v then return end
+        marker=Instance.new("Attachment")
+        marker.Name="SillyWaypoint"
+        marker.Parent=Workspace.Terrain
+        marker.WorldPosition=Vector3.new(v.x,v.y+2,v.z)
+        local tag=Instance.new("BillboardGui")
+        tag.Name="SillyWaypointLabel";tag.Size=px(160,30)
+        tag.AlwaysOnTop=false;tag.MaxDistance=1000;tag.Adornee=marker;tag.Parent=marker
+        local caption=Instance.new("TextLabel")
+        caption.BackgroundTransparency=1;caption.Text=v.name;caption.Size=UDim2.fromScale(1,1)
+        caption.TextSize=15;caption.TextColor3=A;caption.TextStrokeTransparency=.25;caption.Parent=tag
+        marked=v
+    end
+    local function currentRoot()
+        local c=LocalPlayer.Character
+        local r=c and c:FindFirstChild("HumanoidRootPart")
+        if not r or not r:IsA("BasePart") then return nil end
+        local p=r.Position
+        if math.abs(p.X)<1e7 and math.abs(p.Y)<1e7 and math.abs(p.Z)<1e7 then return r end
+    end
+    local function coords(x,y,z)
+        return string.format("X  %.0f    Y  %.0f    Z  %.0f",x,y,z)
+    end
+    local function refreshDistances()
+        local r=currentRoot()
+        local pos=r and r.Position
+        local current=pos and coords(pos.X,pos.Y,pos.Z) or tr("Aguardando personagem","Waiting for character")
+        if hereXYZ.Text~=current then hereXYZ.Text=current end
+        for _,card in ipairs(cards) do
+            if card.frame.Visible and card.point then
+                local d=pos and math.floor((pos-card.position).Magnitude+.5) or -1
+                if d~=card.last then
+                    card.last=d
+                    card.distance.Text=d<0 and "—" or (tostring(d).." studs")
+                end
+            end
+        end
+    end
+    local function active()
+        return not Destroyed and G.isOpen and Gui.Enabled and Root.Visible and page.Visible and panel.Visible and panel.Parent~=nil
+    end
+    local function visit(p)
+        if not active() or not p then return end
+        local r=currentRoot()
+        if not r or r.Anchored then toast(tr("Personagem indisponível","Character unavailable"),C.Warn);return end
+        local ok=pcall(function()
+            r.CFrame=CFrame.new(p.x,p.y,p.z)*r.CFrame.Rotation
+            r.AssemblyLinearVelocity=Vector3.zero
+        end)
+        if ok then
+            armed=nil
+            selected=p
+            syncMarker()
+            render()
+        end
+        toast(ok and tr("Posição solicitada localmente","Local move requested") or tr("Falha ao mover personagem","Could not move character"),ok and A or C.Warn)
+    end
+    local function newCard(index)
+        local f=box(grid,"Waypoint_"..index,C.Surface,13)
+        local edge=stroke(C.Stroke,1,.25)
+        edge.Parent=f
+        local focus=button(f,"SelectPoint","",nil,A)
+        local pin=box(focus,"Pin",C.Surface2,9)
+        symbol(pin,"power_waypoint",touch and 24 or 21,A,"•")
+        local title=caption(focus,"PointTitle","",16,F.Bold,C.Text)
+        local distance=caption(focus,"Distance","",13,F.Semi,A)
+        local xyz=caption(focus,"Coordinates","",12,F.Reg,C.Sub)
+        local go=button(f,"Go","",A,C.Ink)
+        local goLabel=caption(go,"GoLabel",tr("Ir","Go"),15,F.Bold,C.Ink)
+        goLabel.TextXAlignment=Enum.TextXAlignment.Center
+        goLabel.Position=px(2,0)
+        goLabel.Size=U(1,-22,1,0)
+        local function arrowPart(x,y,w,rotation)
+            local part=box(go,"Arrow",C.Ink,"full")
+            part.AnchorPoint=Vector2.new(.5,.5)
+            part.Position=U(1,x,.5,y)
+            part.Size=px(w,2)
+            part.Rotation=rotation
+        end
+        arrowPart(-20,0,13,0)
+        arrowPart(-16,-2.6,8,45)
+        arrowPart(-16,2.6,8,-45)
+        local trash=button(f,"DeletePoint","",nil,C.Warn)
+        symbol(trash,"settings_trash",touch and 21 or 18,C.Sub,"×")
+        local ask=caption(f,"Question","",14,F.Semi,C.Warn)
+        local confirm=button(f,"ConfirmDelete",tr("Excluir","Delete"),C.Warn,C.Ink)
+        local cancel=button(f,"CancelDelete",tr("Cancelar","Cancel"),C.Surface2,C.Text)
+        local card={frame=f,edge=edge,focus=focus,pin=pin,title=title,distance=distance,xyz=xyz,go=go,
+            trash=trash,ask=ask,confirm=confirm,cancel=cancel}
+        local function valid()
+            return active() and f.Visible and card.point and points[index]==card.point
+        end
+        focus.Activated:Connect(function()
+            if not valid() then return end
+            selected=card.point
+            armed=nil
+            syncMarker()
+            render()
+        end)
+        go.Activated:Connect(function()
+            if valid() and armed~=card.point then visit(card.point) end
+        end)
+        trash.Activated:Connect(function()
+            if valid() then armed=card.point;render() end
+        end)
+        cancel.Activated:Connect(function()
+            if valid() and armed==card.point then armed=nil;render() end
+        end)
+        confirm.Activated:Connect(function()
+            if not valid() or armed~=card.point then return end
+            armed=nil
+            local removed=table.remove(points,index)
+            if selected==removed then selected=points[math.min(index,#points)];syncMarker() end
+            scheduleSave()
+            render()
+        end)
+        return card
+    end
+    local columns,cardW,rowH,gap,listH=1,400,86,10,200
+    local function fitCard(card,w,h)
+        local small=w<348
+        local padX=small and 9 or 14
+        local pinSize=touch and 44 or 39
+        local trashW=touch and 52 or 44
+        local goW=small and 56 or (touch and 88 or 69)
+        local goH=touch and math.min(60,h-16) or 44
+        local goX=w-trashW-goW-9
+        local left=small and padX or (padX+pinSize+12)
+        local right=goX-11
+        place(card.focus,0,0,goX-5,h)
+        card.pin.Visible=not small
+        place(card.pin,padX,(h-pinSize)/2,pinSize,pinSize)
+        local compact=right-left<218
+        local textW=right-left
+        if compact then
+            place(card.title,left,h/2-32,textW,23)
+            place(card.distance,left,h/2-8,textW,18)
+            place(card.xyz,left,h/2+12,textW,19)
+        else
+            local distW=touch and 116 or 90
+            place(card.title,left,h/2-25,textW-distW-6,26)
+            place(card.distance,right-distW,h/2-24,distW,24)
+            place(card.xyz,left,h/2+4,textW,22)
+        end
+        card.distance.TextXAlignment=compact and Enum.TextXAlignment.Left or Enum.TextXAlignment.Right
+        place(card.go,goX,(h-goH)/2,goW,goH)
+        place(card.trash,w-trashW-3,(h-goH)/2,trashW,goH)
+        if w<430 then
+            place(card.ask,12,3,w-24,23)
+            place(card.confirm,10,29,(w-28)/2,h-36)
+            place(card.cancel,18+math.floor((w-28)/2),29,(w-28)/2,h-36)
+        else
+            local b=touch and 114 or 92
+            place(card.ask,14,0,w-2*b-44,h)
+            place(card.confirm,w-2*b-20,(h-goH)/2,b,goH)
+            place(card.cancel,w-b-12,(h-goH)/2,b,goH)
+        end
+    end
+    local folds={}
+    for plain,letters in pairs({a="ÀÁÂÃÄàáâãä",e="ÉÊÈËéêèë",i="ÍÌÎÏíìîï",o="ÓÔÕÒÖóôõòö",u="ÚÙÛÜúùûü",c="Çç"}) do
+        for ch in letters:gmatch(utf8.charpattern) do folds[ch]=plain end
+    end
+    local function normalize(s)
+        return (s:lower():gsub(utf8.charpattern,folds))
+    end
+    local function trimmed(s)
+        return s:match("^%s*(.-)%s*$")
+    end
+    render=function(reveal)
+        if Destroyed then return end
+        local n=#points
+        local term=normalize(trimmed(query.Text))
+        reset.Visible=query.Text~=""
+        saveLabel.Text=n>=32 and tr("Limite 32","Full 32") or
+            (save.Size.X.Offset<143 and tr("+  Salvar","+  Save") or tr("+  Salvar posição","+  Save position"))
+        saveLabel.TextTransparency=n>=32 and .32 or 0
+        local shown=0
+        local targetY
+        for i,p in ipairs(points) do
+            local c=cards[i]
+            if not c then c=newCard(i);cards[i]=c end
+            if c.point~=p then
+                c.point=p
+                c.title.Text=p.name
+                c.xyz.Text=coords(p.x,p.y,p.z)
+                c.position=Vector3.new(p.x,p.y,p.z)
+                c.key=normalize(p.name)
+                c.last=nil
+            end
+            c.frame.Visible=term=="" or c.key:find(term,1,true)~=nil
+            if c.frame.Visible then
+                local y=2+math.floor(shown/columns)*(rowH+gap)
+                local x=2+(shown%columns)*(cardW+gap)
+                if p==reveal then targetY=y end
+                shown+=1
+                place(c.frame,x,y,cardW,rowH)
+                if c.width~=cardW or c.height~=rowH then
+                    c.width,c.height=cardW,rowH
+                    fitCard(c,cardW,rowH)
+                end
+                local chosen=selected==p
+                local ask=armed==p
+                c.edge.Color=ask and C.Warn or (chosen and A or C.Stroke)
+                c.edge.Transparency=ask and .2 or (chosen and .38 or .25)
+                c.frame.BackgroundColor3=chosen and C.Surface:Lerp(A,.065) or C.Surface
+                c.pin.BackgroundColor3=chosen and C.Surface2:Lerp(A,.15) or C.Surface2
+                c.title.TextColor3=chosen and A or C.Text
+                c.focus.Visible=not ask
+                c.go.Visible=not ask
+                c.trash.Visible=not ask
+                c.confirm.Visible=ask
+                c.cancel.Visible=ask
+                c.ask.Visible=ask
+                if ask then c.ask.Text=tr("Excluir “","Delete “")..p.name.."”?" end
+            end
+        end
+        for i=n+1,#cards do
+            cards[i].frame.Visible=false
+            cards[i].point=nil
+        end
+        count.Text=tostring(n).." / 32"
+        local content=math.max(0,math.ceil(shown/columns)*(rowH+gap)-gap+4)
+        grid.CanvasSize=px(0,content)
+        local scroll=grid.CanvasPosition.Y
+        if targetY and (targetY<scroll or targetY+rowH>scroll+listH) then
+            scroll=math.min(targetY-2,math.max(0,targetY+rowH+2-listH))
+        end
+        grid.CanvasPosition=Vector2.new(0,math.clamp(scroll,0,math.max(0,content-listH)))
+        grid.Visible=shown>0
+        empty.Visible=shown==0
+        if shown==0 then
+            emptyTitle.Text=n==0 and tr("Seu primeiro ponto","Your first point") or tr("Nenhum ponto encontrado","No matches")
+            emptySub.Text=n==0 and tr("Salve sua posição atual para voltar com um toque.","Save your position to return with one tap.")
+                or tr("Tente outro nome ou limpe a busca.","Try another name or clear the search.")
+        end
+        refreshDistances()
+    end
+
+    local padding=body:FindFirstChildOfClass("UIPadding")
+    layout=function()
+        if Destroyed then return end
+        local scale=math.max(.01,G.FitScale.Scale)
+        local w,h=body.AbsoluteSize.X/scale,body.AbsoluteSize.Y/scale
+        if w<10 or h<10 then return end
+        if padding then
+            local l,r,t,b=padding.PaddingLeft,padding.PaddingRight,padding.PaddingTop,padding.PaddingBottom
+            w=w*(1-l.Scale-r.Scale)-l.Offset-r.Offset
+            h=h*(1-t.Scale-b.Scale)-t.Offset-b.Offset
+        end
+        w=math.max(232,math.floor(w)-body.ScrollBarThickness-6)
+        h=math.max(210,math.floor(h)-4)
+        panel.Size=px(w,h)
+        -- Compensa a redução global do Hub em telas estreitas sem alterar as outras abas.
+        local factor=touch and math.max(1,math.min(.84/scale,w/412,h/342)) or 1
+        zoom.Scale=factor
+        w,h=math.floor(w/factor),math.floor(h/factor)
+        canvas.Size=px(w,h)
+        local stacked=w<585 and h>=300
+        local compact=h<274
+        local fieldH=touch and (compact and 48 or 54) or 44
+        local padX=touch and 14 or 16
+        local inset=touch and 12 or 10
+        local bannerH=fieldH+inset*2+(stacked and 60 or 0)
+        local saveW=math.min(touch and 180 or 158,math.floor((w-2*padX)*.4))
+        local formX=stacked and padX or math.floor(math.min(w*.41,340))
+        local formY=bannerH-inset-fieldH
+        local showHere=stacked or w>=550
+        place(banner,2,2,w-4,bannerH)
+        local badge=touch and 48 or 42
+        local center=stacked and (formY+inset-6)/2 or bannerH/2
+        local infoWidth=(stacked and w-padX-4 or formX-10)-padX-badge-13
+        place(locator,padX,center-badge/2,badge,badge)
+        place(here,padX+badge+12,center-24,infoWidth,25)
+        place(hereXYZ,padX+badge+12,center+1,infoWidth,22)
+        locator.Visible=showHere;here.Visible=showHere;hereXYZ.Visible=showHere
+        if not showHere then formX=padX end
+        local saveX=w-padX-4-saveW
+        place(titleField,formX,formY,saveX-formX-10,fieldH)
+        place(save,saveX,formY,saveW,fieldH)
+        titleField.TextSize=touch and 17 or 14
+        local stripY=bannerH+2+(compact and 6 or 11)
+        local stripH=touch and 48 or 44
+        local headingW=touch and 132 or 126
+        local countW=touch and 70 or 66
+        local tiny=w<408
+        heading.Visible=not tiny
+        place(heading,6,stripY,headingW,stripH)
+        local countX=tiny and 3 or headingW+12
+        local badgeH=touch and 32 or 26
+        place(counter,countX,stripY+(stripH-badgeH)/2,countW,badgeH)
+        local searchW=math.min(w-countX-countW-15,touch and 318 or 275)
+        place(search,w-searchW-3,stripY,searchW,stripH)
+        query.TextSize=titleField.TextSize
+        local y=stripY+stripH+(compact and 6 or 10)
+        listH=math.max(1,h-y)
+        place(grid,0,y,w,listH)
+        place(empty,2,y+2,w-6,listH-4)
+        local showPin=listH>=130
+        emptyPin.Visible=showPin
+        place(emptyPin,w/2-27,listH/2-57,48,48)
+        local emptyY=showPin and listH/2+1 or listH/2-25
+        place(emptyTitle,12,emptyY,w-30,24)
+        place(emptySub,12,emptyY+26,w-30,20)
+        gap=touch and 12 or 10
+        columns=(not touch and w>=740 and w*scale>=630) and 2 or 1
+        cardW=math.floor((w-10-gap*(columns-1))/columns)
+        rowH=touch and (compact and 82 or 94) or 84
+        render(selected)
+    end
+
+    local function addPoint()
+        if not active() then return end
+        if #points>=32 then toast(tr("Limite de 32 pontos neste mapa","32 points per map"),C.Warn);return end
+        local r=currentRoot()
+        if not r then toast(tr("Posição indisponível","Position unavailable"),C.Warn);return end
+        local v=r.Position
+        local value=string.sub(trimmed(titleField.Text),1,32)
+        local _,bad=utf8.len(value)
+        if bad then value=value:sub(1,bad-1) end
+        if value=="" then
+            local used={}
+            for _,p in ipairs(points) do used[p.name]=true end
+            local prefix=tr("Ponto ","Point ")
+            local i=1
+            while used[prefix..i] do i+=1 end
+            value=prefix..i
+        end
+        local p={name=value,x=v.X,y=v.Y,z=v.Z}
+        points[#points+1]=p
+        selected,armed=p,nil
+        titleField.Text=""
+        query.Text=""
+        scheduleSave()
+        syncMarker()
+        render(p)
+    end
+    save.Activated:Connect(addPoint)
+    reset.Activated:Connect(function() query.Text="" end)
+    query:GetPropertyChangedSignal("Text"):Connect(function()
+        armed=nil
+        grid.CanvasPosition=Vector2.zero
+        render(selected)
+    end)
+    local timer
+    local function tick()
+        timer=nil
+        if not active() then return end
+        refreshDistances()
+        timer=G.delay(G.performanceUIEconomy and 1 or .5,tick)
+    end
+    local function visibility()
+        if timer then G.cancel(timer);timer=nil end
+        if active() then
+            layout()
+            syncMarker()
+            timer=G.delay(.5,tick)
+        else
+            armed=nil
+            if titleField:IsFocused() then titleField:ReleaseFocus() end
+            if query:IsFocused() then query:ReleaseFocus() end
+        end
+    end
+    for _,obj in ipairs({panel,page,Root}) do
+        track(obj:GetPropertyChangedSignal("Visible"):Connect(visibility))
+    end
+    track(Gui:GetPropertyChangedSignal("Enabled"):Connect(visibility))
+    track(body:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout))
+    track(G.FitScale:GetPropertyChangedSignal("Scale"):Connect(layout))
+    G.addRefresh("universal",function() if active() and not timer then visibility() end end)
+    if active() then visibility() else layout() end
+end
+
 function Ext.bindPageNav(index, onSelect)
 	local tab, page, body = TABS[index], G.Pages[index], G.Bodies[index]
 	local header = G.TabUI[index]
@@ -23702,7 +23912,7 @@ function Ext.bindPageNav(index, onSelect)
 		header.subtitle.Text = T(item.sub or tab.sub)
 		if onSelect(k, item.id) == false then return end
 		if previous and (tab.id=="outfit" or tab.id=="universal") then
-			G.tabPrefs[tab.id]=k
+			G.tabPrefs[tab.id]=item.pref or k
 			scheduleSave()
 		end
 		if previous and page.Visible then
@@ -23760,7 +23970,11 @@ function Ext.bindPageNav(index, onSelect)
 	track(bar.frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutBar))
 	track(G.FitScale:GetPropertyChangedSignal("Scale"):Connect(layoutBar))
 	layoutBar()
-	local initial=G.preferenceIndex(G.tabPrefs[tab.id],#tab.nav,1)
+	local saved=G.preferenceIndex(G.tabPrefs[tab.id],#tab.nav,1)
+	local initial=1
+	for i,entry in ipairs(tab.nav) do
+		if (entry.pref or i)==saved then initial=i;break end
+	end
 	if initial~=1 then bar.Set(initial,true) end
 	show(initial)
 end
@@ -24150,7 +24364,8 @@ Ext.run(function()
 		Ext.buildMovement(body, A, nextOrder, G.TI.universal)
 	end)
 
-    collect(5,function() Ext.buildPowers(body,A,nextOrder) end)
+	collect(4, function() Ext.buildPowers(body,A,nextOrder) end)
+	collect(5, function() Ext.buildWaypoints(body,A,nextOrder) end)
 
 	do
 		local touch,accent=Env.touch,A
@@ -25145,7 +25360,7 @@ Ext.run(function()
 		end)
 	end
 
-	collect(4, function()
+	collect(6, function()
 		local touch = Env.touch
 		local accent = A
 		local free = { session = nil }
