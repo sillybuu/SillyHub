@@ -8327,7 +8327,47 @@ function Ext.refreshExperimentalCompatibility()
 		end
 	end
 end
+-- Physical movement is a singleton resource. Per-page settings are independent;
+-- when a counterpart is enabled, release the old owner before starting the new one.
+G.MovementConflicts = {}
+do
+    local function conflict(a, b)
+        G.MovementConflicts[a] = G.MovementConflicts[a] or {}
+        G.MovementConflicts[b] = G.MovementConflicts[b] or {}
+        table.insert(G.MovementConflicts[a], b)
+        table.insert(G.MovementConflicts[b], a)
+    end
+    for _, key in ipairs({"mv_speed","mv_fly","mv_cfly","mv_jump","mv_noclip","mv_bhop","mv_airmove","mv_jumppower","mv_gravity","mv_spin","mv_hipheight"}) do
+        local peer = ((key=="mv_bhop" and "mm2_bhop") or (key=="mv_airmove" and "mm2_airmove") or ("mm2_"..key))
+        conflict(key, peer)
+    end
+    for _, left in ipairs({"mv_fly","mv_cfly"}) do
+        for _, right in ipairs({"mv_fly","mv_cfly"}) do
+            if left ~= right then conflict(left, ("mm2_"..right)) end
+        end
+    end
+    conflict("mv_fly", "mv_cfly")
+    conflict("mm2_mv_fly", "mm2_mv_cfly")
+end
+
 local function setOptions(map)
+    -- If a bulk restore asks for both scopes, MM2 takes precedence deterministically.
+    local selected = {}
+    for id, enabled in pairs(map) do
+        if enabled == true and G.MovementConflicts[id] then selected[#selected+1] = id end
+    end
+    table.sort(selected)
+    for _, id in ipairs(selected) do
+        if map[id] == true then
+            for _, peer in ipairs(G.MovementConflicts[id]) do
+                if map[peer] == true then
+                    if id:sub(1,4) == "mm2_" then map[peer] = false else map[id] = false end
+                elseif Active[peer] then
+                    map[peer] = false
+                end
+            end
+        end
+    end
 	-- Release the temporary lighting override before Performance captures the game's setting.
 	if (map.shadows or map.part_shadows) and Active.studio_global_shadows then
 		setOptions({studio_global_shadows=false})
@@ -8335,7 +8375,9 @@ local function setOptions(map)
 	end
 	local toScan = {}
     local uncovered={}
-	for id, v in pairs(map) do
+    for _, target in ipairs({false, true}) do
+      for id, v in pairs(map) do
+        if v ~= target then continue end
 		if Destroyed then return end
         if not G.IsMM2 and id:sub(1,4)=="mm2_" then v=false end
 		local opt = G.ById[id]
@@ -8416,7 +8458,8 @@ local function setOptions(map)
 			end
 		end
 		Ext.bootSlice()
-	end
+      end
+    end
     for primary in pairs(uncovered) do
         for _,id in ipairs(G.coveredVisualRules[primary]) do
             local opt=G.ById[id]
@@ -11887,21 +11930,44 @@ local function optionRow(parent, order, opt, accent, onToggle)
 	return r
 end
 
-Ext.mv = { speed = 50, flySpeed = 60, cflySpeed = 60, airSpeed = 24, jumpPower = 50, gravity = 196.2, hipHeight = 2, spinSpeed = 180 }
+local MOVEMENT_DEFAULTS = { speed = 50, flySpeed = 60, cflySpeed = 60, airSpeed = 24, jumpPower = 50, gravity = 196.2, hipHeight = 2, spinSpeed = 180 }
+local MOVEMENT_LIMITS = {
+    speed = {16, 1000, 1}, flySpeed = {10, 1000, 1}, cflySpeed = {10, 1000, 1},
+    airSpeed = {10, 1000, 1}, jumpPower = {0, 1000, 1}, gravity = {0, 1000, 0.1},
+    hipHeight = {0, 1000, 0.1}, spinSpeed = {0, 1000, 1},
+}
+-- Both pages share validation and implementation, never mutable configuration.
+function Ext.applyMovementValues(destination, source, options)
+    if type(source) ~= "table" then return end
+    for key, limits in pairs(MOVEMENT_LIMITS) do
+        local value = source[key]
+        if type(value) == "number" and value == value and math.abs(value) < math.huge then
+            local step = limits[3]
+            local nextValue = math.floor(math.clamp(value, limits[1], limits[2]) / step + 0.5) * step
+            if step < 1 then nextValue = math.floor(nextValue * 10 + 0.5) / 10 end
+            if destination[key] ~= nextValue then
+                destination[key] = nextValue
+                if options then
+                    for _, opt in ipairs(options) do
+                        if opt.valueKey == key and opt.onValueChanged then opt.onValueChanged(nextValue) end
+                    end
+                end
+            end
+        end
+    end
+end
+Ext.mv = table.clone(MOVEMENT_DEFAULTS)
+Ext.mm2mv = table.clone(MOVEMENT_DEFAULTS)
+local savedMovement = G.SaveData and G.SaveData.movementValues
+Ext.applyMovementValues(Ext.mv, savedMovement)
+-- Migrate the previous shared slider values once; subsequently MM2 saves separately.
+Ext.applyMovementValues(Ext.mm2mv, G.SaveData and G.SaveData.mm2MovementValues or savedMovement)
 
-do
-	local saved = G.SaveData and G.SaveData.movementValues
-	if type(saved)=="table" then
-		for key, default in pairs(Ext.mv) do
-			local v=saved[key]
-			if type(v)=="number" and v==v then
-				if key=="jumpPower" then Ext.mv[key]=math.floor(math.clamp(v,0,1000)+0.5)
-				elseif key=="gravity" then Ext.mv[key]=math.floor(math.clamp(v,0,1000)*10+0.5)/10
-				elseif key=="hipHeight" then Ext.mv[key]=math.floor(math.clamp(v,0,1000)*10+0.5)/10
-				else Ext.mv[key]=math.clamp(math.floor(v+0.5),key=="speed" and 16 or (key=="spinSpeed" and 0 or 10),1000) end
-			end
-		end
-	end
+local function movementId(scope, key)
+    if scope ~= "murder" then return key end
+    if key == "mv_bhop" then return "mm2_bhop" end
+    if key == "mv_airmove" then return "mm2_airmove" end
+    return "mm2_" .. key
 end
 
 function Ext.mvVelocity(look, right, x, y, z, speed)
@@ -11912,7 +11978,10 @@ function Ext.mvVelocity(look, right, x, y, z, speed)
 	return dir * speed
 end
 
-Ext.run(function()
+local function createMovementRuntime(scope)
+    local murder = scope == "murder"
+    local mv = murder and Ext.mm2mv or Ext.mv
+    local function idOf(key) return movementId(scope, key) end
 	local function myHum()
 		local ch = LocalPlayer.Character
 		return ch and ch:FindFirstChildOfClass("Humanoid")
@@ -11922,11 +11991,11 @@ Ext.run(function()
     local function wsStep(force)
         local hum=myHum()
         if not hum or hum.Health<=0 then WS.lastHum=nil; return end
-        local loop=G.ById.mv_speed.choiceIndex==2
-        if not force and not loop and WS.lastHum==hum and WS.lastValue==Ext.mv.speed then return end
+        local loop=G.ById[idOf("mv_speed")].choiceIndex==2
+        if not force and not loop and WS.lastHum==hum and WS.lastValue==mv.speed then return end
         if WS.orig[hum]==nil then WS.orig[hum]=hum.WalkSpeed end
-        if hum.WalkSpeed~=Ext.mv.speed then hum.WalkSpeed=Ext.mv.speed end
-        WS.lastHum,WS.lastValue=hum,Ext.mv.speed
+        if hum.WalkSpeed~=mv.speed then hum.WalkSpeed=mv.speed end
+        WS.lastHum,WS.lastValue=hum,mv.speed
     end
     local function wsBind(ch)
         if WS.child then WS.child:Disconnect();WS.child=nil end
@@ -11935,20 +12004,20 @@ Ext.run(function()
             if WS.health then WS.health:Disconnect();WS.health=nil end
             if h.Health<=0 then
                 WS.health=h.HealthChanged:Connect(function(v)
-                    if v>0 and LocalPlayer.Character==ch and Active.mv_speed then
+                    if v>0 and LocalPlayer.Character==ch and Active[idOf("mv_speed")] then
                         wsStep(true);if WS.health then WS.health:Disconnect();WS.health=nil end
                     end
                 end)
             else wsStep(true) end
         end
         if ch then
-            WS.child=ch.ChildAdded:Connect(function(x) if x:IsA("Humanoid") and Active.mv_speed then bindHum(x) end end)
+            WS.child=ch.ChildAdded:Connect(function(x) if x:IsA("Humanoid") and Active[idOf("mv_speed")] then bindHum(x) end end)
             local h=ch:FindFirstChildOfClass("Humanoid");if h then bindHum(h) end
         end
     end
     local function wsSync()
         if WS.conn then WS.conn:Disconnect();WS.conn=nil end
-        if G.ById.mv_speed.choiceIndex==2 then WS.conn=RunService.Heartbeat:Connect(function() wsStep(false) end) end
+        if G.ById[idOf("mv_speed")].choiceIndex==2 then WS.conn=RunService.Heartbeat:Connect(function() wsStep(false) end) end
     end
     local function wsOn()
         if WS.respawn then return true end
@@ -12005,7 +12074,7 @@ Ext.run(function()
 		end
 		local x, y, z = flyInput()
 		local cf = cam.CFrame
-		lv.VectorVelocity = Ext.mvVelocity(cf.LookVector, cf.RightVector, x, y, z, Ext.mv.flySpeed)
+		lv.VectorVelocity = Ext.mvVelocity(cf.LookVector, cf.RightVector, x, y, z, mv.flySpeed)
 		local flat = Vector3.new(cf.LookVector.X, 0, cf.LookVector.Z)
 		if flat.Magnitude > 0.01 then
 			ao.CFrame = CFrame.lookAt(Vector3.zero, flat)
@@ -12074,7 +12143,7 @@ Ext.run(function()
 				char:WaitForChild("HumanoidRootPart", 10)
 				if FLY.generation~=generation or LocalPlayer.Character~=char or Destroyed then return end
 				FLY.respawnTask=nil
-				if Active.mv_fly then flyAttach(char) end
+				if Active[idOf("mv_fly")] then flyAttach(char) end
 			end)
 		end))
 		table.insert(FLY.conns, RunService.Heartbeat:Connect(flyStep))
@@ -12118,7 +12187,7 @@ Ext.run(function()
 		end
 		local x, y, z = flyInput()
 		local cf = cam.CFrame
-		local pos = root.Position + Ext.mvVelocity(cf.LookVector, cf.RightVector, x, y, z, Ext.mv.cflySpeed) * math.min(dt, 0.1)
+		local pos = root.Position + Ext.mvVelocity(cf.LookVector, cf.RightVector, x, y, z, mv.cflySpeed) * math.min(dt, 0.1)
 		local flat = Vector3.new(cf.LookVector.X, 0, cf.LookVector.Z)
 		root.AssemblyLinearVelocity = Vector3.zero
 		root.AssemblyAngularVelocity = Vector3.zero
@@ -12197,7 +12266,7 @@ Ext.run(function()
 					JUMP.held[input] = nil
 				end
 			end
-			if G.ById.mv_jump.choiceIndex == 2 and next(JUMP.held) ~= nil and os.clock() - JUMP.last >= 0.16 then
+			if G.ById[idOf("mv_jump")].choiceIndex == 2 and next(JUMP.held) ~= nil and os.clock() - JUMP.last >= 0.16 then
 				jumpOnce()
 			end
 		end)
@@ -12277,7 +12346,7 @@ Ext.run(function()
         end
         local function connectWatch(part,record)
             disconnect(record.watch);record.watch=nil
-            local choice=G.ById.mv_noclip.choiceIndex
+            local choice=G.ById[idOf("mv_noclip")].choiceIndex
             -- Always observe external changes for accurate restoration. Only
             -- Events/Hybrid reapply immediately; Physics waits for PreSimulation.
             record.watch=part:GetPropertyChangedSignal("CanCollide"):Connect(function()
@@ -12322,7 +12391,7 @@ Ext.run(function()
         end
         local function setStep()
             disconnect(state.step);state.step=nil
-            local choice=G.ById.mv_noclip.choiceIndex
+            local choice=G.ById[idOf("mv_noclip")].choiceIndex
             if choice==1 or choice==3 then
                 state.step=RunService.PreSimulation:Connect(function()
                     if not state.enabled or state.paused or Destroyed then return end
@@ -12394,7 +12463,11 @@ Ext.run(function()
         end
         return {on=on,off=off,sync=sync,reconfigure=reconfigure}
     end)()
-    G.syncNoClipOwnership=CLIP.sync
+    G.movementNoClipSync = G.movementNoClipSync or {}
+    G.movementNoClipSync[scope] = CLIP.sync
+    G.syncNoClipOwnership = function()
+        for _, sync in pairs(G.movementNoClipSync) do sync() end
+    end
 
 	local syncMovementHeartbeat
 	local EXTRA = { hop=false, air=false, char=nil, lastHop=-math.huge, held={}, inputs={}, airApplied=false }
@@ -12408,7 +12481,7 @@ Ext.run(function()
 			EXTRA.lastHop=-math.huge
             EXTRA.airApplied=false
 		end
-		if Destroyed or not ch or Active.mv_fly or Active.mv_cfly then return end
+		if Destroyed or not ch or Active[idOf("mv_fly")] or Active[idOf("mv_cfly")] then return end
 		if UserInputService:GetFocusedTextBox() then return end
 		if not hum or hum.PlatformStand or hum.Sit then return end
 		local grounded=hum.FloorMaterial~=Enum.Material.Air
@@ -12426,7 +12499,7 @@ Ext.run(function()
 		if magnitude<0.05 then return end
 		if magnitude>1 then flat=flat.Unit end
 		if grounded then
-            if G.ById.mm2_bhop.choiceIndex==2 then
+            if G.ById[idOf("mv_bhop")].choiceIndex==2 then
                 local held=UserInputService:IsKeyDown(Enum.KeyCode.Space)
                 local padOK,padHeld=pcall(UserInputService.IsGamepadButtonDown,UserInputService,Enum.UserInputType.Gamepad1,Enum.KeyCode.ButtonA)
                 held=held or (padOK and padHeld)
@@ -12442,10 +12515,10 @@ Ext.run(function()
 			end
 			return
 		end
-		local loop=G.ById.mm2_airmove.choiceIndex==2
+		local loop=G.ById[idOf("mv_airmove")].choiceIndex==2
         if not loop and EXTRA.airApplied then return end
         local v=root.AssemblyLinearVelocity
-		local target=flat*Ext.mv.airSpeed
+		local target=flat*mv.airSpeed
 
 		local alpha=loop and (1-math.exp(-18*math.clamp(dt,0,0.1))) or 1
         EXTRA.airApplied=true
@@ -12496,7 +12569,7 @@ Ext.run(function()
 					subject = current
 				end
 			end
-			if subject then apply(subject, Ext.mv[key]) end
+			if subject then apply(subject, mv[key]) end
 		end
 		physics[#physics+1] = record
 		local function off()
@@ -12582,56 +12655,66 @@ Ext.run(function()
         if SPIN.conn then return true end
         SPIN.conn=RunService.Heartbeat:Connect(function(dt)
             local ch=LocalPlayer.Character;local hum=myHum();local root=ch and ch:FindFirstChild("HumanoidRootPart")
-            if not hum or hum.Health<=0 or not root or root.Anchored or Active.mv_fly or Active.mv_cfly or G.MurderMotion.fling or G.MurderMotion.gunPickup then spinRelease();return end
+            if not hum or hum.Health<=0 or not root or root.Anchored or Active[idOf("mv_fly")] or Active[idOf("mv_cfly")] or G.MurderMotion.fling or G.MurderMotion.gunPickup then spinRelease();return end
             if SPIN.hum~=hum then spinRelease();SPIN.hum=hum;SPIN.original=hum.AutoRotate end
             hum.AutoRotate=false
-            root.CFrame=root.CFrame*CFrame.Angles(0,math.rad(Ext.mv.spinSpeed)*math.clamp(dt,0,.1),0)
+            root.CFrame=root.CFrame*CFrame.Angles(0,math.rad(mv.spinSpeed)*math.clamp(dt,0,.1),0)
         end)
         return true
     end
     local function spinOff() if SPIN.conn then SPIN.conn:Disconnect();SPIN.conn=nil end;spinRelease() end
-	G.MOVEMENT_OPTIONS = {
+	local options = {
 		{ id = "mv_speed", cat = "VELOCIDADE", title = "WalkSpeed", desc = "Corre mais rápido (o padrão do Roblox é 16)",
-		  choices={"Once","Loop Speed"},choiceIndex=2,onChoice=function() if Active.mv_speed then wsStep(true);wsSync() end end,onValueChanged=function() if Active.mv_speed then wsStep(true) end end,
+		  choices={"Once","Loop Speed"},choiceIndex=2,valueKey="speed",onChoice=function() if Active[idOf("mv_speed")] then wsStep(true);wsSync() end end,onValueChanged=function() if Active[idOf("mv_speed")] then wsStep(true) end end,
           custom = { on = wsOn, off = wsOff },
 		  statusText = function()
-			  return T("Ativo") .. " · " .. Ext.mv.speed
+			  return T("Ativo") .. " · " .. mv.speed
 		  end },
 		{ id = "mv_fly", cat = "VOO", title = "Fly", desc = "Voa pelo mapa · Espaço sobe, Ctrl desce",
+          valueKey="flySpeed",
 		  custom = { on = flyOn, off = flyOff },
 		  statusText = function()
-			  return T("Ativo") .. " · " .. Ext.mv.flySpeed
+			  return T("Ativo") .. " · " .. mv.flySpeed
 		  end },
 		{ id = "mv_cfly", cat = "VOO", title = "CFly (CFrame)", desc = "Voa movendo o CFrame · alternativa ao Fly normal",
+          valueKey="cflySpeed",
 		  custom = { on = cflyOn, off = cflyOff },
 		  statusText = function()
-			  return T("Ativo") .. " · " .. Ext.mv.cflySpeed
+			  return T("Ativo") .. " · " .. mv.cflySpeed
 		  end },
 		{ id = "mv_jump", cat = "OUTROS", title = "Infinite Jump", desc = "Pula de novo no ar, quantas vezes quiser",
 		  choices = { "Tap", "Hold" }, choiceIndex = 1,
 		  custom = { on = jumpOn, off = jumpOff } },
 		{ id = "mv_noclip", cat = "OUTROS", title = "NoClip", desc = "Colisão local: Physics, Events ou Hybrid; servidor pode prevalecer",
-		  choices={"Physics","Events","Hybrid"},choiceIndex=1,onChoice=function() if Active.mv_noclip then CLIP.reconfigure() end end,
+		  choices={"Physics","Events","Hybrid"},choiceIndex=1,onChoice=function() if Active[idOf("mv_noclip")] then CLIP.reconfigure() end end,
           custom = { on = CLIP.on, off = CLIP.off } },
-		{ id = "mm2_bhop", cat = "MOVIMENTO AÉREO", title = "Bunny Hop", desc = "Automatic ou Hold: pula ao tocar o chão durante movimento",
-          locked=not G.IsMM2, choices={"Automatic","Hold"},choiceIndex=1,
-          custom = { on = function() if not G.IsMM2 then return false,"Exclusivo de MM2" end; return extraSet("hop",true) end, off = function() extraSet("hop",false) end } },
-		{ id = "mm2_airmove", cat = "MOVIMENTO AÉREO", title = "AirMove", desc = "Controla a velocidade horizontal durante pulos e quedas, sem alterar a gravidade",
-          locked=not G.IsMM2, choices={"Once","Loop AirSpeed"},choiceIndex=2,onChoice=function() EXTRA.airApplied=false end,onValueChanged=function() EXTRA.airApplied=false end,
-          custom = { on = function() if not G.IsMM2 then return false,"Exclusivo de MM2" end; return extraSet("air",true) end, off = function() extraSet("air",false) end },
-		  statusText = function() return T("Ativo") .. " · " .. Ext.mv.airSpeed end },
+		{ id = "mv_bhop", cat = "MOVIMENTO AÉREO", title = "Bunny Hop", desc = "Automatic ou Hold: pula ao tocar o chão durante movimento",
+          choices={"Automatic","Hold"},choiceIndex=1,
+          custom = { on = function() return extraSet("hop",true) end, off = function() extraSet("hop",false) end } },
+		{ id = "mv_airmove", cat = "MOVIMENTO AÉREO", title = "AirMove", desc = "Controla a velocidade horizontal durante pulos e quedas, sem alterar a gravidade",
+          choices={"Once","Loop AirSpeed"},choiceIndex=2,valueKey="airSpeed",onChoice=function() EXTRA.airApplied=false end,onValueChanged=function() EXTRA.airApplied=false end,
+          custom = { on = function() return extraSet("air",true) end, off = function() extraSet("air",false) end },
+		  statusText = function() return T("Ativo") .. " · " .. mv.airSpeed end },
 		{ id = "mv_jumppower", cat = "FÍSICA", title = "Jump Power", desc = "Ajusta a força do pulo do personagem",
-		  custom = jumpPower, statusText = function() return T("Ativo") .. " · " .. Ext.mv.jumpPower end },
+          valueKey="jumpPower",
+		  custom = jumpPower, statusText = function() return T("Ativo") .. " · " .. mv.jumpPower end },
 		{ id = "mv_gravity", cat = "FÍSICA", title = "Gravity", desc = "Ajusta a gravidade local do mundo",
-		  custom = gravity, statusText = function() return T("Ativo") .. " · " .. Ext.mv.gravity end },
-        {id="mv_spin",cat="OUTROS",title="Spinbot",desc="Rotação do personagem em graus por segundo; pausa durante voo.",custom={on=spinOn,off=spinOff},statusText=function() return Ext.mv.spinSpeed.."°/s" end},
+          valueKey="gravity",
+		  custom = gravity, statusText = function() return T("Ativo") .. " · " .. mv.gravity end },
+        {id="mv_spin",valueKey="spinSpeed",cat="OUTROS",title="Spinbot",desc="Rotação do personagem em graus por segundo; pausa durante voo.",custom={on=spinOn,off=spinOff},statusText=function() return mv.spinSpeed.."°/s" end},
 		{ id = "mv_hipheight", cat = "FÍSICA", title = "Hip Height", desc = "Ajusta a altura do personagem em relação ao chão",
-		  custom = hipHeight, statusText = function() return T("Ativo") .. " · " .. Ext.mv.hipHeight end },
+          valueKey="hipHeight",
+		  custom = hipHeight, statusText = function() return T("Ativo") .. " · " .. mv.hipHeight end },
 	}
-	for _, opt in ipairs(G.MOVEMENT_OPTIONS) do
-		register(opt)
-	end
-end)
+    for _, opt in ipairs(options) do
+        opt.id = idOf(opt.id)
+        register(opt)
+    end
+    if murder then G.MURDER_MOVEMENT_OPTIONS = options else G.MOVEMENT_OPTIONS = options end
+end
+
+Ext.run(function() createMovementRuntime("universal") end)
+if G.IsMM2 then Ext.run(function() createMovementRuntime("murder") end) end
 
 do
     local enabled, saved, stateSaved, highlights = {}, {}, {}, {}
@@ -13307,8 +13390,8 @@ do
     end
     local function godPhysics(h,r)
         if not r then return "raiz ausente",false end
-        if r.Anchored or h.Sit or Active.mv_fly or Active.mv_cfly
-            or Active.mm2_airmove or Active.mv_speed then
+        if r.Anchored or h.Sit or (Active.mv_fly or Active.mm2_mv_fly) or (Active.mv_cfly or Active.mm2_mv_cfly)
+            or (Active.mv_airmove or Active.mm2_airmove) or (Active.mv_speed or Active.mm2_mv_speed) then
             return "pausado para movimento",false
         end
         local velocity=r.AssemblyLinearVelocity
@@ -13333,7 +13416,7 @@ do
         if adjusted then
             r.AssemblyLinearVelocity=Vector3.new(horizontal.X,vertical,horizontal.Z)
         end
-        if not Active.mv_spin then
+        if not (Active.mv_spin or Active.mm2_mv_spin) then
             local spin=angular.Magnitude
             if spin>24 then
                 r.AssemblyAngularVelocity=angular*(24/spin)
@@ -13445,7 +13528,7 @@ do
     end
     local function characterStep(c,h,r,dt)
         if char~=c then releaseChar();char=c end
-        local flight=Active.mv_fly or Active.mv_cfly
+        local flight=(Active.mv_fly or Active.mm2_mv_fly) or (Active.mv_cfly or Active.mm2_mv_cfly)
         for _,id in ipairs({"pw_god","pw_invisibility","pw_ragdoll","pw_trip","pw_stun","pw_freeze","pw_fall","pw_knock","pw_void"}) do
             if enabled[id] then
                 if not h then note(id,"Aguardando Humanoid vivo","busy")
@@ -13591,7 +13674,7 @@ do
                 note("pw_invisibility","Pausado: personagem ancorado, sentado ou imobilizado","busy")
                 return
             end
-            if flight or Active.mm2_airmove or Active.mv_spin then
+            if flight or (Active.mv_airmove or Active.mm2_airmove) or (Active.mv_spin or Active.mm2_mv_spin) then
                 note("pw_invisibility","Pausado durante movimento especial","busy")
                 return
             end
@@ -13697,13 +13780,13 @@ do
             else note("pw_fall","Monitorando velocidade de queda") end
         end)
         attempt("pw_knock",function()
-            if Active.mm2_airmove then note("pw_knock","Pausado durante AirMove","busy");return end
+            if (Active.mv_airmove or Active.mm2_airmove) then note("pw_knock","Pausado durante AirMove","busy");return end
             local m=mode("pw_knock")
             if m~="Angular" then
                 local v=r.AssemblyLinearVelocity;local flat=Vector3.new(v.X,0,v.Z);local limit=math.max(75,h.WalkSpeed*1.8)
                 if flat.Magnitude>limit then flat=flat.Unit*limit;r.AssemblyLinearVelocity=Vector3.new(flat.X,v.Y,flat.Z) end
             end
-            if m~="Linear" and not Active.mv_spin then
+            if m~="Linear" and not (Active.mv_spin or Active.mm2_mv_spin) then
                 local av=r.AssemblyAngularVelocity
                 if av.Magnitude>25 then r.AssemblyAngularVelocity=av.Unit*25 end
             end
@@ -22204,8 +22287,12 @@ function Ext.buildMotionPage(row, surface, stage, accent, isVisible)
 end
 
 function Ext.buildMovement(body, A, nextOrder, tabIndex)
+    local scope = tabIndex == G.TI.murder and "murder" or "universal"
+    local mv = scope == "murder" and Ext.mm2mv or Ext.mv
+    local function idOf(key) return movementId(scope, key) end
 	local rows = {}
 	local function moveCard(parent, id, icon, slider, height, headHeight, inline, joined)
+        id = idOf(id)
 		local opt = G.ById[id]
 		local card = Ext.toggleCard(parent, 0, {
 			height = height, headHeight = headHeight, inlineSlider = inline, scroller = body, joined = joined,
@@ -22215,7 +22302,7 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
 			icon = icon,
 			slider = slider,
 			onToggle = function(v)
-				local other = id == "mv_fly" and "mv_cfly" or (id == "mv_cfly" and "mv_fly" or nil)
+				local other = id == idOf("mv_fly") and idOf("mv_cfly") or (id == idOf("mv_cfly") and idOf("mv_fly") or nil)
 				if v and other and Active[other] then
 					setOptions({ [other] = false, [id] = true })
 				else
@@ -22241,16 +22328,17 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
 		return card
 	end
 	local function sliderCfg(id, label, key, min, max, step)
+        id = idOf(id)
 		return {
 			label = label,
 			min = min,
 			max = max,
 			step = step or 1,
-			value = Ext.mv[key],
-			currentValue = function() return Ext.mv[key] end,
+			value = mv[key],
+			currentValue = function() return mv[key] end,
 			onChange = function(v)
-				if Ext.mv[key] == v then return end
-				Ext.mv[key] = v
+				if mv[key] == v then return end
+				mv[key] = v
                 local opt=G.ById[id];if opt.onValueChanged then opt.onValueChanged(v) end
 				if scheduleSave then scheduleSave() end
 				local t, kind = statusOf(id)
@@ -22293,6 +22381,7 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
 			return card
 		end
         local function modes(card,id,y)
+            id = idOf(id)
             local opt=G.ById[id]
             local holder=make("Frame",{Position=UDim2.fromOffset(8,y+5),Size=UDim2.new(1,-16,0,modeH),BackgroundTransparency=1,Parent=card.frame})
             local buttons={}
@@ -22321,8 +22410,8 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
         add(flight,"mv_fly","plane",sliderCfg("mv_fly","Fly speed","flySpeed",10,1000),sliderHeight)
         add(flight,"mv_cfly","move",sliderCfg("mv_cfly","CFly speed","cflySpeed",10,1000),sliderHeight)
         local air=group("MOVIMENTO AÉREO","move")
-        modes(add(air,"mm2_bhop","arrowup",nil,jumpHeight),"mm2_bhop",head)
-        modes(add(air,"mm2_airmove","move",sliderCfg("mm2_airmove","Air speed","airSpeed",10,1000),sliderHeight+modeH+10),"mm2_airmove",sliderHeight)
+        modes(add(air,"mv_bhop","arrowup",nil,jumpHeight),"mv_bhop",head)
+        modes(add(air,"mv_airmove","move",sliderCfg("mv_airmove","Air speed","airSpeed",10,1000),sliderHeight+modeH+10),"mv_airmove",sliderHeight)
         local physics=group("FÍSICA","layers")
         add(physics,"mv_jumppower","arrowup",sliderCfg("mv_jumppower","Força do pulo","jumpPower",0,1000),sliderHeight)
         add(physics,"mv_gravity","arrowup",sliderCfg("mv_gravity","Gravidade","gravity",0,1000,0.1),sliderHeight)
@@ -26701,6 +26790,7 @@ local function writeSave(forceRuntimeSnapshot, runtimeOnly)
 		homeShortcuts = table.clone(Ext.homeShortcuts),
 		aimPreview = Ext.aimPreview or (G.SaveData and G.SaveData.aimPreview),
 		movementValues = table.clone(Ext.mv),
+        mm2MovementValues = table.clone(Ext.mm2mv),
         powerWaypoints = {place=game.PlaceId,items=Ext.waypoints},
 		motionPreference = G.motionPreference,
 		skinPreferences = table.clone(G.skinPreferences),
@@ -26759,6 +26849,10 @@ local function writeSave(forceRuntimeSnapshot, runtimeOnly)
 		for _, opt in ipairs(G.MOVEMENT_OPTIONS or {}) do
 			data.movement[opt.id] = Active[opt.id] == true
 		end
+        data.murderMovement = {}
+        for _, opt in ipairs(G.MURDER_MOVEMENT_OPTIONS or {}) do
+            data.murderMovement[opt.id] = Active[opt.id] == true
+        end
 		data.choices=G.preferenceSnapshot()
 		data.tabPrefs=table.clone(G.tabPrefs)
 		G.hudSave(data)
@@ -26781,7 +26875,7 @@ local function writeSave(forceRuntimeSnapshot, runtimeOnly)
 		local disk=table.clone(data)
 		disk.prefs=table.clone(data.prefs)
 		disk.prefs.hudVisible=false
-		disk.preset=nil; disk.options=nil; disk.farm=nil; disk.movement=nil
+		disk.preset=nil; disk.options=nil; disk.farm=nil; disk.movement=nil; disk.murderMovement=nil
 		for _,key in ipairs({"visual","protect","network"}) do
 			disk[key]={choices=data[key].choices,on={}}
 		end
@@ -26888,10 +26982,17 @@ local function loadSave()
 		for id in pairs(G.FarmIds) do map[id] = data.farm[id] == true end
 		setOptions(map)
 	end
-	if restoreRuntime and type(data.movement) == "table" then
-		local map = {}
-		for _, opt in ipairs(G.MOVEMENT_OPTIONS or {}) do map[opt.id] = data.movement[opt.id] == true end
-		setOptions(map)
+	if restoreRuntime and (type(data.movement) == "table" or type(data.murderMovement) == "table") then
+        local map = {}
+        for _, opt in ipairs(G.MOVEMENT_OPTIONS or {}) do
+            map[opt.id] = type(data.movement) == "table" and data.movement[opt.id] == true
+        end
+        for _, opt in ipairs(G.MURDER_MOVEMENT_OPTIONS or {}) do
+            local wasActive = type(data.murderMovement) == "table" and data.murderMovement[opt.id]
+            if wasActive == nil and type(data.movement) == "table" then wasActive = data.movement[opt.id] end
+            map[opt.id] = wasActive == true
+        end
+        setOptions(map)
 	end
 	if restoreRuntime and type(data.visual)=="table" then Ext.applyList(G.VISUAL_OPTIONS,data.visual,true) end	if restoreRuntime and type(data.protect)=="table" then Ext.applyList(G.PROTECT_LIST,data.protect,true) end	if restoreRuntime and type(data.network)=="table" then Ext.applyList(G.NETWORK_OPTIONS,data.network,true) end	G.Loading = false
 	G.RestartHydrate = false
@@ -28183,7 +28284,7 @@ function Ext.restoreEverything()
 	if Ext.restoreMotion then pcall(Ext.restoreMotion) end
 	if Ext.resetAvatarClone then pcall(Ext.resetAvatarClone) end
 	local map = {}
-	for _, l in ipairs({ OPTIONS, G.FARM_OPTIONS, G.VISUAL_OPTIONS, G.MOVEMENT_OPTIONS, G.PROTECT_LIST, G.NETWORK_OPTIONS }) do
+	for _, l in ipairs({ OPTIONS, G.FARM_OPTIONS, G.VISUAL_OPTIONS, G.MOVEMENT_OPTIONS, G.MURDER_MOVEMENT_OPTIONS or {}, G.PROTECT_LIST, G.NETWORK_OPTIONS }) do
 		for _, opt in ipairs(l) do
 			map[opt.id] = false
 		end
@@ -28209,6 +28310,7 @@ local function refreshBadges()
 		end
 	end
 	nExp += countActive(G.MOVEMENT_OPTIONS)
+    nExp += countActive(G.MURDER_MOVEMENT_OPTIONS or {})
 	local nPro = countActive(G.PROTECT_LIST)
 	local nNet = countActive(G.NETWORK_OPTIONS)
 
@@ -28841,7 +28943,9 @@ G.onFirstVisit("profiles", function()
 		{ id = "tweaks", name = "Ajustes" }, { id = "farm", name = "Farm" }, { id = "visual", name = "Visual" },
 		{ id = "protect", name = "Proteção" }, { id = "hud", name = "HUD" },
 		{ id = "network", name = "Rede" },
+        { id = "universal", name = "Movimento Universal" },
 	}
+    if G.IsMM2 then PARTS[#PARTS+1] = { id = "murder", name = "Movimento Murder" } end
 	local function capturePart(id)
 		if id == "tweaks" then
 			return Ext.captureTweaks()
@@ -28855,6 +28959,10 @@ G.onFirstVisit("profiles", function()
 			return Ext.captureList(G.PROTECT_LIST)
 		elseif id == "network" then
 			return Ext.captureList(G.NETWORK_OPTIONS)
+        elseif id == "universal" then
+            return {values=table.clone(Ext.mv), options=Ext.captureList(G.MOVEMENT_OPTIONS or {})}
+        elseif id == "murder" then
+            return {values=table.clone(Ext.mm2mv), options=Ext.captureList(G.MURDER_MOVEMENT_OPTIONS or {})}
 		elseif id == "hud" then
 			return G.hudCapture()
 		end
@@ -28886,6 +28994,14 @@ G.onFirstVisit("profiles", function()
 			Ext.applyList(G.PROTECT_LIST, cap)
 		elseif id == "network" then
 			Ext.applyList(G.NETWORK_OPTIONS, cap)
+        elseif id == "universal" then
+            Ext.applyMovementValues(Ext.mv, cap.values, G.MOVEMENT_OPTIONS)
+            Ext.applyList(G.MOVEMENT_OPTIONS or {}, cap.options)
+            G.syncRows()
+        elseif id == "murder" and G.IsMM2 then
+            Ext.applyMovementValues(Ext.mm2mv, cap.values, G.MURDER_MOVEMENT_OPTIONS)
+            Ext.applyList(G.MURDER_MOVEMENT_OPTIONS or {}, cap.options)
+            G.syncRows()
 		elseif id == "hud" then
 			G.hudLoad(cap,true)
 		end
@@ -31135,7 +31251,7 @@ function Ext.buildMM2SkinStudio(panel, accent)
         if on then
             local char=LocalPlayer.Character
             local hum=char and char:FindFirstChildOfClass("Humanoid")
-            if hum and hum.PlatformStand and not G.MurderMotion.fling and not Active.mv_fly and not Active.mv_cfly then
+            if hum and hum.PlatformStand and not G.MurderMotion.fling and not (Active.mv_fly or Active.mm2_mv_fly) and not (Active.mv_cfly or Active.mm2_mv_cfly) then
                 warn("[SillyHub / Murder Skin] PlatformStand já ativo antes da troca; Skin Changer não altera Humanoid.")
             end
         end
@@ -33658,7 +33774,7 @@ G.onFirstVisit("murder", function()
 			local function toggleFling(key,v)
 				if not v then if fling.active==key then stopFling() end; return true end
 				if fling.active or fling.flinging then pcall(toast,"Desligue o Fling ativo ou aguarde a restauração.",C.Warn); return false end
-                if Active.mv_fly or Active.mv_cfly then
+                if (Active.mv_fly or Active.mm2_mv_fly) or (Active.mv_cfly or Active.mm2_mv_cfly) then
                     pcall(toast,"Desligue Fly/CFly antes de iniciar Fling.",C.Warn)
                     return false
                 end
