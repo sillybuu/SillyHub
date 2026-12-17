@@ -12729,12 +12729,14 @@ do
     local invisState = {}
     local modes = {
         pw_god={"ForceField","Health","Hybrid","Infinite Health","HealthChanged Recovery","Disable Dead State","Joint Protection","Physics Protection","Touch Guard"},
-        pw_ragdoll={"State","Recover","Hybrid"},
-        pw_trip={"State","Recover","Hybrid"},
-        pw_stun={"PlatformStand","State","Hybrid"},
-        pw_fall={"Clamp","Soft"},
-        pw_knock={"Linear","Angular","Hybrid"},
-        pw_freeze={"Root","Character"},
+        -- Acrescentar modos no fim preserva os índices das preferências existentes.
+        pw_ragdoll={"State","Recover","Hybrid","Structural"},
+        pw_trip={"State","Recover","Hybrid","Stability"},
+        pw_stun={"PlatformStand","State","Hybrid","Mobility"},
+        pw_fall={"Clamp","Soft","Predictive"},
+        pw_void={"Checkpoint","Predictive","Emergency"},
+        pw_knock={"Linear","Angular","Hybrid","Resistance","Adaptive"},
+        pw_freeze={"Root","Character","Mobility","Hybrid"},
 
         pw_invisibility={"Void Proxy","Far Proxy","Seat Weld","Position","Physics","Sleep Desync","Sender Rate","Bandwidth Limit","Origin Lock","WorldStep Pulse"},
     }
@@ -12870,6 +12872,30 @@ do
     end
     local function note(id, msg, kind)
         powerStats[id]={text=msg,kind=kind or "on"}
+    end
+    local function finiteNumber(n)
+        return type(n)=="number" and n==n and n~=math.huge and n~=-math.huge
+    end
+    local function finiteVector(v)
+        return v.X==v.X and v.Y==v.Y and v.Z==v.Z
+            and math.abs(v.X)<1e9 and math.abs(v.Y)<1e9 and math.abs(v.Z)<1e9
+    end
+    local safeSince, safeSurface, lastRescue = nil, nil, 0
+    local lastVelocity, lastVelocityTime, mobilityBase = nil, nil, nil
+    local structuralBaseline, structuralSince, stateConnection, stateHumanoid = nil, nil, nil, nil
+    local freezeScanTime, emergencyPad, emergencyGeneration = 0, nil, 0
+    local function releaseEmergency()
+        emergencyGeneration+=1
+        if emergencyPad then emergencyPad:Destroy();emergencyPad=nil end
+    end
+    local function specialMotion()
+        local motion=G.MurderMotion
+        return motion and (motion.fling or motion.recovering or motion.gunPickup)
+    end
+    local function proxyMotion()
+        return enabled.pw_invisibility and
+            (invisState.proxy~=nil or invisState.seatRealCharacter~=nil or
+            invisState.activeMethod=="Position" or invisState.activeMethod=="Physics")
     end
     local function beginInvisProxy(c,h,r,selected)
         if invisState.proxyAttempted then return end
@@ -13521,10 +13547,15 @@ do
         note("pw_god",selected.." · "..status,"warn")
     end
     local function releaseChar()
+        if stateConnection then stateConnection:Disconnect();stateConnection=nil end
+        stateHumanoid=nil
+        releaseEmergency()
         releaseGod()
         cleanupInvisibility();invisState.activeMethod=nil
         for _,id in ipairs({"pw_invisibility","pw_ragdoll","pw_stun","pw_trip","pw_freeze"}) do release(id) end
-        safePosition=nil
+        safePosition=nil;safeSince=nil;safeSurface=nil;lastRescue=0
+        lastVelocity=nil;lastVelocityTime=nil;mobilityBase=nil
+        structuralBaseline=nil;structuralSince=nil;freezeScanTime=0
     end
     local function characterStep(c,h,r,dt)
         if char~=c then releaseChar();char=c end
@@ -13741,63 +13772,365 @@ do
                 note("pw_invisibility","Modo removido: nao oferecia invisibilidade remota","warn")
             end
         end)
-        if flight then if enabled.pw_stun then release("pw_stun") end;return end
-        local function recoverState(id,st)
-            local m=mode(id)
-            if m~="Recover" then disableState(id,h,st,m=="Hybrid") end
-            if m=="Recover" and h:GetState()==st then h:ChangeState(Enum.HumanoidStateType.GettingUp) end
-            note(id,h:GetState()==st and "Estado ainda presente" or (m.." · estado local OK"),h:GetState()==st and "warn" or "on")
+        -- Poderes não disputam propriedades controladas pelo voo, Fling ou proxies.
+        local blocked=flight or specialMotion()
+        if blocked then
+            -- Um teleporte ou voo invalida o último ponto de retorno.
+            safePosition=nil;safeSince=nil;safeSurface=nil;lastVelocity=nil
+            for _,id in ipairs({"pw_ragdoll","pw_trip"}) do
+                if stateSaved[id] then release(id) end
+            end
+            for _,id in ipairs({"pw_ragdoll","pw_trip","pw_stun","pw_freeze","pw_fall","pw_knock","pw_void"}) do
+                if enabled[id] then note(id,"Pausado por controle de movimento","busy") end
+            end
+            lastVelocity=nil
+            return
+        end
+
+        local function isRecoverable()
+            return not h.Sit and not h.PlatformStand and (not r or not r.Anchored)
+        end
+        local function takeStructuralBaseline()
+            if structuralBaseline or not r then return end
+            local state=h:GetState()
+            local stable=(state==Enum.HumanoidStateType.Running or state==Enum.HumanoidStateType.RunningNoPhysics
+                or state==Enum.HumanoidStateType.Landed)
+                and h.FloorMaterial~=Enum.Material.Air and isRecoverable()
+            if not stable then structuralSince=nil;return end
+            if not structuralSince then structuralSince=os.clock();return end
+            if os.clock()-structuralSince<0.35 then return end
+            local baseline=setmetatable({},{__mode="k"})
+            for _,joint in ipairs(c:GetDescendants()) do
+                if joint:IsA("Motor6D") or joint:IsA("AnimationConstraint") then
+                    local ok,value=pcall(function() return joint.Enabled end)
+                    if ok then baseline[joint]=value end
+                end
+            end
+            structuralBaseline=baseline
+        end
+        local function restoreStructural()
+            if not structuralBaseline then return false end
+            local restored=false
+            for joint,wasEnabled in pairs(structuralBaseline) do
+                if wasEnabled and joint:IsDescendantOf(c) then
+                    local ok,current=pcall(function() return joint.Enabled end)
+                    if ok and not current then
+                        local applied=pcall(function() joint.Enabled=true end)
+                        restored=restored or applied
+                    end
+                end
+            end
+            return restored
+        end
+        local function recoverState(id,stateType)
+            if not enabled[id] then return end
+            local selected=mode(id)
+            local current=h:GetState()
+            local affected=current==stateType
+            if selected~="Recover" and selected~="Stability" then
+                disableState(id,h,stateType,false)
+            end
+            if selected=="Structural" and (affected or current==Enum.HumanoidStateType.Physics) then
+                restoreStructural()
+            end
+            if selected~="State" and (affected or (selected=="Structural" and current==Enum.HumanoidStateType.Physics))
+                and isRecoverable() then
+                h:ChangeState(Enum.HumanoidStateType.GettingUp)
+            end
+            note(id,affected and "Recuperando estado local" or (selected.." · monitorando"),affected and "busy" or "on")
+        end
+        if stateHumanoid~=h then
+            if stateConnection then stateConnection:Disconnect() end
+            stateHumanoid=h
+            -- O callback só trabalha sobre a geração atual do personagem.
+            stateConnection=h.StateChanged:Connect(function(_,newState)
+                if Destroyed or LocalPlayer.Character~=c or char~=c or specialMotion()
+                    or (Active.mv_fly or Active.mm2_mv_fly or Active.mv_cfly or Active.mm2_mv_cfly) then return end
+                if newState==Enum.HumanoidStateType.Ragdoll and enabled.pw_ragdoll then
+                    local m=mode("pw_ragdoll")
+                    if m~="State" and not h.Sit and not h.PlatformStand then
+                        if m=="Structural" then pcall(restoreStructural) end
+                        pcall(h.ChangeState,h,Enum.HumanoidStateType.GettingUp)
+                    end
+                elseif newState==Enum.HumanoidStateType.FallingDown and enabled.pw_trip
+                    and mode("pw_trip")~="State" and not h.Sit then
+                    pcall(h.ChangeState,h,Enum.HumanoidStateType.GettingUp)
+                elseif newState==Enum.HumanoidStateType.PlatformStanding and enabled.pw_stun
+                    and mode("pw_stun")~="PlatformStand" and not h.Sit then
+                    pcall(h.ChangeState,h,Enum.HumanoidStateType.GettingUp)
+                end
+            end)
+        end
+        if enabled.pw_ragdoll and mode("pw_ragdoll")=="Structural" then
+            takeStructuralBaseline()
         end
         attempt("pw_ragdoll",function() recoverState("pw_ragdoll",Enum.HumanoidStateType.Ragdoll) end)
         attempt("pw_trip",function() recoverState("pw_trip",Enum.HumanoidStateType.FallingDown) end)
         attempt("pw_stun",function()
-            local m=mode("pw_stun")
-            if m~="State" and h.PlatformStand then setProp("pw_stun",h,"PlatformStand",false) end
-            if m~="PlatformStand" and (h.PlatformStand or h:GetState()==Enum.HumanoidStateType.PlatformStanding) then h:ChangeState(Enum.HumanoidStateType.GettingUp) end
-            note("pw_stun",h.PlatformStand and "PlatformStand ainda ativo" or (m.." · estado local OK"),h.PlatformStand and "warn" or "on")
+            local selected=mode("pw_stun")
+            local platform=h.PlatformStand
+            if selected~="State" and selected~="Mobility" and platform then
+                -- Intervenção reativa: nunca guardar 'true' para restaurar no desligamento.
+                h.PlatformStand=false
+            end
+            if selected~="PlatformStand" and selected~="Mobility"
+                and (platform or h:GetState()==Enum.HumanoidStateType.PlatformStanding) and not h.Sit then
+                h:ChangeState(Enum.HumanoidStateType.GettingUp)
+            end
+            if selected=="Mobility" then
+                if h.Sit or (r and r.Anchored) then
+                    note("pw_stun","Mobility · aguardando personagem livre","busy")
+                    return
+                end
+                local walk=h.WalkSpeed
+                if finiteNumber(walk) and walk>0 then
+                    mobilityBase=mobilityBase or {}
+                    mobilityBase.walk=walk
+                elseif walk==0 and mobilityBase and mobilityBase.walk
+                    and not (Active.mv_speed or Active.mm2_mv_speed) then
+                    h.WalkSpeed=mobilityBase.walk
+                end
+                local jumpKey=h.UseJumpPower and "JumpPower" or "JumpHeight"
+                local jump=h[jumpKey]
+                if finiteNumber(jump) and jump>0 then
+                    mobilityBase=mobilityBase or {}
+                    mobilityBase[jumpKey]=jump
+                elseif jump==0 and mobilityBase and mobilityBase[jumpKey]
+                    and not (Active.mv_jumppower or Active.mm2_mv_jumppower) then
+                    h[jumpKey]=mobilityBase[jumpKey]
+                end
+                note("pw_stun",mobilityBase and "Mobility · monitorando bloqueio" or "Mobility · aguardando valores base",
+                    mobilityBase and "on" or "busy")
+                return
+            end
+            note("pw_stun",h.PlatformStand and "PlatformStand ainda presente" or (selected.." · monitorando"),
+                h.PlatformStand and "warn" or "on")
         end)
         if not r then return end
+
         attempt("pw_freeze",function()
-            local m=mode("pw_freeze")
-            if m~="Character" and r.Anchored then setProp("pw_freeze",r,"Anchored",false) end
-            if m=="Character" then
-                for _,part in ipairs(c:GetChildren()) do
-                    if part:IsA("BasePart") and part.Anchored then setProp("pw_freeze",part,"Anchored",false) end
+            local selected=mode("pw_freeze")
+            local now=os.clock()
+            if now-freezeScanTime<0.12 then return end
+            freezeScanTime=now
+            local count=0
+            if selected=="Root" or selected=="Hybrid" then
+                if r.Anchored then r.Anchored=false;count+=1 end
+            end
+            if selected=="Character" or selected=="Hybrid" then
+                for _,part in ipairs(c:GetDescendants()) do
+                    if part:IsA("BasePart") and part.Anchored and not part:FindFirstAncestorOfClass("Tool") then
+                        part.Anchored=false;count+=1
+                    end
                 end
             end
-            note("pw_freeze",r.Anchored and "Raiz ainda ancorada" or (m.." · raiz livre"),r.Anchored and "warn" or "on")
+            if selected=="Mobility" or selected=="Hybrid" then
+                if not h.Sit and not r.Anchored then
+                    local walk=h.WalkSpeed
+                    if finiteNumber(walk) and walk>0 then
+                        mobilityBase=mobilityBase or {};mobilityBase.walk=walk
+                    elseif walk==0 and mobilityBase and mobilityBase.walk
+                        and not (Active.mv_speed or Active.mm2_mv_speed) then
+                        h.WalkSpeed=mobilityBase.walk;count+=1
+                    end
+                end
+            end
+            note("pw_freeze",r.Anchored and "Raiz ainda ancorada" or (selected.." · "..count.." liberações"),
+                r.Anchored and "warn" or "on")
         end)
         if r.Anchored then
-            for _,id in ipairs({"pw_fall","pw_knock","pw_void"}) do if enabled[id] then note(id,"Raiz ancorada","warn") end end
+            for _,id in ipairs({"pw_fall","pw_knock","pw_void"}) do
+                if enabled[id] then note(id,"Raiz ancorada","busy") end
+            end
             return
         end
-        attempt("pw_fall",function()
-            local v=r.AssemblyLinearVelocity;local m=mode("pw_fall")
-            if h.FloorMaterial==Enum.Material.Air and v.Y < -45 then
-                local y=m=="Soft" and v.Y+(-45-v.Y)*(1-math.exp(-12*math.clamp(dt,0,.1))) or -45
-                r.AssemblyLinearVelocity=Vector3.new(v.X,y,v.Z)
-                note("pw_fall","Queda · "..string.format("%.0f",r.AssemblyLinearVelocity.Y).." studs/s")
-            else note("pw_fall","Monitorando velocidade de queda") end
-        end)
-        attempt("pw_knock",function()
-            if (Active.mv_airmove or Active.mm2_airmove) then note("pw_knock","Pausado durante AirMove","busy");return end
-            local m=mode("pw_knock")
-            if m~="Angular" then
-                local v=r.AssemblyLinearVelocity;local flat=Vector3.new(v.X,0,v.Z);local limit=math.max(75,h.WalkSpeed*1.8)
-                if flat.Magnitude>limit then flat=flat.Unit*limit;r.AssemblyLinearVelocity=Vector3.new(flat.X,v.Y,flat.Z) end
+        local v=r.AssemblyLinearVelocity
+        local av=r.AssemblyAngularVelocity
+        if not finiteVector(v) or not finiteVector(av) then
+            for _,id in ipairs({"pw_fall","pw_knock","pw_void","pw_trip"}) do
+                if enabled[id] then note(id,"Velocidade não finita; correção ignorada","warn") end
             end
-            if m~="Linear" and not (Active.mv_spin or Active.mm2_mv_spin) then
-                local av=r.AssemblyAngularVelocity
-                if av.Magnitude>25 then r.AssemblyAngularVelocity=av.Unit*25 end
-            end
-            note("pw_knock",m.." · monitorando impulsos")
-        end)
+            lastVelocity=nil
+            return
+        end
+        local nextVelocity, nextAngular=v,av
+        local velocityChanged, angularChanged=false,false
+        local now=os.clock()
+        local moveDirection=h.MoveDirection
+        local airMoving=h.FloorMaterial==Enum.Material.Air
+            and (Active.mv_airmove or Active.mm2_airmove) and moveDirection.Magnitude>0.05
+        local spinMoving=Active.mv_spin or Active.mm2_mv_spin
+        local cameraMotion=proxyMotion()
+
+        -- Anti Void: checkpoint precisa de piso real e um intervalo de estabilidade.
+        local rescued=false
         attempt("pw_void",function()
-            local v=r.AssemblyLinearVelocity;local floor=Workspace.FallenPartsDestroyHeight
-            if h.FloorMaterial~=Enum.Material.Air and r.Position.Y>floor+30 and math.abs(v.Y)<20 then safePosition=r.CFrame end
-            if safePosition and r.Position.Y<floor+20 then r.CFrame=safePosition;r.AssemblyLinearVelocity=Vector3.zero end
-            note("pw_void",safePosition and "Posição segura registrada" or "Aguardando solo",safePosition and "on" or "busy")
+            if cameraMotion then note("pw_void","Pausado durante invisibilidade","busy");return end
+            local floor=Workspace.FallenPartsDestroyHeight
+            if not finiteNumber(floor) then note("pw_void","Limite do void inválido","warn");return end
+            local ground=nil
+            if h.FloorMaterial~=Enum.Material.Air and math.abs(v.Y)<12
+                and r.Position.Y>floor+45 and not h.Sit then
+                local params=RaycastParams.new()
+                params.FilterType=Enum.RaycastFilterType.Exclude
+                params.FilterDescendantsInstances={c}
+                local depth=math.clamp(h.HipHeight+r.Size.Y/2+5,5,16)
+                local hit=Workspace:Raycast(r.Position,Vector3.new(0,-depth,0),params)
+                if hit and hit.Instance and hit.Instance.CanCollide and hit.Normal.Y>0.65 then ground=hit.Instance end
+            end
+            if ground~=safeSurface then safeSurface=ground;safeSince=ground and now or nil end
+            if ground and safeSince and now-safeSince>=0.4 then
+                safePosition={part=ground,relative=ground.CFrame:ToObjectSpace(r.CFrame)}
+            end
+            local selected=mode("pw_void")
+            local predictedY=r.Position.Y+math.min(v.Y,0)*0.20-0.5*Workspace.Gravity*0.20^2
+            local danger=r.Position.Y<floor+20 or
+                ((selected=="Predictive" or selected=="Emergency") and
+                    v.Y< -15 and predictedY<floor+17)
+            if danger and now-lastRescue>=0.8 then
+                local target=nil
+                if safePosition and safePosition.part and safePosition.part:IsDescendantOf(Workspace)
+                    and safePosition.part.CanCollide then
+                    local candidate=safePosition.part.CFrame*safePosition.relative
+                    local support=Workspace:Raycast(candidate.Position,Vector3.new(0,-14,0),
+                        (function()
+                            local params=RaycastParams.new()
+                            params.FilterType=Enum.RaycastFilterType.Exclude
+                            params.FilterDescendantsInstances={c}
+                            return params
+                        end)())
+                    if support and support.Instance and support.Instance.CanCollide and support.Normal.Y>0.6
+                        and candidate.Position.Y>floor+30 then
+                        local overlap=OverlapParams.new()
+                        overlap.FilterType=Enum.RaycastFilterType.Exclude
+                        overlap.FilterDescendantsInstances={c,safePosition.part}
+                        overlap.MaxParts=12
+                        local blockedAtTarget=false
+                        for _,obstacle in ipairs(Workspace:GetPartBoundsInBox(candidate,
+                            Vector3.new(math.max(2,r.Size.X),math.max(4,r.Size.Y+1),math.max(2,r.Size.Z)),overlap)) do
+                            if obstacle.CanCollide then blockedAtTarget=true;break end
+                        end
+                        if not blockedAtTarget then target=candidate end
+                    end
+                end
+                if not target and selected=="Emergency" then
+                    releaseEmergency()
+                    local pos=Vector3.new(r.Position.X,math.max(floor+32,r.Position.Y+4),r.Position.Z)
+                    local pad=Instance.new("Part")
+                    pad.Name="SillyAntiVoidEmergency"
+                    pad.Size=Vector3.new(16,1,16)
+                    pad.Anchored=true;pad.CanCollide=true;pad.Transparency=1
+                    pad.CFrame=CFrame.new(pos-Vector3.new(0,4,0))
+                    pad.Parent=Workspace
+                    emergencyPad=pad
+                    local generation=emergencyGeneration
+                    G.delay(2,function()
+                        if emergencyGeneration==generation then releaseEmergency() end
+                    end)
+                    target=CFrame.new(pos)*(r.CFrame-r.Position)
+                end
+                if target then
+                    c:PivotTo(target)
+                    r.AssemblyLinearVelocity=Vector3.zero
+                    r.AssemblyAngularVelocity=Vector3.zero
+                    lastRescue=now
+                    rescued=true
+                    lastVelocity=nil
+                    note("pw_void","Resgate local realizado · servidor não confirmado","busy")
+                    return
+                else
+                    note("pw_void","Sem checkpoint seguro; aguardando recuperação","warn")
+                    return
+                end
+            end
+            note("pw_void",safePosition and (selected.." · checkpoint validado") or "Aguardando piso estável",
+                safePosition and "on" or "busy")
         end)
+        if rescued then return end
+
+        attempt("pw_fall",function()
+            if airMoving or cameraMotion then note("pw_fall","Pausado durante movimento aéreo","busy");return end
+            local selected=mode("pw_fall")
+            local y=nextVelocity.Y
+            if h.FloorMaterial~=Enum.Material.Air or h.Sit or y>=-24 then
+                note("pw_fall",selected.." · monitorando queda")
+                return
+            end
+            if selected=="Predictive" then
+                local params=RaycastParams.new()
+                params.FilterType=Enum.RaycastFilterType.Exclude
+                params.FilterDescendantsInstances={c}
+                local distance=math.clamp(y*y/(2*math.max(1,Workspace.Gravity))+8,8,140)
+                local hit=Workspace:Raycast(r.Position,Vector3.new(0,-distance,0),params)
+                if hit and hit.Instance and hit.Instance.CanCollide and hit.Normal.Y>0.65
+                    and hit.Distance/math.max(1,-y)<0.55 then
+                    y=math.max(y,-30)
+                elseif y< -75 then
+                    y=-75 -- limite conservador se nenhuma superfície foi confirmada
+                end
+            elseif selected=="Soft" then
+                y=math.max(-45,y+(-30-y)*(1-math.exp(-9*math.clamp(dt,0,0.1))))
+            else
+                y=math.max(-45,y)
+            end
+            if y~=nextVelocity.Y then
+                nextVelocity=Vector3.new(nextVelocity.X,y,nextVelocity.Z)
+                velocityChanged=true
+                note("pw_fall",selected.." · velocidade vertical ajustada")
+            else note("pw_fall",selected.." · monitorando queda") end
+        end)
+
+        attempt("pw_trip",function()
+            if mode("pw_trip")~="Stability" or spinMoving or airMoving or h.Sit then return end
+            if h.FloorMaterial==Enum.Material.Air then return end
+            local inclination=r.CFrame.UpVector:Dot(Vector3.yAxis)
+            if inclination<0.65 and av.Magnitude>4 then
+                nextAngular=av*math.max(0.2,1-5*math.clamp(dt,0,0.1))
+                angularChanged=true
+                note("pw_trip","Stability · rotação amortecida")
+            end
+        end)
+
+        attempt("pw_knock",function()
+            if cameraMotion or airMoving or h.Sit
+                or Active.mv_cfly or Active.mm2_mv_cfly then
+                note("pw_knock","Pausado por outro controlador","busy")
+                return
+            end
+            local selected=mode("pw_knock")
+            local flat=Vector3.new(nextVelocity.X,0,nextVelocity.Z)
+            local desired=math.clamp(finiteNumber(h.WalkSpeed) and h.WalkSpeed or 16,8,80)
+            local limit=math.clamp(desired*1.8,30,95)
+            if selected=="Resistance" or selected=="Adaptive" then
+                if lastVelocity and lastVelocityTime and now-lastVelocityTime<0.2 then
+                    local previous=Vector3.new(lastVelocity.X,0,lastVelocity.Z)
+                    local acceleration=flat-previous
+                    local threshold=math.max(22,desired*0.7)
+                    if acceleration.Magnitude>threshold and flat.Magnitude>30 then
+                        flat=previous+acceleration*(selected=="Resistance" and 0.4 or 0.55)
+                    end
+                end
+            end
+            if selected=="Linear" or selected=="Hybrid" or selected=="Adaptive" then
+                if flat.Magnitude>limit then flat=flat*(limit/flat.Magnitude) end
+            end
+            if flat.X~=nextVelocity.X or flat.Z~=nextVelocity.Z then
+                nextVelocity=Vector3.new(flat.X,nextVelocity.Y,flat.Z)
+                velocityChanged=true
+            end
+            if selected=="Angular" or selected=="Hybrid" or selected=="Adaptive" then
+                if not spinMoving and nextAngular.Magnitude>10 then
+                    nextAngular=nextAngular*(10/nextAngular.Magnitude)
+                    angularChanged=true
+                end
+            end
+            local corrected=velocityChanged or angularChanged
+            note("pw_knock",selected..(corrected and " · correção local" or " · monitorando"))
+        end)
+        if velocityChanged then r.AssemblyLinearVelocity=nextVelocity end
+        if angularChanged then r.AssemblyAngularVelocity=nextAngular end
+        lastVelocity=nextVelocity
+        lastVelocityTime=now
     end
     Ext._instantInteractController = (function()
     -- Instant Interact: event-driven, no repeated full-map scans on Heartbeat.
@@ -13992,7 +14325,10 @@ do
                     return false
                 end
             end
-            if id=="pw_void" then safePosition=nil end
+            if id=="pw_void" then
+                safePosition=nil;safeSince=nil;safeSurface=nil;lastRescue=0
+                releaseEmergency()
+            end
             if id=="pw_reveal" or id=="pw_anti_invis" then
                 local ok,err=pcall(visibilityStep)
                 if not ok then warn("[Silly Hub / Powers / Visibility] "..tostring(err)) end
@@ -14005,7 +14341,10 @@ do
         if id=="pw_reveal" or id=="pw_anti_invis" then
             clearHighlights()
         end
-        if id=="pw_void" then safePosition=nil end
+        if id=="pw_void" then
+            safePosition=nil;safeSince=nil;safeSurface=nil;lastRescue=0
+            releaseEmergency()
+        end
         if id=="pw_invisibility" then cleanupInvisibility();invisState.activeMethod=nil end
         if id=="pw_interact" then Ext._instantInteractController.stop() end
         release(id)
@@ -14019,7 +14358,8 @@ do
     local function power(id,title,desc,icon,cat,status)
         local opt={id=id,title=title,desc=desc,icon=icon,cat=cat,manualOnly=true,custom={on=function() return toggle(id,true) end,off=function() return toggle(id,false) end},statusText=status}
         if modes[id] then
-            opt.choices=modes[id];opt.choiceIndex=(id=="pw_god" or #modes[id]==3) and 3 or 1
+            opt.choices=modes[id]
+            opt.choiceIndex=(id=="pw_god" or id=="pw_ragdoll" or id=="pw_trip" or id=="pw_stun") and 3 or 1
             if id=="pw_knock" then opt.choiceIndex=1 end
             if id=="pw_freeze" then opt.choiceIndex=1 end
             opt.statusText=function() return liveStatus(id) end
@@ -14028,6 +14368,10 @@ do
                     if id=="pw_god" then releaseGod() else release(id) end
                     powerStats[id]=nil
                     if id=="pw_invisibility" then cleanupInvisibility();invisState.activeMethod=nil end
+                    if id=="pw_void" then
+                        safePosition=nil;safeSince=nil;safeSurface=nil;lastRescue=0
+                        releaseEmergency()
+                    end
                 end
             end
         end
@@ -14041,13 +14385,13 @@ do
     power("pw_anti_invis","Anti Invisibility","Exibe o corpo oculto em 3D através de paredes, sem alterar as transparências do jogo.","power_anti_invis","PODERES",function() return (powerStats.hidden or 0).." detectado(s)" end)
     power("pw_reveal","Reveal Invisible","Destaque, contorno e marcador AlwaysOnTop, inclusive através de paredes.","power_reveal","PODERES",function() return (powerStats.hidden or 0).." detectado(s)" end)
     local clip=G.ById.mv_noclip;clip.cat="PODERES";clip.icon="power_clip";G.POWERS_OPTIONS[#G.POWERS_OPTIONS+1]=clip
-    power("pw_ragdoll","Anti Ragdoll","Tenta impedir o estado local de ragdoll.","power_ragdoll","PROTEÇÕES",localStatus)
-    power("pw_fall","Anti Fall","Limita a velocidade de queda local; não garante proteção contra dano.","power_fall","PROTEÇÕES",localStatus)
-    power("pw_void","Anti Void","Retorna à última posição estável se cair abaixo do mapa.","power_void","PROTEÇÕES",function() return liveStatus("pw_void") end)
-    power("pw_knock","Anti Knockback","Limita impulsos horizontais excessivos.","power_knock","PROTEÇÕES",localStatus)
-    power("pw_stun","Anti Stun","Recupera o estado local PlatformStand, quando permitido.","power_stun","PROTEÇÕES",localStatus)
-    power("pw_freeze","Anti Freeze","Tenta liberar a raiz ancorada localmente.","power_freeze","PROTEÇÕES",localStatus)
-    power("pw_trip","Anti Trip","Tenta impedir o estado local FallingDown.","power_trip","PROTEÇÕES",localStatus)
+    power("pw_ragdoll","Anti Ragdoll","State, Recover, Hybrid e Structural (juntas capturadas em estado estável; R6/R15).","power_ragdoll","PROTEÇÕES",localStatus)
+    power("pw_fall","Anti Fall","Clamp, Soft e Predictive com raycast; não anula dano calculado no servidor.","power_fall","PROTEÇÕES",localStatus)
+    power("pw_void","Anti Void","Checkpoint validado, resgate preditivo ou plataforma local experimental.","power_void","PROTEÇÕES",function() return liveStatus("pw_void") end)
+    power("pw_knock","Anti Knockback","Linear, Angular, Hybrid, Resistance e Adaptive; pausas para movimento especial.","power_knock","PROTEÇÕES",localStatus)
+    power("pw_stun","Anti Stun","Remove PlatformStand, recupera estado ou mobilidade sem reaplicar stun antigo.","power_stun","PROTEÇÕES",localStatus)
+    power("pw_freeze","Anti Freeze","Root, Character, Mobility e Hybrid; sem reancorar no desligamento.","power_freeze","PROTEÇÕES",localStatus)
+    power("pw_trip","Anti Trip","State, Recover, Hybrid e Stability para quedas e rotação excessiva.","power_trip","PROTEÇÕES",localStatus)
     power("pw_interact","Instant Interact","Aplica interação imediata aos ProximityPrompts exibidos e novos; o servidor pode exigir a duração original.","power_interact","UTILIDADES",function()
         return Ext._instantInteractController.status()
     end)
@@ -16863,151 +17207,205 @@ track(Players.PlayerRemoving:Connect(function(player)
 	if Ext.playersRemoving then Ext.playersRemoving(player) end
 end))
 function Ext.playerVoice(onUpdate)
-	local states, selected = {}, nil
-	local api = {}
-	local function restore(device, record)
-		if record.written == nil then return end
-		pcall(function()
-			if device.Volume == record.written then device.Volume = record.base end
-		end)
-		record.written = nil
-	end
-	local function apply(state, device, record)
-		local ok, changed = pcall(function()
-			if device.Player ~= state.player or not device.Parent then return false end
-			local current = device.Volume
-			if record.written == nil or current ~= record.written then
-				record.base, record.written = current, nil
-			end
-			local goal = state.muted and 0 or math.clamp(record.base * state.percent / 100, 0, 3)
-			if math.abs(goal-current) > 0.00001 then
-				device.Volume = goal
-				record.written = device.Volume
-				if math.abs(goal-record.written) > 0.00001 then return false end
-			end
-			if not state.muted and state.percent == 100 then record.written = nil end
-			return true
-		end)
-		return ok and changed
-	end
-	local function notify(state)
-		if state ~= selected or Destroyed then return end
-		local available = false
-		for _, record in pairs(state.devices) do
-			if record.ready then available = true; break end
-		end
-		onUpdate(available, state.muted, state.percent)
-	end
-	local function detach(state, device)
-		local record = state.devices[device]
-		if not record then return end
-		state.devices[device] = nil
-		record.connection:Disconnect()
-		restore(device, record)
-		notify(state)
-	end
-	local function attach(state, device)
-		if not device:IsA("AudioDeviceInput") or state.devices[device] then return end
-		local record = {}
-		state.devices[device] = record
-		local function sync()
-			if Destroyed or state.devices[device] ~= record then return end
-			if device.Player ~= state.player then
-				restore(device, record)
-				record.ready = false
-			else
-				record.ready = apply(state, device, record)
-			end
-			notify(state)
-		end
-		record.connection = device:GetPropertyChangedSignal("Player"):Connect(sync)
-		sync()
-	end
-	local function watch(state, root)
-		local connections = {}
-		connections[1] = root.DescendantAdded:Connect(function(device)
-			if not Destroyed and states[state.player] == state then attach(state, device) end
-		end)
-		connections[2] = root.DescendantRemoving:Connect(function(device)
-			if state.devices[device] then detach(state, device) end
-		end)
-		for _, device in ipairs(root:GetDescendants()) do
-			if device:IsA("AudioDeviceInput") then attach(state, device) end
-		end
-		return function()
-			for _, connection in ipairs(connections) do connection:Disconnect() end
-			for device in pairs(state.devices) do
-				if device:IsDescendantOf(root) then detach(state, device) end
-			end
-		end
-	end
-	function api.Remove(player)
-		local state = states[player]
-		if not state then return end
-		states[player] = nil
-		if selected == state then selected = nil end
-		state.added:Disconnect()
-		state.removing:Disconnect()
-		state.stopPlayer()
-		if state.stopCharacter then state.stopCharacter() end
-		for device in pairs(state.devices) do detach(state, device) end
-	end
-	function api.Select(player)
-		if selected and selected.player == player then notify(selected); return end
-		local old = selected
-		selected = nil
-		if old and not old.muted and old.percent == 100 then api.Remove(old.player) end
-		if not player or player == LocalPlayer or player.Parent ~= Players then
-			onUpdate(false, false, 100)
-			return
-		end
-		local state = states[player]
-		if not state then
-			state = {player=player, percent=100, muted=false, devices={}}
-			states[player] = state
-			state.stopPlayer = watch(state, player)
-			local function bindCharacter(character)
-				if Destroyed or states[player] ~= state or state.character == character then return end
-				if state.stopCharacter then state.stopCharacter() end
-				state.character = character
-				state.stopCharacter = character and watch(state, character) or nil
-			end
-			state.added = player.CharacterAdded:Connect(bindCharacter)
-			state.removing = player.CharacterRemoving:Connect(function(character)
-				if state.character == character then bindCharacter(nil) end
-			end)
-			bindCharacter(player.Character)
-		end
-		selected = state
-		notify(state)
-	end
-	function api.Set(player, muted, percent)
-		local state = selected
-		if Destroyed or not state or state.player ~= player or player.Parent ~= Players then return false end
-		local prevMute, prevPercent = state.muted, state.percent
-		state.muted, state.percent = muted, math.clamp(percent, 100, 300)
-		local applied, failed = false, false
-		for device, record in pairs(state.devices) do
-			if record.ready then
-				if apply(state, device, record) then applied = true else failed = true end
-			end
-		end
-		if failed or not applied then
-			state.muted, state.percent = prevMute, prevPercent
-			for device, record in pairs(state.devices) do
-				if record.ready then apply(state, device, record) end
-			end
-			notify(state)
-			return false
-		end
-		if muted ~= prevMute then notify(state) end
-		return true
-	end
-	function api.Destroy()
-		selected = nil
-		for player in pairs(states) do api.Remove(player) end
-	end
-	return api
+    local VoiceChatService=game:GetService("VoiceChatService")
+    local states, selected, disposed = {}, nil, false
+    local api={}
+    local function availabilityText()
+        local ok, rollout=pcall(function() return VoiceChatService.UseAudioApi end)
+        if ok and rollout==Enum.AudioApiRollout.Disabled then
+            return "Voice legado: sem controle por jogador pela API deste jogo"
+        end
+        if ok and rollout==Enum.AudioApiRollout.Automatic then
+            return "Áudio automático: ainda não há dispositivo de voz ajustável"
+        end
+        return "Aguardando áudio do jogador (AudioDeviceInput)"
+    end
+    local function restore(device,record)
+        if record.written==nil then return end
+        pcall(function()
+            if device.Volume==record.written then device.Volume=record.base end
+        end)
+        record.written=nil
+    end
+    local function apply(state,device,record)
+        local ok,result=pcall(function()
+            if not device.Parent or device.Player~=state.player then return false end
+            local readyOk,ready=pcall(function() return device.IsReady end)
+            if readyOk and ready==false then return false end
+            local current=device.Volume
+            if type(current)~="number" or current~=current then return false end
+            if record.written==nil or math.abs(current-record.written)>0.00001 then
+                record.base=current
+                record.written=nil
+            end
+            local goal=state.muted and 0 or math.clamp(record.base*state.percent/100,0,3)
+            if math.abs(goal-current)>0.00001 then
+                record.writing=true
+                local written=pcall(function() device.Volume=goal end)
+                record.writing=false
+                if not written then return false end
+                current=device.Volume
+                if math.abs(current-goal)>0.00001 then return false end
+                record.written=current
+            end
+            if not state.muted and state.percent==100 then record.written=nil end
+            return true
+        end)
+        record.writing=false
+        return ok and result==true
+    end
+    local function notify(state,force)
+        if disposed or state~=selected then return end
+        local available=false
+        for _,record in pairs(state.devices) do
+            if record.ready then available=true;break end
+        end
+        local status=available and "" or availabilityText()
+        local signature=tostring(available)..":"..tostring(state.muted)..":"..tostring(state.percent)..":"..status
+        if force or state.lastNotice~=signature then
+            state.lastNotice=signature
+            onUpdate(available,state.muted,state.percent,status)
+        end
+    end
+    local function detach(state,device)
+        local record=state.devices[device]
+        if not record then return end
+        state.devices[device]=nil
+        for _,conn in ipairs(record.connections) do conn:Disconnect() end
+        restore(device,record)
+        notify(state)
+    end
+    local function attach(state,device)
+        if not device:IsA("AudioDeviceInput") or state.devices[device] then return end
+        local record={connections={},ready=false,writing=false}
+        state.devices[device]=record
+        local function sync()
+            if disposed or states[state.player]~=state or state.devices[device]~=record then return end
+            local ok,belongs=pcall(function() return device.Parent~=nil and device.Player==state.player end)
+            if not ok or not belongs then
+                restore(device,record)
+                record.ready=false
+            else
+                record.ready=apply(state,device,record)
+            end
+            notify(state)
+        end
+        record.sync=sync
+        record.connections[#record.connections+1]=device:GetPropertyChangedSignal("Player"):Connect(sync)
+        record.connections[#record.connections+1]=device:GetPropertyChangedSignal("Volume"):Connect(function()
+            if not record.writing then sync() end
+        end)
+        local ok,signal=pcall(function() return device:GetPropertyChangedSignal("IsReady") end)
+        if ok and signal then
+            record.connections[#record.connections+1]=signal:Connect(sync)
+        end
+        sync()
+    end
+    local function watch(state,root)
+        local connections={}
+        connections[1]=root.DescendantAdded:Connect(function(device)
+            if not disposed and states[state.player]==state and device:IsA("AudioDeviceInput") then
+                attach(state,device)
+            end
+        end)
+        connections[2]=root.DescendantRemoving:Connect(function(device)
+            if state.devices[device] then detach(state,device) end
+        end)
+        for _,device in ipairs(root:GetDescendants()) do
+            if device:IsA("AudioDeviceInput") then attach(state,device) end
+        end
+        return function()
+            for _,conn in ipairs(connections) do conn:Disconnect() end
+            for device in pairs(state.devices) do
+                if device:IsDescendantOf(root) then detach(state,device) end
+            end
+        end
+    end
+    function api.Remove(player)
+        local state=states[player]
+        if not state then return end
+        if selected==state then selected=nil end
+        states[player]=nil
+        state.added:Disconnect()
+        state.removing:Disconnect()
+        state.stopPlayer()
+        if state.stopCharacter then state.stopCharacter() end
+        for device in pairs(state.devices) do detach(state,device) end
+    end
+    function api.Select(player)
+        if selected and selected.player==player then notify(selected,true);return end
+        local previous=selected
+        selected=nil
+        if previous and not previous.muted and previous.percent==100 then api.Remove(previous.player) end
+        if not player or player==LocalPlayer or player.Parent~=Players then
+            onUpdate(false,false,100,availabilityText())
+            return
+        end
+        local state=states[player]
+        if not state then
+            state={player=player,percent=100,muted=false,devices={}}
+            states[player]=state
+            state.stopPlayer=watch(state,player)
+            local function bindCharacter(character)
+                if disposed or states[player]~=state or state.character==character then return end
+                if state.stopCharacter then state.stopCharacter() end
+                state.character=character
+                state.stopCharacter=character and watch(state,character) or nil
+            end
+            state.added=player.CharacterAdded:Connect(bindCharacter)
+            state.removing=player.CharacterRemoving:Connect(function(character)
+                if state.character==character then bindCharacter(nil) end
+            end)
+            bindCharacter(player.Character)
+        end
+        selected=state
+        for _,record in pairs(state.devices) do record.sync() end
+        notify(state,true)
+    end
+    function api.Set(player,muted,percent)
+        local state=selected
+        if disposed or not state or state.player~=player or player.Parent~=Players
+            or type(percent)~="number" or percent~=percent then return false end
+        local beforeMute,beforePercent=state.muted,state.percent
+        state.muted=muted==true
+        state.percent=math.clamp(percent,100,300)
+        local applied,failed=false,false
+        for device,record in pairs(state.devices) do
+            if record.ready then
+                if apply(state,device,record) then applied=true else failed=true;record.ready=false end
+            end
+        end
+        if failed or not applied then
+            state.muted,state.percent=beforeMute,beforePercent
+            for device,record in pairs(state.devices) do record.sync() end
+            notify(state,true)
+            return false
+        end
+        notify(state)
+        return true
+    end
+    -- A interface pode ser aberta antes de a engine criar/autorizar o áudio.
+    -- Retry é limitado ao jogador selecionado; não percorre o mundo a cada frame.
+    local function retry()
+        if disposed or Destroyed then return end
+        if selected then
+            for _,record in pairs(selected.devices) do
+                if not record.ready then record.sync() end
+            end
+            notify(selected)
+        end
+        G.delay(1.5,retry)
+    end
+    G.delay(1.5,retry)
+    function api.Destroy()
+        if disposed then return end
+        disposed=true
+        selected=nil
+        local players={}
+        for player in pairs(states) do players[#players+1]=player end
+        for _,player in ipairs(players) do api.Remove(player) end
+    end
+    return api
 end
 
 G.onFirstVisit("players", function()
@@ -17283,13 +17681,14 @@ G.onFirstVisit("players", function()
 		TextXAlignment=Enum.TextXAlignment.Center, Size=UDim2.fromScale(1,1), Parent=voiceRow,
 	})
 	local voiceMuted, voiceGain = false, nil
-	local voice = Ext.playerVoice(function(available, muted, percent)
+	local voice = Ext.playerVoice(function(available, muted, percent, reason)
 		local enabled = available and selectedPlayer ~= nil
 		if not enabled then voiceGain.Cancel() end
 		voiceRow.Visible = selectedPlayer ~= nil
 		voiceMute.inst.Visible = enabled
 		voiceGain.frame.Visible = enabled
 		voiceUnavailable.Visible = not enabled
+		voiceUnavailable.Text = reason or "Voz indisponível"
 		voiceMuted = muted
 		voiceMute.SetStyle(muted and "filled" or "tinted", muted and "Desmutar" or "Mutar voz", playersAccent)
 		voiceGain.Set(percent, true)
