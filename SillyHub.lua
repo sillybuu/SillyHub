@@ -156,6 +156,8 @@ function G.cancel(thread)
 end
 
 if not game:IsLoaded() then game.Loaded:Wait() end
+-- Murder Mystery 2 universe; never run game-specific MM2 systems in other experiences.
+G.IsMM2 = game.GameId == 66654135 or (game.GameId == 0 and game.PlaceId == 142823291)
 local LocalPlayer = Players.LocalPlayer
 while not LocalPlayer do
 	Players:GetPropertyChangedSignal("LocalPlayer"):Wait()
@@ -8335,6 +8337,7 @@ local function setOptions(map)
     local uncovered={}
 	for id, v in pairs(map) do
 		if Destroyed then return end
+        if not G.IsMM2 and id:sub(1,4)=="mm2_" then v=false end
 		local opt = G.ById[id]
 		if opt and v and (opt.locked or not Ext.experimentalVisible(opt)) then
 			opt = nil
@@ -11753,6 +11756,7 @@ Ext.run(function()
 	end
 	function Ext.setMM2OnlyMode(enabled)
 		enabled=enabled==true
+        if enabled and not G.IsMM2 then return end
 		if Destroyed or modeMotion or G.MM2Only==enabled then return end
 		if G.Boot.intro and Ext.cancelStartupIntro then Ext.cancelStartupIntro() end
 		Ext.cancelNavContent()
@@ -12200,50 +12204,197 @@ Ext.run(function()
 		return true
 	end
 
-    local CLIP={orig=setmetatable({},{__mode="k"}),parts={},watches={}}
-    local function clipPart(p)
-        if CLIP.orig[p]==nil then CLIP.orig[p]=p.CanCollide end
-        if p.CanCollide then p.CanCollide=false end
-    end
-    local function releaseClipPart(p)
-        if CLIP.watches[p] then CLIP.watches[p]:Disconnect(); CLIP.watches[p]=nil end
-        if CLIP.orig[p]~=nil then local v=CLIP.orig[p];pcall(function() p.CanCollide=v end);CLIP.orig[p]=nil end
-        CLIP.parts[p]=nil
-    end
-    local function bindClipCharacter(ch)
-        if CLIP.added then CLIP.added:Disconnect(); CLIP.added=nil end
-        if CLIP.removing then CLIP.removing:Disconnect(); CLIP.removing=nil end
-        for p in pairs(CLIP.parts) do releaseClipPart(p) end
-        CLIP.char=ch
-        if not ch then return end
-        local function added(p)
-            if CLIP.char~=ch or not p:IsA("BasePart") then return end
-            CLIP.parts[p]=true;clipPart(p)
-            if G.ById.mv_noclip.choiceIndex~=1 then
-                CLIP.watches[p]=p:GetPropertyChangedSignal("CanCollide"):Connect(function()
-                    if Active.mv_noclip and p:IsDescendantOf(ch) then clipPart(p) end
+    -- A single per-character collision owner. All internal state lives inside this
+    -- closure so the large Movement bootstrap does not gain more local registers.
+    local CLIP=(function()
+        local state={enabled=false,paused=false,char=nil,parts={},
+            charAdded=nil,charRemoving=nil,descAdded=nil,descRemoving=nil,step=nil,pending=nil}
+
+        local function disconnect(conn)
+            if conn then conn:Disconnect() end
+        end
+        local function eligible(part,char)
+            if not char or not part:IsA("BasePart") then return false end
+            local node=part.Parent
+            while node and node~=char do
+                if node:IsA("Tool") or node:IsA("Accessory") then return false end
+                node=node.Parent
+            end
+            return node==char
+        end
+        local function paused()
+            return G.MurderMotion.fling or G.MurderMotion.recovering or G.MM2FarmNoClip==true
+        end
+        local function setCollision(part,value)
+            local ok,err=pcall(function()
+                if part.Parent and part.CanCollide~=value then part.CanCollide=value end
+            end)
+            if not ok then
+                if state.lastError~=err then warn("[SillyHub / NoClip] "..tostring(err)) end
+                state.lastError=err
+            end
+        end
+        local function restorePart(part,record)
+            -- Do not overwrite a collision property currently owned by MM2 Farm.
+            if G.MM2FarmNoClip and G.MM2FarmCollision and G.MM2FarmCollision[part] then return end
+            if part.Parent and record.original~=nil and part.CanCollide==false then
+                setCollision(part,record.original)
+            end
+        end
+        local function releaseSet(parts)
+            for part,record in pairs(parts) do
+                disconnect(record.watch);record.watch=nil
+                restorePart(part,record)
+                parts[part]=nil
+            end
+        end
+        local function cancelPending()
+            local pending=state.pending
+            if pending then
+                state.pending=nil
+                releaseSet(pending.parts)
+            end
+        end
+        local function touchingWall(char)
+            local root=char and char:FindFirstChild("HumanoidRootPart")
+            if not (root and root:IsA("BasePart") and root.Parent) then return false end
+            local ok,found=pcall(function()
+                local params=OverlapParams.new()
+                params.FilterType=Enum.RaycastFilterType.Exclude
+                params.FilterDescendantsInstances={char}
+                params.MaxParts=18
+                return Workspace:GetPartBoundsInBox(root.CFrame,root.Size*0.72,params)
+            end)
+            if not ok then return false end
+            for _,p in ipairs(found) do
+                if p.CanCollide then return true end
+            end
+            return false
+        end
+        local function apply(part,record)
+            if not state.enabled or state.paused or not eligible(part,state.char) then return end
+            if part.CanCollide then setCollision(part,false) end
+        end
+        local function connectWatch(part,record)
+            disconnect(record.watch);record.watch=nil
+            local choice=G.ById.mv_noclip.choiceIndex
+            -- Always observe external changes for accurate restoration. Only
+            -- Events/Hybrid reapply immediately; Physics waits for PreSimulation.
+            record.watch=part:GetPropertyChangedSignal("CanCollide"):Connect(function()
+                if state.parts[part]~=record or not part.CanCollide then return end
+                record.original=true
+                if choice~=1 then apply(part,record) end
+            end)
+        end
+        local function addPart(part)
+            if not eligible(part,state.char) or state.parts[part] then return end
+            local original=part.CanCollide
+            -- When Farm already owns a part, use its pre-Farm value as the baseline.
+            if G.MM2FarmNoClip and G.MM2FarmCollision and G.MM2FarmCollision[part] then original=true end
+            local record={original=original}
+            state.parts[part]=record
+            connectWatch(part,record)
+            apply(part,record)
+        end
+        local function removePart(part)
+            local rec=state.parts[part]
+            if not rec then return end
+            disconnect(rec.watch);rec.watch=nil
+            restorePart(part,rec)
+            state.parts[part]=nil
+        end
+        local function unbind()
+            disconnect(state.descAdded);disconnect(state.descRemoving)
+            state.descAdded=nil;state.descRemoving=nil
+            local parts=state.parts
+            state.parts={}
+            state.char=nil
+            releaseSet(parts)
+        end
+        local function bind(char)
+            if state.char==char then return end
+            unbind()
+            if not char then return end
+            state.char=char
+            state.descAdded=char.DescendantAdded:Connect(addPart)
+            state.descRemoving=char.DescendantRemoving:Connect(removePart)
+            for _,part in ipairs(char:GetDescendants()) do addPart(part) end
+        end
+        local function setStep()
+            disconnect(state.step);state.step=nil
+            local choice=G.ById.mv_noclip.choiceIndex
+            if choice==1 or choice==3 then
+                state.step=RunService.PreSimulation:Connect(function()
+                    if not state.enabled or state.paused or Destroyed then return end
+                    for part,rec in pairs(state.parts) do
+                        if eligible(part,state.char) then apply(part,rec) else removePart(part) end
+                    end
                 end)
             end
         end
-        CLIP.added=ch.DescendantAdded:Connect(added)
-        CLIP.removing=ch.DescendantRemoving:Connect(releaseClipPart)
-        for _,p in ipairs(ch:GetDescendants()) do added(p) end
-    end
-    local function clipOff()
-        if CLIP.conn then CLIP.conn:Disconnect(); CLIP.conn=nil end
-        bindClipCharacter(nil)
-    end
-    local function clipOn()
-        clipOff();bindClipCharacter(LocalPlayer.Character)
-        CLIP.conn=RunService.Stepped:Connect(function()
-            local ch=LocalPlayer.Character
-            if CLIP.char~=ch then bindClipCharacter(ch) end
-            if ch and G.ById.mv_noclip.choiceIndex~=2 then
-                for p in pairs(CLIP.parts) do if p:IsDescendantOf(ch) then clipPart(p) end end
+        local function sync()
+            if not state.enabled then return end
+            local shouldPause=paused()
+            if state.paused==shouldPause then return end
+            state.paused=shouldPause
+            for part,rec in pairs(state.parts) do
+                if shouldPause then restorePart(part,rec) else apply(part,rec) end
             end
-        end)
-        return true
-    end
+        end
+        local function on()
+            cancelPending()
+            if state.enabled then
+                -- Mode changes preserve the original CanCollide snapshots.
+                for part,rec in pairs(state.parts) do connectWatch(part,rec) end
+                setStep();sync()
+                return true
+            end
+            state.enabled=true
+            state.paused=paused()
+            state.charAdded=LocalPlayer.CharacterAdded:Connect(function(char)
+                if state.enabled then bind(char) end
+            end)
+            state.charRemoving=LocalPlayer.CharacterRemoving:Connect(function(char)
+                if state.char==char then unbind() end
+            end)
+            bind(LocalPlayer.Character)
+            setStep()
+            return true
+        end
+        local function off()
+            if not state.enabled then cancelPending();return end
+            state.enabled=false
+            disconnect(state.step);disconnect(state.charAdded);disconnect(state.charRemoving)
+            state.step=nil;state.charAdded=nil;state.charRemoving=nil
+            disconnect(state.descAdded);disconnect(state.descRemoving)
+            state.descAdded=nil;state.descRemoving=nil
+            local parts=state.parts
+            local char=state.char
+            state.parts={};state.char=nil
+            if not Destroyed and not state.paused and not G.MM2FarmNoClip and touchingWall(char) then
+                -- Give the player a short window to exit a wall before restoring
+                -- collisions. This is bounded: the toggle never leaves an endless noclip.
+                local pending={parts=parts,char=char}
+                state.pending=pending
+                G.spawn(function()
+                    local deadline=os.clock()+0.65
+                    while state.pending==pending and not Destroyed and os.clock()<deadline
+                        and LocalPlayer.Character==char and touchingWall(char) do
+                        RunService.Heartbeat:Wait()
+                    end
+                    if state.pending==pending then state.pending=nil;releaseSet(parts) end
+                end)
+            else
+                releaseSet(parts)
+            end
+            state.paused=false
+        end
+        local function reconfigure()
+            if state.enabled then on() end
+        end
+        return {on=on,off=off,sync=sync,reconfigure=reconfigure}
+    end)()
+    G.syncNoClipOwnership=CLIP.sync
 
 	local syncMovementHeartbeat
 	local EXTRA = { hop=false, air=false, char=nil, lastHop=-math.huge, held={}, inputs={}, airApplied=false }
@@ -12460,14 +12611,14 @@ Ext.run(function()
 		  choices = { "Tap", "Hold" }, choiceIndex = 1,
 		  custom = { on = jumpOn, off = jumpOff } },
 		{ id = "mv_noclip", cat = "OUTROS", title = "NoClip", desc = "Colisão local: Physics, Events ou Hybrid; servidor pode prevalecer",
-		  choices={"Physics","Events","Hybrid"},choiceIndex=1,onChoice=function() if Active.mv_noclip then clipOn() end end,
-          custom = { on = clipOn, off = clipOff } },
+		  choices={"Physics","Events","Hybrid"},choiceIndex=1,onChoice=function() if Active.mv_noclip then CLIP.reconfigure() end end,
+          custom = { on = CLIP.on, off = CLIP.off } },
 		{ id = "mm2_bhop", cat = "MOVIMENTO AÉREO", title = "Bunny Hop", desc = "Automatic ou Hold: pula ao tocar o chão durante movimento",
-		  choices={"Automatic","Hold"},choiceIndex=1,
-          custom = { on = function() return extraSet("hop",true) end, off = function() extraSet("hop",false) end } },
+          locked=not G.IsMM2, choices={"Automatic","Hold"},choiceIndex=1,
+          custom = { on = function() if not G.IsMM2 then return false,"Exclusivo de MM2" end; return extraSet("hop",true) end, off = function() extraSet("hop",false) end } },
 		{ id = "mm2_airmove", cat = "MOVIMENTO AÉREO", title = "AirMove", desc = "Controla a velocidade horizontal durante pulos e quedas, sem alterar a gravidade",
-		  choices={"Once","Loop AirSpeed"},choiceIndex=2,onChoice=function() EXTRA.airApplied=false end,onValueChanged=function() EXTRA.airApplied=false end,
-          custom = { on = function() return extraSet("air",true) end, off = function() extraSet("air",false) end },
+          locked=not G.IsMM2, choices={"Once","Loop AirSpeed"},choiceIndex=2,onChoice=function() EXTRA.airApplied=false end,onValueChanged=function() EXTRA.airApplied=false end,
+          custom = { on = function() if not G.IsMM2 then return false,"Exclusivo de MM2" end; return extraSet("air",true) end, off = function() extraSet("air",false) end },
 		  statusText = function() return T("Ativo") .. " · " .. Ext.mv.airSpeed end },
 		{ id = "mv_jumppower", cat = "FÍSICA", title = "Jump Power", desc = "Ajusta a força do pulo do personagem",
 		  custom = jumpPower, statusText = function() return T("Ativo") .. " · " .. Ext.mv.jumpPower end },
@@ -31318,6 +31469,14 @@ end
 
 G.onFirstVisit("murder", function()
 	local tab, body = TABS[G.TI.murder], G.Bodies[G.TI.murder]
+    -- Build no MM2 gameplay controls or background listeners outside this universe.
+    if not G.IsMM2 then
+        G.MM2Subtab = 1
+        text({Text="As funções desta aba são exclusivas de Murder Mystery 2.",
+            Font=F.Bold,TextSize=15,TextColor3=C.Sub,TextWrapped=true,
+            Size=UDim2.new(1,-32,0,70),LayoutOrder=1,Parent=body})
+        return
+    end
 	local page = G.Pages[G.TI.murder]
 	local A, touch = tab.accent, Env.touch
 	local palette = Ext.MM2_COLORS
@@ -32665,6 +32824,9 @@ G.onFirstVisit("murder", function()
 				if part.Parent then pcall(function() part.CanCollide=original end) end
 			end
 			table.clear(farm.collision)
+            G.MM2FarmNoClip=false
+            G.MM2FarmCollision=nil
+            if G.syncNoClipOwnership then G.syncNoClipOwnership() end
 		end
 		function farm.stopMotion()
 			local motion=farm.motion
@@ -32682,6 +32844,9 @@ G.onFirstVisit("murder", function()
 		end
 		function farm.enableNoclip(char)
 			if farm.noclip then return end
+            G.MM2FarmNoClip=true
+            G.MM2FarmCollision=farm.collision
+            if G.syncNoClipOwnership then G.syncNoClipOwnership() end
 			farm.noclip=true
 			local parts={}; farm.clipParts=parts
 			local function added(part) if part:IsA("BasePart") then parts[part]=true end end
@@ -33294,6 +33459,7 @@ G.onFirstVisit("murder", function()
                 if fling.active or fling.flinging then return end
                 G.MurderMotion.fling=false
                 G.MurderMotion.recovering=false
+                if G.syncNoClipOwnership then G.syncNoClipOwnership() end
                 if G.MurderMotion.resumeAnti then
                     local ok,err=pcall(G.MurderMotion.resumeAnti)
                     if not ok then warn("[SillyHub / Fling / AntiFling] "..tostring(err)) end
@@ -33511,6 +33677,7 @@ G.onFirstVisit("murder", function()
 				if root.Anchored then report("personagem local ancorado",true); return false end
 				fling.serial+=1; fling.active=key; fling.origin=origin; fling.lastReport=-math.huge
                 G.MurderMotion.fling=true; G.MurderMotion.recovering=false
+                if G.syncNoClipOwnership then G.syncNoClipOwnership() end
                 if G.MurderMotion.pauseAnti then
                     local ok,err=pcall(G.MurderMotion.pauseAnti)
                     if not ok then warn("[SillyHub / Fling / AntiFling] "..tostring(err)) end
