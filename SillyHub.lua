@@ -40,8 +40,14 @@ local HttpService = game:GetService("HttpService")
 
 local Destroyed = false
 local Connections = {}
+G.buildScopes=setmetatable({},{__mode="k"})
+function G.buildResource(value)
+	local scope=G.buildScopes[coroutine.running()]
+	if scope then scope[#scope+1]=value end
+end
 local function track(conn)
 	if Destroyed then conn:Disconnect() else Connections[conn] = true end
+	if not Destroyed then G.buildResource(conn) end
 	return conn
 end
 
@@ -132,18 +138,21 @@ function G.spawn(fn, ...)
 	if Destroyed then return end
 	local thread = owned(fn)
 	session.tasks[thread] = true
+	G.buildResource(thread)
 	return task.spawn(thread, ...)
 end
 function G.defer(fn, ...)
 	if Destroyed then return end
 	local thread = owned(fn)
 	session.tasks[thread] = true
+	G.buildResource(thread)
 	return task.defer(thread, ...)
 end
 function G.delay(seconds, fn, ...)
 	if Destroyed then return end
 	local thread = owned(fn)
 	session.tasks[thread] = true
+	G.buildResource(thread)
 	return task.delay(seconds, thread, ...)
 end
 
@@ -1547,7 +1556,7 @@ do
 				assert(distance>0 and distance<=written and size>0 and written+size<=expected)
 				local first=#parts
 				while distance>#parts[first] do distance-=#parts[first];first-=1 end
-				local pattern=parts[first]:sub(-distance)
+				local pattern=parts[first]:sub(-distance,#parts[first]-distance+math.min(distance,size))
 				local last=first
 				while #pattern<size and last<#parts do
 					last+=1
@@ -1561,9 +1570,41 @@ do
 		assert(written==expected)
 		return table.concat(parts)
 	end
+	local native=buffer and buffer.create and buffer.writeu32 and buffer.writeu8 and buffer.readstring
+		and bit32 and bit32.lshift and bit32.rshift
+	local function unpackIcon(data,stored)
+		local dest=buffer.create(#data/16*13)
+		local offset=0
+		local write,tail=buffer.writeu32,buffer.writeu8
+		local left,right,byte=bit32.lshift,bit32.rshift,string.byte
+		for start=1,#data,8192 do
+			for index=start,math.min(#data,start+8191),16 do
+				local a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p=byte(data,index,index+15)
+				local x=digits[a]+91*digits[b]+8192*(digits[c]+91*digits[d])
+				local y=digits[e]+91*digits[f]+8192*(digits[g]+91*digits[h])
+				local z=digits[i]+91*digits[j]+8192*(digits[k]+91*digits[l])
+				local w=digits[m]+91*digits[n]+8192*(digits[o]+91*digits[p])
+				write(dest,offset,x+left(y,26))
+				write(dest,offset+4,right(y,6)+left(z,20))
+				write(dest,offset+8,right(z,12)+left(w,14))
+				tail(dest,offset+12,right(w,18))
+				offset+=13
+			end
+			Ext.bootSlice()
+		end
+		return buffer.readstring(dest,0,stored)
+	end
 	function decodeIcon(entry)
 		local original,stored,data=entry[1],entry[2],entry[4]
 		assert(stored<=original and #data==math.ceil(stored/13)*16)
+		if native then
+			local ok,bytes=pcall(unpackIcon,data,stored)
+			if ok then
+				if stored<original then return expand(bytes,original) end
+				return bytes
+			end
+			native=false
+		end
 		local floor,byte,char=math.floor,string.byte,string.char
 		local chunks,block={},{}
 		for start=1,#data,8192 do
@@ -11365,46 +11406,110 @@ function G.onFirstVisit(id, build, isolated)
 	G.pageBuilders[i] = build
 	if isolated then G.isolatedUiPages[i] = true end
 end
+G.uiRefreshErrors=setmetatable({},{__mode="k"})
+function G.uiInvoke(key,fn,...)
+	local ok,err=pcall(fn,...)
+	if not ok then
+		if G.uiRefreshErrors[key]~=err then
+			G.uiRefreshErrors[key]=err
+			warn("[Silly Hub / UI] "..tostring(err))
+		end
+	else
+		G.uiRefreshErrors[key]=nil
+	end
+	return ok
+end
+
+function G.uiCall(fn,...)
+	return G.uiInvoke(fn,fn,...)
+end
+
+function G.buildUI(i,body,build)
+	local page=G.Pages[i]
+	local before={}
+	local function snapshot(parent)
+		if parent then
+			for _,child in ipairs(parent:GetChildren()) do before[child]=true end
+		end
+	end
+	snapshot(body)
+	if page~=body then snapshot(page) end
+	local rows=G.rowsByTab and G.rowsByTab[i]
+	local saved=rows and table.clone(rows) or {}
+	local refresh=G.Refreshers and G.Refreshers[i]
+	local count=refresh and #refresh or 0
+	local thread=coroutine.running()
+	local parent=G.buildScopes[thread]
+	local resources={}
+	G.buildScopes[thread]=resources
+	local ok,err=xpcall(build,debug.traceback)
+	G.buildScopes[thread]=parent
+	if ok then
+		if parent then for _,r in ipairs(resources) do parent[#parent+1]=r end end
+		return true
+	end
+	if Destroyed then return false end
+	for n=#resources,1,-1 do
+		local r=resources[n]
+		if type(r)=="thread" then
+			if session.tasks[r] then pcall(G.cancel,r) end
+		elseif Connections[r] then
+			Connections[r]=nil
+			pcall(r.Disconnect,r)
+		end
+	end
+	local current=G.rowsByTab and G.rowsByTab[i]
+	if current then
+		for id,row in pairs(current) do
+			if G.OptionRows[id]==row then G.OptionRows[id]=saved[id] end
+		end
+		G.rowsByTab[i]=rows and saved or nil
+	end
+	if G.Refreshers then
+		if refresh then for k=#refresh,count+1,-1 do refresh[k]=nil end end
+		G.Refreshers[i]=refresh
+	end
+	local function cleanup(holder)
+		if not holder then return end
+		for _,child in ipairs(holder:GetChildren()) do
+			if not before[child] then child:Destroy() end
+		end
+	end
+	cleanup(body)
+	if body~=page then cleanup(page) end
+	warn("[Silly Hub / UI / "..TABS[i].id.."] "..tostring(err))
+	if body then
+		pcall(function()
+			text({Text=Prefs.lang=="en" and "This page could not load. The other tabs are still available."
+				or "Falha ao carregar esta página. As outras abas continuam disponíveis.",
+				TextWrapped=true,TextColor3=C.Warn,TextSize=14,Size=UDim2.new(1,0,0,58),Parent=body})
+		end)
+	end
+	return false
+end
 function G.mountPage(i)
 	if Destroyed then return end
 	local build = G.pageBuilders[i]
 	if not build then return end
 	G.pageBuilders[i] = nil
 	local isolated = G.isolatedUiPages[i]
-	local body = isolated and G.Bodies[i]
-	local previous = {}
-	if body then
-		for _, child in ipairs(body:GetChildren()) do previous[child] = true end
-	end
+	local body=G.Bodies[i]
     local visualSteppers
     if i == G.TI.visual then
         visualSteppers={}
         for _,opt in ipairs(G.VISUAL_OPTIONS) do visualSteppers[opt]={stepper=opt.stepper} end
     end
 	local start = os.clock()
-	local ok, err = xpcall(build, debug.traceback)
+	local ok=G.buildUI(i,body,build)
 	if Destroyed then return end
 	if isolated then
 		G.uiPageTimes[i] = (os.clock() - start) * 1000
 		print(string.format("[Silly Hub / UI] %s: %.1f ms", TABS[i].id, G.uiPageTimes[i]))
 	end
 	if not ok then
-		if not isolated then
-			destroyAll()
-			error(err, 0)
-		end
-		if body then
-			for _, child in ipairs(body:GetChildren()) do
-				if not previous[child] then child:Destroy() end
-			end
-		end
-		if i == G.TI.config then table.clear(G.ConfigRows) end
+		if i == G.TI.config and G.ConfigRows then table.clear(G.ConfigRows) end
         if i == G.TI.visual then
             for opt, snapshot in pairs(visualSteppers or {}) do opt.stepper=snapshot.stepper end
-            for id,row in pairs(G.rowsByTab[i] or {}) do
-                if G.OptionRows[id]==row then G.OptionRows[id]=nil end
-            end
-            G.rowsByTab[i]=nil
             Ext.shotSection,Ext.shotModeSeg,Ext.shotHoldStepper,Ext.shotHideStepper=nil,nil,nil,nil
             Ext.rebuildGallery,Ext.cancelStudioComparison=nil,nil
 			Ext.leaveStudio,Ext.openStudioPrint=nil,nil
@@ -11414,18 +11519,8 @@ function G.mountPage(i)
         if Ext.TabEnter then Ext.TabEnter[i]=nil end
         if G.Refreshers then G.Refreshers[i]=nil end
         if G.TabTick then G.TabTick[i]=nil end
-		warn("[Silly Hub / UI / " .. TABS[i].id .. "] " .. tostring(err))
-		if body then
-			pcall(function()
-				text({Text="Não foi possível carregar esta página. Veja o console (F9).", TextWrapped=true, TextColor3=C.Warn, TextSize=14, Size=UDim2.new(1,0,0,58), Parent=body})
-			end)
-		end
 	end
-	if isolated then
-		for conn in pairs(Connections) do
-			if not conn.Connected then Connections[conn] = nil end
-		end
-	end
+	return ok
 end
 selectTab = function(i, instant)
 	if G.MM2ModeTransition then return end
@@ -11542,17 +11637,17 @@ tween(G.IndicatorBar, d, { BackgroundColor3 = indicatorAccent })
 			end
 		end
 		if Ext.TabEnter and Ext.TabEnter[i] then
-			Ext.TabEnter[i]()
+			G.uiCall(Ext.TabEnter[i])
 		end
 	end
 	if Ext.OnShow and Ext.OnShow[i] then
-		Ext.OnShow[i]()
+		G.uiCall(Ext.OnShow[i])
 	end
 	if G.syncRows then G.syncRows() end
 	if G.refreshPage then G.refreshPage() end
 	if G.syncMonitor then G.syncMonitor() end
 	if G.TabTick[i] then
-		G.TabTick[i]()
+		G.uiCall(G.TabTick[i])
 	end
 end
 
@@ -11872,6 +11967,16 @@ function G.hasLiveRows(page)
 	end
 	return false
 end
+function G.syncOneRow(id,r)
+	local opt = G.ById[id]
+	local locked = opt and opt.locked == true
+	if r.SetLocked then
+		r.SetLocked(locked)
+	end
+	r.Set(Active[id] == true and not locked)
+	local t, kind = statusOf(id)
+	r.SetStatus(t, kindColor(kind, r.accent))
+end
 function G.syncRows(liveOnly)
 	local rows = G.rowsByTab[G.CurrentTab]
 	if not G.isOpen or not Gui.Enabled or not rows then return end
@@ -11882,14 +11987,7 @@ function G.syncRows(liveOnly)
 			node = node.Parent
 		end
 		if node ~= G.Bodies[G.CurrentTab] then continue end
-		local opt = G.ById[id]
-		local locked = opt and opt.locked == true
-		if r.SetLocked then
-			r.SetLocked(locked)
-		end
-		r.Set(Active[id] == true and not locked)
-		local t, kind = statusOf(id)
-		r.SetStatus(t, kindColor(kind, r.accent))
+		G.uiInvoke(r,G.syncOneRow,id,r)
 	end
 end
 
@@ -11909,13 +12007,7 @@ function G.refreshPage()
 	if not G.isOpen or not Gui.Enabled then return end
     local page=G.CurrentTab
 	for _, fn in ipairs(G.Refreshers[page] or {}) do
-        if G.isolatedUiPages[page] then
-            local ok,err=pcall(fn)
-            if not ok then
-                G.uiRefreshErrors=G.uiRefreshErrors or {}
-                if G.uiRefreshErrors[fn]~=err then G.uiRefreshErrors[fn]=err;warn("[Silly Hub / UI refresh] "..tostring(err)) end
-            elseif G.uiRefreshErrors then G.uiRefreshErrors[fn]=nil end
-        else fn() end
+		G.uiCall(fn)
     end
 end
 
@@ -24098,7 +24190,7 @@ Ext.run(function()
 		for _, c in ipairs(body:GetChildren()) do
 			before[c] = true
 		end
-		build()
+		G.buildUI(G.TI.universal,body,build)
 		for _, c in ipairs(body:GetChildren()) do
 			if not before[c] and c:IsA("GuiObject") then
 				table.insert(lists[k], c)
@@ -28307,6 +28399,7 @@ setOpen = function(v,fromFab)
 	if G.finishMM2ModeTransition then G.finishMM2ModeTransition() end
 	local reversing = G.Boot.intro ~= nil
 	G.isOpen = v
+	if Ext.syncSkinCatalog then G.uiCall(Ext.syncSkinCatalog) end
 	if not v and G.Side.cancelExit then G.Side.cancelExit() end
 	if fromFab then FabUI.pulse(v) end
 	if Ext.refreshUiCatalogs then Ext.refreshUiCatalogs() end
@@ -29342,7 +29435,7 @@ local function Tick()
     if G.isOpen and not G.Boot.intro then
 		G.syncRows(true)
 		if G.TabTick[G.CurrentTab] then
-			G.TabTick[G.CurrentTab]()
+			G.uiCall(G.TabTick[G.CurrentTab])
 		end
 	end
 end
@@ -30821,11 +30914,19 @@ local function createSkinTemplates(S,catalog)
 		elseif field=="ZIndex" then return tonumber((s:gsub(",$","")))
 		end
 	end
-	local function decodeDump(raw)
+	local function decodeDump(raw,visible)
 		if type(raw)~="string" or #raw>12000000 then return nil end
 
 		local tree,stack=nil,{}
+		local deadline=os.clock()+.002
+		local lineNumber=0
 		for line in raw:gmatch("[^\r\n]+") do
+			lineNumber+=1
+			if lineNumber%128==0 and os.clock()>=deadline then
+				task.wait()
+				if visible and not visible() then return nil end
+				deadline=os.clock()+.002
+			end
 			line=line:match("^%s*(.-)%s*$")
 			local key,value=line:match('^%["([^"]+)"%]%s*=%s*(.+)$')
 			if not key then key,value=line:match("^([%w_]+)%s*=%s*(.+)$") end
@@ -30858,8 +30959,13 @@ local function createSkinTemplates(S,catalog)
 		end
 		local result={}
 		for key,e in pairs(tree) do
+			if os.clock()>=deadline then
+				task.wait()
+				if visible and not visible() then return nil end
+				deadline=os.clock()+.002
+			end
 			if type(key)=="string" and type(e)=="table" and type(e.Meta)=="table" then
-				local m=e.Meta; local id=readAssetId(m.ItemID); local kind=quoted(m.ItemType)
+				local m=e.Meta; local id=readAssetId(quoted(m.ItemID) or m.ItemID); local kind=quoted(m.ItemType)
 				if id and (kind=="Knife" or kind=="Gun") then
 					local root=normalize(e.Model)
 					if not root and type(e.Display)=="table" then
@@ -31759,7 +31865,7 @@ end
 local function createSkinLoader(S,catalog,templates,UI,source,render)
 	local L,allowed,applyMetadata,capturedHeld=catalog.L,catalog.allowed,catalog.applyMetadata,catalog.capturedHeld
 	local displayName,indexIds,readAssetId,sharedIds=catalog.displayName,catalog.indexIds,catalog.readAssetId,catalog.sharedIds
-	local decodeDump,releaseSkinTemplates,requestTemplate=templates.decodeDump,templates.releaseSkinTemplates,templates.requestTemplate
+	local decodeDump,releaseSkinTemplates=templates.decodeDump,templates.releaseSkinTemplates
 	local function metaVector(value)
 		if typeof(value)=="Vector3" then return value end
 		if type(value)=="table" and type(value.X)=="number" and type(value.Y)=="number" and type(value.Z)=="number" then return v(value.X,value.Y,value.Z) end
@@ -31784,118 +31890,101 @@ local function createSkinLoader(S,catalog,templates,UI,source,render)
 		end
 		return true
 	end
-	local function loadCatalog()
-		if S.loading or S.closed then return end
-		S.loading=true; source.Text=L("Carregando catálogo…","Loading catalog…")
-		G.spawn(function()
-			local live=mergeLive()
-			if S.closed or Destroyed then return end
-			indexIds(); S.revision=S.revision+1; render()
+	local function readCatalog(force)
 			local urls={"https://raw.githubusercontent.com/Lutosys/opensrc/refs/heads/main/mm2meshes.lua","https://raw.githubusercontent.com/Lutosys/opensrc/main/mm2meshes.lua"}
 			local cacheFile="SillyAtelier_MM2Models_v1.lua.txt"
-			local parsed,raw,sourceKind,lastError,modelCount
+			local parsed,raw,sourceKind,lastError
 			local function accept(body,origin)
-				if type(body)~="string" or not body:find("Meta = {",1,true) then lastError="invalid source response"; return false end
-				local ok,records=pcall(decodeDump,body)
+				if type(body)~="string" or #body>12000000 or not body:find("Meta",1,true) then lastError="invalid source response"; return false end
+				local ok,records=pcall(decodeDump,body,S.visible)
 				if not ok or type(records)~="table" then lastError=tostring(records); return false end
-				local count=0; for _,record in pairs(records) do if record.MeshId and record.root then count=count+1 end end
+				local count=0; for key,record in pairs(records) do if allowed[key] and record.MeshId and record.root then count=count+1 end end
 				if count==0 then lastError="no parsed geometry"; return false end
-				parsed,raw,sourceKind,modelCount=records,body,origin,count; return true
+				parsed,raw,sourceKind=records,body,origin; return true
 			end
+			local function disk()
+				if not Env.readfile or not Env.isfile or not S.visible() then return false end
+				local ok,body=pcall(function()
+					if Env.isfile(cacheFile) then return Env.readfile(cacheFile) end
+				end)
+				return ok and body and accept(body,"disk cache")
+			end
+			if not force and disk() then return parsed,sourceKind end
 			for _,url in ipairs(urls) do
-				if S.closed or Destroyed then return end
+				if not S.visible() then return nil end
 				local ok,body=pcall(function() return game:HttpGet(url) end)
+				if not S.visible() then return nil end
 				if ok and accept(body,"HTTP") then break end
 				if not ok then lastError=tostring(body) end
-				if Ext.httpGet then local good,res,reason=pcall(Ext.httpGet,url); if good and accept(res,"HTTP bridge") then break else lastError=tostring(reason or res or lastError) end end
+				if Ext.httpGet and S.visible() then
+					local good,res,reason=pcall(Ext.httpGet,url)
+					if not S.visible() then return nil end
+					if good and accept(res,"HTTP bridge") then break end
+					lastError=tostring(reason or lastError or "invalid response")
+				end
 			end
-			if S.closed or Destroyed then return end
-			if not parsed and Env.canSave then
-				local ok,body=pcall(function() if Env.isfile(cacheFile) then return Env.readfile(cacheFile) end end)
-				if ok and body then accept(body,"disk cache") end
+			if not S.visible() then return nil end
+			if parsed and Env.canSave then
+				pcall(Env.writefile,cacheFile,raw)
+			elseif force and not parsed then
+				disk()
 			end
-			if parsed then
-				print("[SillyHub / Atelier] Community geometry: "..modelCount.." ("..sourceKind..")")
-				if Env.canSave and sourceKind~="disk cache" then pcall(Env.writefile,cacheFile,raw) end
-			else warn("[SillyHub / Atelier] Community source unavailable: "..tostring(lastError)) end
-			if parsed then
-				for key,skin in pairs(parsed) do
-					local existing=S.catalog[key]
-					if existing then
+			if not parsed then warn("[SillyHub / Atelier] "..tostring(lastError or "offline")) end
+			return parsed,sourceKind
+	end
+	local function loadCatalog(force)
+		if S.loading or not S.visible() or (S.loaded and not force) then return end
+		local previous=source.Text
+		S.loading=true
+		source.Text=L("Carregando catálogo…","Loading catalog…")
+		G.defer(function()
+			local ok,err=xpcall(function()
+				if not S.visible() then return end
+				local parsed,sourceKind=readCatalog(force)
+				if not S.visible() then return end
+				mergeLive()
+				if not S.visible() then return end
+				indexIds()
+				if parsed then
+					for key,skin in pairs(parsed) do
+						local existing=S.catalog[key]
+						if existing then
 
-						if (existing.itemId==skin.itemId or existing.displayId==skin.itemId or readAssetId(existing.image)==skin.itemId or existing.itemId==readAssetId(skin.image) or (readAssetId(existing.image) and readAssetId(existing.image)==readAssetId(skin.image) and (sharedIds[existing.itemId] or 0)<=1) or key=="Icewing" and skin.itemId=="2669997196") and existing.kind==skin.kind then
-							existing.sourceName=skin.sourceName
-							existing.name=displayName(existing.liveName or skin.sourceName,key); if key=="EmptybringerChroma" then existing.name="Emptybringer" end; if existing.rarity=="Chroma" and not existing.name:lower():find("^chroma%s") then existing.name="Chroma "..existing.name end
-							existing.dumpImage=skin.dumpImage or skin.image
-							if not existing.image or existing.image=="" then existing.image=skin.image end
+							if (existing.itemId==skin.itemId or existing.displayId==skin.itemId or readAssetId(existing.image)==skin.itemId or existing.itemId==readAssetId(skin.image) or (readAssetId(existing.image) and readAssetId(existing.image)==readAssetId(skin.image) and (sharedIds[existing.itemId] or 0)<=1) or key=="Icewing" and skin.itemId=="2669997196") and existing.kind==skin.kind then
+								existing.sourceName=skin.sourceName
+								existing.name=displayName(existing.liveName or skin.sourceName,key); if key=="EmptybringerChroma" then existing.name="Emptybringer" end; if existing.rarity=="Chroma" and not existing.name:lower():find("^chroma%s") then existing.name="Chroma "..existing.name end
+								existing.dumpImage=skin.dumpImage or skin.image
+								if not existing.image or existing.image=="" then existing.image=skin.image end
 
-							if ((not existing.MeshId and not existing.root) or (existing.scanCandidate and skin.complete and not existing.template and not existing.pending and S.selected[existing.kind]~=key)) and skin.MeshId then
-								existing.scanCandidate=nil; existing.scanFallback=nil
-								for _,field in ipairs({"root","children","complete","MeshId","TextureId","Scale","Offset","VertexColor","Size"}) do
-									if skin[field]~=nil then existing[field]=skin[field] end
+								if ((not existing.MeshId and not existing.root) or (existing.scanCandidate and skin.complete and not existing.template and not existing.pending and S.selected[existing.kind]~=key)) and skin.MeshId then
+									existing.scanCandidate=nil; existing.scanFallback=nil
+									for _,field in ipairs({"root","children","complete","MeshId","TextureId","Scale","Offset","VertexColor","Size"}) do
+										if skin[field]~=nil then existing[field]=skin[field] end
+									end
+									existing.modelEpoch=(existing.modelEpoch or 0)+1
+									existing.nextRetry=nil; existing.nextAssetRetry=nil; existing.assetTried=false
 								end
-								existing.modelEpoch=(existing.modelEpoch or 0)+1
-								existing.nextRetry=nil; existing.nextAssetRetry=nil; existing.assetTried=false
+							if not existing.template and not existing.pending then existing.attempted=false end
 							end
-						if not existing.template and not existing.pending then existing.attempted=false end
-						end
-					elseif allowed[key] then S.catalog[key]=skin end
+						elseif allowed[key] then S.catalog[key]=skin end
+					end
 				end
-			end
 
-			local total,models=0,0; for _,skin in pairs(S.catalog) do total=total+1; if skin.MeshId or skin.root or capturedHeld[skin.key] then models=models+1 end; if not skin.pending then skin.attempted=false; skin.nextRetry=nil; skin.nextAssetRetry=nil; skin.assetTried=false end end
-			S.geometryCoverage=models; S.geometryTotal=total; print("[SillyHub / Atelier] Known geometry: "..models.."/"..total.." (remaining items require native or asset discovery)")
-			indexIds(); S.loading=false; S.loaded=true; S.revision=S.revision+1
-			source.Text=L("Geometria conhecida: ","Known geometry: ")..models.."/"..total..(parsed and " · "..sourceKind or L(" · fonte offline"," · source offline"))
-			render(); if S.warmAssets then S.warmAssets() end
+				local total,models=0,0; for _,skin in pairs(S.catalog) do total=total+1; if skin.MeshId or skin.root or capturedHeld[skin.key] then models=models+1 end; if not skin.pending then skin.attempted=false; skin.nextRetry=nil; skin.nextAssetRetry=nil; skin.assetTried=false end end
+				S.geometryCoverage=models; S.geometryTotal=total; print("[SillyHub / Atelier] Known geometry: "..models.."/"..total.." (remaining items require native or asset discovery)")
+				indexIds(); S.loaded=true
+				source.Text=L("Geometria conhecida: ","Known geometry: ")..models.."/"..total..(parsed and " · "..sourceKind or L(" · fonte offline"," · source offline"))
+				if S.visible() then render() end
+			end,debug.traceback)
+			S.loading=false
+			if not S.closed and not Destroyed and not S.visible() then source.Text=previous end
+			if not ok and not S.closed and not Destroyed then
+				warn("[SillyHub / Atelier] "..tostring(err))
+				source.Text=L("Catálogo local · tente atualizar","Local catalog · retry refresh")
+			end
 		end)
 	end
-	local function warmAssets()
-		if S.warming or S.closed or S.warmedRevision==S.revision then return end
-		S.warming=true; local revision=S.revision
-		G.spawn(function()
-			local seen,batch={},{}; local cp=game:GetService("ContentProvider")
-			local function flush()
-				if #batch==0 then return end
-				local current=batch; batch={}
-				while (S.activeLoads or 0)>0 and not S.closed and not Destroyed do task.wait(.15) end
-				if S.closed or Destroyed then return end
-				pcall(function() cp:PreloadAsync(current,function(_,state)
-					S.warmRequests=(S.warmRequests or 0)+1
-					if state==Enum.AssetFetchStatus.Success then S.warmSuccess=(S.warmSuccess or 0)+1 end
-				end) end)
-				task.wait(.12)
-			end
-			local function add(uri)
-				if not uri or uri=="" or seen[uri] then return end
-				seen[uri]=true; batch[#batch+1]=uri
-				if #batch>=(Env.touch and 8 or 16) then flush() end
-			end
-			local ok,err=pcall(function()
-				for _,skin in ipairs(UI.list) do if S.closed or Destroyed then return end; add(skin.image) end
-				for _,skin in pairs(S.catalog) do
-					if S.closed or Destroyed then return end
-					add(skin.image); add(skin.MeshId); add(skin.TextureId)
-				end
-				flush()
-				local warmed=0; local limit=Env.touch and 4 or 12; local queued={}
-				local function warm(skin)
-					if not skin or queued[skin.key] or warmed>=limit or S.closed or Destroyed or not (skin.MeshId or skin.root or capturedHeld[skin.key]) then return end
-					queued[skin.key]=true
-					while (S.activeLoads or 0)>0 and not S.closed and not Destroyed do task.wait(.15) end
-					if S.closed or Destroyed then return end
-					requestTemplate(skin,true); warmed=warmed+1; task.wait(.15)
-				end
-				for key in pairs(UI.favorites) do warm(S.catalog[key]) end
-				for _,skin in ipairs(UI.list) do if warmed>=limit then break end; warm(skin) end
-			end)
-			S.warming=false; S.warmedRevision=revision
-			if S.revision~=revision and not S.closed and not Destroyed then G.defer(warmAssets) end
-			if not ok then warn("[SillyHub / Atelier] Preload: "..tostring(err)) end
-		end)
-	end
-	S.warmAssets=warmAssets
-	return loadCatalog,warmAssets
+	return loadCatalog
 end
 
 local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
@@ -31907,6 +31996,11 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 		card.ClipsDescendants=false
 	card.Name="MM2SkinStudio"
 	local UI={favorites={},category="All",order=1,density=2,event="All",filters=false,filterMenu=nil,settings=false,focus=nil,scroll=0,pool={},list={},imageCache={},imageOrder={},jobs={},tokens=setmetatable({},{__mode="k"}),workers=0}
+	local page=G.Pages[G.TI.murder]
+	function S.visible()
+		return not S.closed and not Destroyed and G.isOpen and Gui.Enabled
+			and page.Visible and panel.Visible and panel.Parent~=nil
+	end
 	UI.meta={
 		["AuroraGun"]={year="2024",event="Christmas"},
 		["AuroraKnife"]={year="2024",event="Christmas"},
@@ -32125,7 +32219,7 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 	end
 	local tools=surface(card,"SettingsDrawer"); tools.Visible=false
 	local source=label(tools,L("Catálogo local · build 1468","Local catalog · build 1468"),11,C.Sub)
-	local reload=btn(tools,"Refresh",L("Atualizar catálogo","Refresh catalog"),function() loadCatalog() end)
+	local reload=btn(tools,"Refresh",L("Atualizar catálogo","Refresh catalog"),function() loadCatalog(true) end)
 	local densityNames={L("Compacta","Compact"),L("Média","Medium"),L("Grande","Large")}
 	local density=btn(tools,"Density","",function() UI.density=UI.density%3+1; layout(); saveSoon() end)
 	local scroll=make("ScrollingFrame",{Name="CatalogueScroll",BackgroundTransparency=1,BorderSizePixel=0,ClipsDescendants=true,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.None,ScrollingDirection=Enum.ScrollingDirection.Y,ScrollBarThickness=12,ScrollBarImageColor3=accent,ScrollBarImageTransparency=.08,VerticalScrollBarInset=Enum.ScrollBarInset.None,ElasticBehavior=Enum.ElasticBehavior.WhenScrollable,Active=true,Parent=card})
@@ -32152,29 +32246,35 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 		for i=#UI.jobs,1,-1 do if UI.jobs[i].img==img then table.remove(UI.jobs,i) end end
 	end
 	local function imageValid(job)
-		return not S.closed and not Destroyed and UI.tokens[job.img]==job.token and job.img.Parent and job.img:IsDescendantOf(card) and S.catalog[job.skin.key]==job.skin
+		return S.visible() and UI.tokens[job.img]==job.token and job.img.Parent and job.img:IsDescendantOf(card) and S.catalog[job.skin.key]==job.skin
 	end
 	local function cacheImage(key,uri)
 		if UI.imageCache[key]==nil then UI.imageOrder[#UI.imageOrder+1]=key end
-		UI.imageCache[key]=uri; if #UI.imageOrder>1200 then UI.imageCache[table.remove(UI.imageOrder,1)]=nil end
+		UI.imageCache[key]=uri; if #UI.imageOrder>256 then UI.imageCache[table.remove(UI.imageOrder,1)]=nil end
 	end
-	local function queueImage(img,fallback,skin)
+	local function imageKey(skin)
+		return skin.key.."|"..tostring(skin.image).."|"..tostring(skin.dumpImage).."|"..tostring(skin.itemId)
+	end
+	local function queueImage(img,fallback,skin,cacheKey)
 		if not UI.imageSignals then UI.imageSignals=setmetatable({},{__mode="k"}) end
 		if not UI.imageSignals[img] then
 			UI.imageSignals[img]=img:GetPropertyChangedSignal("IsLoaded"):Connect(function() if img.IsLoaded and img.Image~="" then fallback.Visible=false end end)
 		end
-		stopImage(img); if Ext.avatarVisualTween then Ext.avatarVisualTween(img,0,{ImageTransparency=0}) else img.ImageTransparency=0 end; img.Image=""; img.Visible=true; fallback.Visible=false
-		if not skin then return end
-		local cacheKey=skin.key.."|"..tostring(skin.image).."|"..tostring(skin.dumpImage).."|"..tostring(skin.itemId)
+		stopImage(img)
 		local cached=UI.imageCache[cacheKey]
-		img.Image=cached or skin.image or ""; fallback.Visible=img.Image==""
+		if Ext.avatarVisualTween then Ext.avatarVisualTween(img,0,{ImageTransparency=0}) else img.ImageTransparency=0 end
+		img.Visible=true
+		local uri=cached or skin.image or ""
+		if img.Image~=uri then img.Image=uri end
+		fallback.Visible=uri==""
+		if uri~="" and img.IsLoaded then cacheImage(cacheKey,uri);return end
 		local token={}; UI.tokens[img]=token
 		for i=#UI.jobs,1,-1 do if UI.jobs[i].img==img or not imageValid(UI.jobs[i]) then table.remove(UI.jobs,i) end end
 		UI.jobs[#UI.jobs+1]={img=img,fallback=fallback,skin=skin,token=token,cacheKey=cacheKey,cached=cached}
 		if UI.workers>=2 then return end
 		UI.workers=UI.workers+1
 		G.spawn(function()
-			while #UI.jobs>0 and not S.closed and not Destroyed do
+			while #UI.jobs>0 and S.visible() do
 				local job=table.remove(UI.jobs,1)
 				if imageValid(job) and job.img.IsLoaded and job.img.Image~="" then
 					cacheImage(job.cacheKey,job.img.Image); job.fallback.Visible=false
@@ -32184,14 +32284,14 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 					for _,uri in ipairs(candidates) do
 						if not imageValid(job) then break end
 						if not seen[uri] then
-							seen[uri]=true; job.img.Image=uri
+							seen[uri]=true; if job.img.Image~=uri then job.img.Image=uri end
 							local deadline=os.clock()+3.5
 							task.wait(.05)
 							while imageValid(job) and not job.img.IsLoaded and os.clock()<deadline do task.wait(.08) end
 							if imageValid(job) and job.img.IsLoaded then loaded=true; cacheImage(job.cacheKey,uri); job.fallback.Visible=false; break end
 						end
 					end
-					if imageValid(job) and not loaded then job.img.Image=job.cached or job.skin.image or ""; job.fallback.Visible=not job.img.IsLoaded end
+					if imageValid(job) and not loaded then UI.imageCache[job.cacheKey]=nil; job.fallback.Visible=true end
 				end
 				task.wait()
 			end
@@ -32218,15 +32318,18 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 		return t
 	end
 	local function tileHide(t)
-		if t.key then stopImage(t.image); t.key=nil; t.image.Image="" end
+		if t.key then stopImage(t.image); t.key=nil; t.imageKey=nil; t.skin=nil; t.image.Image="" end
 		t.frame.Visible=false
 	end
 	local function tileBind(t,skin,x,y,w,h,lh)
 		local color=rarityColors[skin.rarity] or C.Sub
-		if t.key~=skin.key or t.revision~=S.revision then
-			t.key=skin.key; t.revision=S.revision; queueImage(t.image,t.fallback,skin)
-			t.equip.Visible=false
-			if not Prefs.reduceMotion and Ext.avatarVisualTween then t.image.ImageTransparency=.36; Ext.avatarVisualTween(t.image,.18,{ImageTransparency=0}) end
+		local key=imageKey(skin)
+		local changed=t.key~=skin.key
+		if changed or t.imageKey~=key or t.skin~=skin then
+			t.key=skin.key; t.imageKey=key; t.skin=skin
+			queueImage(t.image,t.fallback,skin,key)
+			if changed then t.equip.Visible=false end
+			if changed and not Prefs.reduceMotion and Ext.avatarVisualTween then t.image.ImageTransparency=.36; Ext.avatarVisualTween(t.image,.18,{ImageTransparency=0}) end
 		end
 		local selected=UI.focus==skin.key
 		t.frame.Visible=true
@@ -32295,10 +32398,11 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 		end))
 	end
 	refreshTiles=function(force)
-		if not geometry or S.closed then return end
+		if not geometry or not S.visible() then return end
 		local g=geometry; local step=g.tileH+g.gap
 		local y=math.clamp(logicalScroll(),0,math.max(0,g.canvasH-g.gridH))
-		local first=math.max(0,math.floor(y/step)-1); local last=math.min(math.ceil(#UI.list/g.cols)-1,math.floor((y+g.gridH)/step)+1)
+		local first=math.max(0,math.floor((y-g.inset+g.gap)/step))
+		local last=math.min(math.ceil(#UI.list/g.cols)-1,math.ceil((y+g.gridH-g.inset)/step)-1)
 		if not force and UI.rangeFirst==first and UI.rangeLast==last then return end
 		UI.rangeFirst=first; UI.rangeLast=last
 		local wanted={}; local used={}
@@ -32312,7 +32416,7 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 			tileBind(t,skin,g.inset+((i-1)%g.cols)*(g.tileW+g.gap),g.inset+math.floor((i-1)/g.cols)*step,g.tileW,g.tileH,g.labelH)
 		end
 
-		local limit=math.max(1,(math.ceil(g.gridH/step)+4)*g.cols)
+		local limit=math.max(1,(math.ceil(g.gridH/step)+2)*g.cols)
 		for i=#UI.pool,1,-1 do if #UI.pool<=limit then break end; local t=UI.pool[i]; if not t.key then releaseImage(t.image); t.frame:Destroy(); table.remove(UI.pool,i) end end
 		empty.Visible=#UI.list==0; place(empty,0,0,g.gridW-g.bar-2,math.min(84,g.gridH))
 	end
@@ -32428,7 +32532,7 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 	end
 	local laying=false
 	layout=function()
-		if S.closed or laying then return end
+		if not S.visible() or laying then return end
 		local scale=math.max(.01,G.FitScale.Scale)
 		local body=panel.Parent; local padding=body and body:FindFirstChildOfClass("UIPadding")
 		local w=math.floor((body and body.AbsoluteSize.X or panel.AbsoluteSize.X)/scale+.5)
@@ -32504,8 +32608,28 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 		if not focusFound then UI.focus=nil end
 		refreshSelection(); layout(); statusFor(S.lastCount or 0); saveSoon()
 	end
-	local warmAssets
-	loadCatalog,warmAssets=createSkinLoader(S,catalog,templates,UI,source,render)
+	loadCatalog=createSkinLoader(S,catalog,templates,UI,source,render)
+	local shown=false
+	local function syncVisibility()
+		local active=S.visible()
+		if active==shown then return end
+		shown=active
+		if not active then
+			table.clear(UI.jobs)
+			table.clear(UI.tokens)
+			UI.rangeFirst,UI.rangeLast=nil,nil
+			for _,tile in ipairs(UI.pool) do
+				if not tile.image.IsLoaded then tile.imageKey=nil end
+			end
+			return
+		end
+		render(false)
+		loadCatalog(false)
+	end
+	Ext.syncSkinCatalog=syncVisibility
+	track(panel:GetPropertyChangedSignal("Visible"):Connect(syncVisibility))
+	track(page:GetPropertyChangedSignal("Visible"):Connect(syncVisibility))
+	track(Gui:GetPropertyChangedSignal("Enabled"):Connect(syncVisibility))
 	track(search:GetPropertyChangedSignal("Text"):Connect(function()
 		S.query=search.Text:sub(1,120):lower()
 		if S.searchTask then G.cancel(S.searchTask) end
@@ -32518,13 +32642,13 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 	track(scroll:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
 		if laying or S.closed or scrollPending then return end
 		scrollPending=true; G.defer(function()
-			scrollPending=false; if S.closed or Destroyed or laying then return end
+			scrollPending=false; if not S.visible() or laying then return end
 			UI.scroll=logicalScroll(); syncRail(); refreshTiles(); saveSoon()
 		end)
 	end))
 	local layoutPending=false
 	local function requestLayout()
-		if layoutPending or S.closed or laying then return end
+		if layoutPending or not S.visible() or laying then return end
 		layoutPending=true; G.defer(function() layoutPending=false; if not S.closed and not Destroyed then layout() end end)
 	end
 	track(panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(requestLayout))
@@ -32549,10 +32673,11 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 		for _,skin in pairs(S.catalog) do releaseSkinTemplates(skin) end
 		for _,tile in ipairs(UI.pool) do releaseImage(tile.image) end
 		table.clear(UI.jobs); table.clear(UI.tokens); table.clear(UI.imageCache); table.clear(UI.imageOrder); table.clear(S.cached)
-		Ext.mm2WeaponSkinDestroy=nil; Ext.mm2WeaponSkinOpen=nil
+		Ext.syncSkinCatalog=nil; Ext.mm2WeaponSkinDestroy=nil; Ext.mm2WeaponSkinOpen=nil
 	end
 	Ext.mm2WeaponSkinOpen=function()
-		if not S.loaded then loadCatalog() end; layout(); warmAssets()
+		syncVisibility()
+		if not S.visible() then return end
 		if Prefs.reduceMotion or not tween then return end
 		local entryScale=card:FindFirstChildOfClass("UIScale")
 		if entryScale then entryScale.Scale=.985; tween(entryScale,.28,{Scale=1},EASE.Quart,DIR.Out) end
@@ -32561,16 +32686,16 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 			if tile.key and tile.frame.Visible then
 				local key=tile.key; local im=tile.image; im.ImageTransparency=.65
 				G.delay(math.min(.20,math.max(0,tile.frame.Position.Y.Offset-logicalScroll())*.0006),function()
-					if not S.closed and tile.key==key and im.Parent then if Ext.avatarVisualTween then Ext.avatarVisualTween(im,.23,{ImageTransparency=0}) else tween(im,.23,{ImageTransparency=0},EASE.Quart,DIR.Out) end end
+					if S.visible() and tile.key==key and im.Parent then if Ext.avatarVisualTween then Ext.avatarVisualTween(im,.23,{ImageTransparency=0}) else tween(im,.23,{ImageTransparency=0},EASE.Quart,DIR.Out) end end
 				end)
 			end
 		end
 	end
-	render(false); statusFor(0)
+	syncVisibility()
 end
 
 function Ext.buildMM2SkinStudio(panel,accent)
-	local S={enabled=false, rarity=1, query="", selected={}, requested={}, failures={}, original={}, catalog={}, cached={}, revision=0, loaded=false, loading=false, closed=false}
+	local S={enabled=false, rarity=1, query="", selected={}, requested={}, failures={}, original={}, catalog={}, cached={}, loaded=false, loading=false, closed=false}
 	local catalog=createSkinCatalog(S)
 	local templates=createSkinTemplates(S,catalog)
 	local renderer=createSkinRenderer(S,catalog,templates)
@@ -33134,8 +33259,15 @@ G.onFirstVisit("murder", function()
 			skinPanel.Visible = k == 6
 			body.ScrollingEnabled=true
 			if k == 6 then
-				if not Ext.mm2WeaponSkinOpen then Ext.buildMM2SkinStudio(skinPanel,A) end
-				Ext.mm2WeaponSkinOpen()
+				if not Ext.mm2WeaponSkinOpen and not G.skinPageFailed then
+					local ok=G.buildUI(G.TI.murder,skinPanel,function() Ext.buildMM2SkinStudio(skinPanel,A) end)
+					if not ok then
+						G.skinPageFailed=true
+						if Ext.mm2WeaponSkinDestroy then pcall(Ext.mm2WeaponSkinDestroy) end
+						Ext.mm2WeaponSkinOpen,Ext.mm2WeaponSkinDestroy,Ext.syncSkinCatalog=nil,nil,nil
+					end
+				end
+				if Ext.mm2WeaponSkinOpen then G.uiCall(Ext.mm2WeaponSkinOpen) end
 			end
 			G.MM2Subtab=k
 			body.CanvasPosition = Vector2.zero
