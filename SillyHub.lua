@@ -2544,6 +2544,48 @@ local STARTUP_LAYER_BOUNDS = {
     [5] = {0.11474609375, 0.75537109375, 0.1201171875, 0.1181640625},
 }
 
+-- Decoder Base64 local: HttpService não possui Base64Decode. A chamada antiga
+-- falhava silenciosamente dentro de pcall e deixava todos os ImageLabels sem asset.
+local function decodeStartupBase64(encoded)
+    if type(encoded) ~= "string" then return nil end
+    encoded = encoded:gsub("%s", "")
+    if #encoded == 0 or (#encoded % 4) ~= 0 then return nil end
+
+    local alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    local values = {}
+    for i = 1, #alphabet do
+        values[alphabet:byte(i)] = i - 1
+    end
+
+    local chunks = {}
+    for i = 1, #encoded, 4 do
+        local a = values[encoded:byte(i)]
+        local b = values[encoded:byte(i + 1)]
+        local cByte = encoded:byte(i + 2)
+        local dByte = encoded:byte(i + 3)
+        local c = cByte == 61 and nil or values[cByte]
+        local d = dByte == 61 and nil or values[dByte]
+
+        if a == nil or b == nil
+            or (cByte ~= 61 and c == nil)
+            or (dByte ~= 61 and d == nil)
+            or (cByte == 61 and dByte ~= 61)
+            or ((cByte == 61 or dByte == 61) and i + 3 ~= #encoded) then
+            return nil
+        end
+
+        chunks[#chunks + 1] = string.char(a * 4 + math.floor(b / 16))
+        if c ~= nil then
+            chunks[#chunks + 1] = string.char((b % 16) * 16 + math.floor(c / 4))
+        end
+        if d ~= nil then
+            if c == nil then return nil end
+            chunks[#chunks + 1] = string.char((c % 4) * 64 + d)
+        end
+    end
+    return table.concat(chunks)
+end
+
 local function loadStartupAsset(name, encoded)
     if STARTUP_ASSET_IDS[name] then return STARTUP_ASSET_IDS[name] end
     if not (Env.writefile and Env.getcustomasset) then return nil end
@@ -2551,10 +2593,9 @@ local function loadStartupAsset(name, encoded)
         pcall(Env.makefolder, "SillyOptimizer")
         pcall(Env.makefolder, "SillyOptimizer/icons")
     end
-    local bytesOk, bytes = pcall(function()
-        return HttpService:Base64Decode(encoded)
-    end)
-    if not bytesOk or type(bytes) ~= "string" or bytes:sub(1, 8) ~= "\137PNG\r\n\26\n" then
+    local bytesOk, bytes = pcall(decodeStartupBase64, encoded)
+    if not bytesOk or type(bytes) ~= "string" or bytes:sub(1, 8) ~= "\137PNG\r\n\26\n"
+        or bytes:sub(-8) ~= "IEND\174\066\096\130" then
         return nil
     end
     local path = "SillyOptimizer/icons/startup_svg_v6_" .. name .. ".png"
@@ -2740,7 +2781,8 @@ Ext.run(function()
 	local logoFallback
 	if not STARTUP_ARTWORK_READY then
 		for _, layer in ipairs({armTop, armBottom, core, glintTop, glintBottom}) do layer.Visible = false end
-		local fallbackId = STARTUP_ASSET_IDS.full_mark
+		-- Fallback usa a mesma arte já registrada na barra lateral do Silly Hub.
+		local fallbackId = STARTUP_ASSET_IDS.full_mark or Ext.iconId("sidebar_galaxy")
 		if fallbackId then
 			logoFallback = make("ImageLabel", {
 				Name = "StartupOriginalLogoFallback", AnchorPoint = Vector2.new(0.5, 0.5),
