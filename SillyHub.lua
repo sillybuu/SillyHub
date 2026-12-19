@@ -28072,7 +28072,7 @@ Ext.run(function()
 		return obj.AbsolutePosition + obj.AbsoluteSize * 0.5
 	end
 	local function transferBrand(opening, first)
-		if Destroyed or Prefs.reduceMotion or G.performanceReduceMotion then return end
+		if not first or Destroyed or Prefs.reduceMotion or G.performanceReduceMotion then return end
 		local logo = G.Side and G.Side.logoMark
 		local fabButton = G.FabBtn
 		if not (logo and logo.Parent and fabButton and fabButton.Parent) then return end
@@ -28158,7 +28158,7 @@ Ext.run(function()
 		end
 		if Root.Parent then
 			Root.Visible = G.isOpen
-			if G.WindowMotionScale then G.WindowMotionScale.Scale = G.isOpen and 1 or 0.16 end
+			if G.WindowMotionScale then G.WindowMotionScale.Scale = 1 end
 			fullLayout()
 			for _, shadow in ipairs(G.Shadows) do
 				shadow.frame.BackgroundTransparency = G.isOpen and shadow.shown or 1
@@ -28290,9 +28290,6 @@ Ext.run(function()
 		local lastFade
 		local function paint()
 			local reveal = intro.progress
-			if G.WindowMotionScale then
-				G.WindowMotionScale.Scale = 0.16 + 0.84 * smooth(reveal)
-			end
 			if reveal ~= lastFade then
 				fadeStep(reveal*revealEnd)
 				lastFade = reveal
@@ -28310,7 +28307,7 @@ Ext.run(function()
 			local ok,err=pcall(function()
 				if Destroyed or not Root.Parent or Prefs.reduceMotion or not Gui.Enabled then restoreIntro(); return end
 				local direction = intro.opening and 1 or -1
-				local duration = intro.opening and 0.82 or 0.64
+				local duration = intro.opening and 0.46 or 0.26
 				intro.progress = math.clamp(intro.progress+direction*dt/duration, 0, 1)
 				paint()
 				if (intro.opening and intro.progress>=1) or (not intro.opening and intro.progress<=0) then restoreIntro() end
