@@ -2721,20 +2721,24 @@ Ext.run(function()
 		BorderSizePixel = 0, ZIndex = 51, Parent = overlay,
 	}, {corner(34)})
 	local cardScale = make("UIScale", {Scale = 0.94, Parent = card})
-	local cardGlow = stroke(G.UI_VISUAL.Glow, 12, 0.70); cardGlow.Parent = card
+	-- Acabamento da moldura: brilho único, difuso e de baixa intensidade + filete fino.
+	local cardGlow = stroke(G.UI_VISUAL.Glow, 6, 0.90); cardGlow.Parent = card
 	local cardGlowGradient = make("UIGradient", {
 		Rotation = 128,
 		Color = ColorSequence.new({
-			CSK(0, G.UI_VISUAL.A), CSK(0.50, G.UI_VISUAL.Glow), CSK(1, G.UI_VISUAL.B),
+			CSK(0, G.UI_VISUAL.A),
+			CSK(0.50, G.UI_VISUAL.A:Lerp(G.UI_VISUAL.B, 0.5)),
+			CSK(1, G.UI_VISUAL.B),
 		}),
 		Parent = cardGlow,
 	})
-	local cardRim = stroke(C.White, 1.5, 0.08); cardRim.Parent = card
+	local cardRim = stroke(C.White, 1.12, 0.20); cardRim.Parent = card
 	local cardRimGradient = make("UIGradient", {
 		Rotation = 128,
 		Color = ColorSequence.new({
-			CSK(0, G.UI_VISUAL.A), CSK(0.15, C.Text), CSK(0.50, G.UI_VISUAL.Glow),
-			CSK(0.86, C.Text), CSK(1, G.UI_VISUAL.B),
+			CSK(0, G.UI_VISUAL.A),
+			CSK(0.50, G.UI_VISUAL.A:Lerp(G.UI_VISUAL.B, 0.5)),
+			CSK(1, G.UI_VISUAL.B),
 		}),
 		Parent = cardRim,
 	})
@@ -10483,33 +10487,30 @@ local Window = make("Frame", {
 	BorderSizePixel = 0,
 	ClipsDescendants = true,
 	Parent = G.Holder,
-}, { corner(22), stroke(C.Stroke, 1.1, 0.42) })
-local windowHalo = stroke(G.UI_VISUAL.Glow2, 16, 0.975)
-windowHalo.Name = "SillyWindowSoftHalo"
-windowHalo.Parent = Window
-local windowHaloGradient = make("UIGradient", {
-	Rotation = 128,
-	Color = ColorSequence.new({CSK(0, G.UI_VISUAL.B), CSK(0.09, C.Text), CSK(0.45, C.Stroke),
-		CSK(0.68, G.UI_VISUAL.Glow), CSK(0.77, G.UI_VISUAL.A), CSK(1, G.UI_VISUAL.B)}),
-	Parent = windowHalo,
-})
-local windowGlow = stroke(G.UI_VISUAL.Glow, 8, 0.84)
+}, { corner(22) })
+-- Duas camadas visuais apenas: uma aura discreta e um filete fino contínuo.
+-- A camada larga anterior criava faixas concêntricas visíveis nos cantos.
+local windowGlow = stroke(G.UI_VISUAL.Glow, 5.5, 0.90)
 windowGlow.Name = "SillyWindowOuterGlow"
 windowGlow.Parent = Window
 local windowGlowGradient = make("UIGradient", {
 	Rotation = 128,
-	Color = ColorSequence.new({CSK(0, G.UI_VISUAL.B), CSK(0.09, C.Text), CSK(0.45, C.Stroke),
-		CSK(0.68, G.UI_VISUAL.Glow), CSK(0.77, G.UI_VISUAL.A), CSK(1, G.UI_VISUAL.B)}),
+	Color = ColorSequence.new({
+		CSK(0, G.UI_VISUAL.A),
+		CSK(0.50, G.UI_VISUAL.A:Lerp(G.UI_VISUAL.B, 0.5)),
+		CSK(1, G.UI_VISUAL.B),
+	}),
 	Parent = windowGlow,
 })
-local windowRim = stroke(C.White, 1.45, 0.12)
+local windowRim = stroke(C.White, 1.12, 0.22)
 windowRim.Name = "SillyWindowLuminousRim"
 windowRim.Parent = Window
 local windowRimGradient = make("UIGradient", {
-	Rotation = 132,
+	Rotation = 128,
 	Color = ColorSequence.new({
-		CSK(0, G.UI_VISUAL.B), CSK(0.09, C.Text), CSK(0.45, C.Stroke),
-		CSK(0.68, G.UI_VISUAL.Glow), CSK(0.77, G.UI_VISUAL.A), CSK(1, G.UI_VISUAL.B),
+		CSK(0, G.UI_VISUAL.A),
+		CSK(0.50, G.UI_VISUAL.A:Lerp(G.UI_VISUAL.B, 0.5)),
+		CSK(1, G.UI_VISUAL.B),
 	}),
 	Parent = windowRim,
 })
@@ -28421,24 +28422,19 @@ Ext.run(function()
 
 	local function playArrivalOutline()
 		if not Window or not Window.Parent then return end
-		windowHalo.Transparency = 0.975
 		windowGlow.Transparency = 1
 		windowRim.Transparency = 1
-		windowHaloGradient.Rotation = 125
-		windowGlowGradient.Rotation = 125
-		windowRimGradient.Rotation = 125
-		tween(windowHalo, 0.28, {Transparency = 0.83, Thickness = 16}, EASE.Quint, DIR.Out)
-		tween(windowGlow, 0.34, {Transparency = 0.46, Thickness = 10}, EASE.Quint, DIR.Out)
-		tween(windowRim, 0.30, {Transparency = 0.025, Thickness = 1.7}, EASE.Quint, DIR.Out)
-		local haloSweep = G.createTween(windowHaloGradient, TweenInfo.new(0.92, EASE.Sine, DIR.Out), {Rotation = 330})
-		local glowSweep = G.createTween(windowGlowGradient, TweenInfo.new(0.92, EASE.Sine, DIR.Out), {Rotation = 330})
-		local rimSweep = G.createTween(windowRimGradient, TweenInfo.new(0.92, EASE.Sine, DIR.Out), {Rotation = 330})
-		haloSweep:Play(); glowSweep:Play(); rimSweep:Play()
-		G.delay(0.34, function()
+		windowGlowGradient.Rotation = 128
+		windowRimGradient.Rotation = 128
+		tween(windowGlow, 0.48, {Transparency = 0.86, Thickness = 5.5}, EASE.Quint, DIR.Out)
+		tween(windowRim, 0.42, {Transparency = 0.10, Thickness = 1.18}, EASE.Quint, DIR.Out)
+		local glowSweep = G.createTween(windowGlowGradient, TweenInfo.new(1.02, EASE.Sine, DIR.Out), {Rotation = 330})
+		local rimSweep = G.createTween(windowRimGradient, TweenInfo.new(1.02, EASE.Sine, DIR.Out), {Rotation = 330})
+		glowSweep:Play(); rimSweep:Play()
+		G.delay(0.46, function()
 			if Destroyed or not Window.Parent then return end
-			tween(windowHalo, 0.62, {Transparency = 0.91, Thickness = 14}, EASE.Sine, DIR.Out)
-			tween(windowGlow, 0.62, {Transparency = 0.76, Thickness = 8}, EASE.Sine, DIR.Out)
-			tween(windowRim, 0.62, {Transparency = 0.12, Thickness = 1.45}, EASE.Sine, DIR.Out)
+			tween(windowGlow, 0.78, {Transparency = 0.90, Thickness = 5}, EASE.Sine, DIR.Out)
+			tween(windowRim, 0.78, {Transparency = 0.21, Thickness = 1.12}, EASE.Sine, DIR.Out)
 		end)
 	end
 
@@ -28712,7 +28708,6 @@ Ext.run(function()
 		Root.Visible = true
 		if G.WindowMotionScale then G.WindowMotionScale.Scale = 1 end
 		if first == true then
-			windowHalo.Transparency = 1
 			windowGlow.Transparency = 1
 			windowRim.Transparency = 1
 		end
@@ -28732,7 +28727,7 @@ Ext.run(function()
 			end
 			local function visit(obj, depth, parentDelay, clipTop, clipBottom)
 				if obj:IsA("UIStroke") then
-					if obj ~= windowHalo and obj ~= windowGlow and obj ~= windowRim then
+					if obj ~= windowGlow and obj ~= windowRim then
 						saveFade(obj,"Transparency",parentDelay,0.25)
 					end
 					return
@@ -37112,8 +37107,8 @@ Ext.run(function()
 	local viewport = viewportSize()
 	local targetScale = math.max(.48,math.min(1,(viewport.X*.90)/784,(viewport.Y*.86)/394))
 	scale.Scale=.89*targetScale
-	local outerGlow = stroke(G.UI_VISUAL.Glow,9,.80);outerGlow.Parent=card
-	local edge = stroke(C.White,1.6,.10);edge.Parent=card
+	local outerGlow = stroke(G.UI_VISUAL.Glow,6,.91);outerGlow.Parent=card
+	local edge = stroke(C.White,1.12,.22);edge.Parent=card
 	make("UIGradient",{Rotation=132,Color=G.BRAND,Parent=edge})
 	make("UIGradient",{Rotation=24,Color=ColorSequence.new(C.Surface2:Lerp(C.Peach,.07),C.Bg),Parent=card})
 	local left = make("Frame", {
@@ -37122,7 +37117,7 @@ Ext.run(function()
 	},{corner(28)})
 	make("Frame",{Position=UDim2.new(1,-32,0,1),Size=UDim2.fromOffset(32,390),BackgroundColor3=C.Surface,BorderSizePixel=0,ZIndex=62,Parent=left})
 	make("UIGradient",{Rotation=32,Color=ColorSequence.new(C.Surface2,C.Bg),Parent=left})
-	local leftShine=make("Frame",{Position=UDim2.fromOffset(2,2),Size=UDim2.new(1,-4,0,180),BackgroundColor3=C.Peach,BackgroundTransparency=.92,BorderSizePixel=0,ZIndex=63,Parent=left},{corner(27)})
+	local leftShine=make("Frame",{Position=UDim2.fromOffset(2,2),Size=UDim2.new(1,-4,0,180),BackgroundColor3=C.Peach,BackgroundTransparency=.95,BorderSizePixel=0,ZIndex=63,Parent=left},{corner(27)})
 	make("UIGradient",{Rotation=90,Transparency=NumberSequence.new({NSK(0,.35),NSK(1,1)}),Parent=leftShine})
 	local divider=make("Frame",{Position=UDim2.fromOffset(303,28),Size=UDim2.new(0,1,1,-56),BackgroundColor3=C.Stroke,BackgroundTransparency=.16,BorderSizePixel=0,ZIndex=64,Parent=card})
 	local dividerGradient=make("UIGradient",{Rotation=90,Transparency=NumberSequence.new({NSK(0,1),NSK(.5,.12),NSK(1,1)}),Parent=divider})
@@ -37146,8 +37141,8 @@ Ext.run(function()
 	local title=text({Text="Ative seu acesso",Font=F.Heavy,TextSize=31,TextColor3=C.Text,Position=UDim2.fromOffset(0,0),Size=UDim2.fromOffset(390,44),ZIndex=66,Parent=form})
 	local caption=text({Text="Digite a chave que recebeu.",Font=F.Reg,TextSize=15,TextColor3=C.Sub,Position=UDim2.fromOffset(0,48),Size=UDim2.fromOffset(390,28),ZIndex=66,Parent=form})
 	local field=make("Frame",{Name="KeyField",Position=UDim2.fromOffset(0,106),Size=UDim2.fromOffset(390,60),BackgroundColor3=C.Surface2,BorderSizePixel=0,ZIndex=66,Parent=form},{corner(15)})
-	local fieldRim=stroke(C.Stroke,1.4,.05);fieldRim.Parent=field
-	local fieldHalo=stroke(G.UI_VISUAL.B,3,.81);fieldHalo.Parent=field
+	local fieldRim=stroke(C.Stroke,1.12,.20);fieldRim.Parent=field
+	local fieldHalo=stroke(G.UI_VISUAL.B,2.1,.90);fieldHalo.Parent=field
 	local keyIcon=Ext.icon(field,"key",22,G.UI_VISUAL.B)
 	local keyIconScale
 	if keyIcon then
@@ -37229,7 +37224,7 @@ Ext.run(function()
 		note.Position=UDim2.fromOffset(1,176)
 		submit.Text="Tentar novamente"
 		fieldRim.Color=C.Warn
-		fieldHalo.Transparency=.86
+		fieldHalo.Transparency=.91
 		entry.TextEditable=true;entry:CaptureFocus()
 		clear.Visible=amount>0
 		local base=UDim2.fromOffset(0,106)
@@ -37372,7 +37367,7 @@ Ext.run(function()
 	entry:GetPropertyChangedSignal("Text"):Connect(updateMask)
 	entry:GetPropertyChangedSignal("CursorPosition"):Connect(updateCaret)
 	entry.Focused:Connect(function()
-		if phase=="ready" or phase=="error" then fieldRim.Color=G.UI_VISUAL.B;fieldHalo.Transparency=.81 end
+		if phase=="ready" or phase=="error" then fieldRim.Color=G.UI_VISUAL.B;fieldHalo.Transparency=.89 end
 		placeholder.Visible=false;updateCaret()
 	end)
 	entry.FocusLost:Connect(function(enterPressed)
