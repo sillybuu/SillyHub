@@ -2521,8 +2521,181 @@ local function makeDraggable(handles, target, onRelease, canDrag)
 	return stop
 end
 
-local setOpen
+local STARTUP_SHAPES = {
+{0.84766,0.14014,0.12109,0.12207,28,"028a8c02868d02818f027d9202799502759902719d026ba20265a8025daf0252b90244c80231db0212f10215f0022adc023ccc024dbd025ab10262a90268a4026e9f02739a027896027c9202818e02848b028788"},
+{0.42408,0.32587,0.80519,0.44998,78,"027a99026fa40267ac0260b2025bb80256bd0252c1024dc5024ac80246cc0243cf0240d2023dd5023ad704377c84da04356995dc0432609ede04305aa4e0042e54a9e2042c4fade404294bb1e6042746b4e8042643b7e904243fbaeb04223cbdec042038bfee041e35c1ef041d32c3f0061b30a8b2c5f1061a2d99bec7f306182a91c6c8f40417288bf504152686f604142382f70413217ff804111f7cf804101d79f9040f1b76fa040e1973fb040d1771fb040b166ffc040a146dfc0409126bfd0608116aa2b9fd06080f6897c4fe06070e6790ccfe06060c668ad1fe06050b6486d5fe06040a6382d9ff060409627fddff060308617be0ff0602076178e2ff0602056076e4ff0601045f73e6ff0601035f71e8ff0601025e6feaff0600015e6eebff045d6cedfe045d6beefe045d69effe045d68f0fe045d67f0fd045d66f1fd045d65f1fc045d65f2fc045e64f2fb045e64f2fa045f63f2fa045f63f2f9046063f2f8046164f2f7046264f2f6046263f1f502f1f402f0f302f0f202eff102efef"},
+{0.51195,0.50109,0.19508,0.19617,34,"028182027f83027d85027b8702798902778c027490027193026c9702689c0262a1025ba70252af0247bb0238ca0225dc0203fd021fe20232cf0241c0024db50256ac025ea502649f02699a026d9602719202748f02768d02788b027a89027c87027f85028183"},
+{0.55865,0.67374,0.78918,0.44756,77,"021214021016020e16020d15020b15020a14020914020814020714020614040514a6a7040414a6a9040414a6aa040315a6aa040215a6ab040216a6ac040117a5ad040118a5ad040118a4ae04001aa3ae04001ba2ae04001ca1ae04001ea0ae04001f9eae0400219cae0400239aae04002598ad04002896ad04012b93ac06012e90abfeff0601318daafdfe06023589aafbfe06023984a8fafd06033e7ea7f9fd06034577a6f7fc06044f6ca4f6fb0405a3f4fb0406a1f3fa04069ff1f904079deff804089beef7040998ecf6040a96eaf6040c93e8f4040d8fe6f3040e8ce3f2040f87e1f1041183dff004127ddcef041476d9ed04156cd6ec04174cd4ea04194fd0e9041a52cde7041c55cae6041e58c6e404205cc2e2042260bde0042565b8de04276ab3dc042970adda042c78a4d8042f8796d60231d30234d10237ce023bcb023ec80242c50245c1024abd024eb90253b50259af0260a90268a1027596"},
+{0.11449,0.75561,0.10008,0.09824,28,"028184027f88027c8d027892027497026f9c026aa10265a6025eac0255b30247c00237cf0225e00210f20218ee022ddb023ccb0248be0252b3025ca90264a3026b9d027197027692027a8e027e89028085028182"},}
+local STARTUP_IMAGES = {}
+local STARTUP_EDITABLE = {}
+local STARTUP_SECTORS = {}
+local STARTUP_CAN_DRAW = true
+local STARTUP_ASSET_SERVICE = game:GetService("AssetService")
 
+local function startupRuns(index, visit)
+	local shape = STARTUP_SHAPES[index]
+	local encoded, cursor = shape[6], 1
+	local function readByte()
+		local value = tonumber(encoded:sub(cursor, cursor + 1), 16) or 0
+		cursor += 2
+		return value
+	end
+	for row = 0, shape[5] - 1 do
+		local count = math.floor(readByte() / 2)
+		for _ = 1, count do
+			local first, last = readByte(), readByte()
+			visit(row, first, last)
+		end
+	end
+end
+
+local function startupTexture(index)
+	if STARTUP_IMAGES[index] then return STARTUP_IMAGES[index] end
+	if not STARTUP_CAN_DRAW then return nil end
+	local image
+	local ok, content = pcall(function()
+		local width, height = 256, STARTUP_SHAPES[index][5]
+		image = STARTUP_ASSET_SERVICE:CreateEditableImage({Size = Vector2.new(width, height)})
+		local pixels = buffer.create(width * height * 4)
+		startupRuns(index, function(y, first, last)
+			for x = first, last do
+				buffer.writeu32(pixels, (x + y * width) * 4, 0xFFFFFFFF)
+			end
+		end)
+		image:WritePixelsBuffer(Vector2.zero, Vector2.new(width, height), pixels)
+		if index == 2 or index == 4 then
+			local data, points = STARTUP_SHAPES[index], {}
+			local startAngle = 155 + (index == 4 and 180 or 0)
+			-- Shape coordinates are centers (the layer uses AnchorPoint 0.5, 0.5),
+			-- so recover the real top-left before mapping pixels into the SVG viewBox.
+			local left, top = data[1] - data[3] * 0.5, data[2] - data[4] * 0.5
+			startupRuns(index, function(row, first, last)
+				for x = first, last do
+					local svgX = -128 + (left + ((x + 0.5) / width) * data[3]) * 256
+					local svgY = -128 + (top + ((row + 0.5) / height) * data[4]) * 256
+					local angle = (math.deg(math.atan2(svgY, svgX)) - startAngle) % 360
+					points[#points + 1] = {(x + row * width) * 4 + 3, angle}
+				end
+			end)
+			STARTUP_SECTORS[index] = {image = image, base = pixels, work = buffer.create(width * height * 4), points = points,
+				width = width, height = height, last = -1}
+		end
+		return Content.fromObject(image)
+	end)
+	if ok and content then
+		STARTUP_IMAGES[index] = content
+		STARTUP_EDITABLE[index] = image
+		session.transients[image] = true
+		return content
+	end
+	if image then pcall(function() image:Destroy() end) end
+	STARTUP_CAN_DRAW = false
+	return nil
+end
+
+-- Matches the SVG's two opposing 150-unit sector masks. Only opaque path pixels
+-- are visited; the base buffer is restored each frame before the current sector is applied.
+local function startupUpdateSector(index, progress)
+	local sector = STARTUP_SECTORS[index]
+	if not sector then return false end
+	progress = math.clamp(progress, 0, 1)
+	if math.abs(progress - sector.last) < 0.002 then return true end
+	local byteCount = sector.width * sector.height * 4
+	local pixels = sector.work
+	buffer.copy(pixels, 0, sector.base, 0, byteCount)
+	local sweep = 235 * progress
+	for _, point in ipairs(sector.points) do
+		if point[2] > sweep then buffer.writeu8(pixels, point[1], 0) end
+	end
+	local ok = pcall(function()
+		sector.image:WritePixelsBuffer(Vector2.zero, Vector2.new(sector.width, sector.height), pixels)
+	end)
+	if not ok then
+		STARTUP_SECTORS[index] = nil
+		return false
+	end
+	sector.last = progress
+	if progress >= 0.999 then STARTUP_SECTORS[index] = nil end
+	return true
+end
+
+local function startupLayer(parent, index, tint, z)
+	local data = STARTUP_SHAPES[index]
+	local layer = make("Frame", {
+		Name = "StartupMarkLayer" .. index,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(data[1], data[2]),
+		Size = UDim2.fromScale(data[3], data[4]),
+		BackgroundTransparency = 1, BorderSizePixel = 0,
+		ZIndex = z, Parent = parent,
+	})
+	local imageContent = startupTexture(index)
+	if imageContent then
+		local image = make("ImageLabel", {
+			Name = "StartupMask", Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1, BorderSizePixel = 0,
+			ImageContent = imageContent, ImageColor3 = tint,
+			ImageTransparency = 0, ScaleType = Enum.ScaleType.Stretch,
+			ZIndex = z + 1, Parent = layer,
+		})
+		if index == 2 or index == 4 then
+			make("UIGradient", {
+				Rotation = 55,
+				Color = ColorSequence.new({
+					CSK(0, G.UI_VISUAL.A),
+					CSK(0.5, G.UI_VISUAL.Glow),
+					CSK(1, G.UI_VISUAL.B),
+				}),
+				Parent = image,
+			})
+		end
+	else
+		local step = math.max(1, math.floor(data[5] / 44))
+		startupRuns(index, function(row, first, last)
+			if row % step ~= 0 then return end
+			make("Frame", {
+				Name = "StartupPixelRun",
+				Position = UDim2.fromScale(first / 256, row / data[5]),
+				Size = UDim2.fromScale((last - first + 1) / 256, math.min(step, data[5] - row) / data[5]),
+				BackgroundColor3 = tint, BorderSizePixel = 0,
+				ZIndex = z + 1, Parent = layer,
+			})
+		end)
+		if index == 2 or index == 4 then
+			make("UIGradient", {Rotation = 55, Color = G.BRAND, Parent = layer})
+		end
+	end
+	return layer
+end
+
+local function setStartupLayerAlpha(layer, alpha)
+	local transparency = 1 - math.clamp(alpha, 0, 1)
+	for _, item in ipairs(layer:GetDescendants()) do
+		if item:IsA("ImageLabel") or item:IsA("ImageButton") then
+			item.ImageTransparency = transparency
+		elseif item:IsA("GuiObject") and item.Name == "StartupPixelRun" then
+			item.BackgroundTransparency = transparency
+		end
+	end
+end
+
+local function startupEase(x, x1, y1, x2, y2)
+	x = math.clamp(x, 0, 1)
+	if x <= 0 or x >= 1 then return x end
+	local function cubic(t, a, b)
+		local inv = 1 - t
+		return 3 * inv * inv * t * a + 3 * inv * t * t * b + t * t * t
+	end
+	local low, high = 0, 1
+	for _ = 1, 15 do
+		local middle = (low + high) * 0.5
+		if cubic(middle, x1, x2) < x then low = middle else high = middle end
+	end
+	return cubic((low + high) * 0.5, y1, y2)
+end
+
+local setOpen
 local Splash = {}
 Ext.run(function()
 	if G.IsThemeRestart then
@@ -2538,161 +2711,287 @@ Ext.run(function()
 		Name = "Splash", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.Bg,
 		BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 50, Parent = Gui,
 	})
-	make("UIGradient", {
-		Rotation = 28,
-		Color = ColorSequence.new({
-			CSK(0, C.Side:Lerp(C.Peach, 0.10)),
-			CSK(0.52, C.Bg),
-			CSK(1, C.Surface:Lerp(C.Pink, 0.08)),
-		}),
-		Transparency = NumberSequence.new({NSK(0, 0.10), NSK(0.55, 0.02), NSK(1, 0.12)}),
-		Parent = overlay,
-	})
-
 	local card = make("Frame", {
 		Name = "StartupCard", AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(640, 304),
-		BackgroundColor3 = C.Side, BackgroundTransparency = 0.04,
+		BackgroundColor3 = C.Side, BackgroundTransparency = 0.16,
 		BorderSizePixel = 0, ZIndex = 51, Parent = overlay,
-	}, {corner(27)})
-	local fit = make("UIScale", {Scale = 1, Parent = card})
-	local function fitCard()
-		local vp = viewportSize()
-		fit.Scale = math.max(0.48, math.min(1, (vp.X - 36) / 640, (vp.Y - 36) / 304))
-	end
-	fitCard()
-	track(overlay:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitCard))
-
-	local glow = stroke(G.UI_VISUAL.Glow, 9, 0.82); glow.Parent = card
-	local rim = stroke(C.White, 1.5, 0.16); rim.Parent = card
-	make("UIGradient", {Color = G.BRAND, Rotation = 135, Parent = rim})
+	}, {corner(34)})
+	local cardScale = make("UIScale", {Scale = 0.94, Parent = card})
+	local cardGlow = stroke(G.UI_VISUAL.Glow, 12, 0.70); cardGlow.Parent = card
+	local cardGlowGradient = make("UIGradient", {
+		Rotation = 128,
+		Color = ColorSequence.new({
+			CSK(0, G.UI_VISUAL.A), CSK(0.50, G.UI_VISUAL.Glow), CSK(1, G.UI_VISUAL.B),
+		}),
+		Parent = cardGlow,
+	})
+	local cardRim = stroke(C.White, 1.5, 0.08); cardRim.Parent = card
+	local cardRimGradient = make("UIGradient", {
+		Rotation = 128,
+		Color = ColorSequence.new({
+			CSK(0, G.UI_VISUAL.A), CSK(0.15, C.Text), CSK(0.50, G.UI_VISUAL.Glow),
+			CSK(0.86, C.Text), CSK(1, G.UI_VISUAL.B),
+		}),
+		Parent = cardRim,
+	})
 	make("UIGradient", {
-		Rotation = 20,
-		Color = ColorSequence.new(C.Surface2:Lerp(C.Pink, 0.16), C.Bg:Lerp(C.Side, 0.7)),
+		Rotation = 140,
+		Color = ColorSequence.new({
+			CSK(0, C.Surface2:Lerp(C.Pink, 0.11)),
+			CSK(0.54, C.Bg:Lerp(C.Side, 0.72)),
+			CSK(1, C.Surface:Lerp(C.Peach, 0.09)),
+		}),
 		Parent = card,
 	})
-	local sheen = make("Frame", {
-		Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 0, 105),
-		BackgroundColor3 = C.White, BackgroundTransparency = 0.94,
+	local topReflection = make("Frame", {
+		Position = UDim2.fromOffset(1, 1), Size = UDim2.new(1, -2, 0, 105),
+		BackgroundColor3 = C.White, BackgroundTransparency = 0.96,
 		BorderSizePixel = 0, ZIndex = 52, Parent = card,
-	}, {corner(25)})
+	}, {corner(32)})
 	make("UIGradient", {
 		Rotation = 90,
-		Transparency = NumberSequence.new({NSK(0, 0.40), NSK(0.55, 0.90), NSK(1, 1)}),
-		Parent = sheen,
+		Transparency = NumberSequence.new({NSK(0, 0.34), NSK(0.55, 0.91), NSK(1, 1)}),
+		Parent = topReflection,
 	})
 
-	local logoOrbit = make("Frame", {
-		Name = "LogoOrbit", AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromOffset(128, 136), Size = UDim2.fromOffset(128, 128),
-		BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 53, Parent = card,
-	}, {corner("full"), stroke(G.UI_VISUAL.Glow, 1.1, 0.70)})
-	local orbitInner = make("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromScale(0.78, 0.78), BackgroundTransparency = 1,
-		BorderSizePixel = 0, ZIndex = 53, Parent = logoOrbit,
-	}, {corner("full"), stroke(G.UI_VISUAL.Glow2, 1, 0.78)})
-	local logo = make("ImageLabel", {
+	local metrics = {}
+	local logo = make("Frame", {
 		Name = "StartupLogo", AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromOffset(128, 136), Size = UDim2.fromOffset(92, 92),
-		BackgroundTransparency = 1, Image = Ext.iconId("sidebar_galaxy") or "",
-		ImageColor3 = C.White, ScaleType = Enum.ScaleType.Fit,
+		Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(100, 100),
+		BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = false,
 		ZIndex = 55, Parent = card,
-	}, {make("UIGradient", {Rotation = 55, Color = ColorSequence.new(G.UI_VISUAL.A, G.UI_VISUAL.B)})})
-	if logo.Image == "" then
-		logo:Destroy()
-		local fallback = Ext.icon(card, "sparkle", 72, C.Peach)
-		if fallback then
-			fallback.Name = "StartupLogoFallback"
-			fallback.Position = UDim2.fromOffset(128, 136)
-			fallback.ZIndex = 55
-			logo = fallback
-		end
-	end
-	local ringScale = make("UIScale", {Parent = logoOrbit})
-	local logoScale = make("UIScale", {Parent = logo})
+	})
+	local armRotor = make("Frame", {
+		Name = "StartupArms", AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 56, Parent = logo,
+	})
+	local armTop = startupLayer(armRotor, 2, C.White, 57)
+	local armBottom = startupLayer(armRotor, 4, C.White, 58)
+	local core = startupLayer(logo, 3, C.Salmon, 59)
+	local coreScale = make("UIScale", {Scale = 0, Parent = core})
+	local glintTop = startupLayer(logo, 1, C.Pink, 60)
+	local glintBottom = startupLayer(logo, 5, C.Peach, 61)
+	local glintTopScale = make("UIScale", {Scale = 0, Parent = glintTop})
+	local glintBottomScale = make("UIScale", {Scale = 0, Parent = glintBottom})
+	setStartupLayerAlpha(armTop, 0)
+	setStartupLayerAlpha(armBottom, 0)
+	setStartupLayerAlpha(core, 1)
+	setStartupLayerAlpha(glintTop, 1)
+	setStartupLayerAlpha(glintBottom, 1)
+	core.Rotation = -45
+	glintTop.Rotation = -32
+	glintBottom.Rotation = -32
 
-	local title = text({
-		Name = "StartupTitle", Text = "Silly Hub", Font = F.Heavy, TextSize = 42,
-		TextColor3 = C.Text, Position = UDim2.fromOffset(230, 78),
-		Size = UDim2.new(1, -260, 0, 58), ZIndex = 55, Parent = card,
+	local titleMask = make("Frame", {
+		Name = "StartupTitleReveal", AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.fromOffset(0, 0), Size = UDim2.fromOffset(260, 76),
+		BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = true,
+		ZIndex = 55, Parent = card,
 	})
-	local status = text({
-		Name = "StartupStatus", Text = "Preparando a interface...", Font = F.Reg,
-		TextSize = 13, TextColor3 = C.Sub, Position = UDim2.fromOffset(233, 187),
-		Size = UDim2.new(1, -310, 0, 22), ZIndex = 55, Parent = card,
+	local titleSilly = text({
+		Name = "StartupTitleSilly", Text = "Silly", Font = F.Semi, TextSize = 42,
+		TextColor3 = C.Text, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left,
+		Position = UDim2.fromOffset(-280, 0), Size = UDim2.fromOffset(150, 76),
+		ZIndex = 56, Parent = titleMask,
 	})
-	local pct = text({
-		Text = "0%", Font = F.Bold, TextSize = 14, TextColor3 = C.Peach,
-		TextXAlignment = Enum.TextXAlignment.Right, Position = UDim2.new(1, -78, 0, 187),
-		Size = UDim2.fromOffset(52, 22), ZIndex = 55, Parent = card,
+	local titleHub = text({
+		Name = "StartupTitleHub", Text = "Hub", Font = F.Semi, TextSize = 42,
+		TextColor3 = C.Text, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left,
+		Position = UDim2.fromOffset(-120, 0), Size = UDim2.fromOffset(125, 76),
+		ZIndex = 56, Parent = titleMask,
 	})
 	local rail = make("Frame", {
-		Name = "StartupProgress", Position = UDim2.fromOffset(233, 220),
-		Size = UDim2.new(1, -310, 0, 5), BackgroundColor3 = C.Surface2,
-		BorderSizePixel = 0, ZIndex = 55, Parent = card,
+		Name = "StartupProgress", AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.fromOffset(320, 220), Size = UDim2.fromOffset(1, 2),
+		BackgroundColor3 = C.White, BackgroundTransparency = 1,
+		BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 55, Parent = card,
 	}, {corner("full")})
-	local fill = make("Frame", {
-		Name = "StartupProgressFill", Size = UDim2.fromScale(0, 1),
+	local railFill = make("Frame", {
+		Name = "StartupProgressFill", AnchorPoint = Vector2.new(0, 0),
+		Position = UDim2.fromScale(0, 0), Size = UDim2.fromScale(0, 1),
 		BackgroundColor3 = C.Peach, BorderSizePixel = 0, ZIndex = 56, Parent = rail,
 	}, {corner("full"), make("UIGradient", {Color = G.BRAND, Rotation = 0})})
-	local bottomLine = make("Frame", {
-		Position = UDim2.fromOffset(233, 250), Size = UDim2.new(1, -310, 0, 1),
-		BackgroundColor3 = C.Stroke, BackgroundTransparency = 0.35,
-		BorderSizePixel = 0, ZIndex = 55, Parent = card,
-	})
 
-	local motion = {}
-	local function animate(obj, duration, repeatCount, reverses, props, style)
-		if Prefs.reduceMotion then return end
-		local tw = G.createTween(obj, TweenInfo.new(duration, style or EASE.Sine, DIR.InOut, repeatCount or 0, reverses or false), props)
-		table.insert(motion, tw); tw:Play()
+	local function setMetrics()
+		if not card.Parent then return end
+		local vp = viewportSize()
+		local cardWidth = math.min(vp.Y * 1.167, math.max(280, vp.X - 32))
+		local cardHeight = cardWidth / (1.167 / 0.56)
+		local unit = math.min(vp.X * 0.0655, vp.Y * 0.1165, cardWidth / 5.7)
+		local iconSize = unit * 1.34
+		local lineHeight = unit * 1.35
+		local fontSize = math.max(18, math.floor(unit + 0.5))
+		local service = game:GetService("TextService")
+		local sillySize = service:GetTextSize("Silly", fontSize, F.Semi, Vector2.new(1000, fontSize * 2))
+		local hubSize = service:GetTextSize("Hub", fontSize, F.Semi, Vector2.new(1000, fontSize * 2))
+		local spaceSize = service:GetTextSize(" ", fontSize, F.Semi, Vector2.new(200, fontSize * 2)).X
+		local sillyWidth, hubWidth = sillySize.X, hubSize.X
+		local titleWidth = sillyWidth + spaceSize + hubWidth
+		local gap = unit * 0.29
+		local groupWidth = iconSize + gap + titleWidth
+		if groupWidth > cardWidth * 0.86 then
+			local ratio = (cardWidth * 0.86) / groupWidth
+			unit *= ratio
+			iconSize = unit * 1.34
+			lineHeight = unit * 1.35
+			fontSize = math.max(16, math.floor(unit + 0.5))
+			sillySize = service:GetTextSize("Silly", fontSize, F.Semi, Vector2.new(1000, fontSize * 2))
+			hubSize = service:GetTextSize("Hub", fontSize, F.Semi, Vector2.new(1000, fontSize * 2))
+			spaceSize = service:GetTextSize(" ", fontSize, F.Semi, Vector2.new(200, fontSize * 2)).X
+			sillyWidth, hubWidth = sillySize.X, hubSize.X
+			titleWidth = sillyWidth + spaceSize + hubWidth
+			gap = unit * 0.29
+			groupWidth = iconSize + gap + titleWidth
+		end
+		local cx, cy = cardWidth * 0.5, cardHeight * 0.5 - unit * 0.18
+		local lineTop = cy - lineHeight * 0.5
+		local shift = (groupWidth - iconSize) * 0.5
+		local finalX = cx - shift
+		local titleLeft = finalX + iconSize * 0.5 + gap
+		local railY = lineTop + lineHeight + unit * 0.64
+		card.Size = UDim2.fromOffset(cardWidth, cardHeight)
+		local cardCorner = card:FindFirstChildOfClass("UICorner")
+		if cardCorner then cardCorner.CornerRadius = UDim.new(0, math.min(76, vp.Y * 0.07)) end
+		topReflection.Size = UDim2.new(1, -2, 0, cardHeight * 0.56)
+		logo.Size = UDim2.fromOffset(iconSize, iconSize)
+		logo.Position = UDim2.fromOffset(cx, cy)
+		titleMask.Position = UDim2.fromOffset(titleLeft, cy)
+		titleMask.Size = UDim2.fromOffset(titleWidth, lineHeight)
+		titleSilly.TextSize = fontSize; titleSilly.Size = UDim2.fromOffset(sillyWidth + 4, lineHeight)
+		titleHub.TextSize = fontSize; titleHub.Size = UDim2.fromOffset(hubWidth + 4, lineHeight)
+		titleSilly.Position = UDim2.fromOffset(-titleWidth, 0)
+		titleHub.Position = UDim2.fromOffset(-titleWidth + sillyWidth + spaceSize, 0)
+		rail.Position = UDim2.fromOffset(cx, railY)
+		rail.Size = UDim2.fromOffset(unit * 3, math.clamp(unit * 0.051, 1.5, 3))
+		metrics = {width = cardWidth, height = cardHeight, unit = unit, iconSize = iconSize,
+			lineHeight = lineHeight, centerX = cx, centerY = cy, shift = shift,
+			finalX = finalX, titleWidth = titleWidth, gap = gap,
+			railWidth = unit * 3, railY = railY}
 	end
+	setMetrics()
+	track(overlay:GetPropertyChangedSignal("AbsoluteSize"):Connect(setMetrics))
+
+	local bootProgress = 0
+	local startedAt = 0
+	local connection
+	local function paint(elapsed)
+		if not card.Parent then return end
+		local function q(a, b) return math.clamp((elapsed - a) / (b - a), 0, 1) end
+		local function soft(a, b)
+			local value = q(a, b)
+			return value * value * (3 - 2 * value)
+		end
+		local function move(a, b) return startupEase(q(a, b), 0.64, 0, 0.18, 1) end
+		local function settle(a, b) return startupEase(q(a, b), 0.19, 1, 0.27, 1) end
+		local turn = move(220, 1050)
+		local draw = move(240, 940)
+		local glide = move(1030, 1820)
+		local open = settle(15, 620)
+		local recoil = soft(870, 1080) - soft(1080, 1440)
+		local bump = soft(100, 335) - soft(335, 660)
+		local drift = soft(1410, 1660) - soft(1660, 1990)
+		local scale = 1 + 0.32 * (1 - glide) - 0.064 * recoil - 0.022 * drift
+		local tuck = soft(3060, 3250) - soft(3250, 3470)
+		local dissolve = soft(3090, 3410)
+		local finish = soft(3050, 3360)
+		local unit = metrics.unit or 42
+		local cx, cy = metrics.centerX or 0, metrics.centerY or 0
+		local stackY = cy + unit * 0.18 * finish
+		local shift = metrics.shift or 0
+		logo.Position = UDim2.fromOffset(metrics.finalX + shift * (1 - glide + 0.028 * recoil - 0.016 * drift + 0.047 * tuck), stackY)
+		logo.Size = UDim2.fromOffset(metrics.iconSize * scale * (1 - 0.035 * tuck), metrics.iconSize * scale * (1 - 0.035 * tuck))
+		armRotor.Rotation = -72 * (1 - turn) + 3 * bump
+		local armOpacity = soft(245, 350)
+		local topSector = startupUpdateSector(2, draw)
+		local bottomSector = startupUpdateSector(4, draw)
+		setStartupLayerAlpha(armTop, armOpacity * (topSector and 1 or draw))
+		setStartupLayerAlpha(armBottom, armOpacity * (bottomSector and 1 or draw))
+		core.Rotation = -45 * (1 - open) + 22 * (turn - 1)
+		local coreX = math.max(0, open + 0.17 * bump - 0.11 * recoil)
+		local coreY = math.max(0, open + 0.28 * bump - 0.11 * recoil)
+		coreScale.Scale = coreX
+		local coreRatio = coreX > 0.001 and coreY / coreX or 1
+		core.Size = UDim2.fromScale(STARTUP_SHAPES[3][3], STARTUP_SHAPES[3][4] * coreRatio)
+		local function twinkle(layer, scaleControl, start)
+			local k = settle(start, start + 420) + 0.25 * (soft(start, start + 143) - soft(start + 143, start + 400))
+			layer.Rotation = (1 - k) * -32
+			scaleControl.Scale = k
+		end
+		twinkle(glintTop, glintTopScale, 665)
+		twinkle(glintBottom, glintBottomScale, 760)
+
+		local enter = startupEase(q(1230, 1930), 0.20, 0.77, 0.23, 1)
+		local titleAlpha = soft(1240, 1540) * (1 - dissolve)
+		local titleOffset = -0.31 * unit * dissolve
+		local titleLeft = metrics.finalX + metrics.iconSize * 0.5 + metrics.gap
+		titleMask.Position = UDim2.fromOffset(titleLeft + shift * (1 - glide) + titleOffset, stackY)
+		local textTravel = -metrics.titleWidth * (1 - enter)
+		titleSilly.Position = UDim2.fromOffset(textTravel, 0)
+		local hubSettle = settle(1410, 2050)
+		titleHub.Position = UDim2.fromOffset(textTravel + (1 - hubSettle) * 0.35 * unit, 0)
+		titleSilly.TextTransparency = 1 - titleAlpha
+		titleHub.TextTransparency = 1 - titleAlpha
+
+		local lead = move(1510, 2000)
+		local railWidthFactor = 0.55 + 0.45 * lead
+		local railAlpha = soft(1520, 1820) * (1 - soft(3080, 3400))
+		rail.Size = UDim2.fromOffset(metrics.railWidth * railWidthFactor, math.clamp(unit * 0.051, 1.5, 3))
+		rail.Position = UDim2.fromOffset(cx, metrics.railY + unit * 0.18 * finish)
+		rail.BackgroundTransparency = 1 - railAlpha
+		local p = 0.12 * soft(1500, 1820) + 0.18 * soft(1720, 2120) + 0.42 * move(1970, 2510)
+			+ 0.16 * soft(2400, 2770) + 0.12 * soft(2700, 3010)
+		p = math.min(p, bootProgress)
+		railFill.Size = UDim2.fromScale(math.clamp(p, 0, 1), 1)
+		local edgeAngle = 128 + 202 * soft(1200, 3410)
+		cardGlowGradient.Rotation = edgeAngle
+		cardRimGradient.Rotation = edgeAngle
+	end
+
 	function Splash.start()
 		if Destroyed or not overlay.Parent then return end
-		tween(overlay, 0.22, {BackgroundTransparency = 0.10}, EASE.Sine)
-		fit.Scale = Prefs.reduceMotion and fit.Scale or 0.91
-		tween(fit, 0.42, {Scale = 1}, EASE.Back)
-		title.TextTransparency = 1; title.Position = UDim2.fromOffset(246, 78)
-		status.TextTransparency = 1; pct.TextTransparency = 1
-		tween(title, 0.34, {TextTransparency = 0, Position = UDim2.fromOffset(230, 78)}, EASE.Quint)
-		tween(status, 0.34, {TextTransparency = 0}, EASE.Sine)
-		tween(pct, 0.34, {TextTransparency = 0}, EASE.Sine)
-		if not Prefs.reduceMotion then
-			animate(logoOrbit, 10, -1, false, {Rotation = 360}, EASE.Linear)
-			animate(orbitInner, 7, -1, false, {Rotation = -360}, EASE.Linear)
-			animate(logoScale, 0.85, -1, true, {Scale = 1.09}, EASE.Sine)
-			animate(ringScale, 1.2, -1, true, {Scale = 1.035}, EASE.Sine)
-		end
+		startedAt = os.clock()
+		local vp = viewportSize()
+		cardScale.Scale = 0.94
+		card.BackgroundTransparency = 0.16
+		tween(overlay, 0.135, {BackgroundTransparency = 0.08}, EASE.Sine)
+		tween(cardScale, 0.34, {Scale = 1}, EASE.Quint, DIR.Out)
+		tween(card, 0.34, {BackgroundTransparency = 0.035}, EASE.Sine)
+		connection = RunService.RenderStepped:Connect(function()
+			if Destroyed or not overlay.Parent then
+				if connection then connection:Disconnect(); Connections[connection] = nil end
+				connection = nil
+				return
+			end
+			paint((os.clock() - startedAt) * 1000)
+		end)
+		track(connection)
 	end
-	function Splash.useLogo()
-		local asset = Ext.iconId("sidebar_galaxy")
-		if asset and logo and logo.Parent and logo:IsA("ImageLabel") then logo.Image = asset end
-	end
-	function Splash.step(msg, p)
+	function Splash.useLogo() end
+	function Splash.step(_, progress)
 		if Destroyed or not overlay.Parent then return end
-		p = math.clamp(tonumber(p) or 0, 0, 1)
-		status.Text = T(msg)
-		pct.Text = math.floor(p * 100 + 0.5) .. "%"
-		tween(fill, 0.17, {Size = UDim2.fromScale(p, 1)}, EASE.Sine)
-		if p < 1 and not Prefs.reduceMotion then
-			local angle = p * math.pi * 3
-			twinkle(card, UDim2.fromOffset(128 + math.cos(angle) * 86, 136 + math.sin(angle) * 62),
-				{size = 11, rise = 10, color = C.Peach})
-		end
+		bootProgress = math.max(bootProgress, math.clamp(tonumber(progress) or 0, 0, 1))
 		task.wait()
 	end
 	function Splash.finish()
 		if Destroyed or not overlay.Parent then return end
-		Splash.step("Tudo pronto", 1)
-		for _, animation in ipairs(motion) do pcall(function() animation:Cancel() end) end
+		bootProgress = 1
 		if Prefs.openOnStart and not Prefs.reduceMotion then
+			local minimum = 3.47
+			while not Destroyed and overlay.Parent and os.clock() - startedAt < minimum do
+				RunService.RenderStepped:Wait()
+			end
+			paint(minimum * 1000)
+			if connection then connection:Disconnect(); Connections[connection] = nil; connection = nil end
 			G.Boot.splash = overlay
+			G.Boot.splashCard = card
 			G.Boot.splashLogo = logo
+			G.Boot.splashStartedAt = startedAt
 			return
 		end
-		if Prefs.reduceMotion then overlay:Destroy(); return end
-		tween(fit, 0.20, {Scale = 0.96}, EASE.Sine, DIR.In)
+		if connection then connection:Disconnect(); Connections[connection] = nil; connection = nil end
+		tween(cardScale, 0.20, {Scale = 0.96}, EASE.Sine, DIR.In)
 		tween(overlay, 0.24, {BackgroundTransparency = 1}, EASE.Sine)
 		for _, obj in ipairs(card:GetDescendants()) do
 			if obj:IsA("TextLabel") then tween(obj, 0.16, {TextTransparency = 1})
@@ -2700,7 +2999,14 @@ Ext.run(function()
 			elseif obj:IsA("UIStroke") then tween(obj, 0.16, {Transparency = 1})
 			elseif obj:IsA("GuiObject") then tween(obj, 0.16, {BackgroundTransparency = 1}) end
 		end
-		G.delay(0.25, function() if overlay.Parent then overlay:Destroy() end end)
+		G.delay(0.25, function()
+			if overlay.Parent then overlay:Destroy() end
+			for _, image in pairs(STARTUP_EDITABLE) do
+				session.transients[image] = nil
+				pcall(function() image:Destroy() end)
+			end
+			table.clear(STARTUP_EDITABLE); table.clear(STARTUP_IMAGES)
+		end)
 	end
 end)
 
@@ -10120,13 +10426,35 @@ local Window = make("Frame", {
 	ClipsDescendants = true,
 	Parent = G.Holder,
 }, { corner(22), stroke(C.Stroke, 1.1, 0.42) })
+local windowHalo = stroke(G.UI_VISUAL.Glow2, 16, 0.975)
+windowHalo.Name = "SillyWindowSoftHalo"
+windowHalo.Parent = Window
+local windowHaloGradient = make("UIGradient", {
+	Rotation = 128,
+	Color = ColorSequence.new({CSK(0, G.UI_VISUAL.B), CSK(0.09, C.Text), CSK(0.45, C.Stroke),
+		CSK(0.68, G.UI_VISUAL.Glow), CSK(0.77, G.UI_VISUAL.A), CSK(1, G.UI_VISUAL.B)}),
+	Parent = windowHalo,
+})
 local windowGlow = stroke(G.UI_VISUAL.Glow, 8, 0.84)
 windowGlow.Name = "SillyWindowOuterGlow"
 windowGlow.Parent = Window
+local windowGlowGradient = make("UIGradient", {
+	Rotation = 128,
+	Color = ColorSequence.new({CSK(0, G.UI_VISUAL.B), CSK(0.09, C.Text), CSK(0.45, C.Stroke),
+		CSK(0.68, G.UI_VISUAL.Glow), CSK(0.77, G.UI_VISUAL.A), CSK(1, G.UI_VISUAL.B)}),
+	Parent = windowGlow,
+})
 local windowRim = stroke(C.White, 1.45, 0.12)
 windowRim.Name = "SillyWindowLuminousRim"
 windowRim.Parent = Window
-make("UIGradient", {Rotation = 132, Color = G.BRAND, Parent = windowRim})
+local windowRimGradient = make("UIGradient", {
+	Rotation = 132,
+	Color = ColorSequence.new({
+		CSK(0, G.UI_VISUAL.B), CSK(0.09, C.Text), CSK(0.45, C.Stroke),
+		CSK(0.68, G.UI_VISUAL.Glow), CSK(0.77, G.UI_VISUAL.A), CSK(1, G.UI_VISUAL.B),
+	}),
+	Parent = windowRim,
+})
 G.Boot.window = Window
 
 G.GlassDimmer.Parent = Window
@@ -28008,250 +28336,255 @@ do
 end
 
 Ext.run(function()
-	local function releaseSplash(expandIntoWindow)
+	local function releaseSplash()
 		local splash = G.Boot.splash
 		G.Boot.splash = nil
-		if not (splash and splash.Parent) then return end
-		if not expandIntoWindow or Prefs.reduceMotion then splash:Destroy(); return end
-		local card=splash:FindFirstChild("StartupCard")
-		if card then
-			tween(card,.82,{Size=UDim2.fromOffset(G.WIN_W,G.WIN_H),BackgroundTransparency=1},EASE.Quint,DIR.Out)
-			for _,obj in ipairs(card:GetDescendants()) do
-				if obj:IsA("TextLabel") then tween(obj,.42,{TextTransparency=1},EASE.Sine)
-				elseif obj:IsA("ImageLabel") then tween(obj,.42,{ImageTransparency=1},EASE.Sine)
-				elseif obj:IsA("UIStroke") then tween(obj,.42,{Transparency=1},EASE.Sine)
-				elseif obj:IsA("GuiObject") then tween(obj,.42,{BackgroundTransparency=1},EASE.Sine) end
-			end
-		end
-		tween(splash,.82,{BackgroundTransparency=1},EASE.Sine)
-		G.delay(.84,function()if splash.Parent then splash:Destroy()end end)
+		G.Boot.splashCard = nil
+		G.Boot.splashLogo = nil
+		if splash and splash.Parent then splash:Destroy() end
 	end
-	local function smooth(t) t=math.clamp(t,0,1); return t*t*(3-2*t) end
 
-	local brandMotionSerial = 0
-	local brandMover
-	local brandLayer
-	local brandClip
-	local brandConnection
+	local function smooth(t)
+		t = math.clamp(t, 0, 1)
+		return t * t * (3 - 2 * t)
+	end
 
 	local function objectCenter(obj)
 		if not obj or not obj.Parent then return nil end
 		return obj.AbsolutePosition + obj.AbsoluteSize * 0.5
 	end
 
-	local function cubicBezier(x, x1, y1, x2, y2)
-		local function curve(t, a, b)
-			local inv = 1 - t
-			return 3 * inv * inv * t * a + 3 * inv * t * t * b + t * t * t
+	local function setStartupZ(root, base)
+		root.ZIndex = base
+		for _, child in ipairs(root:GetDescendants()) do
+			if child:IsA("GuiObject") then child.ZIndex = math.min(100, base + 1) end
 		end
-		local lo, hi = 0, 1
-		for _ = 1, 16 do
-			local mid = (lo + hi) * 0.5
-			if curve(mid, x1, x2) < x then lo = mid else hi = mid end
-		end
-		return curve((lo + hi) * 0.5, y1, y2)
 	end
 
-	local function clearBrandFlight()
-		if brandMover then pcall(function() brandMover:Destroy() end); brandMover = nil end
-		if brandClip then pcall(function() brandClip:Destroy() end); brandClip = nil end
-		if brandLayer then pcall(function() brandLayer:Destroy() end); brandLayer = nil end
+	local function playArrivalOutline()
+		if not Window or not Window.Parent then return end
+		windowHalo.Transparency = 0.975
+		windowGlow.Transparency = 1
+		windowRim.Transparency = 1
+		windowHaloGradient.Rotation = 125
+		windowGlowGradient.Rotation = 125
+		windowRimGradient.Rotation = 125
+		tween(windowHalo, 0.28, {Transparency = 0.83, Thickness = 16}, EASE.Quint, DIR.Out)
+		tween(windowGlow, 0.34, {Transparency = 0.46, Thickness = 10}, EASE.Quint, DIR.Out)
+		tween(windowRim, 0.30, {Transparency = 0.025, Thickness = 1.7}, EASE.Quint, DIR.Out)
+		local haloSweep = G.createTween(windowHaloGradient, TweenInfo.new(0.92, EASE.Sine, DIR.Out), {Rotation = 330})
+		local glowSweep = G.createTween(windowGlowGradient, TweenInfo.new(0.92, EASE.Sine, DIR.Out), {Rotation = 330})
+		local rimSweep = G.createTween(windowRimGradient, TweenInfo.new(0.92, EASE.Sine, DIR.Out), {Rotation = 330})
+		haloSweep:Play(); glowSweep:Play(); rimSweep:Play()
+		G.delay(0.34, function()
+			if Destroyed or not Window.Parent then return end
+			tween(windowHalo, 0.62, {Transparency = 0.91, Thickness = 14}, EASE.Sine, DIR.Out)
+			tween(windowGlow, 0.62, {Transparency = 0.76, Thickness = 8}, EASE.Sine, DIR.Out)
+			tween(windowRim, 0.62, {Transparency = 0.12, Thickness = 1.45}, EASE.Sine, DIR.Out)
+		end)
 	end
 
 	local function transferBrand(opening, first)
-		-- Transferência exclusiva da primeira abertura após o carregamento.
-		-- O botão flutuante continua usando integralmente a animação original.
-		if not first or not opening or Destroyed or Prefs.reduceMotion or G.performanceReduceMotion then return end
+		-- Só a primeira entrada usa esta coreografia. A abertura e o fechamento
+		-- normais do botão flutuante permanecem no ciclo original de 460/260 ms.
+		if not first or not opening or Destroyed or Prefs.reduceMotion or G.performanceReduceMotion then
+			return false
+		end
 
 		local side = G.Side
 		local targetMark = side and side.logoMark
-		local targetSlot = side and (side.logo or (targetMark and targetMark.Parent))
+		local targetSlot = side and side.logo
+		local splash = G.Boot.splash
+		local splashCard = G.Boot.splashCard
 		local splashLogo = G.Boot.splashLogo
-		local fabButton = G.FabBtn
-		local source = splashLogo and splashLogo.Parent and splashLogo or fabButton
-		if not (targetMark and targetMark.Parent and targetSlot and targetSlot.Parent
-			and source and source.Parent and Window and Window.Parent and Gui and Gui.Parent) then return end
-		local image = Ext.iconId("sidebar_galaxy")
-		if not image then return end
+		if not (side and targetMark and targetMark.Parent and targetSlot and targetSlot.Parent
+			and splash and splash.Parent and splashCard and splashCard.Parent
+			and splashLogo and splashLogo.Parent and Window and Window.Parent and Gui and Gui.Parent) then
+			return false
+		end
 
-		-- Aguarda o layout final da janela e da marca lateral. Não inicia o voo
-		-- enquanto AbsolutePosition/AbsoluteSize ainda estiverem mudando.
-		local previous
-		local stableFrames = 0
-		for _ = 1, 10 do
+		-- Layout precisa estar estável antes de ler qualquer AbsolutePosition.
+		local previous, stable = nil, 0
+		for _ = 1, 12 do
 			RunService.RenderStepped:Wait()
-			if Destroyed or not targetMark.Parent or not targetSlot.Parent or not source.Parent then return end
-			local signature = {
+			if Destroyed or not targetMark.Parent or not targetSlot.Parent or not splashLogo.Parent then return false end
+			local sig = {
 				Window.AbsolutePosition.X, Window.AbsolutePosition.Y,
 				Window.AbsoluteSize.X, Window.AbsoluteSize.Y,
 				targetSlot.AbsolutePosition.X, targetSlot.AbsolutePosition.Y,
 				targetSlot.AbsoluteSize.X, targetSlot.AbsoluteSize.Y,
-				source.AbsolutePosition.X, source.AbsolutePosition.Y,
-				source.AbsoluteSize.X, source.AbsoluteSize.Y,
+				targetMark.AbsolutePosition.X, targetMark.AbsolutePosition.Y,
+				targetMark.AbsoluteSize.X, targetMark.AbsoluteSize.Y,
+				splashLogo.AbsolutePosition.X, splashLogo.AbsolutePosition.Y,
+				splashLogo.AbsoluteSize.X, splashLogo.AbsoluteSize.Y,
 			}
 			if previous then
-				local unchanged = true
-				for i, value in ipairs(signature) do
-					if math.abs(value - previous[i]) > 0.35 then unchanged = false; break end
+				local same = true
+				for i, value in ipairs(sig) do
+					if math.abs(value - previous[i]) > 0.35 then same = false; break end
 				end
-				if unchanged then stableFrames += 1 else stableFrames = 0 end
+				if same then stable += 1 else stable = 0 end
 			end
-			previous = signature
-			if stableFrames >= 2 then break end
+			previous = sig
+			if stable >= 2 then break end
 		end
 
-		local windowSize = Window.AbsoluteSize
-		if windowSize.X <= 0 or windowSize.Y <= 0 or targetMark.AbsoluteSize.X <= 0 then return end
-
-		brandMotionSerial += 1
-		local serial = brandMotionSerial
-		if brandConnection then
-			brandConnection:Disconnect()
-			Connections[brandConnection] = nil
-			brandConnection = nil
+		local sourceCenter = objectCenter(splashLogo)
+		local destinationCenter = objectCenter(targetMark)
+		local destinationSize = targetMark.AbsoluteSize
+		local slotCenter = objectCenter(targetSlot)
+		local windowPos, windowSize = Window.AbsolutePosition, Window.AbsoluteSize
+		if not sourceCenter or not destinationCenter or not slotCenter or windowSize.X <= 0 or windowSize.Y <= 0
+			or destinationSize.X <= 0 or destinationSize.Y <= 0 then return false end
+		if (destinationCenter - slotCenter).Magnitude > 1.5 then
+			warn("[Silly Hub] Slot da marca e imagem de destino não estão alinhados.")
+			return false
 		end
-		clearBrandFlight()
 
-		-- A camada de voo usa um Frame real como origem de coordenadas. Isso evita
-		-- misturar AbsolutePosition (tela) com Position (ScreenGui/área segura).
-		brandLayer = make("Frame", {
-			Name = "SillyBrandFlightLayer", Position = UDim2.fromScale(0, 0),
-			Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
-			BorderSizePixel = 0, Active = false, Selectable = false,
-			ClipsDescendants = false, ZIndex = 90, Parent = Gui,
+		-- A camada usa coordenadas absolutas do mesmo ScreenGui. O recorte coincide
+		-- com o retângulo medido da janela; a trajetória nunca pode escapar dela.
+		local layer = make("Frame", {
+			Name = "SillyBrandFlightLayer", Position = UDim2.fromScale(0, 0), Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = false,
+			ZIndex = 90, Parent = Gui,
 		})
 		RunService.RenderStepped:Wait()
-		if Destroyed or not brandLayer.Parent or not targetMark.Parent or not source.Parent then
-			clearBrandFlight()
-			return
-		end
-
-		local layerOrigin = brandLayer.AbsolutePosition
-		local windowPos = Window.AbsolutePosition
-		windowSize = Window.AbsoluteSize
-		brandClip = make("Frame", {
+		if Destroyed or not layer.Parent then layer:Destroy(); return false end
+		local layerOrigin = layer.AbsolutePosition
+		local clip = make("Frame", {
 			Name = "SillyBrandFlightClip",
 			Position = UDim2.fromOffset(windowPos.X - layerOrigin.X, windowPos.Y - layerOrigin.Y),
 			Size = UDim2.fromOffset(windowSize.X, windowSize.Y),
-			BackgroundTransparency = 1, BorderSizePixel = 0,
-			Active = false, Selectable = false, ClipsDescendants = true,
-			ZIndex = 91, Parent = brandLayer,
+			BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = true,
+			ZIndex = 91, Parent = layer,
 		})
 		RunService.RenderStepped:Wait()
-		if Destroyed or not brandClip.Parent or not targetMark.Parent or not source.Parent then
-			clearBrandFlight()
-			return
-		end
-
-		-- Confirma que o recorte coincidiu com a janela. Se o Roblox aplicar uma
-		-- origem/inset diferente ao ScreenGui, corrige-a antes de medir a trajetória.
-		local expected = Window.AbsolutePosition
-		local actual = brandClip.AbsolutePosition
-		local correction = expected - actual
-		if correction.Magnitude > 0.35 then
-			brandClip.Position = brandClip.Position + UDim2.fromOffset(correction.X, correction.Y)
+		if Destroyed or not clip.Parent then layer:Destroy(); return false end
+		local offset = Window.AbsolutePosition - clip.AbsolutePosition
+		if offset.Magnitude > 0.35 then
+			clip.Position = clip.Position + UDim2.fromOffset(offset.X, offset.Y)
 			RunService.RenderStepped:Wait()
 		end
-		local clipOrigin = brandClip.AbsolutePosition
-		local clipSize = brandClip.AbsoluteSize
-		if (clipOrigin - Window.AbsolutePosition).Magnitude > 1.5
-			or (clipSize - Window.AbsoluteSize).Magnitude > 1.5 then
-			clearBrandFlight()
-			warn("[Silly Hub] Transferência da logo cancelada: origem do recorte não coincidiu com a janela.")
-			return
+		if (clip.AbsolutePosition - Window.AbsolutePosition).Magnitude > 1.5
+			or (clip.AbsoluteSize - Window.AbsoluteSize).Magnitude > 1.5 then
+			layer:Destroy()
+			warn("[Silly Hub] Transferência da marca cancelada: recorte não alinhado à janela.")
+			return false
 		end
 
-		local sourceCenter = objectCenter(source)
-		local destinationCenter = objectCenter(targetSlot)
-		if not sourceCenter or not destinationCenter then clearBrandFlight(); return end
+		local clipOrigin = clip.AbsolutePosition
 		local from = sourceCenter - clipOrigin
 		local to = destinationCenter - clipOrigin
-		local sourceSize = math.max(1, math.min(source.AbsoluteSize.X, source.AbsoluteSize.Y))
-		local destSize = math.max(1, math.min(targetMark.AbsoluteSize.X, targetMark.AbsoluteSize.Y))
-
-		-- O ponto inicial e o destino precisam estar dentro da janela real; se o
-		-- layout não estiver pronto, não exibe uma trajetória estimada incorreta.
+		local clipSize = clip.AbsoluteSize
 		local function inClip(point)
 			return point.X >= 0 and point.Y >= 0 and point.X <= clipSize.X and point.Y <= clipSize.Y
 		end
 		if not inClip(from) or not inClip(to) then
-			clearBrandFlight()
-			warn("[Silly Hub] Transferência da logo cancelada: origem ou destino fora da janela.")
-			return
+			layer:Destroy()
+			warn("[Silly Hub] Transferência da marca cancelada: origem/destino fora do painel.")
+			return false
 		end
 
-		local logoWasVisible = targetMark.Visible
-		local sourceIsSplash = source == splashLogo
-		local oldFabMarkScale = FabUI.markScale and FabUI.markScale.Scale
-		local oldFabGlowScale = FabUI.glowScale and FabUI.glowScale.Scale
-		local mover = make("ImageLabel", {
-			Name = "SillyBrandTransfer", AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromOffset(from.X, from.Y),
-			Size = UDim2.fromOffset(sourceSize, sourceSize),
-			BackgroundTransparency = 1, Image = image, ImageColor3 = C.White,
-			ScaleType = Enum.ScaleType.Fit, ZIndex = 92, Parent = brandClip,
-		})
-		make("UIGradient", {Rotation = 55, Color = G.BRAND, Parent = mover})
-		brandMover = mover
-
-		-- Mantém o espaço/placa da logo na lateral, mas oculta a imagem estática
-		-- até o frame exato do pouso para nunca haver salto nem duas marcas.
+		local sourceSize = splashLogo.AbsoluteSize.X
+		local destinationDiameter = math.min(destinationSize.X, destinationSize.Y)
+		local oldVisible = targetMark.Visible
 		targetMark.Visible = false
-		if sourceIsSplash then
-			splashLogo.Visible = false
-		else
-			if FabUI.markScale then FabUI.markScale.Scale = 0.08 end
-			if FabUI.glowScale then FabUI.glowScale.Scale = 0.18 end
+		splashLogo.Parent = clip
+		splashLogo.AnchorPoint = Vector2.new(0.5, 0.5)
+		splashLogo.Position = UDim2.fromOffset(from.X, from.Y)
+		splashLogo.Size = UDim2.fromOffset(sourceSize, sourceSize)
+		setStartupZ(splashLogo, 92)
+
+		local overlayOrigin = splash.AbsolutePosition
+		local cardStartCenter = objectCenter(splashCard)
+		local cardStartSize = splashCard.AbsoluteSize
+		local cardEndCenter = objectCenter(Window)
+		local cardEndSize = Window.AbsoluteSize
+		if not cardStartCenter or not cardEndCenter then
+			targetMark.Visible = oldVisible
+			splashLogo.Parent = splashCard
+			layer:Destroy()
+			return false
 		end
+		local cardCorner
+		for _, child in ipairs(splashCard:GetChildren()) do
+			if child:IsA("UICorner") then cardCorner = child; break end
+		end
+		local windowCorner = Window:FindFirstChildOfClass("UICorner")
+		local startRadius = cardCorner and cardCorner.CornerRadius.Offset or 34
+		local endRadius = windowCorner and windowCorner.CornerRadius.Offset or 26
+		local startCardPos = cardStartCenter - overlayOrigin
+		local endCardPos = cardEndCenter - overlayOrigin
+		local startTime = os.clock()
+		local duration = 0.78
+		local ok, err = pcall(function()
+			while not Destroyed do
+				local elapsed = math.clamp((os.clock() - startTime) / duration, 0, 1)
+				local p = startupEase(elapsed, 0.58, 0.025, 0.21, 1)
+				local arc = 4 * p * (1 - p)
+				local vertical = p + 0.135 * arc
+				local x = from.X + (to.X - from.X) * p
+				local y = from.Y + (to.Y - from.Y) * vertical
+				local size = sourceSize + (destinationDiameter - sourceSize) * p
+				splashLogo.Position = UDim2.fromOffset(x, y)
+				splashLogo.Size = UDim2.fromOffset(size, size)
+				splashLogo.Rotation = -5 * arc
 
-		local duration = 0.78 -- intervalo exato 3.230–4.010 s do HTML aprovado
-		local started = os.clock()
-		local connection
-		connection = RunService.RenderStepped:Connect(function()
-			if Destroyed or serial ~= brandMotionSerial or not mover.Parent or not targetMark.Parent then
-				if connection then connection:Disconnect(); Connections[connection] = nil end
-				if brandConnection == connection then brandConnection = nil end
-				if targetMark.Parent then targetMark.Visible = logoWasVisible end
-				if not sourceIsSplash then
-					if FabUI.markScale and oldFabMarkScale then FabUI.markScale.Scale = oldFabMarkScale end
-					if FabUI.glowScale and oldFabGlowScale then FabUI.glowScale.Scale = oldFabGlowScale end
+				local cardX = startCardPos.X + (endCardPos.X - startCardPos.X) * p
+				local cardY = startCardPos.Y + (endCardPos.Y - startCardPos.Y) * vertical
+				local cardW = cardStartSize.X + (cardEndSize.X - cardStartSize.X) * p
+				local cardH = cardStartSize.Y + (cardEndSize.Y - cardStartSize.Y) * p
+				splashCard.Position = UDim2.fromOffset(cardX, cardY)
+				splashCard.Size = UDim2.fromOffset(cardW, cardH)
+				if cardCorner then
+					cardCorner.CornerRadius = UDim.new(0, startRadius + (endRadius - startRadius) * p)
 				end
-				clearBrandFlight()
-				return
-			end
-
-			local time = math.clamp((os.clock() - started) / duration, 0, 1)
-			local p = cubicBezier(time, 0.58, 0.025, 0.21, 1)
-			local arc = 4 * p * (1 - p)
-			local verticalProgress = p + 0.135 * arc
-			local x = from.X + (to.X - from.X) * p
-			local y = from.Y + (to.Y - from.Y) * verticalProgress
-			local size = sourceSize + (destSize - sourceSize) * p
-			mover.Position = UDim2.fromOffset(x, y)
-			mover.Size = UDim2.fromOffset(size, size)
-			mover.Rotation = -5 * arc
-
-			if time >= 1 then
-				-- A cópia chega ao centro medido do espaço reservado da barra lateral.
-				mover.Position = UDim2.fromOffset(to.X, to.Y)
-				mover.Size = UDim2.fromOffset(destSize, destSize)
-				mover.Rotation = 0
-				if targetMark.Parent then targetMark.Visible = logoWasVisible end
-				if sourceIsSplash and splashLogo.Parent then splashLogo.Visible = false end
-				if not sourceIsSplash then
-					if FabUI.markScale and oldFabMarkScale then FabUI.markScale.Scale = oldFabMarkScale end
-					if FabUI.glowScale and oldFabGlowScale then FabUI.glowScale.Scale = oldFabGlowScale end
+				local fade = smooth(math.clamp((p - 0.70) / 0.30, 0, 1))
+				splashCard.BackgroundTransparency = 0.035 + 0.965 * fade
+				for _, child in ipairs(splashCard:GetDescendants()) do
+					if child:IsA("UIStroke") then
+						child.Transparency = math.max(child.Transparency, fade)
+					elseif child:IsA("GuiObject") and child ~= splashLogo then
+						if child:IsA("TextLabel") then child.TextTransparency = math.max(child.TextTransparency, fade) end
+						if child:IsA("ImageLabel") then child.ImageTransparency = math.max(child.ImageTransparency, fade) end
+					end
 				end
-				connection:Disconnect()
-				Connections[connection] = nil
-				if brandConnection == connection then brandConnection = nil end
-				mover:Destroy()
-				if brandMover == mover then brandMover = nil end
-				clearBrandFlight()
+				splash.BackgroundTransparency = 0.08 + 0.92 * fade
+				if elapsed >= 1 then break end
+				RunService.RenderStepped:Wait()
 			end
 		end)
-		brandConnection = connection
-		track(connection)
+		if not ok then
+			warn("[Silly Hub] Falha na coreografia de chegada: " .. tostring(err))
+			targetMark.Visible = oldVisible
+			if splashLogo and splashLogo.Parent then splashLogo:Destroy() end
+			if layer and layer.Parent then layer:Destroy() end
+			releaseSplash()
+			return false
+		end
+		if Destroyed then
+			targetMark.Visible = oldVisible
+			layer:Destroy()
+			return false
+		end
+
+		-- Pouso exato: a própria marca animada passa a ocupar o slot da sidebar.
+		splashLogo.Position = UDim2.fromScale(0.5, 0.5)
+		splashLogo.Size = UDim2.fromScale(0.96, 0.96)
+		splashLogo.Rotation = 0
+		splashLogo.Parent = targetSlot
+		splashLogo.AnchorPoint = Vector2.new(0.5, 0.5)
+		splashLogo.Position = UDim2.fromScale(0.5, 0.5)
+		splashLogo.Size = UDim2.fromScale(0.96, 0.96)
+		setStartupZ(splashLogo, 4)
+		targetMark.Visible = false
+		G.Boot.splash = nil
+		G.Boot.splashCard = nil
+		G.Boot.splashLogo = nil
+		if splash.Parent then splash:Destroy() end
+		layer:Destroy()
+		playArrivalOutline()
+		return true
 	end
 
 	local function fullLayout()
@@ -28320,7 +28653,11 @@ Ext.run(function()
 		fullLayout()
 		Root.Visible = true
 		if G.WindowMotionScale then G.WindowMotionScale.Scale = 1 end
-		transferBrand(opening, first == true)
+		if first == true then
+			windowHalo.Transparency = 1
+			windowGlow.Transparency = 1
+			windowRim.Transparency = 1
+		end
 		intro.shield = make("TextButton", {Name="WindowMotionShield", Text="", Size=UDim2.fromScale(1,1),
 			BackgroundTransparency=1, AutoButtonColor=false, Active=true, Modal=false,
 			Selectable=false, ZIndex=49, Parent=G.WindowClip})
@@ -28337,7 +28674,9 @@ Ext.run(function()
 			end
 			local function visit(obj, depth, parentDelay, clipTop, clipBottom)
 				if obj:IsA("UIStroke") then
-					saveFade(obj,"Transparency",parentDelay,0.25)
+					if obj ~= windowHalo and obj ~= windowGlow and obj ~= windowRim then
+						saveFade(obj,"Transparency",parentDelay,0.25)
+					end
 					return
 				end
 				if not obj:IsA("GuiObject") or not obj.Visible then return end
@@ -28433,7 +28772,16 @@ Ext.run(function()
 			end
 		end
 		paint()
-		releaseSplash(first == true and opening == true)
+		if first == true and opening == true then
+			local transferred = transferBrand(opening, true)
+			if not transferred then
+				releaseSplash()
+				-- Falha de medição nunca deve bloquear a janela: exibe a marca original.
+				if G.Side and G.Side.logoMark then G.Side.logoMark.Visible = true end
+			end
+		else
+			releaseSplash()
+		end
 		intro.connection=RunService.RenderStepped:Connect(function(dt)
 			local ok,err=pcall(function()
 				if Destroyed or not Root.Parent or Prefs.reduceMotion or not Gui.Enabled then restoreIntro(); return end
