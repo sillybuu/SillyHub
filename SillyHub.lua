@@ -421,6 +421,20 @@ else
 	G.PASTELS = { C.Pink, C.Rose, C.Peach, C.Blush, C.Apricot }
 end
 
+-- Accent colors reserved for the 1.0 visual layer; the preview theme buttons are not part of the UI.
+local UI_VISUAL_PALETTES = {
+	classic = {A=rgb(246,190,207), B=rgb(255,190,148), Glow=rgb(255,157,143), Glow2=rgb(255,190,148), Third=rgb(255,157,143)},
+	charcoal = {A=rgb(193,190,196), B=rgb(178,183,189), Glow=rgb(240,241,243), Glow2=rgb(177,180,185), Third=rgb(190,194,199)},
+	glass = {A=rgb(232,139,121), B=rgb(218,163,127), Glow=rgb(218,163,127), Glow2=rgb(205,164,96), Third=rgb(205,164,96)},
+	rose = {A=rgb(235,184,214), B=rgb(211,181,222), Glow=rgb(245,211,229), Glow2=rgb(235,184,214), Third=rgb(226,169,190)},
+}
+G.UI_VISUAL = UI_VISUAL_PALETTES[Prefs.theme] or UI_VISUAL_PALETTES.classic
+G.BRAND = ColorSequence.new({
+	CSK(0, G.UI_VISUAL.A),
+	CSK(0.5, G.UI_VISUAL.A:Lerp(G.UI_VISUAL.B, 0.5)),
+	CSK(1, G.UI_VISUAL.B),
+})
+
 local function englishDictionary()
 	return {
 	["Espessura (px)"]="Thickness (px)",
@@ -2549,7 +2563,7 @@ Ext.run(function()
 	fitCard()
 	track(overlay:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitCard))
 
-	local glow = stroke(C.Peach, 9, 0.82); glow.Parent = card
+	local glow = stroke(G.UI_VISUAL.Glow, 9, 0.82); glow.Parent = card
 	local rim = stroke(C.White, 1.5, 0.16); rim.Parent = card
 	make("UIGradient", {Color = G.BRAND, Rotation = 135, Parent = rim})
 	make("UIGradient", {
@@ -2572,19 +2586,19 @@ Ext.run(function()
 		Name = "LogoOrbit", AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromOffset(128, 136), Size = UDim2.fromOffset(128, 128),
 		BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 53, Parent = card,
-	}, {corner("full"), stroke(C.Peach, 1.1, 0.70)})
+	}, {corner("full"), stroke(G.UI_VISUAL.Glow, 1.1, 0.70)})
 	local orbitInner = make("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromScale(0.78, 0.78), BackgroundTransparency = 1,
 		BorderSizePixel = 0, ZIndex = 53, Parent = logoOrbit,
-	}, {corner("full"), stroke(C.Pink, 1, 0.78)})
+	}, {corner("full"), stroke(G.UI_VISUAL.Glow2, 1, 0.78)})
 	local logo = make("ImageLabel", {
 		Name = "StartupLogo", AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromOffset(128, 136), Size = UDim2.fromOffset(92, 92),
 		BackgroundTransparency = 1, Image = Ext.iconId("sidebar_galaxy") or "",
 		ImageColor3 = C.White, ScaleType = Enum.ScaleType.Fit,
 		ZIndex = 55, Parent = card,
-	}, {make("UIGradient", {Rotation = 55, Color = ColorSequence.new(C.Pink, C.Peach)})})
+	}, {make("UIGradient", {Rotation = 55, Color = ColorSequence.new(G.UI_VISUAL.A, G.UI_VISUAL.B)})})
 	if logo.Image == "" then
 		logo:Destroy()
 		local fallback = Ext.icon(card, "sparkle", 72, C.Peach)
@@ -2602,11 +2616,6 @@ Ext.run(function()
 		Name = "StartupTitle", Text = "Silly Hub", Font = F.Heavy, TextSize = 42,
 		TextColor3 = C.Text, Position = UDim2.fromOffset(230, 78),
 		Size = UDim2.new(1, -260, 0, 58), ZIndex = 55, Parent = card,
-	})
-	local releaseText = text({
-		Text = RELEASE, Font = F.Semi, TextSize = 15, TextColor3 = C.Sub,
-		Position = UDim2.fromOffset(233, 139), Size = UDim2.new(1, -270, 0, 24),
-		ZIndex = 55, Parent = card,
 	})
 	local status = text({
 		Name = "StartupStatus", Text = "Preparando a interface...", Font = F.Reg,
@@ -2645,9 +2654,8 @@ Ext.run(function()
 		fit.Scale = Prefs.reduceMotion and fit.Scale or 0.91
 		tween(fit, 0.42, {Scale = 1}, EASE.Back)
 		title.TextTransparency = 1; title.Position = UDim2.fromOffset(246, 78)
-		releaseText.TextTransparency = 1; status.TextTransparency = 1; pct.TextTransparency = 1
+		status.TextTransparency = 1; pct.TextTransparency = 1
 		tween(title, 0.34, {TextTransparency = 0, Position = UDim2.fromOffset(230, 78)}, EASE.Quint)
-		tween(releaseText, 0.34, {TextTransparency = 0}, EASE.Sine)
 		tween(status, 0.34, {TextTransparency = 0}, EASE.Sine)
 		tween(pct, 0.34, {TextTransparency = 0}, EASE.Sine)
 		if not Prefs.reduceMotion then
@@ -10111,7 +10119,7 @@ local Window = make("Frame", {
 	BorderSizePixel = 0,
 	Parent = G.Holder,
 }, { corner(22), stroke(C.Stroke, 1.1, 0.42) })
-local windowGlow = stroke(C.Peach, 8, 0.84)
+local windowGlow = stroke(G.UI_VISUAL.Glow, 8, 0.84)
 windowGlow.Name = "SillyWindowOuterGlow"
 windowGlow.Parent = Window
 local windowRim = stroke(C.White, 1.45, 0.12)
@@ -27938,14 +27946,7 @@ G.FabPop = make("UIScale", { Scale = 0, Parent = Fab })
 local FabUI = {}
 
 local function fabThemeColors()
-	if Prefs.theme == "charcoal" then
-		return C.Text, C.Sub, C.Surface2, C.Peach
-	elseif Prefs.theme == "glass" then
-		return C.Peach, C.Gold, C.Bg:Lerp(C.Surface, 0.55), C.Coral
-	elseif Prefs.theme == "rose" then
-		return C.Blush, C.Pink, C.Surface2, C.Rose
-	end
-	return C.Salmon, C.Peach, C.Surface2, C.Gold
+	return G.UI_VISUAL.A, G.UI_VISUAL.Glow, C.Surface2, G.UI_VISUAL.B
 end
 
 G.FabBtn = make("TextButton", {
@@ -28044,10 +28045,23 @@ do
 end
 
 Ext.run(function()
-	local function releaseSplash()
+	local function releaseSplash(expandIntoWindow)
 		local splash = G.Boot.splash
 		G.Boot.splash = nil
-		if splash and splash.Parent then splash:Destroy() end
+		if not (splash and splash.Parent) then return end
+		if not expandIntoWindow or Prefs.reduceMotion then splash:Destroy(); return end
+		local card=splash:FindFirstChild("StartupCard")
+		if card then
+			tween(card,.82,{Size=UDim2.fromOffset(G.WIN_W,G.WIN_H),BackgroundTransparency=1},EASE.Quint,DIR.Out)
+			for _,obj in ipairs(card:GetDescendants()) do
+				if obj:IsA("TextLabel") then tween(obj,.42,{TextTransparency=1},EASE.Sine)
+				elseif obj:IsA("ImageLabel") then tween(obj,.42,{ImageTransparency=1},EASE.Sine)
+				elseif obj:IsA("UIStroke") then tween(obj,.42,{Transparency=1},EASE.Sine)
+				elseif obj:IsA("GuiObject") then tween(obj,.42,{BackgroundTransparency=1},EASE.Sine) end
+			end
+		end
+		tween(splash,.82,{BackgroundTransparency=1},EASE.Sine)
+		G.delay(.84,function()if splash.Parent then splash:Destroy()end end)
 	end
 	local function smooth(t) t=math.clamp(t,0,1); return t*t*(3-2*t) end
 
@@ -28065,7 +28079,8 @@ Ext.run(function()
 		local splashLogo = first and G.Boot.splashLogo or nil
 		local source = splashLogo and splashLogo.Parent and splashLogo or (opening and fabButton or logo)
 		local destination = opening and logo or fabButton
-		local from = objectCenter(source)
+		local previousMover=brandMover
+		local from = objectCenter(previousMover) or objectCenter(source)
 		local to = objectCenter(destination)
 		if not from or not to then return end
 		brandMotionSerial += 1
@@ -28073,8 +28088,12 @@ Ext.run(function()
 		if brandMover then brandMover:Destroy(); brandMover = nil end
 		local image = Ext.iconId("sidebar_galaxy")
 		if not image then return end
-		local sourceSize = math.max(38, math.min(106, math.max(source.AbsoluteSize.X, source.AbsoluteSize.Y)))
+		local sourceBounds=previousMover and previousMover.AbsoluteSize or source.AbsoluteSize
+		local sourceSize = math.max(38, math.min(106, math.max(sourceBounds.X, sourceBounds.Y)))
 		local destSize = opening and 48 or 56
+		local travelDuration = opening and 0.82 or 0.64
+		local firstLeg = travelDuration * 0.46
+		local secondLeg = travelDuration - firstLeg
 		local mover = make("ImageLabel", {
 			Name = "SillyBrandTransfer", AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromOffset(from.X, from.Y), Size = UDim2.fromOffset(sourceSize, sourceSize),
@@ -28089,12 +28108,12 @@ Ext.run(function()
 		if FabUI.markScale then tween(FabUI.markScale,0.14,{Scale=0.08},EASE.Quint,DIR.In) end
 		if FabUI.glowScale then tween(FabUI.glowScale,0.14,{Scale=0.18},EASE.Quint,DIR.In) end
 		local mid = Vector2.new((from.X + to.X) * 0.5, math.min(from.Y, to.Y) - 46)
-		tween(mover, 0.19, {Position = UDim2.fromOffset(mid.X, mid.Y), Size = UDim2.fromOffset(math.max(destSize, sourceSize * 0.78), math.max(destSize, sourceSize * 0.78)), Rotation = opening and -10 or 10}, EASE.Quad, DIR.In)
-		G.delay(0.17, function()
+		tween(mover, firstLeg, {Position = UDim2.fromOffset(mid.X, mid.Y), Size = UDim2.fromOffset(math.max(destSize, sourceSize * 0.78), math.max(destSize, sourceSize * 0.78)), Rotation = opening and -12 or 12}, EASE.Quad, DIR.In)
+		G.delay(firstLeg, function()
 			if Destroyed or serial ~= brandMotionSerial or not mover.Parent then return end
-			tween(mover, 0.27, {Position = UDim2.fromOffset(to.X, to.Y), Size = UDim2.fromOffset(destSize, destSize), Rotation = 0}, EASE.Quart, DIR.Out)
+			tween(mover, secondLeg, {Position = UDim2.fromOffset(to.X, to.Y), Size = UDim2.fromOffset(destSize, destSize), Rotation = 0}, EASE.Quart, DIR.Out)
 		end)
-		G.delay(0.46, function()
+		G.delay(travelDuration, function()
 			if serial ~= brandMotionSerial then return end
 			if mover.Parent then mover:Destroy() end
 			if brandMover == mover then brandMover = nil end
@@ -28286,12 +28305,12 @@ Ext.run(function()
 			end
 		end
 		paint()
-		releaseSplash()
+		releaseSplash(first == true and opening == true)
 		intro.connection=RunService.RenderStepped:Connect(function(dt)
 			local ok,err=pcall(function()
 				if Destroyed or not Root.Parent or Prefs.reduceMotion or not Gui.Enabled then restoreIntro(); return end
 				local direction = intro.opening and 1 or -1
-				local duration = intro.opening and 0.46 or 0.26
+				local duration = intro.opening and 0.82 or 0.64
 				intro.progress = math.clamp(intro.progress+direction*dt/duration, 0, 1)
 				paint()
 				if (intro.opening and intro.progress>=1) or (not intro.opening and intro.progress<=0) then restoreIntro() end
@@ -29809,7 +29828,7 @@ function Ext.openChangelog()
 	local highlights = {
 		{icon = "✦", title = "Acesso e abertura", desc = "Chave oculta, validação visual e entrada animada.", items = {
 			"A tela de acesso oculta os caracteres desde o primeiro toque. Cada ponto acompanha a digitação e a exclusão.",
-			"A validação local mostra quando o campo está vazio, quando a chave é inválida e quando o acesso foi liberado. Cancelar encerra a execução.",
+			"A validação local mostra quando o campo está vazio, quando a chave é inválida e quando o acesso foi liberado. Cancelar mostra a execução cancelada e permite recomeçar.",
 			"A logo aparece no carregamento e se desloca até a barra lateral antes da entrada progressiva do conteúdo.",
 		}},
 		{icon = "◈", title = "Aparência e temas", desc = "O contorno, a logo e os controles acompanham a paleta.", items = {
@@ -29842,7 +29861,7 @@ function Ext.openChangelog()
 		BackgroundColor3 = C.Bg, BorderSizePixel = 0, ZIndex = 71, Parent = overlay,
 	}, {corner(25)})
 	local scale = make("UIScale", {Scale = 0.91, Parent = shell})
-	local glowA = stroke(C.Peach, 9, 0.84); glowA.Parent = shell
+	local glowA = stroke(G.UI_VISUAL.Glow, 9, 0.84); glowA.Parent = shell
 	local rim = stroke(C.White, 1.55, 0.12); rim.Parent = shell
 	make("UIGradient", {Rotation = 132, Color = G.BRAND, Parent = rim})
 	make("UIGradient", {Rotation = 28, Color = ColorSequence.new(C.Side, C.Bg), Parent = shell})
@@ -29909,11 +29928,16 @@ function Ext.openChangelog()
 	local heroVersion = text({Text="Versão "..RELEASE.."  ·  Estável",Font=F.Bold,TextSize=14,TextColor3=C.Peach,Position=UDim2.fromOffset(24,23),Size=UDim2.fromOffset(410,22),ZIndex=76,Parent=hero})
 	text({Text="Novidades",Font=F.Heavy,TextSize=37,Position=UDim2.fromOffset(22,48),Size=UDim2.fromOffset(420,58),ZIndex=76,Parent=hero})
 	local heroArt = make("Frame", {Position=UDim2.new(1,-178,0,12),Size=UDim2.fromOffset(158,104),BackgroundTransparency=1,ZIndex=75,Parent=hero})
+	local heroSheets={}
+	local sheetRotations={-22,0,22}
+	local sheetColors={C.Surface2,G.UI_VISUAL.A,G.UI_VISUAL.B}
 	for i=1,3 do
-		local slab=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromOffset(78,78-(i-1)*16),Size=UDim2.fromOffset(126,57),BackgroundColor3=C.Surface2:Lerp(C.Peach,.05*i),BackgroundTransparency=.10+(i-1)*.10,BorderSizePixel=0,ZIndex=75+i,Parent=heroArt},{corner(12),stroke(C.Peach,1,.60)})
-		make("UIGradient",{Rotation=25,Color=G.BRAND,Parent=slab})
+		local sheet=make("Frame",{Name="LeafSheet"..i,AnchorPoint=Vector2.new(.5,.85),Position=UDim2.fromOffset(38+(i-1)*41,91-(i==2 and 5 or 0)),Size=UDim2.fromOffset(70,83),Rotation=sheetRotations[i],BackgroundColor3=sheetColors[i],BackgroundTransparency=.08+(i-1)*.08,BorderSizePixel=0,ZIndex=75+i,Parent=heroArt},{corner("full"),stroke(G.UI_VISUAL.Glow2,1,.58)})
+		make("UIGradient",{Rotation=25+i*12,Color=G.BRAND,Parent=sheet})
+		make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.53),Size=UDim2.new(0,1,0,.63),BackgroundColor3=G.UI_VISUAL.Glow,BackgroundTransparency=.36,BorderSizePixel=0,ZIndex=76+i,Parent=sheet})
+		table.insert(heroSheets,sheet)
 	end
-	local heroLogo = Ext.icon(heroArt,"sparkle",36,C.Peach)
+	local heroLogo = Ext.icon(heroArt,"sparkle",30,G.UI_VISUAL.Third)
 	if heroLogo then heroLogo.Position=UDim2.fromOffset(78,50);heroLogo.ZIndex=80 end
 	local close = make("TextButton", {Text="×",Font=F.Bold,TextSize=25,TextColor3=C.Sub,AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-12,0,10),Size=UDim2.fromOffset(34,34),BackgroundColor3=C.Surface2,BorderSizePixel=0,AutoButtonColor=false,ZIndex=81,Parent=page},{corner("full")})
 
@@ -29947,21 +29971,37 @@ function Ext.openChangelog()
 		if closing then return end
 		closing = true
 		G.ChangelogOverlay = nil
-		tween(scale,.18,{Scale=.94*fitScale},EASE.Quint,DIR.In)
-		tween(overlay,.20,{BackgroundTransparency=1},EASE.Sine)
-		G.delay(.22,function() if overlay.Parent then overlay:Destroy() end end)
+		tween(scale,.245,{Scale=.93*fitScale},EASE.Quint,DIR.In)
+		tween(shell,.245,{Position=UDim2.fromScale(.5,.5)+UDim2.fromOffset(0,10)},EASE.Quint,DIR.In)
+		tween(overlay,.245,{BackgroundTransparency=1},EASE.Sine)
+		G.delay(.255,function() if overlay.Parent then overlay:Destroy() end end)
 	end
 	local function clearBody()
 		for _, child in ipairs(body:GetChildren()) do child:Destroy() end
 		body.CanvasPosition = Vector2.zero
 	end
+	local selectVersion
 	local function addNoteLine(value, y, order)
+		local targetVersion
+		if searching then
+			local versionText=value:match("^v([^%s]+)")
+			if versionText then
+				for i,release in ipairs(CHANGELOG) do if tostring(release.v)==versionText then targetVersion=i;break end end
+			end
+		end
 		local measured = 38
 		local ok, result = pcall(function()
 			return textService:GetTextSize(value, 15, F.Reg, Vector2.new(math.max(240, body.AbsoluteSize.X-54), 1200))
 		end)
 		if ok and result then measured = math.max(26,result.Y) end
-		local row = make("Frame", {Name="Note_"..order,Position=UDim2.fromOffset(0,y),Size=UDim2.new(1,-8,0,measured+22),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=76,Parent=body})
+		local row = make(targetVersion and "TextButton" or "Frame", {Name="Note_"..order,Text="",AutoButtonColor=false,Position=UDim2.fromOffset(0,y),Size=UDim2.new(1,-8,0,measured+22),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=76,Parent=body})
+		if targetVersion and selectVersion then row.Activated:Connect(function()selectVersion(targetVersion)end) end
+		if not Prefs.reduceMotion then
+			row.Position=UDim2.fromOffset(0,y+13)
+			G.delay(.260+(order-1)*.058,function()
+				if row.Parent then tween(row,.435,{Position=UDim2.fromOffset(0,y)},EASE.Quint,DIR.Out) end
+			end)
+		end
 		make("Frame",{Position=UDim2.fromOffset(5,17),Size=UDim2.fromOffset(7,7),BackgroundColor3=selected==1 and C.Peach or C.Dim,BorderSizePixel=0,ZIndex=77,Parent=row},{corner("full")})
 		local l=text({Text=value,TextSize=15,TextColor3=selected==1 and C.Text or C.Sub,Position=UDim2.fromOffset(28,8),Size=UDim2.new(1,-40,0,measured+4),TextWrapped=true,TextTruncate=Enum.TextTruncate.None,ZIndex=77,Parent=row})
 		l.TextYAlignment=Enum.TextYAlignment.Top
@@ -29981,7 +30021,8 @@ function Ext.openChangelog()
 		back.Visible = topic~=nil
 		back.Text = topic and ("‹   "..highlights[topic].title) or "‹   Voltar à versão atual"
 		searchBox.Visible = searching
-		searchToggle.Visible = not searching
+		searchToggle.Visible = true
+		searchToggle.Text = searching and "Fechar busca" or "⌕  Buscar"
 		tabHighlights.TextColor3 = section==1 and C.Peach or C.Sub
 		tabAll.TextColor3 = section==2 and C.Peach or C.Sub
 		underline.Position = UDim2.fromOffset(section==1 and 0 or 120,46)
@@ -29994,7 +30035,7 @@ function Ext.openChangelog()
 				text({Text=item.title,Font=F.Bold,TextSize=17,Position=UDim2.fromOffset(70,11),Size=UDim2.new(1,-118,0,25),ZIndex=78,Parent=row})
 				local desc=text({Text=item.desc,TextSize=13,TextColor3=C.Sub,Position=UDim2.fromOffset(70,39),Size=UDim2.new(1,-120,0,34),TextWrapped=true,ZIndex=78,Parent=row})
 				desc.TextYAlignment=Enum.TextYAlignment.Top
-				text({Text="›",Font=F.Bold,TextSize=25,TextColor3=C.Peach,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.new(1,-44,0,14),Size=UDim2.fromOffset(32,45),ZIndex=78,Parent=row})
+				text({Text="›",Font=F.Bold,TextSize=25,TextColor3=G.UI_VISUAL.Third,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.new(1,-44,0,14),Size=UDim2.fromOffset(32,45),ZIndex=78,Parent=row})
 				make("Frame",{Position=UDim2.new(0,0,1,-1),Size=UDim2.new(1,-8,0,1),BackgroundColor3=C.Stroke,BackgroundTransparency=.36,BorderSizePixel=0,ZIndex=77,Parent=row})
 				row.Activated:Connect(function() topic=i;render() end)
 				if not Prefs.reduceMotion then row.Position=UDim2.fromOffset(24,y);row.BackgroundTransparency=1;tween(row,.24,{Position=UDim2.fromOffset(0,y)},EASE.Quint);end
@@ -30026,6 +30067,7 @@ function Ext.openChangelog()
 		else
 			for _, line in ipairs(CHANGELOG[selected].items) do table.insert(notes,line) end
 		end
+		if searching then searchToggle.Text="Fechar busca · "..tostring(#notes) end
 		local y=0
 		for i,line in ipairs(notes) do
 			if revision~=renderRevision or closing then return end
@@ -30034,7 +30076,24 @@ function Ext.openChangelog()
 		body.CanvasSize=UDim2.fromOffset(0,y+8)
 	end
 
-	local function selectVersion(i)
+	local heroFanSerial=0
+	local function fanSheets()
+		heroFanSerial+=1
+		local serial=heroFanSerial
+		for i,sheet in ipairs(heroSheets) do
+			local finalPosition=UDim2.fromOffset(38+(i-1)*41,91-(i==2 and 5 or 0))
+			sheet.Position=UDim2.fromOffset(78,112)
+			sheet.Rotation=0
+			local sc=sheet:FindFirstChildOfClass("UIScale") or make("UIScale",{Scale=.76,Parent=sheet})
+			sc.Scale=.76
+			G.delay(.135+(i-1)*.087,function()
+				if serial~=heroFanSerial or not sheet.Parent then return end
+				tween(sheet,.58,{Position=finalPosition,Rotation=sheetRotations[i]},EASE.Back,DIR.Out)
+				tween(sc,.58,{Scale=1.015},EASE.Back,DIR.Out)
+			end)
+		end
+	end
+	selectVersion = function(i)
 		selected=math.clamp(i,1,#CHANGELOG);topic=nil;section=selected==1 and 1 or 2;searching=false
 		searchBox:ReleaseFocus();searchBox.Text=""
 		for k,btn in ipairs(versionButtons) do btn.TextColor3=k==selected and C.Peach or C.Sub end
@@ -30042,6 +30101,7 @@ function Ext.openChangelog()
 		for k=1,selected-1 do y += (k==1 and 46 or 46) end
 		if selected>=2 then y += 28 end
 		tween(versionCursor,.25,{Position=UDim2.fromOffset(2,math.max(0,y))},EASE.Quint)
+		fanSheets()
 		local entryTop=math.max(0,y-120)
 		if y<versionScroll.CanvasPosition.Y or y+43>versionScroll.CanvasPosition.Y+versionScroll.AbsoluteWindowSize.Y then
 			versionScroll.CanvasPosition=Vector2.new(0,entryTop)
@@ -30052,7 +30112,13 @@ function Ext.openChangelog()
 	tabHighlights.Activated:Connect(function() section=1;topic=nil;render() end)
 	tabAll.Activated:Connect(function() section=2;topic=nil;render() end)
 	back.Activated:Connect(function() if topic then topic=nil else selected=1 end;section=1;searching=false;searchBox.Text="";selectVersion(selected) end)
-	searchToggle.Activated:Connect(function() searching=true;topic=nil;searchBox.Text="";render();searchBox:CaptureFocus() end)
+	searchToggle.Activated:Connect(function()
+		if searching then
+			searching=false;searchBox:ReleaseFocus();searchBox.Text="";render()
+		else
+			searching=true;topic=nil;searchBox.Text="";render();searchBox:CaptureFocus()
+		end
+	end)
 	searchBox:GetPropertyChangedSignal("Text"):Connect(function()
 		if not searching or closing then return end
 		local nextText=searchBox.Text
@@ -30063,13 +30129,27 @@ function Ext.openChangelog()
 	end
 	doneButton.Activated:Connect(dismiss)
 	close.Activated:Connect(dismiss)
+	local escapeConnection=track(UserInputService.InputBegan:Connect(function(input)
+		if closing or not overlay.Parent or input.KeyCode~=Enum.KeyCode.Escape then return end
+		if searching then
+			searching=false;searchBox:ReleaseFocus();searchBox.Text="";render()
+		elseif topic then
+			topic=nil;render()
+		else
+			dismiss()
+		end
+	end))
+	overlay.Destroying:Connect(function()if escapeConnection then escapeConnection:Disconnect()end end)
 	for i,btn in ipairs(versionButtons) do
 		btn.ZIndex=76
 	end
 	selectVersion(1)
+	shell.Position=UDim2.fromScale(.5,.5)+UDim2.fromOffset(0,15)
 	tween(overlay,.22,{BackgroundTransparency=.38},EASE.Sine)
-	tween(scale,.42,{Scale=fitScale},EASE.Back)
-	tween(rim,.78,{Rotation=326},EASE.Sine)
+	tween(scale,.525,{Scale=fitScale},EASE.Quint,DIR.Out)
+	tween(shell,.525,{Position=UDim2.fromScale(.5,.5)},EASE.Quint,DIR.Out)
+	rim.Rotation=127
+	tween(rim,.90,{Rotation=330},EASE.Sine)
 end
 
 G.onFirstVisit("profiles", function()
@@ -36489,27 +36569,6 @@ Ext.run(function()
 		Name="KeyAccessOverlay",Size=UDim2.fromScale(1,1),BackgroundColor3=C.Black,
 		BackgroundTransparency=.26,BorderSizePixel=0,Active=true,ZIndex=60,Parent=Gui,
 	})
-	local themeRow = make("Frame", {AnchorPoint=Vector2.new(.5,1),Position=UDim2.new(.5,0,.5,-218),Size=UDim2.fromOffset(430,38),BackgroundTransparency=1,ZIndex=63,Parent=overlay})
-	local themeOptions = {
-		{key="classic",name="Clássico",accent=C.Coral},
-		{key="charcoal",name="Carvão",accent=C.Sub},
-		{key="glass",name="Liquid Glass",accent=C.Gold},
-		{key="rose",name="Rosa Pastel",accent=C.Pink},
-	}
-	for i, option in ipairs(themeOptions) do
-		local active = Prefs.theme == option.key
-		local width = i==3 and 116 or 96
-		local x = ({0,101,202,323})[i]
-		local btn = make("TextButton", {
-			Name="Theme_"..option.key,Text="●  "..option.name,Font=F.Semi,TextSize=11,
-			TextColor3=active and C.Ink or C.Sub,Position=UDim2.fromOffset(x,0),Size=UDim2.fromOffset(width,34),
-			BackgroundColor3=active and option.accent or C.Surface2,BackgroundTransparency=active and 0 or .16,
-			BorderSizePixel=0,AutoButtonColor=false,ZIndex=64,Parent=themeRow,
-		},{corner("full"),stroke(active and option.accent or C.Stroke,1,active and .08 or .40)})
-		btn.Activated:Connect(function()
-			if option.key~=Prefs.theme and requestThemeReload then requestThemeReload(option.key) end
-		end)
-	end
 
 	local card = make("Frame", {
 		Name="AccessCard",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),
@@ -36517,9 +36576,9 @@ Ext.run(function()
 	},{corner(30)})
 	local scale = make("UIScale",{Scale=.89,Parent=card})
 	local viewport = viewportSize()
-	local targetScale = math.max(.48,math.min(1,(viewport.X-34)/784,(viewport.Y-68)/394))
+	local targetScale = math.max(.48,math.min(1,(viewport.X*.90)/784,(viewport.Y*.86)/394))
 	scale.Scale=.89*targetScale
-	local outerGlow = stroke(C.Peach,9,.80);outerGlow.Parent=card
+	local outerGlow = stroke(G.UI_VISUAL.Glow,9,.80);outerGlow.Parent=card
 	local edge = stroke(C.White,1.6,.10);edge.Parent=card
 	make("UIGradient",{Rotation=132,Color=G.BRAND,Parent=edge})
 	make("UIGradient",{Rotation=24,Color=ColorSequence.new(C.Surface2:Lerp(C.Peach,.07),C.Bg),Parent=card})
@@ -36534,8 +36593,8 @@ Ext.run(function()
 	local divider=make("Frame",{Position=UDim2.fromOffset(303,28),Size=UDim2.new(0,1,1,-56),BackgroundColor3=C.Stroke,BackgroundTransparency=.16,BorderSizePixel=0,ZIndex=64,Parent=card})
 	local dividerGradient=make("UIGradient",{Rotation=90,Transparency=NumberSequence.new({NSK(0,1),NSK(.5,.12),NSK(1,1)}),Parent=divider})
 
-	local orbitA=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromOffset(151,158),Size=UDim2.fromOffset(172,172),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=64,Parent=left},{corner("full"),stroke(C.Peach,1,.78)})
-	local orbitB=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromOffset(151,158),Size=UDim2.fromOffset(142,142),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=64,Parent=left},{corner("full"),stroke(C.Pink,1,.82)})
+	local orbitA=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromOffset(151,158),Size=UDim2.fromOffset(172,172),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=64,Parent=left},{corner("full"),stroke(G.UI_VISUAL.Glow,1,.78)})
+	local orbitB=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromOffset(151,158),Size=UDim2.fromOffset(142,142),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=64,Parent=left},{corner("full"),stroke(G.UI_VISUAL.Glow2,1,.82)})
 	local logoWrap=make("Frame",{Name="AccessLogo",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromOffset(151,154),Size=UDim2.fromOffset(140,140),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=66,Parent=left})
 	local logoId=Ext.iconId("sidebar_galaxy")
 	local logoImage
@@ -36548,18 +36607,22 @@ Ext.run(function()
 	local sparkA=sparkleShape(left,10,C.Peach);sparkA.Position=UDim2.fromOffset(230,100);sparkA.ZIndex=67
 	local sparkB=sparkleShape(left,7,C.Pink);sparkB.Position=UDim2.fromOffset(73,195);sparkB.ZIndex=67
 	local brandName=text({Text="Silly Hub",Font=F.Heavy,TextSize=35,TextColor3=C.Text,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(12,248),Size=UDim2.fromOffset(278,54),ZIndex=67,Parent=left})
-	local brandRelease=text({Text=RELEASE,Font=F.Semi,TextSize=12,TextColor3=C.Sub,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(22,303),Size=UDim2.fromOffset(258,24),ZIndex=67,Parent=left})
 
 	local form=make("Frame",{Name="AccessForm",Position=UDim2.fromOffset(348,49),Size=UDim2.fromOffset(392,320),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=65,Parent=card})
 	local title=text({Text="Ative seu acesso",Font=F.Heavy,TextSize=31,TextColor3=C.Text,Position=UDim2.fromOffset(0,0),Size=UDim2.fromOffset(390,44),ZIndex=66,Parent=form})
 	local caption=text({Text="Digite a chave que recebeu.",Font=F.Reg,TextSize=15,TextColor3=C.Sub,Position=UDim2.fromOffset(0,48),Size=UDim2.fromOffset(390,28),ZIndex=66,Parent=form})
 	local field=make("Frame",{Name="KeyField",Position=UDim2.fromOffset(0,106),Size=UDim2.fromOffset(390,60),BackgroundColor3=C.Surface2,BorderSizePixel=0,ZIndex=66,Parent=form},{corner(15)})
 	local fieldRim=stroke(C.Stroke,1.4,.05);fieldRim.Parent=field
-	local keyIcon=Ext.icon(field,"key",22,C.Peach)
-	if keyIcon then keyIcon.Position=UDim2.fromOffset(31,30);keyIcon.ZIndex=69 end
+	local fieldHalo=stroke(G.UI_VISUAL.B,3,.81);fieldHalo.Parent=field
+	local keyIcon=Ext.icon(field,"key",22,G.UI_VISUAL.B)
+	local keyIconScale
+	if keyIcon then
+		keyIcon.Position=UDim2.fromOffset(31,30);keyIcon.ZIndex=69
+		keyIconScale=make("UIScale",{Scale=1,Parent=keyIcon})
+	end
 	local placeholder=text({Text="Chave de acesso",TextSize=15,TextColor3=C.Dim,Position=UDim2.fromOffset(57,0),Size=UDim2.fromOffset(270,60),ZIndex=68,Parent=field})
 	local mask=make("Frame",{Name="MaskedInput",Position=UDim2.fromOffset(54,0),Size=UDim2.fromOffset(278,60),BackgroundTransparency=1,ClipsDescendants=true,BorderSizePixel=0,ZIndex=69,Parent=field})
-	local caret=make("Frame",{Name="Caret",Position=UDim2.fromOffset(3,19),Size=UDim2.fromOffset(2,22),BackgroundColor3=C.Peach,BorderSizePixel=0,Visible=false,ZIndex=72,Parent=mask},{corner("full")})
+	local caret=make("Frame",{Name="Caret",Position=UDim2.fromOffset(3,19),Size=UDim2.fromOffset(2,22),BackgroundColor3=G.UI_VISUAL.B,BorderSizePixel=0,Visible=false,ZIndex=72,Parent=mask},{corner("full")})
 	local entry=make("TextBox",{Name="Key",Text="",ClearTextOnFocus=false,MultiLine=false,TextEditable=true,
 		Font=F.Semi,TextSize=16,TextColor3=C.Text,TextTransparency=1,TextStrokeTransparency=1,
 		BackgroundTransparency=1,BorderSizePixel=0,Position=UDim2.fromOffset(54,0),Size=UDim2.fromOffset(275,60),
@@ -36572,7 +36635,7 @@ Ext.run(function()
 	local cancel=make("TextButton",{Name="CancelAccess",Text="Cancelar",Font=F.Semi,TextSize=14,TextColor3=C.Sub,Position=UDim2.fromOffset(0,270),Size=UDim2.fromOffset(390,42),BackgroundTransparency=1,BorderSizePixel=0,AutoButtonColor=false,ZIndex=68,Parent=form})
 
 	local function updateCaret()
-		caret.Visible=entry:IsFocused() and phase=="ready"
+		caret.Visible=entry:IsFocused() and (phase=="ready" or phase=="error")
 		local pos=entry.CursorPosition
 		if pos<=0 then pos=amount+1 end
 		caret.Position=UDim2.fromOffset(3+math.clamp(pos-1-math.max(0,amount-18),0,18)*14,19)
@@ -36591,7 +36654,7 @@ Ext.run(function()
 			n=64
 		end
 		if phase=="error" then
-			revision+=1;phase="ready";note.Text="";fieldRim.Color=C.Stroke;submit.Text="Ativar acesso    →"
+			revision+=1;phase="ready";note.Text="";note.TextTransparency=0;fieldRim.Color=C.Stroke;fieldHalo.Transparency=1;submit.Text="Ativar acesso    →"
 		end
 		placeholder.Visible=n==0 and not entry:IsFocused()
 		clear.Visible=n>0 and phase=="ready"
@@ -36599,66 +36662,108 @@ Ext.run(function()
 		local final=math.min(18,n)
 		for k=final+1,previous do
 			local dot=dots[k];dots[k]=nil
-			if dot and dot.Parent then tween(dot,.10,{Size=UDim2.fromOffset(0,0),BackgroundTransparency=1},EASE.Sine) end
-			G.delay(.12,function()if dot and dot.Parent then dot:Destroy()end end)
+			if dot and dot.Parent then
+				local delay=(k-final-1)*.013
+				G.delay(delay,function()
+					if not dot.Parent then return end
+					tween(dot,.154,{Position=dot.Position+UDim2.fromOffset(-3,-7),Size=UDim2.fromOffset(1,1),BackgroundTransparency=1},EASE.Quint,DIR.In)
+					G.delay(.16,function()if dot.Parent then dot:Destroy()end end)
+				end)
+			end
 		end
 		for k=previous+1,final do
-			local dot=make("Frame",{Name="KeyDot",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromOffset(10+(k-1)*14,36),Size=UDim2.fromOffset(1,1),BackgroundColor3=C.Text,BorderSizePixel=0,ZIndex=72,Parent=mask},{corner("full")})
-			dots[k]=dot
-			tween(dot,.16,{Position=UDim2.fromOffset(10+(k-1)*14,30),Size=UDim2.fromOffset(8,8)},EASE.Back)
+			local delay=math.min((k-previous-1)*.017,.085)
+			G.delay(delay,function()
+				if not mask.Parent or phase~="ready" then return end
+				local dot=make("Frame",{Name="KeyDot",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromOffset(10+(k-1)*14,36),Size=UDim2.fromOffset(2,2),BackgroundColor3=C.Text,BorderSizePixel=0,ZIndex=72,Parent=mask},{corner("full")})
+				dots[k]=dot
+				tween(dot,.122,{Position=UDim2.fromOffset(10+(k-1)*14,29),Size=UDim2.fromOffset(10,10)},EASE.Quint,DIR.Out)
+				G.delay(.122,function()if dot.Parent then tween(dot,.092,{Position=UDim2.fromOffset(10+(k-1)*14,30),Size=UDim2.fromOffset(8,8)},EASE.Sine)end end)
+			end)
 		end
-		if n~=amount then logoWrap.Rotation=n>amount and 8 or -8;tween(logoWrap,.18,{Rotation=0},EASE.Sine) end
+		if n~=amount then
+			logoWrap.Rotation=n>amount and 9 or -9;tween(logoWrap,.18,{Rotation=0},EASE.Sine)
+			if keyIconScale then keyIconScale.Scale=.82;tween(keyIconScale,.18,{Scale=1},EASE.Back) end
+		end
 		amount=n;updateCaret()
 	end
 	local function reject(empty)
 		phase="error"
 		note.Text=empty and "Digite sua chave de acesso." or "Chave inválida. Tente novamente."
 		note.TextColor3=C.Warn
+		note.TextTransparency=1
+		note.Position=UDim2.fromOffset(1,176)
 		submit.Text="Tentar novamente"
 		fieldRim.Color=C.Warn
+		fieldHalo.Transparency=.86
 		entry.TextEditable=true;entry:CaptureFocus()
 		clear.Visible=amount>0
-		local base=field.Position
-		for i,offset in ipairs({-7,6,-4,3,0}) do
-			G.delay((i-1)*.045,function()
-				if phase=="error" and field.Parent then tween(field,.05,{Position=base+UDim2.fromOffset(offset,0)},EASE.Sine) end
+		local base=UDim2.fromOffset(0,106)
+		for i,offset in ipairs({0,-6,4,-2,1,0}) do
+			G.delay((i-1)*.064,function()
+				if phase=="error" and field.Parent then tween(field,.064,{Position=base+UDim2.fromOffset(offset,0)},EASE.Sine) end
 			end)
 		end
+		G.delay(.024,function()
+			if phase=="error" and note.Parent then tween(note,.18,{TextTransparency=0,Position=UDim2.fromOffset(1,172)},EASE.Quint) end
+		end)
 	end
 	local function accept()
-		phase="success";wipe();entry:ReleaseFocus()
+		phase="success";wipe();entry:ReleaseFocus();entry.TextEditable=false
 		Prefs.keyOk=KEY;scheduleSave()
 		G.keyGranted=true
-		form.Visible=false;divider.Visible=false;left.BackgroundTransparency=1
+		form.Visible=true
+		tween(form,.355,{Position=UDim2.fromOffset(365,49)},EASE.Quint,DIR.Out)
+		for _,obj in ipairs(form:GetDescendants()) do
+			if obj:IsA("TextLabel") or obj:IsA("TextButton") then tween(obj,.355,{TextTransparency=1},EASE.Sine) end
+			if obj:IsA("TextBox") then tween(obj,.355,{TextTransparency=1},EASE.Sine) end
+			if obj:IsA("UIStroke") then tween(obj,.355,{Transparency=1},EASE.Sine) end
+			if obj:IsA("GuiObject") and obj.BackgroundTransparency<1 then tween(obj,.355,{BackgroundTransparency=1},EASE.Sine) end
+		end
+		G.delay(.36,function()if form.Parent and phase=="success" then form.Visible=false end end)
 		for _,obj in ipairs(left:GetChildren()) do
 			if obj~=logoWrap then
-				if obj:IsA("GuiObject") then tween(obj,.18,{BackgroundTransparency=1}) end
-				if obj:IsA("TextLabel") then tween(obj,.18,{TextTransparency=1}) end
+				if obj:IsA("GuiObject") then tween(obj,.20,{BackgroundTransparency=1}) end
+				if obj:IsA("TextLabel") then tween(obj,.20,{TextTransparency=1}) end
 			end
 		end
-		logoWrap.Parent=card
-		logoWrap.Position=UDim2.fromOffset(392,146)
+		tween(divider,.35,{Size=UDim2.new(0,1,0,0),Position=UDim2.fromOffset(303,197)},EASE.Quint,DIR.In)
+		local overlayOrigin=overlay.AbsolutePosition
+		local fromCenter=logoWrap.AbsolutePosition+logoWrap.AbsoluteSize*.5-overlayOrigin
+		local toCenter=card.AbsolutePosition+card.AbsoluteSize*.5-overlayOrigin
+		logoWrap.Parent=overlay
+		logoWrap.AnchorPoint=Vector2.new(.5,.5)
+		logoWrap.Position=UDim2.fromOffset(fromCenter.X,fromCenter.Y)
 		logoWrap.Size=UDim2.fromOffset(104,104)
-		tween(logoScale,.32,{Scale=.82},EASE.Quint)
-		local success=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromOffset(392,150),Size=UDim2.fromOffset(58,58),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=80,Parent=card})
-		local circle=make("Frame",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=80,Parent=success},{corner("full"),stroke(C.Peach,1.8,.08)})
-		local check=text({Text="✓",Font=F.Bold,TextSize=34,TextColor3=C.Peach,TextXAlignment=Enum.TextXAlignment.Center,Size=UDim2.fromScale(1,1),ZIndex=81,Parent=success})
-		local successText=text({Text="Acesso liberado",Font=F.Heavy,TextSize=28,TextColor3=C.Text,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(0,204),Size=UDim2.new(1,0,0,46),ZIndex=80,Parent=card})
-		local sub=text({Text="Vamos lá.",Font=F.Reg,TextSize=14,TextColor3=C.Sub,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(0,247),Size=UDim2.new(1,0,0,28),ZIndex=80,Parent=card})
-		success.Size=UDim2.fromOffset(1,1);successText.TextTransparency=1;sub.TextTransparency=1
-		tween(success,.28,{Size=UDim2.fromOffset(58,58)},EASE.Back)
-		tween(successText,.22,{TextTransparency=0},EASE.Sine)
-		tween(sub,.22,{TextTransparency=0},EASE.Sine)
-		G.delay(.72,function()
+		tween(logoWrap,.352,{Position=UDim2.fromOffset(toCenter.X,toCenter.Y),Rotation=0},EASE.Quint,DIR.Out)
+		tween(logoScale,.352,{Scale=.82},EASE.Quint,DIR.Out)
+		local success=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromOffset(toCenter.X,toCenter.Y),Size=UDim2.fromOffset(58,58),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=80,Parent=overlay})
+		local circle=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromOffset(1,1),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=80,Parent=success},{corner("full"),stroke(G.UI_VISUAL.Third,1.8,.06)})
+		local circleStroke=circle:FindFirstChildOfClass("UIStroke")
+		local check=text({Text="✓",Font=F.Bold,TextSize=34,TextColor3=G.UI_VISUAL.Third,TextTransparency=1,TextXAlignment=Enum.TextXAlignment.Center,Size=UDim2.fromScale(1,1),ZIndex=81,Parent=success})
+		local successText=text({Text="Acesso liberado",Font=F.Heavy,TextSize=28,TextColor3=C.Text,TextTransparency=1,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(0,204),Size=UDim2.new(1,0,0,46),ZIndex=80,Parent=card})
+		G.delay(.335,function()
+			if not success.Parent or phase~="success" then return end
+			tween(circle,.455,{Size=UDim2.fromOffset(58,58)},EASE.Quint,DIR.Out)
+			if circleStroke then tween(circleStroke,.455,{Transparency=0},EASE.Sine) end
+			G.delay(.210,function()
+				if check.Parent then tween(check,.295,{TextTransparency=0},EASE.Quint,DIR.Out) end
+			end)
+			G.delay(.230,function()
+				if successText.Parent then tween(successText,.24,{TextTransparency=0},EASE.Quint,DIR.Out) end
+			end)
+		end)
+		G.delay(1.08,function()
 			if not overlay.Parent then return end
-			tween(scale,.22,{Scale=.015*targetScale},EASE.Quint,DIR.In)
-			tween(overlay,.22,{BackgroundTransparency=1},EASE.Sine)
-			G.delay(.24,function()
+			tween(scale,.245,{Scale=.93*targetScale},EASE.Quint,DIR.In)
+			tween(overlay,.245,{BackgroundTransparency=1},EASE.Sine)
+			G.delay(.26,function()
 				if overlay.Parent then overlay:Destroy() end
 				G.keyAccepted:Fire()
 			end)
 		end)
 	end
+
 	local function validate()
 		if phase~="ready" and phase~="error" then return end
 		revision+=1;local current=revision
@@ -36666,33 +36771,78 @@ Ext.run(function()
 		if entry.Text=="" then reject(true);return end
 		local match=entry.Text==KEY
 		phase="pending";entry.TextEditable=false;entry:ReleaseFocus()
-		note.Text="";clear.Visible=false;fieldRim.Color=C.Peach
+		note.Text="";note.TextTransparency=0;clear.Visible=false;fieldRim.Color=C.Peach;fieldHalo.Transparency=1
 		submit.Text="Validando…"
-		G.delay(.42,function()
+		G.delay(.68,function()
 			if Destroyed or revision~=current or phase~="pending" then return end
 			if match then accept() else reject(false) end
 		end)
 	end
-	local function cancelAccess()
-		if phase=="closed" or phase=="success" then return end
-		revision+=1;phase="closed";wipe();entry:ReleaseFocus()
-		form.Visible=false;divider.Visible=false;left.Visible=false
-		local msg=text({Text="Execução cancelada",Font=F.Heavy,TextSize=27,TextColor3=C.Text,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(0,170),Size=UDim2.new(1,0,0,54),ZIndex=80,Parent=card})
-		tween(msg,.18,{TextTransparency=0},EASE.Sine)
-		G.delay(.52,function()
-			if overlay.Parent then overlay:Destroy() end
-			G.keyAccepted:Fire()
-		end)
+	local cancelMessage
+	local restartButton
+	local function restartAccess()
+		if phase~="cancelled" then return end
+		phase="ready";revision+=1
+		if cancelMessage then cancelMessage:Destroy();cancelMessage=nil end
+		if restartButton then restartButton:Destroy();restartButton=nil end
+		form.Visible=true;divider.Visible=true;left.Visible=true
+		left.BackgroundTransparency=0
+		logoWrap.Parent=left;logoWrap.AnchorPoint=Vector2.new(.5,.5)
+		logoWrap.Position=UDim2.fromOffset(151,154);logoWrap.Size=UDim2.fromOffset(140,140);logoWrap.Rotation=0
+		logoScale.Scale=1
+		for _,obj in ipairs(left:GetChildren()) do
+			if obj:IsA("TextLabel") then obj.TextTransparency=0 end
+			if obj:IsA("ImageLabel") then obj.ImageTransparency=0 end
+		end
+		divider.Size=UDim2.new(0,1,1,-56);divider.Position=UDim2.fromOffset(303,28);divider.BackgroundTransparency=.16
+		form.Position=UDim2.fromOffset(348,49);form.BackgroundTransparency=1
+		card.Position=UDim2.fromScale(.5,.5)
+		for _,obj in ipairs(form:GetDescendants()) do
+			if obj:IsA("TextLabel") or obj:IsA("TextButton") then obj.TextTransparency=0 end
+			if obj:IsA("GuiObject") then obj.BackgroundTransparency=(obj==field and 0 or obj.BackgroundTransparency) end
+		end
+		note.Text="";note.TextTransparency=0;note.Position=UDim2.fromOffset(1,172)
+		field.Position=UDim2.fromOffset(0,106);fieldRim.Color=C.Stroke;fieldHalo.Transparency=1
+		entry.TextEditable=true;wipe();placeholder.Visible=true;submit.Text="Ativar acesso    →"
+		local target=targetScale
+		scale.Scale=.93*target
+		tween(scale,.585,{Scale=target},EASE.Quint,DIR.Out)
+		tween(overlay,.24,{BackgroundTransparency=.26},EASE.Sine)
+		tween(logoScale,.87,{Scale=1.03},EASE.Sine)
+		G.delay(.40,function()if brandName.Parent then tween(brandName,.37,{TextTransparency=0,Position=UDim2.fromOffset(12,248)},EASE.Quint,DIR.Out)end end)
+		G.delay(.255,function()if title.Parent then tween(title,.37,{TextTransparency=0,Position=UDim2.fromOffset(0,0)},EASE.Quint,DIR.Out)end end)
+		entry:CaptureFocus()
 	end
+	local function cancelAccess()
+		if phase=="cancelled" or phase=="success" then return end
+		revision+=1;phase="cancelled";wipe();entry:ReleaseFocus()
+		form.Visible=true
+		entry.TextEditable=false
+		tween(form,.24,{Position=UDim2.fromOffset(339,49)},EASE.Quint,DIR.In)
+		G.delay(.245,function()if phase=="cancelled" and form.Parent then form.Visible=false end end)
+		tween(divider,.35,{Size=UDim2.new(0,1,0,0),Position=UDim2.fromOffset(303,197)},EASE.Quint,DIR.In)
+		tween(logoScale,.35,{Scale=.40},EASE.Quint,DIR.In)
+		tween(scale,.418,{Scale=.81*targetScale},EASE.Quint,DIR.In)
+		tween(card,.418,{Position=UDim2.fromScale(.5,.5)+UDim2.fromOffset(0,10)},EASE.Quint,DIR.In)
+		cancelMessage=text({Text="Execução cancelada",Font=F.Heavy,TextSize=25,TextColor3=C.Text,TextXAlignment=Enum.TextXAlignment.Center,TextTransparency=1,Position=UDim2.fromOffset(0,156),Size=UDim2.new(1,0,0,48),ZIndex=80,Parent=card})
+		restartButton=make("TextButton",{Name="RestartAccess",Text="Recomeçar",Font=F.Semi,TextSize=14,TextColor3=C.Ink,BackgroundColor3=G.UI_VISUAL.B,BackgroundTransparency=1,Position=UDim2.fromOffset(292,216),Size=UDim2.fromOffset(200,46),BorderSizePixel=0,AutoButtonColor=false,ZIndex=81,Parent=card},{corner(13),stroke(G.UI_VISUAL.Glow,1,.35)})
+		G.delay(.400,function()
+			if phase~="cancelled" then return end
+			tween(cancelMessage,.20,{TextTransparency=0,Position=UDim2.fromOffset(0,151)},EASE.Quint,DIR.Out)
+			tween(restartButton,.20,{BackgroundTransparency=0},EASE.Quint,DIR.Out)
+		end)
+		restartButton.Activated:Connect(restartAccess)
+	end
+
 
 	entry:GetPropertyChangedSignal("Text"):Connect(updateMask)
 	entry:GetPropertyChangedSignal("CursorPosition"):Connect(updateCaret)
 	entry.Focused:Connect(function()
-		if phase=="ready" then fieldRim.Color=C.Peach end
+		if phase=="ready" or phase=="error" then fieldRim.Color=G.UI_VISUAL.B;fieldHalo.Transparency=.81 end
 		placeholder.Visible=false;updateCaret()
 	end)
 	entry.FocusLost:Connect(function(enterPressed)
-		if phase=="ready" then fieldRim.Color=C.Stroke end
+		if phase=="ready" or phase=="error" then fieldRim.Color=(phase=="error" and C.Warn or C.Stroke);fieldHalo.Transparency=1 end
 		placeholder.Visible=entry.Text=="";caret.Visible=false
 		if enterPressed then validate() end
 	end)
@@ -36709,10 +36859,33 @@ Ext.run(function()
 	end)
 
 	if not Prefs.reduceMotion then
-		tween(scale,.42,{Scale=targetScale},EASE.Back)
+		local baseCardPos=card.Position
+		card.Position=baseCardPos+UDim2.fromOffset(0,14)
+		scale.Scale=.93*targetScale
+		tween(scale,.585,{Scale=targetScale},EASE.Quint,DIR.Out)
+		tween(card,.585,{Position=baseCardPos},EASE.Quint,DIR.Out)
 		local orbitTween=G.createTween(orbitA,TweenInfo.new(12,EASE.Linear,DIR.InOut,-1),{Rotation=360});orbitTween:Play()
 		local orbitTween2=G.createTween(orbitB,TweenInfo.new(9,EASE.Linear,DIR.InOut,-1),{Rotation=-360});orbitTween2:Play()
-		tween(logoScale,.85,{Scale=1.06},EASE.Sine)
+		logoScale.Scale=.76;tween(logoScale,.87,{Scale=1},EASE.Quint,DIR.Out)
+		local entrance={{title,0},{caption,.068},{field,.136},{note,.204},{submitApi.inst,.272},{cancel,.340}}
+		for _,item in ipairs(entrance) do
+			local obj,delay=item[1],item[2]
+			local pos=obj.Position
+			local bgTransparency=obj:IsA("TextButton") and obj.BackgroundTransparency or nil
+			obj.Position=pos+UDim2.fromOffset(0,12)
+			if bgTransparency~=nil then obj.BackgroundTransparency=1 end
+			if obj:IsA("TextLabel") or obj:IsA("TextButton") then obj.TextTransparency=1 end
+			G.delay(.255+delay,function()
+				if not obj.Parent then return end
+				tween(obj,.370,{Position=pos},EASE.Quint,DIR.Out)
+				if bgTransparency~=nil then tween(obj,.370,{BackgroundTransparency=bgTransparency},EASE.Sine) end
+				if obj:IsA("TextLabel") or obj:IsA("TextButton") then tween(obj,.370,{TextTransparency=0},EASE.Sine) end
+			end)
+		end
+		brandName.TextTransparency=1;brandName.Position=UDim2.fromOffset(12,257)
+		G.delay(.405,function()if brandName.Parent then tween(brandName,.370,{TextTransparency=0,Position=UDim2.fromOffset(12,248)},EASE.Quint,DIR.Out)end end)
+	else
+		scale.Scale=targetScale
 	end
 	G.keyAccepted.Event:Wait()
 	if G.keyAccepted then G.keyAccepted:Destroy();G.keyAccepted=nil end
