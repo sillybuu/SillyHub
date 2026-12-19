@@ -1886,6 +1886,9 @@ local function make(class, props, children)
 		for k, v in pairs(props) do
 			if k == "Parent" then
 				parent = v
+			elseif class == "TextBox" and k == "CursorColor3" then
+				-- TextBox não possui CursorColor3 no Roblox; a interface usa caret próprio.
+				-- Ignorar esta propriedade evita que um estilo herdado interrompa a criação do campo.
 			else
 				inst[k] = v
 			end
