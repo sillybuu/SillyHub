@@ -36301,7 +36301,7 @@ Ext.run(function()
 	local entry = make("TextBox", {
 		Name = "Key", Text = "", PlaceholderText = "", ClearTextOnFocus = false,
 		TextColor3 = C.Text, TextTransparency = 1, TextStrokeTransparency = 1,
-		CursorColor3 = C.Peach, Font = F.Semi, TextSize = 16,
+		Font = F.Semi, TextSize = 16,
 		TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Center,
 		BackgroundTransparency = 1, BorderSizePixel = 0,
 		Position = UDim2.fromOffset(52, 1), Size = UDim2.new(1, -104, 1, -2),
