@@ -28030,60 +28030,114 @@ Ext.run(function()
 
 	local brandMotionSerial = 0
 	local brandMover
+	local brandConnection
 	local function objectCenter(obj)
 		if not obj or not obj.Parent then return nil end
 		return obj.AbsolutePosition + obj.AbsoluteSize * 0.5
 	end
+	local function cubicBezier(x, x1, y1, x2, y2)
+		local function curve(t, a, b)
+			local inv = 1 - t
+			return 3 * inv * inv * t * a + 3 * inv * t * t * b + t * t * t
+		end
+		local lo, hi = 0, 1
+		for _ = 1, 12 do
+			local mid = (lo + hi) * 0.5
+			if curve(mid, x1, x2) < x then lo = mid else hi = mid end
+		end
+		return curve((lo + hi) * 0.5, y1, y2)
+	end
 	local function transferBrand(opening, first)
-		if not first or Destroyed or Prefs.reduceMotion or G.performanceReduceMotion then return end
+		-- A marca só faz a transferência especial na abertura inicial. As aberturas
+		-- normais pelo botão flutuante continuam usando a animação original.
+		if not first or not opening or Destroyed or Prefs.reduceMotion or G.performanceReduceMotion then return end
 		local logo = G.Side and G.Side.logoMark
 		local fabButton = G.FabBtn
 		if not (logo and logo.Parent and fabButton and fabButton.Parent) then return end
-		local splashLogo = first and G.Boot.splashLogo or nil
-		local source = splashLogo and splashLogo.Parent and splashLogo or (opening and fabButton or logo)
-		local destination = opening and logo or fabButton
-		local previousMover=brandMover
-		local from = objectCenter(previousMover) or objectCenter(source)
-		local to = objectCenter(destination)
+		local splashLogo = G.Boot.splashLogo
+		local source = splashLogo and splashLogo.Parent and splashLogo or fabButton
+		-- Aguarda o primeiro ciclo de layout depois de tornar a janela visível;
+		-- assim o destino vem da posição final real, não de coordenadas antigas.
+		RunService.RenderStepped:Wait()
+		if Destroyed or not source.Parent or not logo.Parent then return end
+		local from = objectCenter(source)
+		local to = objectCenter(logo)
 		if not from or not to then return end
-		brandMotionSerial += 1
-		local serial = brandMotionSerial
-		if brandMover then brandMover:Destroy(); brandMover = nil end
 		local image = Ext.iconId("sidebar_galaxy")
 		if not image then return end
-		local sourceBounds=previousMover and previousMover.AbsoluteSize or source.AbsoluteSize
-		local sourceSize = math.max(38, math.min(106, math.max(sourceBounds.X, sourceBounds.Y)))
-		local destSize = opening and 48 or 56
-		local travelDuration = opening and 0.82 or 0.64
-		local firstLeg = travelDuration * 0.46
-		local secondLeg = travelDuration - firstLeg
+
+		brandMotionSerial += 1
+		local serial = brandMotionSerial
+		if brandConnection then
+			brandConnection:Disconnect()
+			Connections[brandConnection] = nil
+			brandConnection = nil
+		end
+		if brandMover then brandMover:Destroy(); brandMover = nil end
+
+		local sourceBounds = source.AbsoluteSize
+		local targetBounds = logo.AbsoluteSize
+		local sourceSize = math.max(1, math.min(sourceBounds.X, sourceBounds.Y))
+		local destSize = math.max(1, math.min(targetBounds.X, targetBounds.Y))
 		local mover = make("ImageLabel", {
 			Name = "SillyBrandTransfer", AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromOffset(from.X, from.Y), Size = UDim2.fromOffset(sourceSize, sourceSize),
+			Position = UDim2.fromOffset(from.X, from.Y),
+			Size = UDim2.fromOffset(sourceSize, sourceSize),
 			BackgroundTransparency = 1, Image = image, ImageColor3 = C.White,
 			ScaleType = Enum.ScaleType.Fit, ZIndex = 95, Parent = Gui,
 		})
 		make("UIGradient", {Rotation = 55, Color = G.BRAND, Parent = mover})
 		brandMover = mover
-		if source == logo then logo.Visible = false end
+
+		-- Esconde a marca de destino durante todo o percurso. Assim não há duas
+		-- logos simultâneas nem um ícone estático que pareça surgir por salto.
+		logo.Visible = false
 		if source == splashLogo then splashLogo.Visible = false end
-		if not opening then logo.Visible = false end
-		if FabUI.markScale then tween(FabUI.markScale,0.14,{Scale=0.08},EASE.Quint,DIR.In) end
-		if FabUI.glowScale then tween(FabUI.glowScale,0.14,{Scale=0.18},EASE.Quint,DIR.In) end
-		local mid = Vector2.new((from.X + to.X) * 0.5, math.min(from.Y, to.Y) - 46)
-		tween(mover, firstLeg, {Position = UDim2.fromOffset(mid.X, mid.Y), Size = UDim2.fromOffset(math.max(destSize, sourceSize * 0.78), math.max(destSize, sourceSize * 0.78)), Rotation = opening and -12 or 12}, EASE.Quad, DIR.In)
-		G.delay(firstLeg, function()
-			if Destroyed or serial ~= brandMotionSerial or not mover.Parent then return end
-			tween(mover, secondLeg, {Position = UDim2.fromOffset(to.X, to.Y), Size = UDim2.fromOffset(destSize, destSize), Rotation = 0}, EASE.Quart, DIR.Out)
+		if source == fabButton then
+			if FabUI.markScale then FabUI.markScale.Scale = 0.08 end
+			if FabUI.glowScale then FabUI.glowScale.Scale = 0.18 end
+		end
+
+		local duration = 0.78 -- 3.230–4.010 s da abertura definida no guia
+		local started = os.clock()
+		local connection
+		connection = RunService.RenderStepped:Connect(function()
+			if Destroyed or serial ~= brandMotionSerial or not mover.Parent then
+				if connection then connection:Disconnect(); Connections[connection] = nil end
+				if brandConnection == connection then brandConnection = nil end
+				return
+			end
+			local time = math.clamp((os.clock() - started) / duration, 0, 1)
+			local p = cubicBezier(time, 0.58, 0.025, 0.21, 1)
+			local arc = 4 * p * (1 - p)
+			local verticalProgress = math.clamp(p + 0.135 * arc, 0, 1)
+			local x = from.X + (to.X - from.X) * p
+			local y = from.Y + (to.Y - from.Y) * verticalProgress
+			local size = sourceSize + (destSize - sourceSize) * p
+			mover.Position = UDim2.fromOffset(x, y)
+			mover.Size = UDim2.fromOffset(size, size)
+			mover.Rotation = -5 * arc
+
+			if time >= 1 then
+				-- Alinha exatamente com o ícone real antes da troca, no mesmo frame.
+				mover.Position = UDim2.fromOffset(to.X, to.Y)
+				mover.Size = UDim2.fromOffset(destSize, destSize)
+				mover.Rotation = 0
+				connection:Disconnect()
+				Connections[connection] = nil
+				if brandConnection == connection then brandConnection = nil end
+				mover:Destroy()
+				if brandMover == mover then brandMover = nil end
+				if logo.Parent then logo.Visible = true end
+				if source == splashLogo and splashLogo.Parent then splashLogo.Visible = false end
+				if source == fabButton then
+					if FabUI.markScale then FabUI.markScale.Scale = 1 end
+					if FabUI.glowScale then FabUI.glowScale.Scale = 1 end
+				end
+			end
 		end)
-		G.delay(travelDuration, function()
-			if serial ~= brandMotionSerial then return end
-			if mover.Parent then mover:Destroy() end
-			if brandMover == mover then brandMover = nil end
-			if logo.Parent then logo.Visible = true end
-			if FabUI.markScale then FabUI.markScale.Scale = 1 end
-			if FabUI.glowScale then FabUI.glowScale.Scale = 1 end
-		end)
+		brandConnection = connection
+		track(connection)
 	end
 
 	local function fullLayout()
