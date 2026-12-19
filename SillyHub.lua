@@ -6,1281 +6,6 @@ local function releaseRestartSkin(envelope)
 	if state.release then state.release() end
 end
 
-local function createSillyInterface(bridge)
-local VERSION="1.0"
-local RELEASE="1.0 definitiva"
-local themes={
-    {"Clássico","171117","1f171f","2a1f2a","372937","523e51","f9f5f8","cdbec9","2c1d2a","f6becf","ffbe94","ff9d8f"},
-    {"Carvão","0c0d0e","101113","17181a","1f2124","2f3135","f0f1f3","b1b4b9","121315","c1bec4","b2b7bd","bec2c7"},
-    {"Liquid Glass","050506","09090a","0f0f10","171718","48443e","f8f6f1","beb9b0","100e0c","e88b79","daa37f","cda460"},
-    {"Rosa Pastel","0f0b13","17121d","1f1827","2b2135","4a3957","f8f2fb","c6b9d2","1f1223","ebb8d6","d3b5de","e2a9be"}
-}
-local highlights={
-    {"✦","Acesso e abertura","Chave oculta, validação visual e entrada animada.",{
-        "A tela de acesso oculta os caracteres desde o primeiro toque. Cada ponto acompanha a digitação e a exclusão.",
-        "A validação local mostra quando o campo está vazio, quando a chave é inválida e quando o acesso foi liberado. Cancelar encerra esta interface.",
-        "A galáxia se forma no centro, revela o nome Silly Hub e se encaixa na barra lateral antes da entrada do conteúdo."
-    }},
-    {"◈","Aparência e temas","O contorno, a logo e os controles acompanham a paleta.",{
-        "Clássico, Carvão, Liquid Glass e Rosa Pastel aplicam suas cores ao painel, ao botão flutuante e às telas de acesso e novidades.",
-        "O painel ganhou uma borda de luz contínua e uma sombra suave para eliminar os degraus das antigas camadas.",
-        "O computador e o celular em paisagem usam a mesma composição. O conteúdo se adapta ao espaço disponível."
-    }},
-    {"⇄","Botão e navegação","As transições seguem a direção do toque.",{
-        "As três estrelas se reúnem e a marca se desloca entre o botão flutuante e a barra lateral. Arrastar o botão não abre o painel.",
-        "A seleção acompanha o ícone na vertical e desliza entre as subabas na horizontal. Cada seção lembra a última subaba visitada.",
-        "A opção Reduzir movimento simplifica as transições de entrada, navegação e fechamento."
-    }},
-    {"≡","Histórico de versões","Destaques por assunto, busca e arquivo de versões.",{
-        "A versão 1.0 definitiva inaugura a série estável. A versão 1.0 da série anterior continua identificada no arquivo.",
-        "As novidades da versão atual estão agrupadas por assunto. A aba Todas reúne a lista completa.",
-        "A busca percorre o histórico, incluindo as 220 notas das 37 versões anteriores, com ou sem acentos."
-    }}
-}
-local history={{VERSION,{}}}
-for _,topic in ipairs(highlights) do
-    for _,item in ipairs(topic[4]) do table.insert(history[1][2],item) end
-end
-local function archive()
-    return {
-    {"1.2",{
-        "Temas: galeria de paletas com miniaturas, destaque do tema ativo, cores adaptadas por página e transição de troca de tema.",
-        "Scripts — Universal: seis subabas com cabeçalhos compactos, ícones próprios, cartões reorganizados e layout para PC e celular.",
-        "ESP: novo nome da antiga subaba Visual do Universal; cartões, controles de cor e opacidade reorganizados. A aba Visual da barra lateral mantém seu nome.",
-        "Movement: cartões de velocidade, voo e outros controles reorganizados, com seletores e ícones adaptados ao tema.",
-        "Skin Changer: catálogo de acessórios com miniaturas oficiais, seleção independente e preview 3D com rotação horizontal e zoom.",
-        "Skin Cloner: seleção de jogadores, captura cosmética, preview 3D e reaplicação após respawn, com restauração da aparência-base.",
-        "Animations: galeria de pacotes de animação, preview 3D e reaplicação do pacote selecionado após respawn.",
-        "Câmera: redesign com ícones próprios, seletores de FOV e zoom, Freecam, suavização, deslocamento, perspectiva e redução de tremores.",
-        "Freecam: controles de mouse e teclado, joystick analógico no celular, inércia ajustável e modo foto Cinema manual com restauração das configurações.",
-        "Janela real com recorte progressivo, fontes em tamanho fixo e transição reversível sem elasticidade.",
-        "Arraste da janela pela logo e pelas áreas livres dos cabeçalhos; câmera e controles do jogo livres fora do painel.",
-        "Inicialização em fatias cooperativas, diagnóstico de tempo no console e abertura única com expansão a partir da logo e revelação de textos.",
-        "Prévia das skins: poses ao vivo nos dois painéis, raiz centralizada e contato com a plataforma sem deslocamento acumulado.",
-        "Skin Changer e Skin Cloner: aparência-base e modificações independentes; cada reset atua somente na sua categoria.",
-        "Cabeçalhos compactos de Desempenho a Scripts, com mais espaço para o conteúdo no PC e celular; Home e Universal preservados.",
-        "Cabeçalhos: ícones da navegação reaproveitados e seis subabas Universal com altura compacta fixa no PC e celular.",
-        "Skin Changer: nove acessórios originais, miniaturas oficiais e carregamento sob demanda.",
-        "Skin Cloner: cabeças e rostos em malha, acessórios legados e captura completa; Headless reconhece acessórios que cobrem a cabeça.",
-        "Skins clonadas preservadas após respawn; previews com idle isolado e sem plataforma.",
-        "Skin Changer: miniatura oficial do Headless Horseman; preview com rotação, zoom e poses ao vivo no Skin Cloner.",
-        "Skin Changer e Skin Cloner: novo palco 3D, cartões e ícones aprovados.",
-        "Arte real do Headless Horseman e clonagem cosmética local com restauração de roupas e acessórios.",
-        "Catálogo com prévia 3D, seleção de Headless e Korblox e nova aba Skin Cloner.",
-        "Silly Hub com selo Premium na Home e controle da barra lateral no rodapé.",
-        "Barra lateral recolhível, com mais espaço para as páginas e preferência salva.",
-        "Configurações organizadas em Geral, Perfis, Interface, Compatibilidade e Sistema. A visibilidade dos presets fica em Desempenho → Presets → Personalizar.",
-        "Benchmark com cancelamento antes da troca de tema e restauração do limite de FPS conhecido. Gráfico com escala dinâmica, atualização das linhas visíveis e abertura sem contagem de objetos do mapa.",
-        "Troca de tema com transição própria na paleta de destino e retorno à aba Temas após a restauração da interface.",
-        "Temas recebeu uma grade 2×2 com as quatro paletas reais, destaque do tema ativo e miniatura da interface.",
-        "Presets volta a atualizar as métricas no ciclo do painel. O HUD e as abas compartilham a leitura de ping, e o gráfico e os controles evitam redesenhos repetidos.",
-        "Patch visual: página Players reorganizada com cartões mais espaçados, painéis internos com margens de segurança e contornos sem cortes; sete ações receberam ícones próprios e botões coloridos por função, adaptados às quatro paletas",
-        "Patch visual: Universal recebe o novo globo sólido arredondado e Murder recebe a faca aprovada, ambos no atlas compartilhado e adaptáveis aos temas",
-        "Sub-aba Servidor reutiliza exatamente o mesmo pictograma da categoria Servidor na barra lateral, sem duplicar o desenho",
-        "Patch visual: quatro ícones exclusivos para a barra de Desempenho — Presets com grade e Sparkle, Ajustes com sliders e Sparkle, Rede com Wi-Fi e Farm com broto; símbolos tintáveis pelo tema adicionados ao atlas compartilhado",
-        "Patch visual: botão flutuante redesenhado com três Sparkles arredondados em diagonal, tile quadrado com cantos suaves, glow interno e cores adaptadas aos quatro temas",
-        "Ícones de Desempenho, Visual, Servidor, Proteção e Scripts substituídos pelos pictogramas aprovados, em tiles quadrados arredondados e tintáveis pelos temas",
-        "Sub-abas horizontais agora reservam a altura real dos botões mais uma margem inferior, sem encobrir a faixa colorida dos títulos",
-        "Cabeçalhos e conteúdo das páginas com sub-abas começam alinhados abaixo da navegação, tanto no PC quanto no celular",
-        "Altura, posição e espaçamento das barras horizontais passaram a usar medidas compartilhadas para evitar divergência entre páginas",
-        "Tema Clássico ficou um pouco mais escuro: fundo, lateral, superfícies, cartões e contornos ajustados sem alterar Carvão ou Liquid Glass",
-        "Créditos dos ícones laterais: UIcons by Flaticon — https://www.flaticon.com/uicons"
-    }},
-    {"1.1",{
-        "Cabeçalhos de todas as páginas, exceto Home, voltaram à faixa colorida original em largura total, sem cartão separado",
-        "Motivos decorativos originais restaurados; a aba Murder voltou a exibir a faca no título",
-        "Home nova preservada; Players, Temas e Configurações receberam cabeçalhos posicionados abaixo das barras de navegação",
-        "A ação Restaurar padrão continua disponível em Presets e o motivo decorativo da página não é mais ocultado",
-        "Cabeçalho compartilhado por uma única função e atribuição global acidental sem uso removida",
-        "Histórico de versões anterior à 1.0 restaurado neste changelog"
-    }},
-    {"1.0",{
-        "Nova etapa do Silly Hub: versão 1.0",
-        "Métricas da página Presets voltaram ao formato de barras verticais inspirado na aba Rede",
-        "Família tipográfica Builder Sans restaurada, com fallback compatível",
-        "Tema Clássico ajustado para grafite neutro e melhor contraste"
-    }},
-    {"9.5",{
-        "Presets gráficos, presets salvos por jogo e perfis gerados não alteram Esconder acessórios dos outros nem Pausar animações dos outros; os dois controles ficam sob decisão manual em Ajustes",
-        "Ajustes agora mostra todas as 32 opções cadastradas; recursos sem suporte aparecem desabilitados e identificados, em vez de desaparecerem",
-        "Contadores e barra de progresso usam apenas o total disponível neste executor e informam separadamente quantas opções estão sem suporte",
-        "Seletores de valor de opções incompatíveis também ficam bloqueados, evitando alterações em controles que não podem ser aplicados"
-    }},
-    {"9.4",{
-        "Ícones dos cartões de Otimizações ativas e Rede agora ficam centralizados dentro das caixas e maiores",
-        "Selo ATIVO dos presets movido para o canto superior direito, sem cobrir a descrição; indicador redundante removido",
-        "Ação Restaurar padrão removida do rodapé e disponibilizada como botão compacto no canto superior direito do cabeçalho Presets"
-    }},
-    {"9.2",{
-        "Gráfico de FPS separado do Tick geral: renderização da curva acompanha cada frame enquanto a página Presets está aberta",
-        "Amostras derivadas do frame-time real com suavização temporal, sem limitar leituras baixas ou fabricar FPS",
-        "Curva contínua com interpolação, segmentos sobrepostos e extremidade destacada para eliminar aparência pontilhada e cortes",
-        "Deslocamento horizontal contínuo entre amostras e escala vertical suavizada para evitar saltos visuais"
-    }},
-    {"9.1",{
-        "Página Presets reorganizada em três blocos: comparação Antes/Agora, grade de presets 2x2 e benchmark do jogo",
-        "Métrica compara o FPS de referência do benchmark com o FPS atual; a curva contínua usa amostras reais feitas enquanto a aba está aberta",
-        "Removida a repetição de Competitivo e Desempenho do painel de métricas; os perfis para aplicar agora ficam dentro do benchmark",
-        "Soft, Medium, High e Extreme usam as ilustrações flat da referência aprovada, sem ícones 3D",
-        "Benchmark mantém iniciar, cancelar, salvar, aplicar perfis e definir automação ao entrar no jogo",
-        "Ajustes e Rede continuam com suas páginas e funcionalidades próprias"
-    }},
-    {"9.0",{
-        "A página Presets recebeu um comparativo próprio de FPS: estado original, perfil Competitivo e perfil Desempenho, usando somente medições reais do benchmark deste jogo",
-        "Gráfico suave liga os três pontos medidos sem inventar histórico, ping ou valores estimados",
-        "Quatro cartões Soft, Medium, High e Extreme foram redesenhados em grade compacta com ícones PNG exclusivos em alta resolução e estado ativo destacado",
-        "Benchmark reorganizado sem duplicar as métricas; iniciar, cancelar, salvar ajustes e aplicar automaticamente continuam disponíveis",
-        "Ajustes e Rede mantêm suas páginas e funcionalidades próprias, sem receber o visual da página Presets"
-    }},
-    {"8.9",{
-        "Players agora organiza os detalhes em fluxo vertical com altura automática; as ações não se sobrepõem nem ultrapassam o painel",
-        "Lista de jogadores compactada e canvas recalculado com base na escala real dos cartões, garantindo acesso ao último jogador",
-        "Rolagem do painel de detalhes só é habilitada quando o conteúdo realmente excede a área disponível",
-        "Texto explicativo de teleporte removido; ações locais de teleporte e espectador permanecem silenciosas",
-        "Troca de tema reconstrói a interface e restaura opções, Movimento, escolhas e preset sem reaplicar o automático por cima da sessão"
-    }},
-    {"8.8",{
-        "A troca de tema agora reinicia a interface de forma controlada, aplicando a paleta desde a criação dos componentes e evitando sobras de cores/recortes",
-        "Snapshot temporário preserva opções ativas, escolhas, HUD, preferências, aba atual e estado da janela durante a reinicialização, inclusive sem salvamento persistente",
-        "A aba Players removeu o texto de aviso de teleporte, ampliou o espaçamento dos botões e usa margem rolável inferior maior na lista",
-        "Notificações de início/fim de espectador e de teleporte local foram removidas"
-    }},
-    {"8.7",{
-        "Liquid Glass refinado como vidro fumê quase preto, com camadas mais escuras, reflexo quente mais visível e bordas neutras; sem dominante azul",
-        "Acentos decorativos concentrados em coral queimado e dourado fosco; cores semânticas de estado permanecem preservadas",
-        "Removido o BlurEffect global que desfocava também o cenário fora da janela; transparência e película escura agora ficam restritas ao painel",
-        "Painel de detalhes de Players usa rolagem interna com margem adicional para textos longos; cartões e painéis permanecem recortados dentro dos limites",
-        "Canvas da lista mantém margem inferior extra e sincroniza o limite de rolagem após mudanças de jogadores"
-    }},
-    {"8.6",{
-        "Configurações voltou à quarta posição da navegação horizontal original da Home; o botão separado no canto superior direito foi removido",
-        "Liquid Glass redesenhado com painéis realmente translúcidos, contornos frios, reflexo superior e escurecimento suave do cenário",
-        "BlurEffect nativo recebe o atributo SillyFx e não é desligado pela opção interna de desativar pós-processamento",
-        "Blur e película de fundo aparecem apenas com Liquid Glass aberto e são removidos gradualmente ao fechar ou trocar de tema",
-        "Cores e transparências originais dos contornos são restauradas ao sair do Liquid Glass"
-    }},
-    {"8.5",{
-        "Configurações agora têm um botão próprio no canto superior direito da navegação Home, separado de Home, Players e Temas",
-        "Botão X da janela removido; o botão flutuante continua sendo o controle principal para abrir e fechar o painel",
-        "Novo tema Liquid Glass escuro com superfícies translúcidas, contornos suaves e BlurEffect nativo ativado apenas enquanto a janela está aberta",
-        "Transparências do tema Liquid Glass são restauradas ao trocar para Clássico ou Carvão, sem acumular alterações entre temas"
-    }},
-    {"8.4",{
-        "A aba Players usa um viewport fixo sem ScrollingFrame externo: somente a lista recebe gestos de rolagem",
-        "Canvas da lista recalculado a partir da borda real do último cartão, com margem inferior e sincronização após o layout do Roblox",
-        "Barra vertical reservada fora da área dos cartões, evitando que o indicador de scroll fique sobre os jogadores",
-        "Painel da lista recortado dentro dos limites para impedir conteúdo vazando ou ficando parcialmente fora da caixa"
-    }},
-    {"8.3",{
-        "Lista Players reconstruída como lista incremental: cartões existentes são preservados, sem apagar e recriar tudo a cada entrada/saída",
-        "Rolagem da lista independente e responsiva à altura real do painel, com canvas calculado pelo total de cartões e acesso à última linha",
-        "Atualização suave de cartões com reposicionamento animado, preservação da posição de rolagem e remoção gradual de jogadores que saem",
-        "Amigos identificados por GetFriendsInServerAsync (com fallback IsFriendsWithAsync), priorizados no topo e destacados com contorno dourado e selo AMIGO",
-        "Ação local para ir até outro jogador, solicitando streaming da região antes do deslocamento; o servidor do jogo ainda pode bloquear ou corrigir a posição",
-        "Espectador reforçado com reaplicação do CameraSubject, acompanhamento de respawn e solicitações periódicas de streaming para regiões distantes"
-    }},
-    {"8.2",{
-        "Ícone de Temas redesenhado como pincel de pintura real, com cabo, virola metálica e cerdas separadas; PNG e fallback usam o mesmo conceito",
-        "Cores semânticas de desempenho separadas da paleta decorativa: FPS, ping e estabilidade continuam verde/amarelo/vermelho no tema Carvão",
-        "Troca de tema otimizada com registro de elementos de UI, mapeamento de cores pré-calculado e atualização incremental em lotes menores",
-        "Cache do ícone de Temas atualizado para v5 e arquivos antigos removidos somente após o novo asset carregar"
-    }},
-    {"8.1",{
-        "Troca de tema executada em lotes por frame, com cache de cores e sem varredura pesada no callback de toque",
-        "Ícone de Temas substituído por um pincel reconhecível em PNG vetorial limpo, com fallback manual equivalente",
-        "Barra lateral ampliada e reorganizada para evitar cortes na navegação",
-        "Selos de estado do menu lateral separados da linha do nome para evitar sobreposição de texto",
-        "Espectador ganhou uma proteção adicional para encerrar automaticamente se o jogador-alvo for removido da hierarquia",
-        "Navegação de Configurações reposicionada abaixo da barra Home para eliminar sobreposição em PC e celular",
-        "Cabeçalho e menu lateral receberam largura adicional e hierarquia de marca maior para evitar cortes em Desempenho e Silly Hub",
-        "Ícone de Temas redesenhado como pincel sólido e reconhecível, com nova chave de cache para substituir o desenho anterior"
-    }},
-    {"8.0",{
-        "Mascote da faixa de boas-vindas substituída pelo emblema de coelho com textura de giz enviado como referência",
-        "Engrenagem restaurada em Configurações e pincel aplicado à navegação de Temas",
-        "Sub-abas horizontais ampliadas no PC e no celular, com expansão animada, seleção arredondada e rótulos legíveis",
-        "Selo de preset reposicionado abaixo do nome da categoria para eliminar sobreposição e corte de texto",
-        "Título e descrição do cabeçalho lateral ajustados para permanecer dentro da caixa",
-        "Ações de inspecionar avatar, amizade e bloqueio minimizam o painel antes de abrir a interface nativa do Roblox",
-        "Espectador agora minimiza o painel e mostra um controle compacto independente para encerrar a câmera observadora",
-        "Lista Players ganhou avatares e cartões maiores, largura melhor distribuída e canvas sincronizado ao conteúdo real da lista",
-        "Escudo modal transparente bloqueia entradas no jogo atrás do painel enquanto a interface está aberta, sem bind global de toque",
-        "Temas Clássico e Carvão agora aplicam a paleta imediatamente, incluindo superfícies, ícones laterais e sub-abas",
-        "Botão Encerrar foi adicionado ao status da Home com confirmação por segundo toque",
-        "Ícone de coelho incorporado em PNG transparente otimizado e cache antigo da mascote removido após substituição"
-    }},
-    {"7.9",{
-        "Home voltou a manter perfil, status do sistema e avisos em uma coluna fixa à direita, inclusive no layout de toque",
-        "HomeNav ficou apenas com Home, Players, Temas e Configurações; Geral, Perfis e Botão passaram para a navegação interna de Configurações",
-        "Tema Clássico restaura a paleta salmão/rosa/dourado; tema Carvão mantém a opção monocromática e ambos podem ser aplicados em tempo real",
-        "Sub-abas horizontais ganharam áreas maiores, cantos arredondados e expansão/recolhimento animados",
-        "Players não lista mais o próprio usuário; ping/plataforma foram removidos e o painel de ações permanece à direita",
-        "Lista Players ganhou linhas maiores e canvas calculado; a própria ScrollingFrame recebe gestos sem bind global de toque que interfira na câmera",
-        "Aba Amigos recebeu cartões, avatares, estados e botões com melhor hierarquia visual",
-        "Removida a captura global de toque do ContextActionService; gestos de jogo fora da lista permanecem sem interceptação"
-    }},
-    {"7.8",{
-        "Interface atualizada para tema carvão/cinza inspirado em painéis Discord, sem azul dominante",
-        "Gotham passou a ser a família tipográfica principal em toda a interface",
-        "Ícones de categorias, sub-abas e cabeçalhos redesenhados em traço linear monocromático, incluindo Rede",
-        "Sub-abas horizontais agora expandem o nome apenas da página selecionada e recolhem as demais em ícones",
-        "Home mantém o perfil e o status em uma coluna fixa à direita também no celular",
-        "Home ganhou a sub-aba Players com lista dinâmica, busca e painel de ações locais",
-        "Recomendação duplicada de preset e dicas genéricas removidas da Home; status de HUD redundante removido",
-        "Amizade e bloqueio usam prompts oficiais do Roblox; espectador altera somente a câmera local",
-        "Miniaturas de jogadores usam cache por usuário e resolução para evitar requisições repetidas ao pesquisar",
-        "Fallback do ícone de Rede também foi desenhado para ambientes sem assets locais",
-        "Ping e plataforma de outros jogadores são marcados como indisponíveis quando o cliente não recebe esses dados"
-    }},
-    {"7.7",{
-        "Emblema abstrato original em textura de giz substitui a mascote anterior na Home",
-        "Imagem transparente otimizada para 160 px e cache atualizado para evitar carregar a arte antiga"
-    }},
-    {"7.6",{
-        "Oito ícones laterais redesenhados manualmente em estilo minimalista, com traço uniforme e maior área de leitura",
-        "Desempenho voltou ao ícone de batimento cardíaco",
-        "Botão flutuante voltou a usar apenas Sparkles, sem letra ou monograma, mantendo as animações"
-    }},
-    {"7.5",{
-        "Camada visual consolidada: fallback lateral alinhado aos pictogramas e escala tipográfica centralizada para toque",
-        "Oito ícones laterais substituídos por pictogramas ilustrados, coloridos e com proporções consistentes",
-        "Imagens da mascote e dos ícones redimensionadas e comprimidas para reduzir o tamanho do script",
-        "Fallback vetorial do menu lateral alinhado aos mesmos oito conceitos dos ícones ilustrados",
-        "Referências de ícones sem uso removidas e arquivos antigos laterais/mascote limpos quando há suporte a delfile"
-    }},
-    {"7.2",{
-        "Home redesenhada com métricas de FPS, ping médio e estabilidade em destaque",
-        "Atalhos da Home agora levam a recursos internos: HUD, Farm, Amigos e Botão flutuante",
-        "Idade da conta Roblox restaurada no perfil, exibindo os dias de existência da conta",
-        "Nova mascote em estilo coelho abstrato com textura de giz preto e branco",
-        "Símbolo Sparkles reforçado com um segundo brilho ornamental, sem usar uma letra S simples",
-        "Tipografia, descrições, dicas e avisos da Home ampliados para melhorar a leitura"
-    }},
-    {"7.0",{
-        "Nova opção Anti-crash na aba Proteção: bloqueia spam de efeitos, sons e explosões",
-        "Novo CFly (Fly por CFrame) no Movement, com slider de velocidade próprio"
-    }},
-    {"6.9",{
-        "Nova sub-aba Movement em EXPLOITS › Universal: WalkSpeed, Fly, Infinite Jump e NoClip",
-        "Sub-abas do Universal reordenadas: Visual, Movement e Câmera",
-        "Novo controle deslizante preciso: arraste, ajuste fino puxando para longe da barra, botões - e + e campo numérico",
-        "Novos ícones de movimento, voo, pulo e NoClip"
-    }},
-    {"6.8",{
-        "Universal ganhou sub-abas próprias: Câmera e Visual",
-        "Opções de câmera (FOV, câmera sem colisão e zoom) saíram da aba Visual e agora ficam em EXPLOITS › Universal › Câmera",
-        "Destaque de jogadores virou Wallhack (ESP) e agora fica em EXPLOITS › Universal › Visual",
-        "Aba Visual ficou só com o ambiente: horário, céu, shaders, fullbright e galeria",
-        "Novo ícone de câmera"
-    }},
-    {"6.7",{
-        "Destaque de jogadores agora aparece através das paredes e de longe",
-        "Aba EXPLOITS ganhou sub-abas horizontais: Universal e Murder",
-        "Murder em sub-aba própria, com ícone de faca e o script do Murder Mystery 2",
-        "Nova sub-aba Universal: as opções entram nas próximas versões"
-    }},
-    {"6.6",{
-        "Botão flutuante sempre dentro da tela e sem o X pequeno: o botão abre e fecha",
-        "Arrastar a câmera por cima do HUD ou do botão não puxa mais eles junto",
-        "FFlags que não existem na sua versão do Roblox não aparecem mais",
-        "Servidor: reentrar, mais vazio e menor ping com mais compatibilidade e motivo do erro",
-        "Amigos online em qualquer experiência e convite direto para um amigo",
-        "Home nova com informações do seu aparelho e preset recomendado"
-    }},
-    {"6.5.1",{
-        "Opções que seu executor não suporta ficam escondidas (sem lista cheia de Indisponível)",
-        "Quando algo falha, mostra o motivo real e gera um relatório em Configurações",
-        "Procura as funções do executor também no getgenv"
-    }},
-    {"6.5",{
-        "Nova aba Rede: ping ao vivo, gráfico, ajustes por FFlag e limites por distância",
-        "Desbloqueio de FPS por FFlag e opções avançadas de executor",
-        "Presets Soft, Medium, High e Extreme (Extreme substitui o Potato)",
-        "Céus reais com várias opções e modo print que esconde tudo",
-        "Ícones desenhados e áreas de toque separadas (sem desligar sem querer)",
-        "Sistema de key e aviso de atualização"
-    }},
-    {"6.4",{
-        "Ícones refeitos: cheios, arredondados e fáceis de reconhecer",
-        "Ícones também nas sub-abas horizontais",
-        "Print: esconder a interface para tirar pelo próprio celular"
-    }},
-    {"6.3",{
-        "Menu lateral com 6 abas, ícones e botões maiores",
-        "Sub-abas horizontais dentro de Otimização, Personalizar, Servidor e Configurações",
-        "Nova sub-aba Amigos: quem está online, entrar no servidor e convidar",
-        "Perfis e botão flutuante agora ficam em Configurações (sem engrenagem no botão)",
-        "Troca de abas sem páginas encavaladas"
-    }},
-    {"6.2",{
-        "Corrigido o erro \"Out of local registers\" no Delta e em outros executores"
-    }},
-    {"6.1",{
-        "Modo leve no celular: a interface não usa mais CanvasGroup no mobile",
-        "Se algo der errado ao abrir, aparece um aviso na tela com o motivo"
-    }},
-    {"6.0",{
-        "Aba Home com sua conta, Premium, servidor, desempenho e amigos jogando",
-        "Benchmark que monta presets Competitivo e Desempenho para cada jogo",
-        "Preset salvo por jogo, aplicado sozinho quando você entra",
-        "Aba Server: reentrar, menor ping, mais vazio e copiar link",
-        "Aba Visual: horário, céu, shaders, fullbright, FOV, câmera e destaque de jogadores",
-        "Galeria de visuais e print limpa segurando o botão flutuante",
-        "Aba Proteção: anti-fling, anti-lag de efeitos e modo streamer",
-        "Engrenagem no botão flutuante: perfis, tamanho e opacidade",
-        "Distância de renderização, acessórios dos outros e FPS desbloqueado",
-        "Limpar memória, idioma Português/English e reset de fábrica",
-        "Correção para executores em que a interface não aparecia"
-    }},
-    {"5.0",{
-        "Visual novo, tela de carregamento e animações",
-        "Ajustes com estado claro, busca e filtros",
-        "HUD personalizável e aba Configurações"
-    }}
-}
-end
-local shapes={
-{0.84766,0.14014,0.12109,0.12207,28,"028a8c02868d02818f027d9202799502759902719d026ba20265a8025daf0252b90244c80231db0212f10215f0022adc023ccc024dbd025ab10262a90268a4026e9f02739a027896027c9202818e02848b028788"},
-{0.42408,0.32587,0.80519,0.44998,78,"027a99026fa40267ac0260b2025bb80256bd0252c1024dc5024ac80246cc0243cf0240d2023dd5023ad704377c84da04356995dc0432609ede04305aa4e0042e54a9e2042c4fade404294bb1e6042746b4e8042643b7e904243fbaeb04223cbdec042038bfee041e35c1ef041d32c3f0061b30a8b2c5f1061a2d99bec7f306182a91c6c8f40417288bf504152686f604142382f70413217ff804111f7cf804101d79f9040f1b76fa040e1973fb040d1771fb040b166ffc040a146dfc0409126bfd0608116aa2b9fd06080f6897c4fe06070e6790ccfe06060c668ad1fe06050b6486d5fe06040a6382d9ff060409627fddff060308617be0ff0602076178e2ff0602056076e4ff0601045f73e6ff0601035f71e8ff0601025e6feaff0600015e6eebff045d6cedfe045d6beefe045d69effe045d68f0fe045d67f0fd045d66f1fd045d65f1fc045d65f2fc045e64f2fb045e64f2fa045f63f2fa045f63f2f9046063f2f8046164f2f7046264f2f6046263f1f502f1f402f0f302f0f202eff102efef"},
-{0.51195,0.50109,0.19508,0.19617,34,"028182027f83027d85027b8702798902778c027490027193026c9702689c0262a1025ba70252af0247bb0238ca0225dc0203fd021fe20232cf0241c0024db50256ac025ea502649f02699a026d9602719202748f02768d02788b027a89027c87027f85028183"},
-{0.55865,0.67374,0.78918,0.44756,77,"021214021016020e16020d15020b15020a14020914020814020714020614040514a6a7040414a6a9040414a6aa040315a6aa040215a6ab040216a6ac040117a5ad040118a5ad040118a4ae04001aa3ae04001ba2ae04001ca1ae04001ea0ae04001f9eae0400219cae0400239aae04002598ad04002896ad04012b93ac06012e90abfeff0601318daafdfe06023589aafbfe06023984a8fafd06033e7ea7f9fd06034577a6f7fc06044f6ca4f6fb0405a3f4fb0406a1f3fa04069ff1f904079deff804089beef7040998ecf6040a96eaf6040c93e8f4040d8fe6f3040e8ce3f2040f87e1f1041183dff004127ddcef041476d9ed04156cd6ec04174cd4ea04194fd0e9041a52cde7041c55cae6041e58c6e404205cc2e2042260bde0042565b8de04276ab3dc042970adda042c78a4d8042f8796d60231d30234d10237ce023bcb023ec80242c50245c1024abd024eb90253b50259af0260a90268a1027596"},
-{0.11449,0.75561,0.10008,0.09824,28,"028184027f88027c8d027892027497026f9c026aa10265a6025eac0255b30247c00237cf0225e00210f20218ee022ddb023ccb0248be0252b3025ca90264a3026b9d027197027692027a8e027e89028085028182"},
-{0.77175,0.22309,0.29250,0.29519,51,"02788602738b02708e026e90026c92026a9302699502679702659902639a02619c025f9f025da1025aa40257a70253ab024eaf0248b40241bc0237c6022bd2021ce2020df00204fa0201fe0200ff0201fe0203fb0209f50214e90225d70234c8023fbe0247b6024db00252ac0257a8025aa5025da2025f9f02629d02639b026599026798026896026a94026b93026d91026f8f02728c027787"},
-{0.48481,0.49687,0.56125,0.54837,95,"02798602758902738c02728d02718e02708f026f90026e91026e92026d92026d93026c93026c94026b95026b95026a9602699702689802679902669b02659c02649d02629e0261a0025fa1025da3025ca5025aa70257a90255ab0253ad0250b0024eb3024bb60248b90244bd0240c0023cc50237ca0232d0022bd7021ee20211ee0209f60204fa0202fd0200ff0200ff0200ff0201fe0202fd0204fb0207f7020df0021ae20228d60230cf0236c9023bc4023fc00243bc0247b8024ab5024db20250af0253ac0255aa0257a80259a6025ba4025da2025fa002609f02629d02639c02649b02669a026799026897026997026a96026a95026b94026c94026c93026d92026d92026e91026f90026f9002708f02728d02738c027589027986"},
-{0.22834,0.77706,0.29231,0.29400,51,"02788802738d027190026e92026c94026b9502699702679802669a02649b02629d02609f025da2025aa50257a80253ac024eb10248b80241c00237ca0229d80219e8020bf40204fb0201fe0200ff0201fe0204fc020bf40219e6022ad50238c80242be0249b7024fb10253ac0257a8025aa5025da20260a002629e02649c02669a026898026997026b95026d93026f9102718f02748c027887"},
-{0.50000,0.50700,1.00000,0.89400,154,"028286027d8702778902728b026d8d026c8f026a9002699202679402659602649802629a02619b025f9d025e9f025ca1025aa30259a40257a60256a80254aa0253ac0251ae024faf024eb1024cb3024bb50249b70248b90246ba0244bc0243be0241c00240c2023ec3023dc5023bc70239c90238cb0236cd0235ce0233d00232d20230d4022ed6022dd7022bd9022adb0228dd0227df0225e10223e20222e40220e6021fe8021dea021cec021aed0218ef0217f10215f30214f50212f60211f8020ffa020dfc020cfe020aff0209ff0207ff0206ff0204ff0202ff0201ff0200ff0200ff0200ff0200ff0200ff0200ff0200ff0200fe0200fd0200fb0200fa0200f80201f70203f50204f40206f30208f1020af0020cee020eed0210eb0212ea0213e80215e70217e50219e4021be2021de1021fe00221de0223dd0224db0226da0228d8022ad7022cd5022ed40230d20232d10233cf0235ce0237cc0239cb023bca023dc8023fc70241c50242c40244c20246c10248bf024abe024cbc024ebb0250b90251b80253b70255b50257b40259b2025bb1025daf025fae0261ac0262ab0264a90266a80268a6026aa5026ca4026ea20270a102719f02739e02759c02779b027999027b98027d96027f87"}
-}
-
-local players=game:GetService("Players")
-local input=game:GetService("UserInputService")
-local ts=game:GetService("TweenService")
-local txt=game:GetService("TextService")
-local assets=game:GetService("AssetService")
-local parent=bridge.gui.Parent
-local U,V,S,P=UDim2.new,Vector2.new,UDim2.fromScale,UDim2.fromOffset
-local center=V(.5,.5)
-local bold,regular=Enum.Font.GothamBold,Enum.Font.Gotham
-local white=Color3.new(1,1,1)
-local palette={}
-local keys={"bg","side","surface","raised","line","text","sub","ink","pink","peach","coral"}
-local theme=bridge.theme
-local simple=bridge.reduceMotion()
-local function colors(index)
-    theme=index
-    for n,k in ipairs(keys) do palette[k]=Color3.fromHex(themes[index][n+1]) end
-    palette.soft=palette.raised:Lerp(palette.peach,.16)
-    palette.rim=palette.line:Lerp(palette.peach,.52)
-    palette.error=Color3.fromRGB(255,149,147)
-    palette.shine=palette.peach:Lerp(palette.text,.62)
-end
-colors(theme)
-local function make(class,p,props)
-    local o=Instance.new(class)
-    for k,v in pairs(props or {}) do o[k]=v end
-    o.Parent=p
-    return o
-end
-local gui=bridge.gui
-local alive=true
-local links,images,delays={},{},{}
-local bindings={}
-local function bind(o,key,name)
-    if not bindings[o] then bindings[o]={} end
-    bindings[o][key]=name
-    o[key]=palette[name]
-    return o
-end
-local function seq(kind)
-    if kind=="edge" then
-        return ColorSequence.new({
-            ColorSequenceKeypoint.new(0,palette.pink),ColorSequenceKeypoint.new(.19,palette.shine),
-            ColorSequenceKeypoint.new(.49,palette.line),ColorSequenceKeypoint.new(.81,palette.peach),
-            ColorSequenceKeypoint.new(1,palette.rim)})
-    end
-    if kind=="wash" then return ColorSequence.new(palette.soft,palette.bg) end
-    return ColorSequence.new(palette.pink,palette.peach)
-end
-local function gradient(o,kind,angle)
-    local g=make("UIGradient",o,{Color=seq(kind),Rotation=angle or 30})
-    bindings[g]={gradient=kind}
-    return g
-end
-local function listen(s,fn)
-    table.insert(links,s:Connect(fn))
-end
-gui.DescendantRemoving:Connect(function(o) bindings[o]=nil end)
-local function later(sec,fn)
-    local thread
-    thread=bridge.delay(simple and 0 or sec,function()
-        delays[thread]=nil
-        if alive then fn() end
-    end)
-    delays[thread]=true
-end
-gui.Destroying:Connect(function()
-    alive=false
-    for _,c in ipairs(links) do c:Disconnect() end
-    for th in pairs(delays) do pcall(bridge.cancelTask,th) end
-    for _,im in pairs(images) do if im then im:Destroy() end end
-end)
-local function tween(o,d,props,style,dir,delay)
-    simple=bridge.reduceMotion()
-    if not o.Parent then return end
-    if simple or d==0 then
-        for k,v in pairs(props) do o[k]=v end
-    else
-        local t=bridge.createTween(o,TweenInfo.new(d,style or Enum.EasingStyle.Quint,dir or Enum.EasingDirection.Out,0,false,delay or 0),props)
-        t:Play()
-        return t
-    end
-end
-local function round(o,r)
-    if r and r>0 then make("UICorner",o,{CornerRadius=UDim.new(0,r)}) end
-    return o
-end
-local function stroke(o,name,a,size)
-    local st=make("UIStroke",o,{Transparency=a or 0,Thickness=size or 1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Color=white})
-    if name then bind(st,"Color",name) end
-    return st
-end
-local function box(p,name,x,y,w,h,color,r,z)
-    local o=make("Frame",p,{Name=name,Position=P(x,y),Size=P(w,h),BorderSizePixel=0,BackgroundTransparency=color and 0 or 1,ZIndex=z or 1})
-    if color then bind(o,"BackgroundColor3",color) end
-    return round(o,r)
-end
-local function label(p,value,x,y,w,h,size,c,heavy,align)
-    local o=make("TextLabel",p,{Position=P(x,y),Size=P(w,h),Font=heavy and bold or regular,Text=value,TextSize=size,BackgroundTransparency=1,TextXAlignment=align or Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd,ZIndex=3})
-    return bind(o,"TextColor3",c or "text")
-end
-local middle=Enum.TextXAlignment.Center
-local function button(p,name,value,x,y,w,h,bg,fg,size,r,fn)
-    local o=make("TextButton",p,{Name=name,Text=value,Position=P(x,y),Size=P(w,h),Font=bold,TextSize=size or 15,BackgroundTransparency=bg and 0 or 1,AutoButtonColor=false,BorderSizePixel=0,ZIndex=3})
-    round(o,r)
-    if bg then bind(o,"BackgroundColor3",bg) end
-    bind(o,"TextColor3",fg or "text")
-    if fn then o.Activated:Connect(fn) end
-    return o
-end
-local function primary(p,name,value,x,y,w,h,fn)
-    local o=button(p,name,"",x,y,w,h,nil,"ink",16,15,fn)
-    o.BackgroundTransparency=0;o.BackgroundColor3=white
-    gradient(o,"brand",18)
-    local t=label(o,value,0,0,w,h,16,"ink",true,middle)
-    o.MouseEnter:Connect(function() tween(o,.14,{BackgroundTransparency=.09}) end)
-    o.MouseLeave:Connect(function() tween(o,.14,{BackgroundTransparency=0}) end)
-    return o,t
-end
-local function rise(o,delay,axis,offset)
-    if simple then return end
-    local dst=o.Position
-    o.Position=dst+(axis=="x" and P(offset or 15,0) or P(0,offset or 13))
-    local props={Position=dst}
-    if o:IsA("TextLabel") or o:IsA("TextButton") then props.TextTransparency=o.TextTransparency;o.TextTransparency=1 end
-    if o.BackgroundTransparency<1 then props.BackgroundTransparency=o.BackgroundTransparency;o.BackgroundTransparency=1 end
-    tween(o,.34,props,nil,nil,delay)
-end
-local function runs(i,visit)
-    local shape=shapes[i]
-    local data,at=shape[6],1
-    local function byte()
-        local n=tonumber(data:sub(at,at+1),16)
-        at+=2
-        return n
-    end
-    for row=0,shape[5]-1 do
-        for _=1,byte()/2 do
-            local a,b=byte(),byte()
-            visit(row,a,b)
-        end
-    end
-end
-local canDraw=true
-local function texture(id)
-    if images[id] then return images[id] end
-    if not canDraw then return nil end
-    local im
-    local ok=pcall(function()
-        local W,H=128,128
-        if id~=0 then W=256;H=shapes[id][5] end
-        im=assert(assets:CreateEditableImage({Size=V(W,H)}))
-        local pixels=buffer.create(W*H*4)
-        local function paint(x,y,alpha)
-            buffer.writeu32(pixels,(x+y*W)*4,16777215+16777216*math.clamp(math.floor(alpha+.5),0,255))
-        end
-        if id==0 then
-            for y=0,H-1 do for x=0,W-1 do
-                local dx,dy=math.max(0,math.abs(x-63.5)-15),math.max(0,math.abs(y-63.5)-15)
-                local dist=math.sqrt(dx*dx+dy*dy)-25
-                paint(x,y,dist<0 and 0 or 170*math.exp(-dist*dist/102))
-            end end
-        else
-            runs(id,function(y,a,b) for x=a,b do paint(x,y,255) end end)
-        end
-        im:WritePixelsBuffer(Vector2.zero,V(W,H),pixels)
-        local _=Content.fromObject(im)
-    end)
-    if ok then images[id]=im;return im end
-    if im then im:Destroy() end
-    canDraw=false
-    return nil
-end
-local function plane(holder,id,c,z)
-    local data=shapes[id]
-    local part=box(holder,"Layer"..id,0,0,0,0,nil,nil,z)
-    part.AnchorPoint=center;part.Position=S(data[1],data[2]);part.Size=S(data[3],data[4])
-    local im=texture(id)
-    if im then
-        local pic=make("ImageLabel",part,{ImageContent=Content.fromObject(im),Size=S(1,1),BackgroundTransparency=1,ImageColor3=white})
-        if c=="brand" then gradient(pic,"brand",55) else bind(pic,"ImageColor3",c) end
-    else
-        local step=math.max(1,math.floor(data[5]/30))
-        runs(id,function(row,a,b)
-            if row%step~=0 then return end
-            local tone=c=="brand" and (id==2 and "pink" or "peach") or c
-            local line=box(part,"",0,0,0,0,tone)
-            line.Position=S(a/256,row/data[5])
-            line.Size=U((b-a+1)/256,0,math.min(step,data[5]-row)/data[5],1)
-        end)
-    end
-    return part
-end
-local function emblem(p,x,y,size,sparks)
-    local o=box(p,sparks and "Sparkles" or "Galaxy",x,y,size,size,nil,nil,5)
-    o.AnchorPoint=center
-    local layers={}
-    local order=sparks and {7,6,8} or {3,2,4,1,5}
-    for k,i in ipairs(order) do
-        local part=plane(o,i,if i==1 or i==6 then "pink" elseif i==5 or i==8 then "peach" elseif i==3 then "shine" else "brand",k)
-        layers[k]={part,part.Position,part.Size}
-    end
-    local function play(speed,reset)
-        for k,data in ipairs(layers) do
-            local part,at,sz=unpack(data)
-            local wait=(k==1 and 0 or (k==2 and .13 or k==3 and .16 or .36+(k-4)*.08))*speed
-            if reset then part.Position=S(.5,.5);part.Size=S(0,0);part.Rotation=k%2==0 and -56 or 28 end
-            tween(part,(k==1 and .38 or .54)*speed,{Position=at,Size=sz,Rotation=0},Enum.EasingStyle.Back,nil,wait)
-        end
-    end
-    local function fold()
-        for k,data in ipairs(layers) do
-            tween(data[1],.145,{Position=S(.5,.5),Size=S(0,0):Lerp(data[3],k==1 and .48 or .12),Rotation=34})
-        end
-    end
-    return o,play,fold
-end
-local ramps={}
-local function ramp(radius)
-    local points={}
-    for j=0,12 do
-        local t=j/12
-        local d=math.max(0,math.sqrt((t*42)^2+radius^2)-24)
-        table.insert(points,NumberSequenceKeypoint.new(t,1-math.exp(-d*d/80)))
-    end
-    return NumberSequence.new(points)
-end
-local function halo(base)
-    local glow=texture(0)
-    if glow then
-        local light=make("ImageLabel",base,{Name="Halo",Position=P(-24,-24),Size=U(1,48,1,48),BackgroundTransparency=1,ScaleType=Enum.ScaleType.Slice,SliceCenter=Rect.new(60,60,68,68),ImageContent=Content.fromObject(glow),ImageTransparency=.33,ImageColor3=white})
-        gradient(light,"brand",35)
-    else
-        if not ramps.edge then
-            local keypoints={}
-            for i=0,9 do table.insert(keypoints,NumberSequenceKeypoint.new(i/9,1-math.exp(-(2*i)^2/80))) end
-            ramps.edge=NumberSequence.new(keypoints)
-            for j=0,20 do ramps[j]=ramp((j+.5)*2) end
-        end
-        for i=1,4 do
-            local horizontal=i<=2
-            local light=box(base,"Halo",0,0,1,1,"peach")
-            light.BackgroundTransparency=.74
-            light.Size=horizontal and U(1,-48,0,18) or U(0,18,1,-48)
-            light.Position=({P(24,-18),U(0,24,1,0),P(-18,24),U(1,0,0,24)})[i]
-            make("UIGradient",light,{Rotation=({-90,90,180,0})[i],Transparency=ramps.edge})
-        end
-        for j=0,20 do
-            for row=0,1 do
-                for col=0,1 do
-                    local strip=box(base,"Curve",0,0,42,2,"peach")
-                    strip.BackgroundTransparency=.74
-                    strip.Position=U(col,col==0 and -18 or -24,row,row==0 and 22-2*j or -24+2*j)
-                    make("UIGradient",strip,{Rotation=col==0 and 180 or 0,Transparency=ramps[j]})
-                end
-            end
-        end
-    end
-end
-local function frame(p,name,x,y,w,h,z)
-    local base=box(p,name,x,y,w,h,nil,nil,z)
-    base.AnchorPoint=center
-    halo(base)
-    local card=box(base,"Content",0,0,w,h,"bg",25,2)
-    card.Size=S(1,1)
-    local edge=gradient(stroke(card,nil,.1,1.65),"edge",132)
-    return base,card,edge
-end
-local root=box(gui,"InterfaceViewport",0,0,1080,640,nil,nil,60)
-root.Position=S(.5,.5);root.AnchorPoint=center
-local fit=make("UIScale",root,{Scale=1})
-local function resize()
-    local vp=gui.AbsoluteSize
-    if vp.X<=0 or vp.Y<=0 then return end
-    fit.Scale=math.max(.01,math.min((vp.X-10)/1080,(vp.Y-10)/640,1.34))
-end
-listen(gui:GetPropertyChangedSignal("AbsoluteSize"),resize)
-resize()
-local function scroll(p,name,x,y,w,h)
-    local list=make("ScrollingFrame",p,{Name=name,Position=P(x,y),Size=P(w,h),BorderSizePixel=0,BackgroundTransparency=1,CanvasSize=P(0,0),CanvasPosition=Vector2.zero,ScrollBarThickness=4,ScrollingDirection=Enum.ScrollingDirection.Y,ElasticBehavior=Enum.ElasticBehavior.Never,ZIndex=4})
-    return bind(list,"ScrollBarImageColor3","rim")
-end
-local function inputBox(p,name,placeholder,x,y,w,h,size)
-    local t=make("TextBox",p,{Name=name,Text="",ClearTextOnFocus=false,PlaceholderText=placeholder,Size=P(w,h),Position=P(x,y),BackgroundTransparency=1,TextXAlignment=Enum.TextXAlignment.Left,TextSize=size,Font=regular,ZIndex=6,MultiLine=false})
-    bind(t,"TextColor3","text");bind(t,"PlaceholderColor3","sub")
-    return t
-end
-local function repaint(index)
-    colors(index)
-    for o,props in pairs(bindings) do
-        if o.Parent then
-            for k,v in pairs(props) do
-                if k=="gradient" then o.Color=seq(v) else o[k]=palette[v] end
-            end
-        end
-    end
-    gui:SetAttribute("Theme",theme)
-end
-local function clean(s)
-    return (s:lower():gsub(utf8.charpattern,function(ch)
-        if #ch==1 then return ch end
-        for letter,set in pairs({a="áàâãäÁÀÂÃÄ",e="éèêëÉÈÊË",i="íìîïÍÌÎÏ",o="óòôõöÓÒÔÕÖ",u="úùûüÚÙÛÜ",c="çÇ"}) do
-            if string.find(set,ch,1,true) then return letter end
-        end
-        return ch
-    end))
-end
-local activeModal=nil
-local function openNews()
-    simple=bridge.reduceMotion()
-    if activeModal then return end
-    if #history==1 then
-        for _,entry in ipairs(archive()) do table.insert(history,entry) end
-    end
-    local dim=button(root,"Dim","",0,0,1080,640,"bg","text",14,0)
-    dim.Active=true;dim.ZIndex=60;dim.BackgroundTransparency=1
-    tween(dim,.22,{BackgroundTransparency=.22})
-    local shell,card,rim=frame(root,"Changelog",540,321,940,564,61)
-    local scale=make("UIScale",shell,{Scale=.91})
-    card.Active=true
-    local closing=false
-    local function close()
-        if closing then return end
-        closing=true
-        tween(scale,.19,{Scale=.01},Enum.EasingStyle.Quint,Enum.EasingDirection.In)
-        tween(dim,.2,{BackgroundTransparency=1})
-        later(.21,function()
-            shell:Destroy();dim:Destroy();activeModal=nil
-        end)
-    end
-    activeModal=close
-    local side=box(card,"Timeline",0,0,206,564,"side",25)
-    box(side,"Seam",171,0,35,564,"side")
-    box(side,"Rule",205,10,1,544,"line")
-    local _,intro=emblem(side,42,43,41)
-    label(side,"Silly Hub",72,20,130,46,24,"text",true)
-    label(side,"VERSÕES",26,83,160,26,13,"sub",true)
-    local picker=scroll(side,"Releases",11,119,186,348)
-    primary(side,"Understood","Entendi    ✓",20,490,166,52,close)
-    local page=box(card,"Release",206,0,734,564)
-    local hero=box(page,"Hero",1,1,732,142,nil,24)
-    hero.BackgroundColor3=white;hero.BackgroundTransparency=.1
-    gradient(hero,"wash",32)
-    local small=label(hero,"",32,29,414,26,17,"peach",true)
-    label(hero,"Novidades",30,53,405,60,42,"text",true)
-    local art={}
-    for i=1,3 do
-        local part=box(hero,"Sheet"..i,536,96-(i-1)*20,166,88,nil,nil,i+1)
-        part.AnchorPoint=center
-        plane(part,9,({"line","rim","brand"})[i],1)
-        table.insert(art,part)
-    end
-    local artMark=emblem(art[3],83,44,69)
-    artMark.Size=P(82,49);artMark.Rotation=12
-    for _,part in ipairs(artMark:GetDescendants()) do
-        if part:IsA("ImageLabel") then
-            local g=part:FindFirstChildOfClass("UIGradient")
-            if g then g:Destroy() end
-            bind(part,"ImageColor3","ink")
-        elseif part:IsA("Frame") and part.BackgroundTransparency==0 then bind(part,"BackgroundColor3","ink") end
-    end
-    label(hero,"✦",424,20,35,35,24,"shine",true,middle)
-    label(hero,"✦",617,73,33,33,17,"peach",true,middle)
-    button(page,"Close","×",675,15,40,40,"raised","sub",26,20,close).ZIndex=7
-    local nav=box(page,"HistoryNav",30,146,675,52)
-    local search=inputBox(nav,"Search","Buscar nas 38 versões",0,0,512,46,17)
-    search.Visible=false
-    local body=scroll(page,"Notes",26,203,683,343)
-    local chosen,section,detail,searching=1,1,nil,false
-    local cursor=box(picker,"Selected",1,0,177,44,"soft",13,1)
-    stroke(cursor,"rim",.35)
-    local picks,heights={},{}
-    local underline=box(nav,"Underline",0,49,107,3,"peach",2,3)
-    box(nav,"Divider",0,50,675,1,"line")
-    local summary=button(nav,"Highlights","Destaques",0,0,107,48,nil,"peach",17)
-    local all=button(nav,"All","Todas ("..#history[1][2]..")",120,0,119,48,nil,"sub",17)
-    local back=button(nav,"Back","",0,0,441,47,nil,"peach",17)
-    back.TextXAlignment=Enum.TextXAlignment.Left
-    local searchToggle=button(nav,"SearchToggle","Buscar",540,2,132,42,"surface","peach",16,14)
-    local render
-    local function fan()
-        for i,o in ipairs(art) do
-            o.Position=P(536,115)
-            tween(o,.46,{Position=P(536,96-(i-1)*20)},Enum.EasingStyle.Back,nil,(i-1)*.063)
-        end
-    end
-    local function selectVersion(i,force)
-        local last=chosen
-        chosen=i;detail=nil;section=(i==1 and not force) and 1 or 2
-        searching=false
-        search:ReleaseFocus();search.Text=""
-        if picks[last] then bind(picks[last],"TextColor3","sub") end
-        bind(picks[i],"TextColor3","peach")
-        tween(cursor,.31,{Position=P(1,heights[i])},Enum.EasingStyle.Quint)
-        if heights[i]<picker.CanvasPosition.Y or heights[i]+44>picker.CanvasPosition.Y+348 then
-            picker.CanvasPosition=V(0,math.max(0,heights[i]-70))
-        end
-        fan()
-        render("y",i<last and -1 or 1)
-    end
-    local top=0
-    for i,release in ipairs(history) do
-        if i==2 then label(picker,"ARQUIVO",13,top+8,140,28,12,"sub",true);top+=44 end
-        heights[i]=top
-        local tag=if i==1 then "   Atual" elseif release[1]==VERSION then "   Anterior" else ""
-        local pick=button(picker,"Version"..i,"  •   v"..release[1]..tag,2,top,174,44,nil,"sub",15,11,function() selectVersion(i) end)
-        pick.TextXAlignment=Enum.TextXAlignment.Left
-        picks[i]=pick;top+=46
-    end
-    picker.CanvasSize=P(0,top)
-    local function showTopic(k)
-        detail=k
-        render("x",1)
-    end
-    local function releaseTitle(i)
-        return if i==1 then "Versão "..RELEASE.."  ·  Estável" else "Versão "..history[i][1].."  ·  Arquivo"
-    end
-    local revision=0
-    render=function(axis,direction)
-        revision+=1
-        local token=revision
-        body:ClearAllChildren()
-        body.CanvasPosition=Vector2.zero
-        small.Text=releaseTitle(chosen)
-        local base=chosen==1 and not detail and not searching
-        all.Visible=base;summary.Visible=base;underline.Visible=base
-        bind(summary,"TextColor3",section==1 and "peach" or "sub")
-        bind(all,"TextColor3",section==2 and "peach" or "sub")
-        tween(underline,.26,{Position=P(section==1 and 0 or 120,49),Size=P(section==1 and 107 or 119,3)})
-        search.Visible=searching
-        searchToggle.Text=searching and "Fechar busca" or "Buscar"
-        back.Visible=not base and not searching
-        back.Text=detail and ("‹   "..highlights[detail][2]) or "‹   Voltar à versão atual"
-        local order,y=0,0
-        local function place(row,h)
-            if order<7 then rise(row,order*.032,axis,(direction or 1)*22) end
-            order+=1;y+=h
-        end
-        if base and section==1 then
-            for k,item in ipairs(highlights) do
-                local row=button(body,"Topic"..k,"",0,y,672,83,nil,"text",16,14,function() showTopic(k) end)
-                local tile=box(row,"Tile",2,15,52,52,"raised",15)
-                label(tile,item[1],0,0,52,52,25,k%2==0 and "peach" or "pink",true,middle)
-                label(row,item[2],72,11,550,28,19,"text",true)
-                local desc=label(row,item[3],72,39,554,35,15,"sub")
-                desc.TextWrapped=true
-                label(row,"›",629,14,38,52,26,"peach",true,middle)
-                box(row,"Line",0,82,668,1,"line")
-                place(row,84)
-            end
-            body.CanvasSize=P(0,y)
-            return
-        end
-        local query=searching and clean(search.Text:sub(1,100)) or ""
-        local notes={}
-        if searching and query=="" then
-            notes[1]={text="Digite uma palavra ou uma versão. A busca também inclui o arquivo anterior à 1.0 definitiva."}
-        elseif searching then
-            for i,group in ipairs(history) do
-                local first=true
-                for _,line in ipairs(group[2]) do
-                    if clean(line):find(query,1,true) or query==group[1] or query=="v"..group[1] then
-                        if first then table.insert(notes,{jump=i});first=false end
-                        table.insert(notes,{text=line})
-                    end
-                end
-            end
-        else
-            for _,line in ipairs(detail and highlights[detail][4] or history[chosen][2]) do table.insert(notes,{text=line}) end
-        end
-        if #notes==0 then notes[1]={text="Nenhuma mudança encontrada."} end
-        local index=1
-        local function batch()
-            if not alive or closing or revision~=token then return end
-            local count=0
-            while index<=#notes and count<12 do
-                local entry=notes[index]
-                if entry.jump then
-                    local row=button(body,"ReleaseLink",releaseTitle(entry.jump),0,y,665,46,nil,"peach",17,0,function() selectVersion(entry.jump,true) end)
-                    row.TextXAlignment=Enum.TextXAlignment.Left
-                    place(row,46)
-                else
-                    local h=math.max(26,txt:GetTextSize(entry.text,17,regular,V(621,2000)).Y+8)
-                    local row=box(body,"Note",0,y,669,h+21)
-                    box(row,"Dot",6,20,7,7,"peach",4)
-                    local t=label(row,entry.text,29,10,630,h,17,"text")
-                    t.TextWrapped=true;t.TextTruncate=Enum.TextTruncate.None
-                    box(row,"Line",0,h+20,660,1,"line")
-                    place(row,h+22)
-                end
-                index+=1;count+=1
-            end
-            body.CanvasSize=P(0,y+6)
-            if index<=#notes then later(.02,batch) end
-        end
-        batch()
-    end
-    summary.Activated:Connect(function() if section~=1 then section=1;render("x",-1) end end)
-    all.Activated:Connect(function() if section~=2 then section=2;render("x",1) end end)
-    back.Activated:Connect(function()
-        if detail then detail=nil;render("x",-1) else selectVersion(1) end
-    end)
-    local typing=0
-    search:GetPropertyChangedSignal("Text"):Connect(function()
-        typing+=1
-        local t=typing
-        if searching then later(.12,function() if not closing and searching and typing==t then render("y",1) end end) end
-    end)
-    searchToggle.Activated:Connect(function()
-        searching=not searching;search.Text=""
-        render("x",searching and 1 or -1)
-        if searching then search:CaptureFocus() else search:ReleaseFocus() end
-    end)
-    selectVersion(1);intro(.85,true)
-    tween(scale,.39,{Scale=1},Enum.EasingStyle.Back)
-    tween(rim,.77,{Rotation=326})
-end
-
-local function access(onAccepted)
-    simple=bridge.reduceMotion()
-    local blocker=button(root,"AccessBlocker","",0,0,1080,640,nil,"text",14,0)
-    blocker.ZIndex=31;blocker.Active=true
-    local shell,panel,edge=frame(root,"Access",540,320,784,394,32)
-    local size=make("UIScale",shell,{Scale=.89})
-    local left=box(panel,"Identity",1,1,302,392,"surface",24)
-    box(left,"Seam",270,1,33,388,"surface")
-    local cut=box(panel,"Separator",304,30,1,334,"rim")
-    make("UIGradient",cut,{Rotation=90,Transparency=NumberSequence.new({
-        NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.5,.05),NumberSequenceKeypoint.new(1,1)})})
-    local brand,play=emblem(left,151,158,141)
-    local name=label(left,"Silly Hub",0,234,302,54,36,"text",true,middle)
-    local form=box(panel,"AccessForm",348,52,391,332)
-    local title=label(form,"Ative seu acesso",0,0,390,45,33,"text",true)
-    local caption=label(form,"Digite sua chave de acesso.",0,49,390,30,17,"sub")
-    local field=box(form,"KeyField",0,106,390,60,"surface",16)
-    local rim=stroke(field,"line",0,1.5)
-    local symbol=box(field,"KeySymbol",31,30,26,26,nil,nil,3)
-    symbol.AnchorPoint=center
-    stroke(box(symbol,"Ring",11,1,13,13,nil,9),"peach",0,2.1)
-    local stem=box(symbol,"Stem",0,16,17,2,"peach",1)
-    stem.Rotation=-45
-    box(symbol,"Tooth",2,19,3,5,"peach",1)
-    box(symbol,"Tooth",6,15,3,5,"peach",1)
-    local placeholder=label(field,"Chave de acesso",57,0,260,60,17,"sub")
-    local mask=box(field,"Mask",53,0,280,60,nil,nil,5)
-    mask.ClipsDescendants=true
-    local caret=box(mask,"Caret",2,19,2,22,"peach",1,8)
-    caret.Visible=false
-    local entry=inputBox(field,"Key","",0,0,334,60,17)
-    entry.TextTransparency=1;entry.TextStrokeTransparency=1
-    entry.ShowNativeInput=false
-    local clear=button(field,"Clear","×",335,5,49,50,nil,"sub",22)
-    clear.Visible=false;clear.ZIndex=9
-    local note=label(form,"",1,167,389,36,15,"error")
-    local submit,submitLabel=primary(form,"Submit","Ativar acesso    →",0,205,390,57)
-    local cancel=button(form,"Cancel","Cancelar",0,269,390,51,nil,"sub",17)
-    local phase="ready"
-    local rev=0
-    local amount=0
-    local dots={}
-    local function updateCursor()
-        caret.Visible=entry:IsFocused() and phase=="ready"
-        local pos=entry.CursorPosition
-        if pos<=0 then pos=amount+1 end
-        caret.Position=P(2+math.clamp(pos-1-math.max(0,amount-18),0,18)*15,19)
-    end
-    local editing=false
-    local function update()
-        if editing or phase=="closed" then return end
-        local n=utf8.len(entry.Text) or 0
-        if n>64 then
-            local limit=utf8.offset(entry.Text,65)
-            editing=true;entry.Text=entry.Text:sub(1,limit-1);editing=false
-            n=64
-        end
-        if phase=="error" then
-            rev+=1;phase="ready";note.Text=""
-            tween(field,.06,{Position=P(0,106)})
-            bind(rim,"Color",entry:IsFocused() and "peach" or "line")
-            submitLabel.Text="Ativar acesso    →"
-        end
-        placeholder.Visible=n==0 and not entry:IsFocused()
-        clear.Visible=n>0 and phase=="ready"
-        local prev,endAt=math.min(amount,18),math.min(18,n)
-        for k=endAt+1,prev do
-            local o=dots[k];dots[k]=nil
-            tween(o,.13,{Size=P(0,0),Position=o.Position-P(1,9),BackgroundTransparency=1})
-            later(.15,function() if o.Parent then o:Destroy() end end)
-        end
-        for k=prev+1,endAt do
-            local o=box(mask,"Bullet",10+(k-1)*15,36,1,1,"text",8)
-            o.AnchorPoint=center
-            dots[k]=o
-            tween(o,.18,{Position=P(10+(k-1)*15,30),Size=P(9,9)},Enum.EasingStyle.Back,nil,(k-prev-1)*.008)
-        end
-        if n~=amount then
-            symbol.Rotation=n>amount and 12 or -12
-            tween(symbol,.19,{Rotation=0})
-        end
-        amount=n;updateCursor()
-    end
-    local function wipe()
-        editing=true;entry.Text="";editing=false
-        for _,o in ipairs(dots) do o:Destroy() end
-        table.clear(dots);amount=0;clear.Visible=false;caret.Visible=false
-    end
-    local function reject(empty)
-        phase="error"
-        note.Text=empty and "Digite sua chave de acesso." or "Chave inválida. Tente novamente."
-        submitLabel.Text="Tentar novamente"
-        bind(rim,"Color","error")
-        rise(note,0,"y",4)
-        entry.TextEditable=true;entry:CaptureFocus()
-        clear.Visible=amount>0
-        if not simple then
-            local id=rev
-            for i,offset in ipairs({-6,5,-3,2,0}) do
-                later((i-1)*.052,function()
-                    if rev==id and phase=="error" then tween(field,.052,{Position=P(offset,106)},Enum.EasingStyle.Sine) end
-                end)
-            end
-        end
-    end
-    local function accept()
-        phase="success";wipe();form.Visible=false;cut.Visible=false
-        name.Visible=false;cancel.Visible=false
-        tween(left,.3,{BackgroundTransparency=1})
-        left.Seam.Visible=false
-        tween(brand,.36,{Position=P(391,115),Size=P(93,93)})
-        local done=label(panel,"✓   Acesso liberado",0,185,784,56,30,"peach",true,middle)
-        rise(done,.14)
-        later(.75,function()
-            tween(size,.21,{Scale=0},Enum.EasingStyle.Quint,Enum.EasingDirection.In)
-            later(.23,function()
-                shell:Destroy()
-                blocker:Destroy()
-                onAccepted()
-            end)
-        end)
-    end
-    local function validate()
-        if phase~="ready" and phase~="error" then return end
-        rev+=1
-        local id=rev
-        field.Position=P(0,106)
-        if entry.Text=="" then reject(true);return end
-        local match=bridge.validate(entry.Text)
-        phase="pending";entry.TextEditable=false;entry:ReleaseFocus()
-        note.Text="";clear.Visible=false;bind(rim,"Color","rim")
-        submitLabel.Text="Validando…"
-        later(.43,function()
-            if rev~=id or phase~="pending" then return end
-            if match then accept() else reject(false) end
-        end)
-    end
-    local function dismiss()
-        if phase=="closed" or phase=="success" then return end
-        rev+=1;phase="closed";wipe()
-        entry:ReleaseFocus();form.Visible=false;cut.Visible=false;left.Visible=false
-        local done=label(panel,"Execução cancelada",0,160,784,74,32,"text",true,middle)
-        rise(done,0)
-        later(.45,function() tween(size,.25,{Scale=.001},Enum.EasingStyle.Quint,Enum.EasingDirection.In) end)
-        later(.72,function() bridge.close() end)
-    end
-    entry:GetPropertyChangedSignal("Text"):Connect(update)
-    entry:GetPropertyChangedSignal("CursorPosition"):Connect(updateCursor)
-    entry.Focused:Connect(function()
-        if phase=="ready" then bind(rim,"Color","peach") end
-        placeholder.Visible=false
-        updateCursor()
-    end)
-    entry.FocusLost:Connect(function(enter)
-        if phase=="ready" then bind(rim,"Color","line") end
-        placeholder.Visible=entry.Text==""
-        caret.Visible=false
-        if enter then validate() end
-    end)
-    clear.Activated:Connect(function()
-        if phase=="ready" or phase=="error" then entry.Text="";entry:CaptureFocus() end
-    end)
-    submit.Activated:Connect(validate)
-    cancel.Activated:Connect(dismiss)
-    local esc
-    esc=input.InputBegan:Connect(function(e)
-        if e.KeyCode==Enum.KeyCode.Escape then dismiss() end
-    end)
-    shell.Destroying:Connect(function() esc:Disconnect() end)
-    play(1,true)
-    rise(name,.32)
-    for i,o in ipairs({title,caption,field,submit,cancel}) do rise(o,.15+i*.058) end
-    tween(size,.43,{Scale=1},Enum.EasingStyle.Back)
-    tween(edge,.9,{Rotation=335})
-end
-
--- Host adapters for the supplied interface. Feature pages remain owned by SillyMain.
-local api={Access=access,News=openNews}
-function api.HideNews()
-    if activeModal then activeModal() end
-end
-function api.Loading()
-    local shell,panel,edge=frame(root,"Loading",540,320,650,323,21)
-    local _,play=emblem(panel,325,111,94)
-    label(panel,"Silly Hub",0,173,650,58,40,"text",true,middle)
-    local status=label(panel,"Carregando…",0,237,650,24,15,"sub",false,middle)
-    local rail=box(panel,"Progress",228,280,193,4,"line",3)
-    local fill=box(rail,"Loaded",0,0,1,4,nil,3)
-    fill.BackgroundTransparency=0;fill.BackgroundColor3=white
-    gradient(fill,"brand",0)
-    return {
-        start=function() play(.8,true) end,
-        step=function(message,progress)
-            if not alive or not shell.Parent then return end
-            status.Text=message
-            tween(fill,.16,{Size=P(193*math.clamp(progress,0,1),4)})
-        end,
-        finish=function() shell:Destroy() end,
-    }
-end
-
-local host,logo,stars,sparkle,fold,mover,animateLogo,motionScale
-local fabArt,fabEdge,windowEdge
-local serial=0
-local motionTweens={}
-local openingShell=nil
-local motionActive=false
-local header,pageTitle,contentHost
-local function animate(o,d,props,style,dir,delay)
-    local t=tween(o,d,props,style,dir,delay)
-    if t then table.insert(motionTweens,t) end
-end
-local function sequence(sec,fn)
-    local id=serial
-    later(sec,function() if id==serial and alive then fn() end end)
-end
-local function point(o)
-    local q=o.AbsolutePosition+o.AbsoluteSize*.5-root.AbsolutePosition
-    return P(q.X/fit.Scale,q.Y/fit.Scale)
-end
-local function dock()
-    if host.side.Visible then return point(host.logo) end
-    local q=host.window.AbsolutePosition-root.AbsolutePosition
-    return P(q.X/fit.Scale+40,q.Y/fit.Scale+40)
-end
-local function fly(to,size,duration)
-    local start=mover.Position
-    local mid=U(0,(start.X.Offset+to.X.Offset)*.5,0,math.max(54,(start.Y.Offset+to.Y.Offset)*.5-62))
-    animate(mover,duration*.42,{Position=mid,Rotation=-9,Size=P(69,69)},Enum.EasingStyle.Quad,Enum.EasingDirection.In)
-    sequence(duration*.40,function()
-        animate(mover,duration*.6,{Position=to,Rotation=0,Size=P(size,size)},Enum.EasingStyle.Quart)
-    end)
-end
-function api.Cancel()
-    serial+=1
-    for _,t in ipairs(motionTweens) do pcall(function() t:Cancel() end) end
-    table.clear(motionTweens)
-    if openingShell then openingShell:Destroy();openingShell=nil end
-    if host then
-        mover.Visible=false;logo.Visible=true
-        motionScale.Scale=1
-        host.root.Visible=host.isOpen()
-        host.fab.Visible=true
-        if motionActive then motionActive=false;host.finished() end
-    end
-end
-function api.Attach(value)
-    host=value
-    for _,child in ipairs(host.window:GetChildren()) do
-        if child:IsA("UIGradient") or child:IsA("UIStroke") then child:Destroy()
-        elseif child:IsA("UICorner") then child.CornerRadius=UDim.new(0,25) end
-    end
-    bind(host.window,"BackgroundColor3","bg")
-    windowEdge=gradient(stroke(host.window,nil,.1,1.65),"edge",132)
-    halo(host.window)
-    for _,child in ipairs(host.side:GetChildren()) do
-        if child:IsA("UIGradient") then child:Destroy() end
-    end
-    bind(host.side,"BackgroundColor3","side")
-    host.side.BackgroundTransparency=0
-    contentHost=box(host.window,"FeatureContent",0,80,0,0,nil,nil,2)
-    contentHost.Size=U(1,0,1,-80)
-    host.content.Parent=contentHost
-    header=box(host.window,"Header",106,15,815,60,nil,nil,3)
-    pageTitle=label(header,host.title(),10,3,400,40,30,"text",true)
-    label(header,"Silly Hub   /   Interface v"..VERSION,12,41,400,20,14,"sub")
-    local news=button(header,"History","Novidades",568,9,173,47,"surface","peach",16,17,openNews)
-    news.AnchorPoint=V(1,0);news.Position=U(1,-67,0,9)
-    local minimize=button(header,"Minimize","−",756,9,52,47,"raised","text",24,17,host.minimize)
-    minimize.AnchorPoint=V(1,0);minimize.Position=U(1,0,0,9)
-    pageTitle.Size=U(1,-255,0,40)
-    if host.drag then host.drag(header) end
-    local function headerSize()
-        local width=host.side.Size.X.Offset
-        header.Position=P(width+20,15)
-        header.Size=U(1,-width-44,0,60)
-    end
-    listen(host.side:GetPropertyChangedSignal("Size"),headerSize)
-    headerSize()
-    for _,child in ipairs(host.logo:GetChildren()) do
-        if child:IsA("GuiObject") then child:Destroy() end
-    end
-    bind(host.logo,"BackgroundColor3","raised")
-    logo=emblem(host.logo,26,26,50)
-    local ic=host.indicator:FindFirstChildOfClass("UIGradient")
-    if ic then ic:Destroy() end
-    bind(host.indicator,"BackgroundColor3","soft")
-    host.indicator.BackgroundTransparency=0
-    stroke(host.indicator,"rim",.25)
-    bind(host.indicatorBar,"BackgroundColor3","peach")
-    -- Preserve the existing input surface, photo hold and drag callbacks.
-    fabArt=make("CanvasGroup",host.fabButton,{Name="InterfaceStars",Size=S(1,1),BackgroundTransparency=1,ZIndex=4})
-    stars,sparkle,fold=emblem(fabArt,0,0,51,true)
-    stars.Position=S(.5,.5);stars.Size=S(.75,.75)
-    fabEdge=gradient(stroke(host.fabButton,nil,.02,2),"edge",35)
-    halo(host.fab)
-    mover,animateLogo=emblem(root,540,320,92)
-    mover.ZIndex=30;mover.Visible=false
-    host.clip.AnchorPoint=center;host.clip.Position=S(.5,.5)
-    motionScale=make("UIScale",host.clip,{Name="InterfaceMotion",Scale=1})
-    listen(host.fabButton.MouseEnter,function()
-        if not host.busy() then tween(stars,.17,{Rotation=8,Size=S(.81,.81)}) end
-    end)
-    listen(host.fabButton.MouseLeave,function() tween(stars,.18,{Rotation=0,Size=S(.75,.75)}) end)
-end
-function api.Select()
-    if not host then return end
-    pageTitle.Text=host.title()
-    local focused=host.focused()
-    header.Visible=not focused
-    contentHost.Position=P(0,focused and 0 or 80)
-    contentHost.Size=U(1,0,1,focused and 0 or -80)
-end
-function api.ApplyFab(alpha)
-    if not host then return end
-    host.legacyFab.mark.Visible=false;host.legacyFab.glow.Visible=false
-    host.legacyFab.outerGlow.Transparency=1
-    host.legacyFab.stroke.Transparency=1
-    host.legacyFab.fillGrad.Enabled=false
-    bind(host.fabButton,"BackgroundColor3","raised")
-    fabArt.GroupTransparency=1-alpha
-    fabEdge.Parent.Transparency=1-.98*alpha
-end
-function api.Motion(opening,first)
-    simple=bridge.reduceMotion()
-    api.Cancel()
-    if not host then return false end
-    motionActive=true
-    host.started(opening,first and not simple)
-    if simple then
-        host.root.Visible=opening
-        motionActive=false;host.finished()
-        return false
-    end
-    local function reveal()
-        host.root.Visible=true;logo.Visible=true
-        motionScale.Scale=.962
-        animate(motionScale,.34,{Scale=1})
-        windowEdge.Rotation=115;tween(windowEdge,.48,{Rotation=330})
-        host.reveal()
-    end
-    local function complete()
-        mover.Visible=false;logo.Visible=true
-        motionScale.Scale=1;host.root.Visible=opening
-        motionActive=false;host.finished()
-    end
-    if first then
-        host.root.Visible=false;host.fab.Visible=false
-        local splash,surface,edge=frame(root,"Opening",540,320,650,323,21)
-        openingShell=splash
-        surface.BackgroundTransparency=0;surface.BackgroundColor3=white
-        bindings[surface]=nil;gradient(surface,"wash",28)
-        local pop=make("UIScale",splash,{Scale=.89})
-        animate(pop,.41,{Scale=1},Enum.EasingStyle.Back)
-        tween(edge,1.2,{Rotation=333})
-        mover.Position=P(540,314);mover.Size=P(112,112);mover.Visible=true
-        mover.Rotation=0;animateLogo(1,true)
-        local mask=box(surface,"Reveal",241,112,0,90)
-        mask.ClipsDescendants=true
-        local name=label(mask,"Silly Hub",0,0,312,90,62,"text",true)
-        local rail=box(surface,"Progress",228,236,193,4,"line",3)
-        rail.Visible=false
-        local fill=box(rail,"Loaded",0,0,1,4,nil,3)
-        fill.BackgroundTransparency=0;fill.BackgroundColor3=white
-        gradient(fill,"brand",0)
-        sequence(.76,function()
-            animate(mover,.57,{Position=P(397,314),Size=P(86,86)},Enum.EasingStyle.Quart,Enum.EasingDirection.InOut)
-            animate(mask,.54,{Size=P(312,90)},nil,nil,.26)
-            rail.Visible=true
-            animate(fill,.97,{Size=P(193,4)},Enum.EasingStyle.Sine,Enum.EasingDirection.InOut)
-        end)
-        sequence(1.8,function()
-            animate(name,.2,{TextTransparency=1,Position=P(-16,0)})
-            animate(rail,.2,{BackgroundTransparency=1});animate(fill,.2,{BackgroundTransparency=1})
-        end)
-        sequence(2.04,function()
-            mask.Visible=false;rail.Visible=false
-            local size=host.root.AbsoluteSize/fit.Scale
-            animate(splash,.58,{Position=point(host.root),Size=P(size.X,size.Y)},Enum.EasingStyle.Quart,Enum.EasingDirection.InOut)
-            fly(dock(),50,.6)
-        end)
-        sequence(2.65,function()
-            splash:Destroy();openingShell=nil;mover.Visible=false
-            reveal();host.fab.Visible=true;sparkle(.58,true)
-            sequence(.44,complete)
-        end)
-    else
-        tween(fabEdge,.45,{Rotation=opening and 330 or 32})
-        fold();sequence(.14,function() sparkle(.5,false) end)
-        mover.Position=opening and point(host.fab) or dock()
-        mover.Size=opening and P(32,32) or P(50,50)
-        mover.Visible=true;logo.Visible=false
-        if opening then
-            host.root.Visible=false
-            animateLogo(.45,true)
-            fly(dock(),50,.46)
-            sequence(.45,function() mover.Visible=false;reveal() end)
-            sequence(.80,complete)
-        else
-            host.root.Visible=true
-            fly(point(host.fab),19,.51)
-            animate(motionScale,.25,{Scale=.015},Enum.EasingStyle.Quint,Enum.EasingDirection.In)
-            sequence(.25,function() host.root.Visible=false end)
-            sequence(.51,function() sparkle(.4,true);complete() end)
-        end
-    end
-    return true
-end
-return api
-
-end
-
 local function SillyMain(session)
 	session.started = os.clock()
 
@@ -1297,8 +22,9 @@ if type(restartEnvelope) == "table" then
 end
 local requestThemeReload
 
-local VERSION = "1.2"
-local INTERFACE_RELEASE = "1.0"
+local VERSION = "1.0"
+local RELEASE = "1.0 definitiva"
+local ACCESS_KEY = "shinobunii"
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -1565,7 +291,7 @@ local F = {
 }
 
 local Prefs = {
-	sidebarCollapsed = true,
+	sidebarCollapsed = false,
 	remember = true,
 	openOnStart = true,
 	reduceMotion = false,
@@ -1584,7 +310,6 @@ local Prefs = {
 	shotHide = 2,
 	hiddenPresets = {},
 	lastVersion = "",
-	lastInterfaceVersion = "",
 	keyOk = "",
 	theme = "classic",
 }
@@ -3162,6 +1887,8 @@ local function make(class, props, children)
 		for k, v in pairs(props) do
 			if k == "Parent" then
 				parent = v
+			elseif class == "TextBox" and k == "CursorColor3" then
+				-- CursorColor3 is not a Roblox TextBox property; ignore legacy UI configs.
 			else
 				inst[k] = v
 			end
@@ -3570,14 +2297,6 @@ local Gui = make("ScreenGui", {
 session.owner = Gui
 local mountedVia = mount(Gui)
 G.MountedVia = mountedVia
-G.Interface = createSillyInterface({
-    gui=Gui, theme=({classic=1,charcoal=2,glass=3,rose=4})[Prefs.theme],
-    reduceMotion=function() return Prefs.reduceMotion or G.performanceReduceMotion end,
-    delay=G.delay, cancelTask=G.cancel, createTween=G.createTween,
-    validate=function(value) return string.lower((value:gsub("%s", ""))) == "buu" end,
-    close=destroyAll,
-})
-Gui:SetAttribute("InterfaceVersion",INTERFACE_RELEASE)
 G.GlassDimmer = make("Frame", {
 	Name = "LiquidGlassBackdropTint", Size = UDim2.fromScale(1, 1), Position = UDim2.fromScale(0, 0),
 	BackgroundColor3 = rgb(3, 3, 4), BackgroundTransparency = 1, BorderSizePixel = 0,
@@ -3791,14 +2510,191 @@ end
 local setOpen
 
 local Splash = {}
-if G.IsThemeRestart then
-    function Splash.step(_, progress)
-        local transition=G.RestartEnvelope.transition
-        if not Destroyed and transition and transition.layer.Parent then transition.advance(progress) end
-    end
-else
-    Splash=G.Interface.Loading()
-end
+Ext.run(function()
+	if G.IsThemeRestart then
+		function Splash.step(_, progress)
+			local transition = G.RestartEnvelope.transition
+			if Destroyed or not transition or not transition.layer.Parent then return end
+			transition.advance(progress)
+		end
+		return
+	end
+
+	local overlay = make("Frame", {
+		Name = "Splash", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.Bg,
+		BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 50, Parent = Gui,
+	})
+	make("UIGradient", {
+		Rotation = 28,
+		Color = ColorSequence.new({
+			CSK(0, C.Side:Lerp(C.Peach, 0.10)),
+			CSK(0.52, C.Bg),
+			CSK(1, C.Surface:Lerp(C.Pink, 0.08)),
+		}),
+		Transparency = NumberSequence.new({NSK(0, 0.10), NSK(0.55, 0.02), NSK(1, 0.12)}),
+		Parent = overlay,
+	})
+
+	local card = make("Frame", {
+		Name = "StartupCard", AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(640, 304),
+		BackgroundColor3 = C.Side, BackgroundTransparency = 0.04,
+		BorderSizePixel = 0, ZIndex = 51, Parent = overlay,
+	}, {corner(27)})
+	local fit = make("UIScale", {Scale = 1, Parent = card})
+	local function fitCard()
+		local vp = viewportSize()
+		fit.Scale = math.max(0.48, math.min(1, (vp.X - 36) / 640, (vp.Y - 36) / 304))
+	end
+	fitCard()
+	track(overlay:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitCard))
+
+	local glow = stroke(C.Peach, 9, 0.82); glow.Parent = card
+	local rim = stroke(C.White, 1.5, 0.16); rim.Parent = card
+	make("UIGradient", {Color = G.BRAND, Rotation = 135, Parent = rim})
+	make("UIGradient", {
+		Rotation = 20,
+		Color = ColorSequence.new(C.Surface2:Lerp(C.Pink, 0.16), C.Bg:Lerp(C.Side, 0.7)),
+		Parent = card,
+	})
+	local sheen = make("Frame", {
+		Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 0, 105),
+		BackgroundColor3 = C.White, BackgroundTransparency = 0.94,
+		BorderSizePixel = 0, ZIndex = 52, Parent = card,
+	}, {corner(25)})
+	make("UIGradient", {
+		Rotation = 90,
+		Transparency = NumberSequence.new({NSK(0, 0.40), NSK(0.55, 0.90), NSK(1, 1)}),
+		Parent = sheen,
+	})
+
+	local logoOrbit = make("Frame", {
+		Name = "LogoOrbit", AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromOffset(128, 136), Size = UDim2.fromOffset(128, 128),
+		BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 53, Parent = card,
+	}, {corner("full"), stroke(C.Peach, 1.1, 0.70)})
+	local orbitInner = make("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.78, 0.78), BackgroundTransparency = 1,
+		BorderSizePixel = 0, ZIndex = 53, Parent = logoOrbit,
+	}, {corner("full"), stroke(C.Pink, 1, 0.78)})
+	local logo = make("ImageLabel", {
+		Name = "StartupLogo", AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromOffset(128, 136), Size = UDim2.fromOffset(92, 92),
+		BackgroundTransparency = 1, Image = Ext.iconId("sidebar_galaxy") or "",
+		ImageColor3 = C.White, ScaleType = Enum.ScaleType.Fit,
+		ZIndex = 55, Parent = card,
+	}, {make("UIGradient", {Rotation = 55, Color = ColorSequence.new(C.Pink, C.Peach)})})
+	if logo.Image == "" then
+		logo:Destroy()
+		local fallback = Ext.icon(card, "sparkle", 72, C.Peach)
+		if fallback then
+			fallback.Name = "StartupLogoFallback"
+			fallback.Position = UDim2.fromOffset(128, 136)
+			fallback.ZIndex = 55
+			logo = fallback
+		end
+	end
+	local ringScale = make("UIScale", {Parent = logoOrbit})
+	local logoScale = make("UIScale", {Parent = logo})
+
+	local title = text({
+		Name = "StartupTitle", Text = "Silly Hub", Font = F.Heavy, TextSize = 42,
+		TextColor3 = C.Text, Position = UDim2.fromOffset(230, 78),
+		Size = UDim2.new(1, -260, 0, 58), ZIndex = 55, Parent = card,
+	})
+	local releaseText = text({
+		Text = RELEASE, Font = F.Semi, TextSize = 15, TextColor3 = C.Sub,
+		Position = UDim2.fromOffset(233, 139), Size = UDim2.new(1, -270, 0, 24),
+		ZIndex = 55, Parent = card,
+	})
+	local status = text({
+		Name = "StartupStatus", Text = "Preparando a interface...", Font = F.Reg,
+		TextSize = 13, TextColor3 = C.Sub, Position = UDim2.fromOffset(233, 187),
+		Size = UDim2.new(1, -310, 0, 22), ZIndex = 55, Parent = card,
+	})
+	local pct = text({
+		Text = "0%", Font = F.Bold, TextSize = 14, TextColor3 = C.Peach,
+		TextXAlignment = Enum.TextXAlignment.Right, Position = UDim2.new(1, -78, 0, 187),
+		Size = UDim2.fromOffset(52, 22), ZIndex = 55, Parent = card,
+	})
+	local rail = make("Frame", {
+		Name = "StartupProgress", Position = UDim2.fromOffset(233, 220),
+		Size = UDim2.new(1, -310, 0, 5), BackgroundColor3 = C.Surface2,
+		BorderSizePixel = 0, ZIndex = 55, Parent = card,
+	}, {corner("full")})
+	local fill = make("Frame", {
+		Name = "StartupProgressFill", Size = UDim2.fromScale(0, 1),
+		BackgroundColor3 = C.Peach, BorderSizePixel = 0, ZIndex = 56, Parent = rail,
+	}, {corner("full"), make("UIGradient", {Color = G.BRAND, Rotation = 0})})
+	local bottomLine = make("Frame", {
+		Position = UDim2.fromOffset(233, 250), Size = UDim2.new(1, -310, 0, 1),
+		BackgroundColor3 = C.Stroke, BackgroundTransparency = 0.35,
+		BorderSizePixel = 0, ZIndex = 55, Parent = card,
+	})
+
+	local motion = {}
+	local function animate(obj, duration, repeatCount, reverses, props, style)
+		if Prefs.reduceMotion then return end
+		local tw = G.createTween(obj, TweenInfo.new(duration, style or EASE.Sine, DIR.InOut, repeatCount or 0, reverses or false), props)
+		table.insert(motion, tw); tw:Play()
+	end
+	function Splash.start()
+		if Destroyed or not overlay.Parent then return end
+		tween(overlay, 0.22, {BackgroundTransparency = 0.10}, EASE.Sine)
+		fit.Scale = Prefs.reduceMotion and fit.Scale or 0.91
+		tween(fit, 0.42, {Scale = 1}, EASE.Back)
+		title.TextTransparency = 1; title.Position = UDim2.fromOffset(246, 78)
+		releaseText.TextTransparency = 1; status.TextTransparency = 1; pct.TextTransparency = 1
+		tween(title, 0.34, {TextTransparency = 0, Position = UDim2.fromOffset(230, 78)}, EASE.Quint)
+		tween(releaseText, 0.34, {TextTransparency = 0}, EASE.Sine)
+		tween(status, 0.34, {TextTransparency = 0}, EASE.Sine)
+		tween(pct, 0.34, {TextTransparency = 0}, EASE.Sine)
+		if not Prefs.reduceMotion then
+			animate(logoOrbit, 10, -1, false, {Rotation = 360}, EASE.Linear)
+			animate(orbitInner, 7, -1, false, {Rotation = -360}, EASE.Linear)
+			animate(logoScale, 0.85, -1, true, {Scale = 1.09}, EASE.Sine)
+			animate(ringScale, 1.2, -1, true, {Scale = 1.035}, EASE.Sine)
+		end
+	end
+	function Splash.useLogo()
+		local asset = Ext.iconId("sidebar_galaxy")
+		if asset and logo and logo.Parent and logo:IsA("ImageLabel") then logo.Image = asset end
+	end
+	function Splash.step(msg, p)
+		if Destroyed or not overlay.Parent then return end
+		p = math.clamp(tonumber(p) or 0, 0, 1)
+		status.Text = T(msg)
+		pct.Text = math.floor(p * 100 + 0.5) .. "%"
+		tween(fill, 0.17, {Size = UDim2.fromScale(p, 1)}, EASE.Sine)
+		if p < 1 and not Prefs.reduceMotion then
+			local angle = p * math.pi * 3
+			twinkle(card, UDim2.fromOffset(128 + math.cos(angle) * 86, 136 + math.sin(angle) * 62),
+				{size = 11, rise = 10, color = C.Peach})
+		end
+		task.wait()
+	end
+	function Splash.finish()
+		if Destroyed or not overlay.Parent then return end
+		Splash.step("Tudo pronto", 1)
+		for _, animation in ipairs(motion) do pcall(function() animation:Cancel() end) end
+		if Prefs.openOnStart and not Prefs.reduceMotion then
+			G.Boot.splash = overlay
+			G.Boot.splashLogo = logo
+			return
+		end
+		if Prefs.reduceMotion then overlay:Destroy(); return end
+		tween(fit, 0.20, {Scale = 0.96}, EASE.Sine, DIR.In)
+		tween(overlay, 0.24, {BackgroundTransparency = 1}, EASE.Sine)
+		for _, obj in ipairs(card:GetDescendants()) do
+			if obj:IsA("TextLabel") then tween(obj, 0.16, {TextTransparency = 1})
+			elseif obj:IsA("ImageLabel") then tween(obj, 0.16, {ImageTransparency = 1})
+			elseif obj:IsA("UIStroke") then tween(obj, 0.16, {Transparency = 1})
+			elseif obj:IsA("GuiObject") then tween(obj, 0.16, {BackgroundTransparency = 1}) end
+		end
+		G.delay(0.25, function() if overlay.Parent then overlay:Destroy() end end)
+	end
+end)
 
 if not G.IsThemeRestart then Splash.start() end
 Splash.step("Carregando tema e fontes", 0.12)
@@ -11087,12 +9983,12 @@ local function toast(msg, color)
 end
 Hooks.toast = toast
 
-G.WIN_W, G.WIN_H = 949, 568
+G.WIN_W, G.WIN_H = 1060, (Env.touch and 520 or 640)
 G.MM2Only = false
 G.NormalWindowSize = Vector2.new(G.WIN_W,G.WIN_H)
-G.Side = { expanded = 220, compact = 85, labelX = 64 }
+G.Side = { expanded = 220, compact = Env.touch and 80 or 72, labelX = 64 }
 G.HEAD_H = 100
-G.TAB_H, G.TAB_GAP = 60, 19
+G.TAB_H, G.TAB_GAP = (Env.touch and 46 or 54), (Env.touch and 4 or 5)
 
 G.SUBBAR_TOP = 14
 G.SUBBAR_H = Env.touch and 64 or 60
@@ -11192,6 +10088,7 @@ G.FitScale = make("UIScale", { Parent = Root })
 G.WindowClip = make("Frame", { Name="WindowClip", Size=UDim2.fromScale(1,1),
 	BackgroundTransparency=1, BorderSizePixel=0, ClipsDescendants=false, Parent=Root })
 G.Holder = make("Frame", { Size = UDim2.fromOffset(G.WIN_W,G.WIN_H), BackgroundTransparency = 1, Parent = G.WindowClip })
+G.WindowMotionScale = make("UIScale", { Scale = 1, Parent = G.Holder })
 
 G.Shadows = {}
 for _, s in ipairs({ { 8, 10, 0.86 }, { 22, 26, 0.92 }, { 42, 48, 0.96 } }) do
@@ -11214,6 +10111,13 @@ local Window = make("Frame", {
 	BorderSizePixel = 0,
 	Parent = G.Holder,
 }, { corner(22), stroke(C.Stroke, 1.1, 0.42) })
+local windowGlow = stroke(C.Peach, 8, 0.84)
+windowGlow.Name = "SillyWindowOuterGlow"
+windowGlow.Parent = Window
+local windowRim = stroke(C.White, 1.45, 0.12)
+windowRim.Name = "SillyWindowLuminousRim"
+windowRim.Parent = Window
+make("UIGradient", {Rotation = 132, Color = G.BRAND, Parent = windowRim})
 G.Boot.window = Window
 
 G.GlassDimmer.Parent = Window
@@ -11281,11 +10185,11 @@ Ext.run(function()
 	}, {corner(13)})
 	side.logo=logo
 	if Ext.iconId("sidebar_galaxy") then
-		make("ImageLabel", {
+		side.logoMark = make("ImageLabel", {
 			Name="SillyHubLogo", Image=Ext.iconId("sidebar_galaxy"), ScaleType=Enum.ScaleType.Fit,
 			AnchorPoint=Vector2.new(0.5,0.5), Position=UDim2.fromScale(0.5,0.5),
 			BackgroundTransparency=1, ImageColor3 = C.White, Size=UDim2.fromScale(0.96,0.96), Parent=logo,
-		}, {make("UIGradient",{Rotation=55, Color=ColorSequence.new(C.Pink,C.Peach)})})
+		}, {make("UIGradient",{Rotation=55, Color=G.BRAND})})
 	elseif not Ext.icon(logo, "lightning", 33, C.Pink) then
 		local mark = sparkleShape(logo, 28, C.Pink)
 		mark.Position = UDim2.fromScale(0.5,0.5)
@@ -11555,7 +10459,6 @@ local GLYPH = {
 	universal = "globe", murder = "knife", camera = "camera",
 }
 local function navIconColor(accent, selected)
-	if G.Interface then return selected and C.Peach or C.Sub end
 	if Prefs.theme == "charcoal" then
 		return selected and C.Text or C.Dim
 	elseif Prefs.theme == "glass" then
@@ -12088,8 +10991,8 @@ function Ext.slideNavContent(target, dx, dy, fade, instant)
 	local origin = target.Position
 	local motion = {target=target,origin=origin,fade=fade}
 	G.navContentMotion = motion
-	target.Position = origin + UDim2.fromOffset(dx*54,dy*35)
-	local goal = {Position=origin}
+	target.Position = origin + UDim2.fromOffset(dx*10,dy*10)
+	local goal = {Position=origin-UDim2.fromOffset(dx*2,dy*2)}
 	if fade then target.GroupTransparency=0 end
 	local function settle()
 		if Destroyed or G.navContentMotion~=motion or not target.Parent then return end
@@ -12099,7 +11002,7 @@ function Ext.slideNavContent(target, dx, dy, fade, instant)
 			if state==Enum.PlaybackState.Completed and G.navContentMotion==motion then G.navContentMotion=nil end
 		end) else G.navContentMotion=nil end
 	end
-	local animation=tween(target,0.29,goal,EASE.Quint,DIR.Out)
+	local animation=tween(target,0.19,goal,EASE.Cubic,DIR.Out)
 	motion.animation=animation
 	if animation then animation.Completed:Once(function(state)
 		if state==Enum.PlaybackState.Completed then settle() end
@@ -12107,33 +11010,29 @@ function Ext.slideNavContent(target, dx, dy, fade, instant)
 end
 
 function Ext.navPill(pill,state,position,size,duration,direction,extra,vertical)
-    if state.animation then state.animation:Cancel() end
-    state.revision=(state.revision or 0)+1
-    local revision=state.revision
-    local targetSize=size or state.restSize or pill.Size
-    state.restSize=targetSize
-    local goal=table.clone(extra or {})
-    goal.Position=position;goal.Size=targetSize
-    local parentSize=pill.Parent.AbsoluteSize
-    local function pixel(value)
-        return vertical and value.Y.Scale*parentSize.Y+value.Y.Offset
-            or value.X.Scale*parentSize.X+value.X.Offset
-    end
-    local distance=pixel(position)-pixel(pill.Position)
-    if duration==0 or Prefs.reduceMotion or G.performanceReduceMotion or math.abs(distance)<1 then
-        for key,value in pairs(goal) do pill[key]=value end
-        state.animation=nil;return
-    end
-    local extent=math.min(pixel(targetSize)*.35,math.abs(distance)*.24)
-    local offset=vertical and UDim2.fromOffset(0,extent) or UDim2.fromOffset(extent,0)
-    local mid=pill.Position:Lerp(position,.53)-(vertical and UDim2.fromOffset(0,extent/2) or UDim2.fromOffset(extent/2,0))
-    state.animation=tween(pill,.125,{Position=mid,Size=targetSize+offset},EASE.Quad,DIR.In)
-    G.delay(.12,function()
-        if Destroyed or not pill.Parent or state.revision~=revision then return end
-        state.animation=tween(pill,.24,goal,EASE.Back,DIR.Out)
-    end)
+	local previous=state.animation
+	state.animation=nil
+	if previous then previous:Cancel() end
+	if size then pill.Size=size end
+	local goal=table.clone(extra or {})
+	local distance=direction~=0 and duration>0 and 2 or 0
+	if Prefs.reduceMotion or G.performanceReduceMotion then distance=0 end
+	local shift=distance*direction
+	goal.Position=position+UDim2.fromOffset(vertical and 0 or shift,vertical and shift or 0)
+	local first=tween(pill,math.min(.19,duration),goal,EASE.Cubic,DIR.Out)
+	state.animation=first
+	if not first then pill.Position=position return end
+	first.Completed:Once(function(status)
+		if state.animation~=first then return end
+		state.animation=nil
+		if status~=Enum.PlaybackState.Completed or Destroyed or not pill.Parent or shift==0 then return end
+		local settle=tween(pill,.14,{Position=position},EASE.Sine,DIR.Out)
+		state.animation=settle
+		if settle then settle.Completed:Once(function()
+			if state.animation==settle then state.animation=nil end
+		end) end
+	end)
 end
-
 G.sideMotion={}
 
 function Ext.subBar(cfg)
@@ -12167,12 +11066,7 @@ function Ext.subBar(cfg)
 			Transparency = NumberSequence.new(0.035, 0.16),
 		}),
 	})
-	for _,node in ipairs(f:GetChildren()) do
-        if node:IsA("UIGradient") then node:Destroy()
-        elseif node:IsA("UICorner") then node.CornerRadius=UDim.new(0,28) end
-    end
-    f.BackgroundColor3=C.Side
-    local initialAccent = C.Peach
+	local initialAccent = (cfg.items[1] and cfg.items[1].accent) or cfg.accent or C.Salmon
 	local pillStroke = stroke(initialAccent, 1.15, 0.38)
 	local pillGradient = make("UIGradient", {
 		Rotation = 0,
@@ -12270,11 +11164,10 @@ function Ext.subBar(cfg)
 			for _,p in ipairs(it.fg) do tween(p,d,{BackgroundColor3=color}) end
 			for _,p in ipairs(it.holes) do tween(p,d,{BackgroundColor3=C.Surface2}) end
 			if selected then
-				local activeAccent=C.Peach
+				local activeAccent=Prefs.theme=="classic" and (it.accent or C.Salmon) or C.Pink
 				pillStroke.Color=activeAccent
-				pillGradient.Color=ColorSequence.new(C.White,C.White)
-                pillGradient.Transparency=NumberSequence.new(0)
-				Ext.navPill(pill,pillMotion,itemPosition(k,3),itemSize(3),d,previous==0 and 0 or math.sign(i-previous),{BackgroundColor3=C.Surface2:Lerp(activeAccent,0.16)})
+				pillGradient.Color=ColorSequence.new(activeAccent:Lerp(C.Surface2,0.34),C.Surface2:Lerp(activeAccent,0.26))
+				Ext.navPill(pill,pillMotion,itemPosition(k,3),itemSize(3),d,previous==0 and 0 or math.sign(i-previous),{BackgroundColor3=C.Surface2:Lerp(activeAccent,0.26)})
 			end
 		end
 	end
@@ -12636,7 +11529,6 @@ selectTab = function(i, instant)
 	local prev = G.CurrentTab
 	if prev==G.TI.home then G.Side.cancelExit() end
 	G.CurrentTab = i
-	if G.Interface then G.Interface.Select() end
 	local deferHome = i == G.TI.home and G.Boot.active and
 		((G.RestartUiState and G.RestartUiState.wasOpen == false) or (not G.RestartUiState and not Prefs.openOnStart))
 	if not deferHome then G.mountPage(i) end
@@ -12680,12 +11572,12 @@ selectTab = function(i, instant)
 		if settingsIndex then G.SettingsNav.Set(settingsIndex, instant == true) end
 	end
 	local d = instant and 0 or 0.4
-	local indicatorAccent = C.Surface2:Lerp(C.Peach,0.16)
+	local indicatorAccent = Prefs.theme == "classic" and (GROUPS[g].accent or C.Salmon) or C.Pink
 	if not sameGroup or instant then
 		Ext.navPill(G.Indicator,G.sideMotion,UDim2.fromOffset(0,(g-1)*(G.TAB_H+G.TAB_GAP)),nil,d,
 			pg and math.sign(g-pg) or 0,{BackgroundColor3=indicatorAccent},true)
 	end
-tween(G.IndicatorBar, d, { BackgroundColor3 = C.Peach })
+tween(G.IndicatorBar, d, { BackgroundColor3 = indicatorAccent })
 	for gi, ui in ipairs(G.MainUI) do
 		local sel = gi == g
 		if sel then tween(ui.btn, d * 0.4, {BackgroundTransparency=1}) end
@@ -29096,6 +27988,8 @@ if not FabUI.glow then
 	FabUI.glow.ZIndex = 1
 end
 FabUI.press = make("UIScale", { Parent = G.FabBtn })
+FabUI.markScale = make("UIScale", {Parent = FabUI.mark})
+FabUI.glowScale = make("UIScale", {Parent = FabUI.glow})
 
 do
 	local wave=make("Frame",{Name="FabPulse",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),
@@ -29156,6 +28050,60 @@ Ext.run(function()
 		if splash and splash.Parent then splash:Destroy() end
 	end
 	local function smooth(t) t=math.clamp(t,0,1); return t*t*(3-2*t) end
+
+	local brandMotionSerial = 0
+	local brandMover
+	local function objectCenter(obj)
+		if not obj or not obj.Parent then return nil end
+		return obj.AbsolutePosition + obj.AbsoluteSize * 0.5
+	end
+	local function transferBrand(opening, first)
+		if Destroyed or Prefs.reduceMotion or G.performanceReduceMotion then return end
+		local logo = G.Side and G.Side.logoMark
+		local fabButton = G.FabBtn
+		if not (logo and logo.Parent and fabButton and fabButton.Parent) then return end
+		local splashLogo = first and G.Boot.splashLogo or nil
+		local source = splashLogo and splashLogo.Parent and splashLogo or (opening and fabButton or logo)
+		local destination = opening and logo or fabButton
+		local from = objectCenter(source)
+		local to = objectCenter(destination)
+		if not from or not to then return end
+		brandMotionSerial += 1
+		local serial = brandMotionSerial
+		if brandMover then brandMover:Destroy(); brandMover = nil end
+		local image = Ext.iconId("sidebar_galaxy")
+		if not image then return end
+		local sourceSize = math.max(38, math.min(106, math.max(source.AbsoluteSize.X, source.AbsoluteSize.Y)))
+		local destSize = opening and 48 or 56
+		local mover = make("ImageLabel", {
+			Name = "SillyBrandTransfer", AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(from.X, from.Y), Size = UDim2.fromOffset(sourceSize, sourceSize),
+			BackgroundTransparency = 1, Image = image, ImageColor3 = C.White,
+			ScaleType = Enum.ScaleType.Fit, ZIndex = 95, Parent = Gui,
+		})
+		make("UIGradient", {Rotation = 55, Color = G.BRAND, Parent = mover})
+		brandMover = mover
+		if source == logo then logo.Visible = false end
+		if source == splashLogo then splashLogo.Visible = false end
+		if not opening then logo.Visible = false end
+		if FabUI.markScale then tween(FabUI.markScale,0.14,{Scale=0.08},EASE.Quint,DIR.In) end
+		if FabUI.glowScale then tween(FabUI.glowScale,0.14,{Scale=0.18},EASE.Quint,DIR.In) end
+		local mid = Vector2.new((from.X + to.X) * 0.5, math.min(from.Y, to.Y) - 46)
+		tween(mover, 0.19, {Position = UDim2.fromOffset(mid.X, mid.Y), Size = UDim2.fromOffset(math.max(destSize, sourceSize * 0.78), math.max(destSize, sourceSize * 0.78)), Rotation = opening and -10 or 10}, EASE.Quad, DIR.In)
+		G.delay(0.17, function()
+			if Destroyed or serial ~= brandMotionSerial or not mover.Parent then return end
+			tween(mover, 0.27, {Position = UDim2.fromOffset(to.X, to.Y), Size = UDim2.fromOffset(destSize, destSize), Rotation = 0}, EASE.Quart, DIR.Out)
+		end)
+		G.delay(0.46, function()
+			if serial ~= brandMotionSerial then return end
+			if mover.Parent then mover:Destroy() end
+			if brandMover == mover then brandMover = nil end
+			if logo.Parent then logo.Visible = true end
+			if FabUI.markScale then FabUI.markScale.Scale = 1 end
+			if FabUI.glowScale then FabUI.glowScale.Scale = 1 end
+		end)
+	end
+
 	local function fullLayout()
 		G.WindowClip.Size = UDim2.fromScale(1,1)
 		G.WindowClip.Position = UDim2.fromOffset(0,0)
@@ -29191,6 +28139,7 @@ Ext.run(function()
 		end
 		if Root.Parent then
 			Root.Visible = G.isOpen
+			if G.WindowMotionScale then G.WindowMotionScale.Scale = G.isOpen and 1 or 0.16 end
 			fullLayout()
 			for _, shadow in ipairs(G.Shadows) do
 				shadow.frame.BackgroundTransparency = G.isOpen and shadow.shown or 1
@@ -29205,13 +28154,14 @@ Ext.run(function()
 		local boot = G.Boot
 		local first = opening and boot.openingNow and boot.pendingIntro
 		if opening then boot.pendingIntro = false end
-		if first or Prefs.reduceMotion or boot.skipWindowMotion then
+		if Prefs.reduceMotion or boot.skipWindowMotion then
 			boot.skipWindowMotion = nil
 			restoreIntro()
 			return false
 		end
 
 		if boot.intro then
+			transferBrand(opening, first == true)
 			boot.intro.opening = opening
 			return true
 		end
@@ -29219,6 +28169,8 @@ Ext.run(function()
 		boot.intro = intro
 		fullLayout()
 		Root.Visible = true
+		if G.WindowMotionScale then G.WindowMotionScale.Scale = 1 end
+		transferBrand(opening, first == true)
 		intro.shield = make("TextButton", {Name="WindowMotionShield", Text="", Size=UDim2.fromScale(1,1),
 			BackgroundTransparency=1, AutoButtonColor=false, Active=true, Modal=false,
 			Selectable=false, ZIndex=49, Parent=G.WindowClip})
@@ -29319,6 +28271,9 @@ Ext.run(function()
 		local lastFade
 		local function paint()
 			local reveal = intro.progress
+			if G.WindowMotionScale then
+				G.WindowMotionScale.Scale = 0.16 + 0.84 * smooth(reveal)
+			end
 			if reveal ~= lastFade then
 				fadeStep(reveal*revealEnd)
 				lastFade = reveal
@@ -29348,7 +28303,7 @@ Ext.run(function()
 end)
 
 setOpen = function(v,fromFab)
-	if G.InterfaceOpening or not G.Boot.ready or v == G.isOpen or Destroyed or (v and (Ext.finishFreecamShot or G.ThemeSwitching)) then
+	if not G.Boot.ready or v == G.isOpen or Destroyed or (v and (Ext.finishFreecamShot or G.ThemeSwitching)) then
 		return
 	end
 	if G.finishMM2ModeTransition then G.finishMM2ModeTransition() end
@@ -29357,7 +28312,6 @@ setOpen = function(v,fromFab)
 	if Ext.syncSkinCatalog then G.uiCall(Ext.syncSkinCatalog) end
 	if not v and G.Side.cancelExit then G.Side.cancelExit() end
 	if fromFab then FabUI.pulse(v) end
-	if G.Interface then G.Interface.HideNews() end
 	if Ext.refreshUiCatalogs then Ext.refreshUiCatalogs() end
 	if v then
 
@@ -29577,7 +28531,6 @@ function Ext.applyFab()
 		end
 	end
 	FabUI.charge.BackgroundTransparency = 1 - (0.48 * a)
-	if G.Interface then G.Interface.ApplyFab(a) end
 	G.delay(0.4, function()
 		if not Destroyed then
 			snapFab()
@@ -30546,7 +29499,577 @@ function Ext.modal(w, h, accent)
 end
 
 function Ext.openChangelog()
-    G.Interface.News()
+	local CHANGELOG = {
+		{ v = "1.2", items = {
+			"Temas: galeria de paletas com miniaturas, destaque do tema ativo, cores adaptadas por página e transição de troca de tema.",
+			"Scripts — Universal: seis subabas com cabeçalhos compactos, ícones próprios, cartões reorganizados e layout para PC e celular.",
+			"ESP: novo nome da antiga subaba Visual do Universal; cartões, controles de cor e opacidade reorganizados. A aba Visual da barra lateral mantém seu nome.",
+			"Movement: cartões de velocidade, voo e outros controles reorganizados, com seletores e ícones adaptados ao tema.",
+			"Skin Changer: catálogo de acessórios com miniaturas oficiais, seleção independente e preview 3D com rotação horizontal e zoom.",
+			"Skin Cloner: seleção de jogadores, captura cosmética, preview 3D e reaplicação após respawn, com restauração da aparência-base.",
+			"Animations: galeria de pacotes de animação, preview 3D e reaplicação do pacote selecionado após respawn.",
+			"Câmera: redesign com ícones próprios, seletores de FOV e zoom, Freecam, suavização, deslocamento, perspectiva e redução de tremores.",
+			"Freecam: controles de mouse e teclado, joystick analógico no celular, inércia ajustável e modo foto Cinema manual com restauração das configurações.",
+			"Janela real com recorte progressivo, fontes em tamanho fixo e transição reversível sem elasticidade.",
+			"Arraste da janela pela logo e pelas áreas livres dos cabeçalhos; câmera e controles do jogo livres fora do painel.",
+			"Inicialização em fatias cooperativas, diagnóstico de tempo no console e abertura única com expansão a partir da logo e revelação de textos.",
+			"Prévia das skins: poses ao vivo nos dois painéis, raiz centralizada e contato com a plataforma sem deslocamento acumulado.",
+			"Skin Changer e Skin Cloner: aparência-base e modificações independentes; cada reset atua somente na sua categoria.",
+			"Cabeçalhos compactos de Desempenho a Scripts, com mais espaço para o conteúdo no PC e celular; Home e Universal preservados.",
+			"Cabeçalhos: ícones da navegação reaproveitados e seis subabas Universal com altura compacta fixa no PC e celular.",
+			"Skin Changer: nove acessórios originais, miniaturas oficiais e carregamento sob demanda.",
+			"Skin Cloner: cabeças e rostos em malha, acessórios legados e captura completa; Headless reconhece acessórios que cobrem a cabeça.",
+			"Skins clonadas preservadas após respawn; previews com idle isolado e sem plataforma.",
+			"Skin Changer: miniatura oficial do Headless Horseman; preview com rotação, zoom e poses ao vivo no Skin Cloner.",
+			"Skin Changer e Skin Cloner: novo palco 3D, cartões e ícones aprovados.",
+			"Arte real do Headless Horseman e clonagem cosmética local com restauração de roupas e acessórios.",
+			"Catálogo com prévia 3D, seleção de Headless e Korblox e nova aba Skin Cloner.",
+			"Silly Hub com selo Premium na Home e controle da barra lateral no rodapé.",
+			"Barra lateral recolhível, com mais espaço para as páginas e preferência salva.",
+			"Configurações organizadas em Geral, Perfis, Interface, Compatibilidade e Sistema. A visibilidade dos presets fica em Desempenho → Presets → Personalizar.",
+			"Benchmark com cancelamento antes da troca de tema e restauração do limite de FPS conhecido. Gráfico com escala dinâmica, atualização das linhas visíveis e abertura sem contagem de objetos do mapa.",
+			"Troca de tema com transição própria na paleta de destino e retorno à aba Temas após a restauração da interface.",
+			"Temas recebeu uma grade 2×2 com as quatro paletas reais, destaque do tema ativo e miniatura da interface.",
+			"Presets volta a atualizar as métricas no ciclo do painel. O HUD e as abas compartilham a leitura de ping, e o gráfico e os controles evitam redesenhos repetidos.",
+			"Patch visual: página Players reorganizada com cartões mais espaçados, painéis internos com margens de segurança e contornos sem cortes; sete ações receberam ícones próprios e botões coloridos por função, adaptados às quatro paletas",
+			"Patch visual: Universal recebe o novo globo sólido arredondado e Murder recebe a faca aprovada, ambos no atlas compartilhado e adaptáveis aos temas",
+			"Sub-aba Servidor reutiliza exatamente o mesmo pictograma da categoria Servidor na barra lateral, sem duplicar o desenho",
+			"Patch visual: quatro ícones exclusivos para a barra de Desempenho — Presets com grade e Sparkle, Ajustes com sliders e Sparkle, Rede com Wi-Fi e Farm com broto; símbolos tintáveis pelo tema adicionados ao atlas compartilhado",
+			"Patch visual: botão flutuante redesenhado com três Sparkles arredondados em diagonal, tile quadrado com cantos suaves, glow interno e cores adaptadas aos quatro temas",
+			"Ícones de Desempenho, Visual, Servidor, Proteção e Scripts substituídos pelos pictogramas aprovados, em tiles quadrados arredondados e tintáveis pelos temas",
+			"Sub-abas horizontais agora reservam a altura real dos botões mais uma margem inferior, sem encobrir a faixa colorida dos títulos",
+			"Cabeçalhos e conteúdo das páginas com sub-abas começam alinhados abaixo da navegação, tanto no PC quanto no celular",
+			"Altura, posição e espaçamento das barras horizontais passaram a usar medidas compartilhadas para evitar divergência entre páginas",
+			"Tema Clássico ficou um pouco mais escuro: fundo, lateral, superfícies, cartões e contornos ajustados sem alterar Carvão ou Liquid Glass",
+			"Créditos dos ícones laterais: UIcons by Flaticon — https://www.flaticon.com/uicons",
+		} },
+		{ v = "1.1", items = {
+			"Cabeçalhos de todas as páginas, exceto Home, voltaram à faixa colorida original em largura total, sem cartão separado",
+			"Motivos decorativos originais restaurados; a aba Murder voltou a exibir a faca no título",
+			"Home nova preservada; Players, Temas e Configurações receberam cabeçalhos posicionados abaixo das barras de navegação",
+			"A ação Restaurar padrão continua disponível em Presets e o motivo decorativo da página não é mais ocultado",
+			"Cabeçalho compartilhado por uma única função e atribuição global acidental sem uso removida",
+			"Histórico de versões anterior à 1.0 restaurado neste changelog",
+		} },
+		{ v = "1.0", items = {
+			"Nova etapa do Silly Hub: versão 1.0",
+			"Métricas da página Presets voltaram ao formato de barras verticais inspirado na aba Rede",
+			"Família tipográfica Builder Sans restaurada, com fallback compatível",
+			"Tema Clássico ajustado para grafite neutro e melhor contraste",
+		} },
+		{ v = "9.5", items = {
+			"Presets gráficos, presets salvos por jogo e perfis gerados não alteram Esconder acessórios dos outros nem Pausar animações dos outros; os dois controles ficam sob decisão manual em Ajustes",
+			"Ajustes agora mostra todas as 32 opções cadastradas; recursos sem suporte aparecem desabilitados e identificados, em vez de desaparecerem",
+			"Contadores e barra de progresso usam apenas o total disponível neste executor e informam separadamente quantas opções estão sem suporte",
+			"Seletores de valor de opções incompatíveis também ficam bloqueados, evitando alterações em controles que não podem ser aplicados",
+		} },
+		{ v = "9.4", items = {
+			"Ícones dos cartões de Otimizações ativas e Rede agora ficam centralizados dentro das caixas e maiores",
+			"Selo ATIVO dos presets movido para o canto superior direito, sem cobrir a descrição; indicador redundante removido",
+			"Ação Restaurar padrão removida do rodapé e disponibilizada como botão compacto no canto superior direito do cabeçalho Presets",
+		} },
+		{ v = "9.2", items = {
+			"Gráfico de FPS separado do Tick geral: renderização da curva acompanha cada frame enquanto a página Presets está aberta",
+			"Amostras derivadas do frame-time real com suavização temporal, sem limitar leituras baixas ou fabricar FPS",
+			"Curva contínua com interpolação, segmentos sobrepostos e extremidade destacada para eliminar aparência pontilhada e cortes",
+			"Deslocamento horizontal contínuo entre amostras e escala vertical suavizada para evitar saltos visuais",
+		} },
+		{ v = "9.1", items = {
+			"Página Presets reorganizada em três blocos: comparação Antes/Agora, grade de presets 2x2 e benchmark do jogo",
+			"Métrica compara o FPS de referência do benchmark com o FPS atual; a curva contínua usa amostras reais feitas enquanto a aba está aberta",
+			"Removida a repetição de Competitivo e Desempenho do painel de métricas; os perfis para aplicar agora ficam dentro do benchmark",
+			"Soft, Medium, High e Extreme usam as ilustrações flat da referência aprovada, sem ícones 3D",
+			"Benchmark mantém iniciar, cancelar, salvar, aplicar perfis e definir automação ao entrar no jogo",
+			"Ajustes e Rede continuam com suas páginas e funcionalidades próprias",
+		} },
+		{ v = "9.0", items = {
+			"A página Presets recebeu um comparativo próprio de FPS: estado original, perfil Competitivo e perfil Desempenho, usando somente medições reais do benchmark deste jogo",
+			"Gráfico suave liga os três pontos medidos sem inventar histórico, ping ou valores estimados",
+			"Quatro cartões Soft, Medium, High e Extreme foram redesenhados em grade compacta com ícones PNG exclusivos em alta resolução e estado ativo destacado",
+			"Benchmark reorganizado sem duplicar as métricas; iniciar, cancelar, salvar ajustes e aplicar automaticamente continuam disponíveis",
+			"Ajustes e Rede mantêm suas páginas e funcionalidades próprias, sem receber o visual da página Presets",
+		} },
+		{ v = "8.9", items = {
+			"Players agora organiza os detalhes em fluxo vertical com altura automática; as ações não se sobrepõem nem ultrapassam o painel",
+			"Lista de jogadores compactada e canvas recalculado com base na escala real dos cartões, garantindo acesso ao último jogador",
+			"Rolagem do painel de detalhes só é habilitada quando o conteúdo realmente excede a área disponível",
+			"Texto explicativo de teleporte removido; ações locais de teleporte e espectador permanecem silenciosas",
+			"Troca de tema reconstrói a interface e restaura opções, Movimento, escolhas e preset sem reaplicar o automático por cima da sessão",
+		} },
+		{ v = "8.8", items = {
+			"A troca de tema agora reinicia a interface de forma controlada, aplicando a paleta desde a criação dos componentes e evitando sobras de cores/recortes",
+			"Snapshot temporário preserva opções ativas, escolhas, HUD, preferências, aba atual e estado da janela durante a reinicialização, inclusive sem salvamento persistente",
+			"A aba Players removeu o texto de aviso de teleporte, ampliou o espaçamento dos botões e usa margem rolável inferior maior na lista",
+			"Notificações de início/fim de espectador e de teleporte local foram removidas",
+		} },
+		{ v = "8.7", items = {
+			"Liquid Glass refinado como vidro fumê quase preto, com camadas mais escuras, reflexo quente mais visível e bordas neutras; sem dominante azul",
+			"Acentos decorativos concentrados em coral queimado e dourado fosco; cores semânticas de estado permanecem preservadas",
+			"Removido o BlurEffect global que desfocava também o cenário fora da janela; transparência e película escura agora ficam restritas ao painel",
+			"Painel de detalhes de Players usa rolagem interna com margem adicional para textos longos; cartões e painéis permanecem recortados dentro dos limites",
+			"Canvas da lista mantém margem inferior extra e sincroniza o limite de rolagem após mudanças de jogadores",
+		} },
+		{ v = "8.6", items = {
+			"Configurações voltou à quarta posição da navegação horizontal original da Home; o botão separado no canto superior direito foi removido",
+			"Liquid Glass redesenhado com painéis realmente translúcidos, contornos frios, reflexo superior e escurecimento suave do cenário",
+			"BlurEffect nativo recebe o atributo SillyFx e não é desligado pela opção interna de desativar pós-processamento",
+			"Blur e película de fundo aparecem apenas com Liquid Glass aberto e são removidos gradualmente ao fechar ou trocar de tema",
+			"Cores e transparências originais dos contornos são restauradas ao sair do Liquid Glass",
+		} },
+		{ v = "8.5", items = {
+			"Configurações agora têm um botão próprio no canto superior direito da navegação Home, separado de Home, Players e Temas",
+			"Botão X da janela removido; o botão flutuante continua sendo o controle principal para abrir e fechar o painel",
+			"Novo tema Liquid Glass escuro com superfícies translúcidas, contornos suaves e BlurEffect nativo ativado apenas enquanto a janela está aberta",
+			"Transparências do tema Liquid Glass são restauradas ao trocar para Clássico ou Carvão, sem acumular alterações entre temas",
+		} },
+		{ v = "8.4", items = {
+			"A aba Players usa um viewport fixo sem ScrollingFrame externo: somente a lista recebe gestos de rolagem",
+			"Canvas da lista recalculado a partir da borda real do último cartão, com margem inferior e sincronização após o layout do Roblox",
+			"Barra vertical reservada fora da área dos cartões, evitando que o indicador de scroll fique sobre os jogadores",
+			"Painel da lista recortado dentro dos limites para impedir conteúdo vazando ou ficando parcialmente fora da caixa",
+		} },
+		{ v = "8.3", items = {
+			"Lista Players reconstruída como lista incremental: cartões existentes são preservados, sem apagar e recriar tudo a cada entrada/saída",
+			"Rolagem da lista independente e responsiva à altura real do painel, com canvas calculado pelo total de cartões e acesso à última linha",
+			"Atualização suave de cartões com reposicionamento animado, preservação da posição de rolagem e remoção gradual de jogadores que saem",
+			"Amigos identificados por GetFriendsInServerAsync (com fallback IsFriendsWithAsync), priorizados no topo e destacados com contorno dourado e selo AMIGO",
+			"Ação local para ir até outro jogador, solicitando streaming da região antes do deslocamento; o servidor do jogo ainda pode bloquear ou corrigir a posição",
+			"Espectador reforçado com reaplicação do CameraSubject, acompanhamento de respawn e solicitações periódicas de streaming para regiões distantes",
+		} },
+		{ v = "8.2", items = {
+			"Ícone de Temas redesenhado como pincel de pintura real, com cabo, virola metálica e cerdas separadas; PNG e fallback usam o mesmo conceito",
+			"Cores semânticas de desempenho separadas da paleta decorativa: FPS, ping e estabilidade continuam verde/amarelo/vermelho no tema Carvão",
+			"Troca de tema otimizada com registro de elementos de UI, mapeamento de cores pré-calculado e atualização incremental em lotes menores",
+			"Cache do ícone de Temas atualizado para v5 e arquivos antigos removidos somente após o novo asset carregar",
+		} },
+		{ v = "8.1", items = {
+			"Troca de tema executada em lotes por frame, com cache de cores e sem varredura pesada no callback de toque",
+			"Ícone de Temas substituído por um pincel reconhecível em PNG vetorial limpo, com fallback manual equivalente",
+			"Barra lateral ampliada e reorganizada para evitar cortes na navegação",
+			"Selos de estado do menu lateral separados da linha do nome para evitar sobreposição de texto",
+			"Espectador ganhou uma proteção adicional para encerrar automaticamente se o jogador-alvo for removido da hierarquia",
+			"Navegação de Configurações reposicionada abaixo da barra Home para eliminar sobreposição em PC e celular",
+			"Cabeçalho e menu lateral receberam largura adicional e hierarquia de marca maior para evitar cortes em Desempenho e Silly Hub",
+			"Ícone de Temas redesenhado como pincel sólido e reconhecível, com nova chave de cache para substituir o desenho anterior",
+		} },
+		{ v = "8.0", items = {
+			"Mascote da faixa de boas-vindas substituída pelo emblema de coelho com textura de giz enviado como referência",
+			"Engrenagem restaurada em Configurações e pincel aplicado à navegação de Temas",
+			"Sub-abas horizontais ampliadas no PC e no celular, com expansão animada, seleção arredondada e rótulos legíveis",
+			"Selo de preset reposicionado abaixo do nome da categoria para eliminar sobreposição e corte de texto",
+			"Título e descrição do cabeçalho lateral ajustados para permanecer dentro da caixa",
+			"Ações de inspecionar avatar, amizade e bloqueio minimizam o painel antes de abrir a interface nativa do Roblox",
+			"Espectador agora minimiza o painel e mostra um controle compacto independente para encerrar a câmera observadora",
+			"Lista Players ganhou avatares e cartões maiores, largura melhor distribuída e canvas sincronizado ao conteúdo real da lista",
+			"Escudo modal transparente bloqueia entradas no jogo atrás do painel enquanto a interface está aberta, sem bind global de toque",
+			"Temas Clássico e Carvão agora aplicam a paleta imediatamente, incluindo superfícies, ícones laterais e sub-abas",
+			"Botão Encerrar foi adicionado ao status da Home com confirmação por segundo toque",
+			"Ícone de coelho incorporado em PNG transparente otimizado e cache antigo da mascote removido após substituição",
+		} },
+		{ v = "7.9", items = {
+			"Home voltou a manter perfil, status do sistema e avisos em uma coluna fixa à direita, inclusive no layout de toque",
+			"HomeNav ficou apenas com Home, Players, Temas e Configurações; Geral, Perfis e Botão passaram para a navegação interna de Configurações",
+			"Tema Clássico restaura a paleta salmão/rosa/dourado; tema Carvão mantém a opção monocromática e ambos podem ser aplicados em tempo real",
+			"Sub-abas horizontais ganharam áreas maiores, cantos arredondados e expansão/recolhimento animados",
+			"Players não lista mais o próprio usuário; ping/plataforma foram removidos e o painel de ações permanece à direita",
+			"Lista Players ganhou linhas maiores e canvas calculado; a própria ScrollingFrame recebe gestos sem bind global de toque que interfira na câmera",
+			"Aba Amigos recebeu cartões, avatares, estados e botões com melhor hierarquia visual",
+			"Removida a captura global de toque do ContextActionService; gestos de jogo fora da lista permanecem sem interceptação",
+		} },
+		{ v = "7.8", items = {
+			"Interface atualizada para tema carvão/cinza inspirado em painéis Discord, sem azul dominante",
+			"Gotham passou a ser a família tipográfica principal em toda a interface",
+			"Ícones de categorias, sub-abas e cabeçalhos redesenhados em traço linear monocromático, incluindo Rede",
+			"Sub-abas horizontais agora expandem o nome apenas da página selecionada e recolhem as demais em ícones",
+			"Home mantém o perfil e o status em uma coluna fixa à direita também no celular",
+			"Home ganhou a sub-aba Players com lista dinâmica, busca e painel de ações locais",
+			"Recomendação duplicada de preset e dicas genéricas removidas da Home; status de HUD redundante removido",
+			"Amizade e bloqueio usam prompts oficiais do Roblox; espectador altera somente a câmera local",
+			"Miniaturas de jogadores usam cache por usuário e resolução para evitar requisições repetidas ao pesquisar",
+			"Fallback do ícone de Rede também foi desenhado para ambientes sem assets locais",
+			"Ping e plataforma de outros jogadores são marcados como indisponíveis quando o cliente não recebe esses dados",
+		} },
+		{ v = "7.7", items = {
+			"Emblema abstrato original em textura de giz substitui a mascote anterior na Home",
+			"Imagem transparente otimizada para 160 px e cache atualizado para evitar carregar a arte antiga",
+		} },
+		{ v = "7.6", items = {
+			"Oito ícones laterais redesenhados manualmente em estilo minimalista, com traço uniforme e maior área de leitura",
+			"Desempenho voltou ao ícone de batimento cardíaco",
+			"Botão flutuante voltou a usar apenas Sparkles, sem letra ou monograma, mantendo as animações",
+		} },
+		{ v = "7.5", items = {
+			"Camada visual consolidada: fallback lateral alinhado aos pictogramas e escala tipográfica centralizada para toque",
+			"Oito ícones laterais substituídos por pictogramas ilustrados, coloridos e com proporções consistentes",
+			"Imagens da mascote e dos ícones redimensionadas e comprimidas para reduzir o tamanho do script",
+			"Fallback vetorial do menu lateral alinhado aos mesmos oito conceitos dos ícones ilustrados",
+			"Referências de ícones sem uso removidas e arquivos antigos laterais/mascote limpos quando há suporte a delfile",
+		} },
+		{ v = "7.2", items = {
+			"Home redesenhada com métricas de FPS, ping médio e estabilidade em destaque",
+			"Atalhos da Home agora levam a recursos internos: HUD, Farm, Amigos e Botão flutuante",
+			"Idade da conta Roblox restaurada no perfil, exibindo os dias de existência da conta",
+			"Nova mascote em estilo coelho abstrato com textura de giz preto e branco",
+			"Símbolo Sparkles reforçado com um segundo brilho ornamental, sem usar uma letra S simples",
+			"Tipografia, descrições, dicas e avisos da Home ampliados para melhorar a leitura",
+		} },
+		{ v = "7.0", items = {
+			"Nova opção Anti-crash na aba Proteção: bloqueia spam de efeitos, sons e explosões",
+			"Novo CFly (Fly por CFrame) no Movement, com slider de velocidade próprio",
+		} },
+		{ v = "6.9", items = {
+			"Nova sub-aba Movement em EXPLOITS › Universal: WalkSpeed, Fly, Infinite Jump e NoClip",
+			"Sub-abas do Universal reordenadas: Visual, Movement e Câmera",
+			"Novo controle deslizante preciso: arraste, ajuste fino puxando para longe da barra, botões - e + e campo numérico",
+			"Novos ícones de movimento, voo, pulo e NoClip",
+		} },
+		{ v = "6.8", items = {
+			"Universal ganhou sub-abas próprias: Câmera e Visual",
+			"Opções de câmera (FOV, câmera sem colisão e zoom) saíram da aba Visual e agora ficam em EXPLOITS › Universal › Câmera",
+			"Destaque de jogadores virou Wallhack (ESP) e agora fica em EXPLOITS › Universal › Visual",
+			"Aba Visual ficou só com o ambiente: horário, céu, shaders, fullbright e galeria",
+			"Novo ícone de câmera",
+		} },
+		{ v = "6.7", items = {
+			"Destaque de jogadores agora aparece através das paredes e de longe",
+			"Aba EXPLOITS ganhou sub-abas horizontais: Universal e Murder",
+			"Murder em sub-aba própria, com ícone de faca e o script do Murder Mystery 2",
+			"Nova sub-aba Universal: as opções entram nas próximas versões",
+		} },
+		{ v = "6.6", items = {
+			"Botão flutuante sempre dentro da tela e sem o X pequeno: o botão abre e fecha",
+			"Arrastar a câmera por cima do HUD ou do botão não puxa mais eles junto",
+			"FFlags que não existem na sua versão do Roblox não aparecem mais",
+			"Servidor: reentrar, mais vazio e menor ping com mais compatibilidade e motivo do erro",
+			"Amigos online em qualquer experiência e convite direto para um amigo",
+			"Home nova com informações do seu aparelho e preset recomendado",
+		} },
+		{ v = "6.5.1", items = {
+			"Opções que seu executor não suporta ficam escondidas (sem lista cheia de Indisponível)",
+			"Quando algo falha, mostra o motivo real e gera um relatório em Configurações",
+			"Procura as funções do executor também no getgenv",
+		} },
+		{ v = "6.5", items = {
+			"Nova aba Rede: ping ao vivo, gráfico, ajustes por FFlag e limites por distância",
+			"Desbloqueio de FPS por FFlag e opções avançadas de executor",
+			"Presets Soft, Medium, High e Extreme (Extreme substitui o Potato)",
+			"Céus reais com várias opções e modo print que esconde tudo",
+			"Ícones desenhados e áreas de toque separadas (sem desligar sem querer)",
+			"Sistema de key e aviso de atualização",
+		} },
+		{ v = "6.4", items = {
+			"Ícones refeitos: cheios, arredondados e fáceis de reconhecer",
+			"Ícones também nas sub-abas horizontais",
+			"Print: esconder a interface para tirar pelo próprio celular",
+		} },
+		{ v = "6.3", items = {
+			"Menu lateral com 6 abas, ícones e botões maiores",
+			"Sub-abas horizontais dentro de Otimização, Personalizar, Servidor e Configurações",
+			"Nova sub-aba Amigos: quem está online, entrar no servidor e convidar",
+			"Perfis e botão flutuante agora ficam em Configurações (sem engrenagem no botão)",
+			"Troca de abas sem páginas encavaladas",
+		} },
+		{ v = "6.2", items = {
+			"Corrigido o erro \"Out of local registers\" no Delta e em outros executores",
+		} },
+		{ v = "6.1", items = {
+			"Modo leve no celular: a interface não usa mais CanvasGroup no mobile",
+			"Se algo der errado ao abrir, aparece um aviso na tela com o motivo",
+		} },
+		{ v = "6.0", items = {
+			"Aba Home com sua conta, Premium, servidor, desempenho e amigos jogando",
+			"Benchmark que monta presets Competitivo e Desempenho para cada jogo",
+			"Preset salvo por jogo, aplicado sozinho quando você entra",
+			"Aba Server: reentrar, menor ping, mais vazio e copiar link",
+			"Aba Visual: horário, céu, shaders, fullbright, FOV, câmera e destaque de jogadores",
+			"Galeria de visuais e print limpa segurando o botão flutuante",
+			"Aba Proteção: anti-fling, anti-lag de efeitos e modo streamer",
+			"Engrenagem no botão flutuante: perfis, tamanho e opacidade",
+			"Distância de renderização, acessórios dos outros e FPS desbloqueado",
+			"Limpar memória, idioma Português/English e reset de fábrica",
+			"Correção para executores em que a interface não aparecia",
+		} },
+		{ v = "5.0", items = {
+			"Visual novo, tela de carregamento e animações",
+			"Ajustes com estado claro, busca e filtros",
+			"HUD personalizável e aba Configurações",
+		} },
+	}
+	local currentNotes = {
+		"A tela de acesso utiliza a chave shinobunii, com caracteres mascarados desde o primeiro toque e validação visual.",
+		"O carregamento apresenta a logo do Silly Hub, o nome da versão e uma barra de progresso animada.",
+		"A logo se desloca entre a tela inicial, o botão flutuante e a barra lateral durante as transições.",
+		"O botão flutuante recolhe as três estrelas durante a transferência da marca e recupera o brilho ao fechar.",
+		"A janela recebeu contorno luminoso contínuo com gradiente sincronizado à paleta ativa.",
+		"Clássico, Carvão, Liquid Glass e Rosa Pastel permanecem disponíveis e acompanham as telas de acesso e novidades.",
+		"A navegação preserva as transições direcionais, com abertura progressiva e fechamento reversível.",
+		"O changelog foi reorganizado em Destaques, Todas, busca e histórico lateral de versões anteriores.",
+	}
+	table.insert(CHANGELOG, 1, {v = VERSION, items = currentNotes})
+	local highlights = {
+		{icon = "✦", title = "Acesso e abertura", desc = "Chave oculta, validação visual e entrada animada.", items = {
+			"A tela de acesso oculta os caracteres desde o primeiro toque. Cada ponto acompanha a digitação e a exclusão.",
+			"A validação local mostra quando o campo está vazio, quando a chave é inválida e quando o acesso foi liberado. Cancelar encerra a execução.",
+			"A logo aparece no carregamento e se desloca até a barra lateral antes da entrada progressiva do conteúdo.",
+		}},
+		{icon = "◈", title = "Aparência e temas", desc = "O contorno, a logo e os controles acompanham a paleta.", items = {
+			"Clássico, Carvão, Liquid Glass e Rosa Pastel aplicam suas cores ao painel, ao botão flutuante e às telas de acesso e novidades.",
+			"O painel ganhou uma borda de luz contínua e uma sombra suave para eliminar os degraus das antigas camadas.",
+			"A escala da composição se adapta ao espaço disponível sem substituir as páginas funcionais do script.",
+		}},
+		{icon = "⇄", title = "Botão e navegação", desc = "As transições seguem a direção do toque.", items = {
+			"As três estrelas se recolhem e a marca se desloca entre o botão flutuante e a barra lateral. Arrastar o botão não abre o painel.",
+			"A abertura revela os elementos progressivamente; o fechamento percorre a transição no sentido inverso.",
+			"A seleção e as subabas mantêm os indicadores e as transições já existentes na navegação do Silly Hub.",
+		}},
+		{icon = "≡", title = "Histórico de versões", desc = "Destaques por assunto, busca e arquivo de versões.", items = {
+			"A versão 1.0 definitiva inaugura a série estável. As versões anteriores continuam identificadas no arquivo.",
+			"As novidades da versão atual estão agrupadas por assunto. A aba Todas reúne a lista completa.",
+			"A busca percorre as notas da série atual e o histórico arquivado, incluindo versões anteriores à 1.0.",
+		}},
+	}
+
+	if G.ChangelogOverlay and G.ChangelogOverlay.Parent then return end
+	local overlay = make("Frame", {
+		Name = "SillyHubChangelog", Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = C.Black, BackgroundTransparency = 1,
+		BorderSizePixel = 0, Active = true, ZIndex = 70, Parent = Gui,
+	})
+	G.ChangelogOverlay = overlay
+	local shell = make("Frame", {
+		Name = "ChangelogShell", AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(940, 564),
+		BackgroundColor3 = C.Bg, BorderSizePixel = 0, ZIndex = 71, Parent = overlay,
+	}, {corner(25)})
+	local scale = make("UIScale", {Scale = 0.91, Parent = shell})
+	local glowA = stroke(C.Peach, 9, 0.84); glowA.Parent = shell
+	local rim = stroke(C.White, 1.55, 0.12); rim.Parent = shell
+	make("UIGradient", {Rotation = 132, Color = G.BRAND, Parent = rim})
+	make("UIGradient", {Rotation = 28, Color = ColorSequence.new(C.Side, C.Bg), Parent = shell})
+	local viewport = viewportSize()
+	local fitScale = math.max(0.50, math.min(1, (viewport.X - 24) / 940, (viewport.Y - 24) / 564))
+	scale.Scale = 0.91 * fitScale
+
+	local side = make("Frame", {
+		Name = "Timeline", Position = UDim2.fromOffset(1, 1), Size = UDim2.new(0, 206, 1, -2),
+		BackgroundColor3 = C.Side, BorderSizePixel = 0, ZIndex = 72, Parent = shell,
+	}, {corner(24)})
+	make("Frame", {Position=UDim2.new(1,-35,0,1),Size=UDim2.new(0,35,1,-2),BackgroundColor3=C.Side,BorderSizePixel=0,ZIndex=72,Parent=side})
+	make("Frame", {Position=UDim2.new(1,-1,0,10),Size=UDim2.new(0,1,1,-20),BackgroundColor3=C.Stroke,BackgroundTransparency=0.24,BorderSizePixel=0,ZIndex=73,Parent=shell})
+	local brand = make("Frame", {
+		Position = UDim2.fromOffset(24, 18), Size = UDim2.fromOffset(42, 42),
+		BackgroundColor3 = C.Surface2, BorderSizePixel = 0, ZIndex = 74, Parent = side,
+	}, {corner(12), stroke(C.Peach, 1, 0.52)})
+	local markId = Ext.iconId("sidebar_galaxy")
+	if markId then
+		make("ImageLabel", {Image=markId, Size=UDim2.fromScale(.92,.92), Position=UDim2.fromScale(.5,.5), AnchorPoint=Vector2.new(.5,.5), BackgroundTransparency=1, ImageColor3=C.White, ScaleType=Enum.ScaleType.Fit, ZIndex=75, Parent=brand}, {make("UIGradient",{Color=G.BRAND,Rotation=55})})
+	else
+		local fallback = sparkleShape(brand, 24, C.Peach); fallback.Position=UDim2.fromScale(.5,.5)
+	end
+	text({Text="Silly Hub",Font=F.Heavy,TextSize=21,Position=UDim2.fromOffset(76,20),Size=UDim2.fromOffset(120,34),ZIndex=75,Parent=side})
+	text({Text="VERSÕES",Font=F.Bold,TextSize=11,TextColor3=C.Dim,Position=UDim2.fromOffset(24,78),Size=UDim2.fromOffset(150,20),ZIndex=75,Parent=side})
+	local versionScroll = make("ScrollingFrame", {
+		Name="ReleaseList",Position=UDim2.fromOffset(10,108),Size=UDim2.fromOffset(185,378),
+		BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,
+		ScrollBarImageColor3=C.Peach,CanvasSize=UDim2.new(),ZIndex=74,Parent=side,
+	})
+	local versionCursor = make("Frame", {
+		Position=UDim2.fromOffset(2,0),Size=UDim2.fromOffset(174,43),BackgroundColor3=C.Surface2,
+		BorderSizePixel=0,ZIndex=75,Parent=versionScroll,
+	},{corner(12),stroke(C.Peach,1,.45)})
+	local versionButtons, versionY = {}, 0
+	for i, release in ipairs(CHANGELOG) do
+		if i == 2 then
+			text({Text="ARQUIVO",Font=F.Bold,TextSize=10,TextColor3=C.Dim,Position=UDim2.fromOffset(12,versionY+5),Size=UDim2.fromOffset(140,20),ZIndex=76,Parent=versionScroll})
+			versionY += 28
+		end
+		local btn = make("TextButton", {
+			Name="Version_"..i,Text="  •  v"..release.v..(i==1 and "   Atual" or ""),
+			Font=F.Semi,TextSize=13,TextColor3=i==1 and C.Peach or C.Sub,
+			TextXAlignment=Enum.TextXAlignment.Left,Position=UDim2.fromOffset(2,versionY),
+			Size=UDim2.fromOffset(174,43),BackgroundTransparency=1,BorderSizePixel=0,
+			AutoButtonColor=false,ZIndex=76,Parent=versionScroll,
+		})
+		versionButtons[i]=btn
+		versionY += 46
+	end
+	versionScroll.CanvasSize = UDim2.fromOffset(0, versionY + 6)
+	local doneButton = Button(side, {text="Entendi   ✓",style="filled",accent=C.Peach,size=UDim2.fromOffset(166,48),position=UDim2.fromOffset(20,496),textSize=13})
+	doneButton.inst.ZIndex = 77
+
+	local page = make("Frame", {
+		Name="ReleasePage",Position=UDim2.fromOffset(206,0),Size=UDim2.new(1,-206,1,0),
+		BackgroundTransparency=1,BorderSizePixel=0,ZIndex=73,Parent=shell,
+	})
+	local hero = make("Frame", {
+		Name="Hero",Position=UDim2.fromOffset(20,14),Size=UDim2.new(1,-40,0,128),
+		BackgroundColor3=C.Surface,BorderSizePixel=0,ZIndex=74,Parent=page,
+	},{corner(20),stroke(C.Stroke,1,.30)})
+	make("UIGradient", {Rotation=26,Color=ColorSequence.new(C.Surface2:Lerp(C.Pink,.12),C.Bg),Parent=hero})
+	local heroVersion = text({Text="Versão "..RELEASE.."  ·  Estável",Font=F.Bold,TextSize=14,TextColor3=C.Peach,Position=UDim2.fromOffset(24,23),Size=UDim2.fromOffset(410,22),ZIndex=76,Parent=hero})
+	text({Text="Novidades",Font=F.Heavy,TextSize=37,Position=UDim2.fromOffset(22,48),Size=UDim2.fromOffset(420,58),ZIndex=76,Parent=hero})
+	local heroArt = make("Frame", {Position=UDim2.new(1,-178,0,12),Size=UDim2.fromOffset(158,104),BackgroundTransparency=1,ZIndex=75,Parent=hero})
+	for i=1,3 do
+		local slab=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromOffset(78,78-(i-1)*16),Size=UDim2.fromOffset(126,57),BackgroundColor3=C.Surface2:Lerp(C.Peach,.05*i),BackgroundTransparency=.10+(i-1)*.10,BorderSizePixel=0,ZIndex=75+i,Parent=heroArt},{corner(12),stroke(C.Peach,1,.60)})
+		make("UIGradient",{Rotation=25,Color=G.BRAND,Parent=slab})
+	end
+	local heroLogo = Ext.icon(heroArt,"sparkle",36,C.Peach)
+	if heroLogo then heroLogo.Position=UDim2.fromOffset(78,50);heroLogo.ZIndex=80 end
+	local close = make("TextButton", {Text="×",Font=F.Bold,TextSize=25,TextColor3=C.Sub,AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-12,0,10),Size=UDim2.fromOffset(34,34),BackgroundColor3=C.Surface2,BorderSizePixel=0,AutoButtonColor=false,ZIndex=81,Parent=page},{corner("full")})
+
+	local nav = make("Frame", {Position=UDim2.fromOffset(28,153),Size=UDim2.new(1,-56,0,49),BackgroundTransparency=1,ZIndex=75,Parent=page})
+	local navLine = make("Frame", {Position=UDim2.new(0,0,1,-1),Size=UDim2.new(1,0,0,1),BackgroundColor3=C.Stroke,BackgroundTransparency=.25,BorderSizePixel=0,ZIndex=75,Parent=nav})
+	local underline = make("Frame", {Position=UDim2.fromOffset(0,46),Size=UDim2.fromOffset(105,3),BackgroundColor3=C.Peach,BorderSizePixel=0,ZIndex=78,Parent=nav},{corner("full")})
+	local tabHighlights = make("TextButton", {Text="Destaques",Font=F.Bold,TextSize=14,TextColor3=C.Peach,Position=UDim2.fromOffset(0,0),Size=UDim2.fromOffset(108,46),BackgroundTransparency=1,AutoButtonColor=false,BorderSizePixel=0,ZIndex=77,Parent=nav})
+	local tabAll = make("TextButton", {Text="Todas",Font=F.Bold,TextSize=14,TextColor3=C.Sub,Position=UDim2.fromOffset(120,0),Size=UDim2.fromOffset(92,46),BackgroundTransparency=1,AutoButtonColor=false,BorderSizePixel=0,ZIndex=77,Parent=nav})
+	local searchToggle = make("TextButton", {Text="⌕  Buscar",Font=F.Semi,TextSize=13,TextColor3=C.Peach,AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,2),Size=UDim2.fromOffset(120,39),BackgroundColor3=C.Surface2,BorderSizePixel=0,AutoButtonColor=false,ZIndex=77,Parent=nav},{corner(12),stroke(C.Stroke,1,.24)})
+	local searchBox = make("TextBox", {Name="HistorySearch",Text="",PlaceholderText="Buscar nas versões",PlaceholderColor3=C.Dim,Font=F.Reg,TextSize=14,TextColor3=C.Text,TextXAlignment=Enum.TextXAlignment.Left,ClearTextOnFocus=false,Visible=false,Position=UDim2.new(0,0,0,2),Size=UDim2.new(1,-132,0,39),BackgroundColor3=C.Surface2,BorderSizePixel=0,ZIndex=78,Parent=nav},{corner(12),stroke(C.Stroke,1,.24),pad(12,0,12,0)})
+	local back = make("TextButton", {Text="‹   Voltar",Font=F.Bold,TextSize=14,TextColor3=C.Peach,Position=UDim2.fromOffset(0,0),Size=UDim2.fromOffset(240,46),BackgroundTransparency=1,Visible=false,AutoButtonColor=false,BorderSizePixel=0,ZIndex=78,Parent=nav})
+	local body = make("ScrollingFrame", {Name="ReleaseNotes",Position=UDim2.fromOffset(25,207),Size=UDim2.new(1,-50,1,-224),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,ScrollBarImageColor3=C.Peach,CanvasSize=UDim2.new(),ZIndex=74,Parent=page})
+
+	local selected, section, topic, searching = 1, 1, nil, false
+	local closing = false
+	local renderRevision = 0
+	local textService = game:GetService("TextService")
+	local function normalize(value)
+		return (tostring(value or ""):lower():gsub(utf8.charpattern, function(ch)
+			if #ch == 1 then return ch end
+			for letter, set in pairs({
+				a="áàâãäÁÀÂÃÄ", e="éèêëÉÈÊË", i="íìîïÍÌÎÏ",
+				o="óòôõöÓÒÔÕÖ", u="úùûüÚÙÛÜ", c="çÇ",
+			}) do
+				if string.find(set, ch, 1, true) then return letter end
+			end
+			return ch
+		end))
+	end
+	local function closeModal()
+		if closing then return end
+		closing = true
+		G.ChangelogOverlay = nil
+		tween(scale,.18,{Scale=.94*fitScale},EASE.Quint,DIR.In)
+		tween(overlay,.20,{BackgroundTransparency=1},EASE.Sine)
+		G.delay(.22,function() if overlay.Parent then overlay:Destroy() end end)
+	end
+	local function clearBody()
+		for _, child in ipairs(body:GetChildren()) do child:Destroy() end
+		body.CanvasPosition = Vector2.zero
+	end
+	local function addNoteLine(value, y, order)
+		local measured = 38
+		local ok, result = pcall(function()
+			return textService:GetTextSize(value, 15, F.Reg, Vector2.new(math.max(240, body.AbsoluteSize.X-54), 1200))
+		end)
+		if ok and result then measured = math.max(26,result.Y) end
+		local row = make("Frame", {Name="Note_"..order,Position=UDim2.fromOffset(0,y),Size=UDim2.new(1,-8,0,measured+22),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=76,Parent=body})
+		make("Frame",{Position=UDim2.fromOffset(5,17),Size=UDim2.fromOffset(7,7),BackgroundColor3=selected==1 and C.Peach or C.Dim,BorderSizePixel=0,ZIndex=77,Parent=row},{corner("full")})
+		local l=text({Text=value,TextSize=15,TextColor3=selected==1 and C.Text or C.Sub,Position=UDim2.fromOffset(28,8),Size=UDim2.new(1,-40,0,measured+4),TextWrapped=true,TextTruncate=Enum.TextTruncate.None,ZIndex=77,Parent=row})
+		l.TextYAlignment=Enum.TextYAlignment.Top
+		make("Frame",{Position=UDim2.new(0,0,1,-1),Size=UDim2.new(1,-8,0,1),BackgroundColor3=C.Stroke,BackgroundTransparency=.38,BorderSizePixel=0,ZIndex=76,Parent=row})
+		return measured+22
+	end
+	local function render()
+		if closing or not body.Parent then return end
+		renderRevision += 1
+		local revision=renderRevision
+		clearBody()
+		heroVersion.Text = selected==1 and ("Versão "..RELEASE.."  ·  Estável") or ("Versão "..CHANGELOG[selected].v.."  ·  Arquivo")
+		local current = selected==1 and not topic and not searching
+		tabHighlights.Visible = current
+		tabAll.Visible = current
+		underline.Visible = current and section~=0
+		back.Visible = topic~=nil
+		back.Text = topic and ("‹   "..highlights[topic].title) or "‹   Voltar à versão atual"
+		searchBox.Visible = searching
+		searchToggle.Visible = not searching
+		tabHighlights.TextColor3 = section==1 and C.Peach or C.Sub
+		tabAll.TextColor3 = section==2 and C.Peach or C.Sub
+		underline.Position = UDim2.fromOffset(section==1 and 0 or 120,46)
+		if current and section==1 then
+			local y=0
+			for i,item in ipairs(highlights) do
+				local row=make("TextButton",{Name="Topic_"..i,Text="",Position=UDim2.fromOffset(0,y),Size=UDim2.new(1,-8,0,82),BackgroundTransparency=1,AutoButtonColor=false,BorderSizePixel=0,ZIndex=76,Parent=body})
+				local tile=make("Frame",{Position=UDim2.fromOffset(4,15),Size=UDim2.fromOffset(50,50),BackgroundColor3=C.Surface2,BorderSizePixel=0,ZIndex=77,Parent=row},{corner(14),stroke(C.Stroke,1,.25)})
+				text({Text=item.icon,Font=F.Bold,TextSize=23,TextColor3=i%2==0 and C.Peach or C.Pink,TextXAlignment=Enum.TextXAlignment.Center,Size=UDim2.fromScale(1,1),ZIndex=78,Parent=tile})
+				text({Text=item.title,Font=F.Bold,TextSize=17,Position=UDim2.fromOffset(70,11),Size=UDim2.new(1,-118,0,25),ZIndex=78,Parent=row})
+				local desc=text({Text=item.desc,TextSize=13,TextColor3=C.Sub,Position=UDim2.fromOffset(70,39),Size=UDim2.new(1,-120,0,34),TextWrapped=true,ZIndex=78,Parent=row})
+				desc.TextYAlignment=Enum.TextYAlignment.Top
+				text({Text="›",Font=F.Bold,TextSize=25,TextColor3=C.Peach,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.new(1,-44,0,14),Size=UDim2.fromOffset(32,45),ZIndex=78,Parent=row})
+				make("Frame",{Position=UDim2.new(0,0,1,-1),Size=UDim2.new(1,-8,0,1),BackgroundColor3=C.Stroke,BackgroundTransparency=.36,BorderSizePixel=0,ZIndex=77,Parent=row})
+				row.Activated:Connect(function() topic=i;render() end)
+				if not Prefs.reduceMotion then row.Position=UDim2.fromOffset(24,y);row.BackgroundTransparency=1;tween(row,.24,{Position=UDim2.fromOffset(0,y)},EASE.Quint);end
+				y += 84
+			end
+			body.CanvasSize=UDim2.fromOffset(0,y+8)
+			return
+		end
+
+		local notes={}
+		if searching then
+			local query=normalize(searchBox.Text:sub(1,100))
+			if query=="" then
+				notes[1]="Digite uma palavra ou uma versão para pesquisar no histórico."
+			else
+				for i, release in ipairs(CHANGELOG) do
+					for _, line in ipairs(release.items) do
+						if normalize(line):find(query,1,true) or query==normalize(release.v) or query=="v"..normalize(release.v) then
+							table.insert(notes,"v"..release.v.."  ·  "..line)
+						end
+					end
+				end
+			end
+			if #notes==0 then notes[1]="Nenhuma mudança encontrada." end
+		elseif topic then
+			for _, line in ipairs(highlights[topic].items) do table.insert(notes,line) end
+		elseif current and section==1 then
+			for _, line in ipairs(currentNotes) do table.insert(notes,line) end
+		else
+			for _, line in ipairs(CHANGELOG[selected].items) do table.insert(notes,line) end
+		end
+		local y=0
+		for i,line in ipairs(notes) do
+			if revision~=renderRevision or closing then return end
+			y += addNoteLine(line,y,i)
+		end
+		body.CanvasSize=UDim2.fromOffset(0,y+8)
+	end
+
+	local function selectVersion(i)
+		selected=math.clamp(i,1,#CHANGELOG);topic=nil;section=selected==1 and 1 or 2;searching=false
+		searchBox:ReleaseFocus();searchBox.Text=""
+		for k,btn in ipairs(versionButtons) do btn.TextColor3=k==selected and C.Peach or C.Sub end
+		local y=0
+		for k=1,selected-1 do y += (k==1 and 46 or 46) end
+		if selected>=2 then y += 28 end
+		tween(versionCursor,.25,{Position=UDim2.fromOffset(2,math.max(0,y))},EASE.Quint)
+		local entryTop=math.max(0,y-120)
+		if y<versionScroll.CanvasPosition.Y or y+43>versionScroll.CanvasPosition.Y+versionScroll.AbsoluteWindowSize.Y then
+			versionScroll.CanvasPosition=Vector2.new(0,entryTop)
+		end
+		render()
+	end
+	for i,btn in ipairs(versionButtons) do btn.Activated:Connect(function() selectVersion(i) end) end
+	tabHighlights.Activated:Connect(function() section=1;topic=nil;render() end)
+	tabAll.Activated:Connect(function() section=2;topic=nil;render() end)
+	back.Activated:Connect(function() if topic then topic=nil else selected=1 end;section=1;searching=false;searchBox.Text="";selectVersion(selected) end)
+	searchToggle.Activated:Connect(function() searching=true;topic=nil;searchBox.Text="";render();searchBox:CaptureFocus() end)
+	searchBox:GetPropertyChangedSignal("Text"):Connect(function()
+		if not searching or closing then return end
+		local nextText=searchBox.Text
+		G.delay(.12,function() if not closing and searching and searchBox.Text==nextText then render() end end)
+	end)
+	local function dismiss()
+		closeModal()
+	end
+	doneButton.Activated:Connect(dismiss)
+	close.Activated:Connect(dismiss)
+	for i,btn in ipairs(versionButtons) do
+		btn.ZIndex=76
+	end
+	selectVersion(1)
+	tween(overlay,.22,{BackgroundTransparency=.38},EASE.Sine)
+	tween(scale,.42,{Scale=fitScale},EASE.Back)
+	tween(rim,.78,{Rotation=326},EASE.Sine)
 end
 
 G.onFirstVisit("profiles", function()
@@ -36910,62 +36433,6 @@ requestThemeReload = function(themeId)
 	end
 end
 
--- Attach the supplied presentation to the existing feature window.
-Ext.cancelStartupIntro()
-for _,shadow in ipairs(G.Shadows) do shadow.frame:Destroy() end
-table.clear(G.Shadows)
-G.Interface.Attach({
-    root=Root,window=Window,clip=G.WindowClip,side=G.Sidebar,logo=G.Side.logo,content=G.Content,
-    indicator=G.Indicator,indicatorBar=G.IndicatorBar,
-    fab=Fab,fabButton=G.FabBtn,legacyFab=FabUI,
-    isOpen=function() return G.isOpen end,
-    busy=function() return G.Boot.intro~=nil end,
-    started=function(opening,first)
-        G.Boot.intro={opening=opening,interface=true,viewport=viewportSize()}
-        G.InterfaceOpening=first==true
-    end,
-    finished=function()
-        G.Boot.intro=nil;G.InterfaceOpening=false
-        if G.syncMonitor and not Destroyed then G.syncMonitor() end
-        G.markInteractive()
-    end,
-    reveal=function()
-        local page=G.Pages[G.CurrentTab]
-        if page then Ext.slideNavContent(page,0,1,true,false) end
-    end,
-    title=function() return T(GROUPS[G.groupOf[G.CurrentTab] or 1].name) end,
-    focused=function() return G.MM2Only end,
-    minimize=function() setOpen(false) end,
-    drag=function(header)
-        local cancelHeader=makeDraggable(header,Root,function(moved)
-            if moved then clampInside(Root,80) end
-        end,function()
-            return not Destroyed and G.isOpen and Gui.Enabled and not G.Boot.intro and not G.ThemeSwitching
-        end)
-        local cancelOriginal=G.cancelWindowDrag
-        G.cancelWindowDrag=function()
-            if cancelOriginal then cancelOriginal() end
-            if cancelHeader then cancelHeader() end
-        end
-    end,
-})
-do
-    local sync=G.syncMM2Navigation
-    function G.syncMM2Navigation(...)
-        if sync then sync(...) end
-        G.Interface.Select()
-    end
-end
-Ext.cancelStartupIntro=G.Interface.Cancel
-Ext.playWindowMotion=function(opening)
-    local first=opening and G.Boot.openingNow and G.Boot.pendingIntro
-    if opening then G.Boot.pendingIntro=false end
-    if G.Boot.skipWindowMotion then
-        G.Boot.skipWindowMotion=nil;G.Interface.Cancel();return false
-    end
-    return G.Interface.Motion(opening,first)
-end
-
 for _, cfg in pairs(Ext.mm2Visual or {}) do
 	if cfg.enabled then G.mountPage(G.TI.murder); break end
 end
@@ -37005,18 +36472,251 @@ if not G.IsThemeRestart then Splash.finish() end
 table.clear(Splash)
 
 Ext.run(function()
-    if Destroyed or Prefs.keyOk == "buu" then return end
-    G.keyAccepted=make("BindableEvent",{Parent=Gui})
-    G.Interface.Access(function()
-        if Destroyed then return end
-        Prefs.keyOk="buu"
-        scheduleSave()
-        G.keyAccepted:Fire()
-    end)
-    if G.IsThemeRestart then Ext.finishThemeTransition() end
-    G.keyAccepted.Event:Wait()
-    G.keyAccepted:Destroy()
-    G.keyAccepted=nil
+	local KEY = ACCESS_KEY
+	if Destroyed or Prefs.keyOk == KEY then
+		G.keyGranted = Prefs.keyOk == KEY
+		return
+	end
+	local phase = "ready"
+	local revision = 0
+	local editing = false
+	local amount = 0
+	local dots = {}
+	G.keyGranted = false
+	G.keyAccepted = make("BindableEvent", {Parent=Gui})
+
+	local overlay = make("Frame", {
+		Name="KeyAccessOverlay",Size=UDim2.fromScale(1,1),BackgroundColor3=C.Black,
+		BackgroundTransparency=.26,BorderSizePixel=0,Active=true,ZIndex=60,Parent=Gui,
+	})
+	local themeRow = make("Frame", {AnchorPoint=Vector2.new(.5,1),Position=UDim2.new(.5,0,.5,-218),Size=UDim2.fromOffset(430,38),BackgroundTransparency=1,ZIndex=63,Parent=overlay})
+	local themeOptions = {
+		{key="classic",name="Clássico",accent=C.Coral},
+		{key="charcoal",name="Carvão",accent=C.Sub},
+		{key="glass",name="Liquid Glass",accent=C.Gold},
+		{key="rose",name="Rosa Pastel",accent=C.Pink},
+	}
+	for i, option in ipairs(themeOptions) do
+		local active = Prefs.theme == option.key
+		local width = i==3 and 116 or 96
+		local x = ({0,101,202,323})[i]
+		local btn = make("TextButton", {
+			Name="Theme_"..option.key,Text="●  "..option.name,Font=F.Semi,TextSize=11,
+			TextColor3=active and C.Ink or C.Sub,Position=UDim2.fromOffset(x,0),Size=UDim2.fromOffset(width,34),
+			BackgroundColor3=active and option.accent or C.Surface2,BackgroundTransparency=active and 0 or .16,
+			BorderSizePixel=0,AutoButtonColor=false,ZIndex=64,Parent=themeRow,
+		},{corner("full"),stroke(active and option.accent or C.Stroke,1,active and .08 or .40)})
+		btn.Activated:Connect(function()
+			if option.key~=Prefs.theme and requestThemeReload then requestThemeReload(option.key) end
+		end)
+	end
+
+	local card = make("Frame", {
+		Name="AccessCard",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),
+		Size=UDim2.fromOffset(784,394),BackgroundColor3=C.Bg,BorderSizePixel=0,ZIndex=61,Parent=overlay,
+	},{corner(30)})
+	local scale = make("UIScale",{Scale=.89,Parent=card})
+	local viewport = viewportSize()
+	local targetScale = math.max(.48,math.min(1,(viewport.X-34)/784,(viewport.Y-68)/394))
+	scale.Scale=.89*targetScale
+	local outerGlow = stroke(C.Peach,9,.80);outerGlow.Parent=card
+	local edge = stroke(C.White,1.6,.10);edge.Parent=card
+	make("UIGradient",{Rotation=132,Color=G.BRAND,Parent=edge})
+	make("UIGradient",{Rotation=24,Color=ColorSequence.new(C.Surface2:Lerp(C.Peach,.07),C.Bg),Parent=card})
+	local left = make("Frame", {
+		Name="IdentityPanel",Position=UDim2.fromOffset(1,1),Size=UDim2.fromOffset(302,392),
+		BackgroundColor3=C.Surface,BorderSizePixel=0,ZIndex=62,Parent=card,
+	},{corner(28)})
+	make("Frame",{Position=UDim2.new(1,-32,0,1),Size=UDim2.fromOffset(32,390),BackgroundColor3=C.Surface,BorderSizePixel=0,ZIndex=62,Parent=left})
+	make("UIGradient",{Rotation=32,Color=ColorSequence.new(C.Surface2,C.Bg),Parent=left})
+	local leftShine=make("Frame",{Position=UDim2.fromOffset(2,2),Size=UDim2.new(1,-4,0,180),BackgroundColor3=C.Peach,BackgroundTransparency=.92,BorderSizePixel=0,ZIndex=63,Parent=left},{corner(27)})
+	make("UIGradient",{Rotation=90,Transparency=NumberSequence.new({NSK(0,.35),NSK(1,1)}),Parent=leftShine})
+	local divider=make("Frame",{Position=UDim2.fromOffset(303,28),Size=UDim2.new(0,1,1,-56),BackgroundColor3=C.Stroke,BackgroundTransparency=.16,BorderSizePixel=0,ZIndex=64,Parent=card})
+	local dividerGradient=make("UIGradient",{Rotation=90,Transparency=NumberSequence.new({NSK(0,1),NSK(.5,.12),NSK(1,1)}),Parent=divider})
+
+	local orbitA=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromOffset(151,158),Size=UDim2.fromOffset(172,172),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=64,Parent=left},{corner("full"),stroke(C.Peach,1,.78)})
+	local orbitB=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromOffset(151,158),Size=UDim2.fromOffset(142,142),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=64,Parent=left},{corner("full"),stroke(C.Pink,1,.82)})
+	local logoWrap=make("Frame",{Name="AccessLogo",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromOffset(151,154),Size=UDim2.fromOffset(140,140),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=66,Parent=left})
+	local logoId=Ext.iconId("sidebar_galaxy")
+	local logoImage
+	if logoId then
+		logoImage=make("ImageLabel",{Image=logoId,AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromScale(.88,.88),BackgroundTransparency=1,ImageColor3=C.White,ScaleType=Enum.ScaleType.Fit,ZIndex=67,Parent=logoWrap},{make("UIGradient",{Rotation=55,Color=G.BRAND})})
+	else
+		logoImage=Ext.icon(logoWrap,"sparkle",82,C.Peach)
+	end
+	local logoScale=make("UIScale",{Parent=logoWrap})
+	local sparkA=sparkleShape(left,10,C.Peach);sparkA.Position=UDim2.fromOffset(230,100);sparkA.ZIndex=67
+	local sparkB=sparkleShape(left,7,C.Pink);sparkB.Position=UDim2.fromOffset(73,195);sparkB.ZIndex=67
+	local brandName=text({Text="Silly Hub",Font=F.Heavy,TextSize=35,TextColor3=C.Text,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(12,248),Size=UDim2.fromOffset(278,54),ZIndex=67,Parent=left})
+	local brandRelease=text({Text=RELEASE,Font=F.Semi,TextSize=12,TextColor3=C.Sub,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(22,303),Size=UDim2.fromOffset(258,24),ZIndex=67,Parent=left})
+
+	local form=make("Frame",{Name="AccessForm",Position=UDim2.fromOffset(348,49),Size=UDim2.fromOffset(392,320),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=65,Parent=card})
+	local title=text({Text="Ative seu acesso",Font=F.Heavy,TextSize=31,TextColor3=C.Text,Position=UDim2.fromOffset(0,0),Size=UDim2.fromOffset(390,44),ZIndex=66,Parent=form})
+	local caption=text({Text="Digite a chave que recebeu.",Font=F.Reg,TextSize=15,TextColor3=C.Sub,Position=UDim2.fromOffset(0,48),Size=UDim2.fromOffset(390,28),ZIndex=66,Parent=form})
+	local field=make("Frame",{Name="KeyField",Position=UDim2.fromOffset(0,106),Size=UDim2.fromOffset(390,60),BackgroundColor3=C.Surface2,BorderSizePixel=0,ZIndex=66,Parent=form},{corner(15)})
+	local fieldRim=stroke(C.Stroke,1.4,.05);fieldRim.Parent=field
+	local keyIcon=Ext.icon(field,"key",22,C.Peach)
+	if keyIcon then keyIcon.Position=UDim2.fromOffset(31,30);keyIcon.ZIndex=69 end
+	local placeholder=text({Text="Chave de acesso",TextSize=15,TextColor3=C.Dim,Position=UDim2.fromOffset(57,0),Size=UDim2.fromOffset(270,60),ZIndex=68,Parent=field})
+	local mask=make("Frame",{Name="MaskedInput",Position=UDim2.fromOffset(54,0),Size=UDim2.fromOffset(278,60),BackgroundTransparency=1,ClipsDescendants=true,BorderSizePixel=0,ZIndex=69,Parent=field})
+	local caret=make("Frame",{Name="Caret",Position=UDim2.fromOffset(3,19),Size=UDim2.fromOffset(2,22),BackgroundColor3=C.Peach,BorderSizePixel=0,Visible=false,ZIndex=72,Parent=mask},{corner("full")})
+	local entry=make("TextBox",{Name="Key",Text="",ClearTextOnFocus=false,MultiLine=false,TextEditable=true,
+		Font=F.Semi,TextSize=16,TextColor3=C.Text,TextTransparency=1,TextStrokeTransparency=1,
+		BackgroundTransparency=1,BorderSizePixel=0,Position=UDim2.fromOffset(54,0),Size=UDim2.fromOffset(275,60),
+		TextXAlignment=Enum.TextXAlignment.Left,PlaceholderText="",ZIndex=71,Parent=field})
+	local clear=make("TextButton",{Name="ClearKey",Text="×",Font=F.Bold,TextSize=22,TextColor3=C.Sub,Position=UDim2.fromOffset(337,5),Size=UDim2.fromOffset(46,50),BackgroundTransparency=1,BorderSizePixel=0,AutoButtonColor=false,Visible=false,ZIndex=73,Parent=field})
+	local note=text({Text="",Font=F.Semi,TextSize=13,TextColor3=C.Warn,Position=UDim2.fromOffset(1,172),Size=UDim2.fromOffset(388,28),ZIndex=67,Parent=form})
+	local submitApi=Button(form,{text="Ativar acesso    →",style="filled",accent=C.Peach,size=UDim2.fromOffset(390,57),position=UDim2.fromOffset(0,205),textSize=15,radius=15})
+	local submit=submitApi.inst
+	submit.ZIndex=68
+	local cancel=make("TextButton",{Name="CancelAccess",Text="Cancelar",Font=F.Semi,TextSize=14,TextColor3=C.Sub,Position=UDim2.fromOffset(0,270),Size=UDim2.fromOffset(390,42),BackgroundTransparency=1,BorderSizePixel=0,AutoButtonColor=false,ZIndex=68,Parent=form})
+
+	local function updateCaret()
+		caret.Visible=entry:IsFocused() and phase=="ready"
+		local pos=entry.CursorPosition
+		if pos<=0 then pos=amount+1 end
+		caret.Position=UDim2.fromOffset(3+math.clamp(pos-1-math.max(0,amount-18),0,18)*14,19)
+	end
+	local function wipe()
+		editing=true;entry.Text="";editing=false
+		for _,dot in ipairs(dots) do if dot and dot.Parent then dot:Destroy() end end
+		table.clear(dots);amount=0;clear.Visible=false;caret.Visible=false
+	end
+	local function updateMask()
+		if editing or phase=="closed" then return end
+		local n=utf8.len(entry.Text) or #entry.Text
+		if n>64 then
+			local limit=utf8.offset(entry.Text,65)
+			if limit then editing=true;entry.Text=entry.Text:sub(1,limit-1);editing=false end
+			n=64
+		end
+		if phase=="error" then
+			revision+=1;phase="ready";note.Text="";fieldRim.Color=C.Stroke;submit.Text="Ativar acesso    →"
+		end
+		placeholder.Visible=n==0 and not entry:IsFocused()
+		clear.Visible=n>0 and phase=="ready"
+		local previous=math.min(amount,18)
+		local final=math.min(18,n)
+		for k=final+1,previous do
+			local dot=dots[k];dots[k]=nil
+			if dot and dot.Parent then tween(dot,.10,{Size=UDim2.fromOffset(0,0),BackgroundTransparency=1},EASE.Sine) end
+			G.delay(.12,function()if dot and dot.Parent then dot:Destroy()end end)
+		end
+		for k=previous+1,final do
+			local dot=make("Frame",{Name="KeyDot",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromOffset(10+(k-1)*14,36),Size=UDim2.fromOffset(1,1),BackgroundColor3=C.Text,BorderSizePixel=0,ZIndex=72,Parent=mask},{corner("full")})
+			dots[k]=dot
+			tween(dot,.16,{Position=UDim2.fromOffset(10+(k-1)*14,30),Size=UDim2.fromOffset(8,8)},EASE.Back)
+		end
+		if n~=amount then logoWrap.Rotation=n>amount and 8 or -8;tween(logoWrap,.18,{Rotation=0},EASE.Sine) end
+		amount=n;updateCaret()
+	end
+	local function reject(empty)
+		phase="error"
+		note.Text=empty and "Digite sua chave de acesso." or "Chave inválida. Tente novamente."
+		note.TextColor3=C.Warn
+		submit.Text="Tentar novamente"
+		fieldRim.Color=C.Warn
+		entry.TextEditable=true;entry:CaptureFocus()
+		clear.Visible=amount>0
+		local base=field.Position
+		for i,offset in ipairs({-7,6,-4,3,0}) do
+			G.delay((i-1)*.045,function()
+				if phase=="error" and field.Parent then tween(field,.05,{Position=base+UDim2.fromOffset(offset,0)},EASE.Sine) end
+			end)
+		end
+	end
+	local function accept()
+		phase="success";wipe();entry:ReleaseFocus()
+		Prefs.keyOk=KEY;scheduleSave()
+		G.keyGranted=true
+		form.Visible=false;divider.Visible=false;left.BackgroundTransparency=1
+		for _,obj in ipairs(left:GetChildren()) do
+			if obj~=logoWrap then
+				if obj:IsA("GuiObject") then tween(obj,.18,{BackgroundTransparency=1}) end
+				if obj:IsA("TextLabel") then tween(obj,.18,{TextTransparency=1}) end
+			end
+		end
+		logoWrap.Parent=card
+		logoWrap.Position=UDim2.fromOffset(392,146)
+		logoWrap.Size=UDim2.fromOffset(104,104)
+		tween(logoScale,.32,{Scale=.82},EASE.Quint)
+		local success=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromOffset(392,150),Size=UDim2.fromOffset(58,58),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=80,Parent=card})
+		local circle=make("Frame",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=80,Parent=success},{corner("full"),stroke(C.Peach,1.8,.08)})
+		local check=text({Text="✓",Font=F.Bold,TextSize=34,TextColor3=C.Peach,TextXAlignment=Enum.TextXAlignment.Center,Size=UDim2.fromScale(1,1),ZIndex=81,Parent=success})
+		local successText=text({Text="Acesso liberado",Font=F.Heavy,TextSize=28,TextColor3=C.Text,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(0,204),Size=UDim2.new(1,0,0,46),ZIndex=80,Parent=card})
+		local sub=text({Text="Vamos lá.",Font=F.Reg,TextSize=14,TextColor3=C.Sub,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(0,247),Size=UDim2.new(1,0,0,28),ZIndex=80,Parent=card})
+		success.Size=UDim2.fromOffset(1,1);successText.TextTransparency=1;sub.TextTransparency=1
+		tween(success,.28,{Size=UDim2.fromOffset(58,58)},EASE.Back)
+		tween(successText,.22,{TextTransparency=0},EASE.Sine)
+		tween(sub,.22,{TextTransparency=0},EASE.Sine)
+		G.delay(.72,function()
+			if not overlay.Parent then return end
+			tween(scale,.22,{Scale=.015*targetScale},EASE.Quint,DIR.In)
+			tween(overlay,.22,{BackgroundTransparency=1},EASE.Sine)
+			G.delay(.24,function()
+				if overlay.Parent then overlay:Destroy() end
+				G.keyAccepted:Fire()
+			end)
+		end)
+	end
+	local function validate()
+		if phase~="ready" and phase~="error" then return end
+		revision+=1;local current=revision
+		field.Position=UDim2.fromOffset(0,106)
+		if entry.Text=="" then reject(true);return end
+		local match=entry.Text==KEY
+		phase="pending";entry.TextEditable=false;entry:ReleaseFocus()
+		note.Text="";clear.Visible=false;fieldRim.Color=C.Peach
+		submit.Text="Validando…"
+		G.delay(.42,function()
+			if Destroyed or revision~=current or phase~="pending" then return end
+			if match then accept() else reject(false) end
+		end)
+	end
+	local function cancelAccess()
+		if phase=="closed" or phase=="success" then return end
+		revision+=1;phase="closed";wipe();entry:ReleaseFocus()
+		form.Visible=false;divider.Visible=false;left.Visible=false
+		local msg=text({Text="Execução cancelada",Font=F.Heavy,TextSize=27,TextColor3=C.Text,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(0,170),Size=UDim2.new(1,0,0,54),ZIndex=80,Parent=card})
+		tween(msg,.18,{TextTransparency=0},EASE.Sine)
+		G.delay(.52,function()
+			if overlay.Parent then overlay:Destroy() end
+			G.keyAccepted:Fire()
+		end)
+	end
+
+	entry:GetPropertyChangedSignal("Text"):Connect(updateMask)
+	entry:GetPropertyChangedSignal("CursorPosition"):Connect(updateCaret)
+	entry.Focused:Connect(function()
+		if phase=="ready" then fieldRim.Color=C.Peach end
+		placeholder.Visible=false;updateCaret()
+	end)
+	entry.FocusLost:Connect(function(enterPressed)
+		if phase=="ready" then fieldRim.Color=C.Stroke end
+		placeholder.Visible=entry.Text=="";caret.Visible=false
+		if enterPressed then validate() end
+	end)
+	clear.Activated:Connect(function()
+		if phase=="ready" or phase=="error" then entry.Text="";entry:CaptureFocus() end
+	end)
+	submit.Activated:Connect(validate)
+	cancel.Activated:Connect(cancelAccess)
+	local escConnection=track(UserInputService.InputBegan:Connect(function(input,processed)
+		if not processed and input.KeyCode==Enum.KeyCode.Escape then cancelAccess() end
+	end))
+	overlay.Destroying:Connect(function()
+		if escConnection then escConnection:Disconnect() end
+	end)
+
+	if not Prefs.reduceMotion then
+		tween(scale,.42,{Scale=targetScale},EASE.Back)
+		local orbitTween=G.createTween(orbitA,TweenInfo.new(12,EASE.Linear,DIR.InOut,-1),{Rotation=360});orbitTween:Play()
+		local orbitTween2=G.createTween(orbitB,TweenInfo.new(9,EASE.Linear,DIR.InOut,-1),{Rotation=-360});orbitTween2:Play()
+		tween(logoScale,.85,{Scale=1.06},EASE.Sine)
+	end
+	G.keyAccepted.Event:Wait()
+	if G.keyAccepted then G.keyAccepted:Destroy();G.keyAccepted=nil end
+	if not G.keyGranted and not Destroyed then destroyAll() end
 end)
 
 if not Destroyed then
@@ -37075,8 +36775,7 @@ if not Destroyed then
 		else checkUpdate() end
 	end)
 
-	if Prefs.lastInterfaceVersion ~= INTERFACE_RELEASE then
-		Prefs.lastInterfaceVersion = INTERFACE_RELEASE
+	if Prefs.lastVersion ~= VERSION then
 		Prefs.lastVersion = VERSION
 		scheduleSave()
 		G.delay(Prefs.openOnStart and 1.2 or 0.6, function()
@@ -37084,8 +36783,7 @@ if not Destroyed then
 				if Destroyed then return end
 				if G.MM2Only then
 					G.mm2DeferredUi=G.mm2DeferredUi or {}; table.insert(G.mm2DeferredUi,show)
-				elseif G.InterfaceOpening then G.delay(0.2,show)
-                elseif Ext.openChangelog then Ext.openChangelog() end
+				elseif Ext.openChangelog then Ext.openChangelog() end
 			end
 			if G.MM2Only then
 				G.mm2DeferredUi=G.mm2DeferredUi or {}; table.insert(G.mm2DeferredUi,show)
@@ -37100,7 +36798,7 @@ G.SaveData=G.SaveData and {aimPreview=G.SaveData.aimPreview} or nil
 G.RestartUiState, G.RestartEnvelope = nil, nil
 end
 
-local BUILD_ID = "HF14-Interface-1.0"
+local BUILD_ID = "2026-12-18-UI1"
 print("[Silly Hub] Iniciando build " .. BUILD_ID)
 local initialSession = {}
 local okMain, errMain = xpcall(function() SillyMain(initialSession) end, function(e)
