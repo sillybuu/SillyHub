@@ -1,4 +1,4 @@
-
+if game:GetService("RunService"):IsStudio() then return end
 local function releaseRestartSkin(envelope)
 	local state = envelope and envelope.skinOriginal
 	if not state then return end
@@ -10,7 +10,7 @@ local function SillyMain(session)
 	session.started = os.clock()
 
 local G = { ThemeSwitching = false,
-    MurderMotion = { fling=false, recovering=false, antiPaused=false, gunPickup=false } }
+	MurderMotion = { fling=false, recovering=false, antiPaused=false, gunPickup=false } }
 
 local restartEnvelope = session.restartEnvelope
 session.restartEnvelope = nil
@@ -23,6 +23,7 @@ end
 local requestThemeReload
 
 local VERSION = "1.2"
+local RELEASE = "1.0 definitiva"
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -165,7 +166,6 @@ function G.cancel(thread)
 end
 
 if not game:IsLoaded() then game.Loaded:Wait() end
--- Murder Mystery 2 universe; never run game-specific MM2 systems in other experiences.
 G.IsMM2 = game.GameId == 66654135 or (game.GameId == 0 and game.PlaceId == 142823291)
 local LocalPlayer = Players.LocalPlayer
 while not LocalPlayer do
@@ -207,18 +207,13 @@ local Env = {
 	setclipboard = asFn(setclipboard, "setclipboard") or asFn(toclipboard, "toclipboard"),
 	touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
 }
--- Executor compatibility: do not change native functions that already work.
--- Some builds implement readfile/writefile but omit the optional isfile helper.
--- A successful read is enough to detect an existing file on those builds.
 if not Env.isfile and Env.readfile then
-    Env.isfile = function(path)
-        if type(path) ~= "string" or path == "" then return false end
-        local ok, contents = pcall(Env.readfile, path)
-        return ok and type(contents) == "string"
-    end
+	Env.isfile = function(path)
+		if type(path) ~= "string" or path == "" then return false end
+		local ok, contents = pcall(Env.readfile, path)
+		return ok and type(contents) == "string"
+	end
 end
--- Keep sethiddenproperty unchanged: per the sUNC contract, a false return
--- can mean a successful write to a non-hidden property, not an error.
 Env.canSave = Env.writefile ~= nil and Env.readfile ~= nil and Env.isfile ~= nil
 
 Env.lite = UserInputService.TouchEnabled and not UserInputService.MouseEnabled
@@ -350,8 +345,6 @@ if G.SaveData and type(G.SaveData.prefs) == "table" then
 end
 
 Prefs.remember = true
--- Remember choices, never runtime switches. A late-built tab must not lose its settings
--- when a different page writes the first preference file of the session.
 G.choicePrefs={}
 do
 	local data=G.SaveData or {}
@@ -1530,8 +1523,6 @@ function Ext.bootPhase(name)
 	boot.phase, boot.phaseStart, boot.last = name, now, now
 end
 
--- Imagens locais: tamanho original, tamanho armazenado, JPEG, texto.
--- Cada par de símbolos guarda 13 bits. A decodificação só ocorre se faltar cache.
 local decodeIcon
 do
 	local symbols="!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_abcdefghijklmnopqrstuvwxyz{|}~"
@@ -1631,7 +1622,6 @@ do
 end
 
 Ext.iconIds = {}
--- Pre-rendered world-space cloud fields, 640px per cube face, decoded on demand.
 ICON_DATA.studio_hd10_cube14_1_Ft = {16811,16476,true,"@#H8w}X'n$pP{H-5xIo<PB)#M*Z|_+U9P8SOy&QIG#=-B!o$H;mO')rTXPd.z8R%8>t!M*RZi#-0z8R%uC'#2+Km=Qz2*hy&CL@Pd.!(eR^?B.y,'0(!E!t23OG#=-!!!!!!!!!!!!G#]8G#y2-9d!$!Rg.!aOj!<-KO:-$!CO#!X8d!K*sgd!9-R!G#PD@(;-G;]D_4u!RPi./U2(bF-1'/4pG&n7D!['b8n$=-2!8&iCB!!!P8{-^-SO$iLPr8d%$%MPf(|O5QKI<bVOO8R!EOB!Q%EIB!D!b8&!c'$O|G&O(##!b80$D!)-Wu)>56i[ia:,;vhDiy^m(?JfSw:5z#$kB8V;9zdYlU_RrI^Zj01[n%C;<I&)SI&%v+_O+NDxIC;p*,oVd0oe:'lBw=WUD+=FuXg-QS~6c8R9-WHgnbrz1sk}Xg9V68^[?]^2h,rAv,otC*{*bk7-l*GPqkx3d(!O%)Y7qBZoAr7527,Xy[;rm,13TQ_C;{GsX$!3~QcQ0g1RiP^k>CMBFncz.af%fAFliG;u!&_;N5[Dqh1evKJQsD^*i^%zw7J/{yi|Y/Kv!|2;u=iqi20U{xYNuIf]dqT$=h8Xgx%uJ7/aS|IY8Ml.~j/,XzaQij=dzj]A]w1Qf1{i*y^{xv7{qvgz)'8wWYyHl-c}<ahv^YL<s|8G^lZHA:WpZe*698Ju&-8:Kw8pWE5Z8t^fPnEL[jYrK]fx9Q:I}__^Ha7}dAH7:N],4xTSbBFYT0N}FINgB/w<B6T|XgDz/ZNC*@Nopo'GmvB2I@-YFdlWDlZ7!FA'!KzXsVFbFY/S;nmM}sZ=zl4}frev5lc1jJn2ESOAFf.ZqXHvn=dVCm{pEWdk9bYW;|3V[kU@kq2UR_3[t>#Q<Yrhho3r+sNq}eG5NHy^oJ~S&=Uc~-e3K_0cQtI.Dy0=kNn,f=|p=ea%k@x>=@KJC-]_hL%q>Dv&}NSWl4I]LgGq-FAkVq0dh@>WWpnmhM!rwc5vTVsFX=64}z[apTm.:Ikx(TU(i'hd8EJu0]Rtf>k[*|Blx_,)hEIw{@{zW_pZ{_HaZql9HCE=*K<HZBh*yFJ4_*q1V%'?1l!7-KdD._qg=/CX/S&MO'B?9AYN-G:c~7Qi2C}:B>XCv^S{BNVi8y6wZ;d7k@JG4AV6|y6jw2YsfkwRz=v{3c-|^KO@,zih*i't)up7c|MR~5Vf8P9B>qmNr5/t18}s|loLbr:,}J.[wnoLZLnEZvCN|V(SATzlR^gxOp4W%uQ7[t%$;pm*9,tQY2g^8$!owf4hm@5WCe<uf}b,YLThl8Z6^3T@n-)uAubHIU-Noa:pCmTPY.Ozq2[dU6_aN=4-{OGybN&uc@)JC?NdNH/Ir5GR;f{s^@#{KBeL0(]2&r4g@9>l.C[+gy?x8ngsZAC'-H%7VCFRhd~YNr?/3kFKtsxMjQkJuJ#yqk/rclM{=e&ua@}sqY6n]duS{<(JKrVq4vzY;<7x.wNC3c'q>Y.tE2nlB6IJ[eF}|Hdr_wt_jGP,F4[@Id$un=0B}6h2*abck]sNoQC_fF;c|f7cS_8KtIG^es#%.C*b?A;G@2n9y>CrAkc;,tRB}w9A|v9YU[FeHV!F1z>0GqV/dY,8e8,6I_#rQBErnE{diGAbwWJGhtbGXCN{3u41r^)#8I-nh,ZE,dV3UB&QlUUmwjLFkHBfqUCrtGrMY@K4B$h{hmdLkq4YW>n];de>M}xjjoPO<N/)GNk_GG*qpA'yj@w6j>t2m3R#WVoW{SV1K['BBiiJz298t/!4g||z>6]/fu-[oY~Db1sj9<%yISgOEJ_P>:7VsW{gcmI43w^Lffn5Bx3I*NtKr63dRFnvJnhyU+QsS|uQ9<HMVb.Ilt-tI4uxro#80A~Xr1*TKJVW/tWwN^W,|vvj/6L&'dih<V%C0nTLGkh?fTOeK.j3%X_o7kHt{qbP-*9gJ+cnTJug>uZVV;@Yyc<.8Gckc_Adk)f^ZA[cS=r3ANGQC:6swS0h?qx$!Y.{U6_Q|e?F7u)T9_U5;Lql:{u}%j[_gh4KCYXGdX9tZMqtK=JyD1eIPT+,XJYCLA{joVQr-8>wuM2?SS{6{RP.PdBDs@D_.9Z)PQ|>bQ!kLSkq2P~dKKhFXX^x%Jne-JnnmzHacB{qdffxQT-2fplM95cQo|ptCxlH49BAmZplan;rb_3:=}mr>Wrbm}xbjW!iptI}q3u3]wgjDgy6&DR5_Ql7qd1oDgIB|w@gki8MQu_VUrlDTd4GwxWA=J'J;C>H)d0,7WeB7G{h|;bkrI%M#o-v;i?1zU5HG4*'T>:?5ri[V+O$iE+]VP1u<2^6zK];9J6j,XY[uJJgp/|ea'Dca^Q;}nF16k$A8*;K3a!lMu8l3eq?5z%(;N$QzbKMo=>{%Ei15^R4~i7W#4Z>)oy1$^1G<(eFW2!xn:i:5ED4$XwpgZu(XY^IdFH&gRdn'A@cwKl:ugh'4M<VBDp6L?p;:j{r=#4{R$qE53fQmBlO7fckj|kh1aS2Wr;runR7FlNxQsIl2+_vRuc[no3f~gu(I*uLYuJ%!z2O#N^Iiq!l~APrLxELcd7,'ymhm,^x(x}iL,_MDW#xq/(|@5*>Dc+S$9(d}dnxo}#VK22bYWq}mkFA7E}xs|l9fTF29HX]Ry>.S9Vn//Gw]*=!,!!!KWV0s/RJEMK6#a+i.eAGlQOv%Y)LYtH}5hSq-M2W0dh.t;qzmdK.BT@7l-{7!Wep=u'IaEP=n{_)aX(>LX-tSX|YZyNziQVwpt%j0RpG&fASe?ky+XD{f2zMqF|6]k+8@,y{kUy7bxfNKA<W^|=ZK3w/M}[{E|pn&pMU@qvc3*ahE5dGQJR[b5TO^y5eak=TRNlWxrSzAFa/-Ki)>zoG;seLz;a{x0J7CX*w|;j/7c7y9|T%#{BP/:'y#4iLOt@wWfAQ8?IQIJ!FdxvSi1{>3je^D9vr$B>W+'9J&fZ_vh!Ty<FKHMoS7Mrv0|i7SnqsZLh0TE85$VezC5g@}A?YlStUvzvpSh>aUvR6icPw8CGy_ZukReWSiwTk=eY(*G6]cV#8ckv{*O0vT/${v^^YrNxqpnh*Kqnd}rfxDADL{R@U{1)fTU.Y*|]KF'YH>%(cKK1IvMy/FeioHT<?;]Eye[4945+RRSEmDVRl)<b>HAQ/=8,:F3iL@)04iZ);,'%A$L=J_(}SW(j@Q:|zQKnPMV.UtI<+[?LoV]Xl6ggx1Hd^@EY+Sr^I/GOP:L{6yUNy3H4YbMsN:vV$8w4{^|j8*m27][q=~6WJ{+iQ?b?QjM#0eI?'kUyQIh>BOJ,pG'eDyoeO6098PvrrwJ4.Y/c/%#v:QA/5kty.@aEb-dzl/V:n&l>C0aU$:!E!S8q+Xk'%:HNH89DsYHDNDhHkes^(_o(7hIr/Eof0!v(RoLQ6i&~q>yi*!y[Jq]eISQ|]E^h?~k&e4KG/,xoN+c8:JsbN!Vp6)s]{t>$>^ya}NR%mirqVWpUf%Mk1960hqa?fQu-t/fi9F}8Mz[QyWs^L*X|W*mx7^jdNc]RqU[Y^u{F{_@9Dj_',Sh@w~=|3HJcL)yw<S]Q};jjXA&haAN+m}QpMjQU0S6tLU4pBt|mrf@?&N+@K2<O[S4{W8iH'Z7eI]sHu4k-*@WXl=t,CZ6jMO/8xfXF0PM+>:JA=TCnsBte<LhoF&0s0=j=Mc/nXsT[9GtOu!Y)S,zOTh7,H-x_fwjjq=r*s*64uVLRL=6f_rcmvo/+{x=D{]&P{}q;X:f3SN.~c5I*y,Ht7t9M^+V.+='BAJfHc}&94zW/,YPHD}38E9]Qp,69VqBzcM'DpwKCM6nQpPp^6dT>HhEk4;kkufGoz%$$zg^ys:S(li164:?!]O[q^-.FX0=QbD;mk3D|niOiJ_n^Qv4m-@Jc/47M*N$/XKdI-HJh+/Ka)J^X#1vw2*u|R]XMC+6'U%?[-sHyx94Sw^6iEYH%L$%V[DfP?Mq,m8ak-3g[sRKC{w/afWKivlje4z]S7Lz[nn,QX)y&'n(op7M.LrA'WL1(Ti8YYO2A,9G**$9F-?YTw<gT.a^*j2nf=SZQGY1FkS-$@'Eh)]'I-x8?@j<*,cW2Miv:6T9mnhFOcyqY2}C}'oj'c0[7Jo5at*;|6!GQLkX*6ZHt}FI8IwoNsI75o>bQd~l<lN7snPg#YyD6syv[1XD|T-LoZM8p>Y2~aqLp|wqzl+$?a0{}[Wd{$CY)Kkt#;^a:39tl_?idqSic!/CH|>+,wWxhJk$S3LA}N+70n,>6e.x@LR$,M=jRD2v~W-|?oE6PT{zhQll1:92Q,;vfY(U{tFSSYwfZ?YK{l:}_|yR~NY[,zZ'@zHs8xczgWm{3uMajeHY1B-Z%qMTTeQHkm]R_.6DBG^T!lTt[kP[VbvNe+8.+{|3|e]7(EXm)d|pwU38[wDT3z[7'x?R'zV}_<UxV=+we=(S-{_zBQ]V;fuklVYf[sa(Uup)8cJ[qe9QlhF&dGz>Az0;Gkj+m]0.5Splhs@7i4siKS8JY/j>r_ECI%_lZJI[=Y'_0T>/h^P#kp'##vZA],:q:UKEFvdhjV#UIY<m@:TeUfMa]4}L8lD:;6*(^ZaR)KcWSJS[t_V%}N4U6,!QG?T;v]},=.%PG7(v-zz*fx3*UxN5M8{2%>kd8w1cD2Xi3jhW'y^aDoSy(FxW2e>Ien$ag}7osvg2D_}Zi}0*aKx2.>!!!!!!FZ&/>UDFQ,v@9GqqN(Mt>@}n^<7kowksQn)Tx^^0HJ%uvNN_F9^Jx*ycN[hI@?BDqYq9@t'08<FG+2-y>(Dkl}@H%uSo(Y=2^q1{wxHf>Rn&n}_-U6dQ^|fjpE<xdkc'(GFrqHLy)-cbl/INRHBrB8%jh-nBvE|1R%k[Q[xX{B>u,llltwN8~G_0}kMzZY?(WQ|7m$VV'zBx)'ho)FdCff6B*TbKuJWW07#|ihDoITVmklUhr}b/BK-z%w{NKoNJ,4QC)|Tyc!quZ[UMJ21NvkWyeC66&eu{n>bw~|!lA*Tk84NQDYXh{H(J}s>2L>Onm6bd%8t?lFB,fK~mlw^bywK=Zp%1(:>vhvn&(p{;k[WR=n8JRBYy6O@MrL|U54IFAM{kUH3NoDeVG?mfws9s,'hCfAsh9g2i.t!-'XC_&;+YJs#q9q]5u}_zVk;@(MiJY@R.98e,}9?5c,btAR$YILQEDR47zs6wyR/0|z@s4)zvHCe=+6lX+t.rtN!D/'^>Eq*8&lQlrnOtg=q?.es1dy4kCX-)#X(ekqlelnRA.d-<o-mH]^@DJo8^9Jmp3=-6TJpZe*vuz8Q]/ht!s,(?!K0nG2NUH:F^-b_ZeRZ4c1H+8G>]KibDl8}S;:4Um!;N#J,R}%H[+U{KwM8iA%KLD7v(67Z'^QlW,L]opewlr)eb>l1dqd;d/N~qCB>lH]S>lW#=G%63fQevRorN]^~z;N0AIGlWD46&2+!!!!2:-Gfp96tb!xMUO^W];jzkQn@ez(@*88epvcsoYNstC|6lK0pzk(#]&Ryq1}Q&?XSG^)iz<?qwiQnv|.d0t[C|w4{XEpK3>M8d;TaCN@_=De6ijEw(+uf}F@wc1tAT!~1[hfLs?Jx}=ZGU+958YJYWuYWZ.}7lM|*OfVAiyur37e!'hA1W<.k.Uw2[hIbLUw]w|3zwB3EVa>[+@2c6D6vkeD~ijMOzBL?Oko;]T1PtF*e{1{2c1qse5w,*]QLLP|W8uQ8g^kMo_OY*U5~Q${6k8gU^aHxz6e/|_QK{'GQBF1by{:mY_kRN5ugfZ.U&E=fkf=Pe1q'8M5{((s9PEl_V{NoQWf]q9U*}VGUvzYgr%Tw4ufKR-i4rou#;^>>QkSRSW,o>Ns53/S3tgQ0{meph$r6U{qy,1h5TU|B4iQOuDu8It168+RKgv5;;RL4T3{/H&CZwLkUr<'78!:zvjYL>?Sw]~MZT-K)+QyDFBq+c$YNz,uwYNL,/bf@HlmBC[_zc<r6}{UfuXz.(fIGnCuVuPlmq]*RyFMnKii9_V3!uu{Jt8qZ.8I+{qtJ]cNK/[Or{P34WKTvIt6(mdN7)Js]=TM_VUB%7)XRyR4*{yUBY~jQe+u@CMt]bgHd%sy9HfY1T0m@:K6j4V[;9rkA^W>^l!8;)nmpngOK}yGN??4/XUSHey%e/=nLmgUIBeR]<A>D60Yj;R-NMTIM/_9pZL,gO@hv0<i^sx$BU*=I#D?^ITWohDV3k6?2CTu/e*l=s_iXsShwf%0xzn/gV=Iwxy][Ij]WZSr8gAz8ppN[p@BH{fXuz^WHM)NWMT,M,8?<pedu+!!!!!!;ZCgoD]$'nQ>]'lZD&8w.n)d#rr_2oktL}AIL8';IJOBA/Jb#}mrn]@t1b-{(E>^Q:zNy_ZC>D,nOTm|/Zw^dqd)h}8rb}/%tiyYsB^rP]iW#cKu~h9fhr%dOB|a}0{tD79v#txz3z[O5r<AfxP=tnnGfk47WdJvBwq5TF;?BW(-!T?j@6{U,A,xlm=8EpzGA'2{s_@=oE^{/jd}FyLG}R<{'_qlGS.{[k|ipLhm+A'J_R-|AvzeFtD*pmh/>5kLo,V9)ZG'uvU^QjGrBkg&?k!~$Tfy;vtbRM[v;rOhqqc!%[SJwxQ{ouLK2#m_CherZcBa.g$gddTU(vJhJf1QN6N.6n[7r{.ELz7H2-2fwt2cDR~c1l6hI7TISq#>]Sp}QxVlwRy}*OQDVzma/0M$SNBq5}~/@QXzW|xb.|nV[{U')#Zy$;[OQnVeml8I:cQHpzs/Pa^1Jy6gdLUaR0;jKA58Sn*6V|hQSv/p<Ib^C.LM^5k2f}8*j{R|w4h{P6tMRWaE!K&0eJTT~=4Mz|kiQNf6[r;HE}h@Z58e!>~{SO%SphUlNg0u]}YiV|,oVu6,If+hZW/I2}4cD_h0?X|jAXlN9/{m#_j)X)-ui;B[[RV0)o8T.,}Fs<AXK)l1,q8T+%D3ryX]y$E'2YUf@$|8lA+Y+#==.^H/pFpJ)H*[0K/[lk(n$iB-hdB4in:3yP543C|U[z/:}SV4E^PG0W0q/6s5;&}P>6uSz?4A*YW,&EJh!}8vG5S@nk<NIvv/3?|AKI^QLMJNQu@{6_&F2q%U@O!!'!!!!!r8!v#-f.I8b$8we}ij)4a%xzD*Id8gou?aHlLC-Nu9JKCrhvpad]Al!fFMk,lW+ah|1uvw[}V3Slw_vf}so=TfTzSXv(asgvUR8qbdKJsz0c)N6v9ZTzdydi>xnpuQbk},*,oz/pG8A@lq#g8|Nz]@&EkR0LIC~s;S%BMNqt:xD{yF0j[Dq=JyEdbNFyRCEGXA+OL{|^drOsI84utMJh=r;4I3|zXxE@sl;wTA/fIWzo<k@RiG@gbGuv=Nkmy&2L!Z_S3dOre8Mu!e(k?jowV#4WvxO}{(uje,LF^B)Z$SQN9I-n(|~Yk)a@Crm3LJT5[$*L=lqagom,9'D{tWp0J_}cW=+/6=NQ?r>D<xQxm$#y/.&(ezKybw1(*n9Zy9^3XyF#9o@d9a;z7vjQXw.X+&Sb0I<,':zPh|uY|WEC.h^61JPM~%ARk[aL.1!]tKZ'O[F+M#nz?6r1}fnhqz<WdWak#ZXYwjNg6NzM4hNekNKEbQve'ZUb(t_h##Ze2?^}x[TQ/XZN;}-dPMXj).G7ngzEf6W,X'J[!+hLla2/sOcLD{MJW/3WJ@(TQ&~mgW<:m+p1&]#1;1nj%G1[]%T=>Q'o'AzV20oqRUbl.Rbc+<zpe8M@Bj>xkca4T<<H%/81*-cL,qetrxFy:3CPzxeiS{.V*Z!b><P1f34_GLoIF;mx=E]LW*si4D^Y~E5r(1hOIh;7?H,Sx]s'ct5fvt>dst''[7p=8s^_'C~NzVv7%NcvL2/3?m[L9Q.zX8,^K,Eni1l!h&!!!!!!!!]TJ|a&~zx_Wc%;8Jn3T&bYyZ%NA}!K}}ICt|zLGq;5lzk@Dh:a@?AewECkCCRPidV5Xwp=ZW0GiRw9iPIniY!K-^)nS54F/,8j,}pt'-*Mwvox~P{,ubMz._ze^zjmuIACO$?=Ex^1kNAaWt]YSuQ[#e%Nf=nA!.k7iy@lO/XANT$M4rIyz6/z#{[#bUG5?5n<:Y3}0tyY#kvt=x$6n{c'zG;q3,/Xh}X,Dgk|<-gCAT>KV+^wZYtnlYz}KWCxNsdC#L|78U!Ok,6z1j'jXf52;cxSF_7M~}FInK$jJuF'1o7G.jF/z'-hR{X%y]u7>}h1Wr[]{};]Ope!szfcf|^Zxb(C<N%:T(.j+gXvNy7]h7y=QI8_F++u)xb<H8N%IJ.SseB8,pWIV[b2Wz)iNB=]k,[:8GR{c!)[@bI:.UJJfx?U&JF}_?MzYwL}Ph.Cl71.BxTZk?jJAyzvm//fZR<0/.q<i3Lenba#@?z]:/S6$J%tac<@jX&/d1%;aROcZ]{8Sv4VCK;9Q&~mqY3u,<t7kYmLL%/<'?FG$?mbV>=X(]0G^?M@X({VE%L]HVt*@heRW9^Dx>@Q~i.B:b40,2P=13$XhXmA~it0+^vtU=q,-KI(ls/l6uaN#Ug6z;!.eeSrf1n}W*M)ANM)_@p$XU9Fun><aCu0,mHasvHiIfthbf#><75c/,RY6cIW=[rnh{!C4ItMb!%40w{f36)tHkL+{L6,m#z8g<bTe>'4|!khMZ7upGWd,]Fr>z^1GG!(ZGsX?h)f>uYz35n_sdEM:vh;jM02zUf/9T<;'//UAdwJKE3f1{Bs|Nua0B*F0uOqfQZ5}kvI!TKl:dtqphef}ty,yUQ{r[=CAPs*KK!F:bt/Z.bxkB;PA=LRCrOo_{9A;v]nO/&y@Kjvchzfz|@3dWU1d1)yv}'VTAsK8v0g/;)G5'P{.hc|wp^N$u1>'+PJ'Pw}n/1ydR7f;H^l7x4,eIVKdM+Cb/$Y/1h%{xYjOCnI;8w#a'C)KF(Z>8s|&Y||1q[-#nG>!/<{p[sY<j+r57{NImNrEy^W,r=6Nufbj^rNbRD3eL%m(]7+S-zxNj74NBx3ykJ_alF7A*z1-.Ti$^AVifXv@6)sKRff*})JIN0U&%{dClCh{Li2B#RS,MUv/^.tDH[Qcu1}i{I(r=NtWj{^:8v*7=oAn[N6ZT|gi(i]C:2GCTh<9nt1);LGR1REX)?5Avj](;w>h>1Z6_5Cpt}z!a]AS&:A!8-p{&@ecBA^HlMM{iT7>G8M<1'l?P6}95C5[[N3xB6z)P8bz(k:W@(0^R'oIZ-m.:lsHUNzx5Hk3h.YmDr^X>Wtn/<7Jv4UZ+'b-+>sap3[mu/(1P0e#+v!x'3[13HA''0!HedvB0=^]-oEFa[1d=/U'(e90[pH7TlIsd_w}&ExTxTNQn]U+tp]~:ZN2:{4JMGn5ura6-i#iS2cWlT;Kq'o%,Pch}aZKd!x<^,5lkSuFCFG|X&d];+I$mt;H4u]F;USbkT7dqMb4C=8yVV^u]ahDC0g5u]@%=C,wNf<rcxRT>A2y]ZHO{~b)ad[TjT(h'L[f_?y0oLA_,QNtM<+,t4yiu.o}|ES~5-*sH5q_}sF~}DWWi>71r5C|iRaES.c?,-4BL2TGl*AB:csJ5Y*_wCKkKA6un.CtL:5(+I7vhB;Hg5e@x{d/X78kihrs}yV=u[AaH!}TgO:o.Pm#M@1vI+[-30tgc&ejGpz2QDWGF'-&W!G[PbQ}<zGH#tS:z]2DF<YVk]sBlysV*.v5sA]ulpBrZ~1Rp$0!u[;|Ma8m{)_+)2}p=@K,;;A^wwXkJ4ZP%rMDWtnTid{+,o@C@n6bABkdNB8_{anA2gh{LHlCXg6!T=P0nK84-A7Gv|54Z9ux:7?0u75Z@so^27Jr_=0&HMd'2~+?5>TrMMttfgBY[;z#Y3novIsraKNNnbDORTumop+0W(]HM_QG>t,f{MYjMJ/E6{3)BVo&F:,4e+tza|2vV@*DW'?7f2Z>)&uu1]c.c(pMnLTEkJuA&M}rW:*c|GsZYn9+]-x#{,9PvZvySCioEJFa:K8Awu961],!F%8&tqXv{3,5-Ek|zVL0,,XNy|JXdX[&ITC8ko7o}N-_ocqOub}#a',O$HtAuE>/YCf1F]Ml>8yl2*]-:%e^3X9PtL86-wY({Kdei[C5iE}s?5JQ|u;Qar;3fF#M{qUFCFL;;*yOniLo%B}%r?7gRzVC?~2;BZvt/{G$Z.Zn6*en/*7tzVWL,W4&rp}6z/sGNM[7@$YTT}sD+TWQJfo{,T7+N^Ye8ca!-BG}%~UQspI<N1yPT#8GzY'C/3s],VCUu|z@r5hNgkaHkaD#)izE8czHJt7lYTMDWIqkBS2/(>,6v(']{6j6srw5cP]{'SrL+V3uLEscr*3_6^}Dpy>bG5E|d=Dh1d?J)DoJ,3DynF;(q768nU[$?lK''N9d?tpm.$U;e$'Zx*.2nv7,[&^7LT52zEivu^=dL]c5zhSgfX|7x{BgVEVN?'=RY8I_j;6wX&rliAYoL)Jdl+Ik7F{/7O]SVPw&x|;N%Y23T=/EXD)(do(,3%{mOyXX{kLpzoy'-&[0@4(;y}cY_uQ[?=-(0x4o*L<kk%]l;qq$E0t~4*_%>!Gyx1jli4pOb}<[[pI'hW@!4j/7MI_R39ZVsgr9}5MKT1NpdYE-XP&zQKn6rpWsn/:xUfLPJAdxcj5>F$)dm-;[')vQSbs,qQ1Aib_|}0bE0(wu7%V@)A&M|2q@+Lq^ipxQ^&eGg*loEe6VpDmETXP7}:{/;<S3}RbzUNlol)/wf26~>rtp)nIQ2k-.Pij)Q?)+tfy$>Z'QU2hoXM{2@*CDWzW_qK2U|!C;+Kl^I{lrq+abklNn/[L{jNaTqKt4k![Xvmqcf2rdk?.QC!LukRu^lPb/%jy?1zk=;0|P[Qc6R}eaR&):]$2RQs@*'K13;YKK^td'oVR!Efkia>Hzfo@c|a(OFEV)7Ps_GJ7[TstJlptRq^H[zGT>5L5oji&(MH7y{2z@^0irMI7@{|e9:@Di'}N=]&|<)yj2?^J&8JGhL2wCy)A;)JA/zhYvI|G379<T4,XisUbnGxW}:i7aVINq7~h,M~I_JiAteeLHwP'|W%a6KQ2zRw/rS,:z5N,jUuMGz;qI2A6NW1=9FfvLKJCu{1|+mcBn>LJtY<'CC4{V{&N_t|y.{;4@|^2%6s}TgDFjko7*?wlsN7S-Az5NTifiyl-!O~v{ySXWb==<;(mTd/b=3+|TB>;)|27)sno1tp=%payuH_Ote%4r==zEC_Ax,v}qok|&O!^im0E_v!,.-AbjW$jtG]a(MWM5|F#V.dh9hvB9TOn4shPMn[fit;/Ks/CaX98_}i}5{m9r%oUwq8v!'(l)9N9'Ow?KPYUO@NW?^&g,.=?#5X2.jTfTSF={9JRf{H?We?q_lTW.wclS{3ci^jK*>tk@v}J?jj%T5E3&-GkIy-[-Yqp{xRx@t^nqr><5gaMq^b/)qIKYxn0#Un1u$vw_-gXR=|R/!za}3Uvg0*gE48p'E{ZlA^Xm$@bMnimhs*8daQdzjItdbLrY{Vadiv7VaW^r}+IPa9s#y_mqlo.@tvkgNr5=i|=SLs9DpUNXQ%-)(wdxvo*x,/*jw8N^w3g16Lqf,]s,U'|?]q{U6rU/t!/Q7,-}q,8c(l7{j#Ipjw^pazD<razh3fGdGRqY2Vu6i4Cg}(vXJiW(^UiyjXE!^wF(yl}1}ck8W'f%m*$qzoV!u#i:+uh#4:x88,MT;h}EI'y/7PU)}>=]>o4n?o0>j$6j;v-wW{l]z<[sJG^p0$Hom^{(YxkNz*unBx,x{?ayNowNNdj|MOs8n?BhKtp&Q&Waav<?8]Q9RXLaB+G*>NRd_,3{Xq]g7/5:ImB!;:We<%64Kzw5Ttwzqi6,Z&0tedN2LLNoaO,S|oBNvh^6;.]y42r834{me2&p=({_z0-_r|'[zsn]a*NjtaaQ1XCARibC^elNVV0>]l*tDa?v#jB9[$Y5(KExQHGe1Ke,352ijBR05|5:Q1=TQ|9AlK202WzB86Q7%'o:+Tu)AKch^-ZP)x}c5T%xsiN=B~KX2I6$^0vu:bA8<U4}8wP=3)Sb{dIaIMx+EksDkPN'-t50;{y7r83!{;j2'PB491|O.E6k}coTQ#,>WL-EN/WRkB^#l)yW,M?Yl&w=)[Prx*;BeHk{MpRPb0ZOl@^!/Us>}Q=o>Ct(+9iQ<YsR?ZvcjPDwziy7klzzjYsG!EN3sxz2OVw)P+T09/t:Ciye*^F?%6!nooj$($1$8jWHwtoQR(S1WykS{VL85iPG]/kUy[G~O$*8K74_tI:V+j?3ZiSJk9eT2?zQ.C7%Bjv)ClyL}mIj:E39Ls3-H&CIsG|.4<2lfyMd*{v|;s&G|e{fxyH&e<jTsjz0T~A0t9l=n:_8[0ca]7GRq3+@'',cYTcO.<UYHpUDMAL'}p-&ry]2n:8lGDTB,}p?7F*g+!SfM3zM,0EMamz-25r>vcY=:gH[UtY3ir7^iZC%N3*hY3kRDGwW2L1&c8M}lIB0L9l[s38l@TI7aPkPq?wtwpI@Jj|2LVd,E,eyyjyI8Dl!srlspPugHZnM|VN!xsqLurY%3BoXt!mXGUBMH>}kPL,![9Ct/Z<D4C9KXkm_&U&si@Ev(zykFv4=nO7Gzp3D6|TCb89MK(S&rZsLo2}'.2j=uuld7&0@<Ys7)1ixLEu3xmnrdstOH2z[sv/}fUlT_$*L>)m0Ds?]IP|^o{ZwwV5NbMC&o-J+m?f3kRrkWdkSDVq~tDKCWyfz^0LJa/EJ)Ti~q*pB)'>+2X:.ED{T|3('RXzeyqvzKBDz|XkL-nxUNp}-rK?HgLr-tp?,F&A0_muD:l<7[JduE%QPm1[-kuCr?e?*=75ZRmuh$fYo#)41Y3^dm0_x}>rpj16fc$gGiI/m|K/tDS?{]oFLz',EV<LSBT&[^#jBN.zT^xqh6CL*TFO4F~;WBz]+<2a8CsInNLE_bq3{,S{Y4/LHn0T8-E)X=S6fIB|^?El[f+mR<pfeI=q78rt0x{(:I[Bn{wvzWF#=w.6dU[Y,L+E1z%M8JXi+j$;X}FIB_#eg$pWlKtbffiypPW]n{1S%6^wkqI1!T@RpqcthKJ(XtD7_t.-kxV_ERBqQN=(DK@-j}A!oaJ[*6lyD*$E^r)x(}XgYCIXMfSF'=FC&Cq[v+].*Mn_Ef6es{[Pu|8vV'tQ?VBeObjlnZ&81I<_kW!;9^fxJM4rP39u&EKcjm,[%f/)q4*?T{@'2[4KLp9/}5-W~:STwJ<=My^+9yulwh^1Co,z3P}:K[)j!uy+nHM%g^*{!zOoGd>[FkS[f9oXIt$Y<PQ^QIZ4@qQBEo1WXoH=PLM1sy1on{b=AD-mWf(xaU*u_=&seIF{T5[NYx@8k?Vvbq}V~.lu@EF<$Ey<S5cdo-7g[m0g!^v19V:s'yK@]7Ud(-*fGcz=8ZGu>v;X!fr*{6IamZlIeMV@u_sY2ovHfz9QfcpBtG><vSLtkc%Fzzp=B_wpq<@tw|W8+w(;oba8oLxzW>O@cut3l/kihhxa$EKJjBA.uaHlxVyk9HM$W<Iwg&J3db$FHy]9:}+_X6ptl)Xv)BM8@jdf1i'o[Cp|Avo@53n}-XjJY|'s0x=nFC:+Ry6?A_N(IF#)LMu}v>r*Od51Vk$)56Y2&u&{h3dn@oOj7%sK.+tax4hzNta/%XO@K|gt6F/XfymoqbxS.}]lp{F?I3_}RYYkxZuz_fj&Qh9k:H>.@:7QrFrOX<Q(]3gLnZfZg{_]j?VVX9]h&%8_%LnN,Gt|v/Y'**R}}7halAZvBsUTavMZ:vV,j^rSEJCTbs,Ah{!IQSjI{VNiVa>=*yW(V})!VT|4:|&}s0Oc0o!Mr5P%=8.GJf8j&ulvKF8l_t=,_4*W}Mb{!*NKX.(lPAz=BlSsF8eXZ57Xi$|xwFv?QIHvD%Vervg7=h1<yx,#6qcxK}]qxrs]D9n+JG]jEY4:Ah:b9y)I7cylky4X;j#ry/*v;g9eE?)jw+fk@Te|e}<o-xs|Wzrofos|n7c}&OL3>rI8w{Iz2Orvdoa(NtHNW=Y,m=N8QtFa1xV;FUg|ev[7>qwth0r^$>~f]rs|J_?z=;kJi/Z'6x[fQt}(_;?n^sXP0teXR{A!C|Xfxo]Yo_F#nzE}wV7_~s&,;PUlU3U&t{Xg.4=p{Z'F:Lpv'}XgoSQl!ELy$6a{kh-EF<7j|eEN^Mp,tO+7<N}v~:#ewNl+YXRd@7cqps+]T.-}-T%6&vFH.x*bqwY0>W2xesMYi/=VaJ&Z}E,|%NEXVwMjwdw3;Q2zLgS^!;?(#xmt(3tXHut].sFr$[SnC)(?z3F<mzxi|MCe8&1ncG|b.E1{[qr=|](cuEj*;}02iH=y+_;Hh|~QaEzyo?6Ev+X@-S0G-3-D;QI({3YV?b~j/GdK>@p=bLrRyg[^)k<FYcO6+UasS>J5An/GC:TQ~meR9)9RQe}R;)6^0xV&.]:R2z=m^cSyo@UnV>TM|e6X+T{hH?(oC8P3Y|srr=cRi?z:}D#,-;qvXy$@qZlBwmcRUGN^h:'H>nu^Z*D7Pm1[w1ha~m;:)(VlBF~mX7I7IU)R3|0zqSBuvlT1LM+;V6E|VT.[B63Y6CZ$=[/s)n,B-lcMD4f)8IX[F}Ttq/X|sf[GQ^l}wdf12{qW):#rg(z}>A$J2u#+d0zoRTsf:|+t+b1TLt$X*I^LdyY5W;)|?%|+lsG73L)jun<'Gr-;8|]nh+cl#QS7^L)y}$i2;f,5OU3Zvt3rd.tiBYTEFle{4IU.Gi:CpzMpFygN5MsG6sh2|w7y+2f{279@g3<I-e{NeLa@LQ_4L{6X)y%lCCTLF}q5,lXsF7sNWiKHH7MVRxGK8M/b?q/um$F_l7{eF}c]/X24)+9e}}+9-[F#;yC|]{G3)8v}:N1RRrZiwdJLF}pjzL>+;;FJKvLA.-7xj>ST5-;'<.bo1IqvPgnvy&.t7;{7Hd#m:0)L.[vS+BhrBrt0z$Z':4{Pihg|SdStwN@jO?3Z/z~c+B^4Nbjv:g{l0LKRWTZiTz3](Wa@Q1Y/p^N--F5bap=^s:s];>{?T.,]G@8XL7U?PFf[i>yPmA9Q)a{O)'|[[R71m/En8nmuV>4W*cV^E1Hn2kg-z>aJ[/>^<<-T&]PcL<yVVf$5C:=@vJeuZVnd1['?p/[>&niteZ9CfZz>x?q2}>kPO<tAS$~m6kT[H9:YN:pqD[H9Qf^^TJvuB>n/HG[V,h([?WvFfGWmt-K@t8k@W6U??IdW*m/6Wp!.KsO#BK_k'XEV-|naqJs)^6Q3PJZ^Q.KbOT.SFuWPL|Z}nGdGN/,|ptk/baeaqH+ZIED/{'O|qMSxp?jxdrLXk66zA=zGvz>wai?z,,J)b?F?uyj,Mw|GA>#,&K!D5iT)r=sL4Z9}X9=qP=,In{=jjJ2<gLiP<NWo:v+Npv'JJue|mr.NzGF@8NWo6vO/x}:;TNihXojqxaR|'jCgW4jBahSVC}F#WqpI7jGr?@jm-6Q,|+&q/gy5|+oZZ/Xh02vUFl/@!f5L0ahmNLFq!&i^p|4HB|hP/QfJG|A%r<Bw8&ik6}h;w>=>zECphQ|Plwgym$@(a#6Q^TK+CO<O]T#!]Tu2J*J*k<<$)P)9:!j8G:6XaS82H,Q|}k&5dE(k_2w]}sJ%bEtk(^5S|r9i,kq2lQgesUF#0zU/Ak_Y'r~M.t_IfYZvAF)yM|[zhNeHi}({wvcqRiWtT7@6,tXaK82}%eaQ(e:GzUkxF}7fa<rlFeWrwl]1V[p{C,J0=p/h1NX'Mv1d}eNb(RC]wHK<!u}xGiToB3->We6HoZM+[Yac13l1Xx-^?:V6NPoos^S8=LVn[V6D4QVx<0w8jmJN=EM;BSRv7W>QzUVlL(-ZY9]#e>cs3QMn|ezvwR6tGm!d$uVz88w&Nzk2Jh?E<mjn/5.TolPaaB].2W$kT}Q]!np:poP<PSBns_H2lkx6!}khO<EW@UR&~XUW[-^3-.==f,TS/>@:,)R$J+?.oCEZt$}O9udhX!D-4%b.?ZqbyVP*iSNVaFGQlA{icR9=Kom>@)+Jo#6AK:}2dDx)Z_+/D[sQ80&k#cr6'%wO':2+q4D{xh+u^vjDfD$ct$Ko[_SN<|)!/2EHHk(un'aeh}B*_}]'8Z4js2,Qoj|pjN^/3Y-1!0hBM,_eQ1&lGl*/Gb:K6/NQ$+;bN.R!$!@@2z}Vp9s5{Hr;ASaYxN~rG8P;SyJpZzr[wt[vv}1}8Iz|&OnR/K%m,#M?|GPJPRw1Epp7Tcoe[N^gQyyPd4T+%/K&1_D>N*t2LDG#d!;-*!R!)#11iqJj2=wAK:cSGQ*Af%_]-0@H,5|]%o,l1VS/j)8O(23bUE}6/1;s(iD,3b2D&WdA5w=[lR/63_6H8.3=rbT+E:a0-BiE>^RD$We_F5bG-dQ)Y],H]]V^FAjE1_f4<O[_c4WZ[_i#/BNbln2k5TJAj)<@1k,Ri6iEoubtQk}EtwWRbW4BQG0u0VjteslR0eneB3B3Gd%o<lOZ#W?B!D:^'EFQKpp^ILdDlH'_5X)R$BxHFQ$[6TT+iE)R%+Y06/UA,?YKl)knQXe1.jXW71n_>V5(,5QkxT14|bCs!2oUj&wJf>6):=le;>y?O?.F,=EiqPTK3W[mu:u>%5-H+9x1zA,EfD1VvxUD5T]U}V|Ew&)A)KIEVHjr#!P$:|0i8]6Q|E)*S1S6e3^dwI<?dUtY<SLU(p2x3#kVu1f_:AJB[X|<RXYDzpdhUE41=v=k6T}htcvi$iDfVd4]:MV(qi~V:AMq:]!Y?S^<|0i^]]w8JAub11QH:dI<jR;1'w#W8[2S/1)G0)@j!!t!:JZKJA7'*HbeT+(RCM8d[m^?3bRkb_,e]m=iwJG]KpjE.1UGsbm6s'{V'B'E83sV^mDi}1DG-nzH_WR4[x,b[/}1HcLFdE@GRoJ<uR,[8p)c+3mRhGo&-iVHkAmEIETpwEc@Gk%S,W<^UK/,R1HRxDAl-i9={A[Ht.6H|brvrj/q^iiBk<8Bqd[#Mb/FFsr;C+=d5Jjr,!0!z@n(Po}1h?:Z7!Y#xVz*sW.5fbh4VHD)4po^;lq=uR,[8p.nX9.WI)Sc_r-QI<L{,b]0-q$2g0H]I<puKur;V61G1Io<sV[md=.dV@*p:=w!D<v2:O>k^mHiV)PcGdHkS1K2-aPb41M:7*r?>B~F*cdUuB*[tbQou:82w0fb3cdH<?c:Vz//cS.5]%zAxn.Fh/R+A:-Hc6~G(t.nZh~b]/u1f3e3^d^U_4;I}.6H6nMaFU/F6aiBk<8B-3bRuKT-)HEJZ^0p)csIn(,eG$UD<5J<[(ZKr)g:Nt(2ykg+Xj@<Jp26S3]?SXuV~S,[Fd.U-56i|t6Dwq|PU<I+,5&'/H%/9q9%Db{XN2F/=l=3)v>DPpdhB_*b;ljhSX9%9pbLIA2URc7]KimIKpsc@'Va_&Hc_rq;y>wV'wQ@|VdAsGo<sV(tbDkA%KZ=&5qRtbTH!WUcnj7Y8igE!7y02v_neEr)g-}1HcBF?0hETkq15dMk}1Xpei,eJ{,b5TPkqA8R.5NA)KIEuc3a.=m<(BurR4-b{Hd-u1S6e3}H;/@G)c|Urb]oU/F/=l=3;Xv!Aww2#OGk|X$Oi'&&M1+Yf49qm;*pgH4WdU;d<S.dlVuV52jINw8.)HHRfGo&,iVXXjd6e3}H(P$O]!|!/+Xj8<)cCJ)E;^%#;'jr-!2(.eGT~bG$S1u6e3}H?[C_4]Vwl<db7cLb]/u1*1f0)c}bM0K<leT3JAL:1*}bC_rjMa<3)v7sDi8H@G/qmjMnLZm1JAq,%2N)/z!Ff;3pJFM<.BXdEFm<vp[13b31<GNd^m{ulpGYiRWj8/a0R+XAMqvB$M3ASstbeGv)C@Mou1yk^+}11<JpZAIA3Byca39qJ].=l<0d1i(GisxAQk(/bSUXTQc:pAXcL(=d{AbV$!}!:*{o$QU<W(ZKA&g_x_|AqW?B0bqGdEMFet(<PdBU:dDS?aE/.az2u^8p)cdx=)J*XO'!(.d!)^x_$!=.R!uaHQ|%YM,Os!B6fbDdRkjV(5l;Ei:,HAOpEKZ='5pjEi:,W4@GQddU:=*[8p|sbD{VQ)Sc^EvI=d[mviA@|VlA3c5ns[G7;p]0-qcK>wH]neqL7c]01q^K>wU^LezW-wt3Fk7wjv:.!Wc/(BSchHkH~SzWGiKpW:s*56QH]]3N=2W>[X|<'5HRxDToUDFQ/nqi%a*S^U_4VHr?goUqjV7wjt7)MbRo=<kAScJbdEeH<?N/ifHBoO8pNwmZD?AQdA}H<]M^A._GV(BQ6wZcwIc@GkjlHB1['5~5vW^<j%4wE+|dB_rjnR@ikv6D)jd:{A1G>kZDtbQk[1H](qf_JFR(0T<+0{amo?:=%BWDtbRk[1Np2@:=@o//uP^z[1Np2@:=(5?Rbhv_/2Np2@:=%B$Ov'DDJl?QmpDd(GP=&5n;vl?QmpDd(GP=eYH:JAgEpegcbGr):<;n7wtb^)lc}KQDxf@:JAce_Vg1B=7puBbs7w$@@<!WT@*p%atIZKp3>b,jhE61~>|4@GgDB3LC2[75#h4H?RRk}1Sbxdne+(CbO<0B'5%ozdne+(B3u1ifn]keHtdD/TRAy>hiT_,?#W|A'EhIJAgE!Wwcgo=iBSNk}16feW7w.jDiu1t^]]_G[)ADyV>w7ayR7wZ({VBAHLH3JAL:o6Te_4[m_fT3(G>DJb)BpAXA1cW]f;ZAtb&2)qcKs?@nLZm1Kpq,%2=6(MScgH]UK66G[UkY[&8c>^UX7wYQRohR&MSc7aI</LU[&2HcsIqJFH|wqk4HojRk%Wu_%c?|e1F:Pk0B86jA:rwqdDwEW:Z))d^E,ey*ubZ)?d1I8[lI{>rIQkZ]*2XAILpAKpqR>V|1DGyp|P4[|V'2jALowq(id_s)DC1A3B;!{%C;Qg+oG4rIz1Vf@b5?Sk}1Hc[?%!%J2!lJP!E{#p&Oy]K<Zm-jj&eb1VqIGiDHEv]]m6U:N)RK@n=^Rke1~!{VFw8v-nln6H0q5T4d#x8v>kZ>T:V)TcN^K<$5G:?,XciG/<&WJA8T4d3u8v-nvJ8ciEyVnbafyRU;7nf_rqpRuA!f{3'B{>ubiEhGyA!f{3W2.>@!l!8@n;Rk,2(AbKZKQGaEO<71'wKa>^iEdh}1IHypC=%:'2-B1GhAC@[>V:2pAK,55[(Wm_]B-<ZK^>GiWq*@,5!9-2z1EI?!,%t*3bnef4uD)ds)DC1AY0jE!WdA:JZKC1<.*H*gx%<V%W_wHcRt7wtb}Rgc$qe1x=,q}1Mq.kKphEy6jp4B!EH/W:/6(MScdc>M/L>PqA6HOh4VWwEuul4d6d1I:[-0iEI|sKQcF5r=wV:]hE$WdAi3HAub-@-F%W'2XcPf21i4qb|)Ha<HRohn7wKplR~VHal_h_{dwR_@ucccGkf_//I,-diGLeJAubM<V4aG-dQ)7d,HKa>^iERku1doKSD@{^1/UEQ*-d/Q')c0|$igl*ZFAoPO@44H>4bv0:d_.AG%aIS/jbG,E?Y),5@nrJ}6IkxT6w7SDdnlp<%W7TT+iEpuesmR!M1(&VQgg!3eZAubL<-q3csxHVtbH,-6kp5qrcyRw[TH$WhwQ^ne;(rI+Bzd|bJr-GS@QGaEO<,Bpb%aN^JAub|%0FHk'w[U/56HRovJub*@%<kphEz)Uw6.Vciq5<'[,jBjI+t8@+{#p1}9t!<-~'I9?-t!<-<$tCW#n$(!/O:!S!$!#+j&]FS%/OP6Z39mJ:>>S/l3cpb;RoLH=!oq0)0cA1tG^DB9NM'FI]TH!701!vLe(+&7jpBXKbK<Zm-j$2kprpKYqRdW#5JpRH_?pw^EccPf21HA>%XKKppRR4!.HA[bp4,G{QQ%|!+:O-vjG#sCI#G!eO#!1%~-T82!'#9Q$!xw{6!!!!!!t259G##!ygt$!!/OwTlA15q>F4001PLWHiRHA>55n(CoSSJAQ@9K3D,;j+dE(5Q<ehCAN?i?Jpoux<>kK/EX3U36l!1DG#K#6!:ZDO9%<-G#n$C!I#!!!!&!!!!!Qg*!3!F!eOjC9-(!_8$O%%3'Qg9-P86&xhn$]'Z&<-oCW]]'{gMOmCWKIcGk0lP*#ag0JX'21Vn'0+~-Y-i#z$h!b#n$#!P8Y8$O##Z!['Q-!!T!9{$OC$'#v,EI%!%!S!!!P8Q8G##!si]':Z|UQ%1O'%COr*B%(!n!$!7mb8J!Qg.!!!9-!!!!!!!!2!!!mW$Og!D$l*#O$!%!S!)#.>!!QgKW@;i#%!j'i!I-J!P(!!!!9-!!!!!!P8.!6!jHEI*!<!H$M1!!b:J!#O.!D/'#ZZ!!!!$!!!!!&!G#2R=ZQ8B!|!?+VF#O]'@&!!G#iC&!d!@Z'!k!Z*^A:Z!!.!+m<c#!!!!!!!!!"}
 ICON_DATA.studio_hd10_cube14_1_Lf = {14640,14226,true,"@#H8w}X'n$pP{H-5xIo<PB)#M*Z|_+U9P8SOy&QIG#=-B!o$H;mO')rTXPd.z8R%8>t!M*RZi#-0z8R%uC'#2+Km=Qz2*hy&CL@Pd.!(eR^?B.y,'0WgC!t23OG#=-!!!!!!!!!!!!G#qCG#y2-9d!0>Rg.!0v['#!:!G#=-CO6&yCB!o$*!d!a'3R]'d.?3AXJ!|9E/gg-kI9qIkP/HN.$!B!o$qC!!p$z8d!$!!!G#99f!NWn<mO<:'3/)M=$.R(sC11Y'/OA-*!t!q++O*!a'$Ox9jr!qiCj8!!a'TO*!j$rzbGHd(L>D>uZo@oKrskPfVp|;!vZd1hFEYEK]6>[+pwFs^(=F5AT=n31,[Kv^tv86oJ-5xOl)4e|p/)d&jpBHy]b(y*m3mPs;((X((O}ux%a.t%!:G)%9/>su5R;_?op^y/n_)v}_[HTQ2i?C3]3faf;n~oCkc,|DJzv&-mNn-ca'0*uIbyav8^*5m)8]h?nyC=w4&qAM[@H+]142@YrV_;_W/:P32[eooal@6Y(U&6Vu[^drID/&o:*Lr_Y0U@kbVT^Y&AFL^/v;9tUBsc=%aEX0':A3cFM0}1zu|]Fnk-03U;9'9TZheb?<@]JcMD4q[h(X7,-j_Y#@.RmjvDNl:ztl+|,?T:+kPmoa14o$9:4yJ!|*cSu/&Os%CLV.T,fx?L*!YS^Q^?[P7a!:c(#xgiMk.XL>lnc71HMFKNq6J]T/;'y$,!JUu'U>R:k?'#7fg-&pr)%OeRf!{m,!RR^W7sF<^#+*VO-sM!@j@&;-.wjad7[sAFp66W-oX*VT:d^MTtRP:>YXAFdi)e2YX9n-aj8I:XDRy_y^GTd%p#x1+A5}3='y*U[wS%9Fu7e2?Cm?A,ao}'B{#ppiyE:0Q<qD=w)a2{{s@fvcuH^iNu[Amk=Y{EPY(Nxs2be,NBGGZqulviwI}47H$_SWS/wp+=NHX[N4MvqTY},X(K]l~Qf_^M+BYRpsZ05.pG4kgE/|-;=z4Xl=?TrZArw[VeMD]E)Ty]^(Bo)zV;{ZmE|3rA8E3|uzpJzp7g[+zwF@=iA5aoh,fx2!)s<'j-9i.>|ZUi.^.:|8NcPxm;*;6OC!X(Uo*!J=-lE4>Rv],Ch8?.7fg-J*K(%3|V:&|.'ho70s{3T98Stx|PiCtRc*e'AWL#&!(AV1TW-sF<S):EsrJ(}OGK8X7?T@lz#Dl'}&WEA,Hwh1SP(d%k;<c?BDBt@VM]%26an:nB3e}I{IP7gPR4h'Kn+5chOfOFA]92Smt;9.=0g%$oRR:2x4?ncSVQkIifgmZdbG1g*Egq~THbXALByDIg3;!_wnrHO9$+&[q%{@{k|)>Tlx-]cYLS}WT*zA8ToYxcDSVQJvU0YPZgcA;k:*B4wGbA-c'oW=HAWWu6{CIs3!CL%9eqe@7_uQn<-/4R&@9P>)u?^PqVR?q-g;.f@0<3EQ}?E04A>$Ml-si;kgUD%]_1|!-R42T*t:JL'h4LZtpQLo1MF@@zriUXPVodXlhp2MMC,DOknd#y:093lRF]3a)j4(e[*%z5(D:3^kf!0(P12:a'!3p'V*.bo'Gi-1OEF)a.c-![r(Q_b.z3a#ADMXs0$GW>R)X/t<fZ.Yxg;t:rNYee:K})H;CHlAlG.jP^+ifm[e_I^Bu0fn4UEJ2UX+7I*o=w$cM@|3lmyB2faNzl7?RHi>8Y,y?Y)+2(Do+GmH+?O5-lcfZ&YeA23V.z)=&&,$s)fxc%m/BL?#+y.UcIFFvCu'zP27d*@PUnj!mFC@&]oX7H8WErOYE]x]gWvU=@s'q+tx6]L*K(E3n0x$i;LAw9Ki+**[J^M]otU4eS!vL]{)C3B1Jf~<FsV(mw!,UlB+L+fc9)Hwe3]lmXb:D5|CMJOOMVs5AF%HVln#'#7fj8UIihPK|P0)Px@$LA*!RD6$d:Rx)#tg0){a^*Gid!:*9&c==Oyd.*CG3@7:O@biGo^wdr,D};JBu(LkTV(q)>A#eJ3c1|M?@?(i4:'WFA!Kzyv*0uaDN9oi_9nAUOBbjPRW=b^Q3f:&c*!h?Lo9'!?6?Dh6qhW,jCU)J#HBDb)LU00s72Hc}<@Y+cv-cSsW{eQG2MIn!%I)vlu/a1O4)iW.BrL,#;eqQqafQSU+.qG[(peWYcuX_1xb2!(Dp)t:?^03wcU1>iN|e4-j2bB@|nwmTF}i1T#:,o/G.i|<j(LKRDWs(KU<Coh{KSy4i.U7)4keG,54S:!v}[[VTf/:1D;9vMdj&4IS6Ao+lcEG6k[oD:wdSc|^_6;/:]PF@.L{ESL<=Rp<Dpy7y0F[Tw!=.Uuq<ap)O3|^NARAyg~X#P~:-4okB3PjvPtk</WR]:$bh6'h@&&!>3Oa?-w?xm[EKMN<g<FaWePmU17J&lu/M0RH;nHoU3b:66iv4y|nN$nc[Ws1I3DdvLF2>OnC[Lphq$NtV)J#N_DD08qhW,iCC'70ua#!B$~'>GO#:0#@}nu^82m0A]q!rNuaE]^*=)pLJ};Z}))4]UNP}.n{u;^Q2G|amI79H/3w_JS%u42Sg-RQ_I-'RnC)|k9@+koU^=qGzQ0k?'0_k[YY&vO&5^jK!9<^^mqv]pY7g|md_2}C:LJ('oBoXuf;R>hEg?}t-5&5GR-kyWwi-cFfgl-?:pz.@sMDMiiA'gdPwtaY7Y;HR6X=861R&jLh9X;+|HH6..c;lm!Jr+iZmI_U4rwpIOE(qPA5^#h2<>?holtNwD.py^I*7ZQ}N$K]7K6=?D([$8c&>0U0s'GieZU)bUEc91{!3fairT)k0(/f2:f/:LEYxZS%&d)CU=4sZBs0@w,T5irc3_y,y<4Bch]7t1@:YaRN%fR.<hOYHc%e|3nI-jrDbxMWOcM][_.y2h]g[G+X-1d$e5qhW,JPMB[euw}V$_yRfv6T^G/RP3HY,;8/>;k3vU&RnOvPFX2&fJJao,LSIspk|&x5vr])6(>b|[Mi5*.>HLMG0iY#~<DX$3a]F0e>+G(?|n3a;Fd.CI'sx4}R46#:tCrfM1.$t;B{?EBwW)cX5u0eT9MLvm)deDv_k1mv|z<qYp]MVAr:i<|u;u*&?0=-@AJ@X8_b/SF)nr1$mrybQ%AATOiC1$xa[*_t3!CR9Kdt5^:9CRu>#1j=mO{gflzb>a6=O-_Ie-qS>D@Ta**!lDR!}j01c'rX$D18h9rrbehn-,+dP4La>z2KT[JTnp;|WT7<+3Xl35N@#ZjmE-6r{Nn$)g>24:6eAn7_](HDjqz39%es'S.)uINhD9eR>tAmva?Q%9[X~#EX'?xjy<,@~{iU'ggk0Nho)NXpY2,w_K{](5k7g;MJK(5-G%N[Vlh^s6^4oK!Fv_Yp?DMT)a#VCxr-vFOsQHT@/QMBA1.UuW:BBhR2rkAYaxgL^Prbb#J3>bP<o<0U<r%/D?ddPA*Nb9SHc6AYCiAs-E0.iGr7HP%4%>)o^X~D>490vMyPe7F':Cqt4tz,LSgS@/7|#^W*,k|z;Yvq^4F@!6)9S)3pwmZMkF6_I,&UN^j/D&z^C]z>S+)&N3Ov$[_3~3wk;*emgU10T>SiL$6(Q_j8ua*Pf5UDy#%2>3FHR!6bV&y$(C$b|:L>'hjr0$?LR*E3;O8iR2t$?KCGYhMv<]<)4+{l}I)Lh;OV}dpH{IXK3k[K7:j[[.zAHYatgc=g];]Gm.C79Qd_v&<R71([9b0j_,4=K>'h2ty?FhZY93eR*RS8@DLm}?$^E6l}QyG|b9-y!l^aa6z-rc6e#r+NtKM(?|*dmE%lWq3$B3b&T=s#KBT(Z9,UMSV>R1X2:a5L/b$DAGaRT1UQd16XkB<0Z(PGME8i(p[qz>q4.i;fPHMVxdU0k>8[v+g3KwnX>Rlx;%TGg;9wicPDf;Wz+[@esQcb+Q$3#hPbFfH/5jHV'=H1r1<_fH65=[!>9z@XF.+:*{I!>Qfij4qBQ62W6*X]zx}%yt-SkA'kysyR3M!4$5/S(C+[&h}]?9*!EV~7X??MmDWY%B9-lC[2cDOQr7ZPyY%Zm}>d4K7<5M^0FSlD/+[h>&fx[*@$SB]DhA5_GKlkT(Lo2N-[gv*:MX7t,F90(]'f&j&*JXal.5/1R,/n'%Cc}Jt/'F:0_16#MDZ<uR@7jRGs=is@i)?Q~+'vr|J_gwo5{[TiByJB[z3PNz+C}kM[Qqc7|v>_cftOK7cS1_JwJUte[k4NX_$5FTW.vu_zIZ@2.zfugHdCn(%_MJO@'hqVK3J}BKLHkV5%8.%,^coQp5s-R5cwyRUcip],4b%)(6i-:o[3k(Sd,Xg#bn^0spOSa_[0xXH(nW~sMen)@3lR;S%:$'>UV_&A{HUH%Ra;0A4f.l=siqPc~mF.n66/t>|Nn!FQ=kAs(]OqZ(Reg)|7^MUU8PpMgU'a-3@REUvhkb~wV(j:$E{h_*.@?DJl]S'SBMW1y;f-,HP;#J2DR!Vb=K9%0W^8}r}-#UqPb(lOiS^<?G/Fik-Y_b*R(C|T?3Nck[3KMdl.~kNdH2c{}n3UsH^,2|xAeAMg&Enj^6q:<(-d,cS>wWo<s@lSkLvD}(7R__-<WDDJg3C$i_<&}tT43B:30B{RbDT^+U)a.kkW9),qm%]mjxX0;dgS905al1=3FU*lKmB$2YAf-Gqn2k!1*.7%=V5|m]{4?n9pdHu0SK=Vd;aLAQj'dDMk/',UxcRCLQ%R(gvo?p9It6]QY)FuA|YQ!1k|5cQN29yo?W;EUurLf.6xZa^u7HIC6TA@(Ep}Boa764YA'B1j%To*-5tD_:E3^vnAtqODh:4sx7m9<LN7/.r=M!MPR@%8TUf'{pA=pZo54W>6cYQZ)bdE:QOx@KO:30n14L,nN4J1]F}ZJPv+,+AL!$u19,0[xA#DStj&H.XD%Wikr)9Ojh.)y$+j=E>B71T+gi<T(S'Bt0Hs*PJ;OF2m8L,GqOk**3Mi^MJ]-b6V'iSa3<^{&:#j1|.|IhxA8h4DYvWd0SE8U(#r_+Qq<7x81vYz<G)}*qWiR@=LoOEy.n2A$-Qbm:y<C3b?DV;=A$juaF'yaQI]phU2nA>$v5]#c>0YIX#=GVKa4oAF>Utk7aQPiibahv*@;8fCB=/xAo2}%vXrl[fR]YMH'+>==CGdnb!kEs2QU0+R+@f;pSZvFTIRzMwqpI:m7?Bn[Es69}9n{l@_d}liO/k|f6Wi-1CL^HJ+_<j,~Npx#{BR.'?(gzau|644VHkNX.?i5g?{2--l@AJ8dq90]$DI*vw4e%RYAdpeAzI'Ks:v#_S-g}nHw7Iyqw-FBM!SjQmzf=Q|c!@N;Lh}=ZA=)yBx!1FKl}Xyj$otU}*eYT?2OwS{LHnhhtT=q]ri)Z9r#ox+9v'i#,Uwc:5u02j^M$sdpqyB55+E-}]BUovK|s{6Xp{bgVwGJ@1|;qQF&i[,Rw?]c@2N|N(|cx4^(c+fWrF8tfev3TetgH7T'6~xlg:a5GW[0UcMSA(E(nl/6X[(;C+8;08|dQb^j=tK?qjzU}]w39;p6g*Zexk4MpN9t7~M|/#V{40Llbapyj[58TMz)v'&rk@_GBx.Uuai}_'S7)ubWFDB3e>V-bELm$5sj?!a:iM/J/vPc?.C:aZ'|Zt}lC[@,LHy@LMMm}/[IqvMDM0S=ixu]CaN[B+j|l5;94*mC8'fTuj/2{ak&$Axe}G8D@3NF(CkYw9:D@$yC|=,%7n#ZcCK*s:TYegNng4c4cZ'9o)xNud+aCdVTYIz=B.}Egqe[y.;e{75&y%t4-z}iC;^8-;517@|I}Vi0y>U7@.v2ZF#Hv#Gm$phpvJy&J}b;4Y06Izo]mzg8->,Y6@Mm$rrJ88ugr$tnn;Di|mxwowxOi45GQ!KYRstk]qPsB_{147sAyTiQt|Idh9}mrEdr)Y|jXD*LkaSE|jvk*)6X|_41zxTmv~]jfHnBaN3+mqT4c1sD_~U[I!f#ziDrN%jqNJ58A(E.[93EdukP/z&)7oo)+@W8rs2XrRP<+poE86nTeV3m$@PN}Q8!,uoYB/tm$uirNY|q;mhQdqBowFFzyBGRT,}SZRT?+aw2Bgp@a/{MdM8F/uN>GbW|7H2ZQL<jYZ'<MS@:;YtBNdG-m;CMjrqSD#IF}m_L@6en6U/(Ikf1gBL3{x1y01b'E:UwNx,|@Sbh7gA=_1HZyZ]!vI>EU>5+t]{0XbKJ+4K8l/vRjxACMD7eWZD;/Uz3#c#3bF.|asE=E^)Rs*ta:=3}m4of|.zBRpTRT8C_j&&oO4AI1!W6QHA|=JKyqTBnQ^&eriq3dYwmh7TwNJ*op%8&lUTQ49j%rR|svS{Ci({Zs9l#lMlf|A!1Rx60vT[~cC,nFH'sd;|_r'yX[S|u83d{v0)tTMj%0=?TX,Xl1#Nc]gP/4Qk[r|eoR}zXdjWNrSh>q;rZvhWPf]>5T,thepG%xQN$I^/sKbMgZKxRT{|]WiJA*pGiP$l]HN/xymQ/z.[LJx=bN)>XYo(b{]J{sqhYy8yIr}cItwp$m|]whfY0a%rkX5dUCR>_X=f'>nK'Gbe}db|d09Z&L1cW5I}=Z%T%i_}v@zNpo?F6-M1&E^}61(<wbmf*y3;@q}:&2T@-iai5NTGE5!{jD_vcE+mY&QF{x?vj7TphNeYlmQBq:daP5Gup+lL!u)2,t]3}z8MpnYr?r8:;Mub{D|SbMUG[TOn~1o3~Wu>':|;~{[7;e_wDHXoTCANNn/7y;/z;jgrt%ia9d*io;Fi=wTrDb-]qeS<<z%Z1Mokno(sTM}<pw/n7IRWN%lpEF!ab>caSf{v$gJ8oK<W1{1F/T)|m2Aj5|tiFuJT/wFiseVyD9cd'|{x;W>+lWVcHMv|M(XCuDZH8<naB9IDMN*KrN;[{Nc5j|YP$)Ja:iqIL}S,C_1:~I0L/ocvilLqjQQFEV2x!CvRRqF#@,=TO{v#fCBNs,r1w4tTeJtl?gOAgN]=4hSfxj->xv<Y^HxgMKOAz[zsM8>5s|qNqRs]:@(^u61Lv/whB<K1{=(eMYf7ET+o+Zy@(xp_<B<9yZa4;WUT9y]dM}0ncf]V*}N,d(2kntajyW{:~R;f[jKzjEN+:gS+{J1w-zZLh0_uR?s:+8)7~gyDbK,.|G'Uuq5uz]T}*TKXcl7=2@4{I/|u+E}?{GxHXA|vUJ!q1}xu&7&Yu6~}]TM89-zvoqe(t/7|NCL@sjSl;T$uMTmN90LY^j5KNyC,r}wxiRJa&>[wt3V51l!},b=V'b4r6Cj:r^x,wt;j!J5Ikt]0,k_6o/peE=~>,y^w=YtKzB|][{YBA,_vaxA!^VXvEw/rX=9=doJNh=([}6uos0*8-z6Flp^W(pDk{/ezvw7q[USnkd_k7r777bYC(IYzT3pv_+TSU6k_@nXA1ZA/2-5l[]j|j{7.y)0MKt;;7jk0Xd|qc_VMkEfkd2({mBHgty-Cbag}/R_G)R<qgN4Ci=*Sqk38Au|c2M^yxv^]$gbxXV|oZxHWTMz}0adMH}*ESL8E7-M7}{eh/I18g_64*,vv4f=h.Cu4j=-Iwh@|0W:'&3sN$it@k,MN)gb55F2ZCf1)K32MR/b[[,Go{/~LHD*D<XP}N;>tVLPb4[fg?,ex{lY.(YKrN.97#(IinxxiBQh=,5^L6-WSSu$UfaZ'!t=C6+BScN'm'p[j2[Iyck$Ly]of%yRb!{v7.RW}U3/p+8Kaf)v@5d56m$c^LJ9iDFEV0Bl7,M9dX:XA~9H]gD#S_nl@9:6cvul,Y*uV(@*]A8v?]p!-EBrIyJ}]Kbm]kvUv|MXwJka]WI@<VmX}BloiaZHzDau5;|MKq2woM9kWbU<pocm=sM)C57jxFvQ_@dt6rRr|hfL:GiV3Nv.q84^at3iMJT3-PJ3-@wFwLq({wfh:xtuB.e6;HEC{dJU2Y6~]}fK7yZvBN2:y$1kJqilKEV2}^*hzcz1^bujq,n,Y^6I0G7L+1LZ54OU6YpBYv%GW;dKoYLChV5c91SN3^<Cd;wSv(:L]-5-.Ky}#E=Zd<rmlb1yw}vOnq4ztv%=N+d^7j^LaO,x@p-hMylGrQGp3%enEzBBs*IkZ3z:=$cGR;f3L{H7+PMcC7w.xuD|q+VtVKFd0<;Fw951iicXa^}1kv9Tu<*5vv4cHg@QRMgXf:hLg(j+*mK#skXeJ>qMVBx).I28-mcl;EgG}n|[zGC+AY}dVvQ4Vq2OyT}HUm$aK_eFP(vC*w*<17FCF8MAHG=)a}j:5@E(_T|Y+r[!s[<^E$R,5hBp/qlL.<2pX5Jj7Mu;ErV<<.*oY]1CU|beG05Q,{/->E/:nXL8EY}_h4fdfk}8a~AIp@b,HibWc?F{Bw<(5ylUeNV+?YiW5y[%jl6RkWMUj2N=aHf38!Kg31pQ]2G[a3ft}?q$Y@yQo}qOrrl3kJMQ7Id?LH2Reyb#v+tS4_o>oRu#Ux}/>j*1I8p!g=]6v]WxBrJ2=;nr7~nk{~>p4R4mcJoHlpWki[HarkLzJVoGKrkas$qgQahW@4MFwbN6,?I.{pt[AHqgm#{:F{G86Wwjhpms0tY4lGH#Tlh1<>HPnakO,${t;evPraJL1([Nedr1pe>&EhpR/MX,l|uJk~plni89H=C}:V(&M.jX)Z'Ls}KF2gLla.Uaw]aifqZs,[}Gx'/ev;YB7SuErt'xKeC646-zb@hK81EcdX*kac|/{>>X^Vrh{{)9G?}+Xp[^p#yu-}Lexavjn-JQ[>T=BeDEL^kaL=N<qAjb+0%-mtn*;iYJi}+Zcca(;8FF*afsi6T8s#2Hiwh>MyUgtcB=jzdj_82x,3ryp<bO{82f7C2G}+mIR9XUQp6!XzLz&:U9|9tZ@kGrEm5aa'|F)wikn-p{pqN6ZwqA7IRVTEDuL*}A^Pyy{ktQ=]E[HL3+w$mJ'OaQT'mE2zR]6Ab}*qg6GE'*r%d#xoncBPA#X=(@,nh.XxvmoufX:x--TXD=.BLg:sSwzC*!G%}N|A[,@-jr,HtpUjM.cTlJN^xnHm6YpK8ADo-E8t7uv%_,}mr/A1'=J^(XC#N+|3??L5}L+nk(}i(}5h+Iuj7D{u}aOiJBavF!J{{4@XoJy&tLF%e7<Rnyc=z'7[da7fSx<VpJaPbGwK}uRs/[pag^JXQ9w{ynL8y]G/oy|GM!^CzaeQQ-b<8]@EMFor'|yb7(u>F;f0e<_7='*p;yR!a8cc{>TXdZ]C18JcBhX*}%VP*jWLya]jS&=%70LH]N8ZC5.S}bv=5uN72y4Ath*EJIyjl4FaAp3[*!7hJ,@T3?AHNe1wpheh;W0.KMN6iJ4XE|[+ZQTIREF3xm:3F'7!KeRMX4o&ggy3wPT'Hnfj}s=7rH=I|jIX7(yq{'HlN#~ywz}?;*yFd#4U4,o_5@2nG2T[cOn?]_<ad@zVd/{)F=gFgGg_R>x9EtAjsmmfodYqz@=GT~h$L$Yu|XA-|Vjq/hU+sx|Ww%-BK}gmNEP[2AMoEMk*;?/WzhaDrbeD:3Zdy.L(E8V~{j2d(@KqiaUc@I|YwhYR:KsAu)Y[wBY%nX+yVQo{[eQ/zDn9qWf$[(Ik:~ezNnQf/GN7Ghw@,{zCpKv$Y%{2s$SzldqLF#LupcP56KpR=]oBya+j_8cLk@@NJH=XQ(z~?uD.b,p&z[+=N=lK+5T!lIV*oPM?*Np)*<R({,zn?no}1A.2}:KOR{UEYS:(yNssvzVpM5o75CxBC{vOHDQ6emNeL:j6oG]#x{K,rINGM?q3gJX6}cYi2[z&ctM<=N8'Co5v[{tEieIg1}c{_^pk?s(i0bG(X$ETxLu(S@l&fH%+;5COHI7!OJ*JyjE@/~d1zZ17|Ig?FDC?d.I'vujo90pY|bymx~n~qHmMbXs*a:W~;.5@](Ev_~|1e]5XI*Cg4G4izSbZmk*ib?]w^,ULRYIGcrq'3taZG]-pihKgt.dneVlIkC0{iSpo}lAyL%gcNZxceQ|b-#2DCsG<|&}+0xKDxGHiLdxZFh_[m$U3}Pv%RjK9cii/B'Z07[N3-st-UZ^)lWi[q%Zy*Ly<|,Bs]zvIY6:lQ2IjN^=^{v}a{P]h;q0)}[8J_F#p_sl8wsHLgR6-&yo7-TnKn.aFnBK&>#N*mWTRqZr2|^fvujt7R#:]Y6Hm]=QgV|(g2YtcF=6#X}/tH9N6bVe5W'>Cj.6_mrpg?pKGQ1cZv0Wh,/(sLB1/@dkF(~j)}Vf#e9[rs&3~3=K_k4I'_QkDeXv{q38,BP{T|3I%:nEyHFL4Xh7j{EhtKDu}]W}B.VqwcP59P~kHs#P&wANn2{]$x?J>H9GpoP}~x'.nmj)$7s@:g0w@@8wMz-{:BW)}Yw[o7tYRH_(=>e=I.ED)S5M7wYE6z+JvKow|mxq~3pb_Gqpu53@F,$E?NG*nYHqw%3x'a|{jQ#|Vp=[}4v&.c+_PnalIi&rh(uYbl38q<+8[pxu.A5V&e,[YA>]).w6-juc6-osGMF%E8Tu[}kg2/q{^%fI893T]kTF?j<a;a;p:IeL!I;DW{BL!~vo:wyBftUpj,Iy;<qtk0afeziwJFnQ,/.C5N]n@dW58-WSb7[rka^d%K}z$-!L,g8vGd*}-K)m_|bq=DHg5C{YQ?#%gL+j>FlIhC{GMCv)S5_unc,xv=S+-Xn=wlL?98NcF@MnpqrM>#Yym$;q@ke0T|VezUki6Z8q}nt}UwFa,dzy285(XM;cEn1HIFEa?KZ4*A]A%vPeLnkRYNs:pi|pKbRy!J!jvU23mP.[s3TNkb[4d}7&}dEdmAeV0SZCu=m+b*UrJ{T4<KCc[SlW-J[=*8~b'g-m2l/'_w2a1qI}=Zmq#<gx4k{|TnH^ct6K.Zk//p&0qq/84dM_NiN}d;m_>sLY,F)tHy->cz<@~lT)l$iwloVGO|oXh=DInp6IUo^R=NhX~'zZ)o?dEu,K)+T5+ZQAmAawmmSrwJ:x}v|_R?Xl-eSu:pq,+:%aI82w@=@Vx18I?e51vwGa#m*WC]/yBDbKlaFT*mo,M}jCe^pn]dckmzVTZ_ejtqg]aVWbk7NzJAxly7MClfgSrp8BnQKn,bgThe1YAWgC*[lz?4.rLpxqS})!T=xkN+gHN5Pyn;[zFg48?(&WgHo.RrqcNylGyZDa(JvibE&yL:r{2OB8Xwl=kGg42>TMWIYCzonA?rP'cl9p,YX)X)Gg_?l}~+uN+}iY<N7Z&ub=%Dd4-k/{sB_{NG4T:2yz:_,++5<yi|W8%Gg0FeYONqk7_8SKAq7iy|wc_5UX?a6p#>E6c{l}mr&BNe:s!<{esY(X~jhM-}o'05o.ca;wUHg]%,hGqn3,}R94vhq-,CmMyo)UtM_-|D-dnd_5:sh{2O}C)WfDxv}i;g#MRA1|#LD}-;]5:n@z/BER>9[r^:DIBquuKF~9M}A!9;ByAz.eUK0l7qN/qVOnud,L8K&8SVg4IEWpa5D*{N]Tgw0}dcvL'N#$esc:{Vu]Suk1}vw3WP+T,wbQQy1=AB~}^5gx6s4i3sg!NzdJFRBI^rVqXOsRfckB/?Zi?X!JEv|i9VHih|4%[@|d<wUD]volXNLEvxEs@t!B(=.d+=ZAAxA!WIQ,7@mD{3T_U6@I'HICOo#61f;oXMioGw{z:F,Q'+@RzDJjzn!uc!xz4Wj=<j&ermkIh7l>],)k<NVX[WWj$i;DczK]pzA!%xBW0;^d/xS|BVgBB]uq9iJa.j>|Sfr}c5b)k'@gEg}:[p~%)2nX'mo(1;cC@KM_!-g2&}3Gz=d/Gr!UJ8eLSLS;L{P:{ID1-jo{+N3KkWz[%U4N!M/k02ApK&$pP/|J7rHb_Q(7;p_6O[x=]ZN8I=J]vsr|:kVuGaO6a<HWq2$c+LgSLX'l>L1q#aD|Ho%gqt],SNT7>ty3e1KJBx,?4F+Q(m]5:0^>.GE6e*C.Cyv}Qv3-_>y7>5_YOJG3S]]fI7KY9T)mbCHaZd#k{N}tp6F^p2irDbm/CC>rqRxGGqT[)f7J/XSkP;P4eCV}=Zi7vS/PXl[f&ZGd*N02%6y,VIXd85=lyvA&)ZZT?4qzJHHfFl_m[z2uSTjGBrH;yqDg*B-}8cnw]={WY1;Y]HK8@(^7V{^LOMVyo5PGf128JyVS/5#epzM4]{]K,R-oBkZdU=.|&;3_7eyY@7c3Oo,w!.xYi_dco?<o9du#|,wd1'L<EKAn:egh*j?Pv=7bI85ZVI;gqTO}2Ory5.LQNF8cycTu6B'so@cado>Imr{ZBI8-%&mx%7qda|)4$M7q2u+X7|m@Su1d@iF#iW/34Y{=zmy|=w0}$7c6JfOf?gNf9Lrh;oqzj=2z}}jCACcBcsn{,&Rq_KuDZ$dKM=k|XwQtZ.kOpxZrNf$g=nXc{f909wI:HLzEjJ$2lDx0ixQ/zp*3>HVY[@tBDA#t55gQ{bHJqsv:33}Kj&+T#hB[DQVG6Q4(iH!'QiK=HimtAsTN-Wrx9:tI!6X4T@(MD0FC*p8#at^ps^Dl%ZL=n*I6PY_vmk=J@gii]AVr@|sM4:go^naGU5]7zR#jg]{bjN+f%ymvD{OVvY1r=:33~zlHy<=dezYcC/*pgX*cjAGu{UMA{*mII.Qq!,QkS.QxvFwa^2jIUoy+m]CdHJOsMaF-Np=PQL.HjW-qKdf|Sbe7VaCr#[EL97TW@W^*[4!j4G+aPt#qA&RbeGmc:47lHJy;h_|5BMdDay2B#J/tf+**Za:xbk}I6|V$<NRD%,-|JRTNv|*O$JR}$DO${BR}owibJY2}[haH(^8u|iS{=&P=0E-L&TMg;k?BE8fI:9dc&|{&Jz9_#]k@HJstAia7+Rn{LQ|Ow6|vj*VoM_]9xNZ4-Pc*8j)Im9Nx*PeFM#P+e('w|j:L'h=&JK:3/Si6HZ!YjAb('whb?Nr<0bW$(sdi:&JKh&'EBh.xCd@P,GoJh!]$EI5!)d>zqwkx*;#c<Aui=V7:Oxh6NrudQF;&?RE8/%s2%*w|-=5Z^|_b[a*YtvowsplomN^--KKvsS8WjNlNPr=QZWB}#[Ln3-K8/m1?[_QnE[=zIO?e!JN|)_#]EgC{bf*2>=hIuIrnl(ksaBDz2(8a;pla9_([LQxqj=EK#:w]LoHN2K-I55oVt;AJ'{2*E(3F7c#K0vV>V4~&M+hsBfs*49HSg<lKb=B$BE~Sspy3}w'Bz*8[s:$Re6+Ri]es4v;[_^#gSZY2ZT]<0B!c[l^C;H>B=C#0qlP4h}Gw6-.Ia=8cba9qDRtf3duH<Q6;w7[QN7zMW|AWnNuFT++[OMJE+Q/J@[bQFy+RWg<&Kz2(/rJ&%J!2lD1kD,%p8xo)OS5T#H-Lw%Bhuq-d/SY0vEwURIqD/QwvE.j**38$MuIBjThk(3fVmYK'$q[UdCvJy;mPV{%eSl3l|1eC=W([[d]x2OmT5K%VZzA>>+~>:Mq&sH*<:Z^>Q#tCzPM0^DA[)[3iNVA3e^{03hpV':ETCc}#M@(=MraS^{.<}XrFSq2/_WO38CQLv4QY^*}m}='2-7&WfUj:V{!?awA!FXseq]kx=gd|mr~p;WohR.Qi;+%.$)dE+iMJ#0GC&W1Y@{EFB/<3c^6w=:hCS.O{Cb,MEVEoI[soh;#2C|>H'0sliMW8{AYD9wgE0Gi(w#&q<q1y5]my^Y~t4bT/J69<&on]@Z*N&iQzYVIGN2C>#r0Vsu~0-@8Y=O8_L6W!No{9l?PmIHiC#!E%V&]m&V9GkUW-scZx>.#'2!sgL*qO]FbWVFMaqup:Qc:_5+5(dcn]L6OGZ=yJx1(_m:':x1e^C2O:i4e^90O:a4>]ou$SB+$?G4I[vA-oZSC^qAn@Y&,R/MG?x?~RQGk9RmFTy^8]ouq:a4acnFp:TcWa5+5(dc[a6XY)6oG[%[THm4C^I0]mdS~FjAG4I[;!!*z@QgNfrFp:MoYS5G[2(_Z=':x1C^Z=9$>N;ZS!I2HGX<]mp,a4&]oup:+<]mp.W:V>gB1SQGEUA1o@Y&=O9CyJJ[UycSUe(]YLfmaSUGI@yJY)tcG[Me{)&o>F9>~RIG,@xy>]aS)G0CI4=/dcUcGFTE[UF+>EQ@q<sFgmu1G_m:2i8]mSy%Qn,bY]E+p-u1H_>Q1i/oVl+[GX:dX4<Hz</<tu=Mo-(2L)^4_]YLe.fmu1ovmb!8?R[XucvFJB+z*{^9.B~m5cw<@9sF*nv1QHQAv=[D9[F+<mxdQ]87C0{V35i1G?_?sFOojYUc[a6XY)25j_!>+(L[@+1nBfrFp:dc-IFS,RqAG?,=1SYG5UO0O:i4e^)<]mbS)G:+fmaS04}R}cvZiF4;a4.]nFq:a4fGhY]6[(z)6o0P%[I2@Gn@wdnF8<?Xacn]eAGR!SkGnmtdouOo&'*<61IvvjnG$G-l=7Q*=V)?-ur-u1FH++ftwcQcZ=mE)U)HZShl+kL0L[xAnA%qmoS/:[<'T,iCc!1nCy_W<VgmYz8PU<_9-}Z9}^Yw)Gc{*U)H-luM+)4igmS}P..*S@O4T&EvDdVcm:DS}RX+_K>n>frFp:u1AHQAt=3n9[B+cnNfh0I[lAl@ZS,RqAias:}>_]F+<muyY[B+U(|mp:vAwD})snM<ZmdSMeH]YLfmpV7=xAd>iBYDVG8_@+6n}Mk4l(:/LAdnSW7w$S@+xcWa[Y>AE36yys+:$TPk[2I<2,NBjp%c*x5/gHC_;FRla:cG,liATiK/Mj?1D^?iPA-JaEaY:S}m(,_3jY1ijt]OFcM<.B2,>VHQXjd&CJT+g(O4qlw<==@9Fy]j(,Q*Tc7ENYI4DR#zH>Hto-)a)G26=ySeDRkGz*3Eg/zcGFpVBS}m3k^qmT.pFXl{z$)S2uwin-4=.B~mG[~ht6L[d=CX:dj_GFqDhDvlu:|?4q~mey_W<Vgm0]oB.B~m5c90u6&^hZCX:dj_=$':7Hd>|uX_F_5+5(u1)_ni[I-<6GI[IH{An@Y&?R61:'+[GX*2I_GF*eHtsTdN6(J<r%fG6o7a_MxXzyO)O:}4U&]3nG'F{fkV=^|{l{40DRL[Jw]9&,~)Y6DR1GMqFnS/-t6]&d+xE/ak.Qk]b;TFIU+HT=<!YQ^AS8sGIUf{F.AmA7_3Xa83vBDUck<hhtnSH<Y7kA~pbb;uB[Rc5d9Wb;*HoBNLf.Ti/o]S]9&,&aIYucvF(H4=j7[jA1L[H}+[CX95pn/n_W1]ZctccQNk9821Iv|b-zmbzV9igmaSAG|bZc'FR7?R%Z_4e^V1S0I[A<hsD+cn;aBAfmaSLXacG[#MZ(m,t)H_NqM7k4#QO<61gbCc2Bt@IU^pSW#Nn[SSZj8/LAdn;aYL0?8<%_+aecXj^W+Y1?8<',;]mSJ<P2^3k(FoO?FtO3<?!,3:.eXj$Nf(z*3o-=6c8H==@96y&l~L?)/o)T+[HGV]B6BR1G)H8YAkIGmUXt[Ovy<?>dDQ|P2vTWkojbV/K]Xam.5JU3V0L[ZU'j113wwilS-GfG-lH6,S1Fvlu:XcAc5d=CYD]V8t+mJ6GRL[zAK4+GvGgAGTAiWJ{]r]mB=545?wvj,G,Gol>XEiN5H[@+%qmU5+XOQ@e=zAm4)UI4.]9lS__]dS~F]?G4.]oB&*8G2cGBYeV0I[wpQg+!**D<xbuu^W(]Y4fm55R<r%.16o7apMBSZj^0nUd4(_KB*Kfm:2J<xbD0fjnG@C87wF))O:vcYG[o5?'T@RM<X+t)H_)H5lNLM3J<X+E@Nn0pA7{2~7?RL[xAK4&dX/87,%&aIYucQG6n[o[Y3VM<q621kv7n6n[YnWYi)4|sd=CX95j_{]>3?<sF*nG2(2^&x%sngHA_XE0=YDVG/I'>~^#a6z>HkkOo6X%z:Ijrc!H&f<T=i0duF2_XT7o6IvDdVcGFe4?Rt1BGiqFA,@ZS:shnY<{0XG[o7Y5Gl(jE1BbneWBADyX<XUGK<?iBlsnFq:bA*2K_m:&K7RI.O@a43B=W$;&K7RGTq^X]FAG4.]4={AG?s_Ui]mcS]FJB*Kfm65}1H_=$|Q[Xl4{[W>xyI[AXwc[a6X7/}1C^25ojdSAGj<[zI[@+UcYcm:UPNkYGd>ODKYgmaSkAmoXEP7OR[Xuc.zNpuoXE6Y5i8!w5'C0m0cZ=>96G1xD'c_,NB@uozE&GZSsut.IYFzvFokqo6XY4,S1Fvlu:6KIH^^}]K<]m#*DA{Kq)^HtU'Beb>]OVmc[a;X&vmUW/IvB_hAxy.o_&UGW]Me_]O:nA=HI@HcI[r1NA.@ZSTZhEi48pr_ou7_%2yA=Wp=x[{)8G2cdA6yI[@+$?G4I[tA-o8YC^zV%om/-d9[F+cn.V_]bS!vdAfm|%7S,hY!,RqAG?0=0?_]F+~mwy#^0]V7gG5dl,':JYFzvF$nJn5+5(Gd{[niF0RkbYHYec[a4k$|#^==(MMNeURcm:I4~Rr6kvnm$]s]EV$K4;nS6z&z'GcFGHX7m><dd71yU^{LgJJnF2.=pn9gWU&_;X&v~R^e^^8C~mu:|?3oM^9Xsu|)<K<?iB~m9[W6XGKoBH<KY)s4<?kB~m9[D+XGI@G4p]4=yA,@7,G:V7e^pA4yu:e4&]nF9_B+-oYS6vM<JX^^C2W:i4e^pA]mcS]FzLv#3aF!$!m,cnNV9[F+LmEcY[B+;V$!xM/}a[(G]m=Yec6_cR5G[2?kMZmU35{v*9Rm%Z_4e^jAW4fmw1JHd>ZS>]/o<r-ZjnM7{42P4d45sut[bLnm=Yec[acRC^c1JYFz.z#G2C3YY4O:Cf^^sH?Vzy8]MHyA8]alnFO:i4kmr_'Bjsp:|1{]t1%(<KM<Rez.v;RedAebftbSQ^epVvM9~lL6e>z1zph]%[=ks[-(p14#KPn.gg,0C&KZQ%10R!*0y#VjxOh5@0:0E9S%rTt!b'^L}Ut.UW5KNP8_?-wn5li[S^F+LmuyY[$n']ouq:-|Qc.IA[EG8CyJmU356on]N0An:Ca4/eY]3YY4Y<[Xd4C^FG5lrFDTqAia}]K<iDNkB+zK+5NnzVw[N:jASo^Sry|F{PYGRDf;:nKo)Spbm[{[29tJ[25;aTa7,0t8EBp><OQ%>R0P]'0P'!%DS*EOL*CO|@(Pr$t2LDxhn$]'OOrm'#L-gg)^B>([0$000[I/}7/<HV.nc.sACP@v+MfmQP5,8)1<[X=KY;_maY~M8V3_cR5GWQ^aR$mBzp'a{]P^K[XeLG.Y'R]FV^v1|1J^'2(Gx)L=JPO7v#*=?-kP%%,P-!MOJP6>#!LDG#!!i#!!#!6&Z*7359G#cT$O<0EI4!!#!!:!b(V!$!Rp0$*!OpL0.,')KOCiq[D2<X3-y?T4In~f1AvH(na:6KpnN^H[O4KVRc6B|VS*|1b;a8*,sQk3&!{r%OZ8l*!!G!]T-!d!<-T82!['t!EkK.Q8'!]$J*a;J-.!!!MZ]'6&qOE;A&t[C!b'Dmz_10u!$K5n^=X%0.UU]'x!I-V!8hn$9%#Op!G#!!0$591%F6#!&O4!Q%iC<4i!!!%!qOV8EIA%[%b'd[>Qrm'!I-9%}gcgn$L!!!!!)#Y-R!A-4L['%!=!MIKWD!t*#O8m1En$r:,!EEA-6!9-!!T!]T)!:#K'vL!!$!<-P87#a#'#'O:Z:&G#Qg/!P%~$0X$O!!(O]'>Ndd+!*!e%'#c5xNX!!!!!!!!!!!"}
 ICON_DATA.studio_hd10_cube14_1_Bk = {14370,13949,true,",#H8w}X'n$pP{H-5xIo<PB)#M*Z|_+U9P8SOy&QIG#=-B!o$H;mO')rTXPd.z8R%8>t!M*RZi#-0z8R%uC'#2+Km=Qz2*hy&CL@Pd.!(eR^?B.y,'0(!D!t23OG#&!Q%6&#O$!;-R!')Q-B!o$7#y3iCEVn$/O,$(O*!,$9-B!o$mC'#N*X8d!['COG;/OY-SR^n:hc-v!<is0lZsT;trr524pO#P8d!^'3Od!g'3OG#!!!!pQXP,$&(qT::J-1)C%S;fPb4@>@}M*}'e':Z!!d'}'n$h!'#3!IgX!/32!n$PD}'5{RgE^b:-uARIrDLycQQs.NPw8]K@lVh-lMv0:@HyTYmj:+o-=[cEW(R(r.1WN)4@,3)SVQe1}lPHhEE+$Cz-b&p3lu1#nq>#J.k#c+e?3Zj?:zJ%_3_Vo]jEqelj4se1lMMn()N8nLb=?hZC^niT0jYR]e5O^kR)Bqex.:l;}s?(}Yc?T|#cX3.7:XK2;NUmwPrXW=Fg@=@by4BS.n|E):yhv/Y09*v@LR7VpGL)fBz9u43,FN|En*;]aQ)Ef8nnw+Ku;/L4txUlmzqJ/J8ttl>l@3iTY1VotO.c2%4EoXtOAn!U)RG93CYL]Ocj:R%^M!!mlKW9^CB+O,M0<&0dAKIR%C@Q7E220Fi/Z}ci/x31a^im{'M+vvNX2piyA2bz6klQ;i.cpgLHNubvbiEX'r9}AlgkH%*MNphm0bjiCD$$UK*R*n859;xh!I@.uj4Rh^7lwQZm1-b>2,7YBVDsOa=NGJo%lWA8Qr.{^xap>3Tcv]]M4ujF(O]I?Cv{/pIn;ebEJ_K7'mQH?Pg)pI^ak5fX4i%k_n3AaW#[I*1t-VE7V/6sNRtFF3MtSkj>@LJRGpYU4/w3A435F{hoB2tao7Ut$x8Udr.r_~|6BfbXQ6o|K4Kpl_]~?f732vu-;EpFURo8lqAO)ITp!vy6T[J_I'p2pHoVNpV41nqRXSeIH}DOA#F1IlKBSUvoE{i/ysW&(c:FHh7&;mpQB4/)1$k.b0N,g3u4H%Ga1$.%47_nRS%rZ=o$o~PGb.Q:2>..PR1dR{Sax+O|8MONlic;YIDZ=>DHmlB892i9RCK7waH>L75=HdH>@x)BnGk$L91H=8RQ@ZS|w9sIpc3Q.{m!k54?RIs(6xQq;rbL6mrf,@!0j27!!]x^Q}TiS?6O*&!,)QUUcy9fZsUR_=^$leR+CM?RA3rK3=6L$lv{B><8i<2H3/3E6!4QgB)x027?$X&v2|$ON-W[=A+|QUct_VN?/iYm1'g-YYv|&up|wlpQ>0.6lXrq;nE4[|>sU%Ux@EJZ]^1n/lI1qQNl1{pAY~<XpKjmoLbe]uY:_]puVYjj4Xp6(.oF1$MmY;d77;Fe;zg:}DmsY3@}s<l@Fy>aHMfYc9](7-px?chWALR#K{@sI>u0$)NB.b&&GTR?.O.'p9Q!T(ph!T[g'O:-SBH<YZ=og*vQ[{.P7c4tms#e'P1)%B3v$G;D9ivThq.@,&.Q^u6t^,k?.T;-SUy@oug2vvG#ZF)NiM8W*q3v)/feW<h'SRgV,fxd!dDzP:iW&.Q1fU!jBW]H_>K-py7VQ2l*@Otkt13rwG}Uwsn70;grY5vo-_^~;N*&qq#'#*<A'|yL3xramXD~uRArbb-K:?FOeoL9_gUESDwqcoI/MKEwRv%?D7aGD,9_RN/1kMyVlrkVD-nND?1]_/-Iu^i_@zXmt5pank;YVOtwat,Ua#3%*k>E(#|Kd8]d]6(gHW]SB(E%?IE[E^]Gr2)j_!WM)ge*_](*w{[%/@e-sd(tU|ge/)WAt]JN$!R0|&>]CeXHMzKNo?G,cQHWz^G/:6?lcnn@hec&=d3XDk%'JwH:5MP~4'a2=f!3pcWqOP(Nt9Xy5x1rkyeb&).8P27$07^$DLD<'CL+^r0!F[bCiQ%Lq]@IG?BTs%sdF^az#>S;_5n7/@,'%fX5Gg'^EPZ!El#%B<2LszhZdQs'SMBxmx1Vtt(-WQWf[.J's$_Z5FUezuO^Gp<T(9d^o_vMtPvg3.f_S%;a:yR$iPnis,n31dSS)JXo^JQ)Y[+wC${HkDD}qaWu'T/Miu;<XGvk.W6Spd&72^bj3u4xy_xb-o2o<zd?B#;Ld(:8B.T!kV14PL]akP@%cnIZjYIX*%:#CB,o:U;x={AIG{c(DPn<&/J[&*{q8#<z:L4UN(u]qg7P^H8CAH.H:#ps]oU$:#F'#-FGKUG<;CM.GY1k-C=[Tyi1h.A?[tjI]6Q|5=:de[6hD#-IaI_>g2QGkeo+}:=IXZ4*u@RW/<8*W~nKDYD$'Y>-g=O<c}ec3*Q64]?V3!gIb;N&4qVKk>&L9K^AajV/SNOa?VGZ^'O>+c]X<Hp]4wYG9Z(w$4Yl0W!6bm^Nh9@y'_>*Ao!0It0?_!@Vc_GtXU[he}/}3K:7;7N+)a:sWlBH]bWY%b;-:i?BmZXwK1Cgv-a=(rxhL>]1|Vv&c6.rueK|3>znR0_6H5db&5]?@y'a1]Oz5-EIV1A#e(R$n(_.)J%BR=HX6K]ZnfR#/5d}0G[L/B0MWgst%R%9@C;txVVzr10T*uGg3X2CD/lND{]zc}N7n&L_YylHqUvt6Vf6vW(IaDM{+bYJk;y/VXpe5/J8i-YKS@<44t%1/w0ix'GixNFSW8':A0u]@($k&{6e%&/xGugzt]atFa^=a]w7^<H}Jr-*][>J;)k6RxW$TDMJM#3DDZ06JHEOYKm$@YVpn&%oS,=5xoz3dc0$Zmso/!)gCOVHYk9&A5H#C-zq/$u.2CV82to_6s-KBhbVhLJQ3/;0+_3uCF$)Z27r$CL.hv5ks[o'&mc+3WaO3<6wRQoZ]QR^],bR)+#S0Xis^g-}O@m^Qq<N!g^OobVecV^a3*X^?v=7vN:|(%hWBRigEtiND&(Dc)XePFUDH~9|E/]h-*TbQrWpzj_u%VAUL;s*PhWdmGBq'GSx$@ZLfOOt8LAqCN)9&,$JLN9ua*P|o>&dDq#nVFBM%Ar~jY-Ty6)6bDZ?/(hq<Xp+C>ru5r79$*qLdh=QC^U?M?|;H.YA>izdA@@qDPeEVC_,/pW.Yz)FTJi0}K^KMk(/O[*-EYVSKh3Nhf7gEi*guEH(cocL&_aWX3O5(-doRQ:?[;}sMwzAA?fMDL{_yL|ivT/w_9_5c7/<UyFAD+BzI*PRW?&K9eRJPfWs:-^0G*Dr@/^xn(lDna9sI-7aOK=;A&9J*_t]'9y^Qd'LiLBhgiAF9IDH]w9gEd1[oVVcc*b2PR]&Z1C_3=fg4h-Aac__h<v+UhtRG8>*kl)nP-HDzlq$5$t{WN1J[ix+aE7/DqDu%wl:LN9#.nd4DO+~O<hOl={eWM9'3'h#Hyg0)I/Rg{+&b_1jDR!kgT2c'FBRx|:ZI'h/)ul).[:&*)GnR#JKVR*'cboI]xv@:4g&83]ki>dWeTGDRZ76A/XUGN3?,)s2UmAj4y:=i%5?h!-d!mq2hj0>3lRYP<'X*'+x?!_BV7X@bnG-*'R.VG{1zSr#gN]*6N,,ep@FG4Y%m$5)H(qW>SDCJ2b!WU5:;To3sk_N[m>8rI@4b8eGQ.7Is.)fx8PQtF)N#wE3Rh>sfi;<'#_G*Ko#S_?ha)aw8>bMI*x7Xj6.12G7n'?YcuKMP6UU=zIBgO)#&!,^WOS/.2)cD#?g@rQDDq!vpx<$$PiT<gUn5EGTSlc6(6w1<Yvl<cf?:|IZkBvF[D/L+oL;1m1ux,[[q&nlR.cv#Sp=y.&,RLkMS^Q1v3><H:**).RjrQXWxH3oD?7m;T-8F$H};K![jT2c'f<txb('h@&(!n^h)oF7&%vmXXU$;7/~O@e}Q~e.r'x/&*C%'d&~']WFw^7HQ*dnSh<N,$j(Xa1KR9@{QI=$by3'hA&Wg8Lq;]n#!Riu_J;^{i)y%>GI?U46y~>vd,oF11.D&M6,+'Dd4bBn89c=i'Rl2/VV1jI!JEHr@a*R/g:(t{{xnGe>kPGu7Si?TS<eZRxrb{^{%(.-3#yg%x<3#048ii+Dl&]t5G[Q=NqN4|>l5aMznb%LxZ@#.a+_ynO,?fZ=sff29yv;tTv*M~eZ][-)32A+c{+:[f4R0NARDqaZ:b<.:AsKSM5t@90D']q=H@3!Elq/f=@B5MRsi*p|d7[7wX)6(>bt6UZ<h#5Z,Nx@.+l]>t2Sg=]A4<neL0+{7C:U%,%xab#;rU.f8i_Pccqb()pq3*@(IIEClvVdc@)71-l)nn;~<wiqCMJ-'Tc7Q[*2hRD:*q$Z:RxLT%s1$&O,7lD,DSiL$7U?@@!?.^_w-c5'hl0N>jRi?e@zPKdVx3^YDq.6:@nu{F)&bC/uk$@;-A8iO&R8)QB-Ms5.9+*'&^nC)+d|5>iH/&1o/_BU9!u;d@/H[IExw{y$u@N1LqGAayT/MB=4xMYX<^jWV}@xB1.b})nq;7jcmAJ%@uL9:qtZe=?0/+jc7CtGH)C}j{|Y5xYeW~}z@X4qLanQV!nG13|IG$+SLRAta>(-plY<6@d4e[(<Q&zb5{Xho@oi+xor:}Ab/&0{=NufQAJR/~k,d<+6NHcO{D[PupNoN3u'OQ2SrE#zI1,]Ws|DbFW]yOjqvtnzD'4@,y%|m]Fzu9QvkG.tTQ/OSCRd1ygFSV19.|XjA'#8Ah3t_'Srs]il&g-}r<h$H77eWTh}-(py+oV73/S!jet>&&PoIC3*Pc*fD0$eLBJ+9(i}Pa:K;(s}-/^u2c(!'/f!<[*Ys8;[M:m]pZ-~18(}<x[Pm:)uEoRjXL+tVv5t]90CM57};jI=kSsm'9sZUq-]3}3M!oAgsWc~nLF1Al#}M0.pIevLX:@kWil1[P>zrn?W&a<H&&^|hx10JVlzdb@aiO0,ERG'l2Tc7crT}vmXh0Y$YzY%m558E0KHGpO~yhAV]fG-A>PT#j>|{}kdNP<Or@B@I8wk&/&l}>V=ou6MSnIVofmcipbsMGH4C;dfKCo.G37iwU(DQhe63hf;k*ykV>=fD)m]d5648ge^.O?Ual=kyN3yb>wm$QEhB2a%VSYIgsx]o*y'.fwMrGFC<Zw6KQaLNSBemkO8-K7QnQtc!8vCnsUDMg?fUBf)ikf[Q,bRLNa#r:]a^S+jDrAgE|<0jUHLwsc6o*;abud)-{>*jF:OF2mhd6V,5)=:*pi9{HXUOI]/SZ^R1Ai:SX+~P~l-)/z>-s;=D}S0o''3/1pT!8a9DYUB5es>sEz?GE;]lGi<+0nlj~uUE.ww7NB{2'GqO:7*DS+qh1$uTIS'yXhOcOE?<5.&@Sl4U@KMw9FaBhKwkdqX2Pc|2'K^iiDXh#=$Fnu)P&1FBFaG.<{lnKR(c.,N3AK0lI&Iyy#q*+t2Qw[M$.oLeb.Qp1_13#hhFFHS;b*.2m#GL!h@@l-W6HPD1AL#ct@=J,B5jst]QTud@4oKD,j7xpmT77i.b=8fx.lov/kWf=;AIxNaNSnSF8}zNEyR'Fl@9%^99awQE[a*}bew.vohYf$spJf<n@5fhVK$x00mxn}o9?u?PN7tKRpGb6lqLSc38t,!]}J&_A^E_/S&7~j5T8l&U^Y.6S]Z6GU8()C'{jd->Ndfk15QC[brn4P%4WV;e1JDV9MP?QA&'s7~sISHwGCXn6.&+%eMTEHkL|P,j[mvYeiym?rWc8oh2gbY07T4}gwZ;Xf9kI|LSdNr4XN,h<X~Nw6m_4'|TihCwz]HTS3RK~/W+RotMx@d,*Kpr-5jNho'cVrcEU.YGzYM(Sx-u=rg2puQ:DiuhuNCL@x~IN;VLfo>7$EfhVsksh>kut|Z8,eG,a/S2vI=SN7v<p('5D{o)*1^WdMtTNY)J6qo)3<<]E^mM%a2(FS=,4.c0L>h%ReG/:Mf@R[Ae>E)PkU={IA/DH]U0LiMT6bR55]N/_Dr<02Ec@Wp'9dmA.[wVb,WX/}0(QBpuQq#WHS(.;DM)Vu98^'!x#Yb$vlivyk:B_mB5No}$gv17]Esx^)5vf_7+lsQ)2Cj[s(PF(7)L52(H{AqWQ/{_.-|PYi~^P3k_6?oIL4_f[0-dRS-JnM6XFK4KYHcL=3CIzSJz;Kp[}l9aWQrn:A:[bLUGFRpwP(im~S!+lNKv:oim)rM0{w8q0%;?&[U?wByX|.Un]CvF8heJ<vUcJ][6Mnx$_e;Uy.@YXNmSJ+[,2i3P~Fudpxfh.FOz*/a2hei+(5nH(';FYT)rY3b{{ex7PT<pgXqt5F7GR<6gwk[a%eZymnu,>Ps{_w8;B,?*iz2?J}F=Y{6?[fN8mUCi#u+Z)aw*Yl:lTF)]QDFXP5.wXX(7!/8j?B>}GeV{nhHJ829ur6YP3iPf}^DVszrbj61=AD5,-:q:~KE[-Xd2rC?1NigWD|T(J:pk)h,45PsFwE$csEskXjY0yDx?nKg7X-&411ZvVCyf4n?0L/rkwm-Rvv2;TDex?I9Bx,INQh*-Q2fQ[fRL#RTPX{(+HWGLxcSdAWlG@D+rMKz7U6/2{3Ya6}rGC[C6C*'*/hujfY1G:B24iU2<Ny/jAoIF;)h*<DAhT08L,G!M.bU4-URU+R%:jI#e,R:{&:?D)kwE4PxypO!4Y0jIE='($VL09/tmeMo2B,^@$LEHQk)Sv^{uMb%|IGK30/NfNPMG2-l]@R=.An5UVkt>B/i(y@O>9iL'|8fk*Y+Dz-V3,Kk$Rr5gs}I{_EJuh.8Ne,6^9e0@_yg_Uayba}r#Ma8U_eot/4r*-p5?2o095:NyD)kkjwYjWH?C_M;Ek}>zO[UX-YEwzp%5v|#8GM>Brx[zZd@T38QBFYQk[Uy([r]_dEd_?A<$33D9sGbS;XUBDEDrMRiLz[Ge8?;6[_/4xiPnekTA?&t+5.leU|%c!ntD=G&qzZ'12/F@&g8Gj7,pg,^>+D/B#g+_>{jh]MuxqP8)W@t?ba!v#}<5a_,rD?DWR|n)K!V3~N-TL1m$EQ8|=q#9N}7uDygm:qe,}cZs45^iF7re74-fv&9r;dPLks+WGrcxno^<Jno}oa[5y(>m<_|s#7J._H>lrEULzd.wnhHwTQ!h)lXnkth.oLT.Oi?m]_oJA8a|og/jCv,&!j8|[y(pp7=HvqH^(A0w0RX1Q<ww]^Oe4|#hov{[R>CYo<k,@ALk%UT45Adnq/WU<ol&&4{Xl%g**3%TVAP+?.0JVl&p|d=kF%mr_?;nES<8_Jam;jK?gzQ{dW&5Cwk]>3_Qwe,BgVFf,X|Hk68(BYNvscl4Ot!^Nwax@r38|AAxbN%ets3B.4&jbtrKM.i,%x;qPN:j.IF^PM<}Xg8j1gO?2Lvy.?v},%L{R|fs@g|!*fD*6/7Z<ggX@E(q;4)N;}%Yql|+]6]uFt<g2s)t{D3x):xd/|HdG/ts8W-Emr^vF$03x%,jbPSBsk*p$-^*;:n1I.awB[gJN9)B>$CX}b>z=qcU2n64k4_w2'-[@x*yd25_:r_h2Y{xem6}CT@6DxG.R3kt2:?$haQNkK^MZ66w(sLknE.VM;,oPJKmt<j$UeTTSS'wKq~W~kAEbn]Q/rECSf2M5,M:t=V*Y/!|Q|m0jx~[9ixo;T-JH5_22y(L5AAFUrQaS}/I<lDFh>O7Cx;s2C>?,I[=9vCd}I-%tH&Ga+4cG@;]JTQ}Rg@@3L8qT)wDvt]qFF1Mbd$K&l,C#0cxKCs|9ic0u|hgR3Z$=no,Uy@EmhvKroATS{[2;y_S5j0-Sw3bXj/Y)2$^8{ma/t1FISso.u,x|vj7!Y^dQqmpA8>}G%sfOE%77x/HNnm2aalG8p}I:TdModrUq(n-3(o(!M4:!4ub9]/b-I{dM}US&^6M0IEwhtvf,As74sU3pGThrfGcTz{V)LCyA!*[F|BSi+}Lp0bJvI*?DIE18rBM)|;1GR:I6pbaXkoMS{Ty=apM91Ovpk/X6BZ/;(rl_nWHO?2;RK!*{08%/zL&H=;.gVzU-_3{drelme'[5'9G|z4q[Tt@vbM^<qvoC_,cqwFXYdX)Kp!mkatkgWO@|yAn]]5@d=.51a$7kUF@lfS}gsQ{b4K@u}pt!=x4:]:B-ZDdOlg,oNUA783=zf&EefT[^/1qK5Edp@yJVmO(6zeSNzGr;Q0hl75;rx'mWT-FOp+jkGOY[W,g^}7Ne@5Z&^96VX|_hI?s)qHK/1j*rA%QV=TPk*0Av4rOiSB%*e-YOx*P@^~ao6>t*PWW4hL+WHZo|qPR4JJ,dboW$^!7&JSfdqEHq/-8E!<MYT4UU6?nG}gyE*(-pbXYRafod/XIpK%-mLsoGHA?poJ3ey_xZKEfA3lWXkv0)I.[e(cF9JNy1oXa$){L@xf:!0hHR{?=TA;vqfxZzfT9:f3|:f<;z{KKLh9:Lznllo^l7DYVjfksg|g@1LiXy6L?DCzUE{2vn}vs{nfkx3j}F|*-Gw2U]3X3dW3(}<wAVK#Ntbp/.?<=%J(j+jO/~MkI%=Bxfa7,rG(tde]<&MY|d|Mn/qal[ARfZv7Mk[>x)>iEgXS#RKbl_MTT3,GLMnYln1Kv&mACz}ab3{TF^|lAKtRq!>)t{=!Sp2b-HMYA&x*'GwF3y=r@h+JpxYj_zvWprwWb-=xcliqBp{:;3j2la$c_R^iG2}v3G,Rvja78BeL8RojyDTu:O]sagp4KK4ONTG/c;,CCd7DyE8nIs7lN6{Gr&_*,h{Ek!+iPkMmsu}ZVv1{JU[Gqo>5X-X).+NJy@Rph}cBGgY-nppp6/aJ0VMPa46r/qG0|Ln1WaEnh^Yuvw}mrNnqJ|(up7|%BcBU<|Kuhn}Dnm{gwC2Bzx=};,Y4xCKP}pWQr'9O0yDoF|YE_HWfxe,05wX3NCng}ob}e_@5Z67nWbyeIXA1F2I8ZkoyYWGsN)^yM(=h;IJ]3lKtI>q8-]v;<#6k7]XY$eh&}a>dFIJ@q.}M{af~/KuN|Hs@?re;(2LR1cC~g$sr/}<1,Ry:yN=&C&JxtZUeIM<fB$?;7lf3.Rk?6|}/JYTDHVw:v7Aav{y04CzM;a]zd-}2Ow<<r]G6c(^gvFw2i|Lfy]19NbIAPC]Zb#x{).oh^?xY{#BVyF#4]QD?E'gVG^ms_mf]h;v7bZ)C|vZKz-h9zA!_+rt)NN3tG^RwbbpP}Fkp/$Vj<*7Kt*/|C}Wyl/;O,3b6@JbpI2jvb;INeLg_{H]A7jh7X2:0nNzug6j'Wi6ZQ'h-m;|+e,zB'}DV{zeo}W)PMh7>7lY~=mFeuEnC%bDNFLXwrj:|NVF^rpW,,/k=/+rxL=eSS16IgWi,39%TYj[tLa+lATf<l}jjdwcd5Ii}K+wIaPDkSfUD'=Dnku?2jCKM63-Nwlaxn}dpo2,MNzfA}&^@q}l%4xBVH@oIgM8meE}X}IyMAviu9Zy@Ile7B;}Twj^FKWNRLl>0WsquI[XyB8M2W$I^/2b&Xkd?d&gFwZ2MhB76-1|}6nF:i}+^S/L_W2)X^eyL^O8I=~}@,|4'gxXK_PN7cVO1iYHt}):pHh@'lmFeLp{Kt^}oZ;79ZJr/8EW&ev_p+%}Ud}6u]*?Ly>saq.L!LWy2=tx%>!.C5:oJ{I:EgKo(Cb^>jptk_*LR?j_LFnM?aeN{|D(DtsB4%&aRXko[rW]2yTQ-62qt@v=x%Z[z/TjW2JH:I8CMqs9we:(Ur9i7c/a;x/%ZYD3XG[T6}ILCcVf=;/?(MPg[whG3ditrqgvSpa7x7Bx_+&M~JC,M(?zbbs|h@mfJ/<F.oINFMGbrq,gL]^Su}(>s*;dg/;4^@,12TZw/jA5bk/DavXz955Z&M-d&zaYbz)|m@-zC8{vMw%}{zcGj{EiZT-evpS5CQsGbqZ[sF24,K4fo'FZiUrjTfRf*Bg;NE==fIW//EssX61{IhS{]B!,3d'[Dx3W'XDMhp(Zg[Tc#|}e]x:g2f4oAD[p?W}v5DZy/6.d05uwAC-p+X+jQY~M_wjqF[53!}D8To1yPu@13]HHYALn.K.{n1NTELdWE&Pyux^ng7n:PMw/gV1l#21INThQ3{IF/rvezw>7bhmdyyL.Ad/qFe8l/nd@&[Zh<0CRc08a.]NezR*o&l/n/'@{~N;w+NkE0{u:R=zEd15lUL7I[|_f;tA!*,HooudfVLvK~{52ubA*t};Z.a*<%f&0SwDTsRfpmst<=;z_o&=6FH9N{z4|!nCw+m]W.-@7oqWV3]:'+aDe2Z]L]HGtut4xxy6i6@y^(A=rN;^JA'#@-j7IpT<>:}AshKx]Gb/Z#T!^qzmUT|W8Y+C|'$Wm0oO8-}fx@{mz^*S_3rLri93v8dkjo(87,AYr]oK8@j-rBL}}YfFM}I=8BL;e_oCemd#3%u!,Tu4MMXM8<[x_-3f:X$v3L::DN&{Q@c?Q/h>6B:G?$Shk-nuk3+/qyYXrL_(Hf77*Ii]{*nH)aBCCk|FD[F4iIYB^gy/'TKV:A5CE|yWdGzc2z{h^qNM_[xu,Mvz^YhVS=J>{SpKbpu~bbo1o~?1L?IS|;9(};jVLX+Do&gA-8q1URo#-1qG,,MHLdL'N~yGp*voS<H:jm|6yJrv@b<'z[Nf3n_jD7M7o)l){j}$}h@5NV|CPU6mv12+fRG#<k|#Pk|AtBEb<7-Awqq.[y6]5p%fC/CBN)3(AYan}nmv34x!EroIKDfQ}1!yt^k:FTFbJ~jh_xe=BWz7cBM$8=K%xjat{1N'0,oWB1R7O)|diiB<Ffv/GNnNgR{9;0hwl8RZTI7s|PT|gnM7Gq4?tP=X#_K75arJ_+Lq{!>nk7;6Nj:7}@wMKdN;cQYObw69_AcmYJwP]teAqe}*Zu{M,izH{2OFh6}gLj^k*ZzWz2Ol@1B,z|l]bl7EWb2ZN'<uM,NIGjhqodNuKObHR|=b0^]$KHy-E6x+5x6UZWgfH2'CsSbh5t<PKMp08l]^*>H67n3@+B3.vtP/yAVvr|ndcIQac?)#uf1fS:IBMe>7ZYHnc!^r]D3G@P9|qOXd/dJP}i*MtHE?6(+S|%EqsM2[T*jLl9m-|q;cfpU&Q|C)5FgZWx@HWBy#t]Q+pGlK;LL)49Ix@Ya}{1WP]-6Mtm$T<^;^_o(Ea0K)LPkBwl/o78{N[rF-/#=}vNyPo1XP=g/%jjW)>;@7YMeH85V{<-mx]..xw~^,pVbZriw]Cv7K+D{]JPRZ5>t3}kt&eZccBH=vvT}R-$|NOMi-UEG/{JAi4aHnpwU*L_@s)F%vU|sz[xeNnDa0Zfxbe%u+x[]*/b&/r[<B:}NBVToczA:t}iCH88@icCkpL3]@[Jzkj@1l2R>INaITsv0%vhry-?JUGop3F7|W4/TtGpf9s6?}KcP%,4T&QLkk:#^D[|YJEnU%pL'F9JGrF!Y,'!yrs~Rn.4|E$4(Qlch+}uS=qQjs=[SPQ@Q4MpEteDo>wtM-zJ}6R!=hC25i+{3=u90{w'qDDVlP|sRpx2,fvmn68]_'=%[{De/O(cGi]<jocR5lW4i*_a6U+U4q{w[iz~OPw@f%_l}!~jrjUj{{t?)k_jZvxr-pKN@@[;M3UL7c_/LYj;MFHhe>|PA3nad<Xz):/+1Ng%^ZKv-a62wt,|NTnxo/}^[JJf=s!<1Ovb}6=KYwgdqR]777lE[{L3->7?IJKC86>3rM]BL-|zJ}Y~pz-8-%k:}Xg[6AG7gSY$tLXOgiitYuLR{*NrMcreN)+v*C@fDO(n5ur3g%[Yw0hHB)dllv/{bw3=ihSpxd,Skj/r7T#OpxUQLfF3pBNDw<:E=UKvN6&,F'Jy3lf:j9Jb/+mm/YNN)?gDr]YPRaM]7^kHLbB:}*fpp*N'><oqsK]<awFybLE:8+]lcRG7Zx+vS8/C3Ed=u6N68nAFTvdIWzM!'FCra;2u3R5m&Q2m{OG@gC2hr.VcQ;8P})!$lbdP1+m#oX1vv7/wS?,4{;88v&}BtdrKJ2Z.mm^-x&]B'(^?I+r&0U7>{C[|vV&Wb@=$k3gkEI)2})!@xY'p.jJR2Q}KNZL@xXIG*(=O].]gV'}bh*/|y'88|w2]z])=Mj/-N-X,>xv|y[qc!H:kdByy0#r'_>#|7p;Kv;/-},i/s;r%RbU;Nky;?,>7Ta=h|Z{pkjxCwZ^sy5e>ouv!r]{$csN&|5v_wu_:3#pkDipoF/v(zBA3jqA4Q#b1J<gpN?|tkGKpzA!)4'w+Du6g|(=Eh_[YTH8f<~b-ze7vVMT_&J&N<hKF3MNW[W4:iRAShGW!hGXXC,a4QVuMKe7M:qq7-yuY|][?e;Y*km=gE[uiwKEAWm[E6qLUHJs(?sfT}C{:5-Z=XlF0*#TnN)z@v#[8AqUvT67)dGW5ZmUp{6$!6Ui%n%&j^H[?_338t9U9Lx[qe7HOFxR=+'.tv31@2HikhahYffP~]90weo[0qGGKk!-Hiih@63s$?<}r']qs^FD~=)S<w[<Qqn>-{l6%VgZ-NLzC}(YB|&y%_}Su_'gMvLqM6N5CI|{h1rY,+ALQ|#:I/4RjXpkZ,eEn}]'&}Bgo_d3]lVxob?d#ueXq^rF.KR/m_:,&{${Ts@M=8<7@apwfn>+wm@3'LpY9qh(LQgV{f~9qXQT,5AIWay<:a~<Ig}#A*4pK:;8Q>Pn-)FuCd84L:fc';ns*ff_8I$)_s!{ww+Z{Nh6DdP0''B,gDl,)doY?o&uXq6'U2c/[Xb7nuY|9DEVpo+kq6RUMB?0-8(BT[iwjNIv58|q|c02sb~UNm~M6TLs<6XM*LCffe*i'A6I?jBbCIp,<AyVAdaEWviHito,IH8M#z>j_fWB?j5WCL&uB]K8[d@bRNoz7o?5d}V6giS(_L!_<c,X]IbN{NN_bRi^>zij;gbdL@96&|#hT-gCO':C=d;a(Mm<Wrj:lE2BRrVb3}{kz&WTy)bqABuH!q#+gs9J;l}vOlKX#,qz8Tle<gKD|s)s!WvpvYI&vsNRIk25Xh<slReldA:c3SG6WWiC1$gxz$8@RxmluCpn8tZ=l<!?'F^USnHF<<cbxO,,TbA/Bb5.@Q(Cv.6*?i?/K8uiD-3S5iH*+Xm}>!|d;D/$Qf8:aMiw&h[2bC_i?13sffla)@a{*D?w'a74a/xkz^VSB_+,S>hKB%fV'6o(D(Ee;_oEBY2bhLq<Ayqn>s#6>|z?hZZA?($z'>~<:pC2Da_0D+snNVA3e^{0/.?8~z-Uf3{PG[qHv9XlwN=b#|bL<oC__0CJd1.z]4VNzRNFdG/zOHVuiNN<2pWc&Res't&oA:6l3fncUc4ZCd}/9[OvIF|9e4>]fZJ{4(fBF$luzUsuK@Cksp+hxmG9i|KL.w+RA1}e0Zt-cCCgU;.yY;_oY'!=Bzahp;{|c!A}62Y'na6_VoW*^:~{@MDoCY3N<mzbfr<c]:1zF03iF]',KJ<IUjkgKT8eo_lwc!hn)YEz4P/i;j>$C&^L=?=9[2v#I;P8m(!!I;rmNEtJASx0pZ(_QjzV$@tJk(Cw-Wjnr_sul:-ownXS6_M6e>dc6_<&BB!!&!Y)tcG[|LO:m4C^90O:~A(!9#6&&VQ8.!gAG4I[kp+o8YC^zV%on]%[{)cn3W=[D+sn.V_]>Y~F{>wJI[FG8CI4H.gGm:y!**jr$Op:mnr_sup:jn7Ysu{)=zW>x?~RYG)9RmGTBvg%2tP8D!4,dcn]Me{)&o9EN)GwqiB>([.0AGG?hqOAG4I[GXscG['MnRYGd>Q>~RQGS[nu4;a4.]ouq:a46_LeEz;?&*6o0P%[m,t)>]dWgmhZ$M8CI4H.!W5oF.WDDJv:lS1Gjp%cl,|Q}RYGpZ=bk4zsu:}1EHwUnm.pFX9UvyM<*Bf&+7P87!&FX7w'S@q4>Hr<q<^jzL|(85{vnmD]k]I4sF{V15|j>Hr<q<sFqi8HEHQA!Z_Pgm|_6+%q'c5+GR}RX+05.]cW~xr]dc[a5+p-EHuoOnf%+7+!A#u1W:i4e^90O:e4{[)R@GG?mn/MfmI@*XN:m4{[nuY<B+(?HcI[AXscs=@Y?R}RYG)9RmGTq^B_{LfmaSMAt@-l|LGR!Sq^z]aZI4ivQ$kV6o44fj3Bjp%cNr[:aZRcl{{QNk_9n|wT.*&W@Q!v2[!1Skb9N9*e:d4@<@#^=bI4z6C0{V?Q{cvF(HT=3XHT~hjtpZhZnAbplUMpF.1pMetc^9.BM+rVwMa?bp%c9CYDdf7Unj9j<]mSy%Ot%q=?4k%YE&T=sFHtP3:%s]}_7XDdVcGFe4oj%Z|PIG%q'c5+]0_XYGd>_WcWgmaSQ^Te5GzVwcG[L6Y<[Xuc.zH]{Lfmt_G[5+6Ut][mcSAGn<xy.o1={An@Y&?RsbF+-HZo&n]RrF{VKKW>Of<:]m>YSc7a4+fm4=LX^^25aR9[KX]Q_-)aecT&3JNAnp%cU/iH~F,lv|~hK/L[N9*eXjB,0elSz>'W@QY{m-;2_bb9mMwTjYA%J'ChZ9kA=+Dt05uE~FRl}<==@9Fy]j)Y~hjtqZ+d^9.BM+KEfM=EU/pnx3H]N^I4UJng11s]tqZ9w<MES4*,_{XjEwd_8}1%QHRA!moTrks'a[Ygl#bnL])]I4'vt=[+FoY[hk*nnp3Mo-)a6z>H8nAm6X%zh2(acG8v=n>fh0'v[2:Hd>Dwqk&_4+fmu1'_m:?t[UD+yJc@,bY]E+[(z)rAzJc@,b<u%/<?!e+YRP5G<?T@rAbn;aYLCJp:7=xAQA9x?[>frFHt#J-<sFD|v'f(S@q4M&TG%q%cmY1i'GMjNYvyl(&WO$Um{V:di7FRnF(H3rN=5;ODTXf.3ZUPNk_9n|u:Uc+KVt,5M/~FaYpWXX_Pjt:UvyM<*B{7+[lAg/?]et-k.GfG-l1+Ti4B.GUJ{T|h/o7l]9v<.BVo84fjOpzp%c}7>%L[zAm4Opzp%cY=YDFyaIgmjB+BM+/5d0aFhq3MGRQ@e==<]c&dU]uY>EXVJn>ri,u1G_m:DS}RCcC^}J~FI@I4l(~)&oG[mI-dI[#2,G8CI4~P/nF+yJc@=^LeEzl(~)R,4:m43BEW1^25?R6W_4H_KBO4fmnB&*6o5cH3]m5l]9&,:/m4T&CJ,GZ^;F0Cwd)]I46yE3s;>yC36y#ey[/6wCM7?R;_/,3:W4EHeJb(An0pMetc^9.BlsK/_]aZyJhGt=.d@QY{lS}WIX%cxzc.M=a^XE_Y:SEo4Xl{M;0.naI4sFCXFRkG-+o?%H_^MF/DDJ(>N96K4qM+CE05-GfG/CGT~hEM&^0]mB.BIvGp<?ydc]DVY4GRL[(}]9}^Yw6z=wX]YLP?*nG2)qpz=w^^5XI4.]9lS__]dSKc7aTerFW/SkQGd>gdiBfm3W1/ovm:$KiR9[!aAG[oM7k49/J<61p^B_NqNf&lN!m'{@)OE+XOPkYGLb<36yI[_1|Al@ZSv>E3/<sFEm4={A6BGT~h/oeSV+xcQc1[#M?)/oVl+[lAaAIuO/_]aZZctc^9.BVo5cH3?<sFEm2=.BVo5cH3D3{]r]%TNkX+]KNn-b+F878GZ(v:YV.zgH.Gol>X5igm|_R7fbcKSo/nG])]CV%zl(TwnSU+AnRcsHX7ID-?v:a4e^(p=?{l^3>%s]}_R7.d35j_iavk*n3k$|7/+=pnPC&GEo-=Jc~R/M$O_$y#hV%oG[0Jt^>]OV[c7a;X&v4*Q:nA<!3;/+:Z83[zQiaS{A=Wp='zP82(M%OmNVZ4@GZ=JcM<5Md>Of-i4;a4N]YLfmaS,G8CI4^9{AG?ZS5i/oeSR7,G@CI4a9.d45;w^^KB+z*{y/u1NnhyW]X>+z*{/#{V0!w522EIB@SozE&GXEQf5i/okYHY{?4q~mvD%!:9%9+7x^$dpnFyW]6D4=j7#<~RX+E@3odcs,yJ#QR]]mcSAGDd11bYpj~RxbE^pAeb>]OVl4fGV]eAO:V7C^pAcb>]OVmc[a;X%GM</MG?iBNU9[@+6or_rFp:|1'_m:':x1(_m:~m9[!aKcacnFp:nc6_L6_UzV5oG[AGa!/;A-!!':)N&$Jlrg'!=Y5KfGZ=I4[2ak0cW]ou#>=<]cQmnp3Mv;YXX+cn-)VG0x'>lbLzFAPCx#59mC7!p]AX6d|[m:':nS6z.z'GcF-l$|Y[P@,MMN8Vdc'FX7m>kK(>=<_eUcOCz=wViEX<}0B1yRRGHnBA]mrVe4gGA@S4)nX/x1e^EanFY<B+6oM^9X6vmU})&okU5[G2HGL@b_)GI[vAplL6e>O<pbg^90O:jASov_dAfmI@jn7Ysu|)&oG[%[gEi4e^90O:a4H_{L1np:knNfrFl:-o8YY#2RWx)!EG8CI461H_Z=':,qYGLb+<]m9C<M#?W4In$8EH.nJ[%[75HGd>Tc2vp]pAtp;?z=wVjt#>=<(M8CD)e>FAY+cn<?=V2v1xulqAVdc:b?R@e==<9|QcVcm:b?~RKce^tw.YRc8]4=BX^^8C]mV+,KA@b_)GI[9!9%4LXgx_mxK[B+IhxLfm|)lcRIs[sc6_Me9[|)cn';ET?-fGRo(ROehF{)U-<P<$B;eZ~TL*CO|@(P~@'#2>jP))V>iThFDO0_$.R^%G@F1^QG@(Vf.,3KfGm:Zc>*W:tJ~R7MG?IVft4;)]w)6on]N0An:Ca4#GCrj*6c{)_wWp<?Tc1GI[Xe6dj_>QF0O:8Mcn(]S6Vvp:*XGYZ4,@!K*nzV2<Hc8]9]]ZzVucwDyxsP}MgmbS%G7ml12^Sc(VeQ_-u!~-hDw9T*Qm)#2>'#^-^1(#2>'#3ms%jT!!h)Q-#!O1%9*0%9m%f8n$|!]#{;ggr$3>([VRJX%?e>Q07[D.}^;CyJ<b[aI/#NDGu;,Mjn/=IT4d<z7>Y[{)6ob@zV'8Av8]y*<m-^;wviSceG}2aBAU[c8]dAc14Ra7S-q1V8$<jPDOT0mO'!2!~Cxhn$!!Q%!!$!J*73d!2tP8%O$O:!#!9#r$t2LDS#!!9-J#/OQ-$3A%S%wU5DOcU%>-Tnk+:J.=F;r'kvl9&?g-W6%El3)],;>Y*n+Y?%fGX<:]C.gn$*?m;-X8BZk-80(#>Z:Z6&2!$!|hn$!!d!'!geh(S?P81!^'Dj]'6&!!b(V!%Oi<,$}RhUM-i#!@pnL#fmI^Gvq:^&8>:&2Rz$g!$/!!]T1^B!:Z!!x2['!![W9-6!P!I%]T9-E!_R9-d!sQF&v!RW%)6>NpGOP&J0S?T!e?!!'O!!y2['2!S)**CqR8(!!!J*)=#!W3!!MZAj['eS%%J!2!i#9-*Jn$'!,!!!!!!!!!!!.!]0%O#!iCI#G#]PWu&!(!!!!!!!!!!!['C/Ec]TI!;!q7%)KW$O#!nr^p"}
@@ -1866,7 +1856,6 @@ local function applyResponsiveTextMetrics(class, props)
 	local factor = originalSize <= 16 and 1.25 or (originalSize <= 23 and 1.05 or 1)
 	scaled.TextSize = math.max(10, math.floor(originalSize * factor + 0.5))
 
-	-- Keep fixed line boxes stable. The next line has its own offset.
 	local size = scaled.Size
 	if not scaled.TextScaled and typeof(size) == "UDim2" and size.Y.Scale == 0
 		and size.Y.Offset >= 12 and scaled.AutomaticSize ~= Enum.AutomaticSize.Y
@@ -2031,10 +2020,9 @@ local MOTION_ATLAS_INDEX = { motionIdle=0, motionWalk=1, motionRun=2, motionJump
 ICON_DATA.performance_atlas_v1 = {136888,135982,false,"I#&.)Ydni#50!!!!L;B(r[!!d!!!iC!!|2!!!!B_oR(!YgbN'.g'[x>l/gSgQqAo/Z<X'XS*2DFHa1kkVlkkiiJQWpc9bIYOp5cP#l!FQyl<*3h3){.BQ}Fa6v>K%|TuLkGEcbz=_=nSnJ0o.g5NL7vJNZE9kPS%*)K-;']T@3pCV$*)20B>-{G*Gh/>K{dh^DFPAP$h)$-;U)J:8PU,0@ySOrkRd}aR4gOy(s+@~Uw8u@i9%lJC2/2p(sH!t#-!j)=!5-wY{S$-z8#0bVw@X[#xTtJhM2Tx1Om0.rwMRd]|6{]}A|0{dZ(jI6'jpHrC3VPS6noy7t<8GI~RG@'b0c>8V.1XY0>Kwkq>'!v000.4C&=}R8Y0k%ZA+W^u)S+<VN@*cw>m3[Kf;[;7K)20&R6m2^@ta/DOR<;iY#V'rBnv8S0p|Cxr5j?6RD{eZME![7}!I9R@:|~&P*Y8rKY*F}~uO%KnK16Dzjm7SOTNlx#hGRZTE_%0uFdZy{i*+^eMG=^DX>-u3!1*@0;l[yU@;pA+G4-?9c}!UC~D^5#,b,|3(1P-fY%-h$&s!R_Clr)#m$/#MNehJk(iUF4B7Rq#JhT%qJ@L|4u{,#Z71-%<x!;kEa7ba}J+#~Ju[d|GU*..A,!'H:~D0+.Zho{O}g'9|+@b5$Let%D#Trk+~||8^){|*O-!U^}b-[S%y|Uq5{*4nGKS}=MoB0TX,7cEyx(q?u}'dhq'NF[,]HHr:^_pNPC$8s!5@r;L=PA&4*kk.(jb*B-fNN3j/$%>s%OP,)cuNia&x0/;Z|BZ{{A@<;Tx!*llZ'Jl$bp6>8MXJ_(7gO?kBHA0(e{oe!~9didy9d*6Vgmn:|#_26g720Tj!hfy1$75G>/wj=Hr9{[g{*ey^NEawF=TiH&sus82PYqKICFL?(A55Hi'YTl(QRp;O*9?}$Y]Upm}FkQ$V@kzM;+*5#/)O2ye?{.AkP1K:|fPcFbEXrBQouRQcP,Ruv!SQF,NQr6NR9Z10-DT>gp&3Ylz[$wx[$}[GC-AUZKZGI2hpUhAL;kPfZ/?wY-(pN:{'h7o'Yym,-j-8g/dkGi]hxRnDB,s*'Z$?(%h%1;R?!-mmojqg8E[WN{rv!?@^m)*K8!0{}T.BapzdZ$Dsw>d$sVaCd!e$VGBwvhI$h-(@zB(%)~6V!Z'q83bSWKhroy1{oR5{NsrP)[rC06D8;iOm?kPn*_sjMA]dwHx^o[BXbG:d1QByH;:9>Z}]=|Gmg|CfP:O-3*W3TFAnoF:E7?N'iYSd%'R4hs]7oF9TOU&ga05CW0+#m(MzuOrbF4Op^H|3Joc.$445=Bpu1Nzb6Thsnm}~6ExrU2#IQP]):kP}1)e[t]%WMXP*&Mnpyh!rTsG>x!JA3p;q>P)Tb+WXFj3+?0YHR54nC-#@P3aKB|iStY$05%2m7<{GXT:Mcv>(L6n7jJkrPR8J7calLXR9xO{*z$?4DK&ujLVZg1x*T|Y|-2I(F~c%j54[xp{mO'TJ5&me3Xgl270er=:G$Q7^NmL:5P'$$R7W=ezGP$e9EIa$3SSw}@ievc4HK6nkvi0B>3T$;DWOohfxrf!m]0H[Bt0.eEaLTo>N(&&R}la{ahW=?xB>A}+9U6FB-g_T;5u6,GI1|LDr:fYzHHdKWA|%)bF||}l1%rMcWxgDls)g&.R4NXfPd1'rc58mSwZ98bY#v^>^bWbKB,s'RP'P&qq(ML?*yQ%YnqQL1)Et_-p&jzT~!sg|N4>58BC@b4he>X{cC]RC1?'#mfo8PR'SuJ]#:F1K|MLvMXVBeT$w-B@4rI7ohnL(C=Gp@CSy4i9h$W(Sox;.J&tqe<kb<L9gn[U30B7]Y+DHu=A0vP,IbT)'S,fZ/D&J|Ism>H,7#44ao-CV#uf6G_e*hI:$-3;xk@{Q!;F)kF'Fb!D(?3,^x]mObQp9X3w^=kP;o#M#G<F@%:*HNgbJ[xB,*|:2;;X1r|asFGkeForJBVyR^p92stXmr@#:/>8/(Hgs>wt?KS|%u_|w!Lk7pNM*qp@3bfD*w|qv5t/2z<#a]HRTR9kop82F9wDrp'$2<VV=mBpK^{wC5u;k8ZN)2!ABN{La*xam_:ufyWJmS[$HN:,mXahA-Npgr*j^2xa/(sM%VS?dZ,<FtHYm<b}zQ|[-z{AXLxW1EC$N(F8<,E)NzV!0%?P]pvG;8:{~YUz_Ox%~cQ?yUjG6xuzM8umEks_|T{$'^?F^sT<;F_DOu4zC&{q0jP|4#4-+ZWp9}{8otY$w:20>$vKIHdCFV/1fE^&dL_+Px!P_O05Y>G!='9g{fdA[k_+nY!o~&3m4N>p!,Wu}/VXi,m#?c<led3euI,8'K>2K9_cy-8M1[phPT>;%1FWUX3a{,K0G[@,2psrO^v;J,|P6YN_Jx4hT%U3DwfE}.hoX&/3^wl#},c^sEE;t6FS=NJg]|zrxDN_@+_K{k$XYF|DYG]}RZvblisCxM5P>;AobwHM2h}<{,I${kW.$b0oU=5qAFE&+S^25f#V6:Dog6RZs+rvhKG)uS%<(0;O]+aP[Y^!t'MaP5m@P8a|.+C?h!&UqqY6fIlNFt7!E9_cy-I24oA5G)>*Pk?>'!*8x/-Z@?1AsraU%6mG[z+|Yd^!].ea3zeXcvO]8XnF,P/F-3k3=Vb8'|g7~#-N]rqUn^mZPtnr7](%^+O[ZEX6+UI+,LyTp(O)33.jVwWY{Y2uT,LB^N{_Y284WG5ph}8Qec|[&<aKlC/:ycS7uegk9^Ec&9[rx&K(Rv9u4I9mYz6!c%@ZLO|'+NE'g-*0qJvgc<[]LnRy20Rj=Sx][MQyi@^F$|8,ZPL!s5$u)Z',7*.Z,sf[R/g.y33LurQ_x$lv8{}gS,UM}[f?&1,f?w()TQ?rb;c,J0iyi>%h4S.XeXL'oK40hHL(aWqr>$s2rxQAZuM_w8A6<lO5ENrQCV:i7|Y'2Bno[CnGJW{@VgCz=L1:y}&]oP@:UZve:mzQuGwfJcUgJ9.Edi^W^>FI)h!pKA_K}w7$YlcPPkAlmKI_{z#$Sd05{SKvbodpv5=;kzcz((,)fk[J7_mrTAFS/$Tcjr<tBueP;6N(Y5wcdrPl.{,B)'Z7k[jV~t$-+)+]5rBgL!22ICH,?;6SoNKHp{C?x.!C_?5TZU..%IFqwr$^#AiUf||Fv>n&2)>eI&fhU?xNe^T(P-}AOC&k91^WvKVl}fX>bLi5K@.}Q9]+#Tt!evHf@U4JTFZN5CZ1#s<#R1Oebugh,gwaeWoxLhX|BXUI[QDI838|*N@Lk<yOjAD_AVYG6tE|P/bI*t$;FI=l%Q#Y5V]b?h#j7TjdcS@N:<<pu@Ao.Aa=E0?9^z(^J=61Z2ikLK#J+fPNiw47i%3d:iV'|Y%lQxNxJEDV3(MxYFNgSg5!].979:7_B/=:'@]7~t%-7!$JU=y@^ogvZZOqXQb4,!J2&0F%1*WCeMX(|!8.P@Zx1$LAo%b:3a:+{uY4-xW<&E(9$qTp7wyj6$GMaAgl0$It{#H5y;sD1P~P9Vxc.C>EljUZEVo&4Aso)S(K[/h6X@I)v+Go7JmZB,^%of;2iiuG1=VNvcN{&Uu/EW7iJFl@T]VYY%^unda.f|/wFy>oyd00i%R)U%T<yayzK]4!r1VCM-R2NB@)Xn[.Tqs;L1?ZWPMX+(-+Il>6P:Fdb].j3n=OcG]|-HPY_iv?LOv;>U&o-O_Awab8GfRx:O)!9AK+fI)T,?IYJ=}cKdI6hXhuCaBg{IMNCRM!yCM6^pVZO}_gL#ZmL+3vWS4ozv/DE@'G,d~x?p{CXLa<Z).>*t-WJwq4NYNR1d'v3rwBle?lzkV8,w/O}zl$J'4xo_m)zjygzi9wK#Xa*rGMm(8jn#;R3hQg2&?eH=)6s52GpA-!QwdEO<tBi'w5{<V:4T#x:x0TXeg^61z|Qh!(tWN{[rYr1Lc@y&F<V,dw?KM;@s^&(I?NLIug7$M+]EeO*r.=Ml1ZB)|L>iOU-!E&uX?g1g=p'[Mg;w!Oqs:F5q8B+CPw,?0m4@$OqecN[1d^z<}*(cj'Sn_q)6Zl4q3WT,NB7j*awypq#dyuQm).>u>PT+:D-g5Fb>:Z{/r=t7#e+s&#T6%XABm^IA'3sxjs!L4CfQI'gc:AMU(uG*k&-!5s?;#0In^M*+T@o$Ly,nnWZ9s/QK&n6[1t0-4*h/(UtstC1Bh@]hP3j=qyQfWlHgKI]I2wy0t'0PA2%'|p-6_%Mg-f%s!:tLwJ*'e&XVB:100bIFrNZ(3qTwY)9og5QtOsHg-?rb&J'm2)%Awrx)d+Q.B+iBHI2kt]:{fp?k([+c7ewm_D[}j,Z4GKI=DXAfUX~}nOY6N0r@B5Ty{:s#.KF};P9r/EJ=l8{=~Y!2XufE3.It$3c?&x=mbW~RxhBeQyJ@-XqBU{Tzbd^IoN?RJ!'e37d;Y<q+3>Gel}y+(y)SP}$sW:(sSd~gA;-!rL2g^]B>'uXX'GQIc!kW%CuPSoT6:g}K'V+VO1#T*+<}Tf:N'$s5;lsViI$s^#8=^%Pf#toYbOak@^Cdw2K)42i[8&a/X|X9QX'TgNd>,PH651JHQx|K6naTl9j{C|,g4#kNN2$L1K>16giqnyBOx'4bWq=PHe*0S]dvgi{vMRy3E0vN':,^<A2#?/=1x60?o!0fX}UFisSKh?8;)Dq[RAWE4);JF}9R&yn16UrpG.b&?3bm&xG)2+sF-(]4I8h}V3a)(4yAh_eb>sHO0hsFL)n$.(.+*%_qNOx>i2.HRs<+VYNx;Z(y}[RD-vfqQ[I(a&9)qx>Z-PFPZqt[qp;)Gs@b4h9,jL#fnHbxhwJgX0'd2aU$7]XTZaZqD;;3}_0,E?n7^nW,{1n}jIvnlwq{rZui/p+u#VonZ=k[Dn-x'<BcF8(E1nTLOwd%i&.ANp]7XLE=JS[UH@G_)l'Qs45FG;85el5Nxrl8fkLPR(;GvNGLSL&sxRv7PKCJ5P.[5$F_)O=!{rcqlJixJV;$>D!y[1V.)r1$cFYGdY!D~'~v!e,stj^[L8Kup|*sB:Az$YsWq%8U)bo{Rj1>GB5/Ag~Wxa8mu{lIu|o5DFXR0kDC%99],<#fpt2V&<~OfE<mWbPAL+V!E>,LR2RyF}CjFDW1iaN]flzZ'e:.e=q&604xw_,KX#z='E6WqD_Dx9S}hv-Os!rBWCl%eu1wZV&)u0:(-moQTrZP't[n?{CJYD18|KmySxo+[xrw}}9PLo(2pDOL.swM5l9f8dJ{PFGhUFTIF}z'|{+$]#W}U0:f]0>pQxAOS051LK.){o]u-hLR-(LytR}c9%^w;q!9b}j/eU=1_$WD}Nc3FF%#;5{VH{W{/$|L>Irl-zho]RjJ-si!$I35|Y}WZ];L'Gnd#lEvu?H8vOc=>F5{ROCn=)c].jFDV0SxjWVyJ$gF(<R781[M31frM=UgbpJY^yPtTErg,k43O?GgZHdQ-65h:9xO6v5{6nvs+tb4Rc=E-O}){xhwgaS|>{l/=b4I(O5V!'}z_nzH^yhl8-ukA}'ZFCOxsx7'uB5v8JIzd@,PVKo>H8$uv0rV;.Vmi@+xG|]q5lZApxniJTY}yY;}Zx,1(56v'k6SDj|9lC2>d6?-,kLf+Cs@/id'9n&3tO>QN99A*Z,!u3V4u(*)p>3}XAGAr(~q>Cl<A3A'3-&A!}R0Hzv2~fD&tc]C)F'@#;-$Yi1o_G{K5KAoI<Ky*U}7L5#aDbCXz!<w)eedklV%3Lf<ue94X+tJhl6j&hlzX:;%[)ggrs-3sRSF$PGyF|mK=1#QRNG?zk8('x)d4Ib3G#a*7}dEZ8N&5a(Rxar;%LgbCPIdY7@$fNok,q8&kiH'QGB'<PnuUVro!G4x2.tYwWtim;QeUL-L$aqw'{-[iJRgND_*)FG;OZ*lo;?(@wt|qmt|l64mvW].0uwJ-gQB>c/L&z{J>4x}/9:=dw;O4WlF^moNS>|q$GOp::aG<w3yGphG!pz}FEfIyFCRM:hdk:K'%.>#*tDrRO-tYcbZ<QYT</q#D]W_aoMhHk?PIWX?:}5+.JB>j+MJMOW.12}qm7D>|vZ]0qL(n=k<MrPZb6sm6'OeCs94c7G=feB=jy#<(r]%Ex9a!Gp%D1$yY?1cP?jrGn0f!^t(c)U}$}&s4:'jMR:U-g-61w7O}01_-6}2$[k#O5R|Z!F)?=Fb%XUUXxS]Wt#c=$*Wbcn%PExrMZ07B,oH]}^-=Ar]6nFhVu$S{D+Dj^pt]t6P&|~^eZcR.#>#8eVvG-y}:7Ut'^ikbGvt@nw)CeuC2z{VZR>m^$z*bD1&q2-hcuh%PxxG>d)VKXk?Pqv&.@Hx_s#C*1/a%T']nZgUKBU#%CMWZ}|g*I$23+9!hd1/q,/J5rupzqL(WrGGkH(4A*?|de,?}5n6(zS%9tuCM//JuO#NtrU:s99;*R%=8s_FE{LP_/Yc(9^!fVqCNDyv>jzRsno'~.v!QqZkjD22E@{P}%vWyuXR/?LF2@=1yT}Y{ct^?2*.irPCXdkK0;b}lO9zrM^/SWHcrl4my5>%Upis8(yrP$z%k|Y3SiV|<y;DI+Yq'%zo$y-+G8$-O|)>wNsvvw4)OgM0fr]+j6(6I72?<<ZRj>gW:uM3afTJ?lfd9n_y1q!Y?C@pybAqpF&LOepB&JvHr20Twe*GN=$mM_^%BavfW^v^=Ihk'YNiC=Fw,&)^mB@&S_$Gw.:LdVC7LfO+QAHmFVbiO3!l5P~?'Zs|F]Mr#TPm<2LGA6V9OUv2%6~Lw[ie3{uXDrG/3V/*2FgD0VO!<)++sWkCdy65|qK>y_an,*ebPRmme7q?uP^3b(olD]|szFDO]tft|#!7'mqq|TK:Oy}!q@deDf;oy)]%q2X^7fb9OFoi;F;]1<>GA6aN7uPtm>emM(wM5K{UhpTp|=L)!Wp73a{];iE<ZR'p'Qpk@wo0%woGIKVyfrz3PEHK/Nr2K8>(]2!m:fxe7!WK:(^0'd-^P88cyCX!fU!=FR=KWgf*D%*o.CX9(Ec)uQA[[^~Fg}l60X?98D<h(^s!incv(r2RbQr-3mm,M###c.!,zTD(U<GNddemC{/?fWNb2Ioy=?U%?nZ!XV#mp4Q,_,,f-X]m6R{O>diB<UTW]WBIjmYCw&EMkPwVe,LX<8lPqJ)l-my|K$[AhZXW5trk(->Q(ltP[TG)>w}@n!A}RIiI36rJ0?ZJ7J#e~N#X?#Uwn!{kv;F3}1r9;%B2x^'rRI3_Pk~NC07NA5]o4{|H'!!Z.]D>t!N0%sgzV>J}4X}r4#QZ.-mD5OHR7'5rZ$ZQ0JXgjdqrK/WSL_uE1&3g:e~w%AxtyZ~N@9r,^_}#)^yi@!i.bBGdp'}4YVh/'S26Z|-YX{qg^lytg[R1g?+*Zptr![!AoE#}Y:a{>13a,djyh-0BE#FqOCwi<<_be@|#BoWu%{I:Lg-l*OQihpw;]Ih}/,HMspQk+@eJ<KK+S{5YRaA}*'7M!/#C'W:w@yO<CJ7MwrmG^VXxnx@2gS^d|['OL+Ot~[dXK+p%W8[;aRXREgKZjPk#;L|g|A9;T'^DxsOfOI}Ao!PDb}Hk/K<q,&$KjPirZ%tamSJKg4Hb88TwIRBd0*r+WnG8z1n1g>XM.7t4!~kb>scwyCqxdQS!GF4<AVVi9h:j!FW1:D]d!8E{=%,$>,*Tul]5@glA8S0Q)xMm3fw3yI%5g@^.GKmG?8W$&Iw$F(Rp#Yg53c8V<4G<M&I}?RiBD)C{BxbEjsTKkPDI^%4{6Ogl9#I!3[BDa|T9Lz'=nOWHWs*z7$f*'TH=]!qB]vD|[yc}x0/>N59w4YFytdt}!@Eu.m0i]YXB/6=a9*y%lYpV?F&[RzFkv#?(B:H'|l']4OqEnf]%4{P>x!$^N}$1*TQ:#zvpb3t)%f3a|aWb$pjF!098!V3TFP9Z+|l17u:{}gY!:47g'SH<$PsH]-t}@/dz.m1jc7(5h5)h/FuUGf&zloXBAVgW+A/X4$_mZc'Zqu*,|#'*+k$kZ$$2Lrir8{]HI}[ht=1cw{c8,a:Wt1I'XJ,4*w{c*Q#5bbh(%**fyEUF)}nGCVKVlGtK!Olg->h|<Z7u&u95zN6s:GOx=eix{.&A.Sy=Y6bv{#Y=bMoJagb-_|FmmP}6faB[8ZD#>g$!}<W+}JPu[RcO-+#?HQ79>^1R?5T[O:W]hMxFHta_;LAIjy4St6@,Qu+$c1zUV8oJ6s}v9#cQxti7V=UcN8xO-;[oQHdwLxF;2ER4)LU).yC_@[$(q3C|XM2jLY(Hn!u,vjDo]#B,LTl%zEs0+)iT-l7A(quKeR@Lov4'8y*Q!P08'$mSZ0ARe0dX;|;|I%sDP&zT}<#eq6X2*S^)tcY(QZc%%*>aebt}zZa/cYY|&<9d#buze)}1YhXC84t#NCC0LNL>nNud:>:6o!lNZe^o,v1o>iHBD.p%_VqSJ)Y[|lYC!wyB34Q0FxW*G#$6w]QR-BpP/(s-jO~QH6,wF&4013N0kr5{@Z3:.oI=ZxbG?E4K,,ABC4orw#/b[?_@GD,^k!4(N8I3~>6;_]EnS$?86N(Kreqr=ZCsjOo[')MSd%-AQuRyG|2=O,;eIaSITyOY/bXP>mrkX1m[X+sXY7L'AdQrj5?P8>*D]p46rc&(7Ze:EKG=EC4bd6<8q)j<n8hhe%>}8sPH-T&PgD<kyTr{~kT{~6$e*$NFKdyIJf!Hx?3WYw<3ECJo=%cU7!(U?gq]C6o&?qHiJY/{BqYU:@Yqg4s/*<2@tj0$BB%;Gd^cRpP-bK4z/):owjeg6'-+2NvV8'$4k}<*7l9jr9;hBq0SYg2/q1wYa4xNMLpU@k*+g=DP=6KlEI,D/G{q{!W-E7R7snG#lPMak*$U*99VoN%{!|-Zk$1O=?}Yj@Wa.w0A=&{^5$8ZlN#E>#g3^O/kRHd>&xE&k:p#V'X4wvoh&L3z.ZQbHNs7zd?HoNKI8dyCt|q*.<xwtVlEQw9<=Hg[GSk2T.R%!kUtQuM}+(xfkFVyG}t3y}<tPA1+Ik.6U*Ik[+O:4D7((a4Wf|lvf{}Q]:<;gvI/O:*%:=]fJxDix5UI#=]4eaZ/t'/+VPRD&qXBe/P2@Pn7?.66[X5)3'-}{MlQ;MZrm_{}~ANKqiJg'e*}]vnz<;Kt:MR!_$vvY=q}905KkAEgBbYVVi#ewFQjy]yp]^|v#wM:OI}A;'edTDEo~@6SmNaqId'(9&Nbbof|2;Kx)Sf^VWqm1m^)|:v;EjZp>N{SY<)F%(RM1/[(|<hKRIXSiR)ZliY/=k!Z|UK>iVrd^t(-Eccdcx)gX<cwkT%SG9}+aOQyiXb1[iV'#RPAXEDnZobrUJj7:4AaY'D<l-/S<w!k~_%{3#T)gcqT%(f]9{S^B6HkT%;:i2*#X3w[}aV/nSl9R[plhkl'0,e/Gz_c*(O;Y@Ou2@8><d%MlS&q*)8Z&=V$H$!f^k_A8$wmr&W-#F/jP4b!&3!r*EFUGe?TRG]Mh8HYzU.QrMcQ&|jfSI$3%+:(7BQbasG,/)!#:.EnE?1O^I]ACS}I12,!,znxngLeAK'!6ljL$h_[e:zcZI[5+|NhC|BJq8Em4(Sb/:|*?UcN;]+/}.?/S<0^$!B&+YeUp-nlKUy{ov.I4).oeAs<wrW9pS5s>K_|?M,!ko0Ry=w}xAGKzZqq,!bJJ><N^wwo||5lFzV#{R-ou(9+@(}CqWW1th|Pon-qA&H6[5X>!=;X@g)IPy3{_$&!bkZP5&,UO/+U^f3'Zy_(!c{Ar+01=iGt;sNKm3j7sBqo,hL(UGa0:W+P3ciRI=b]wYCvDg3|]eA>kt29$N+=_}GPHgxtP3?l4I$b)O{dR<'E=Bi}qF@le0{='{}VvX<jGGclJ5F|D|n7KxK$B30m^OfBF0^#>u*NUiihytGV=y5(0L!P:StL36-(,>p!Y7[POLdo<o-X/e8>:T2D%0PEzJer.utea}nwWW!{6Jozx#@!IoGqi(<HZsOE]M1L,vf{h>ntFf[BU&a|LA']TPF:Q%Y@8CzSfk'd;0}%&E>uIuvE+=:Hu0]r='0(k7z>zH8d?4ovcq;q1$KQ**L&P!0M4Y4TGC!T|}g(OgvAP8[1v4U-|/cc5Iz)tIqQq(bw+uvMeVM,I&5N}Y4BiCcXdG}>:Zv;3W82a2*8Lwdt,ep)e1_/%WGg$)]8)u|)VF4G1uZMpr?(>_{O4tsDQ/rP3akdwgfWu%9bBaY/I'sd@16Z~_4y#Mk4eekWsBb9ioT@3ds9M[nft:OKySC_f5Uu!jNl#%#K6:,4+9-!>Bg9u8Dk<n86t?G7u(ZYoU|/de+&M;p0Tg]Np3:BI=4_.>(dO_3'f&4ASBkk~iuuAZ6'@!!LF'W]glsZO'3[^GP:>?<c%ebSpN.Yrlv|dGtqVZmQ5spK1*e16>Fb!syzA@M<+7ys1NS{1jz/^?^Z$Bagp+baH'O%|#%w]b9UE(BUOV%_||nyw:NwT^[dw2y0Vb,h!EXi6y;_zH~OzmmBo5#w6fISh_>W6]<))K{#rB=lWe)1LhE63Q)(|8|nHwt;-'}7a+f%-,m*Ac+B(:w!JI@wkgNIh}W>,P;<-f?Zl.tV=Z$FKN?75uUHdFFRF6rY<hE6AdXbU%5CNc,!zIaZGCNBGm:LWJbrwG~l!Cy#NX6[f7Ka}Hc3aS{!),c-$j5k}')yqq2WEzHm3U'Tz*6eqdZ?))#v4k:eTE5qWc%h:_dkzJTsSF6{^gS!<m'bRrS%xCi_4AnnO@7HRF{O4eB*UlJxNO^u,-vC$YS<r)oAp0%/{{ZXp^c{[geHf5)wsF2^q|5-5gbUYojd#A9y328TB'B^26mVT%8ZV&L!?d#yBNHv}@[sf*>0gt+Ue(d08!Ek#DvoMt?Oc!7-;k/]-{'$zSZa4GD/ft0#uT2YA0Mazv2kyUsV0#[YwzY$j/gQeaibx|C)E)XB;37l/?Sc)g?J)sbVKrg!KAJ43G+t(+]vPlIxeP[qVaDNroy&YBcZ}{HJAI7MJckffp=hiv=UfQ~d1lSx3PpjgY0k8NKA1H'CDMdwuaPEx:d1;4R:fyc2>A/Gy{Cy*dd3r%<7gqSJyA#$amjfuS^AVB}r=vTOpPRt@qrZZ7^l9*v7Lb]w%3@xn-{|?]>}x3'+;b}{9h(I)O!vRF)ShC0Jo:pItgmfvWjVzZt1?c-+#hkX^7-(cm{0?HE9+>bg[CC{)7AZbyFip}[{EfN_ZI|Ii7W,>CQ%?6Oa,}dDc0P4q=~jgg#tpl5F8D#ddsT,tqj+F4(c@qekZ%/5w}0lN'?(/SJ5H=uKtVR>sDxspZ!Lx_{^RvW%-aWL^qXdUa:/4ecG~B8%vY>SHo$9g.~u<tIQJS'8f0NpB/4bAkHz<+8eq1tmf+Hm,246}vgA{_HR3Nf)+.9Z711DHKv%^{a>dL>]7z8T|uwOSgHu@MqrvZ6U(c{G{tCg'_&x8{/b-8DPW=wK,>R'bLHY@BDQ0OOny8wD,Oo&fF8XmqyA/;!jgf!JC%wzHzJSSqIpR$!w,#W0M}tiPkn]IoGyPb?gZM?5}aER#xO1-^'FNwNX[figMBgpBK:(55BgyeRBqbA/iXBolGYXqML26ZBW;&;c[q0djwktBLzQDzbcQgd/XfEdaF:|&p2DkJ-Z=9X2USU=RT*18_r2?}<$N:yPQ$gl3g@T-2ey9ssuxKQm|fU#y}lws[7h+x58WccD#-&Nw1FxBEzM'[4Y]Il_$B_{Hz/l+_kgpWuK?M>](}qDOL&/Lz<tbPd%is=,-1VYtx5^#P)&-K,4x%!D,b|prFMyEElK,q@I$whWQBQ2Ou(o8pEvO!R7V[zM~M,.Z]^YExKu*og6ch>aC6@wir&xdowjvZsVch?=3UOr^&kc!YGby!AF}>{=mJM]va3A'>nl/y~Oxc[%;}>!{R!x$PPJ1}d{[G/><DjKKZ&bD!2]WpR|{if]=mTk:oL{RnBzYp0<u|t#}.fz;DUIh_@XxjwM6j:GrL>S3Tg3pG&qyGnJqVm8+fRA'-.=uuZV_a:cc8_}z#&C.%m_1$]{sA8go8zjCeA&i12(MU-U2cAGecI;2m^ps#_pQb^s8;OXks(dxMO?x#4Lst[[1,5cgK:@lUWDgdvI@2aWGfHiDe7:d1L1ey<u3Lok~N-i&JW0J$3k]WK{)ssc@WQAl=_rC6eY3]YzolMlZkOPGIW<zfoN0zq@bHGIonkWriR!:.4]B:P/}/E59h?nWGg%9Ao0/62l5scv}g'jP:m*6c<_LbhWN-&-XHeyq5sVnff-|6!9h1AdLKh(Soga5.Bl(CR>Yr:@s^g=X$rhx{zw5K#a:-fIKD/;h5qSG?qfx+Go?8.09P32]{>_-zy@d|D_yes[Sa1-b%U-CzT:PYX^cnqK/RUu5Sed%#MRQixatEXh.b#jJPX6c&yG(D+srDtOu!g#c&~!Eq,}+$:$Pu+2tI1$~0|K^u<^LM<-m9L!d/Vputg%_.LF!E!)be$!9bWgOU*'glMXdt8tVn'diV70xII4kK#CGfUsW$9Rr4m3Uu@iHP4{AxzZhZc{)!'0zPWqe=.q,!%&F'J'+8nT3PN!trXBqD)$xHFb%87bPgLzxI;Kl[1)}Ah8!lm(Q&Er9Db]y|~cho,<L5p<K6y=CSd5RO[O.I0zg^Iz.AS<wret$s6U9#q,I%xiZx~kVZv{V[LT77oaVL(>LTEq2uR'w-;It*M!0Lb)=@kd$7H0N*Eg8r6LZgD-X6,COm-v_ndKRR}&@2mG^nC,IrMSF[a}vr>}^w;+c>E|n32JsMSW3bZ%[(5-o7Wwwg>r/8Nyi#.Xc+L)vC04o.oKSb)7Vx3h'$'-[je$kQ9A}rER%P;MDBOOB*?38S8^.NB@ppLnVm>#.u=.@o%HmeTo=0G}WxVAJskO~).mc<EnIljBQ@8aOTU.o:_?Qg:n1X~X~XTn'T0N~V{@y-)|HNXItnS)kvI%BebX7uS,5}IHv0glS]-x#uS.dWQl(sy2b9?oB,F&Ql>EHynrn}lIPw5[FSyRxOak/X!8P5^I[YwVVHrca}2xGq_aK[)x+}vl>pdCp{WdfQU1W$/N@yj+_EEYcHKI~Wb0]ft4XN}f-m?3EXv0Zp9}3jSd??M{oT'4j_lKoDLBOjVN4vo{M;%k~<GxFP@9pH[%<Tt(N+qSnv3{AyDn=gQt)r)|mVfnWQz=ye|6FqYzz,cwAjVW~Gau*q(E_^6Q^7bHrHvrVPA78(Z)D%WF4AfdA^eN%{cagKT8I1,4|e-lo&3&N#:N%]^@1&@EY!8-{UL2pOa'q,4%9G5+uNHkE:n[i8/yjMFc?m$UUrTjIB(C/ra4gY/yML#bSiHbJfTAS,sV+$H$m3V8frJ-1x}%6&Ceze~vaz$#xVq1I*d:eNii9dc<aFPo=6(B3hHk8#M&UN<|t3wF.mhaD9@Fw}*xur.;LW)(qQTY1']sCl0d!;QSvyu_U*g>j)K*@|p95C-_-oXk._zC'iLdFb<XX2'Y*s%t6os<A.tsD]W+Q>6|[2)]e19:Yq?@;I#n:>d|g!^nRAE_fRFxv}ddJP=s>vR*d,](GGz?@T8)RSK(RO^ST0%czn$n&/:j-Iw7l*<PYFoC+|rt'gGS3XTbLK)#$SpvERTtP!ux[^*!i8[+7{>7z5WKIwZhh.Y5b%qE._PeU-O:F#f|CF-cBrnAZIKAv)li*Ey$&k#EP8J#q}Go6!7mSN]LBw%^,,OehiJf10TTbk>u8#Lp|y{8isGp^xLA)tZ(Tr5.wI(&@i:uX*U&E+6)53jzz3zlLtJQ~a-p^f_PRpcd*iq2$h'H+T&2MsJ5KyI+WD|vFPABQwWY@I)]k0*8sz|kuat.hlJ9D4l]YR&'f&QSlPMD]R};>?eVu74mYQvo%J1Y4OLF@yI,2245R<,%n:%$<aj?!NTL#);AL{@4hy*tzNGGKVT{pzUuPNoA&s'%Ff<7dvQzb^AK{DbO&Q=|ezPD&FS3@|>(w^:VL]A0#wlh&q6SJmA9*k8kf>OOQrQ4.CGu;=dU9=v^gkQMfgq!Ph9$drWsIn+l>Nlg%FV|Iqizg_}P%XRAo_.MI';f=#u,xt)0p]:4bgy%Xtnb6m3eC{A{${H#455UtX;jT5h#?gW^7uKi2*i)4WNft0wo9|A'Q]y)ff{AnJH)kP,SHTjdD?kg4YyJo29dS<EY2u>4*,jL=Kf+-,v7)!$%^o*JZjt;uYN]6,kRMFdf[(#E{j:dto;RM!bvzz6T{R3GV6pJj{Rbxs51A&Z7vu0t7@ff)G3t3NgU.B<Sxj|#|pChIdx{@gOI4O~F:ykg{FL!Sc%!&-vxKl7!&3R+O+Z|VZDUzEM2UkzC{y4mV4b=0ja'BwWEIy#k22OYOu)RA}<%blr>%,vk.?v%tktY>&UGavIu;Rm]dj)6c7aOZINQvm}1J8}7q(WM0UU*'-WciX={ArU{dFed7i<]J%>8sY5#m/u#[IV:Fo]{<qQblGiOSdsna}zY$5!A!O&0ea1j~t[u]yK,8|rUsMA0d%jQ{7CW-jm.M-)wkdUPPz[OCdX'+}dv$WxY?]/aqsL%}hXN,%<X-1oMTO%VdJP@jejJj?kCEJn.dm|ulWC$k$,1IVx@&{]Bo^st+tn;m)Dq@DWJ|K'O%*w64()dr^i7U3ZN_es<MbD3;S7Rq$]>/}eZq}SaDe~8$O1&E+k0K@SG.+T@]YQbu&yS**EzhQs7,sgg0-QxXJ?mV$f)JOggU2b22>QWolla],EIusIK~gk:=JTjiV/wAN.8xXzCkm,L'X}EbDTg!(E-uW0+'+[:tks0Vhu2k[*&;L_NRWlg{ap*?3S$%=<8H)tkg-@oQ<$L9wP8~zMA0Q!HJ{~C!'yOLVPZ>Jkrch[J#H]vts,S=,r1FuZ|$6R/gaEtc}t?eeN$Tb]p7>^1+T:gPc:Fo[D!sV{ei<}rC2oB}-Z|G)-%0)K+;%}7jJoWQi0kM-yGkv.(GrjvR<PHP48f^YEd'MX,wF+NX|zS==pE7=zO:gpsJGY]N!VuP12Otef1J!0(?>WCJ4IPC@!Fg/1fytE}cs3X/Al^8x|1Hx~gX%/5>na$*tqpJ:rdBF;%_d%Ij5IlT'm1Xr]B8wRKU)f6Hyhfxk4Scl7j#'^mPx*io@d?*.xDPPkXT;+LzMyb9)8t>WGl:RJAMUq/*Jqqpr46@*{lVEswmI:[ElmcN{@2Fp&ASa0r[z,kw&0]s$qZ^p;(f4*f_/hg2RK,&w)e._kstGod.UZZUk.c{28?vlf&s90sca2s}y?6DdTt[SVOPqJ]9y75*HgAq5]_;j?=%H./C6~7sU3*Xm='y*k$l[#E_qY7{3P:l6kkp0k*e&FoK(U_b]MG}p#zh]2)/Edgo7y/R7;q(r9np95n%#>C5.Y;R[FxBEOIDeHPKd7k?*g{(S=u{MNb7>%mf65==Bp7SB!s^].$xzit*Etb9^rYo=O*}xwgKKx}g44bl_mR>9r#kz*rbB18VuvZTl8<I7;%:JI/ea|2)*]59!O3!xq6va'sR/$h^aR1Q5D+ms_%8M^j[18hnKa!PY5v:(Wno8!+lpU)PzYz9j+/~4F)=usls1msx)gfE3Dua(]pSAI0.Y3Wuh1YXj^5(^3ar+1t}_&/{AWp>VlX<./tO4:jP|$414[]{coxY?l2**$->BQp56^Q4U{f+vIZpsdnQn_;1a68E%jSAw4;Uh$0sPRg'A%3I9JXdrP+0jDBxt>!)*tGD'H,LHQ|KTx$O/pG/P]D'PhUksAEyGqH%3ysn:|Yx0+Sk3~vQ[q}x/bJe=W%MEc%]#3'fW^!k7*SFl9;-8PgehcT+KYM;wTtn8I8$Q,fkh!Iyinp5A*).!Qr>X7ZVih'x$SPjJWCnPXFs2isgH3bd<No.tUvM%V{=c_JXfsd/qeC.B=b#)W=x|7q66>3G{L}CZUed8T9)Wq|9];yjOIh3Y|g-}]EMtFO&'?rGR#gvr{EZ%S?1uymxP1H;c@}Lx432yJquML&kQa{X:p|wr~Eg)A?ea{wuYJkf!{GK:5/*Z-fHq|kw&v&[Je1zf6*vPTSaoTMz}Ff!]Ia<-pGF/tdT(R>i]SW0=~y>4g>/I}5$s2(A}duvd2izuwOv]_vAAYg~M0d+,VV.b.a^l,Obeo7YOAzE>p&E>>{K%R)Enkk0qLOTR(m['{WViaDs%(+<mg5W}<)9aufZ+&;h85ldv^Yue6x:d{mu(HUSrDa9G)8!O/#=IA/)q6dwKhrh#a|I_^v<xyE|gW(nG78mpf?=:yx!SEXd-,,O:.Yf8Y|r<6QWsna8)#w&+HDcMvNTt;#5..h4Bo@^|i_,Yq+78q:fLPbl/Gr&p1?RpP'+}?yrkeqg'z)mY:9.)vmW:=op)H,eT0n54UT.aSOSe2>KLH@*UuC/roZ!ArjfpbQ~i%y6NG0=!wksK.m?6JSz>0o@jOt1KZ=')LBhexstPj'O}MIgD^g+q/iaR.rJA]F:qvq/|jVkt$^zDm$;$5{}GzPQ2OYCBn1ig-}cUM|$NtlN^E'D1_}esq5~|Jh{=a+-a:X6rnrm*tN!S/8-]5ZtWSQKKq8hDb}9VlW82dppxtOEpx(b-30g%B,![IeH>i='?'@sETKtoX*/VtW?8K0&NcwM%bwba?fFdNz&mP5xgFGoCf%Lx9;KNY}!ITGYKxg}$v>7#Ar%N^kb!u>hdc{(hBW(&3LOFo@_F4-qr&WZh>/qx/6QXi&K$tV|l,/n/%&x$r5ltOBoPB8%T5lvTL)bY=(.6H*'<IgK=PJK>%MdRt@Y}pOQVA}}BX]UWJSvUxD'ZE.LYu^you;W>lKXu<{E$F$5>!,1C^iX:}Da/>,>O@FWv</}Co_$]#|<}85[h:[N}o_nq9XfC<r)>]OG8zS52(AQ|&O>+-gaoU+!R(hIW21EIvgA.]JCepJ0aIuLQYoo08jqpzM[?s}qK-I^F9k)O&O9r49=Xc9V?{8yt[ATH:JJo)ha|$Nn[pC5OkZ'V@KBNA&bp-+0GZ[7u+xz;0=@)[CPiOTNO/o8wT2eu!u{HcAPff*xaM|mlfKv){A|S/f$eQa;f9'gblDmbB1(hhJPW{$IXyR3#hu]dJ,qIV0Ed/J&Y}+}h,Q*?nyhwrOmGAE?^kZq06Zn!m4Ce(^z!8?wG^rsyEt4WFC:_c90Vp)(?<hUISgJx,osc~h#f70/8$g&J]AYo#<<0__Qi1*b%AkKl0)F{N[9k4%b,u6<TCK3|XEq[Ex7kGA|9d0t[}4qJ:'~Ngg4i8lKY~b{eyM<^)-1V&mI/~v/$Lw@+T$VkGj<GMF/Gm%1)9Z>p6k}b:V!p|&9aX5!'6=]OK[2M/SOa{dZ*3Nd&0Da:&v|:&cBY2i9X#j69LY|4q)2>|kI$q0HX?b4D[VB6KsY5q;YzpaKI*yKF38en5yEDq&dw%Tuj)[OLGcD:|@|qn5t,Eou#h6e)@'/b#;02j2kAc#(X%p2yWD%e3v]y40WTs[LOa@.dUg;q**-;yA>Gw}(=2}e<gSRcd,>x5Y_0_';1E'63[>Zn]FhW2rlO,Gw,Np*p}hPM7K~_pbWzaoixGQdGl7.{Rc0]n,gdu{kK_u]J.;lb5176]}N<z#FA{e[M{iS}rl3]'9z434z2CrF>=K;YN1!V</tFxKCy>P*'PoPA)&I&C{Jhx&=2cMKYcw/(_#N(8ivpbylCR(xI=mUwlC.|4F,xz/v^yBFucNYM}r5[WBC%B25{&w{ZesBE|JPSATsR:juRYo,a~q{H?+NCNO@yUkYoDWNFHA>&J*x0;%?eO9gl~Na(=xK2dyK&/'Q)LL+s2HoD-HMC>!:*[Jz^ML4.$j9(jg+;;3OF:d_H!((>N^o6Dp:E>ZjkbiJJ94sc{f$}[v.PG*JYTBOY!Ohw}}%B!5pIcxaZX(gL%p;A'X}r[<O9w5n_Q%x|UxiQN_&wj|1Wg5M;t<g5~rG!$QKhO3.nX2]o4/A>m_}<sf4m{{LBN8KT?F#y1Ys=I}?Kb5?R%,}dONHuqo,7Dclr@)o$IJ@o%MGiCTNTRt|iG#d^7'8,2=L(v!p7g&9pfnIaEI_OUhv>p+8'gF&f:;G|D.I5%(GA(3;N:w8f|def|d)R@|q+HrF7$]NI*J=f!wt['ZCqv>v,.T{d%K{CBuE&IT@o~-Ny7z'OZ#Hn,lU@@Tby}q/f?A.3[h2,W{bGYs{vbSx/7LlgpswvOi;tP3H9C%00}{c>Jv/MPbq54=I^6<>>_k6B22^|o@T/Ot*to#k|/j.F?=~9y}A4QG(3.Ib$OrgR{{10y<$jJ:!3qKc@h1dn0I_^9FF2dj~}MC6soGnM~{m{XIYva7N8^#Q6gL}pt;@9[&w(8sUFx)!wYVn90F>oyt{wh'iySl#lKbFx,iJWFSaQ0:@N'g~v{]3|grMY.?gcy|(V,U>OJnFj<0^|xu3{zoO9#Kkdd_DTcl|f&cvP7ydQ>ilE-s5reO[-eZS^sT2!uGySN$n?o/F4<)Ln+tfbFtPtyko|G&EgM4}@'qFw%+[+>x|,t+Q_%d_%&,GBxugS/5JbC'mnuK43)4:5?nK1jyYo&X@DnSc4:aVRhG^AW+b}=&mm#h<!jRfM3XZwpEH/e(@:zZk=P#&y}li&eP1psp*h=|!Hj@<_zd%YsVC,N2HrXwLkrPJWRZfbr{(-(Wy56IZJ%uI)uC]LU*v9D?+aMxcJ7iVi$7CA|H0A9|B0iUm)?}${9Z/+P7uL!Dm2n&P9AeqZ&|sPATB%~Hy4}>EY9ZLllaClP%R#|[U{/'5#wm2j}CRF/ez&3|nFp()=MC=9~e.kDxyFc+cehd<xXZJ0VLO8zJsFSb<iLi?6UvBlOB&a^tj15u<?0S}{M]]A:?'exu1sB:}f,u&ELJf9^Avxi2z,>fOZk^Ac73Z!Q(6'oVL*Uc0RrCb(y)/p8)r:X)l9]iG:.0k-TI2P#$0nU{N9gbmaNtnXV65AF8v!rDIzQuQH]pU[Bd&%,.@rZ*L5M4srah%LuW/5,mjp,.{?x:BRP@'h8QtKF+NK&/:83*vPuIsq1R59Dk$PIu!j]}u:q8q2LP85!b#LuP~pvzaHLe-lkr>=_y?OzQlecG!e<hR#~)]#u7Y>*Rlg|6328DIf^+??&w+PhW(J%FxdR'ht#O^o0_G<&NTISAzMp#yx.4{z%o]g.qyN0%.mJ_n#d!kCZ1ld)hEG8n;y6k[_1O~@0EJ1U5N5LB{BEeSqam4hrYIIxp|xvN7uOtS.u@-$39iMM8FqCZo^dB$k52<<lCSN|P.Cg.*4Bl4aJA{l]|E=%2NHr(hVHeIb@q1d@5;|c4h%aDz1dt%#<m)dMf;{{s?P%:~2u6paCJYg;,Hz$3?C9Zg5CpKv,PNyo!:/0P1}CQFPv%O5;8F]!{sV',J_LzZH!EK&A/zjhV+o8}UaROsMpKu?qMS@1X2vI7Y1PU|dfKQEqM}rL1n)C.J1C4GutY%xE/dt:UrsW)$X&E8+77/hEYvP//WtQi=/Vm|f6PHkSnBBOP|//ca=kD($,UEN6.10ikTdpyOsZH2W}ARu<Z*e,.cl*8qslff>us8s[q+&;);}@>2>)XmrS!TYc9V}TRI;AjU-$Lbem;mYoZ{7Tim@P'6tMQ!4/FVtG_K/[5DxwYJ#lgQsr%E3J%d;8fHkm!;A@8{2W=RT<k%Fv/6*2tb76qi2p{of%b#%(=9*CRj=4d>P~,'*GC!:,JUbLsWb*'>DKxx(aC6*T=Ky%jCz|dn):2{e|g:=]vYj*f!mfD#U?ImCwOm,GW~l{-:n^?CyIb|TYH+[ryxwNIXjf%V@e9Md>fV15NV,303p:G[ZNVsV2Gc%8tr&pBHfcw(^+Zh3XBd|E=2%}1%>79'&yrsQ#)I!a6JIk&jAFp]2cH]zabv3@G'a>^yBF+]KnfmTqKLax_s$tI%hg()sd_3^a*ae%i-Q=;aegt}U}X+Uq9]>W:m7IIx|8S=$1!>6>$J=WFVfKG%cx3}Rc!JDsO_K[rXcE#a,u6?6aA9G<kZTf84OP)GKF(;#(l1q**K=EIDy7qB%gL,pxzb1?cZtukq)UtaJVX[).Ce+jbVxT9T_9I/vN7,D:aUwPx7)cu&ee?#cRzql@^F}0jZ}o3l3k#(ryQg$!c[}'EX$QUOF8%PWmd'/Z4e&|!QFl{H+i[G|yWR;!epgoNoGH8mq]nt0&C_:tt+&;CqF,l-}[D/t0VnU!oDDr<%)!P*Gr)=j!#F}43'$'kNz)Uk8prcFTN)z{bA.H!Ild<sI^>1t'=pKwF^PGPHWm(=w+m'->x~,efP&(B?v9,d]7L5hi03EjO/(D16#ZN<,sLLik^ze$Fx?3Y/@)#VKYR+O@2SE/jw#~1{E0=<F>gv#B<.AFjZ{,@qD2Py-C&x{;nGMsr!((u!]PXCUU&$P7qTkN9Aggaz5p<*%C$cIeAKnuK8pC7X.A5{YILqF{M?Io7DC's,UlMg6jGAi(q.pg!71zb4#,>QuxS,8#Jye3j0/7avgC3d+0H#cf_4'm2ts|QNCD*%!@NzN;LK8ZOD$<|NWrt}}EB*3GSyI1[;n+TcP%_{<IaG8ctCPT'6xR4449@/lFrA4FgGBh@UknCa-I!C@<0<g}d0gG(Ceo1z4&k.X!YFo0)je;rgc^J$6FUCt.&;}3#9d]Gho5,35NOqlWPmQ5;6TUBkr*&!,bn_&,->8Ly<@YhW}}!}YAX!O|oa<<tnw:Egv1Oj#OTCa]p~rGm&<|%)mQJ]5{>33Ii2#PORcu?qM$d63a,0-'{IT-u*KM<OqPHyCLsSO9VATIjv3-tI|+hB/+A&hNHHxbpSd<O'!i=xaP8]AL>foe&]vWYm6c74Kul{>o|lS5XPsx#gNs<(lEfXBuSUxkWr]-1KYa?J6?j*u!XkDzu$Poyj/eb)7EOMsw7G4G08MQn#.t)[,@<Fzr[K#W!6v/.($a$!*puVlbzzG_5%@-$vGq8zk1h;skE@m~r%#Rf=BPTJJH#@^$%K}[BsgNd(h]-~1sjbvBiEC(hm{KV,J0.2.8'tR_>7/W}>NoS%^KZ!2Jj=w8[U:E!k.E_J9S^Pp.+N/3|W}mI?8lKECGc5uSO0YfYh#C$<AL&=!A_ft'c,mxIvE@^d[#O+(-2N/coPJAI8S1]GXYeOqVaxstSEZf^^$s6.f=[/cXg>-6/Msfk7fQObq%6+'>Tq/T,GpdMLGBFg{**]&,j>MJ2mkhKXFDEoCifSm63fgY!K1E;l:ha%P#j9d}}88Llu[,(/_H@g1uY2Ve>L@-RzM~OaPvbs4[d*{}Je)Q%.Jf2iSjUw10T@P<T3=c(cj<T_A{s13=+SidD.7A7VAi'w{J5vb~(jDZizb6[j*6N,>v,A|I^i?gGCh_oqlsW8U:0{nwV4)33h1UvZ0EIy_OshAH86'd'I1}6M[P[2r-xg5oPTK$-s#+74O5CIJ94xcUgHJY7h}6K0jZrz/PQ)F9#-?zI2p~r-ur^<twv{!n1MYhMaH!Oud]TZ7Ux1SuXsr$)*ZcMiNz[G^3,Jf)sTgt{B$!)!'@JTr>O9[=+UksX3.$cRI|Weno&.m8WpXqVvX!g&_}2>D+$pX;,0LQz*/pG}Y]'xU;bzUqHC}I:<wGn<SLJ-7/,p3<Z1v3|?}*d0'9{lx>}M=Uy:6!qt|A'&@K'Az^Bu+TwP}#,pfnQ;'2GJOT+#<HRVy+ubyKOXQr;OAd!!6OL~7w}r?6|r5n;AJEm-F>0:uiEKJ@gedCl!3~.4*9I1S<Ted@p2W]hJk4Ser]udHp0LI)O?P;l(P](.B?'-+=1~7#u$l*g$!zu#~lS0{bd1jr[Wk)lKSnk.{qo*q~sE%N9#k1jA8hs77=pffps&FFKLDQgu{G+=I1R{AZ!AP#,[fft#yJ&[A5i{l|J*)uaOtvL&s^eIB+GYgPpJ2qi0>bU0)^;M:!Q2#]t@j@>e1eYrS~:BB,s/'wCe:9{Ru.o:{]gW!97'mQMa^+@wP1p]!8MaIiV%!1KfOH?4h!@RN*m_}&sM{^zMDt45fq-@4f^9xU2>|[A!8!q:w|}1h.Qn%{G!b#CS3JCF6e-9!A%pbT#+c]Bu#aS>1A!{cy}[DzYSa:IQq+8<Ti5UDJt*1,,}RV;,#,!c&gL${F9B/{gVHmbjK&|Y8zo_sUo;c~1E*V80DoDvdS?#m;|gG~i5/J^D@1;_BD8{&9s!;0y:!A<yawVh#wcDu4pMj+S6!]$Qu(!I22WBzbzT*KVRMzrx!jcq>-RVBIs>6y^De9u13x:rzji7!]fkag|#{ArVG3m#-$%Zfr>w#no9aT'Kk$-K%%$4F:L_g(qG#LMdB?xc=F*W;#WzyQ{4nI,{g2Q8*RWj4WM+RL=]-5*}$pt7}3uzpYbRpA{}iYQ!O7L6i>sBzt|/m0lH{mNjdcI*NeG,OM;9i)>'{<|bXZ7QcWi$!Sf8i49yMC*Cop!,LcHz+-ZuPhi}@Yn'K{eSKaKuFq2l}%mQ&S)#Y^jdI4oI?|S&ztOLY{>%A0${dh.{=u-9Vvn[P!rf)ni<_$!I,}pMP>xQN?,O)(0#tVTI)b^M11Db}F'&ZeeiBo#a[a[F%(Jzck$!Zk4?Eq'<26f.Ee/WPg2=Uf)jD1g=nlHko]!sBnb.fgCRI8q>='9'!,jQNUxQ!c:CoH{EF,r~NMQ'1yY/1r|jWJ1'r*4wq**Z|snNf+Da&j*E#Or@Pz%@],]3&M!Us4a|C+V<yrt|B^$QBO0u0'rGx6szNsG@:(6>.%9}i=47j(mj5@ty6rrA&A{%KfiY>#XgpHL7nBE_O52!v]^w)B@83Zd~Px7yS(ydEONr'xDXS7$X.y$KRqE4:vo#j<5;520EtS)K'@=9z$Z}fi)I]cR7n4!%-bRgl?JG=CQ(p2?70tD]|'Z[fryh1vHLME>V0LtJ$e.KOllDBCB,5w@:8.8Ud,d/(j,V@s,7(SfaLB60<jH&RR)>TeCnvk$_ErOfp<9B3ptNpM8GBuT:0iC'TK)y{$nalc}/,See3~<8km2Oo:|Gc|z?bBW6P-!68HqXlPZ&=J9Czb%_HbX*8EU/hc{NpE7US-{F=FkOUoGeO9Nox.XmrqjqCP4C8.3QOZL~yyleZsBJL<gFm+]3C^z7/(({=n:gLYGSa:{G>GA+P~9i!V:v|8@b}Vi{g)%}mveJSPk]HE_X_BspgQ)$lu9/^!X?{Q9cf~O^!C#u%e0-'R[]>iaLzjZ$!iT$_av3R={$)|:yAxav5Rq6m@v$;qv$BfOk0=z>S%h2Kh#Q|Vueyb*$a^K]I.Hp6BaOlM46][IfSJ)2cQRT-rDXS~LO!%{{%ypsSfAVDJsLgB+JM]h.9DMMN,g9VQu:'Hi)oIMQM'{.TRWSju!>H(]G{wrK!QZ/GRG{n:H6+ZCia^|H7p0ssi!hK3Y9*0nMQDGI0~A99l]jdUgDkte|{u8:&~km/'J^^<B,)2(wAs<x)$0}(OZ!-T$r,b[!>Fiyaw-#E8)50Kn~)kNF5|xaROAhrfGN+sB#0v;S8%HEG1]_XoyMQYMCZDqbT9S.E?=L(sFExYo&mn<&u<1H8;d+B'ZTL}D!ZrPQ9&X8n5?FLcO7,z{Z&j:ik%O-F}z^G,8U+G,<-_}I2+fB]dJ^7@8uXZspXqhUD4|iz~>R'B*YDUg:Hw3g?Wn%Q'NG,dw5OE4vr_:TY(JWCyeNgCyC!*7=ta|BIgS}(jDcf0sOe>O]S({'dR.r#(zy)O{.aB1A[iNk*feyx36LJUHIR.B@G>};NdP=8ZndLMo/32cpCO:zw~dml967^S,O4JzG/DM95=HJJI)SlNuWXr|[rv+]9V[{elH&C]A$jjmiq;pgya3ZT$PMP]8G'g5Tb.8{K!3AST[IQ8#nk$>:hIn46m,#mIn?ko}/8)t[N-}@gZvdZU}.#a21zy<(|/rp(7ICBASsMu4|@a<B2~jy<b1^t!EN/UOU}R*S[jWy|1*kN9|$Th2)u@u>4n'G_:Jjp-$LhstC(6(m1|BPC4Ykv%#x<tg^#ZO1x_#>#p&]y8*:*nox%K4!e#nXDDD&x.=>f3isjJ==fjYY(::<%&6(perq>QE~8<7x@9L#+fazum4%HOwdmdX}@FkJ!ng[|~galr;4Ed%h5ka&VOj<rL*dakg$T0)vF_GLp1k.k<dlW-$##o_Xmvh!,[5%IO5s<wqu6e7*)CK5OROwVvG}1e=&e6(,[PBz@@,&j-@OPFXb?eW^)~-|p_>i#L5='+MfZ@SVWE%S0uZue!<Uk~ddpee8&u9VB2)gCMW]%U@U(%zRoe7Xj>_dRod~[&5N4-%[v{k=4q,m+YE{::H].v0nKl-w:%kiW~2y([}Egb,f5K9<OdXb8f@$4/P&#NHDFw@t+2CX%b[,Z6CZ/-lEyed=tmh?T]w^_(C9gI4HKiH78s99G;J?bX-b2k7%wcBw<%hb>5GXHp>*I%y+R+2I]tUG^QE>+h#u?%OzYk*ENE#Qq#@h5H2NPg2XDkr$4r1lX6].tn#E6Kf#ZDc7bk0^dP}HuD=Lho1'vovTz@l}N][8PERchQ8hA:c?Tu<UX6:t4O^'3D#].Hz4S0[^.TCc6Iic%vkR(Oq$@T,p7)6A&pvv!hT>kS60fN@*bMW^;0)!l)pcq.x~[U=DY@:r%q_T;V:'.D#41+2dl?lW;6}]]l-J08}zFJzO>l4;}Cu*0@9W+UK+o:NrY/T3iE7~])rt+}]Q*9];[26lfqfD)ygph9T9Qqm3^}p{H(J1!L4g<ij63gO4Fhd9q7O<b!P/(<x:Ny#Bvlvug+9g>X00{D:aVEf|Szs(,miBGnV#|fSKtf%KE46P49joU:eQ*p=UZR#@3u+ly,cg&8?4wt2y$n+5Ms/spXwnsw0L83$Xp#cl}+StX85TnbF3je?QzHhZ'0N<pq*F}cI=N&le[S7(5LIFp?=J3G.x!l{=)6V0U]>,.wYRWs-!CW%@An#*xl134.u4e8'tz{;Azv*(zaoQ'wc8QwU^|&Qg{0q48t#w0WQ6^!#K1)9w#aYJ4ei?&_x7?f'F*2.[G7<gkNI]5ZJis(OOj[mhgX,V?B;78k|!~86zgj?bAe)_]fFqrk$rE(sCr}h_y:P~=;I;#e/y;NHasBu.7_S-?ny>K^pL{.Ha]!e{N3?Va]iBHSw<b(;M!.Bl{j9XONR%o4vvvz=5p/qDlAN%HTF<A_l#uI,EVWmV+B7d'@'+q>#D:n?iugI'HE%&f*0dXKpyk~.0l{p#cwYT%UF'7NM3EZqL@Rh,s'yRpJAwV5xRA@}fXCTSE,:O&#cj9B/*TDY'uS|4NdcQ}GhPq=*oEqofPe%9/$/3C~Y2IKxkxxcFMBw-[>aQgKs3gr]/B=ZIo[fYVX23|ws(${IAW?Si)TC'K]bGF+^5Q}YN+E3$+(C>O,Fy(rLj6>NH{oN=TET>8[7*]SANO8K='XvT!DUBBZ>j/*r#c+X|dt}X>b2'g&RNjTOm(:L$[*chm<6'rN<{o!w$SBHF4ViCB.,koTtvC{|(!3f}1<Z-*:j+_#;o!K;TB3iI/bgh*O0E>=-B)qNaq'3YldOok)Kurx)OjUHU2Q-D]9X1!D1BJE>Lq%RYB.(8s/1YIHsIg60M6!cCY6CcN5a3*-@9!fRK'?|rq8(BVFc>je)pH)-GKae8XRS,#c3Th@^o6Zb@C8{ygyP?n?_RE{!ny}?jr&P'(}[aF_c<:Cq9Ds>url#39Lb[AeF0F@AW);}H)_}Unu7J@'4%s{ol5pf-Y*sc]B(>P.1!UV[Enx;~_cg>V~YjQ?]{W_C?o')CZpw/VCT^'pHl?+!h[J0i5Zn+UZHA^ofLcQm5Ulm^RwYKrNI3Rd$60[[kASg>2|;G7S}&df,/b,l'|Tgo]trTHJup+$f3dk*NHEaK2;eo$7nw,azf)_/2}?H?{ROxff+w]X9{-!u:}%UV,mb95f-'AYUaYZT!J/t-%lSU{1P]:8/dOW>?#x{c8IgC$1'#30){/(=/85MlfkMOr[UHfd$u?iC*hl9i!g;2X1Imr428MMO~Ym%[$T*LKZxmvz51d1>{%]CO<bH|1}/Iv@GmcZg]Ck6O1N0(iTKPgnIYfA3[><f%TH?H8,Mq0=169.P^M?=*TH}n3r2#?;:h$iMnh+dqDD_0fnsscZ]&jgttX^YXPd{Z)<<Zg3SxHH6a_+X~Jc8OA<Td+?(=a@[/78(Q<W:8{N[*Mw&TRCK23*D^!hGeYi(8n~ldeLbI?5{BO$ABFl>U,7!3)bPzXv'RL.dOY+f.6w*X%XeUunoJR%vwMg_$wuaU/}I-kP.QC_@ZixZ%h9UbYvqXdF5<qqKoa,!iSNF:gJ8FIi[{l1F,#galMXfb|/q[oOu7J.6]$bz:Y(P':zLly<GJi}fwPG@iBXgO<+=<-Vi2=,@IyquXck<'B!@b}=,4b}>(q-IS!&]37rwk#F2:-kUGgS%TB)sp^]o=tMJTo,YliV}&s_(K|@8.7ZH#YO;Mhf#flx/gj7}7um)t)J9Z5LTCQL!.p7!&>Bdm&RnjZHmEZ4-jTNq@|%NOgo_X}Vi[|.,()a2CzHJX,}X~M/}2.VV|zjqk+HqWBAT/Nmp02ae-'{N*/Nw80ZOCMJ7w5J/-=z#*k'1dXcfAcTL?E;bJ,x{&Zhxhg)*J||:FqoMa2:!0tS'c|pt-Ki>SWYz,j0&/e'yg,d5S:']b,6e{q=gr]Fkri!!a/]L(hbkVzy;KNN<[!dUVu61nkfi]gHDnIuLAtC6twbrt,@2h>wcmfCsofsBR2~#3,'Sai[F:Xq5qu+l7Ol>MK6O2h;8zSzezr.DxMCi++M,c5zC,7#]Hf6x#J*fZM}d4Nox!IL'xx<nq0fwmS0c:;o!4jN,gkitGO%Gwqehbi;;yKiERyYs>}uiNhu)6{;g;X9[A_*A1_$s=]q}7Gw}*4.]v]<k_JxMj3LU)ECV-)|'*'b<**O<{mzVwsAz:.,dp5(v,ki}Za&{oP)?i&flMj'G6n)NrH31cMJxax~cjht<5R34U4{H8ygn$!?J=sgZCAs&UoksP<CGIVaK;Gz0^Nq>$f>mYQ<|&{R3Hz8o0mkbjL=w<2F.d[8&R,djEHWRz4MK|l#=QU&@*|bec&LwYal/NK%lH6XB*2bhcC=89ePk-4$:L#OOQTTTZ/)dR)I{Ep+A29Z9pyar%)}=0T*%5&Y50<K+iENpO(zH4TXa6;wi!9/,5!C>+!Ut$>}>-$WX(7k{ulid?X7[+89Z#qx?Y@XE%b}]@.U)Y_a,!/Y5&sgwsWfB!LTc|&:{rfB|+$o{kaCmyH;{aqp|:02/S_q0)ExM2P=.DBcN*<D5:2~a#%,x2?kWG:J5%JCg{ekY&U}Or<m6!T*g<uedW>%;R:4GKd5>BD3F'h[OLg+)PLnd-NqA=<@|Dk/+XfV./[@Gs1TEmMFCi-&2Kl<3FkLkGO64;l6)&(TO{vA>;jUD[Mxop6P?c#s/9wiQOj^G-6xiLUP3%'-?.l7#z]o!KZKfILtS7*:TiV|WzXjU3;F{.5:2b@KruF{P*y,2>'/vr?*PYzw4oG:=VA?73YPUPD!j;skh,/VFtnumxbv'eX|55vj5mS9Wn[of4A2N%KXbPs/P^*7}(,UO*6a_a,Znr}uH=t<cM_j0kz.hY,Lo9bG=%C'}}sP&==$ec9D)l6;Bee95-Sak0G|/!J,h!*q>/|_>eR%i%;+%^UCp$adgyc]JyE.#qI3AedzCag<!G0m/-(E1?7#0r4kL}_UZU}~d-mb!:fwO{6zp5@f/XF{U0=2xU]3|ngTom{*40LkgH#O|otYxs+YG:hH';{$h<QJzzE-8-6i;7!3Wm^#O>GDIVzptvTB)4NX|-7OH}.uPG738_N02ReXg]>Xp'C#3y+MxWp1@o$pMb!fQ=0eY'QS6zZ:6ZT?9sPdGEPFOPkR=4<%)_64u%IX8fyH#q&DB>moD/FVL3C))<%wMMyGYE-PAx]#.s/HW@IR|d^@bZ09o>N)wLT{8b-i[O]R2Hi54qBl*r1Nb;pajja%%.jRcDx%Hy)NKq$moLEtI>^HhF@b3P4t5;4=OiRUo9E3-y+d}3Vnd10u22GhYon3EfjEDDoywlbwjs'%@1|vJ/}y+l}Ti+Kodx4*?K;CFr<b!W-)-@c88tl:y0jO<f<:a;f+AI1j@qn/Psv3m%C6f{?I1J@;/jM~Iy(c{::;.DZrVu,SSJJ'wUDZlKb>!^NUg618QO3N'+8LI={!0>4bPlL0R|ajMEPJ=z.>^Fkm&2,xS+*CBu4^afyKF6{3t_59,9Bsrw@>!1Z$'GMJ|=I!6zgv0LdK!hV!CgS%%=T*hIafeK9j2uXdMKA{@+p!^q7id$ip&U>HAiVk!PLcEh#heZbog;x/pr;qocWrBu(RFmorTKr(>NH66%ez+qoGI-P#je^C$!0Z4t7&j+QN&wX0b#OTgJ{Cu{xva|!:v]D&x{}#PPUgvOb(Fw[X[?/^Q1SloaiCOJ0%wG-P-9;]NE>#!UZyeZquZPI&.+Oy|EIbWe^7'P)C:=?nOFsHQ@B>42G|x:yE4MRD99P<MXlOBx7x=gO7'0Geo&'%/L}qV0,WHYr4&?V+[a6dklsyxCclFoX)XMi)OQA<g>.7|'sg7Ff|?2xzgUwavTQDB|mAKb[)o/5S.w}0NzqrQfP9Zb@&=we-t0bt}@O@xHaS,,1ai*+'8R{i5i=vN.+j@.f(J:L0ex8:f1'*#YKGP}Ps;lx(hU]EHn_:Nzt{TBWP[J,32YZ7RmgR|jgDK@]=o+UMS[HX<dvr3&@qMQc<pc^R1^!BSb16x^&e7?}HXv|yK91^f32l6m2~m=S{[TZ}fzFn^c{#hFeyf2[B)44,F+WeN;{9Ra:|#?u/%zB0)gtR=RJ^B9W_o^&h(^ukkWr&.(XoN+?aGS?DyFO@^907i#kW{uhfTc@NDohJ317ByQ1Ob0a;WF0uEOw3*m(N,aG'W)r=mbSV)i&L37E3GAP':Fffx3-8)da|+/b|gMp9oW^eM8oV]>=Pb36a+;yJ$fEZkc{_K*Z;vQ%Nz>!=6H8.l,nX?>Z'G'5&8#Y~riwW-W!^z9]<?AM,Fx-:cqG~Eyy%^s$U}-{4}<U.BPHDgyK%H?2k}j#(l5(x!$>uW{#%jY0=^vgZfyw?;fRV];KTBLm104KR:5e:|x=J2SJ?66ZrXYDo[Yxla4>w>(Y8MBeG39wBq^02}.q?:$y6PA5[|Fi(d}=ZR+*vQj@h;[U#F|$}qRJf$]#kM)J8hly=n+@NzfG]v5eYkN2!AAuhS9,g-Ez&yGCSInyq5b&!hNT)rd8JQO,CGGR{|_N#><PkK!>5Ar*tpeaS!PHi{+&ax,>pU)rHIm[>K$'LFDgrXr-%ZcuCeG{{}>9B%4<HECT3>+!HEs&]1uD:[]f]p7A4MWP8#-PF^qLl.^f=lnfD31dxfFPYo9X[m^GNEM]_oggIqL>/K&1_}gO0k!,lpg},7i&W7^2F1|_sU_|_)Y%VY')W$6ZD[QWm6GxJ[<NkuvYlSUi4cl$kS?myq_C!>_@7L(hD:P4e<18%F100(YYpr'4_f9D%Z)&/i1!p+6.Q.YTBH[r$84*')hNLJL{E*!xL$fw3?uv)s=NMhxe20QKNtGPd7%5v.#+@(XsuCoWRD&-GKm5dDuje70.0hY7gwayIO1.c[~b|7]1&Nsa..1iXOK$Yegz4-Nx|.H{T>y;$f_JsMY4sP{P(rA3]qpWpW!9-[tg{y2ShyL^Lie3UnSUoy7vzi8g}*})vo>cIEYozBK[lA$n.#mEiZ$6|4gS1&mV&%NV9h?WVfn&+l[L=}[E9G>+j@00]t%9eyQxCr{_y0HVe??7s<Y@t$k?$O={EM.h&#<Vt!uI@[)}{?do?#J-kMLL4ovgn-PEF@IgWwB>umPv.2;qP'-3:t.@HK.;a}hWgU/Qm5NkTLNz}aJu+OR[%[F7NOa?S}Jx@OG$W'AQc9!.<pC@!AvawaoE.9J@T%s<,)0gOByqvNsB{A'-K8S^tGFZaw]%2@dZr0b:4:-JlWEx,)SCDrk4m]2plIOTLI&OV[~+KH#f^rwc1C,HpA7lmL$s!$Q!X(/FxYF?WD31o%sF+xF990^c_l|2h}/P4[5PXfO,'CBa|AITgqP#khn|BF.f?&F,gkhme+xP<c]YV}M,7i1'oHEuCzB#EDe/|k@P9w+r>LPBRIP&f8pZunJ([K[kqP1+EAF[p%^gKAwMx*qF3I2mwVc:W|SL},gtMSll87pctK<$C_TR],z},-m+%mI+GSU532S+r]m>((IcJy=lQxA!6oi[y/#baf9a%jBBN7@4uMQp72K40P@S-<{o$]u@m>dZn]MVi_4!riT4,fjBM3H_@lE$PXN@.C[ursmJpgt=F)pj#1|NBiLZ&@dZ%FE_wAIz}7r|K4Y5r'IwQL6f'P;'e5QOfip(bn]<77F_22r,Iesp)iMW+<OOE0J^=ownk<B>A1U[MnCuIik{RJ,Sj4T$jD_NO;YnqSVbZp&$zDMhWydlvSOmOg?Lh:5*D0CmZak&F*F-h}]E.{KlHVp[G[I82?59jah6RU7+2@Qz5f4&VlW=eg<ef,K6M06Kp!ahO@z0}R~-puF9;:VKGXODEr'%>%k=y7]!G7vH&?=@ipbdp)Y|xreiyM_@'!k/3WDXM8gPy{KKL5o{$@=W*VwZC>8XhY?8xg.'@B[lATbnu/|RR#%SqY@]T$]mECNzWV'$l(1V(,|!po;t|Jl^aF{!cu{U)Q4!!6Q;T.t9ZH4.wqA(44^/'![E~/=dnCh%S?js4U1,vY30B>Hjs^;Lc{DE2RZmhZi%hhV})hK>e(B1Gh/q&JkIXgF-[<AY0n'RTDO<+7LpN3o)Q^d|m)_+@]x9odS%Le(vu*ks1=T,a,~HrTR+Y^CSWS{@uk5#NV<j$Sq|g%gk_/##<Tk$f)Oa'c?j30lFxVWyOecLDVS%;!Is*m0$rl%_KZh^FRvySF1Pz#u,(Xlk)CF2/mWBt.LIM>kM%s+yp+KZ/A20IKoA&aIIA|4XrTK0MgF2iX>rZ+7'3W@'+wndco[ksX'sq$zK)zgt+@b}*-20TZJ_OArB9]S[Yn<!g<H]G__+~#SIvc&%}U(={ckk.c=G,;lR8*t_bO.4DBL&m^8saT_O<|)W'euG[mtPS%-@bK6{F9<Lz/zFhQC_7t&&JUY>G;lNB&dr,^]g)a+wzDyw:a{0_hpKLi@w{>dZwQ2W;T8K,;EN|LgcI/r7Fyrz9Lj|hhPscdjGS{O!20B>dZqC'o_)>4{_tK2zy$(^3%XnWAM!:pSWs8~VcW51eCE_>ddiyLn7=$2pFApxX:9<B0lFa8Q:d+x_6s$)}RK2}'j5L'3^6j1Xums/e1S4yfJI=XZ/c*T=,6H;(UdZE9;:lpPKq>,OiQFHT$e:N_D]hDqiQ?GB/Arx*4:*1T]E<8o2**1B^(mPy{+KW5;ihlIw==J9kPS%*)bF=#C3'SFhY1N]tS?^.{T!koL-|Vua[fegVGX7T/{v.m*t_tbD,k71.Yq*I*2ESnE#:OA3pPCw[FU};&Qaf*w6#Y05$oZ{C!X3K9hV]_$OL#2RRcexW|]OHO1$u{j$dWYo]FllCL{kIu-,674&m>AoK,y#Nz'![pk+>aFItQ0g7mETS%FU+)20aycJ7ufdygZ8_?CJop~q?tz([f2hSD]1D27;QzO1gk6UfU/*ddi8]s1u1j](Jza6F>dZY=4.)&iyzi?&*7#y0tRKplrM4)J={7AZCB~c?_bHzAtaS%*)20kK?uJ'Fk.'TZIZFBYqXKU2RIbOlu85[ES|ttut/I?!YrF:Agjd3Qi3nD22oB(=kPTRGo(|ha}l?0vv(C{2[?8@*kjREiaim>sp>_{3ZI|bF+~e'967bAD.6ejPS%*)20lFH-R$s21gc5o4fN}(E|}Kg{#dZKDF>}sGVnQ(;'3jF?b%9m2P2W.m'O7hZ{1hC.,Fh:kPS%X?YELO05hgd#].@8pC)}$Vz|?#KRa+|]@Z,!Gaz1Bb;Ts]9!a%66U(Aw*)20B>M)9-'b1,e6E|.Z[ft8.#??@:BfC9$OIPVbKKw}A,-0x@Pxh}CX=1I'&?9DB:GQSgBPS%h5lg#tyOf1P{3&k]gdwgI&)[1m|o/w.rLWZuEBidY7HB#j-qxfqfs{rzavP=fS1tcJto]%:NYoZF-eCT!0%CfPS%*)20ayX!?0e4pz{IXJ0KhzK:6{zM0zC{M$o!t#d'_$(yK,NxB=AwJI/enh59[s+sHnu#anf7Nzd8QHcw#b0phzKhxH*'vv*|fk>c:9Je>a(!Yn>}<hFeHsFO?zcg92_|i$UbDbE@|_Q=-qqrdq*#v+m7I}6[94zrr(kJMEqEm7u2A2%[A.C>dZE93dS?HN&&]KBN5hA55E)eYF299m]2}q+V/^j5pg,S!3c$vg,sWh}L.)-m4;v%}C(WsvHE|z+W#qk#~#%)$:K#P|$-@0VBvr!(wi%j+!Njm#yXr4k7I;S#/3],yWDuJOm{'[!6W&zs*)20B>dZu7^@/[xCxenv-Woc5k/e#y+{uX&DQD;0*->L5M(^Z|H/Fi15F1VHbcP8SP2XHN!xEF:LQgS<hM(%rbh=R?u;s#}A;A4);^8&1V95xb&x#pNauCj0B>dZE9fqf0dyb%hCUcDt@$V'?^5/S@$jpL^p:LF]ChoSqTeTS%f[5ff$7_v,I444KlZZ7BQ0SA[]|ovZ:Rkv*Ij?-vpu.$LTS%*)20B>&ijRoi;U+TtU;'y'dR,P~'NAGF3dNA'@)/1@#!NYwb,zqK!RY=ItC4;TH=}<h7!s*'[yhkMxK3%s!N)>M|}nK'*(vC8'4]_&p/;|NepDK)20B>dZuOO1F+w7S%-Kf%UT<t2*B&7L0v#og?$OG#YAb}X$fV||{-aJNX]Q5F-^4WPdtqlu3{lU.maMcQU,DbR}9A%}Nxe^:*N1/>edSgCPZT1PhL;pjPS%*)$:(p]r@aIHLTPgY{.YN0@s#~LizxGrD2XjPDv<b%dtOG?D/)957.~,_/*B#>7!r8Z!&J_ekJD,sM8W%x7>JZgB9g8sW]8>~>{=x,j7-c1}cp%mom-RVLZ)=1sXO]Y:]5B>dZE9P;LJC:}10*ooiO7piBTAE<Yzpytm;UEeeZekG<6|~&)A8fT3owAf>unZJnY976t>CA~yx&d^3a0d$K4Qut//HN~bcME0KDApJu2g/8b>>^?u8@!C%39'vv#&l4}7[Bf_c@]1THBxI=)d>YfT0:/X%09Z;..sX**)20B>&NTltpJA9cQRpG-6rAf&sXCfWg+!.%;|JIpzh$DIg{dT5K[xE6pr4uR?sTIt#8UNt--&A/zS,WB|B!EZ9uSex{s|1P#_$!x16D4{i9unGnbbHL[iJ_<HLfAeFux{)KhvDPA}Q!Iy9*-yzT|5NZOzl+0'Wzu<Uxvr?Cn5&XO!20B>dZ/[Xe.WAb)c$pp:rSeZ{}#&?Nwox?~_>7FEJhK(=PS8e*o&dQC<Z9@]m+T*m0%[~LNQL[F4d1v$mJ:C~]Gzw{)fT%Ot_Gw}zQ?r}r]b=.;Tjp6GKXoTsuSFytYv=Z#*DKxPS%*)@&^;&LtocG!a<XpM]yox{[~U#V%nillD'yQ)R{k>CL/^4w#D%0}hF*TVM[+/Y#ec3^F3VtI8aAm:7!3OPdx0|Nn<1ESaA2a|0-J>oHkKe1vhy>H%A)@maGNj|%n.eYK<ATB>dZE9;:)fZo*k~O{B(s;&LHa%5GSJR[.Jyx5c9S/bO>Ep@0:7:85p{s*0er#zB5eEKs5=;:Sg7?7&Q8mp=zI8a|=.Lz@!LwRtY^P=7eL7m5(6V'v>TjpXu&Z4G7_GJCO7F%*)20B>yKZT(F&}s!cIuRK6}#oe106]sV!+D0RNOqEIIHJ1WB}b'hJ)h5tr$sI*kGL0jv)c.7@d=+In-frH4!/3pMN8vJfp9'X@?{]Q;x6'{7gqn_HZr%m,<2'b]*fl,F,4<^w>$#jPS%*)@&$DfkGhEx%pteH*{H1y(vnGLBdH5sh]P!],P203Hze79c[cYu-Zz;'!<j;l8*,:Wa|ql9?-Nh3Kdir}+Z{koPK=M^T^q},lp>QuXMrX8XNg%R;!5SGM&&*%&jT=s0jrH]LqMBa|278&V.;cm.pBih22&9|x.@vvVO!iz4vk+8w{0y{uTt!iIn=T^26x31hS@y]q[FmW2D?8i(9caqpa~DC]/%ws?9kP6,N*Yb%RnGxWvU>aM,}vGM@O9n4!yZ4!3|$P1Psh6_'![U'!/=+IJL7TF|K%eG;6)rFIT&K-ly%Q,8jdudC/uLi$IahDuOrPkJ}=*yQuTaq@<X.t1OY'GHxOcn=Y&<ZG5p4QL>c#dlIW;-:3!VO$O51YTA4YxXyIV|bS8F{6bpmCggk$p+z)V$7<L@H.$.9s0NpP7u'k[T^Nf>H{}g@i</R)v%#I|fKR;k/^?<Tj^iEyo@^0??gSS]P-44m7,DY0$[_MiM,Enb!8_/xsNtJQef@PW=K9]&*{bvU=Im>z=4Az2*8araBurcJF{R%IOXBYBv;#Kn}{UF_xC1.fLH9'*N/UuZ$3rgmNER:|so7*s#Ju4V$&/IS<gxhtW8mP|q>U:y;|>9,,&TL!2dBJWEy_+E,NP%>_hkObGyq:;4cZ]+yeQ#4=W!e@I%GFswua+q<sAzcg]%nFNXG<[jkL]3;9G5wXV;Ra9[^/n;H5;77d>x086{<sO{(@jCvm%AV/Ut~hNaLI/Pj.yXKc!'7>~WZ&D={ZQAxGi?xNXXMN0>qXlx*'z0:Z,!BNb}eTotr3X;-AAg,[~,GKm72mE2N*Qa&(A}=R0(EvNcY*x#vv+t5.SeiLVYmTV_5!5P?FVs=}ceZ^.%U#F_32{2h3;1FJC>Gr'F<ks#,$%+DezrbD+1w6{rk_RD6[o,YlVFO8Px^R7xFmrL4amNTA//FF}e_l+ZApl8y2ys#7gdB,$@;-oP?{d/tVGtoJYVt!e,ML;:krd#s!;5Al:f7+Mw,C~w>u>|ALHfw?IuA0(EdqN)@j@Z,!8P!!dqz}8EhB0Zg|(mXbQgRWnrD4[kPTiNcFw!3lCIIx-N}#&.:{:JPO~cvp1f'=0)n)ee6FDSn!jzf1OB2C7W?lbk}K+GRC;3I/Dh2@~,u!UrG'E)55qKNg8v0{bilX85M5vf$v/!4+&(5-f]?,|{hBztl&g},@vx*O;(mhQ*Oq,0K-*&EaNev#E)e@e;;aAbZg6G<.<amFr'L)V7+DuZl/.q:6gSClzSEKZWL!80v?9-z5-&1V?${,g5*#J#|.-QwX996h.KHO@->*Q?b}:OA}7$l+{PlfMx.P+(bo&utmyG+'*Zcw4mxN'mu(C_&9A^{&G{nq?^(^q}B=zMwpo#F>97.ukdT0I55>dwrTigH+Sar7NnZxsRJ2psw+.s)$*@M+269)Dx9xEj[Tlmp*b-!adLfeW]fF5W{M#FB07)nL^+t!4_K7[xt?TLxIKFwO*nBz!j1vFY;5zW/4m,e(-UYlI9SBskgHU:tV_utyvtm5XfN5h&Q%?{H%BVl7t$@c5K$rnL#QRMYj>WVBD,cY|-.@k(7?O;Pfbt&caNL2@Q,@P4|UQuOC@?wA!#'43T0^>>7Qh(M+;q:;Y|MhdEH/Wis%z4,n#v6xPWB*myrP?x=vf2rX&,TUy0|piVYojdS87Le)9$-b|N3|=w%m&nH<gZ]]LX~7u0>$|*JhlBQRb]HU}+s?;J=mLCD:}J4Sz*g%?;f/_X=[b%>Sfv^OEuD)Gs#8ircn[cZ*28T2t+Le9]0hyWLyh^SWP=8r%sbs'f/p'2Faub89,!^,/*tDrD{9U-IY$TyOr{MVOAA4*3!7V%,>,sv<$UA>KELOUmk70GmR~(lLsBntwK!8lf$2S:TR|@nN&8BOt^M]T0!dSg;_@|JGu!:{0%BnojBBfQ!Wv'~iJIQ]kY#k*!8.C3R%Bc@1,;X's?2}(9b:{|${%ssNW@f,pwXGO4#]/6|<|[z#XsRwiO*.=I1g3*vmxS_}]YY<7pP>v8VEMYtaiwMgY-!d*9Wzj%:DLTIEI!#TZ!$0M-,4U?hC/E~B=Gxn00;us!r%vlE&wzusJh(q|;f-iBo.v#X95ECCE_}YKnFgn_!AIVLs|EuQ|lgiG$$JW|xYy,S;KZ,!Cm^y8@P->VE)7LRUWhSio:{|{!W5]&5gU?WOWFV][#:lsOhi&w'1.]N_(QuzcW4mgvsJv8L7$6pIcpoEj%->R1?sZ^'L%h@.'X?K-KX?lrP[I7:03$3_iy2dpxW%ir4)DxO)NR]j~yI=PIB3B1'@~25}P^q}--)@|5,2*)SAV-'r&S$<@jm7f^SaK,VWkeqseI<mZE.}:sCyUYHx^[=}Z+6/oU0o5)s#YMHZr@%Ihd{n%E_%jmhB@&A)b1Hh'rnnstgtzS0ju-x!N>Wh6vg})R9sp9gVG08Oon={-hN!YZ?{^_MBLh-QDJ5cx6>6=C9p75}bu)C,.^6hEQfPp/700xO(6gM(0|cg8*85vmi|f*.uPV[fd$Oe.B}|:eBAVVFQIeHy>sFl=oE]|K;[4(ZNwAP(!d$6fgaR)x<%8s>h7n8|LWW<45HRn^!!YT@?!,1CQ]kp^QPAV*sv!(UqVX#;z|~/EY*7084L/0hl:WndvfvpTqb?LqO.P-[_N&VI_v|2|BS12zq|n7qvD$*,a|05G,:J'&}.=V6h4svSc^KAK*/ywTnTFvSW<1n!K+%g~)0x1d|ALT!D^qH#-[jxd'.*o1{ciu&0y!RRIPYA3)R:eUHx=3Sc0ht)gBSG^zY|bHYY>e^Ei-a,5CN'V):rEq*4b&2N$&57tXBWw1^TtZP!,v2tWS*O8x;w8..*nk<33n]{uJ6(lN]>p+k6Zdur~wgO-y)8rA>}~rsQjqo#KES>?3~&M}20])+0atsWv#gmO|dg!IEPh=T(y+d3U*n}t;jy/z?3%d^zq1:)e_ptUN3;&}R8wl'y]K69VL$Nw,>v}N&k_m60RgpGWR'lcv~nUWbRzWUQS]n6k}d#*ItOHsi4.GtG9Q8D1U')A}&3.};>^ujTO<p1]p/arL=&j/rD:=p-v4M>Z,Rz?l0XDpWE][Eu:H[9wM?T({/{dZY%)#~4$S*Hj6v}~ryr&<N+DryG8=wQJ7%Ic5R{.YoCGw-&!,6mFM/}D3dAf&1o,J{ubvDX~6R|}MxAxrN39+y*Di+:sum.&CRvZ(o>#6bD5,;!At9Wm]bK@)gCd%->mpt7+G;J_Oq:,]IHv<GJR3MDm}c#&;W1*:UGL[-{Zrqlc]?ISRc@gvBwxD8p1G(ES(Q9z'By%$Kj%)4JBJ:Pm)&eFo%p@OZ)>U,78I=j'iyH5h.L(<UpxDO3:s2Q&{WTo}g4l]Wds<KfJxs3/;X)b}OA?mIBjQxVz@MLB/CuGiJFq(2MZ;wMmI.y$MS;F>'!J.yqo(~GU[q}79Y.of6atEsj{F:O0#|+.Bx|w6z&4,rY/;q8;,LYQ?tBwYDIoI7i&!}<WXu**fQk:lt+j*-'%bv{)/UAMTg#.V~X/0V]^^ub+W~@T#]gzAIu@OV'D#z^}{yEu1X3>?{gz7-,Ig]o6SM?=ZRs)'[as0^Tsl:#PC=JR<Gi=uV5:'Z^9I<{JAarS05.m7O3UaBKwA/2$s,II0>GJa=2'mXcHQKO>E!tp|ecjJ~}B72?)z.8Cb~E}i~>9wVcHek1@k[?p|#3(?g.!T}*Zz:I%dj?$OP$y!6h]9]U=;'AY65|SF={@5{_J<DPmZ-DEPUhyqe/a49DFo:>8)q?6j~Q*!Ng'CSxUp!Zt/IIT{7cAz64d-Xh*O/}_$8.?EE+G$Fa1$R=]_2awfroq>80nAAs!4u9=qv'4hc7mrs*'bRLUU=uRs?=xrF5A}!Exi7Olkkg9lF^N2J8]BK3~;D5?{stLzQ*,5xzZJ7x+5vxmUqp,;gwR=yS5NG$IRba_8BvPT-NQ>wpRsKtJ[>=}[8<EI)t.%*tKEU&(f?A_4nuUm-#FipN<{Uwsj1d8Bi')+~HuPij^rA)%[(O)EiAHRclW9A=KY4*Bt/+Kb5FPkIo])Z(LQj0+066ytarNBwlXEE{NA3Yq0cx/PGcM>'!f$i,9+ofYpi5I9CM+2*Niqq)Zzu27S)Q@z[:b}wvlLRq0V-s8eiga*&<.p|9]&dWNRbeM!RJ8zUt9:H^7|oCzd9ADk8Z[x%$.o?w;q$oy1kg4{JK^q79}&dYra4sUx0n]<r*GwQdIq)sD[=}u,SeyIetbbttLi/Nq5Xdm4qwmssN,VZW=t~Dl((wtzbUA}vUUNOxtS'k6SpYQ%jF~R^Hy+zEnjD^./*oqrjmo(G,T[W0LJJ]f{8>~iJW$:7<d0eU3EE*jfGw3OA[s&xZ6F|Q>N[)sM$XDRLAd<]FnKddUwdmiu<gjruhgLF#K]ype+Dqw-bBaeDvBnXw85~Dl4;%7#o:G!1uA|w4d8U[&x/cg{RH4|}&%$k0S;C'^0hVoy/M#'%c'ro#DI6xJOEgQ03%Kb68%Jf3EQaO*OnE8A4Mo)dk_%hCv<-b[BN/L=C*t|)(&8/Ean!ptL=/._z'XQ8(25*f5s8o?7ziX44**p6(_,y0YF@pQFV64JFYK[8iP.%QY<._@mdyfY.$t&Gk]f~En:!aWu/icttSV}BPB}?M,fqzaH}Me,g8u';I|YV%oQ_IDy'JptLcBI>JrE=:h^'O)HS12A'O5DoVw6T-~3)LGF/@.W&s#X04E*Sucn]#'(ExHuNARj&]53Ym6#vkZE{<5#1/L,xNBWT3u_?#a/BvQuhdYw0aHe^uVXLgrC&yvb{t=:8;eJ6-oz>l=u{&;)gY@LCP]b@ZgP.ogl3aeN<r&Dnbi7o(n|Q9X?#!b!W:f3bpwbV:!J*,U>UUr#W+4cc:U|<H='v_5fp#xN1(dA$|}x5=L7(OmTDpFo=iC6Bfgn:r61n)cBH$./xAKtvE$i.Jb}4rm}-orH/=yWxz/pLk.+v@P1S6M,&V;y'[L8UTB7}H>m=oa3'/8J$PJ<{e~R0&_=w7K0^=%'vZ~4zkNWEJ@}|&hD5P-XdNK@oVxi%OB-3aHo()5(bDg=zlSH_#S;A**}_a.Nu{+9inQ4H'+n218f=VfvOq/Dq2/PaC[[)rmv7=Rto1OjS[TpK|;c|s+J(T+lVH}AZ(zmI;.ELBDIKy<mXwlOA}g.kgU[f!R;oGC]cuYt7t@Qtphq;z_*y[I(F'!WATt(R(m6IFFeTR<6M9x_e{lJ=db8gb5S4Z#t@,z.(X5'[u{t;:X[vLTX,yZxQ%(k_PR?kpK<pOO/l,6]2S{&pBorCFqzL4P{pCX]nc.b]]-@%T6{mdkUf=Npo>T@a+7z~y)|=V%fTM$4Z@Bu.9XqJw$kzoWL}g|O5F0y=<R4iwViwgBC#iG97AIJ}->_6:dU9J~j!dYW?{f).dDjWV1}u73/:J+k*AUE5I?dJJP/KjJBYF=F6M8)p&[QrM{*G|7XjqoCcX:O4{toXx.[Eo-Ta7D+a+k:#jsSS3vo5!5s:'nD#lKD'RT-wl/->}}tzoc!Hx?6(B$8%R,^}#hW&mo<oGza^N!4l,s'0I8OGdi_?K{PfGu{=LbdC_5gp_N]]D..dWA+=?[^^4KK^u=/0IQX$'GMPLjj38&O^8>b%3?]~q[bL>e}if@?sR#bf(mJztk}SFDZ(,-NM,ly~WI;c,OY%]__CL&:K8xa{)/7RoLyoeVu2U{]4Znq=5cN<F'U-ml)89?CF9R:o[Sh-{}ibCk<XY]h)x8;@rHUL2$nN,<5F<&b1,Qv|D*Fo_LOs#;WBwFY+jRPLh=dg5|[KRl3h_6ssX/mBAn#5V$j%]5vo5h_?:lpBRjJFrxohao9kW0yOFs,4w8kMP*PPcr!Pl:upfJesP}]@$aoo@p$l6W@AH<V>*jYLW<MBO}XSgbk,adcVcm]@oVs>GUNcvv3ekV0);#]YR&!~#~vp_f)K+#ULBKj#z*jN%z*51TUf*}jPP~d(nc}v<pWq>TIpCCVO.I=XxUOYIX)sKk*b}iR3}p)%,@eSJ3XAUGA9WFK*BlWc?7E}c9^_z1MVM&xb4AaZh@|0U-Nwd0QcOOF,<*=I$%wOF%f9&E3uB'=OIM^@D9G+TNy~d(:29R%CEh@|7noT[(T9$JBB|Ad=iL03um}{|z_M)_2c*Qa!6Uv@(YiN}(?tPb_OQ}(STJ#f&mGCBhM2Y[B3m7$+9Dd_A-]xTu:T2x,nM-+9T([w'=*n%WiwI_[R-GBPcq9cDjW9ADt{RY*;DfS:&yA#Jac<gBzwekiW$7P)'G[/[[WA+4*mT5QQ'*$h@E17xsnh{?*~Sm2X)-$ME{ci})oMaXw1LSg1:j'mn)^j5Su,%{t<j0}C]0h@jMI/lOg%cxuT/+/6^UgfEdL}D-;-CF=T$gbFsWR43MrE/P|HrPlZ5kUN@?D2}NS85@|d/M-;rK;[Z8#vIU11o09=ypixZol&R7n~3f#_U^r,]5[:h}gl%:gWl'OqK;/E23c-7C^CHrA:-z27XDLMxkt@PyS_ID'gAT=~'^Ij%KF?-K05c#Q4e.69>;1eZJ0.ybL0hgIsd7UgLfCwk:.^bLI,;i0qGC,C/Ub63Ni:2Lnv4?w~dpvgzci3[>aO]ey'$#0Ld-$-uG!M.GtfPzBc8X?#!U:xWx}af9yQp&bSG.!G,j(9XyYPo5glSqz}IQK5'SDqc,9qahaK|'1+}I$P&SB(bPJu{%s:quMGJ|XjNfQ^*p$FdES4!ERqaff3)adQZo<UrwFmGjOQ{$mP|iO<U7rTlBl~N[0L8B3Lg]8&}QXFii2pBx$?OhhOx!vEF+g~ksSP0CKjMKyt:^N1p;V,MxHH;F?:$ON4gsOfm$iy&F7xAKfOIjW.V.#rwqnS7O5_Lo=OYe[0ftd*fm>wA;wA[/gkd*3EuNKQ_5ctHN<Z[irwr:U;$2Cr53D!sky{mBOw?xtf]VMihYC*J84[rUTMF'l,3SXaH5J$^$dPd4>,I$vn_azlKM)jr2zP3p}PM~[,V(i~,4m/*tfikQnR-)OO*>{?$bwu9Wzd=q4>d85pG/lOA#Pqdv,Fo{!_}5?^sko=Q|#&885oJWa|?=,p0w9b}5&$ujl;+Jm:1J0Bdqj8t{x|2-D2p{tC[@|RO[ttv:Jc>5I,cVN&hT&$t)_R2j5?vG+!T?JuJVg5zb[xVVb46z;e/~Qvs':)oUIZo85ym.>kOV'e5lgD'+s4|G.GGfjrsTO2OZ7$+8T]i8lKOUh&df[7fsoLgUK|KjguDx5m#.aD$.}s#J*YI8hTY>>Aw8E4zB7:%ItF!k*Vrus]Yx=&+PFieNl95.ACPq]Z]Vs*/B:*h.:y|}nze,7ZHCN)%y@V>#iTR;)_V7lQ5p>8w;Pn9*BirVYKxLsI*8T$a=Q7l_UJWB>=2SJ{S7eAy5ualXh#,yG{MXR2Z?}E*qFPu*J>4E05p]}=IK,@BW0;mIl)|7NKk3?V$)e'3EJ?EhR=I(p4$ut?5jyIl7l8ZIrv^Q_9:y[]=kxi2Yvqv;Jhy*yH9PIgMt|QD[}~#UVf8(D'12zL3L;L'&jRisv4Rh/uf!<X@h56wtGGh?jBB$s7DXLrYFW)&.8oIdL7/7'S-/&8ZCiWrqc5%vk.OF<Jb:3JwqZZD;Fl3ojDV&&PeKx8+e#PYoO^+,@Tl2AF/b9OE:w>3HNs{mcB!I]W+N$2$lv>|inc;2524#o#xw_<$;Z=2!Ji5ud[O8]My8|T3qkQF{mXnDk.(_![K@/3a'e>>6$U_Q_)Mk/48h#L6r}#qOKNeGjC9DYmW<d=I&;Z(D8OoYZC5k:={}fxy5^V6>2W{DKoguFK0-+0kqjRhNKZxk:MHd';}#gFrF&|.h(7+0.7BsX:Hs65D2!r&E,/68ff1_|6;^|~rSDNkli#ER:j|eA3$R#N'!6k*$0A5uD#uCPQ4K!e,ir&#=K!LhEJfmkJuG1Ce8nRmOgrm]{?lGP4{14/#HcLbB&u{DE,v2Lh{(9Es~YAQqq5v!XBoT:v6t:V61*7(q4Hs=wW7o1WDIDzI$%DC((,Q<1B>M)ua#b|o<L'$u#ooi.a,G}L)FY3}0XMU^qbg<S$9I+>{u%PBeGZQXpNg~Olo5|to^mprQn:(:$Bz@jg2P|t[<7&WQVaAr_pN|{TiPa@vs@10&W<Oi&{0Q]0ar#k%?!V{T'vRh_|7fY4.%!P*O?~OngbJh0fl=NVhcxdn6sB&*dKDU'F6c.|3)QeW(1EN-a&EN1+Gtcm{Lj|%5aq-fC$#HGl%4Wa@47m,A>Oo%[?P#m6unWh{|N(y5c#mXk%1xlZOK+L)/v$|CeIIUZ=Ke>pn+_J^Io;O)8JdscpW@[E9kP=G#!wBN&(kF/&|Q-]tHK*6{jB-3]LmA#_[hbRgNyXz{o~S35pitX4P[uW_K-0^B4?lAzC?K!!oXp1D]_y]jel_{eHf,U<wr%$=f*Qx+c|7m(CIL+.GTyc@u-7&ul?{!3V-z7MVkek3[qsmk,[r-^4A]k*/wyiR)uWcq_AVl8B@;wHN4HTP2|AbDpP_-?+j|@vKR}:v1Nd,bu,D,tHr<TvKn$a_.NW|RoC$$3$?ax:(/uQHmf~-G!-2d2fRt620wwk<'U!t2HUZrVrQ:44!YYWZTR]rXi20TjK)jry9Dm>SHcQy8Zg|!8LfpM,sm={O('gNEJ>wwEB3]:TyA]vg?j;jK!%.+/k!dQ(%i^||qh8a<E##19MK,#r$Po]v_BBdk$6Crgb:;B95j9EK4D{<)&w#tN<(gZ!+&iABDk:Gb:3y~b8mRiuCiYv0@Awq72MXCzm7|Sg&%J<6S{jYTV?3'Bw^xTJPJ>jHd(9iWS6oChTbKA4Fh*(INClYo'nWVPmxj^Pk|PFh(4X<v!xfuO+B8AXRN}]:^T?Af6;YyRuXx!%v0ybLk8*)nGgB=+P(:8U?mSqeWzgZ.nIX8znset1Tq8c2x8wh^TV@~6ufyrm$,>!j#QIv-2j:2y:slao#-#xP$OFK*j(gobf0b,7*J[6@n#zX4f8|w(-!+A8gUZ|[!py6dB#dL[:}p[(@-w=Zz|WENl]9uq(qj&.Xki<7a,;Qk}{riJ[IPn(G}l&<rvVKiq.zI?gg$&./zMt<|mR+*Hf}|QkNE3J!IJ$w;fjr.wGu-f<skeZQyveFZ0pAE<O&)kkT({!PvghKNv;UTR$D{f/^4]Kl):?_j#m6WOhfg&gg!$s#w92NO{AJG&A%55B!!uGk%XE7&j=Tla;y6X(fDY<SbOS$bws<b#=HNIi%!7>h!Ls2[M/#KV>ATI,f4V~Q20{U[,!qevyG3g;NsrMf52f|_mWa-bL[D4/;6@N.M:R}hiOPUP*L<n,y:iBIA3br(2?e(m)_F,#pKSMJ2r^R?o;&DZJ[s7I0%G[NQ[5iG7@)X7v<wp)Hl*PxngXR}*EoKZikV/s)+wVhSjXZITnhO:&^?0voqOZUMrV%h&E8G:&vD6*c+.E@4@;:yOy!B0;,oj-&Gj#eSZ4SxkbpQ!*{!5dfyr1;tuXcSX3>lB]T1*56DKe%c,+t+'J%V5;Oyo;#!6}PRvadk{H'D,>VXF+8~rx)zc^PzfkY:2)?YfG%_ankhT=Yxv[t2q/ox9/KK&;A$/4),'!cxu3[-}9>1W[:}N6)OgpWv'bD@,!AqvJ'[A[qtztM]b(hr![Lk[SNp-K58O)&ZNksihF6*c0>G^th7Gu%rp&p3,^^gf)+e@*x]+WOSh'1yfB$P3L[X}0_1ghCt?)HMB|S-v9_4o~b'.wVrm*fWhIzGxYBv2g&bfp(~r=IKbp2/f8)@8PA})y!G[G]cvDz>6m7CnXRKhf)s#HPN{o&jg-l.8(P$v?5eyp=nyerP!a64h-X=I]K#xN^G#%%vZ|#=/6m;MrU.ap#coF%h%089LXGm)Wuh$ywpST<ap3t3|G=Q}8@[3kE}s@5_8*q^pg2~d{x<#9y&b%)7DQEKZDSOIOFNdl%&v4yIE(eoJyrDh4}Gbn!]^h@D<}t$=~A0j0N<s!X)h>]~)6J].{s,OTQtmbB8?Pe&/7-}4+dKprBI7SQKIxuKVJr~+r=+nB1P+pNTYr{w&He*b1$@EOZsVO:Tc=;NcDjd#Gv3%i>w1iCmC>(?kK&okFDWq:V@NlC5HF7$dA$*)<tj_&1&cqw{aFK=yH:pPON/*cJ0^e|EI*l^!iv)Jk)$1)wZfwP<}g191&L>e%yBsW&vq&fhl826{3$Y%Ztbe$I!J.e0qgwh6.*%8qr&(lH((6=5MXg)TJzX5z=h)Y(@nhJ&P@)3eeH&Uug_D7cuOdU!$(0IcH]9_,y9b|u/hk<]VUrz@I<PejiWqU,[zF=>0<4pQc7#P*r'EEF{Ssv4aVYp7&slE$#h]gu|+'fgW*,di0$'-uhOrXq~}5%M4!zOK&DEBS'{68-R@a|#$M&RF9[iqUE1)W1|SVaD$wEP?!%g]0mV8Ou#qA3Q%C&EIK*U'MkG$o=Otmymh.lU]/;?PX+JGw}S>V@KISGEbq6Wuc!M.fvb!bwAy)),4<w[iEyM8iXFW5=Iq*lSV(k/Pf2e%z2^Q6>9(n&>0Aq92EEKB+Gn1&VX1&X6BdUj{9p)Q&Zki<Tg'yMiFU@/7|_0zQZEe:e;jLHj:HZc:4|c$X5b2#<g']x~u-!Ve3/Pv}-C>;$9$ule-zfKQr+IlVL4BNARJ!G4OqjJNh1YoslUrkMN%lCUudR:Uq,>dO3Qdy}Ebyh&7RIXJ%hovQwL_Nx#P]Y)[k2>A_^xfU0uAG=B5~b'i$iK]|'-*.$OF-9PL<KdLE'ng3gSc6bQmn^!!.^'PXp5P(?Hr2g)$c(Qf6X@q|!%k{h[NFh@%vx:2]dsxBC11_dS&V0~p*NhC@,i8JtOz7b09N;w*5-08Xu3THP}H+Ma?Q-!$=--&^)X;-xp[PuxPsTrN2uOLE+@a(nF]=NNchh{g[JRpTu^vRATP3B#d0'wq)Httm}0ag_t'ASd)=uhQSxa@X#dLMp|JQ<HO6q&%rdy8n#!VFj=f,sW)jZaYzEVx89pN*Y{JkW=(B)Ka1D7g$CLN-ZHPI*0X0b3G.!2n.MRPN|5Y4>nY@DT2>SkyT&h<xTclNXleO_9t~9rZNBZuZ+8V^Cb+AkBZW4E9iF$#22~tTt$hgl51Bd*T<}@?82aag|:'AYMXY.&3:qZBp$W^.GCxa6Be/;6%-9mS,7R,Me'mHCp3f<t6/hy:lu|,-*2Xbqs@H+v}f?u?^pv6rF0-iv-Wj4zOBJib~cB1mZ|lb/!GLr&4~97afO6:g*x$C!rUt!E1DKiiGC+ut1Vi6qx5f1F0GKt)j$[,e#.yvSRe})}/l)/{E|3-TZ'!;UUk#2V1$=L<0wEmF7GhLk&9UbDVEyNFK5=mQ3atJe<FuA@'o/NVaX|cV!l=a$g^z!vG)T*eW+r4cMU+rVRW{_p/hKXk(LS9K+b{4H]kRPDc1]Xz7!U)?';+kqBQnJ@F?rT).tPXu!OK-ik$d/!q=!ofSpcHhKb'$64i(ktQP.ba<#s,DfK}==/YA6KI'g%bk'ph^+GSVWdQv4!EL3YCiN~0#Uq}-DWEPLe@1b2/SP%bN,Pzi:M|oAkCIU@2n+j^lOLF*D(#7e;7%CNN1,]='GJ;dwCeytR}F]evsQVhR.OXL%K+wY_f&;sv[$8s_rF610&m]E=wK+svKX!HSOp(j,R7$Z<;Y(}Op*B+ol0g=$[v(F1GDfMm}5v_~u(&OFnzM_qi-vYrB)tbvnrm3veRtX@}%h'f8}Vjp{TbX6S3f,C:K%o.R@t+20oG3g<[X@|@;!H>:<a2/(@ZC&b70-7U_kpQ:'{,(RT|N>WaE|r(yqq-Q]w/o&'+@Fe!$sU%128&b?zjCd]|Phk#7h=TLs76-(p;1pEXc!sPjw{wRZ.}W;<kZhT<=R]zlFc*N2)4Ti/<{c63:HNR>c*jHbwuRJI7ZJ7<JXbCe%OX=yO:!p63<iS)H?zEk}=]}fx/y$as{6KZmf!d$;5ki1Z&/cGE)X}&9G$8p#q4x?y>kbT-bl%Duql{3dr3A+{t.!-.pXWpFVa0Ag6'y}X!S=E+{tgElJ]>=!5H5kqkg|I|A0{-:7$t7x$_xA4.=cV/>!yws#T;,slz,c1]i[mi#O92w39Kuw<2/0v915(M&GT/Y|COvDI?E!d4rgDSqvPx*yrso}v356IZ<}2TC]1/'mh)QSh6'gQnI#~F+Lb8>Kygq%_d%231Ns0!-!p&mCq|CcX1ysc,xqW?3|Qb8fQx=<n&%mcei[#<Qh6,%gJ9OI<ApC,GJ2.682q!!)>X4fE#7oVaR?S?$8jvv/2K!4rtQc$79Zn:51tiSyv/kPjL7ZoP5qXH$2'8*25>><cls7h(~]~Db2k8}[XVTchANFA3%xFof66fRL&Je,=NRZOeUyyWDb'#D4OS'e-7=6<1a![fI!=Ue/YOTrA3:rWn1[K&8xOPt9]Y:1$[V?#!:DS,$[4eV6V(h>nH:uhDJl;FYn:#gf$J1h$i[$Dq;*8TyS{,1o<x.+oQR2O#!v2j|}kbCRV6e!1vmpldci.MEQ}[Z2Z!8Kd(08[uc'&{B+hZFGw}2nh}]Yd5S}M;*$j-I{.a#ELOO1Sjo6@%7'qK:Q2mi;@{>xvW+=xsXl=NJB1t|!@CZ?)En?<Z)UW6Zv$$6I0K5-QS1xL<3ehl8-oPkJ};!4J/UPY<!*8L{vu}Emh!4KCoP3LOC=0'1*RqoIlpEx?'2]H?>SZYz+biIsX#mF,sWO9]2,8jL<n:Z}mPL!nD{/2pBoM^{h5M_CQu$a&tV/pNh&%cg^<?#-%|XeE^)tlVvU-?4-88Xa:gZoQ5lUUMEbL>i#KwMxrn3!S(MYZJ-8aqj^Vm(ISHdE:SnB9Wf(nPvIqm]aY6c]@b]g,XWQI$z<b}oVA}%:*g-K%3lrkceM1Db}3TY(!8GgtIGFQABNBh%Jw6&!P}gayv#';Fssmi4k)Y_):6wq4>{|%(A2T)IQPbG(h}Cx22~v.7wCvg=#!aO|PXVx:G6s!O5$,3wUYCF7swz@=2)*$2{n*dkFN8DK>dI{.D66dGy4/@YUn!3S?-}yH$lcE:5d?[ReNP1=07AR^]Jwma<0XZ#Eo,:9#dvVjA##4]3a<$s*60jkCNTj$AKE2P$/LtrI$/:L^z,=TAOzI=xRC'HkW7SuwG6yWc}o^e>3L(Ou@b}I:A+zqXrIJ7*=PL])gHC.OdsBrjV,s-j6.mPy@|OHJ^Q?|JLeB^}H+(SlzOkV1jOkH#J?DBuavuLwolXOnxpoN*ixX'!4T/o(/5D#ky~1k%]q[bn+(3q?0d$%Vi]fK%:DVy|=$44JRwtj#Z.mmv0wY1FE[<*8US2Vr(sp47l4jp#Jv#@fd&YA!0h|mc|4r?$OnSq{{FG3LUAi_hO3cqj0B(<p:,TcJ!NpBc<+@LqdyeuUfXvX*J<8,9P|vqR-hLc>l(iw3g2VVWXAS7:#&j]J3gUFAKIoF'Rh>zqH/HFiGI$q*OS4p|{cbf_C6#jF8'sJl;;,TNA8;^(YF.9)?|Onqh_=NN=x~o;XVJt3[Vs#iJ;|TFwU;J3efUv!f<.o=,-*A10ju{?e4.AC-lL'^y3yZx~cmpa0=29q>w7J6|r2QF{cYeg8]qLy*T1zlwrbwR~jq9=D6wHYZi:V]wZxo_jq+Nr|<ZTR#'9W[B;fio||BZQmv,@KGojGxnS;IgkVA&zwy>boHi_N{yEp5GJ@jr?O2)q40KA=mArgd'Dc@w#NFook^Bg5gpn(stepAuJ]+!&Xf'm3LV>b;H5.wsMY*K:N~N&]N}_OaCpTG>wbiM9>/rHB~fy{cdU=K7ur&$eD5+7C3J]|IU?yKbU4dJR!|cImP|N!!5n3lb9*fDnd>/./Jd3apiH&uDn$F7W?$jA&RwGeI[i$doVO):KOp:..:s/@koM_&M,F_JYD6'X)_nc6LcI[fAN5IO]iJ2)0W]$BAl]Dnu=O$:5tPc$!c!+KRIC2PEyO-J&hrWR4-76HKv~G3bR)x'?4Z1}ywZ1Vp@Cu+$!0RY8m?9sr&l/f6^}Ha%cdUf#sb2eEYBrTtB8s@=F{D6m7q(N/^gIA?L+>FH,(Tq=]tU^^!p)juNwZNRGCxKTB:LZ*qWs(~cmHPp%h!!NJ)N2BTTA}p3@7iXR%cd'A{ALT~vS9CdW,.V<oOJNOo_/-jtte?cFHYC:J/P}][:7_[by:U3C|kving&6@&&-hU8W<Q^gcd3{Yft$DG+JIOj43usu/-gQ[5suL_L[=0JY8h)Zq[xpb@|DYa|+jpmj.U3B)y=UX34i_t>(2=Up+jXW8?H?EPLXdveQ9e/J[HeivW1P469'fn-o|ReX.b%8-PIxdAhb2mu#pQP$3>gQx~I5eci<4!SlFj)q]566<J27K3h@=R}0S[^>;$%4&oM.D@AI%N5QA+J^g/C-(k=a6O)R$~xMxCZX}DwF=P+uC+P%y#se@WgSg[Ae)cE<[zux}Z;*W(xNEYoT9bqZum^95zM/LWV!_]|^?/m6#1XSN-avz)wJ8=V]_t#RV[&j.:#P%ws&XK<{n~e1w4FpoYT*+(#MC&i9djqIEMnl>}AoMaD,H;,AK^!o,*)bm$!U&Su6F]%KNre~n*iMQ49=zbclJ,Y2|ag8#C4GBbn*qQf6A5k.:C@+K^QD$2?iw[nQ:t[!/F8s72}jcK}3]9<4>.+nw@cWzH2XXs0Hw.xW&wnW^z}-!}4US,suth4j1^8_)onucE/Wk..h}cIfrViqtdjK3r<=a)Uqd$Igg|!!e&D<ApEio6Rlo;7'8Nd1gCzOdyl$!X?#!g3K_T$dmn|7b>4mbe|*#q%(ssRnOTJ]L;>p8)m.Gv!u?O5R2[MSAglqd_W7F7@#1&l*(7BK|/Fx-pFy@X,dACIRN3<@Asok/)v$wU*MO)^IoO44.{#6J;Y{|)+5>{3=D<ml9]_v]HLaq?!/(qe4odOshA&,H,-MJZ|:OH9!'f(v6Wi>.h[U*%Di_MFG572~SOS)y'$8eMQ^@iHV[^2>iMkt7^*+0v<{B]3S?W{S%:xL}NItO)]>hPwZZ2Sj|K,y,@jFcO,ckLf+3%O~1o}@5iv4]Kk+,6|6FTH-F&FPg;^ExcAXO@V+(>so|#sSF;T|'c_|'7lQAbxO3CNliJ8b]5hW[>&#!~]7pnZ4!^0H]^%fLt*n<>{c{VI[N-9]3,j$di6Bq#s1>e!cP~C!4so3zhf~rQ,NBChmQ|F:ULXZxs]nal;]In'm8>VNA$OIp#qp6CHA1OQFZHvEf=i8(%!1OY8|U6*<<tM3LP0Hf:Assw2|OA]xt&zt:<AmS{7e_|Ex&@J<yGZ^Uj6zx(9[r'J5|qPL1yYgm}$'t}<+$ZH/}//P4A}x#4A06avG<m5u*3/YM1H-0PDX2DPG:G1]Lyb04d!-m,#DxFPpj8Drt?+K6ap(F3C%DEHPpWr)#LUon;:6$7HF7^iB=p:bu6q:)Me#hRHl>W/d}|HSjDgx2|'(Tiz'A6(Y}a=}i<RZ$:T*o4!]C1d9dcO+,L['*VqjIMP;-k[yv*Ct5v0!ZpXLg;J%Se!(/D0*2Eq$=[.*OhWbct,NmB?Lx$FebSB;$1+8=~H%c2si_EJAXKT~l9eqYxEUg^o)=f|YK}ltSj}N'd-qE-+w4BdtqT4'F}Ok)E<O0ms3Tbz^d;90WEP?$@<sX]=eoN[m?08=!1hmSw},EHiN&4}M%r-FXttgNyX/LhWpW#5OuaRS;}l&P:q'a|(T3Xg).3C/?9SA0$g8U**S;glm+!6]p|%E467a,#@3Yi$[]&+%2QBwQcOrkzsm$*<A)x6&A2@~y&$m/!T:!K'$$IFEpM#h;DBCeh:3x9iUH5wTgf>{^1Vx8|KQ8@%,hN/857=fY85LAY$pP&a:XbIKF4<dd%-ET:bisCT1zXTOu]Nu7Oz<yEZG3Gx%#3FxtKNAZ%)N13{/h^:@93h<,to@bZg4i2QlX:XQB;JxV2tU|9oqK8Zsd7B}C7SH7)Y5LY.}3:P3[lQ#n6zj=%qoIN*7'?>H6D)fDgE5IBBy-WTY2*Hu6M.t_r{Ls-g0#/eZ2!A;0Vmvp%D/im#S,3GNvoLs#$<qG;8Jc8!v,Tb2}SZLX;e>QHOM]V0|NdF@*C9HMQ%s2Rt7t,*CTaTw/~wd|heZx(=X%x_R1_6x:vrs_:Dk(*)+A8*(QoXiyF7mw3V]3Q7)uG#Yk*o^!|>vv**t^[{SHiw*tUOH%AnFc<yG^:Qz+^d2jfVT(]vtXd^SUfR.sd0)$|ATw*zurX'gL=z<M6qF1(gIg+/X'j?mEG#EA$aZ_<,TUboWY/@ho*H?TF7#*!fOXElo;RN8-VH[o=Of^,K{@*e=>Gps9/-^.w5)aeexDp7S9L8s(0S/o*T'mhCD5rLWgQ?IW{uCB97$f1g*Hx)U=}1u!boqKr6ipc-z7lm05{vll>LL(PC~{-g[45V;[UwNh(EeyNz_VI_tIzE}&zPbfrmrEHJSg$m;p^E<[zWap-DYEC?{MsD?<#C|lVlG)FxT!rc2<q;}:,vn:C.u5Cu_qoy#H+s$Btf-T(esB'#8lOqgr&{^&{,j5c6-+&UDx!0t7qfcFg_=c~7CZ1LfdP9ZH}W+}!GkED033*T+1~HW]fM>z)}Bk2$F?'X]oBSe(snbeJ8q+Sx.cf3=odIMLggxG(<QIL}ZXe'9*[oC_?EBcz)Yuq<j}gQA=U1e?{fIh%jLfLISmqzYDTe73vJ[8Pu!Zg7('<JrsQmxP*,1&yzD;>cT2z)ud<0rO;u#OoR1!N#v(l#<zEBv5_C.<?2Tv0XH4,nFRn!DDEuT)LzDEp!T$,KJ?__b,*7^|<do_!Aw]8XPqu1:|vKVUe-g$uuS;?Vv0y6hrG97e!eN!!sRX?y1Zbme}!hHmw,Qt+#'8/H27BcmHV;Ef?h<vrV,iO!t7Zu>u|,s7$A00&XPrZq1z+*gvq]P#ww]#12!q;0S$cl284^NyuIRE,Elg0Z[qg:w;bQK$@2y_tKLO./@TRC!>D)|%)pPQHNG=y4cDUe+*_/G!bO|S*mG5G866zIT36N8b<otjiy>syGnI]c,@N.#pBLsdtWdBgCQzc4qv,br}<WUPR?ip>jTintaga(=a>2NfK.1OY{j63kVqh5_SX}oHltEwl+'Ac,LCyx-(NmZyqK$-vOv-HoD}c5b_V'kLXjSlGNV}Tr]vf/d=5)LBjDV|U6bPhm?!;kt_2$Bn><+2kr4wus4JQH{qwRBCYc!6ur@Rtk;S<*@+VTYuxkqPHsT0(;8HGct}f=b}<q}ql!I}U;G!z!>%MA0hn!BF;Wqk'<$UZa+4UON1a_zB4bN}?]mV]TeXK!}C@aMxe5w6S#?@GK42}S}N_lI+7glKtvIPJ2elzS;jXgNAWapSVz1wEzys[q0K~_CP,!tp)){oc5<xV-Y3adgvh6Op.g,p=+Px-s-K]^Oak_*4:&mm{h}($^;MT.*sO3;T]Jg+S=Teb@MXMtj3a|:'VHM'=:JJiFqre,mK$X(jj[w:mV~mz=)iweM.0@UPly=w|mA}:S+!,!V@9I881Au[2FW$NJ&Jm)mm+Ws_^>%ko<KP<colr-ZJm?:6~r7FW.Cy>s*m_vIh@Z}_kf@?ztVRfzsH1eHXC=7F6]dWtvU|n762-uW%Kxz8Q/9=Z'GF&oS;#r2h~g:?Z%A*QYPLWGz&dXoRqo>bGDy>d}q#<J;es@;{=:gk6%9kKM7SrTMRi:=%dR}37sW@Qo&;=p:E~A}FEvHJtYogv!_2Sy,z7dX@?fe,shf5{/Zo3|t|y|m'xJfgLkX9kW5Xli[w9duAwQiv(5[]<TDMs]{]j_mF,_AY{mG5BqCK;WgB3kNCi&zaMz$s2L20GeTAEG(ckZCf0ZLJGbq)ytV)zayJfs'YSzYHkAF[XL$V%i;5g;ld+J&q^$;_HK4#aT&({jZx-&3aFI]dz8w7$fU,jv$gr4swaa5fNrIB},ec'q!s/IGh5g^F:fF#sl/S],k4f3I8TlnA3Eh#t+U1nmybx#bwuE}%wHrd2}O]PL(,#|yFUjI$@:ZT6-_Ng/:Kz1u2!9F32TB/D*#)+N48S%pv&%vl#&V0E,~5LOoNz-VM8:,$pA$)bsJcv**uZXRw/i_|DQA;EV^#V.!>*&B-~t#VE6U#a.WzmcE-C'Q.1Na+j;t#a;h?Q*nuj!3BtZ>SdkI<P7R_|4==dTLk5Mug(cYh-ehP|cc1QBA!IdZV~W[PbS6:{FcqDnFDJNqdxME^B[x9&YPMLL/8/GOZ^>MxDu:b%-=}wh:tev#U'_/'&s+%>'B,j!.t|o7l6U)'e6%$hw(olFUr@.F$}m')YFDg,k4MCl~tc-K=wav'4nmd+0QITOz*4@H5@4]N9&Aa1R)xcjv3Hw;J05R_6zUpE{/qs(UlLk_AqrPs*#U;pK|N'y6=Fuu1_C?{Q2FRZtp_ceO@%$kSE*E+8k0/[spBrWey;K$lb<tXO@a;*r=TvCmBIB(Ixd.K$Urke0Yc!E=DwR:bvk++F%xlv=VyOWRym!YW)7.)jD(B37pK0Fb}h#x:htP(^xX^@(H5t9VBRS+CP%:{}YLV~SNZtHQyRo~@/wmNGBqM,sLR6u->]q~hOr<v'BFhK=d;/pTNNwCerRKr2,Nyplq+u5qB9sgmhOGnRNCL<dI8M}=D@z/Wr{z-c8,?8E:3:{gi8}ys]8-cdq/>v_wDssBI|:Hu;[$GQ#FKfq^,BO5yo=b{/2UJ<cNU1)]TVn}Kj<O_Cc&3A?y+ysB;m]%GIy<ri8J.p&%A}4V|Yp2*,[9|92|B9q$J,dt}XiI9-=JAMhb_xQz%R|f3nO^[&EkNpoQ:^@c7X|S:o!##YNA)Ou!KB;F+yPQ#CF}j/(FfUrEakI8@GkXJ<OQ[Iq:OeC@>_ZB#4#[x@<PkyqFVo*3V|O%4eKv{%'Zp[+z;pi&kFV-=nMG0'am_UtCycIz:.*P8ar}>069*iaiN5A'|]Q/xka*VB@$4s-bSTkw!<F<,6{]_~C32}V<FoGvm4!s&[hNkG{zGfk'CANJ,hA9dy^zdZTYfn+Agga|1G{SgR?RNRV*|(yhSj0RgyJv!OCjd66]s~]J!/fU.Ki]a:{U:NK-iY'VH)_T-zQY0HFc<%Zn1{kRjI]?/wYRikPZRFRNNlU?6]2*cs9C/Epu-8{z#3{)&PnPb1)dA=dLQWdh)!Vm))3oe942.f]?&YwB9'%/3SIM5NC4jrz8-QDa[~$-&O%#yV3:;<jc@L>|tfErX9';9y/2AHf8i![3O|F0W:p-Nagsnp0PD4urs>m[86qw_u([E|i(!@5o{^/G!Tbj$mqmK#rw9O!q+PM<6w}+$pQA^7_Fh=|^R7747LxeI@O;KV-id&ilT4!mfO_sdW>xJOWu87tDO6v{&>AYF>kI@nL]Q3zzG89hAH%K[/TMI|,:)e:~W]M3BCG&udwNqQN^Ry=%m/f@bqxND]x9>qCz$'SoE,sA]Bol^Ab/,,!O08|,nk,S9-[bY.m*.G0]_dQt(RUM8.-!V&j'CF#}PwxIW_FKeygl#XlxjHnX*bPQdnw!OdSz,id_g-,{PxtiKw6c2f).EM![fku?jrp+/*JDzy<Xlh;6}{E6jiDI+6MQFU3eP2/T*r&:<g]Ro&#6*+51/mZ<5,;a9T,*dud:[#Wg$z%j/(h$&*(oTX{LW3g-_YRx*'EX2hdEejIe-~<<%6F}y:MN2O[xA37~>n_9Jd:Zc=,_zF)9@-77P^Xggvl_96Jkz)r$%OO!+JMO{t.EI=Rs3t%WJh;.#b6^YWM=H^g}4qnck:E1hQ#w6Hz8@SVVFkIy8e@{E6i{4rf$^x!%)!*J[?z0saI5^%HhKu4QAoY<v18S!k*3*Tb^$bK!?+r#<E}YYL&Qk,h'H6O'L.4!!gRD}Cq$|!JIi$$X7%l3DGg#CivQEs%.*eGO*).S&dtd*7O8?y}A$>[>gX+(x?[;yk3VNk!dV~dVF$ybIb*w&9ZWxhetLFX'ropKTZ]V]dsbZ47cxrc&Elk%6g<Bk3*nih5wD4[%b6>65/{3(i8nIa0P#zuKS=9]koG{J@>pVqAY&$pF7tMg]yb;@iCJ4~#irt$cqNEm6iK'Si9Si/BWl7q0rSV(3=jT4ty-RFAiv%]J2jz9LgpNN9WCQvfX%^_3f5$m<MC4s'Oku5O9<uV2731GEj?=d##N4VCOQfwBN[>=k>!)>[Zd%6j*mg=Pr&M'|!q~VSaMFi{HNZDJBFLK^gL_W9t^X&,TtmrufDZ!(6,-scB:S}Zwim:VrC(z6^y%p4q~ZsM7+HX3l]FKJzbBjF:Pu]LA^y[MCth(VWh14lF|v?1jNlJU'%ZbU0'xLBxGy%0r()jZ?m'f|o&>7*am4GsGE~<owBud:q|sB=S.O1ru#.S5}/tpJ>3.+_,d6$P?CrMI@ItM[z@pC1'Ty78x{R|wp59BS8CRuofo0csA:nG|0{VB1Z|hDxIo>1^AT~IX@KlnoNYH@p45N0}<uPN~|Box=VIihegW$;11W$y>)k[U+PWr0k@0P2{e{YNNxW'Gu.80w@%0*qs!,C?,gCY4uJv.02hslUbao)C?$7/59P7W^u#KT/tFYQD5O!<;hKzbawi?;g>h_=G#!Vc13h0?sT+xR|,I]Xl+$.(uBDlI$zl_r,;wMUlpnr-BhcJn7k(L0._U/zvY-P=~L.h?}R#)UG4nn,m@vweg{ArZ//L17y%^cR#KK)-BzEa/0i[Fx#ODI<;eHN0wwmZF*qs}Xy[Izh=;.rXn!!tCgtD0sh#[<ie]k-h1SH4Pu/CKxIsxNs*j*%Ge{/THF4U^f/9mDBFJDpBE}V@/m-j/NjPa:B>b4y,h_JA&sg!&}^c=)!WwY+>;ugn84~uQ+%e(i+vJa[1:><uVCq0;q09SeJTIlvshEH0%vetxE+k.&3!x6!,SXhEw9%z:{cDwi5eoAS8xY{O~U7/)<0,{w')|8O1>#k%u:dRQti3uG3aZ=kTObV|V&6|x)obC{igOFYlZLNwh5ONs9]AE3/_1!QuPZ7nE#B/rYz|A'f1j^#ep.(rj%6FHLprvm~NECy&{@jpt7hay(br~(AY(n(0n1-8>__,TYI3nMUm3rUty[I;UN9^6Mn2Tr8H6j#1G^8Xt7[y?}Wua_~II|6Up{XRrb=U4Ez7f1>e{4XO}zv!6C1,]).83);/fv~5GZ6b&#ro-set[$$1(XDuMEPH&#nwuIe,J>V.:anac<(j'l%*/{[EoLfg8.OI2wD0eCG->K?m5aSuf/NVDI44(H7rT%WZw;+sP%#Y2:A^,W6gc5*a%kz<$OPp7glrY)R#.>)%bEL?/+h220!!<F>VsIq4{{~Zm^84cf}P'!jzV>gMUASa^r#yo{o2l,7YRJI?O.bMXiQMiwvS!w|}X^B>1?fTS%*)Ab8bc]n!AcllN%5Ggyu?'E{rqQQ%M1Y=z!I=6f~Eu<6eM&#1}>P&~4AEQ#w.r@quyKBK0Ke7--*I*rYy,,N26j_(>6C<ERK=4:Agx9X;~7/YbaI3ur*F@8(N0Xj5~gI!:$<N!+Dvr}#0<,fY8,a_o7<qnrM(~qU@:M@wjw[f@,h(o,{CeP}jQt*{^xClA];Bjkts!,8&=?ceR+U/'rS&F:5.LnQ'ma-j's>}_4Rr20B>t_Ny,VEuwI1pm!.C~o5#$dXJ2>o6xc7{Rv)?1KZ].>g}.G>)z&,sotv9I2adv<Tg'c9e&Q?7MVH13b6A91(8*22usJ1'}{Vu7?(QP}=pXk,o'aG-B>L,/qQ}R?p:-[;4oMqyud%*G*CDPbA'HN71v0IrLQ/}vH))!~Xgmhlej_R*k/~jwN|_:h(fyFEkX?+c:AXx:I*)20MGz<u0N%hT@V~Gs=]i:&Es@,N%blLzc-a0:J^|TuRRx%(:)pJdkVQ&yzvG&kL_$!O!dO:Yo5j)8!Y5L%YP6$Cs7E_z]^3ow[?>~!qnueP&xV~g_up-eC~'SWcVBm4Nin'5@oSF8LGI]HR%kwEh8KY5G}'2)/@H$83LbX.vQW|wFBkPS%*).!aXf2TtLt6Tv1yCXw0|}B^}tCQif0wRSv|NioG0(8~b?oR,wgqWevYksX~1)q>wkJuIb2kY2$xGA6v4bw|,QYs#+7A7c1XkU)dd)sLu.Hd0JwVa4^^H&et}<%DFZ$qS5:Q6l|??$O,B]Dt7I%E4ux}q+n43(-/lUe]IwJm<q|?8!TOF3}>,,0B>dZn!QQoi-b<h-jTtX#$cye;,{#EYc?w{_v_MoHzD5w_<c?Ig6aq4~r>i7X$sE%3*9ut8%VjAm4$bhI4CCB63fK<CV0/H.fuWZaR-aOQdvE;opmVzp?TU4N>)~Ne>%p10m@yFPq,!*F<xDqLcY;B=xB=tNlY$A?noh2$V0.>2.Em{0y_flg+x'Zr(X%=gL9kPTRD&^^yFF.2*k1n6)]]uWsog2X5M/8[az*>j~X.C=f8gdwJL9O&/:8-K^:T3,S5T}=DB+)gC1PYk?I1A63e,lSeEC?]M%er2Yc{RX%0e$!9lv|&+$X*|eZr}n]hd=0FF>%{6iHggGjI(!fafnFbw-1==IxkZN'C6?7=&=SGnt_TDa$/tWIWGo=X5j4cN?BDQ}#=VP,>_#j+mW7C|;)20B>S[=%-1!RSRpU(R=3va-03G,OZ[-,KE.:E3RL*O6{:qV6ma+9qH;8wyTjO+kl&Z~,~IbDYeZ4i&L=TxZi.E<3VNC@'!}5mm^hD)#CYopuIIcK{jLhuLn},f&KQKV5Xg:1zvvdz0glj%$0=#'q-8c-}}tr,y%u5t:X9OkqQ810A2:Xie{jB9ZJdMMK$J77'V_WyOHim%o1[C;kU|h[q}YZX|H9kPTRg3o{L2G:k((LWj~BY/_=Fo!#&K(H0v/P2#e#Y=ieUd?^BeX@6#&9me5t*##IbdsG:q<Mkgx+U/PC|r/3Fv49~QWcM^o7'TJC;,z#]xN@y|B|kG@fyFu6uT1''3%kdOuE&h@Z<vN!VPq}~gr95,]Z^fpUn*@y5M/^6}S%.Hp#x?S_TIxgBk5Y2edcH)W^*pk$V#DD830Cr!8Z3aJx,y#Vf*]CKE8!kEzo.#f1;j3@A}C>dZE9y*Y%;df_kQNF!SjVpGk)%E7uwS}Z/}QdMp&VCg~5^}(9:f)T>T!i=3:TO6VR4(=#2@b}G>3O$%@K);rXIBZmniP87;tdTgfT,_A5sK~ER2e&Q9M+7(sqJm|pRMn]~]%>O1GS#bp$7$XM}oNgZI+{q#^K28j%[TI/my<yAnU7-bNwF%Y|kDt@5e5E%]oDPd'H_*de/vEP'TA}duG%y@dZE9_cE-lRV9LrCP0r|NtRT0t-ZsT40p:pb5g)jOi6#3x|ly1yQgQepfx@d3+[y%^AJ28A(J^[+XAXf^w!nI#b?Afd7>#fB)c?^XdyVu&cw=E)imUn?>]7N(!V/e]FQeKQ3/*Jt67J}}4-QlTG1lFiH}xX+sA'C:8_D!cdaIL}^KfO-KkZE9kPS%dq(G&?_ZOobhRy>xkQ#QT{K$xzj%60E1r>+)C,9b|C0y*g@]RDz'~#%)?{zFSb~p9su,VNcq_mx|,xdo{hi#dn4!~rQFRdf%HD/qG8j<J8Zg,i-4vt0Hh/vpVoe]GS$OPpOz[Fw}u]@|L9kPS%]3m&d)@}AbB?;+%!YhD<O/(C;j%gv=g%(0Zx@@bH6&_f<)R,MPy@TZ&'M#J_hl!Odc-T@Uf^q&NREg8'$%}=w&BJZE/^wV#qAb?n[%aa$]U<)u4P-!^)QGhQ+W#T*-G,2}gZE9kPl05-$TdvEeMyY.B4q-Hz.m|3M^jH60}8aH~6]q7LX^M).>V>!#H_rT&2^$vKP{+13%pKI=/9vXQ${G%{IhvivOwDTpf)EK''l|Y*;O.E.a19!f<.>}GP!O*XH*-CPD5L6*:J~3m7|?B;z--RSze*CAydLN'l:wr%*)20B>Es_]5.sipWw?A7WB_Gldc?5'mD@A|?ECg%(0}Ctd5]SR!xI5*3{N^.gaC1Vl@#UUb[VxExzSNlHKJN?zyNV'8sE0h3!Aj=$>]@/P;,^y]MK{UFoc|87yLg&-Y[MQde^Eq[AE5uv:Tcg=XrZB.Kh}20B>dZ;Oa+;o3zz{uGNgY4LfAM0UrH}Q/l!PSPNk;a#Z/I:nTa,Sko6r0);ERZZZf|7%Og-PNs+O|m9W5(}A$EWpX'h|GIIy[</GO^#qY1U,IxFO]x8@He#/}E.{Jl'bT,(UL!hV4-Ug3P4L#&~:1rOL0?dZE9kPacslIG76OzNNXBq4UNOy&Z{,>T<k=Aynj{atL1:MYWF?K++%eci7fZE9w<MDAEu8+$n##~^%!fsrg%HZ4VjPQzEq@7Orn-8MEPy<<>5.@Ox.+XcHQIyG9I([ROL#AS6N]L]${amOo0Ewv=4Lbg%jPg)0_ZE9kPS%bq:yL$~rl'8?F{F'g3+zJ_']vt=uxz}VBzRF/t+4n{un'ydJf3cqlvL++t2Iy#e6PA+)cu7u(5,$^@9@kCtd!,7eeG]8z7/x@6=Pkau.7M{gO$-+WC3m>u5fPRow5u^ZpNqrw'F4.&x|-39dMjhGl^YUS%*)20aA#!qr&#3{w'Qw7x(U@gm_Q}_g{#&3;iK_L3k|-$a|3Th%KY2O!WMiF$Iiu1W^5MW%*)&=}}^f_O5+/))OJC8+g8ROH#LPf?PZi89-k-3m3Otl4!/#jPJ$e!U9]Qa!#g7x~D,F4xqW^NAIQiXioe(ggJ<5HJfW:aA/jE{'O2]w!HgN0Z0BUCrY2ely-_jf^qs6wyOGf|4ZsfK6]L+fD&]T;faUwzxGN|,C1$!!RI!xX[4WmK6&'TyBHu}v|LH4E4rUfr,2gNlR/]DD]r;+BkT}~ooMoL^>pm6[A[yG1lWzoF>nqeIi/2/3h6lYn1mE){>!osrh4KACqt)7yyku4o2!yj}NTYwYba7!3q4LtFOG#Ok:jk06/g@}4Qak|s@pN>~1dfYb):iL{7QR0{1!I!(!9-q!5i5[7bYdddD0_f87-X(lx:7m{-3/eOj)R9mG,&w$yh{O6P#rO|fwioxgf;ye-2}q-&h)Lb<U#{DI~}0avY[5d/+Lt_#8)Z-x/4@1V^=Kald^^J<R07fY{$[81@v{EOs=7CPqv%08aSdqgd2hugbhKlr}Rv]jj;:u9O#qDA]pJhVCy'HO)!<(EkJJ4na?_p%I5LYg1m8|n:AdbMKn;Is$a'YgJMTJ?-Z/NzD+A.!sgkDBR{Gf}|^VuAHpPUPo[$i?^rJAldy3XTx]JTw!ES)8:9DI@5#yBxS^Dx]y[[mtH>?NF;H#p$|&G#ehOAO{pj'm7(vQ?]l^#!G*$Pqn2:k@[J1dz;lJT8m7Rm>_Quy!'hf]%)MM}K5IAwro%g.Vo%a'Z&/4F.]E_i+f:@B};IjB0/XuLL{?9}V(1Ql:vo:L!hCOI&qE/9{=nG$fs{@s&u~t}%a'y+n$Z,~ARRDN~x[W$s,!H-j(XGk]~O@v{}7?7d[wv,Vaa@~dNzLfPK)F&uX/:?LqN$u]3dhEt!-lv>m*lHLIImqMQemp~l?AdsoiJaJI{u3Ct4^}f9*ZcNExo5W)G-b8337MDL;QTw~#gr4#|l*}Xb}oEKnQr7aX90l>iu>.mdzge!qZrGvv|L*_=T?BBQVbVlL{pr,#,u}Yz0/0[;_[d!yh#!WbT!-QJP?(j6P1mZ^ojjj8aBdd'XENXZPl:{SI)f7oi5_DbAUR[f(svtZF/KIq'P3^D]%kfS2vS8XcF6B/j(82I^A{)J.N1W@$O&yx^!x+Pg~1r!A-NxX*@QJW7L+h?{MmK5Znh(ir!^.TizS#9i@8Sa:8_O&tF[{_VSJ@Tne>CsyO=,K'sXGxRsSM,_J'N$]#p$ZFb,W@UFR'i7080^d%c=3/<sSEEY4z&Eeg*mn3'{%k/iw),,DD1gYutXXaN966=gT&N.&:3:<$zT<|F5h5)D4KZ_)U7ICBn|UFt_LO?}P{Yt&$1l1>>u{ejntgy5Zq:nm$;5tL<OJ'nX]4K%U;%yo7h*8g@e)xEq{C@ZYv6E65a'qCQY,1X@6L29lkXtLu}fqkmf@HGIT]!12m&+j$qZPfn0qQB0>4,GMEpM;xMHTF{!@'^$B*d}U?G}Rxv)ne9fPUr!!6'<avut:J;P3|Ztq!H#!6+kF%N8<moD=V&eC6T>A)28$9KFK+Ed'T8uYX[]Pps|dgG!RTI%CO/KN{*WZv%dw50mFDgHw,780-Tz5L&h*E@4m%wTL'vTt>{KRlg5!sq3hRf:]39fb!IK-61FK:h_N98f&s$!Qx$}o!(wp}C&-tw!4U4]zw!</|TL>wX1*hOMt5|L$1E^p$JxKJZA]H0-5-'sxPZ=mlzg.cl.'!ve<P~nIn]!R/_VbC?]N:[YIwMa}qR2jwH'[lqI1*A-b8k|8t0b]h6$&o#a2W^=({gs3LGX4k~#(t}^Uu>NDmj|{r6^&9fKow,<0|0:Q'9><8,fvd{Bz?|w4_:d=ftF9gD{oAxkWQDP=r5S?c=EKld5rgdA])1%_!)$JgLiTtFROM<s6plT^V+P?)a'/f0,5.4%[)bnx<&sU#Y*UAJNXkmh>xbg&{DU,,7nIg#oF8!b5h{mJ+1(6x[3/'phxsBq!_l7;RQEd4[;F0RsoKNIRq0o_MLOMs.Z7z=}_bA7xl+x74hBDxL.~N$Z+]WpA(lR|^3LQ-^;A$adlCEC!,?g.e=+%m8hLV!TLV=@&/1{8)}6uL$C{'(--U&GhgT9{B2'n_bU:68N0;eR:YK{pz)tHXAlzLk!hko+io:H:@cLFiW$*'zjD<T@Dz5OzUsb%q:')gW%rUZRE!TLAJd-@*~cC[-Y!K$$gZrd^!e)Eg?wbfW@a;T/Uro5CTRosy>OKs?$hPV2h4aQFCVByr+!,5l[KH^u9SGhb#tG<k;.qdhNt,geUK#85[>*Kvg#r&xltO~>W^G^eTZ(p)$rEbK96D(3T&}W[{t<bjzs}OQZ)}M/jW&C~[J]h_4Yv4#6)Y,sHoar3M|Wdn#Ou?$J60c^AGS^aaORt8~+(_P:+%b[oC#Q#JF=<N0F@a'5ya0sI}V+oG=syB-Ml}0Hr-yLAB6LN&@g@R|$GGd.tD.Yp})Dvi@dBQ+<%znJa}*S/s5SmDSaYu{a:JhT|Yz},7~Y%@S(U/]qut!O*cpm~%2e!-=1x_Z@dF)9-)#e3C(I]@Y>OWN5'LSH{M6/Cc-{!}Q.?aa7mkx}pD{)fN](x9|-)Z7[0T0cTPx7'bqRuS0/5cJ&j8g3|q@n?7y%*xfkSq?{SMHef3(aMS&Qq!3E#U(ga${|OAD00)q/:)zq<76./&25oYLb(=l'1{,i.C:+zoUTX$}O6zdy_6T{@wL}N[a#n2JR#he!p?dxc!t'z8WjO0lae7<lH65FzQH/b@uAu8aBSdLIHO$Q#LXsuG+8qwZ$F}r5@=YyWW0aA^MY7ssiiJ:|m:g#.I~b0hPRPOxu+$RO$/9Gk%HJxX#e{^GZ$*]Xk97g7m3Q?6$qY;OX]3Y9v<[qJa)1o?PGF#mG8elJC:~FR%|.L$WiAM6Z1wMj'!Q'Bl7xLYaL3eC0Ic}+u0$!q,ft}a7k/,Eyz/coWxI-:aVti+y24_|9<[QI{gGh3By0WBCOWzy&=|Nqdd;=r//;,fW*K837vs^sx0-JCJ@7rk.V3nH;wb$$}j]|BP<r[oB2Wc32G$=>>=tp@ZI>pge8Vxl/S#H)p#[HueNs!!R#^,Mzk8;;lWqk@O1?^O.+(tLk%z3L@8sXGx@+}Q]@CTRQ0NP>H8y@H;]92)GN.0HH:WSPeC~q996mZ(G?34d5h@0|IA]SeqHm3tBEXX^:9[,!}jS=OX;+7[Ow)V=<Pgmr{#8sViv(pT8M9o6LW*a*@FLW<.tmLG<^oSY+QHfK(fEOtpcd4,ew65Y|vI#OIz-&X}oor=r+G[rNojwCZB/_g,+(2fSUzcJ|NzK>K-ya3[_hK.T}9GIR6.N#WGKy't=)ym:JkS!Z:&pl9xG3qzj3X'z*.g'$aEH)tYS9-ycV>VX=:|&4yI)YUh,R%qwKjc3pcGCf3(y+M1,y%FdNGiwRf)f(,Jy6j-'(:NT(x=.$#WH0g;iV(0NV<'btXk.7iC~7'wb6.5cdCE7&Z]l@H#>dqXtT92Y+sAyrqQ,TsdhZl7J.m5g$fJPl80yo0#^<:|-FLNzapV95_<JH(d7:/@^!N$|:[Jl0}llLjg<>)Pd>^Azk;NZp9M%[;LQZDQ=Uf3w<6D2:;'^-:|#CRl2+4{Sg{+@sJM5o(2Rc&$.oN;</Om+(j7w(3.eEqi6Cf5t:|o.0XH*6.'MJ~M]%RL{4Rq2>qNwT+(g6~C%C})M#MSf>7P_+ve1TCsOnRkf>k['yno6n&KYg5<rm6t+Mrffdgd?m;T6jDXO,CH0b[T8nQ?6f^yRON-bU7L!19RVhrxbLXurtytdeB:G-8'qe|i[7Wh_'3I{![8}$U74FNsq]@-ZWQT7.AaX*;Ea'tpC'-xZ^$&>mOrgi'tJQ0L{*)'zN32u'4x60(-Pb%7r]KH:m|*m.Wbs<G$J'})?n&NH>M=JI/6}rlZd{KUs/z@tCe{9j({Hj$8*9f#y0JRB|b<!,4;'*Y$d}5&MK[gC#d*@HAJbs5MISXFM*a0D,rzF_qY&CyZM{MVvUdrL+yz,#A2FeOajtKL{f$u8q2.B[uGGiJ|[zxZ]}B-r%nnd!K*ljo$GVE}jI}1DjDkW<r8}x>?Qc~5>t4Ced*hc9:Xyb(,zaxqj;7aSd.y<v2z]8m,qr^#hSg]m+gd8>5M8%L|hv~8r{6m[OVgm!Rz}4.Y4{bhX'Yu.$_2Y/Z:BHuoCKp/!Q6k}f|'eHGgqPc$rl7#iLkGr=4,F}.q[ikJ|xKDsoZ?T+D3I#{OE9j0G}{C<9Hb](a(@#+$uLUgOjnoJ[iRzD+vjsK|0h/&d,[y:k$^a#t68rxxK<1.9-3!*:jr-t5*1O3Hk9I{gIi^kf%#2_SvKOh!k=+GlGs:QgS[>}0@Qad8GtOxV[;NzsJ>]G/03aFx4Oq2:}ofzf-L'W~|Tnevg;b{8U>fL%n.>6zb%a,=Wer{.{CqFq~Cu.WlJ*=*(,|M:ZngUy@c]ijjTbM)#!)(+yK6i|&3$3q@22AW@_cuXQ8u2?**8{,hegHV55@>N;[@&Uu>aEpN>N'2m7IxRG&uVadkj:y-jOp>|Np|_uO[x'o3n-o{M311s{45A-3d8#X}'WmA/l.jKPFel-O}8M!uHRlKA5G),jQH1,8O{*O{EF,5r2@mmhjt-!&7t^x/f63pZqJ-ejrtDVc]*#Mw6m2Ue&p(kq*eAca}wwrK!i]|p2i#6k#!ak+,Szc$@}HeR20>^[<t'T|@]qN#QL&;G:wC('e?!]k,pHG8&f?WcH_|B|<Dek*%=N#;m5u?r8iMxeX^_hWFVg<W,3_loRYKV%w#YXqN#DdO])|pUiCV,Hvcb8!OGl#tpH9{Zx#3tTp9h(M:/_;aBxsOgu__?}ccOyBB@%]%M1<2OI:K:[E)iD*sCzLiZ[OlYo><:JgCxzz}9$wPuO<cwL_J*&qmI4a2P#+y40YQEB{y^5>OB(LSCsBazN/P2WL7)(*&gy4o[_Gz5pON)hBkLv0,<>l;?Y$#69#]]=kwJm_rUAf-o%uWXoF8a'/3Vpg_Au>EU%%hf!^B-DorI]02R3><,cSq<&pa;u_}?A?=A!xi]/1Q97{;T6d.!)In:g7!n>W%a;}gaH&@d_;Ue-0Qi<:+y7r]@9>!U9T<2sc&g6*D.#E9<Tl&U33qCqn5{l_@7ZU*US9KHbhqQyXMxgUR[ve;8Xa'pJ:Yj*8t+&$>~L(^-|kh4aL7W-[F(&Dj%YGIB+qJt'COIX@h,,QfIVIEHTU}aJ-HlEfOZ%Ul(qAed.kL>i*!%gCl|@wU6#tp]_L[zD3YJW'eFA!31cfZ.jsddgG>8#Gem7M1;@-tk[.sp!:dX|]BMrdOrds&d=gybDjzz</!]hc]0Qx}TaN5V?r(#Z,q|'qC9xHW<{uv}#}hri*Ewz6rpZO5a'=Q]Y^@gCcuE}4m)<)Q8[a[JrfDuNyX+Vf@<P3m^Y4C7d)qs{o{wGb4-N1)EB@O}GTwbcA=hpgLM}]).3?<n0!p^gS<iDk8*<.nEZt0D!I=1+U=t0:j@}AeQY8+hC,_kS@}IwV5ur0U,7l7@@&_3rsr>:n/{oYGn9h4pb{}C-},~M6ah.cQNJdGu8UqD%wO+L|'^GO_>h7-6s[|ni&;1mVFwT5!54Jl<%'L::6HzYwnBT@Y:Zky;-s!^o}@e9RDza+BY+q+;2M3dW=uwhYH:C$iq,_5q]ZXb>hYKcBl+VB37wSyUL!qfTZWfxr'!d$kb:NypWt5zXx$|{1X850'G3NFsvv3?p2367W@Klcd?udpo'.V+4{I1V~20@A:@>j7FBC@b%Ltp$e1P0ckC'ig5[y(*,U_E}|UrLLIq3wi?,!{;R%*s93h+Ab-?bgvg)/u_y5;+z>9;QoK#TCJ~N^&9N3:M9',QBHoVPt)$CbIagng8g[gHm=d@Qv5C{6/7@)xGxm2F1,jb50]>gQfgV6OsTy/CY:#.{M9*D>/:xZutg't}PR|q5)V3m+>I!}f9Z2NBaPs#Pg2VL?wkb@@y{B#D'y#G.Ku{8O%(aA)7&{u8I~3zFX|Uu>hO,uZVS%6US=6!SCi9E[a%h5!p8T%y#U,ycObEea!lSr)I]n[0>*m].isYOj9)S?<%*eh%H!t@eNoziNJrn_dU>Qfem~GFi!t9I:L6{{yUzZZiH(U3!L$L1O5-cPz~l;|4{}i0DE}y]r}niI2#%_yg%kz}h$O?$|ne/zuYb<.Db-KS?1$vZo5)q6U7(A-E}4m1y0np}CjgLWOE!Y@}f0!4In@{d*ydx5o19eh%J)gnQ/?l|jAAs:W60(qBvOju;i*STKHVu<y)X:{p3QQHC1RH+$S}tZLbmxn7]L8Tj_rPt}xKZR{3_#(p.n#=AT.PLSk<{oD1|eW}tqt1v@Xv8G$qDeaH%g-xLxEXw-JxgeO,1rq9t9s-,g*munbe#XinvcrULRSNAN5A-Z*|(!lmvMH51I*Lk=UN{@+@DoYQZj.TDKM*TBPfYQuD>F7ZUT)84RFpCIStm<@>aX{KiVYDc,;q^]3Z2lV:{#fuGD,96%HI]j|Z2F|^y@M^FufEcyzNVIF:pbxieO*h7UBI8ha*WK7@bQI|sy}1w=1_-E;WsBSF'U+iS#%,0A:LyH%EZ&'*,|aO;a*koI6~b}2xrh84*iUeT]vv.FQeOWi,O|!qgP.(*mvX@F1iC?uQ&#-vF)-{PmKp{4FNX+t%>c81Fey-IWKKM>8hv@},o6jpU,&7szG7PZ'so~DT6f(&3#h9dS*hc-LzGgc]mRL$HXQ+Nz&mP2BVN~>rHzbr?!jcaF:lvUM%IWYY2Lb=z8i9(uaCi|N}o'8HqN2~5<%n{Yl;91IQQ$%uxbi?!>W4<C-'}Q/9qwbqpFuY7ltvR%8m:udG!.++rV5's6oD-)x#}z1b|.@1v1%T}%$'bI%Pjt%>!,m90|@rw+f$2!g]=u-)S?V&p1yU|4m^e%HpqKIzOPsKr{6wYMl0o.Z+.PL+8.p#wj1@c4:L+eCe7@<_yiUS93Ewh't[[|#eYN,mBCI95'*O3%#er#5V(f$tt*ze5Ej$='&d97D:sxcDjvQ$VJiu{@hgAN_;{.fnf(8qr3{,q@;Zi-_Vlv9Q-MC,ww%PG6ylRR%[D2^iWZRuave7Q7h9x7/Kl@KrslH=6UKdK&nR*MQEq(uT*W92xcS<{zdb=zKX_ViS'w>$P-HFJH8fh/(-Q(yKf]YsQ_G4rBLcgX{+hN%>(j>o/k)8ZgHEj1hu7RgR/}R&QdJZ!,txttTHJmsTE6{(qX&^L)Yb:gwDmJE7(M-O7'S[|3=nH[k#~x#u4r@S.ika<GD1?LI+v6t6?qpj(7fO}o2!,h}'ps$zX6#VNg}(Lsrvp:Mioh7/dp{}+9:P8L{~E~]fB7#ig9mr2<Bh.!Ma&2U(?7oeQeOY7c^H1Wtyx#L,o-HQ2KI!T[PJ>2n~d?r?++F@nfOApaY#p%;U:!0*{^4;/tM/JVJ;@EKgg~9{n=lvfU(k6fUWtw!j5vnDl!E6IhPsw'OF6VU)}W'kOk+%T:LO(-9pDa}'$tB+7x+RJk@k,/DAyr-riKg@,[!}T)ONsujxx|(D_MBM2SiYDmhUSNY9pgcFW}H3)nqz5Yt~OI4j&e^sfg50dU#UeuFuJ1N_3e>5{R0$6cTJS>#t/Z2Kq2Pc35PNOj#IQN,%2EAxPq$K,qU!qVuz-7Bad5[nEbK<j#%?;&!3Ej8(mF^KhqZg]#pH/lE32g6{QG_&9dKwae-Sj1TpcQd,wiQM$_[3d_^0SM$$XWb/'wK/=CBOtHbeVP'6?+$p&3dad_@@*Q:QgQ1B!)]#5KTs*zMA91(KOP37/SQ[C$HF[H,HZEd^!wU28xG8%v)^/yXa$=t2;rMF#i-FFPHd:JZ*I<w$igf#zc>sQ%wt2Z0E+TH=TwG_(#Y^r(Z_iTpbQxpYDE*GT4}hmfp2MwS(jI|^XAJV|Y^Du~_w6);P8Wj?@IVXc0xJk}}$IO{]Qo3d#a|(^:#c^08,hY!b'Dj?OR0fq|r9XBS2tt9}*1W;uH_&)g@}kvqIQ*'-aVECq{$E&%=Ce!Vem+!URb7Vr!IwDK^_/RTDz/8-JYgOPJus9?55+f<Y8>R*JlsHfT*uR#jcr@-E;?BR3f2@|0zo6L$16G)d%qcBj3&YH=JENmS0Z:+s2W+ta-xUxYrDq!sC#ab'd!c}}1B:pT)=WS10Qd0[ZQO5$>5g]jcR;<U]Y9dyU<!R{OFZs}BE>3o*,,_j4hQj?HP,MK(IkNx=%d2nlE_ez-vT8A1O-Xa#~o)/>~7uGD7;<$fc$S/mUU!a{v7$&:%Nap$(VqNZ):g@a@.'b?0~mA,?aebD#pq,8/vGw'q/q$_KNygr#bU%?QE5-cK}EeC#D*xPJ-kiR;Z)0CojAP4|QYTQ)OrsX_ydR!a|d12jHd5-VG(w=sUjxs/M]L;g::km$pb%7&:$/c9Jm~,(RqF_2l9-6#{A['JauW;9z)+G}-z&vd/;fBfkFNF!884M/.*F{+OFq!.!]/!C<DnwvAWc[FFpL1d'D:^iv&A6H_ySZ9$nyPd:8{^vxQW&f,;'%/mbk;hj?Gt/$JE>N3QtZXPVjSNd573csGzR%r$^i?jICxeH3OKtK]>v,BC$hnd{[WT~Y#ho?hAF&-zz0|_c,H@6D7pg4L=NC31UrMxPLF&$jr>v#3q,,t'Hh28A&x[65{xdBr%[,Ur*5jIq1vgX!kNk})&VXEaMgJea};w<__v9-OjolV-DKhD3_*;5GmxqFq9Vf;VI^?{]Q%t$&?tzrl{/Pe$@oEF.*{c3jq!JL[f<{ni#w?$u8y!q32uY!@op+%[['D*B.B2xv'!*$|I6LDN~ACL~0Sg@w9hs],wcUU,pB@0>UXDmg5Sf/z{ozf8^1QaU#i/CMb21yR+!'Iu1o2Ek<8=|,TwWW@e&C|xX-1Vz*<p8O>+-x)SO..>}QEG1n?m#QP,'?D-^QJB,%4S?eT1*11oK'Xpx?%>f=l7;XQx|7zn_,1gD0k&1iWXjQfoe&hq&,cd!epg>5kzckHz]NRK_p'sJ_6LMN!=vA2Kb6-d-L|Ss(CUzYp#S30K-!DZ;rR}&xtA7'*uQre#L]9@;}]!.U9$-Kr+A5am^1nI+v-]-V?nV*[D8{$k}!x{Z=b)nH=.MD4EC:vRq+@VmuJ7Ekq>,'ZBCGB'LlzcQ]Y-[9i-|7k9(/PQ[f^q_mm9P.pL$;cgzZueM47-tCMSors1Ca)*(s8[r}[M?YIL#}s+'g6hM12jiNq(9rnak=$j=WE]-0({~(Kl]FDsC^Rgdf]3ws6<l64%WyMzY#lW%iyJ]!QKc=u$V:0J:q!b'K654s?9y]0[iW=2N3JE}6Q%Jx1pCZmxc5r:HZ=V;}iz]|JJ;nT(y{4K!OBO5.mkE],kw*=@n<^:tSmhrjVhHHSLV*[k0Hxm!YjlVE}|(ERNUle>n}Z{m?~d(J=gKxW@(+=mSMWNj+hVePH9<p'z$snL}F%*jt6o)xP?5:BO'd_k;+BB})jOBNjdvu>lF:~J=R5!F#m('#o{TpEYKneMt!U(phCWbH)CO?~3H&$%nhNVF@jjzSW&H_PX.>CO:iM]8f7!Z8Q$a&<No^y{}RLyQv=y@P5,nHLM~l%q27I!r$x{vVyh|s#WO?oT;4(_W%r2sBn}39(EdTVW$[ulPw+%Y;Pr{omTOJO8-=;1Befr#<z0&lHne^P1.(7qhkHRYOD}XowKVXa,$9kmlXUL]gJ$S$A{fnUgj$LQNLh:P2+b>!'KWb5'z!]2dz<4[2d.0&_7yS;{3GCq)/ae#3wv!H11.m-7LN'@n!A(r'N%RHd+ej>D(,Ijc<cv&Qq?+H~X>;>Yp?Q+3D>.Hf>6wM2.xN.f{:Y@,e3OXOf?F6e}}$,mK(ZN%7(i#v%o-Lj^X@mlNSFS1mH%3GvAZ_%XyFoe@StipO,hROxRt3=PJnKg,fd&+j,*[j/P_s<W]gi!~R/x6vg-ee,ij+s(tRYMLLj*Co_@BDZ!;Ws9-@7Du0!?elt.vElde^S^uTolXuw*K+Su%BWz#cG2^YbcwD2R2k*O~%F]5dK#p$3m9+Y2o{t8&!&JvK,mXQ[J}X14+-,+o%m,NW?nJ-f8q?A{0[A)--'victE9c>WG-~)V[l0VbjG<7T!Mex*nvs+Xfn]i5W^3a!~(3Z9)]#7Dih5P{jfV{2pi@6PEzU(K,C*A|obk0,CK7%{,7ASj@=3^qY2]:ilPf'3rdnMcdnWa5GDZ!dtFp[%/md5pMQr'Ma_@=XN;{,h-&x0v{+3[+,u]ZptJNKN$]fNRE:q<oK{!7F7.8)0b8n&}m_?0.cv<.@db(qGI!)7L9Lu1)nH_$E]A:;JtS}in-3LhJRnR[dz<#NH@wP8,VC4t*GDPaXDc_za^gb#+4#Y&s>x{)?JS{>bpUk(t$},MYOFe8G6=ov5yH7YoQiyA%urfPo!AD]1g5SaR{.9hl'G6v7bFOWj=*W'ehWj,3b&$_QxhqF:WM&YBCA=zh;^+1NSp}GG63qr:[eO:#{')([i*DN1c4U)fY!#y5Rc|b{$X:^:^_?G:k-7v't#_BuFbaF6R_!~X+NadY7r:]gPLXtx>$Vw1Ak'b|Nhk6p1xPGg}ixcZN&>RY2Eqn%qi/C^w$c&S1<jd}bEzs3nG@=v0&eBeaIRiN4o)9uMOWluO_0(Rr?7mf(b0b.v@jNs>ufy|$i,RUu!2z3beyE8~]h)Ku~!&P9#;'Eq(F=F;0XT.#a5+&]+Z[Za;*j<&-fM4,6MESrXq0H#~Y0!'K!<DLwLdai@t!MD$%9(UR1@ARr!{gUDe#yChQj]Tc3RueDx(7|j,J+Q%IZrFWZ4B@8t[E@D9m2;[PfvK:)pmTL1jM0=P!!t/3~e1%|or*6+BzLt[}f)Qlz?Nbr>ofR$wv+2zKhg@.t(&62B}9-VfZLz.l&;>M0qCq]iF_##ZXZ2hHTs4@2'y8o#nDi+:qS+b,7}^Q--_lB3k%c%MG>Q5!,hee@H+BM#Nxfgr?J9>(q7&&0FQa63KO8bfdHw-V7ZC,-5r;mP22[hxxE6wY5{!_dNdN@gnu(%>PgzF#%g)!d}-bzpLQxsP%iYZ(h}eLdfRH2NbMj||ZwZ3sQHy]bx]5W%YMTp5D@i)KMk8tY](C^CtyAn^<T$:)wPp{FZf3-dH/DqF{)LEd(Ib!p0h)W28Y7bc[%!i<PW_XCuvVX?s8U2wS{eVhkoo!T?!q0O!xVZ)?j4SB)Y,EPO!&Xr')e'K]=-F;%8C=m7+T}FsiBfH@^Q3E8h#o_$Q!L,~7<lbH5?L:qM8S[UGu^l!#.&#_7Z~>IzEDta7e8N;Z7,/pkk%fw8WL<X3+'k;}I7&2)7UEI@Wg#Q/dWlnUW.3Tgiag,o[%c0Lj.yq^Ydy3hI>#<]5o5=QPY;$4%rsT,pVjO1Y=2wRI:3P?z!-c%*G$Ym{5,YZG0^=v3,[},[uMo!tCwQU&ROXx!/e'BZkd,yV4%Ix#&I{C{rQi!mzQQV]%nrcS|(%6(st4z&kDh?<4w{Q.YOJhRhoaG<Nf;#P}<i}jB)*Y;R{|R^vYGVWw6?5KdnI}Di.gO{A|]5nfhbnGN(#0l,H8]J:4ChFYm!&#$*uh?=G=Hbj-_v7o*<~NjQN(}>|S*&AL!m^{D,z'&r3:*<YYM$Shw{N=CN@Y/%nF}Y3tR*^K+,{-xm(sAi?6H-k4:0&pRI(O)RprBap@@EzBiG6t(C&4whM]wNp$JVF=c47(Nv7XvDPMD$s$Y|k5%db5ppW.W%(0NZ'QU6a0sw7Q#?mLX3?E7^TsJOp+#7y&:YYu[60{U!l7phu|u:U;FxaB$?N7U0^_E*L[@9TQS^,3Qy?6M6|27wN3n)&Xe+k1PL(N<,v(HNP{OX|xv{HeNI4Cb@Ogb/bq[dAMSe|Wf9/yJ?LztpKlcWMW4ih{=z{K5:Z1kEyce4@T[2[=!r#/IXWu9Yzc4d6Mrf^dR:]^P4+Niy=tB6%yOC5YMey!Z4J|8U~n{H1sxrIx+tEkspp^J4{2A.++jQYx}.#)j#BjPx/9I!@$^C#TK0-dsC[a?q^g$)thicKh*55nIg)WAy:z({}xPA6F.TUn-tn#*:&R7rK$MGLeA**_GZR!POP%#~d'3|fu!*c2Has&(yq}BN:G1v-Y#/!,lm|x:'GAh@zA-'wp$fVNeXtE's|$V>(w[48ZRyDx(O]|749M3sE}S6Vo}K8pO['JJSj?&+v(hokDu-Tz#:U?kB_|La^v([k8WHa=VqEHG>vF0jVRLRCa+!s^jQ,B{kjQQ4ect+3]t74#U}.5$mr!W[DXhuQW*!K''Klrem||h$Xy7EUah{'}?{~we9Z^d!BUdOBY!6BR!6wIBd:61=cgllgAX/S7M*f:fP|sU&jsS5@fp2k=?sAfE@gzy24NIGFUHCx_80/1S.r$S:4zp-])^[Vgb<$h+cnBgr4Cj|i.X@<x^qE$XO@^f|B{09}T]4U-w4+q##C^EFbAK.}08@Dd6mB,v>6G#s.K3;kQqNrx!~Y|WSPg5ndJQeU@oZ](&B]+Y*7a9LLmM}X>{f15Y'WN*h4&Pu2h&9!IT(E,zcYH6^B,b5s=D|-CaMcq#s>|q/*JTbZ,slFOb<yh#!r/{oyNISM&V;S*HJF01{/v;fv(sUWGsX;/I-FLxGedIGI3u{]8eIRoq%?|leEI{2T*SA@4fh'W$[R5zO$,NI:K:e(q2w>Lq5c/tP<>D^FGX40:;-Cj7P'@=$q3TlCOzG$&QXg[G}OI/:>^Y3]Ya*E}9_UWbOF#&>BgZe9'dE?gy%OO%:kJ_W%V5tQ]F{I>)dT@A4~NT?>%&>0=87dK{#4{?S$K;ng!s:7dxG}|yR,7SRp6r51umT+T:M8ZCj.st]fD@|wA;}z#;r,|-w$D%Mg<W8>m+!c:3KX65Au|;m,Ou$7=B)^{|:6k+Wgd^IY7q8k>a?'DS1<P_5c*=z^--z-P1<6q8,9PjOq#^HljoE/%,tZ[~un$Jx>tyGk>6IC'B3nu^O?/RVKX@yLHo1G$p|j}jvVq!6>js>}y/6{#RF9cG9+>vD+N$oByg*ew7RbwGios)*rZyq]BFrLNvm4O#_Kwe0Kfrq8||rgHt4n8b-$ESm'?LIDc^:<[a}!_?|'3I#Z{4PT<pcl4oC.QKMXuMYIJtXjf{1X8xX&Q@<Y7O{_[|xr%5ZYXn!*<gp,O#emxrvfh]Rb9w*j|K$mK1l~]>%>,hk2Eifj8g0PNu:^ZX?IdJ}QI8OY43Hy5ISYWh-E}tQ-fLKt|c,L=;7n:w1[FE03*(1ByqXkzDF:2U[o5wu?s({i/dt*d]tA2T#}+j|s:Ojs!*B1Wb4DWb$gsnh8.Ou$;2K)muLt]fMB0MBjM$s{@AK[C:[Ykb8f)}}6(sqvYlX.<@[;ZE0woff$kdD~Xr!+S.$$b:{;,i!:(cQx&CZ;|jgJb-y[g6'.]/u*Qj]i1WL3-K[S<?+r!6xYa+*vJp{P2EVG(l*u^n2kzh0|b=q+y?O#,>B$/2.Nt3.KOU&q*/XRPJWYH'4bNN''6<(=Rb83%..*Qo>v(MQC09/1X,km%#A]DyjvfdhAcgqq<d}f#OnZa9^j07B5tx[_$l87+l*WD0bBX=dIur|w:>6U67r-&KfvvlpPciVx%tPcLYIh|a0Q2Xut)euX4@55YiC(#[=Cq9myYMB5bSnxN?N!s1RQI>2Hj>#;sp]s8cgtRl&v6++PL[A>S9gi2=JZ@h|zwpL_)^1L:-l$v4z(u~HqK7gAxtpy}oWI-d_g-GjV*%qz[qNQJM$FqlrU^FDc5r532k9N>~H{Y6;086v)9.u>UjgKV0C9a}}k+EJ8DOfZJJ7kwxa>!hqQX!,@#Y!XlUu,BV%H?Uc#O1@x)A5T>rzB+?yRf.?E+M)ZY+!P-o8.5x%kdv6jDd9w7]+wqhw/J27n6'Cvtfr0Zud5Y7^IMUM)P^P3o_%Wygru!vor0vOXREkMj$V(<jLs^_ve#0s|zasPW[2*twIV:r7.HV^=f@(62E}hsrZCw^HW[9Hb^8tog3&e)|,hb|b9%_s%#4%MQ7TdT<8M[e?Yz{8Fy&_X-(xLV[&qge?:'JI0p-['{.;+x8O3*Sm(0{tV8j4?>TeYo.efmd7-K)SLGs^Xr0@,uO?5n+I+3A56{LK(nSuc=sv:Y+A4k~]I{K.P1EY]G7H/}~R|X7G0xn6TL:A;OvAI2w><d}#w1nzxIMf/ECd,?tL/}$(?;!Dl-y6vAbKCjkZP=_pg1$]/eB(H#lITtloRMQ$6K7b+&TbCV7LPVqN&2}(>2[o;jx#<%[J0Js{{74xN'.TU%@Hp$n@~4(sKOiXmVt6Avol8xX5dwj+)N/-vOHbv^&(e#O{o&do4IT?vpExtKUO]3Q9<TAXE0%9<k]H)'1a@HuJSXpz!gPB6FT6XN$GveqlXv%6(2woBHE>L<Q8Khx/60~P%0D@muNs^RLXjbM%:|+dG@AQ_t#YuW7tItpzekh6gUoeWRt6S&?^LJo%&[B<!ZKVOE-J]7qB[7HQw*g8e#Z2km12%{+m7x+amugCedug*9l1p{@0Rps%*h5<t2saFz)xe5FStIzdbHrV-e!h<=Lma.4lS#]B$Tdv^[a652X#[G$!he0^q]y){|@/l>SkOuCP$s>!V&QG*0?n''4V{1[k}@+GEk7J[Wd$@uU)61y+H0KW2V>Ag9M@mE_t}n3O!A8a}}bbg@t<h|G-@0f][_H@COcy|v'xdCYS3i]W<ONv1.W[JM63d)y{Af+PjOn#osM_3BbH;:tnw;=M|#!uf&z}<$?M?c:cr}CeaSu!)>Jj~_%r9Y.>J+ye~DLfRf5:n|NDw=dqHEVg&)o%_;llsXPx0O!CHAVUPiGsM9I/{VbWt(vYNWnUA2T|HM+PD#g'i8l(&6y5$;6qak;Y3.x25[sUaVVu|3*#<.yOV+uef!mJ?BLHj/P8oRcG+0WgTZ&tX)|)22Fx{rgeqF22c**<45i|'@zv>Jf}Xv$EN33-nP-[V5*tGuUts{Km{EPZ|)h1&=:H&E:u4TXRUb*9e#J!mo[=z@5Y@Z]9I|,CNxeJh:4duOhL.g|r?4]VT9$weA1z>!94hQo3t}[S8Q%x|x5ndS?clzGCP$S6fmqxhG<#9kF7l?OqD&tkc3=3SAs-tQN-X#8rWz9APH'qbT#q=4~N&lP?i*O>w'(KuOV!fRMC(s?OJS8#rY3N=TpLfl]$U3T@UFCCH^YGTMzLZBJgP6iYrZa4_Ww+pX(]R^^$#othw?oNFFxj=zRtLg#&DiV-ZYo}g)'F-V5!mS]kiV*j!nv]p)u{txF^_#;s~))-'6}pXJCu!!<7rgN(FK<GMrt*lXBe<'fX>cwl1^[B4x:gYvcI?_;FvDq,0{rg+5O)&a=AaF_DI;F!S[=cuxD?^IRb|7O:s*w}o:d}(+$^~!myiMxOCFA-cE$T#j'w5+O>X9?dM,M1ZM%1Hoff2<vrT8+&DxV@ry!Jl)7{P?/{XEH>irFF%mB^B}IQNBqNkp!XIInO%$G,N.;&vfle~JlrWICCt4So7^_m2KGw^|$IPN7X9I4{UsaJpy-uUh[,zs:9e&qy[C]4r;pls::u-9i7?+[$!Wz^![45/[AYWQjgB'5}a'3}NvXh]a4#~?5!c6TKSgf/GY:@{Nd4(UOxJOp$V]z41:Z3^b|blSc=z@.ssosP#?k}Ds7M?zR4)iE}Qv.usORY6t(8AT)^_9dk4d^|eO}xAR9^Mj]%7.Q:E)T@s]fEs0M5Bxm4!O7Yd-m#6FPse?W:)oQfzHNZ!7@yewGOnx[I4esT{!Ux,Q:X?d(CYMbMy'#a!HT%sQ$9TK>i]k|Gcu&!<I/GMgaL#2N&t!rm6txs+f-GRqQ_CM[8E.>L0S5LxJ3Q/aff^+:,ZZK%22ei:n9e%yT'sXH%@Cs2]RLV}XD8gn&&2fDm[%Ixl8K1;;5&o9]EByAO=VG&GPfr+nO^edVDY$f<d}V{M?~xAmgdJj.+JcF#B8M^X#U9msd5pT=ZezH@HQm#zhA#j*#{^je_&:<tT8Ef#nH8_yRO!_~#pk!x?mLAVhje7v-sN*eY;)2jlN~X$1>%c_y]=!RaotU;Z.!x4L8D.9xD%<=ba}7M@y$-6[+C|iT7;zcgoW6l=(I!E?Wr2M'eu?h'-KDu*q]ij^cdLjil!_bz&EU$c588Z.F+_jxUqJ%qQoi<#U8?B3Z44tf$H)V'^5i#zh*f&O~}y%#/0O/rp}|SGJF$ZEd8i'?<eHe_h[lgC6Z_rfWnMz]szva4K,yzSR((?v8r9aPm2g6++Y/mp0'eRxC_.ftEm>G!HWDyX;r8&,fug-@Ohe.r'FJY[Fynck~ZXY@i9(@jc:c&]2N(akUQX(U5NRfdy2<t7=rb4h4-E05fxLL/I-[Q*O;j_^zL%?r8TBZ:?^^1POzxF#(ex8b-{5cYU'!TXy8:TM<Qn/)^R|PO#,yiI0dxG^-xj3?!!7mqiLkJ'e_*ysx%WURtfr}Y5r35vn4%K#waQdHd;Gk_~A9!|N[?VGjK)C+$q$><NVLVff!gR&C4i1_J-zIVBhR(DOD(xFmh&4I%a;k7A-&wD'IECQqd.n(2tx%es9]mxbBleyH'L3]-L%PX0#{^_|9$b*s+ua1)QsFo;&9g{l*pS,Xzuf]NO{4YDjapUW/U*mF[CUS9%)7m0dWh_MK&g4@EdyzG[sP8+PZ#TkT1Nx<Pxih[6[q7a,,fjLO6:/i#-4^-52S0't<p8?YUC-q0G|]I!OkTt/.19?2ET}%+8lrk{<<sLbK!nR;iE@;Y.>n%S|]yJ1JhVZs_SN0Lf-Ss45.%*2v4B&(Z-p(ofOU#D-t'9xdO:psYCZ&?GlF[;qsUd!N16vf4Zy:yc0+{e%)!@>*e3one/AVFk&AW4ky@GPp$s[@8N)stSuP8&Ggf9x6*#p7Hg.1_K)?S;4yrOu|#7NtNu>;E!hjViF~vg:KvZJd#FjZ(0;=+aCPzNjC|Yk_yzuc#{=r!p6p4Q4Dx0D1S7DwhY$>+p6,>W_d!{@+m5t7nL]{VqZM<GBT.b3mg'u}<0wk2zy~rByZiAk$WpNw8Z*XIas2A|F<I3tK_P!;YfHW]H&G]z[Ec*P((0i/P.ii(vMW%?iTi28@]kMXe?%Zb5!US.$3uQ94JJD{|~1zvb<DneDsX)lK4[ACO73K,UQ6rb/E0]{UQ_Nxe^!MQt(ZB!0R=myzhU!vc@mucU?*tt&G?$C$m@>g/fTPLi:X_Oi7{)hF!p$C3ii'(2jM1wmHxM-|7t+3zA9|u%$2o#cCy&(0LwwT2y9y^R6vaEzU?!Pr}UP-NkCxuQ.KJ&6p7MBg:a_0>COhxg&q+6m/!gv.;Yp#!<Q(ua<leJUVYh*YS[ggMrxB7Qxq/B|KBl*v@3t7QM%<heWygXt*s+{X_#TB-7uL2qfHYMl=(cAggp{I!!;~>F&b5RGK&)I|Y_[vfCl.$/ae74)MjOr;StafMRYs%buk}I,KWFqqHd[.|1t}$2_4{?e3;;j76ZI{s;!]AUIiC}hjPNu:Pf6y&8{!ep=?/;:li2XS|tLduv(%^W+UM~L-<;FC-z}yz;vC5q<S0O1rsKw6t0aeO_D|OB)gg2Wv%i*l/?u1Y%4'W<&=QfuwkR$c/5MM3.'kMcJ++cYE}DQ~!u5vQx0kIaKsE6y3:0|RO73!y+TJe]M[v!0.gIKJxyIuke'0!O/@0,W<H!thR,$9C|rv/<I<1cYl$#^^'WknO.+Wz3mKHUv%Vr$}c?'k7a/-kp#|@dECKDj]=q+VZ>i}aHx0s;8QPL6mhEr(sMO8Z:or!@$R[aNs|k_Co'hA;8jW@>N2zN!4.,.@ob8:8Sf'eSWm^5]adgMx0'u0(Fz8'1E;bDtcu%jkiGe;jXu^f]YKKU7d_dMH7omy,urOOSj@2w$tUp$u3*1ijXv|m|2cc$k#,l!H#g/6hi3Gv:p$Dc1Gs<>?xg$+$7=$=lgg&|<B}]%&*br6@7ehdi}s)ly'5I7a'e'.[7S1XI]Y|A!7vB[n]$UD1[JxZSsLff#ba4ul^a!|;=qB/>Az}4b}EP5W}D6z,vSd}7+vYX8H0N8,x}N1v9Ece*iKh.Qxj-9D.orLOeO9OQ9?5zf*sW+fG*p7eS'(a5L;Su%AQBL0L]G7[35((EM/qM&C-I-jlyNoxDW!tQBg{t2SI=cFOr/)![mLwwPSs,=GSUFxsM_zP#cYgeMZX-t-4hk=BY(sa:&g/D]~MrM}T+E94yX&L|!H#v#K99#854QT9;;>'b*?.aV%]r)9@L9IHEYgZg|C*~l~4Y&NOXbkg:!~HpIri5y@I/*ptsZ&=#7k=f>I^+&y.>|^e|.M{3v3&{B9C9t%!dWNjqMmo'*L,3dGKv<>JB/DL(<YHOg(-9{J%u!JOUYiqDbFB*j(zBtbHGBth)!ARi-^iuRAvc[ft3+HOzaL}hkJhC-tJdoh8Wj^{!n5,9,Rx:nxN.#2lHLay:I8u{N*&t6!:Qgn*?Z2b4S9pi@a($QrVAGft?iMWXc1!_8h%kaJ9%6-P|Ww3<3E}b'6xvB/C#4Rxqxhvu36B6'S5s>]Vbs{QR8ShFUomf$]h@gI9n.UNci5=xw.S(t)XYmj2nH!wZE+8qqEF#w3:|dd_|Np[A$W[;[vd4vFLKpq'5*};.rnKsQ^$C3Bx_p720^6!%%5S}ave&JllViRI=-12Sz/'WK82Zm[S.mjM;}Yo=Duq~l%z'+u#GN~2@QZ1rr^b{=sCNPHnLThaN#$hT'8Z%IQWa*W(N:%^c5zwZOg&AkK::^7>2(1mxsTQpPYBhoity5>(:|4>2s)#@g.7#HbQ+R4T6{&h#7FMfB(6<_w]}2?0/?0fS1yQsrXFJG7d~Y7!)ly0y|ko]f>I(P&^f/@+x2p-CTq)z?uz5Ps!3Tk@*YMjh*aQ0.A#RO_'3jh}wTFWE}c$|E[[Jo86@}jrX|]nkfULY.kooztIRJP<A}+$PmV7x26I(ji[_-6_@1[,Ce{MO*F5PGe@VGzl>_#w1>hFi|y09UP6S-QPs/Jl6t!]Ze!jl|sJ+zObA,Jn;|qg3$p(3('(G/V&8yqF.nx!-ts-L{S)&^u(sX(nK6u-X@QA=Y6{FD<75fABhk#!+sC8/1'XHIxO7(nYJO+zr3|Q>SBQ?D&mGYH:TFM&j6H#SgI6NEVhMKTINz4t~zJZv?c6(+_N58Z[YkN%,8tjPO(66D{cOuiVX/}}9+hVg/.NCp/!?cfDp6I![!MQ=@2-n7SIJ3UO(O+*(V>Y%I2([|6(]2uWG*Q*MEhA)#obGP;d46l6gyRIi=o7XJ3/-T2py&[,L(n_6@hD6Zb{3I%y4/PzA&BVJ9HZ8Oe,>S[OSVvpE[J3o:$dg*@4b7vG!*FVQZ-&,X7Q-9,k>6zQ9@H0]$68#DE4NJWgU:d}snV{1!-C$EZ2@%>w((NZ4hADy}jOPQpec!jDg[iA-d:{@{o&^^&UJ!!|g&H<OJF'7'~8YtQ%ZF>00^wwVVi|(eNS[4i|IB8YU?TP.L4@m3xFG(d}rJ89a%QQ@cJ_H:r+?=yX{D3D^x!+0q2#S9-]9j:eVu=lBs+@!C8EzJ%wM?I|9[r}(.|u:&R-i|zU'jah[On%8+DI4bA>lk,pv,]KV_|QCP<h5v6,^S!?U!I$:ngIWuhk!4YIS.-Q+NWgQTchcV0'q-v4c1)Dyqmc90c?bEUG}$.;nu5O=*IA{Qza}}9d<*.)sE#EtAC|>&m%(&6xsBQ>5{1hm!Z?Z;ip4.-R5w1FT3jGrL9c;/@O=gey%ghLSmay]u3K'TZY*-sA['WLH>@[}vjr2bB/hUk@V9.va6H0}!a1P!qox15ildd)r]3Kfx(ANxm{q4n.qSd1l%=N-J*G(-}Ij!kQTPURFo.?H)vp$s=!nmO]c?ql*e5{EY:{6GMg,>>*/iWXSg7>t3{0EU%GM^f?t57iT|'e<^bzym^QzW;uS@>>8t1?LB*#$AA3KIwmFT|IfujnQ8,[49MDwa%Id9@Br04st'gQx&C;e'0zZMLI![~}l{J>t<:p]eHl0_9|vOq2TyOkR[0h-xvkGB(,?_W7PI/P<)_2NyEAm@2%U?*pkWRIB?oV8)OOKG:lPOfrlbe2F0gZDgX=q0ID[!R2y%YT+_5P6/>xq(>R>}89{FV3f({n2o9VtMWwCN*TufxX(b(W|6Ggid7{eq4$e<zZt2EU?P5XQpR9g<f?5K!y)LzYK$)IzY;4awxADZ!&6<1<VI9^M}5=EE)I7DJeDBj%zU{E@0a+K*Jnr$npTu<Y@j+yt3VuS07R>Vl,(SzS<ClMU1#qU$B7}wgVK%RXa!C,z'Fb@.*-DC&&'.0m:raNn)*tGDTo/V}fLb!O]o4BUL0h}@:Y}V=_fJfyroV%Xl7gzM/;b>b;).CGoPE}Q]iLWZexi5AOd}|S%!]uAfK]0{n,t1mPE4c[g6m{|#7mU$XR^v='54.xt#FgOdd?V'vezgQ=i?i@QiC?nK9cRbN0$&9BH61@oFO]MdE.//<u8[gLu|tojdG_a5c(T:Zc~g1hHyudu6Z:X}wh2zCP:L-m@^},}9]Mu-u|cTk(Z,,{1l~,>$5#jWyRCr|^cG{;u$8iemcj,y*93)4%}7HG*_vH'Fr+'dsDluibz=&s19Ou/j!^PYf^pO,4b|nO1!*'peO)Yr#Q)P%>P1XEx04*~w@ZqNx3qg6Pb}DW{s[fnnoBUJ_sLd^,w*[r[b|oAlVn>IB1b,6L1yNghmgeHv'Hh2m5Z:!ixU(eCe:I)Ga?9!(/FMZVb}DkSq#,<UR#HBU!f)g&X=sFY@.g4hR#uI*:~,:urX6AlO0s{&bAsa2Wkl(i(I+[1+X,UxzOD-l6[sIu9pRBEI*_|>()KS^Qe/6znd|4_yIzV*4{pD(M!u$r{!HKYHUWz50m$,h0(SuLvIGv6Ku,@WT&kyPOfDVzw{]FTyYtz}[$w&^pfSV!u&!Q=vwSc1!Ph'(T$SV!khSg?j081*j;s,cj#!;k<8J=d<|l,%BF-y5qMWq!pqV[8}YAwh$02u05?#LS;4M>46.cVQ_VILX'+ty|zX5O40i04^q;N19W[1HVvViuZR+AS,Ag=Q9r:a58j_L':(IM7xAR(g}jcL~t^U?B~il}5SH[jy/hq*uR}c@xQyhJ4ZT,rD.[^Fp6?z.hB[gB}3NRCC3Zw0rxt869<}YEM-0O@-62nrpO.?c,A[(VEc1v'O<+/}|uT8ARGhbVWc}!C$kK1Reh#EPF,jNF:Y=-nUpOuOP4#hv[~zqY08;ug<DwFLRn::bOuYMB1=H:/Cs|QOoB.gVl'84E,m_Q#SwMHxG[LKLWp}'9t7|h$+RLuT;&W+bnmlVrAc<B!sg[PRYS-j1}GuUNwY;{IV|0xVRw7GeRTNe}%}@0,7o0Cd9h'L4Vw!P!FDu5%@gX6pK5(#dLY7FIsG&2k9K7{J505EMVWTSX7l%({*vT>^[a!~_kTpYs{$0dps_[xsl7+bJ!#=XgTs2v/{%Xr>,7hL=uv9xsE6P}JOI^FB-J2hwPz#bUM?crR1)!Nx62pydPaNi4Gz0i3!liNiK3JNKf4MK1Fp-)<2apOk+7>wv1(mCeO1Z=rXe|(jj{kRW);BJ(7fX?KWH;;V$#<I%LE.CU[F)(q#JF~p8@tNN}7WT?|Ls2Lh6c/_s,@Q+dq8v-:f{WOrdgkh}D_ZcYb)H:Vd=1ibHeI0n:U!Z4kam3~k>7q-efWs-L[I~NEj.*OQOM=D#~hW{lw-l/5ffWX#[G-v_Oy59BD]NVoN~1_y3L|{h#c[Emj3xPd$[$'m_Vy@ac,l?c&{4>O/u>z}#s*H*,br2)pS<)9tr)%*7$y'kG{ne$U0Eg1OB';_K_t.zaY=]=Kxmt,PAVU$:2n*ol3Db{-&oL,,i$/.~3!7b3&xj5BLnp!s)nqZ0maDAJHhJN*ep--./Ta$tts>OW)7|dw,-7Tes%hOOpSgc&N8=qD^Gs+]w!3<BIn@b*=y]^fB7qV*paTV8F>F?'R}jQt!=v?[2ygW0Rw%6L%[;d2exGw3i|-VP3Z-4!C,he*Al/vu3R'Od3Qx.;QF/bp(>RN8H#R9!OE*ESjyw&|!o1gksQ3xqej[jrUJ>-h^!m[6Fnk9(SZiDNL)d]5jDm{$$$PT;V;FC6'owhPv}8'Dx,}#fe13~1'm2de^pLp&.q.R17~0Bdv0?x{Y!cJ^6u//2B;]Q_z'6E%O(9r3~b/$@B1YNi41[8B=7g,'f#,,$Tqfl'f$TG92?uH7+70gQI0iVlbKCwO[xsaQ.NR,Gx2{w&y=Ca'-]BBV=lPj)$Ukyae&Nl]s-g#>*/wWdeCL6MAQn{V0V?yvFPL1_/|E,yz+@j|PqzacqTPer});%OIG3#0x|[06~VQOMFHdR'[JH<0?9Zd!-$?=qvKTmE'(KK{5;W+qAikEkLi>^+-ch)Kl{@XWv{Uu(^oAJ%BT%XE}GHSxwu]|orq!~)6'x(5l2s{b^L<S|e!Rzl3>gC]4PLh)60<=0.P8%$TgAxZ0;,2&:|]qI3X|XZ.+J>@8Hu@R--T<8;?t=78!Wrm{PuLL<ART@q9}]oSr49:KvNV5-{CSAzBm/rWOCb+8bI1/=:cmh6h)j;soqoraCMe'kiN83>F)N}._:w6G5dwbs7S<rsIBjJO,lIOORzgdqetMHOd!XlWt%uk%>Cj&[]<b.EDe_B^TCsBn_N5$MbKzAcmtTv*k|^<!jK)<Z,Zdre#GKjLAl4,,N9%5.V586#j@LPgC-V67mJiC;|mKrPzMRg6^A29$KuXytM.ya/?qd.diJ6B3~.84<GI9f>bD7CnSb5A[kCrJ.v%X[.9Y=3Z]r>=N2LYo66o_1hhhrD$o!?'F'v#0*]Tlr.d')!K+@_t1M#*g=?AtC+ehNfj24r6'=zm?H#VnQ*nov5-Mq5tU4aOHk6l,|CRx53IMP_O=g5yA,?TS}gR$#f=$CM-fox%eoLrwjK%s!aG/^c>kSu!'?%.Ny/ji8$d%e/X.kCr9)Pd8_MJI%Y.uB{PHzp)W0*KY's,ISx,@~A:[fOpQG,?4*pDx%IJuUx]nw]k||LP5iWgDKKTeh}D,k_=4CHAD<TGugx_L@wZ*->8,EI.6}rV4jQz)OGuu(#xeV9d=?<0-i|({o9P{k1H#GIrBxrj!,3EZ|[|{!i1!p#FdjJ>4yg)Q3='#C$1o%8*KNZz+s6fz/m=o1g*wKycq|L/6F!B6n?:zn8%J(i:&y,APXi_a4&sR*'S|Q!K8|%#0f}5Q4e%2h2O/K?32N[dY2)|/3(V>m,%3n1oli=0ALmJxdl7%d}n/_@fd9+uy0kiwB1s}qL8q(a)+ENaUX@Vahocl?utZck}}%@svj{owwt=a,P><OqLxwCI{bwZ7-3kS,))!kWiFM4U?y}*mYo;Xg!*4O:1{MBfK{mLyeIcX<AEOd!CF-he!QRz|b3=K*>B+N+.t1S!=,jIIc4jK29vS<A3;i/]|c]n:[=v21g:>4g({PN<&%p*c=V.O{*6yW2@p0th{MUe?]?!qm/Z|2.PAVBn;)n;mf>D%dmKy.}|gm!-j0#4_vA_E@@[D2Piwvbw#{On?q$a'SKHk/9[d5i,LA,:ncHCA}2F6oGc^*2I=Jw+O>o&&u-YD[giZo_nek9COLA$n>$05brGekDC2_=pCb8c4SGk1@_3b[F@3&{gi!Nk-8?4F)-qiOkvDKbrXWQ?P.u^Buz6dhd0>qJ#^~j{47ex21J}Y=x-x/fnc4@0f!'+EY.eJtTkP-mb/kYy^#Ay0$$V7k/w+YF>r32<{ve7NQSRjARy@+0b8ySJk+7)slG$<4K'Fx@hhnE/p0V0{4?3{xkNYxIj#0|2@Wa&=:[%o&#e!$|Ioq<r1#m@}!s(t/U1m/[U2sdDNP|(r$5h4<RN:6?cVy|Zn2cywIH6bk18+^woU{*%P.G6t=NUPa69P4&6r]Y~%r!JhzO.+8PZ)i.AkJQEqBC7j[Dsf]>>5Ch?g$)6wqHmGKeX9bi%Vo$x21YpX14!84+iF+%yxheJ?M1Uk[Mti,n(hdjVDVxNX]!e]}:/2Ij+$I#{pasZaL]iw$@#Lnx)BCt.+q+V1o]#b{+C+;JfZ8Sb'Z67bb,}lRA:B=q>Rv(+JQ3mrU$e,%QoH|Yz<Hma+MnL.T<7s~OradqYxZ<:yVbau&!.wp-^5_,&N.d7V.axf:aAO!)Efd2:i]O-CdSo<'T&m0A@7?W2)[q2(d}p$b_oLdN]=l=;pM8'$6Zbi+fBGA4YqS!ef+Yf-=:ULxsuIzJUrN#p$sQ%D1DY>~#lFRFv%l-k=YFz&4IS{-XKI?zGe)=~,$oE;o.2Z?NCBm,#XEFf6W](HP$0!5cyS~o~alCn9u|^NOxuOgR{qE>3Q=Aq6FB5w#,MI(hQRGr2YbIzy-8LI?P&#=%7*2Lp$a'99'[xdqg)B}xI+_j^g,iYw;jDIuX_/rH{x({/K3Vup!s;5<FA#7>VCbQxaZj=y>O,Y~BLR.q=nb=A,G{R-%0a'A-*:=-CnoJFXS5Ytsxs+rReJupR%!Xr4!6)Yc:6{c^6q?wCP|mTb|H1C.6>&@{uv2D2K^{fI'HuCwo.(A-b8Z:~]7DU*:(R>9GXe-_;ckrdD];<sieHu@k29^Yv#p$$(n$*3]HhECJh|Wy69g,C7@/Fr;'Kb1uO8HbHp2'[13LjNx#/H*}|X<g#1&lB^4)|y!OFZz_mAJ%q}0w6'd>fO4DEIv%2!u&3^my[u=n^2a'1Sr$&V(R8@)z56wAWgSU(-'rNY&78P14k6tokL4J[6u|XX>CsWBKda./r@Ot}}qcbSwV;fOG5Ux/aj$lpaXgK$AVOwo>1|iX@Tv7(Y-e6yl|a5MN,s16<z7=Te(46SE'b^)m-8Iz/}3$m{DI?f~F<eJL$x1]qoGW5!Xg,OkGj&:!VFn!!!#O*WFrfchzL+nQRY&Omef2q5S&!f9d,}0qVH=d0q@l*qYa@wtGmzRYNE>fsBxU.]ao%X^b[r%_>KCE_ug3|[}jn/n=J!hi[s<QM.<hjx&.grf&lfEfa01DJ{&sGHE2L7ZcV}Vi^.noOEbSFD{v$Z~.VTq)=&9:,8z]Qye{12no}Yv$Z-pJzfpq5-^M_m~^xE&}ms)Vwv%*}em'79QFHEEn|=@ofLb4b{lq$Z%91!#B9jGIMIgmlu_FiCWw|IF$p'79:t2jGWtIxxeha0pirDW7#2x(W@DP9C.!b*v$Z-N,V;jQZ@9nTAKSyx(<CSD&D5%{RLFXN_RLwahBBJ2OIY*E%JPmf%mYy1i-&bj7QOm'79uy'-CT2vw)hi|K@4{K5Ueh$SAgQK>|n?d#?279i[VmeMiI@m2}C7afK{N[%d_uC.Tzxs_B9SKt)s%R)bZ_A:%oNX+d6;D4S0&MBmB+46x0lnG+9)79Fp:c:u1ph{NAvNsj}hV+70J3o1<TW%7[|cl'RnnL8ZRca!eU]rZE7>v$U]?m@e#i.#X-_!<8cYu*}r8p:=WmNG4Db=zF=pj8D4a@z?ySA}^*QJFXhCR+:?Z-*VfN+znr*t|O#PR^YO>su#mbUzo,^.M&79wQ:LRE|'<h9hQY5AcHpfwu=qxXF::_8P.ha#]1bFk3]-u+Y5*6z<l7%1=#0sfgB8&i)8nqaZ791^LidlHK.v:EU'VY,w@w~E4pXb@AciUQ5R{ZrMOrUs}s&^)AZ+glv<wpEqM;Tf@A%dxOWxSsPDnJ{w!(zZzd3VDMy*C10*<579|hv2vt#6qOZS_Go,qv6-$!>Um<h&Z-U^IwR/k:BT8R_if$xY&lBL(57900x?q6_yt}x$},x#J,DEqGrpH%,'DE,X<xs{o3JxhUMpCa)nJgDYBYO8]1?IU<>1s(r9vk+S;/^)LnatHp,YN]NP:2(Hg+*|L2ke|$6Y'O4k8-S.,Hz0=ImlZagDx%-QZ-LP!Y#ViiH8Gk4&x,]Mhb_K|e;*m'oD-E{f&VKd>yiJNMr$V-UCDu:i0o,.erzLOk7i$M%ia#2?sNStQY@fR?DJ_uG:wQ>j[WKyN(MB&I+ExAh/9-qy:>!ij%5lXvR?%iHx:s4}pQAuT9v$)58qm{:-QY&>9FM7~C&AI'zq_*Fi'j0kr@E{zse<gf*i2>93GYV:y=P&i'49kl146'(t2MfPb*A.kQ_tvFmwaX0bf7u*-8dxURSX~.N/eYh|'bW1[FsQrv6x42T,]JkGR8=pTkQHQ^$&?5thxIeY5zZDcxlb,K:^!q47@fu1tL;TZXR*/tNB.naHQp?+e8D4CQ0.C5Np]7^KU+1C!CYbv$[Zx0LV|*^kzPaamoNry]h@_HsNNIB^?@Ia3k;jL8@NI{GD4|'aCf,^2bR{mbSx)](5d'E@x8!T)8C{4s)E2'AzTT%IaJ^+ae[$^$py^T>PYsTk<8Dqx+gkd;9J/S+ZOl?oIA7o;/wQ)yM*#(}4/<1.@LH4QUQ%IPm'atz%Soj3O.7xwR6#B<WWqE*Q<I[%Y<VG518IeaHIt_x0>u*m~9bM1m9HSz9?~*zY/BZ'0[n7y:blPgq)Y4)Q!JG+ci0*[*ch.csv)h9}E{M}r/aoi8Hw>kir(SAY?j$yp@bI1pMe~h+Gh}oj.!iKLzmYBNHUdD(!m}GK_6BFj.moGa_PpgER<s2Und[uBFM|vvb!m'r_5}_-nq1}hP6+[4!pGZuM1HD7KL0^78].zw2oT}0EaC^]rY7]rpb}h|Cm!/J1x9X{Zs](NXVruh-DU-=#9!Wj@efQt|zkn4iuq4HsjXRwDfd%)y7}v4|d~I9|ke^$toKc[J;1(t#z:>k|=S.JXR%1$VblL1QlVUwg|EU|L/d]Vj@0x$fqZNX|T:h1/L=LyxIjG?Q(cWi,eT._~]^<2{D(56by&+oQZgNK]y.N1a$r9_:[+K|[_vVh}.;sEiEok0)vNq/}lT@unQ[wR'~9|aaM_f.B#3faRC*t)GirK;x:oew<FSad!1].f$@r!#mUxd!~&Mxl&Ds(gswgx-UAN2dw+s}QqK#fiOuI#fbTqKPI]k}ox%9Nwm2{>r~=1Lo}94IF%}Se;n#Xg7OrB+~K#_!Csv7jrrgT):k<&ZS@k-.LMIc5-SjjRdI9V44(WB]8pK-voRI3NB:8$IX#U@t_@S2dT+abAucd8x9JLt#!>d}*PcXB]PT]AJ)D%H=eEyfC+;B3,*{dx=/s*lvv-?3;e}VGs}jajgZh%,:UBSj^d}I<'kn[Z9Ha_LcsnFI]'t2Jg7rWbMa=$T9-<LW%Q/#5nJ=)]^]LqDrg%-,Ck}9G?CMt12rog^(kqxDJbgUvqzvY?%Tal?,N-S)[HKu;kR?9!XBhIxe4a#Pctf~KyN[Tk5x;C?!~,V[SK}986aPXQARm7a6gxBC/p')bVG'rC?jFe.bP(RMirhg?Xh/_YROyV'MZrFPk_C3Fh?Y-{R]$7?T2Eb;icOuTzm>,!%rBF-ZdnJwj%,FA+u-B~g#X)byxGwA)'WQUawt%yo__F&zbj@uE%IkK!X14;{j]o)9<T>mz+h)%.1.%}fT;L|h-E/@iw%&kO2q)?ClS~r0&n2bQ?2TCx;h8P{z]I@HDNljVZq'WxIMx&DY#r1xpzxKK>H2A!{t**S,XM2U?y3F#Y[bB4C-C.W&Zs/L8qZRVD!>WK+-LI$0U]ZE$<Vevg3$wg^3kS?Y|X$zMY[D)o/K+/Wyq.9$7f0H&G:yazazW%-PBRflt6}/ux/zPInkOk#+4FAmk$-SP->C5DhvUET<#/Q4T/I]p}AuO_N6$i.Jk&]!_3/c&6EO+H}U.e}P%cKHHe*7B$D9UL^TrxPar5<9w_)_RdTkc4=;WzsY5mhDx44gX<u)mxYO,/3V)wvlSr)G]u0%x6k#LAnKO)kNoqo]/P}J4AT'Qe_olb$^W(X5)^jY@%gsW_W{/ZZ;0-!0sA16jvK>_,kuzxi({l^a2,kt<tgiZ*0oe/{!md6BzeN(g/r(']/k28gpt6(|>O)7H*/%kkkI5>abKkSp{NJY98Oe-,k~#z*1u={k24DBB-=$h:]uA-:NK_^.=6#_hav]|W*vseaI3Y]WOA7A}w*tR&N96#X}j3LgBb!+uhJZImvb'oZ$>!%m;YoY5$[BAeJ:y^kO8PS4!+F;ZcVV[SI,|ph+wp={gjhpMo?a&i5?).!G5:?Mz4Vqv2c>u{WGs|YU.LXL))[3hUS@?9hV}+#?x*<X|jY3Awh9An%e%dql6x@ME@RkVAXP1$b[E/Ea1IM1|Tbr/E:.S,K}D^=0@DI9{5VdX~1e&JX+K.hcKLkly#LYv^7!.Gpa50*Wx.du9^+~il-_mFS{}MzYrGVD5ELjEIj3h70A,(#4U)vw1d$W3@nE6RIkb%hm:/mCRBodFix5>>s.!uE.X*/?3Aby|Cy))(e[Z#[S7@6R:yk9,IH35}-3Qk|4tCxyjZD-Lz-Q0|>7R)Vg<#^fH;2?>.bL/,Z_#9%1UMk)7%jlyfK_X}lupHxOSuMs%$unb!JpU2o3_xtaQg8c6.*ZrrATQw!6Pnd}0@&w]pMP|Ewy'GG2sb-xgz21Tfd:jsFU9.?qwtGm%b!P?hv7!F7~TZ]Wo;D.%=2JM$^F{{Y8_19FyL(C)2r*4Po7TO9{WWX0yb)sWH)Xf@/rbdTWpX.ezUVWN;Ya|lvQU{]I;Rbm2'K]tmXT)M0-VhE):8Z0ibVX^Z]7qF.;yIVNx.Tg62aA|W4lMPyc;pN6-ty<YCi<V9BE^Eo>r.<'UA3NkQ=?+TCggz0-$[{h<Wa$YC._*5Z6)8D@}OZuQFugT,GO$|CJ3}aP#w@S7tPj24loPaq,>PYt|L(4]t=n;a<1K1BKrDSSapJ&eG>EvFg~ro$|Dcn[KRf7s,|gWazH%/UGCN*8vmI~XWv,{E^a_^dMda6q{T#5&L_hV<ttL@.j|EO.=|r-nL)~z)%V<twF'<=!.BeL*:t{_Fqj!Pwq',CqH:oL-v0LIsA>JsM^WMlNw)b~xUu.]Kv>mz[([ErTac@F'!].8H$cq-nr$h8FKyPOV3%6$UPlN!yik|g-owYhM@Afg${v#<9+G2VK3}iFseoTNaB0=!j[B!69}z}N*&}/LI^#uUy,&p}QTAWJw|+]nopaD#~fTGb}nHWX.YNu3bynLP8<yn'o_tg^O{F8!hy++b9z7kN,onXCEuG#wI#v1nTYNc/hs8HE^u:)'o.+mFoboK7cJ@TV'}8H[!#;wC*HDHKc>2jo!6Ap%,F#>cEcE%u!m[E5,9Ol{2(ssRS@ZT{&nFJ32UY<{$dwh>v+M<@Ltd_MB$nu3.4}bq:@N-#Y;*PA?aJK.pG:fsyE=~jE$eR2;,$yei0q@fNM!6CZU1Bo7ux@d:ZtOf;:fFJ!-}TEgb=ot_Hcq]qK4Ys~6o@AO1@1AzE!T@HRdk!,X4}@7^4eV@G!>_ga,o;d)EA}L?0U_-:hl}4XQ(fkQ'.B%g#3MWxOa/7Hx~<*!r#?b!]b9U6@N%ZbkT9VVbh~uFC%;MBY}#P|^Fk9N~_;ch*Zr~07:?#E0X|ea$#SRfj&L',yzti!E9)xja]s&ARH6AsKW$PFY(T'Grr9p'Ua$'C0+-@P>b1I6rVi>jD+o*j@(|1ynNTUWaf9u$OPg0|!bC_p6},qOD<Xr0S9h:GZ?n48L.o!a^WtAkn(@j(iNPJ/jOtm'@2_Vn3$14dFAs<4=3<.N.qy$qw+@qYm4KlgFJv6K<V6hy,Xc}pgZ$CYY%4.SV|7}yqAH:N3qpq:(BGc[TQX=pNoLiCT]j[fC*O)!|TL+&9SMzY!b]n1aw#;haI9N=I}a@z19g2-|!&o*}|TaL?>upcp/lASP:F[;,Nxoko92ht$;cxEngpWZcaHnM)><3>+J@!Vpd,)^2kN:E,S5_F)Ceg2hpm6RnbZ^;%qqDXy$viLOry8;5i7qH.,RTZ+EZ$9(6H@q]'eb~i.4(kI]zf29^oT,2R?)F.Joi4(54#7tiNb2~243-fXJ&j=l0&Nx6Rfo@*(,IK^Y@lSGG74#c%S{nLe7e+~2sY#Y<YT}Aj<S'RLYQ'^e/i0n/<968}#wLOj3t=M|bYDCLy{;BRd7f&Qk/R@4F=ow9+*x=|o1=RY3#YugI.2}R#w]x|D0bEytX-2Z..#^hT:EiXVi9{|$rBqQ~ac,5lug_UcN6b=_7DE=R_Cd,S)7ss|Gj!XwB<$>nrZk'7BKn=mG&?[xm7Gy/,L}f%4Q(Je-kZ97W-p@(/|{w#IRVyBHmD$qZyfC)C~apzp/aYzkv+nSj]#OKMSo{r=&9Sb3OO5u62!XVpH%%'GVquzxyI7tO.A6W:f(+,}tnWR3&K8mgRW_w[g0mhGy(cmqA&ECz;~bXHEr$tfZS.b%-nn1k)5Zu7jomdplIStRM2i+R>e1Je](KKgYe@UUrvG%NBCe/lYdvtrhIj#Z)E+%!OuOf?&ArM_,bd4h_Ja#jAFF9{L/H59{)D-AZL0>I-^*Wix!l5r3Wzm[]X'--Pgs]4ghBc^)z;!KG[U[L$rcv$Y(M=(*@t76wPpaVW=E0gpx1W_R4;i;MU;xu(Mevn$d]/[]yO4!+knl;1^cVK(oT]z0Lk9[/E-vI]xB9>=N_p:m&VGy54!2UrsJL}J^@$~ZFX~&31TC4s_8Vs,.n#)n}:d,#ONsViT!w7'Ue>H7s+]=t:N#A$2X+%QxRmv2Q&*}oOVEwK=4]=evVu|rq@)pwj20}Ibs>jT|2XY1HdQ%%=Y%e(4_h{pJ-*Z.Vh>e0:y}4>_qq$oG|13QNY-A!Kf#vAH;?aJ/Mg&3u40WLu)om#NHcu^AwAzCa'pfb#cGKTzCzW>tQZkw{tYb>E8-aH)ihd;K<HxgWEO53=qwQ)~|&Pn9*W){)X=DlXM{^ydW2ZO6rVBu3J9(I{e(TPhVeUI!^S%IUlRAa6@C8c6k<4pRZ5UrI3x:#_K4b?ejn#KSMg]#|G#-m(Wn3nO-Ut;BC,@kiI9)RB4!oCIrn)f0))+,Hu@'_XYhU/9Lf>%'o0Y1ar#eUc/(_|,E[Z'.fWc,u[~XpN}#vhxa))'.y>.<s:6TT-K(}73x~r(0%@~=*5+VvP4m&}.u_wxp6^d$ggIbpv?yD0V+}Qt.Peg;>.NlH%2OEgYlM}1&6g-kvH>XlZtRkRY8cb*l>/C>ZV!D!BScsk_S=FA:iw_+8C>_2lTS/A+(M$wZ2<~0eo3=~r5V_yhc6hT_QJcWLz1GWvcr_IluszO[Fx$%FyWrXH!/1/e,qnQTCLmflUx{]JiA]*]f}Z]RH>[2^K%4jG4r7@nPX[S^uoY/ff~S]jK!M143=8nkrw~Ce:XhKWi&tHnz{s2)_3#e_1MswN+i^JO4rPU_pps($@@eN84s|'))S0_=<.V288xfmKI&6uX.)u{0cG5>!~PEuStg|Hav%5aubyLz_/*[o.GGKKKPkJ+N}'gC8S(n/y>_3N&!?V~p/UX|cK-Z[(H&G0*K*y|h6*T(Z#hV/D$)vpJOSFc-E)g|IlxXQ]O/6A6e>2{W2Ytp~j.:GthoxBVOBWl<D=<=R^$T%|lEPqwpJrL14l{!^/9J8<Xf%xei1F.ino8a!j7^Q0u2qqPvoQ'CtsH+[OE1QTS|:-12l&Qyqeat|}EBinAh+ID+lrVm=u<vMX~7;f7A]j&Y$!i:+!u'[_p)gDat4Rk=4L8&4)O^X(>[PFxO2jBZ@>WJC5~p0t+&-S.wr5@gdEAiMW<l44^1+F+}*nv&B@JNP1?V;*m;nzt/5-<JVoY8xNN%rz=IowmL'hfu8R.6v2B8!%N%xGpWb4v@m!!MkI*g}r9<4{.X0sSV0dZ}et!OBf,+oyYte1E[-W{N$?hMeqK/WPA_WYHqzgM',}&4>J3V$r4spGW)<6I_m}FpF8gI07#/fllCMk}th]>7~$ST0ZIvw'/Y=nla{b2V-C!%DIlw%JrgnHC)&TX43-})K%/=9EoNn%~*az>6k0K:511@J{G8;+cHUB{_eLcysex|m_32>?Plf-:uI_~x1u*OxBDtC<e|CD6ewMyN8y!!aw9<+sbINzM_1;!&x.'_^5LcOoymP=(]ddec~(1Jj]P8l>kC9SwZIUZ1]!;.]1C-SrbUPqP+Az=Qp)-<^0AP!VJUX&3+xgboBO#S|c0P7;rFW:$gQ/~Em&ztM_0s3,}TTEhsMK)4rcX3>gwOZ5UQ$O_V[ZW/_zQ:8|H;erm=|<$/,P_aqu1KvP}iW'bfqO30,mu$cF9WYg{)gCcGtm+.(<h6giJ|owFKWhkr=:0x6haHzf.G'{GKyW]Q6M/Vrq3#ZNP3)U|_zrT_Iu1l=7'tS'lY&^e9OoTRnObwQo-VBB(%mF{zXW*S$c;,LA~[rx*Bg-<9104x-A78uWdC/Atq^jY7./T?.R<KJ*tL/jfZL2dY^?RdvwHS@1fim2Y<$o1S-w_CDLBJ}^XfQ'f{D-bwi^)3k{5y72}iY=p>;fn_MWSKJQZrOgGQ?pO$}$O/#8QxBeAD@t6!l!n!iS91PIuL6x-BU[ges)^Me{daw1G6MS#QUOkj8hg8C4Ost^PeMpC-?m@3x$D<PIr'7yoB'}F-;twm:4N54y)+GqX7@.+Y1F,_1(@I<+Sa(C:}j!=lId%t$Xv!cQ!(<&o&LV9cgPc:'9#HPP://%4+~g;(c9qwhhjs.S_||OZ}<Qs44,EK$82A@.GK23=K9VKWfOb9#gXqgw^$t%Y/85hP?a$Fitm887B7{?'-TC.2EK~@[Zl{_(ymH$7V!#dYJ_<qc(S3D7s{1GLQ?%CY'G*m^qH/SG]Wb5c?LsN1$,nLX3_}*y2vNxPIYI<#=%HK;joI|,Ybb/*@,tV[LJ1)I,9_]$eCu1~uHs<-JN:])fUpQxz%1)8|:5CTy}]z.wJk@M4LpsSk0E75LK',f>L?e1_}^bmk3|.;a%_.$/iC_xJSwZz,!9B@I.uPhA~.gm}sWFhc_|Z}Iyc/Mm,-VyC@WW@pOAOgZ8.0,bqtQ{#]1vU|Wl5bmX3?KSr4K|>Dy{($C(S{vvn1k%CA5k)Q#jf?Wy(>'i(RZI.%tr=5Ya/Eq#(VPG/7zrWk:+e32NxP@P?X2D][dLXYzg.UJuNIZvhyL+&'b(?'J}JGgcKr([i'7c}x={>(F*wvvdSn;>iCQ4n#<)01_@!S?lb%_C$>4^+kv#ita2VM_|Uu9xV0KVtvOW&@M}R:~pi3!4&2rDvS>]PpztJ<&w,7u0mKQ:)o:@##h>olY$7D#-A}>'}tI8IuJV3)+$X%^6ttSB=N7Yn-R9#*>('}S>mChyPaV,Bjf>-pC!!OhL4k7{q$$_7u]JorK,RJ@UPvxfY,42/}Se*ygP*7E?9-!U5OBx2Jc1,kckBnLoSMbs{i8_Q@RS45^'->re$ad3qDV(z%HTi>GCTl;B#NMa(VSzsO4ei;]5HjeHE+c_hh52?#ZrNB~ejkUz&e|GR-V.j_E/Z.xwbSMCn'jXBA*R&-]pu'%WR?=B~')zB)a'Pa}%z;)2!ufyb1A}z+#7ln5_&!uB846>N5<<6;{[f}N^Vxt6U,hz}%b94-72[a)]c5'-=fKf+eS}:9XV]oEpk'?f/AHU]-D|BSpNAmD:;IZ&<Q3j{>mIQr%wnMeOX;GrNh?sqsU&+O:-3PQ3y@)mip)IptJIHL>,SaHu*x(IlJNy;-&/sMZ%oKFMQ_I0zpgp74001_bO*+OCnBA@1Jj]P8K(0!D9q(j%wrcYTV.&no*7Iia=,dCUn4'1@Zsp1Y[#{wzI:e=8$+?y@C,}}l>{T)6$C3Gk=.Wr]fZO%l2]JNn9DrEktcTkKSaz9SG4+xh;6TP#|+*[h^#E33c6p/=m4Kih<UbA<qc{)<$K^^cw-X!2I4w$|H00D]%DSh:>7S}HY^)'(/iP~:EA#?Cq9.8YF#79z%53Uvwg9V-ig44[pJQLML4VqYCR<?,kDrzlOLLZXJ'3&Cwgc)iaO)wIKCXa9&5@Jph*u.NlRE*S{Dqx{G8wDT9D3+$hC(c)[mUu0?hO4@!oGE|[lOBb;o-$?TSVS|ZZ>j%,Lub*'2n!%I4L3E1#,_={+TDIb%V*lwRf3/=ThARRYl@q&|(VZj07~&xx/&hMU#0u:#H6Aaq!Z&moO<X6=l%Utj6a,dS*U1:M{O@E,32P%S1a<hE6mk(y2L_)[b>HD$!Hccud]=qg<(L82_[7Zxaau!J{|Y/eECtOa>%]r#sQQh+w(*-b.YLOIjzS*r40jzJ-Rk3y^W#r{g=4A}cp_WGUuYCT.q*/7[%Q(EnT/,zYL-P#036e/07cq#YBjb]Be17miw*52SFS*S%EL;>NY,/f[xK%Ui#0FhWb0fMpvT=cWp#jOxU.p#_piOIXN+&pn}.EbsYitP(GA0>=|eWI;r]3!)?BN+Q{VnIQ-;g+rKyBS7jHkuoVtW[XfH*-TQcZ|/ylfRNA>UdG.1!Of7Bt{yZsa;!XE<pe,VZoiJwRc>fbW<+ON'$ZEAs-9o@$RT#?;16_Xd:d'ksz!-rUeS$N|r}Pc{-]t)~@Mv6yQQ#d&zPu~f@I}PvLoa[>Xy6P6VGgqOyl[.zIXaA,[uC>iCwPPn#w~g9;hY^wKKhx2^m{-xZ#w0@}5A>^T[c(.:+mk*{lAD5/1J#;4VVQ8?R|[_r/rmEG(EJjf7qy:u)zzyC2WTF7tKtO]o*xspaC>K)S%]h8RKOLHXfu#n-#nv2|9xh5t^c3[wTXkE,97e>]?gk&Hm0uJ1dIUKN;HapvT/8mT1{p@J+N?(|@ueWq86'@2Ml$#8Wxr_!hO@jm0.,]<S/L{0TG.Cj@OW?VFE~uQ^ibKA|cMPoG&6_TT%eCA9Xde#qj&0Rt^;x|bO#e>rT]blEH8tb<b/7^3.9$HC&/SN{h5J@f}_0&KQSU+T]j%,c0!!:u59l+J}cbA%XN1;?(k=~v'VEIisG%>M]Dts6?uwg-tE6a<=MoPI?EjHfMNl;<:Apy{<q:coVH^V(bb8+qjp{HEtpBI716-3f+P_yv-Mmr![uiZ&oA+xsl3INSkX6>:X|r,dW7#Z>@pNtC;^H|l381z@,#S=9Kil+Z:uo2jjft#}gD[M$qGX_0dJe0PWzOQ.S'O1(rZW+.05i#&|4OdC9L0Vys&*O?7'3VFwt0_ApD'TAzS(bZI<hPf8K/EGmi6V$ubB/f<aSl'x27Heyel;5=R]Wlt|]/=jMEp[)6P.1J,!9%]6q!i0d/6Sl5ua'i0[Z8<boNuO)(6aWHpg135+x)]}L'PsX=T79?6Kpf3MNV,DsV'&W#xhq,|A1|#^V!qPVsG%dbRQ|8q^KFa]rvWrs*kH5'mloM!A:9#0BlZrM.(dF2s1BJDJ.6GIj#?,C,7:)rgOeJXS)htRGu{+0Eo{>Px|3P&Tw]$#C)}B3Z::M]|rSxyo%|IKv]-y/^HE2Eck<:(r|C6(|fbkrhl>fj:Wwg9|fWeEOq(Fs)#CD/f>YLCu~kpo~WgJ$3FeDpKfcBgnI6*@:Nr>AERM6<_c_:@t$TD0|){^b#buh]@]GsT??SulP-Ec.![<N8@Q?Ql_}k$t'SK>wuJjPid.fe3@/ML>reUt,=rB1W1wervg#ylfnvubWVtmKcL:qqdb^}8H-7l*WH~l$#gf|=81krm'h%6;V/ytcOxBC0YJ+z<=muR@5MP2~_)F4cxXE!hsNY-lQM-]~Oh<zg]S!=Og|C(USWd7(n(2)]0cm0eax}moSrqmiXOn^dgn;6JCaZ!N$C-go,cKtUs2MukoTah}n>2bp;PlK(2,h{^9@S2Ccx4pcZ;Pc07MR[ceF0ti!]|9=@66F|o'g?VgYva+oreyO=#*@tS7m#lJcP7Jwv01!{dR)F><Tp9f2pDH~<TFwvnVof4ViHgq:i~41/UC6HN8%P;pBHy^ttbN!sl@7Nt3&qMDh:fDGX(hr&mPpVITF25cZN/n-Q)a''>@gLIlr,1rHjiE.Z-eeYMdRxUg]5l4,Fz<~m|G]5i:|=m17mY^(FA0t}|Of2hPBh(E4nJ7.Bb>A=R?lO3?(1&e%Pol2{?HnzK>K_@IH@._=guskGB|tp==2^*8tp_,&z@uT_F2A*^aOOm@_TP5obBK^PmLxFo#l*n#p}m*zw==rDFtXC{|'b<X9(E*GX]v^f+|&P5>Qh?,[hwBiZ06=Grc$?}U^QrAgbZ,&Mqf%nlqdwj?fP]6:r~s$T0&@!o){>z%y7VT!vJ5,iR[N}HE@L,3;_k::TSgOu!i($e,3'$ti@mCZ)H2'sOk?6-#k5N&.fBCz#HB$I55/ncK8e!m*mqC|%OI@LiCT03S-75etym9}))a'/2lD8KfNPB+<tdz=J$e}6A1F{I*goH4vgh_<mB%ka0aNs{qu;BaxT_N<0O}=zMYso-opbz*Tj=%E]~%l^!Cv]87'okwLyTS]Z;kSq.)F3tXm$z&|np[g?}^6P]1%1[Mw*IN<yq;}vh*fJ8O#ay*@}$h,(.*dEov.Vi-O6{(6ceDpVFT*a{Sf88rzw&B[lnzq0.=uFN.r{*K1C)y,t{'!Lk|a%QgX$yDo)G|43]%rc;!z*<oQcnet!o-#!6%&0tdKtNF^|IVpG'Bi4#PnGa'@8.e<s^LCsv$!]$uxKpa1(mWvs0ddin8)_mNz@fb~g2WaVUDkwP#%A[:Rcvo4<%,@G+min}vR1jX?8~dEdI7qE>}HW#~dQh19g-@<2*j,q@5f1Bu*REe(p@)~V<2Syi>kuxc,<TtngYdoK,,QQhi$|sD@}-Vaw}jF'NcinE)rjKt*!UT-GFw3FfuG?N]|Y3%-mO}'7B6eU(%1_!ko:jnGYd;7vLLKT?RM9OJ$6$:PoTE4r2%4AgS$mk]c;jqy.Kz&>kM<R3th.v{f'pd'eG^yCUx$YQc&f?3+IyX)!JB%;j3IvK/5.W|jjCyov-e+,+tuMCeMpiP3iBT+XC4sHeQ/6?6nD&{@)EE?dV1zL75/hX.[jIslYM.w6UBga#1y!#c#q~ao<BZOyJnk36#N*H<1@&7CO.Lz%zSx%#1DGCQld{|G_e?H$?6A?tA3OJ|O7si&Ek%5VcyAECBxO{rkNX{}}2s5pyA~O]Vh#k?rK;8vg{V{Gn+yh)E0KyZ]it6MSRc;XIQ;du+MA%<>lmSe16[ya^(4a&z#>^/z]:A&D5m/PpNFO3LEkOzYV1We|dn2^hVdB%IqpU|nCYQY&tnjU^ci{}}5xGABAY[q&lLFw=_%mO0s#U%G*5:GK,!H]>-lR4<C4VHG%#zQEyW,1!MD0IkzdH2]G-L@9$'CTtK[k6cT?e3@/G+,d;2/-ei+I$hEUqpN;|fm<{DHg|a,f@ELzC9%9:INJc1tBV3qOgRP8qTM7/B^x5bPNz]qqCVHX1jXqh*%u1;N{314]z/'j]?H|O2=oar2e{fBVItecpNs.n|'b@BqH.PPXXr8JJm{[$<VLKw^-XzR<Ozk[!q,od$WO|F4r}aZ,Ze3nE3#EoV?c@b@or=prk%xbLq%+OvZ[BSIDaXAE.CFty$0;u<.Wl#lRUc]wOnIn9l54UZTy>J=U:1u^A2-h!H*J#/sPFqDw,b~2<9LS>%j}]zgfd*>fFa.!Jo;}NE2%:xSFsILPR%t(2_&s.1aY=orEeg~e{2rQJ}8)0L=uuQpE[j_VcjbKg*f1JezC:MrH?JWzzp,v{CW{se66kgEd|u.#x%3c<T|tW<s[:kx(I'i#<keyHkNI3R8^4e<lhAVSfEgemi@}-!;P:'4)n(7OzIx{V(JNj{hOQ%qx~He'!~:[ai<Pb;z0tKQR>}#Fw=fY[>3UBZs,zx?/J=sc=osq+x_a*@?sRnz'h*G]pO/]L-wklOZFi_qr^J@%$g[/^X/da5^7KGklx(($VY%X:3%_7e1x$,W.(%w#%'$yyJD(6dijp;;<nk4|GZz>v;5k4$6N-7O)8dx9Dyj1|gvD!l#qE6'!$$A-Eg1eXnXQE3MpB&Y1Yg2x*b0nQZOq~3_#m<>.zr]%[IK=X,5:BbN9VuY1/]aj/Q(QiKf#[@ZFN2Kl|rT%v_ieqKyKUB.*PJ%Z5vd((D4aNyvFfxN.|[D+}gDU+tas'>yF+L>mZN_%7yKsf)_2Yv6>5Q-4WjFWxNr'K#LcPoO'g;o/g1)Uhn+2h_5X(<4ws(|$9pHMn3#{St?}{g5(<XQc33AhL|F/{5N{uczb2}/KsT^v#|:)FN7VbsH(2PghZ.s/<AJo2{0,<Q^JtW4hh26l<g>Nhq+0Z7N#*]iLn#l7*.GvBM,kp=ofUq!ett5(woN/1JaG'|9%XBa17LgKl/Ur1sYHZV1@(rzpcbyM.c!7Na{$}G,/f'r?NK.HtQ[>a/hDw>|!V(G3Z>]#eGlx7S)yx<Y=wB6&fw+Rcg~'Xv;%5:)a{E?J7=|g2uZC*v~w~ySdmq>'OQX5]P}}SZl;ljbtv5ywODA7ox)Qj#ON.w-kJrR=lRZ]?aVS2Y0=]|d1PYZ?-h>]%xdGub'p8aYGd-bY3ZvgvVDx9<FeK_'zyA!?sqObY{Uhby]^k0!F-:f+PI{#/8}&Q<kOc8mR!(!H}1cO,dGW*j_OgyF%PJ1flIPx@peii3qcLq'8?N:@5,0<4?OX)nTL[{G'|x^k!(d6T}s@3T$CE?kC8pH1oynj%,>AM)Ia>[?^|rGI:TO#F0wu.u-f$Ws;~@:}mBk#ddZZs{?){hKgwY.%Rx'$C!5Im)J]qHB?0T)^RX]DK)j|W/=}@&f=5Rud99%M{cn,qx-/Apy('saBGLzAi!V,[D}O[9feui^L]D}Uj4dWma-ByVO*]jj3ZNB)u+-1|tp2t1sFF|-f$4'AZ7WnuN2?/}P!dk#5PX;x~r+?AKap@K55C,kAf0Lit$?:(9eGE,Uaz{;}-(E=7pbaz{/.?}^AP^-NJNV#8I_L{4EwW:wc5e*M90Y1LIm#6Cj|AZzk4dgF|l)<{9}i[@H2E)9W/Oc&~61!m;aCNu%T-%#)G,;hFGeGcx*,),;P&/1d@rYhYt%hZu6WU2C$-u(R=xR$}E;n8y#O?%uWSlPTaeQcbwU,d!5Hn}f9Oi6+.KbJ#OdE(kiKKc!fcDL?]qTr[zjB8Y*?C5E.TmL2|33Ao!>9~_Q1b5bD^?O5cPMwX}<@O|6x~Ve|2@W)zR5{6$3*2K^jm-SckBoKeh=5FxPG1f|UTE{si<hAB,fG28e3Wf4Sa6'ti^Wx8/cs.WaR-}g0.QH#eX^z5>/{$k>2'&e/~%2Hqpo:Rs$+|r)iQ3&$RK7kn01>}C$OJ9{#I'ifjSL,j_*ybb@+7De13j*[ZI:!F4u@a<oZ9v-7kU|_lj@AH.YlY);O*w_-8}<Vp,M9P_RKCvzTXa%>vzw7^ah3]j_1OHre+=n,;bSC&OSl7o2lJ)70v2ZwV),Cz.<XuPa+|nVz/*sHCC'Pc.CyZs_BtFs=pb$1rOVD.K|jqDcP{;zdz@XbOm7GfLSyG(Ry4oceO*_bBlG0:ELboRtXzg-oz!+].$:#aZHnc3|'OH<(]-X34N+5hG.PwL3Sayao33}q+_Fbm@oOi>?/P{UTfH^,8d]#PL$>Dr&|6qPG1-Y>7<B@n%5rr%?NV%^+?Nrg6D[XNscXzS[EN*#N])|Xn41=/|R6j[BmT<<O_fXpi{)X4dn:w7Sq5Z/7{z]j<W[HWqzCjQD:VYLNPP{/DCcSMC2uGQO|o+~ro_BIT79Zwg]>xK?%J',z.fFO']8iB<M/]<*#LBMuro%Tjh%s6+xIZ':V1gHo^tpA)O|NR'03CM4+eY]7LB)=Syq{@!g1EqTX)%N>N)d&~c9e$W=ZFJT!^(:z0;8[=UX,oGi%)V*<8[!lm-xa?fhjalFF!D)jF-NkU^-'V)o{KGsN}%&X2Et6{me)of5%,]5yT7cbwvpN.$mnvKur4'2ycs?fgx]>|$LGw(ra]b{NtUut7[0')./?e!,r5Ifiss<xK>DCIGkYm>l7124#AKgQ[Zh+W}E=u{'68nP[2V#4=U!>^hJ&w[P?i{7ccnw*{UGorAUh]L2#OF@=flh'$Nxg}($0yN>j<fp?2VwI,$V<=TLYsT{3Bc$<X7-TzxM=y}&i^J8oNHw1(qV7]c]jXeh[Y3JY>slhbc[{<aXB=MF:ZsYyTY%G<cu*A'}Ma#R}'TVkPb0La){osO|_fovv+/z1I*r*j|j^R=0U|_R7v$9Zz8K$P/CBbI<K{Ap.JyW?7&+T;u8|wg)b.>{tR,tmBI#q4l:gLSx}BR|eh|3n!rsp;^AOf}E+AC11frOxTkBoQn)BB,fb~{Cc[%FA-FIF0EEwjt:K?1w-fczJ-+m?y#F'/UX@qKu}*b@-o/VAC@2a(?rvW#KB<f;<+iK/Hy+7iO:/n]Hh|Kv)UdB;+cV:B>k@/r)^.xfsar3y{isFJq:n1a*@@0Hu;@;1EqBI_idUL}}8-ctoFDJI#;~i_{h%7UnDiv[cTl.)E|A6Q[97c@Dq2EmN%9$L0%_|>m)QoUKY:u]:~}Gh+WUa^YWX$INE'![1#&NU]G}2wpg3V{Z;%Q4&aku;HphYlU2]^orxM!VxU+[#J2M9|4D:#R5#/&yR6NjDW.x240O8D7WyxD&p=@Qk_@925zQrbBw6x]t(#q=ajw7Xl/H>jrjF,A.N/lCl2b-E2[}$nSN&OT<E?Rj2M99ck.?e[M{*no<C*;:$FZto.DA?_c385V@)EP|461X&];kc*d(c9WJzk!E8LSn}Ncu@Pl=p#'2zU-6&.gb-K*^{F>g}I.3pPXF#7<[yWx]AHK%]Zu$TH0f;TW?oZqv{kA59^0$/OHXV_d+Vn)-R62S.CvD>VPXIiJ[f$R0}|/xpO)Po5^(Trcl5eOHB7!i+A7/8[jZw-1!!ZSd*H{K|&C:6_$,*;Vb(^HMIg|GPg|/P_Dy8{+d}o{?/os$#dT{j4svid/o9hL[5#=ke5]&0yl9hfkkvWd@A6}Z71AjyGs'<fvRRLzN-/o6%f.CAxE_{NsOzvvzDLp)+7Q9GW%1?RJvB*;cPLdZZ/F+7(T0r07KP3Ld1VnCkeOWdzC>ko{>]4umed+20}k0-QE8Bb}o.;hoDh+0[RJ0Tlr@tAox/<AdtvzniR@Y=b?hRr^ZE/Ubu*z@t{N6h,BAyN]n=,;];)W={N3Ky>m.2Q>jt/D+N{VDi]y)wZv>&lI'F(DB6@d+%oi@adn<[{w*H_|g&W7xA:kEcn9s?Z@(OZ^XS0KYf8SbINU5mL.P5G2l;:_6^Am&T.Tc+A]KMi:I0p;7|BKL$0ADId*?w0I%oBWN(*E(Ve*5k/HTWX@Wb/,a|m$skdr9Z0O:gi*kSZEJGsTgVoGF,B#Z$#97.:6>NZ0S@fW~QzWx-1^X60i_DXIJGjdzN]'se=Zjf$?1>Cqw]Ukw}y0Df<h~vpn8_1%<zl7F_SK/R0lx2fO!S#Ug}*;;&-T-%kp:;:IF^ok]-/nR,%hl(TT]Mg>2l&z<*}r4?ik?#AKd|ES},$TE_Q)xwn0]Tvk)L;Ul4Z+Lp%iXR$#]9DyPBV9CrQ]MFW+d.-w$V)*]Uf(+j_#FV5kDi8h8[yD7TfR9+9HpvTHXWR%b.Bdy@Ew(30F3$yPe_,}l<f@~iy/?W^Zxeq.9GA0mI6@bu/:;H~XBuuEn>VSLDx?W7#9I%&09{Wg!+3F6$P@6>H^IFCLMs9/0ikcJ/[ft[lE'x%x(&H}nBT,/]7/Z}^PY|(?y^C.wsW%6XcdEyz9t}6Toy/D38s}9U2K/kOe/yYt?'V,DXr0yF]k]ybxv8Z>u+<s$jnGe}T@b_khP>{qug-cEVZLn/UW0-mpRX}Ci1y>K3<n-nNJo-GA_wyj7JeeUK}w|pQVE.A,L?o)z3-ZzyI<Nao<FbRDt%EaVk{0lxD@=9+5u.#W={oNp'gC5<$fS#f99=PWQ/'p8La:IgKJ~8wS+yWT$sV%,__N,kLCsgS@^<]DRz4>K.oeZWG*vAJ9SR={c2qxE'I9[a<_CCUAP_U#5j-]w_}8_e6F0srEifg7r.*7EYi7/zLg/N>5)qy@#sO@Yxz^>h1W=aZLj?*x{_HoULz.W[^z+AU(:Ul#2Xf.vEC+j?7hbr(/tSr-01Pu7}3uIsJ_iObok[iym]p,7^R[QgGmC**Ba??3WMgb-k1Q]1#w,?md[x=%AOU9n3'fAQZa_dmwnq:R~!,M#;JI8y|e}RjL/MWVVLu*&Q$O}[ZBB-T8Nh^]<(9O;ctOe0Es$ti-cH9bfkNhCCMZp:>.2l~Nia;0)gikU_dNFGW@NY|zz3PMkOk.&q3cU=,t#{Foo}89^aVq;L$P^]9Deg'D&v2f?H&j:6}IyN-<O_J$q.swySRoi]_G2$r:)Y3E{NNhaHL<)'YzGzQm@>bYPQ$T-vtW)6Au5c@$n>^oV#S]i$6C9=M)^x91>(]Y#TH=o{DP;9$ybLrg[]ii9Tv!wY1Hp}OHaqG)Yg[.!HPqomZm(nu$|i<lEsV)3iT}?%>(A_Z.3CmNubPX&T8qfg_xQ#[_kiF^cBJSJZP9;9}kYuR^)$hn&Y$!'T?sL(}CMc*lA3ET6->qMo&$ijJ!-/UkQ:~0'(!~W7+OGtRC]f9)2d5g#(13p4|.Zv[U,Gq(t;e[ntuS6]9nBd:goWN7FOj;}?suM%MDIPg'2Vk=0sL[QbK:c7q0nhkf/-_o)L#WACcVn}4dhDDxIjYt[e+$UJO;=c^g%[S.Cve'e,b:AbC^=a^HP3KQs{axy?CM&j%jp+aYR1k!,c<Hc48m3T&'t2^f9$T!p29),Rq>JV_h#dQ@7Ae(/z2#=({]PW15<f?wMAf;0(X+dY1(8ZP(YDk(mzv[n|c,UkM$8.bD(&cOR2vCw.,iBPqAgh~f/_GQ|n8$^j#D5?U}aeF|s$q-tM2YOF-<rCm19jlcrlT2Bf#)cKw$W^lj}V'nS3=Lmv6/3*/rM=|d(pJ-q#y4@01e[#%>MC]Y?Cfkb[u;37;2{?ZDBo_^ryGuKY1kRoLL[Un}ZN<=%oyDV*'<(.k-Z0Do_7G(1p%,u_hB3*=>oK4;?7YXth9Z}iSqN{zOe;gVJuu'$pYnr(W*M+/eeD-?E,S:)$a4>N6XOBYvvr-LL#5J8)Z7mKX!(?fwm&bbdMNB5nb,PVo'X{|Q|KNegi]a0^6c}T!GaOP/BR2yI_~kx:4<3DAz@.;@kb%T%?M/R%6/)ppWOx])IAn7ij'@6_|bXJG^?B;9Hr@f12j].5yC0Bn52[(7%0L(+$7rX7n7'2k64sF#Oc86H#bYkoX'hLE*G'dLZ|n96gS:@fS>WYCah>tWkC,C1G*dBqv;6xot={0Uyz:QP.wL^j$?B9xNGxuQ'Ye%B|l#hiP$oA-D+%!{Fw-V^Cm=C@t$]uKQ18Y4)Ih3*M-$qT($;&/^$Q*u[/_XsZur]J9_offO:cB;v,UZ>Dl4Q-_#3>]BWTi<sN,kkGA)Q.RSmzB#hzxiX4IxSj'yW@fLOyfXWx(=>%VuwG$$x;KyBC!hxxl.n[]O3/mm~:pIQ]OXpJXTh&*9gBi$}r25Lh^:?C7f|=Wr7QsNI#M_KyYoqfWE7Fvy_wu?]P->3K>8lW+XN8istu^Yxf7YnWH=Ty7o:Nf4K,}1frCpFMkVei*]}I|3$6}!}Vn}[}BKix>-^|5f0E?T~:4VJ(Wpn-ik4fcDM|3CU%QNq$.m.s12&9sXmv0rO%.?<T/}t*K-+mPS)l/fVP)!T0He)4tRj/::EI5:gpv},QV.E[6Av>B)p#Gq|V%<J*:NE]oM5}Ew!DcprgYl#cB,$W1AJfnQX,fv[26hN]QS!c?&yCQIBjmy{#CP$jWi_rXE=|0w@0)t;?_Z6vNg)b)Qa*6Mb}M-/<'HBkqtoh0l{#ap}Rn^jX0q2C8A.dyx[ghR<f^F+)sAlLt+LOC:/7Aw?R!ZA6%?'MV%Y?SQj^X*f&ZeXwmqibBg<A.8n<kz~cMlvNdIibirbDXKd}f-31rt$T6<_v:llS}Pnu$?F9krs|Vt5AA00B%S#Dz<b)q$u>[T%]OqK<ES_EA{PA,U'M:Z{]>D/5kOda$Pb=l#:x_;/UU6xynwfd,j|#@wM%*,}soLA-?=>hQe79@AS[z>BFIb1/7pJaJQs6/(_Ln$.m-1+u[LC>AX{_Z{9c,BOVQmp=swvK,0'd@j%UBr9er^Y#[,+LBsZEozkUG7=]jGo_{!3O,mg5Ityj1;3!6yV,WX-,vlb19)qf|tGWrt=-L8OL.2}:)bpu{zOU+mDyD{<+s!g@yTP/9HnQw^asGAb}A]@I@tUy0%9ZKL:)V}1J&_(gQb0FF3@T)2lAGP00tt}W{2wFhiTBEGSJv.xqy>Vjvvi3vu]=.XT6%H*)~In-UKdCFrp&d<OIZ9'boJSq[,UC(y_t*&gC|5u]O{VI@QiZ&'7(tI=?>}Ga.S0fh]wf(^3C+(s1RpQ3*'^jK(MWbeqaEwBO$]!=%a=n:h5{xsJf@nGi]99(ko8j!?.XvOp}{Cd%v>+GX9%[QZti;'SE_6WCZ_K@@de'Bu)TkS?[~L9t+}yP;=uFcx6i1Hta*]GHBV_{,Im,Zx.;a%mLcKrC$n?cF)'iA)'QB6ra*cfsB&94:w,cHM05K+>;_(y>m(lrgP2iSd)Mk%P8>(Ff:Dhnj[dFDQrqVKQ<?#l^HXh(=Ok2.}G{XKdw&-QOHwGsQc8d+0L5'(^zj*pkZdTW$|XfSg[{EAz@bpfYzTl}HFRLito2/6?gfEvT[ELMwV[;;&j(e3X@8|BWeQ8>vp9JrSpo+{XA}TiUIi1EvP;-gMl3[18f0>'kN_*9s?aX>>V2ph]J;[pNxVB7B,Tiop+|o(|5:E{Nt*rw/pje}Woo$TMi|Ku(b}+$%$3Vf:q}S>u.5gv3*V)3lLa<!p=d-7t8zuUhHD3k&{0>frK!^c@zQ.yGTKUc({C|$$>[U2L8-a%4<w?5T{0U_Ki[_wikzgq?5[^<E4rzn^#rI(t&-obk7{iE_O@|BI(&diavg4.'<wlY%P}Tt0-ox/b-t$-ddF>[sTWG%Ke>*cpoc:u/YDWby1^ehJ^ZoX&NHglTB(M[9A9:30~flDF@j[9mxY3vNY)6@_.RWs0dAB5zuOO.Ewx-h:WM-r_J#;fZDYCLcKY#$5~L}I8_gsd7Nllia^F;6CX*bQE2diL5W-*@,bw_#OfK[FwJWSY.T(#ae8aZ!o2EK;939=2axs,+vonMf>wg65!De^,[;dYX.11eH>$<eMvgTUu{!@?$H=2$Z!>WH7;GZ4'CH{'$@t$vK(pxee_bpen:=z6+9cM4{PP0}nx#ELh*vX2ssTE2()~?hQG0Ed(?5zztigb9@t$TJ|#kw}u_Tw7@_|Y.NAN[?[r9-}U.xmN]8^R2sg^xS,I9yKAtg1qP&gI9nb}8[s^Ew3J#kFfQNua!BBjxA0;VEr.Ay;[}#Z.+X9A2+Y&I{9gT;Dz&TLT3*]r$+A>h[fq-jZ0U_a{_-o'<tuv/s?&Qptfas8]KL8C0jr@ezn0[8.*)GGDVj0^#~hY(uzG{oUmPD<.6V.uQ8$eQ=F^efJf%UJ?ee:_5xIT2E)$p%Zut_dO1auONvgz'2VHF!5>@$TJ)v(9@g5P.YRYpsaw5)9n.)pH>sT;C)6(&,s~:H8^d]F,R0B!ohLhshL|(1]diW<vU('cLO=7MDk[XrDs3p<Bnbb'tJ_!ZWBTp_/@7Hj2C#<fGzb4yE;$Evf,)8.6;O(hW^Vv,Nxn[)|Zn=LO>BY%:18~-M{d07dOHV'L4-AUwP0]{#GWcNcFx>LxSz3t9M)M4;X{OO(<29HUYE8Zbg@gNc|rm/$'dQoEtu_D7GJ,Fk<tORTHNo&3|(RSX)6Q['Un}j?eJQ&@!$Cmo(cq0fr&Yv}z;zsDWU_(.4T=%z98Lu3nA#FFeTH-<,6TcvsdVq-8Uc=v[U0IGuyvyTMAe|b&X*q%'f<aC?fIRPw.*f0utUD2%0X-tk}~[HkmvbSy?8Bl,cTQ'/s8og?fYcLJZumSc2XSUu>4VQ?IqC<J;!+.(/Jb^TL/AA>#S)H?mksYy/{Ulo(qYKr;RIf}>Osms6iFlf&9>jOA@{ri%2TyS]j0[QQZs1dqX2{[TMrp,Zx.;J4/y!h+a_5xHE}k>7t8m5UtoQU6t$C'!&2n)q{k%)Ss$asf3p+OqfPb57kjCH:6Q)4wvs2YPBPBz:3Og&3X/({y6t(@pa>MkELU&0D[,^Nek@gn<B&S('zO%9@=1Vg|V2xUf~g+<I6Ikh*/J~93qz,Q!tE3^,zt(gU;yrg6D{cE-uh?s'7vmZ7aIOX3QeR<qCc&8si(XOrm4S;6-II#;o[Po$<@pCI:{m8(qJW.SyN+T-%k|.sXMpx'(h>sTqr%lHEoKV1PUyM?M&WNXz[0rb2T>Hb.q,/ll9I!8S9gv+}{J-eY(+rc&py6NKrJzPrUlP3<hC]n;1gid;k']WzEphC@!y$gtRnB(iG8!Z&b,4VaQs+EHEUlU=Wbk}RpN+ByCa-#KS.MgeG[*K/v7-tD0^JNHVT-2xo'([K.Q!gD.vfoz_P=Aflwgi:y}b4jP_wC=>Ym6P.w>c))R}x*=LH?lw}i&*quLq8^9y2+sZ['Jb}@t_|?06=Pd;.E]s(gCIt(3-CuWXw1VAjcVAW(b:d#nNLiCP%aQW>Jwg3;OSF[5:jPrss1+GSr4blQ2yRusAAbE|dk,+k_Y?e(v(5b@@M0L^p<x!6~KJB}cE7j>T:1bfx}rtU#QVx~!+^~)3BI*O1~8HqI2l&_R%tl_6&~Ces?RnEt@J&njd&w6SQ++|'vNh*+IePWp*:{5oz%6Q[Es#!^aPE|}+^6Hy@MnQXnfM>VVr$wGA}^jQj-_s[?ddz2&lHDDlK,!%%6e0g[x?I~F@S6_wn[#hVrWp?1&mI[d:%d?8uNzCylyjGBN7S{*?mOupVSdptB)/?Hd3BNYr-CTA(rO+p^%,kFV7NnU>F|;.gk8x!'r7VDIV+g>DO(N#e~pnvrski9.Ao/&H0Q>rVw%*>)xEJ42#a*lxS{o#0Qo)}*5#pvUs$+u<_(z)nNCMqjoibVrG,vA;ew*}<g#&JgR-88WC,aR]jj3f3Z}qb1gCQq}lr/L2^$_*f5kKF;2j}jj0?LC%fW}G(hgVTwP9Ql>,]+X%!,&Y+1LIa5ilzyPQ6h+!qEhhm>BXU^|tm0w(|Ws!5}iJZ.jt]YgfjoE%i](F_aKJA[zDf>3'8QV+pz.%et7ac*lLo0003C|[^g#}C7ufG/b$Y||y_6&_#i{35d/v:s|]+[^|vHF=AMc<7No+<Nw3#e*mYz3{*rwi%_ABf1/Q/%[T3?6KY_QY#q]A@D=gj0i8,:U-dL16$:{UVLzm91PO%H_#;z*2I.$xqP(Viiw{4lO:j^ww%n_*N*E[R^NV0{Xn]f&)Pz-aOn%7P8uN5ruYW#IOO#JASv;n#4W&&)@2a<haH=<03S,os*KX0.a!6.??[&h-&4j&;OJd{=>NTTEA4J/J;_S?aoTI{N*e@u#?rS([|V%<>b1OfyIyn0Uuz!/h#RTPuNog._t''8%v38?2W5e&!tV,dXr71jC|r70PdmtbadR{L5,bvs%=e$P<*#@[YEFm%+Q:%ap1v1{/:n3w{Z'),,*fcM85@@U?X-^)t_|4oUfbcDpgCNcA.xeFMiEUu$T%9Yx}4In;4pna$abl<5=tMMKYxf/6kWkm#A}H%MaysmXAy?d3gv7}}_G=JLzTV!4PxU?6<a*EBWBW6a%G/N'}2v5^&2A9hly:x?o.NhiY)!ATSYrQSy|!T_)_P<i],ixNThO,HA{#Y&xn=B{!EE,fQM*P0FI5t|Y!DX-fr%N*d}2P2~2$P<-@r]JoE32]lj#qwe#_(QitNZ)_.B|%T6$nQwYF<=P-36B94A}r#Rqr8B,iG]y5}?@rkm^7sQjZdQ#m(3v(%d}I#kXE+SMRhkl!~AAOSH&=R?*QpCAoDVxJWsQ*KgV[^4V_r#T8J/7&),d!OQGkz|7D-qGVx_}%eD,1J6!b}j5]xEIch7D{W{>I0<2b'~NA_HXDT_KatN3pke+}O?<[VBZ^<m?6AUJ%A;7;XVh;MTFe!8Tov;uwv})^on:sy8/relkRZtfZZd}Kk,c[tefHOBQ5TnX3Zji>5RMV!{5VYhx?l72!7$gW=Y7d7R=c0[bE/c*vThgh>Gw_4%Y_/7om<]$x23BUu/{g(06+r'Vu*J)dXeQE^#u8-'IccYY1%s,;8BuZfrO,59N.=rq97VBeG@W#s]Wr-u{Y:]$tse<Tg}8YGd.t6QE?lh{Cv(o;uGo2#5VKigH6T[MWto(+<S<nyF:Kg]j3025P%kz_}OkvNbYE9,Y!6XmZw;TtFhL2XTLFb0EjmD0Wz]CqWyHQ{Pq!SShz1+Cl5ucph@{a@(AzUX@ZoqVGTR^w)@f>wOy!>n(HyT[$YV_4d7wl?92.zc8^kk46ayxxASfe>Q[o.JS;b$5NPK.JGX|Kil{#Nc>+GZ%1/bl.?]TzmyyM1iJw-0jA9jUVBWiUlOJ/%;Yrd~+9]s1/Kuba%4_qVgo$<?]FhsvONY91FI/Kf0d;t{%c<*NV@3dS)7PsLd,IT~|oW;H!uC|m'|@mT!^#}U^_*DbM@ew{:sP:Ed?J.F]:*l9on|-TM3gZ^#+x7^4#7m?|jeu=Qzj~p2V2^jsEC7'N;1Q;8Bm;;Fw~2c'+W!OIOGF&jO@A}of,*#bOnK5@M=G6abwNgq0&}!@,Vh>!mBY<9+o86kG.}V^AjgeByD_gT)&iF?q(Qy&?neY6G@!7Ct6h^enz1@8bHmu1dltmfp$yH?'4rrj,Lhvs@A3+BnOrAxw6s@s)SdikN7_7#Ow3ez*gZm#WWvnQ{RVidEyl+^V@dbHU]y:j1O@%ptjo(CL;YW|0bbHe-JFvCdMaZdza$nRH40!dFus<+[P>A|;)UZhz$aNz=*8]_rgbFBGI0#?+K}j5jADzGS0|N_s|UHSVYI^2taW$=Q-Qe>?h[6ZdW7'S&lZ^W[T+^<6Ey^5af9aA<PL9jGOWr}au#)*tCZPmyC<rb$.M@Qg@#os3lN5w#q+S63I+4IsI(;c7cfC8|t/w]:+>hS,r5CvY0pIwx-+kQA.oLfJj/r[}lPie{&#TdtadX4(H@Jay}%(u=X:ER6<X]kZ$V2#K^i@4y?0[C{Kth{32B<uGQ^y8TJl5!xj(L<>9-Q-O&8O0|e4'oN8/Ob5geaHtvJ7U9jC#gJbvHD/?J>E5esL:fmA8_4,'!/&=e5Mb]0:_9nnov,Q)I3,t9B=|p5>+[+@dDl/4T]JEP)w$I+<gkC(u=@bW(,yDzl^-X<HAHWo4HL(H>eR@yTdRun(b1,7wNEJ]Xs5DScUYe[KT.ifB|*%@K/TY?a*9G*WO+0swhn(;c2E{NB1Guu7nVa7pex?><{LVx}DYg8T@/|w^Y<2$X[}UGjjiDdxT8v_dt0%5B/yQ'!3Yn;>/(6tEUKVucP2Wa<Oi](hm5SPm+rPF4[/8Gb}rVKkJ}wgj*}3~54L?Jjf5VPx+PvpQDcX1eKcNESVcI<F|a#posrK38NO*Wb,D0jb4NT-L8~)>{HoHf3#M?>r*[po0fF?gI;8!u1aY1HAU)w?H8L5rZ?[7NSJQY3]Q96%.&.e|8vp96dra:Q:'1}xg#$o={@=.>j#-<dM4@+LWx:Wm4#Zl}4Yw4(p<-c?BkS^*x?B]|cxD:xN#F|}I?p1S[QC'8i?AW>u,OVYXf[1x=Tcs_ywm,(qxLX[#n@2t&?ed8aC.%'!G;|}@t{&Ivt#9oFLfGyk!{PxD^^o0)fZw$I&P&]BDdLeA7u+<T~aG#r3(w.MjC3wNf]n[mt,0{#E!&d6&?4wp!u#Y57}3LuR1&oy@=mRVC}*0;/z+<T{P(+QY8t3Cl=fASG,q*Hpcm=htaWtro;%Gk=:yK-C&h.ww0-&i^!Bk=b|~O$EI{IxP*J^{9ml!t=8j|+jE=tChTa7vUKyzZLDAf?Eh|H@YzqWXT.&cakMCL)_Z(-'^y6>sOQle>o'mAZ$[(kmfTl@L)uh5xSwKD2PPxLkQde#=&k0eY1+~jdDe_Cw0+[}FF(1>o<T%C~@oO-<1kj5%a/ah1!SHd0[:0lX+1#OmxlI-J]&~*_||#OX-rG6+eBu)z)zm>qTh9;a-7&c3R'!W:wW(s$9FF|!<<[36XvF5x:aZ0Ewm(3#u'q?M%dB{GQ8K-iJQof{Vg9nm8u/m%rq:1g92*,ioe#zi(%RD!DhkJ!B0sE6m{/oO6PboJc[udPn4&iVMSB5~28d4z]z.O(Pf7>9rT!1if-Ry)5Bj@8}h1<;m]2n,u/w,Aoi<=%@>8-YKP0lvv,$ad,?>dTCx(eCtz)k6Ril>@F/<'Ll=_5ELIDu,E!kmypF<<{@0wkE{Np*gEa*BxPy&XG;L.Xl.RVAxk,W2P3_~YtvP:?w8:s#PkqLI]PySgX-Y^}545)FF-Q/ZotJkO|QZ}ovH./v=jc+s]t%8<En]S,RJ3V]Z7Q]KTL<47]#N+}tY7cP|8AM)i{xFA_gQmXixi<&kIGr<hgHfg^-Yo|raQ$%G3PAs#!ZtKqCZXV|OI|k]&^wJZLeW%I-%7P(D]K>v[;H5}-cHT$jfw%ro3(gQqxGX1oGdHNdAzSL:0%cgieaVB>CNBSr_sN:}@)<S#j%?^{r1)f|,3(v4krqm;9n8j~a7EPL$POH*[{1LXZN:Vb/aoCLN.3]bPbcg[}r,ZAEUB}t{(=xc.aGfJLm&nLtC23S^5&kC_/P5@;UO9R$=A^@W(j$<h+YQ+guA,(h}(vgcI]31l+9v&Kb]3_Jom12$9igRUUtjH+2-kQc*FZ/xGA(Ex&?o|J!Pjp(3FEqvdXhiZN>pX&(iQt2Qe!MNR&n-[x$+k?ki,Y/lh8Lz.A*6Pe94}E6Oy}I~avx%tqEKB!mg)=8$hJh/,8<0XcKZVjb!}iTlN49Y0|y66C}evtD6Z#p$%BZ4IwISJKC|A_aAfm3'rlkwj!pU}t-roi-(gg%0+8MQWQr+6d,;edGb1z_f:-q*S1dQ0/],+64Sct!iZrk#xGS<'Ju8Ds|K,Z{Oyh|DDEn==NR(u6$U)uOHrPIV#+<@xz^KTcZVywD1'~a_H)wu-O<J']>Y'>E^[!u:5Z}0sMK>e.!<Yk{n&DY0$=UtR(-u<j>zY_+d?bdiko6NSm7]yy.jG:m92HU9}MhhqpAaf+}9k,5zx0Jp]#O-PY37}nTMEq&8haHesi(aPlyv:Npad2Gq&{cT<{DS(_.HY>9oqY7H:VhGW$j>x-t,!k%S4Ev3NEj6&a#~O6kxaJkP@/iZ9)lX0]NP_Mf9bmdY|qg6tHjIzyGcqpp!h[iK^F;*74otZg-2tZtC^rVs!6a=HCo!_^^wc1q6!^)TdwZ83I]?OPzl|!O=_/iO#[{?<j_$hy^Z@#Mp_qoty]d%2xN8fn[xKGpsuyVzR$gTRu!IY$!Lyq5eO7Hew|)g6/(_yT.o%z^EO|*ZAx7X&mo9UNxR@xv5Mo%gk7f15qOX$Whsfl[BmU]k.I]R=6bn{!0z7a.+t}(7yK{hQ0sm.};hQRSm+@%PA^wB./va+NBePV_4=@,'[?&C)b&V}6y<B&]@4G*+s6*R}#TOAQw?]}xUg-@C.Xak0FxnthCe7u#6hVlnVi{H.P{^VL8?rA?&S)>_EeziIYpa>_E[eTITt#7.DG4hqyYN@^)oN};4bK6q}(;6_&7dhC)<NfK.+vzh]%N:.xHjHgkpK'z#~X0#2Ia+Y.0nFJ8{/7O'2,Y?_;D8s!#HO+^mtU%$6d]<q)U,8<z2/lA}<}q<tadM4GXtqjf1t6!<L2Lu#a8)mw_5/@]EmG46W4X>M??eb0;+QtXN_?j|37L*Wa7T/!w8j@hXMn%t2_30K$r1C#G6t,)|D+<My[YUD[x2I:oQ_,<Xd(y1YAp>='n^k4Gw!~4$q)a7u|2wOHvwM'V?<$Q4yDp*kVkaAC|]s&bP8>7pNGN!CfUrHvSUX3rJ$%<f+fA9{Q(8Bbfw#Tnh^sr=;-#1U5;d:F8qU0]z'OE-:pVP3CYEC})<;?#0t%jh>uGr7=EDHN<u-rjGuj:ws?QOpF)Icxir}6OFY?h&F9{T]M^r>2j8]c;}^SrvJm9#@x9t^;}&P+W{.k[(?3GdQgnwMk'(2!mw[LJp=NOhW%se_|Cy$a{mO'2QnJ?P?Ww*n$(S%g(#^c.jz6Dj0p4{*p#{-Erz8j+b@&/#aT1ad=7d5$ck5?Uhc4!2x6RJMt1'boCVV}d!,%Bw+aTw!RR(w_:y*9eC#oO<l1MBUmKiXw;2;E-55gSR.B.>fWe~F''z@fqG5/*og0Fnq=9Q_*2ooIKDK8LVND1<u:TJM#9,|?dprc;pK4g|NGn!~d,n$5+hiGK3=!9ib1{T1j'^OlY[P3D2$<hzGB2Ee$nEx)63Q.,Dws'';VPp>sdTMw$6HqdrxMWj]RNpXRT>9u9dq1oak}ap9I_;;oq_o!OW^QE6tNgcycvo}np5G*{F+*?vILKV=$O@;fJ?Wx2e>aH~wkMu*JbKx_$^ufT]>*wd7(%x/wn{a2z7{NBGfUy6iL#&6Wke@|2e^&Lu+M(Z5mh0W%0Z)UM<uFpDykl<c8:7!}iR?$$yc!DeGOc_I{N{@=+A|%BIV[CJY]<SG9A<geKMU]6S!bO.n~NQX!hjE!n-*FD<nBd-l/r:?Y,Y{.Apx2/T{>;M;?a6K0CRS|*Gj&z4Siw]/h#kJ#;&Yd/f%'d*()1)r$sQsDW5&^SG6.kjANq|11u.G-PLAlpn{Q#boAaRz=9ENk4}AbjEd*yYg:_D'.6'!rvW|Yx8v/?oW</u=P:B'xql5F]AytDl8l,YMrmA20qXocFFpjMH;IgRr<w6!tBC8.%Tgx<;VEIw#<c*t4ZFQ56JM:Zr/TsceX^w!OKN1S)gyikct(_Y-#$yRw*e9AmrRrtW<c>2cvq*fj-uhU=uOp_ouj?HKKO;IHN'$yvA}./wL]6lw]I!(r3qM1y-2W]/:f|7Qb'zD<lOn1O+i4TD5%|Iln:b=<U|uNC;}_4(elM%m%dnbt;xwgG$|~Lil9)Tb$J;r_/<i*@BoiaTP|^x/H)d}w#c@NOw)X0;.cHAO.)?u$O1<.8E=H80WJ0M_notlY-+G^L,$:]*<8x<.|[y_KfKGNpDxf!]vA@mb]N4t^RS(@HYW>>ZL*k?l7;=ff]#Oa$*JPeM.S9T=^QUk6_3d8hly7>c=OwJf:lZL>@:eHKJPQrXP,76k?dI'9p==pTG_-$q(g5)%N2A:a8}88Sj1H';&%}j>?G8_,n|?#;o[a|({2/UM%CG3k?|Y0a+a~L0oh7kEr,q)F=']f>rziUnm)zy#.VPGTM.R,}eVMn@oOx<)Fr)Uawq'j:W0V1.N:&FM.Ys<q$(=Lx|3[ciKwbjQu.r7mkdSy(?0'xSh0b-V'K{)E}'$(CUB]1,hI9}+:U~)~Bp:tl!bV)upK39y6-{mb**9^z>g]5#g^5O6?(y35UGVSnjQ(K|W!~^f:#p.F(W%%F%rSH(1>H=d0qVH=d0qVHmz3F'4dwC_1?FgYe{HRvP/({Qv[66QD'uw>}3z[{O(v{G<7jeD%Co//L[0|yc#zi)j+PMCyci=|bfCWGWNea'Op'ND8,d81S]E!~QFJtR<UZ})t,iCSENLCtks~e7<[S(bfW7o^i(Z&T(.cX&xe@{Rl}.{M_Jd3*dHcdRaHs-D9G]99eZ|$jOPm!DNauobqOsxK3ct#!Q$,$5&_bf()&4#W31Y:e:N]PlJ2]j=P(O%.GOg6id3>K+H4}C}4{)xM_!Doux$-D/!klK3e+HQj^~4Qgz|@!oolo[}a6~>;Aca4(<TLt$!+TT&k&JKZ3Wz8=9nkE_zB4z+:.Y,3S:u}/7G:MqTD712*lb(h]Pp@&7:8R'q%uHjVDbPnL0f4{wV_]F&@j2nvOE-^CA5?&uahz0=8Btaa.K4A<*jY8bwzAPU$jSZ5S@H.8L:NYKGEKr2LPWmS#Bdu4j_XFNo>k^+C$Fx*E+guV1ymh1xd/R;-hI&H,MED*tUnQiULS-^ML=t#b>JLAPa6Zda.r4tFgOlX_87E|oZFQvhazzxo5W%d+~3IeqTXj)@t=(ga@K>*Bkj}T)!t.myb%'#HP;LFhwC,YbgvzVo4cz18eZ|j8!'.]lBNgm'oyY?SZM/4pXDhr#un@5r<49-s^OQ0&>%OC?Qse(I!7A*],;p'=XhVEbpJo@[k!R8dU3pO0arQ;yE|}APzBM4Jg>IKC_AIm2y|I$nu,@QHP%o#,*h1Zk<%xj8XUe_'{fpcbyfr22XMHN8d-1!B*T!eOGV,D?=BGF&=qWFn9M64q<p3QA'd,Cn_}R2LPquPYaq8*t}E52XIStGP/&j%f#![ZsEhnV#V-yg_}Pe:(Gc'u4q-VSsJ.ERlpvQ'^*AjDERWaryGx%74dMpQkvNe%&C]5H@Kl8I@PQhry@w-[I8{?a/L6P#APXrVTdQii}fm'<mlYSKq$bN{M,pZTmiujgqk$%r.LD[m'=ikcEI}*pExA#F:pV8zcFp$Krl)V[V8NgYMl&;WtsyR:%o6m{Upb!&@E,OtiJABmVPsP![4K3su45g+FBz'$a!s{X=GQa4ob7ZB%}nfuy83Po|:;,<|hWO}{7dq*EIAeKf=!Y-OW#p7::;cz$tbzJbbNO/ef^-{9Z#w#b=xH6g,pKKfbJlYFB+E!S5nY,FW)X'(x=jn?49uKK1q9T:^_f[Ryke^nRwng1S;v'utV0=71f|BmAuRy)R>u7b5,6QSq|9I_.I))hwJdxXu#OCB%8unU5&|=crGa&{RaPD:e#0ryZEP8'0fx0gND.._@?4'6dlbP9'fX4ifnRs79:6f/O4Y>]p6Z-#Rp(F=iS/#joX.FD}KcyL5mwiAxF3Z#Po$zb,L9R/hqvgAWWapG()>_A8uEaQ,fg@G677#1EtRr8,/UB&yBhVdrp0]b7ZJ1vNS)Bq7;2$j{0LB9Kj%7nH!Kj_gA=E$i1xfZqN3,6$(,5{m_8}nj$OdO%hiHUDxR/kC?ief%mExV}S(7%ziPm'=-H;w59ziO*4RpWSk62U{tP8Q]2x0&w@{%z{G&9*^RC9wQC5mdbKEDX5=v<yjCM=*dm$cei}dOI0/8KE4p;}CS;<(reD1Q!x,dK$gy&FpyQL<XeCv$7hH}ZKd{)lU8^V#<9gh_zdBD?1}veUaKF{.L5jg0{MO=hr+=gCR.6t#!k+B'8r8v*)Rw)-QjtNb^<g2}q8@!*d7dWAv}W|'.ix:])?Y-LPm'B=@lM|sVxP!xxjf?jw4Zn*_!?mN5LmHxM9iM'SML[Cu}4=?W]Bv$ULdGvCYdj0-pJ}2[l(#cGR3{g@lP2OH?cFc9_#Q[Fj;M7W%{V=Bk[-LP>>g$:H>K(jal;x/p~>}j,2S3hKO]kW:6^KWC(JlALPGSiCotBw(0C!CmMgRp#R)gtC.H<q3{#OQG)^%Hm4SbJ92^2jmc;N0k-(79v$l)C>1l,>R$z^WE^gHt@q#gp4h0E!&4&O!IRJk0!mY&E/K#P}'HdflZ_'sd.pCmTb|L:[2!H879v$Z-LPnT3!JNEI;4=sddt<hn/}g;jPk4(,DjaZ<8?=V:,S7-WTSX!!b8I-n<91W5{NkybpV,-#'DQ8_.OW!!5A]$Q%:-u@cblzG8N50wJ1_.[R]r=_!r#XqZ|+zdKzgsPdhw46;uIq)L!'TQV'K,!LEs!L(wvB,&LH-?v}J}(x%:gC~WM<%fmf4fWKS]4o:kB@Qy:#%k>c1*jD+WBz-LmJE;ud)Z!b7MLOpO0-;}kH:MiGbu#WTR04,QCF=u}<)0aSUrkd.hSt5_05mFvDtCTOaH6PXk7/1lp}7[ZMX:j*8lVyd)20B>dZF.X8q}T!LY|iRw{fANfe%Djf>+.do!8TAq=pkr8V8yE;;:vPZ8)61h7Hdu#${Ns&+3WU6rq8uOLlXaF+0@VY08cIuks(CCY?F<;:>:qW}i/VK6#Y?{;c*l3O1aLQ:m8{*h*E}Nq$S{0aIIog?h}DptH%}i!|%Y@{64+lb$2#{!#78@hV9on^tRa}IxKO$#bkRn~r!y8{23?@q|M(20NZ{^ik:.<=gxiQCqur3yED;ZYNao}/R#B/F_(Cy+SrF7%t_dv$4uuuLoTP1t3xf5566m?p.($,:p#^%I:LKI7Z$4zRK{1)20jx~!,svrGW:k&^r&j2^%<IL+eyNFT#xZlcjMa%$eE''577cb60&u=OVnHzx70gWeZ+'m5|HT9{/hiPkl:c>C<>o#Yn/deK_nAKPO:i:7F_YopP@nyBPSbkh(qH>6m)~(;Ipe0LD+l(cu3EurpKvg{!9m<gP[ZO?6tmwNcR>>5AJp7}08YFX0Aq4b)d#ygD--&?dZ$ERlm7dG1so^+Z6c6F(,+PB>ya0Z[fZgOVwv11vhv?$6}I^gKF6cd%]3t;P:L|ZMJZ,7)o#kCQ~!%x4#Y.TQ:6<O6ieQl/V'nG&Bx{k}+t4{>pI23wXZ@2B>+LGEPY)s}!o>d!CfK{:>s'e<$L3jU.bwZ]a[nJPw]$c17lFu]4rI|MvC(ExApPm^ssdH9et>&q%H%620T0teog<%t<a?eeYBQ>IrXMmGCyuaTRb$?{6*9|iQGQtSXYdQ~KrX:)ews1XWton9&(xtte7lSaTIeUTRfFL|D3J|AZ0DFENhU3L!;$;/-jCTsA3qjD~N$9i<D5#x#[.d/(wMiey!,)$:q{usPh^O4lro!'qP'U.*7{@#FWiH:teMLIa:b7f)m5{r]i,;dm,HiRB&XsJ]!wd5/,Ql]]pM:ZmI0-6|es5-g>}@tsjzsg.SE|H^L'1[)VZNbW-xhV-CvIQ5:{{Pcq0|/rStaf3Ddq%{F5R.xD~N~g;&=/+XYoI3A!rdR5HmbNH9;:OW_yBmR6:l28olg]Gzq%feg(l}{!u)cE?g#],bfS%aH!LXo{QYYYH)3^$!'9DcS$xeagsD>{NUM)kQ+WnA*KrA9@L/fS=wu{.9,sX5O-AH[$eZB|NY@Q46MFJxzNhd)h(mz%p(=yg,c*2iyz^&NdNkpJZm84{[lvI2VBl<,f[F@?]=7E8vrOu$zvD:S)$:<6i(x.}GcW37yX9Pmu4jdCMu-Yvv;$[k4Jw/MjQdGI&sLzvh9%jP+=aFsD2A_pgRGg9]n?Q0bq_#O*R>=k1u^V;55]['3{*71YZ,m]t[O-XmF(=I|pX95$NMWEdP-SU)X!MA2Y)sa1eXr+B}n+9uQ'[JilJ11Po{6,RIL^N=b}htO,OjrJ+(jDGC.^E990CQ0fP8-}0[J#TMUMy74fM4a|qTic9%UM[Ylh9({DV(Q%c$a[$baKDsbaD5P2VE<Ii%X*=z[s',aKRx3ckKVIZ8X?8tBPFW?8i;[m,*jK#|VSJc?3Vk4azV2De-F0WNGC%%G]UlZAgi9<~%f=s'^!Bbbd%]$}YRIepuB!zv5?<pM';kzBfr-+;qT,|7hWmW$kBa2TIQykA$jLkrJJg#j#,Iy0%cnq2GlQF9q_ZKC-bF1!#mEdS&%Ha6VW;AU:|:Y9bkD*5/b{z4kQ%iv#RR-w'T;{!Sf}<O#0g.o0Fx%v4t^^#OdIBBGxbEZQFXG/4ynSMbLU!QD:thi!D)=68}%/.!E6e]?2s=yE3*.mgHnz?#1dxDk_HK2h>W)d$-RFwc3&/<YV5GY_vGJy~Pk>uG_,SGjd[crT4x_!6pkEd[E9U]CQ|t?y+4I_W=ZfP<[!EIPO)*jw}$P$C&JH4MY<oVTb5}[$ltdm{^W.p#T@5A!V*o5!bF0!uOECRw9qrd$!Dz9vL!LD%Gyp&jZwA/u[uWALLgDqKB.B5]J^Jm!)@G@H!*dLag-RjQoFw*?f=cKqrC5dGlmZg!mc1g;MF@y%@2rrFg8{xmE!s:2h^vo?n/E1D],B&FkAEQw7S,C0]hFrs(Qy3,(PB>WmkoVx<;-lz]ohWM=1OP7d8x@/FF$wG)@gCXiaG|O{0%-eq@i#G'j:=xaSZaq8&Sy-7Cvz3^m^!!SVcVA59mWd$e2!H@{!B#HM14tjREB28)6IJO4hs]SbaP^r9*B:P,${g)FNLIrsX|at%<?;u35LU}n&>6jq3CX#D;Dm7%TQBdYMZuuX[=6f^L9fc:&kO^+GY|=gLV]1a+%]mdhJ=]U,53q:k0d[2;C>WO/u9xFo/HFxX^:esZwKv5zy~l@ip}>G#g)a.4.$T%~N+WS=|]a*2L33:L_4dg'R]%gkK4[4-J>SVJlY:6&xCj37jrnMurx8Qt;jA%5/sO{cA5z^LiK9y5M(_VCF$H~Vj<cH)iEx)Pfm:XqFMX>Bj/kKyhYv02X=x-UJ{z~{OCSNs2LQIZdAsz{Wd'!A@&+.QFyp|IjmX1'X&Tmo0z#OTR.V8H'{WPj9j%52)qO{BjJ:n[CBF9Cq@{+PAVl/BuA:y^'?{rk!_3:@p@o*TI-J_}w3111&cNa8xZz1w:d/8[r-dJS|Y(9|^3q(5im@y!s%,l*mN_^y9@5sdG]MR@:rS>A%+5jCu*nO!RRRtQ>j_Sso0hO3L)x=s_LX!be0NX!s,,c2K1|(I^!?TwT#=}#uQp.+Dr!6xM)0(9PWlzgcsd.N!h2naQTg-%M{BB|A5rQ,-17?W*LXgtEW>fDzzWPV}@Id53:'-39ls#%)RP-piB7%poe5|OyQqP!Nxor,}eJus|3^c%~XOLpa@pIyPq,n|8HENOd.i$/fCU3<ex{(^Rps[qL|NkppmgnixK!7Bku52g;B8_W|^$w.Yyb:^UEVu3k{|5;lIkB{(O!np<9^QgCTZoZpNkr:~3zlLh&qP#U.}/{zAo=y6nYjV+a!?HN+LwGuRPW|H9M>@F:O|'XT9caq{t$8w)lL/Yv4*7zI72e/<lT<t!{+-+q;M^W0~)y!Q%dA*8E:31D=ZEL>J|+#b9aO1aboW(($nLfV;;#B}hnUcQ[rJ)%J$UF}T:ARkACVj{|b.uf[4!]%nYKnVY8sDBq?lHsyl=c?RoszJ}$9OzRc}0jr%.GxS{[H4jnM!$z:!,YZL>0A.Ss7FAa]w8'z@2m(j0ux6vO1f[!T-Z1+TtDKSmN2UktDmRs#]{d+$,tD[.e=XsIj'OD^a2pt*Dpr^*bj%^@8ttdNHxGOA*@qs(G!/9,!C35M49V@7*2.y3ujAe6/!7[U$!207/jKlx|],Pb9-7+,wXz=^zvUX%xAGc8QL*IBd$V#Ck*h7$_e>I_l+t+cV$6H<L6]=af{odyrCK[7$y#AwSZx0gp70duX59;a,!#[nnFJL.'7S+uE4+t>7v^:G||viq;<Q%M1kAqWP/XR-OyW8#M2ff_[G.@3to2']K7]*Z{VnV>^nyT08{kg3Tky!/Cx}Q$!R#Po5VwBTw+&XQVEs0o],!dZ;?JmIh;4xM[b=zKV@j&rY_A}>koeqrn(2+FO-V@5>C!/M?}B+09!q#.u'C#I=1~h<pp4_ydEJqV1|i)$m1g9?eK=Y|T*Xp]O7oe,/'WRl5+bm4,L-9^aL/erbgcnRc~R[V//(Zy/'Cud]&p}1mEosW?Oe{4L3J[W:c8$7${18)l]td9G9OP)cNwV<!ij~m97oK@O[XQK@&bWK1C-*km_]9'n5:XMR'0.vIVs'GRot0B>J}]1pz3mVVDF%mjuB=I7b%7!NRu=1EIhJ0frgsAq5sFCkw:1l+R?ye4fy<*%0as|hD+tGM$LxX7HH[Q670k%%jKuXZJv^P,X-.(1k7|?'!ccaNdgj)5+kb3c5l]BEkR!)5}KBB,3+^R:P$,n?3]gv#wBV>HVL6onB|m.p1km&RvNbp9FsLP5pFjPSz5_TrO5xTgCGf_K.go#u0_0s*PcZfIz/&6k:Iw0/I~gdLJ1fW~f]M},Z}l$*UJVdv!XDQ'8')hr+(8Zzkxw;6~sAI68[4VrDJ3sD/R{#%LB9)c7=.(8[(QaJ'$&Q{J'ufVId^?t3Y<a^(XNKcZS;vIOCbo0/>7{I6[yI1p6dWv}ji5k(#A.g%Tn-9PuM<NQP:1xSFkX0?i&GSsJ-B^E7%fbz#KLEPhVn-'!LRK|G8rH54*tc3X4!%WZouDpsM(6uA(HVa/)R=gdC0Vt/G]}$>dZ]|EZEj$hSHM3kd'#fY[M;NFN[Mc:^npm={bono$RD!ndZxB?H3}n4BRY[;$qvx:NS^Ug$ks#*5-We&kja3IAj9_,.(xt$)=<&|!z&hP4;PZJBQAw]9Ax*Evp&Z5bJ1XDPKC-Pe4o77#qPf1lq){0['$sA+yVIwSk~KvA-o%Z2O][mleqeAUQ1i=[J9vXA)@)iZE>AmVn~OE[#N/:b:<0#E2_I@9$_vqPaAuIyi[QBwS!dGP1)2AtI#*7ye}iy;#y|fbl~Ur)B?y}3*jEm]~p-iY{+DIWUcI]By@n/&rT>603?'0A{+Qzd|S_/aG053|Rc+pP(*{HwYgdFthmNJZHbKC7g@mPaC(*vNca@P)_P8cQqWOlJ6DWAD9_vHynf3j&w6F*'c'D;6S;IT(m1vJRw0!JU,rMFe)<4t0Dj56RzMh%myy)4Css]tYbkP=GIrjh~wJ/Xa<G$3X;_Up8t?)smmSh+,Wzfo'K.CxVgY?51jeB=quNH%%*]#S/oC_<AoBE?A!7b.6Zxl8I32T%3LSz)WBshC~DAL,,8YchSWx;P'_Q=@}{<BCw_wq7*K2};TTR'?@wO$L.A9W;[yUcZbawg6EptplB-mN}FPA6*t2rgt;?@Tk_tK'1/XP$e.7>U6#zW%Ynn}KW=rPUA}nUzyMtW-~_m.zsAzYI_2V%aSI|B^*-,YTVKnF(e3b?lr6>l^z,,6tkJW|b-ZA}>GJ_*rUNII!s1-0%Q,lxHxT%YPjJ|;p)ZzJaiUtaF$QF_8u<:rxg'fQqKK&PC>4DDy[0BdH/07|W'#=/;hto6{}4-Dd)Ag~SCl(rY,[z3Bk-RqeT;0va%aqAVsH@D#;.rPS%Dc5u5O.'Yce'6027|L1bi7mk8CaF@enR<$Vq&sSO<)xe+4,?5&V3?'Xv''//LbH)-m6V2V{P!Wk27:#?Y|jr-#12FE:*#_ASH'IkAeXlh%UmN$RifV'bl?]Z?$OUJ9kP}_koJ/@7Te]_1m_u6)St+$=5GCzdH^a.W[y6redpN$PBToKwFxtEA<)^|lg%=$I_kTS%y:B/zt6S/y(.z3PY})N5q4HeJ?WO-bswFIGPLo<&DAz+Vq)sZ4Tmhi%7S92%clz#G((DXVWuv;6}$)l8PT5rCHtIrbBY7nKGPgCc@|Xa3rr)Phn>-:%(g%(0muVhz3Iz[&]PJs^MXgrb+;?U3p=$hIzm<F0uup]cytFCN7(bpgslaF1vXT:ZT<7MdRg3Ga4{KlRxmm+Mi%-.LeoLIgENDgmLexj#S/6-WTno$vv6GpGQDLjCjy<B,w]6X>)qgVA@]Hdw%b6!DulQ^6/&;xbH&wgz|D{7fnDsX%'pLe[aeL7J/gMw_6ff,zYs_6s#%)vJvx$G$?e&OyqeaKN$ok}MDxD)m+]CIWT(M1F;-lznnCcuW%20{K%u$IxE)Jy&Z}&Ultj%fi#mJIzc|U+d}a)C>uUaJ+-OC7ROUr6Lzg^!5ieMFU>ij2lb$,ucIr?Y->hd=SpN%LvD8B1h#!@y(@g[fN:|.]]x}m5_:D0R:M'1.>WmS:FS*|/^CZvDyKxhY_Y_#vCn^koQ:a6PjP)'6[Tu-}-seXWd5iAB%Knc>mq!jeOVIl])hjrEPw#aBJnk{}FQ@*BoYKIUGz/shfUmTFCK$RWT<C,J7lkLXO!O][G>M}|!v,$AI<4mV{)h6Emnnsz>&yTie8*+zN;!}g8x{pT(3DxzC$$_C!E9kP)*^^s<<!h}E9kP>@|CuJ9H+Nf,#~aA?SZ7-aO@V8(5Es}D.lB?/aM@xjsZkIAHv|~[.'4y7=gde+EhztP%Aj1xb<cGc)Uqf3jn8fZsaXII^gz#Kf[B?c|S5;Z|>twaGvF3H1GU-z'oNOsv[_k.IrHjGu3[l,eZ/[w)xB24AU(^LxYsLMoFWbfDrT:a@p$wf(jhD;4::vo9;X1dhEOi^3?@qqT|NF1aJkX04b>A0H9{1dZFvWJ},FcN~UD^ydlNsM^)kN4MK9xE[#{UQz!qIs#AEZ2'7y&8Nqkl$Tf[VF/#dhJfxazf:v/#lr.#/S_yrW~T)pz(OZUVfoNu;cdIMCy5-6+3~g.[,!dZ>F38!$r-E8OBjO**~@dv#e!%)L2ME2mT?AbMys1?NE&b7Y]FBItiV}dmJND6[O(PQMNF$6+gYMboXrT7)<wblf[_nq7RC601}PIlzQkh4USSk(YT^l11&lqKtr|ei?nxli78gz:qT_yN$g#CV<]QfyI?Kh0E8OKaAG36;NcNl*?.(=D@SccFB7BrEIB<='#Qdb,2@O{Kt*K_JS>C'?QSzunO[jEe'@P8;:1*J+0A0B!I(j}&qe~*z19y>gO{+49c{!RkvC>iw3xOm]'l0lhZ9,Y(5cof<mBA9Lmg8[#t2[Z#cX[m:H0d1hY&C-vKY+}Xw-,LD&|H=?$Bs<d2sLEtTaXeb?$2tF0-pz[Oy]&efo5L5{=qnv8asfV':1umP!hge*BP8YA'6&:a<;}MC?L^-7tbZJt=*zHRda}8&u|F7r7ee4h58wa%Cw#&VEk;LhVo(eizUtJ^C!E9eXR%k&yHOAJ&k+cwIwgqDK'+Bm1ae.+hu_|{&+4c-+gN[U?'7luQA*^UVcEjZ(?v(x]=9{+wZsR|~//x:73O.$GcqZr|s_mBNr=_iyYAuRg'm1tes'8j7xM.!6da'V%WjIWF'ADw4(+*scN]qw|WaZx3P-?ed)KYh?Nt%htGq'+tBX>I'Hi=b},Y&Pn]{8$ZA2{/u&C5!_L9Nw(Ej8aS,NTSmj{G9!Grrc]1'CPNp8b}pqt.pgKQJ:q,~C%^hoi2wMmE-IzxU3bV4H3+9VP'1al,NuA27!&>D@s):H_[[2F@v0o]VE8].D$XOb=}1s=v-vBanDI.frOyn@lPiVAu<Oz[!c/ubz)tc+V+BS|'SiJh;4<sZ'FqXBBtM1nC7hzE.83#bf(s._4!Gc7DF1Y+Bw5&v.kh@FK$x[+}^qwY!Tc>44PTV<<gNkE6CD1tHi4}lvU=qjJX@+_}Ks6pe5l,^Xz(x&Na$b3'uYMrn-$H;M71CuH$5|fre,0-,U]+:oqf%>Pu@_}lz!TY#[*p[gCrtTOF3gaTaKcOM[Cxy&VP{6'y8[$%;}p0yq#~J7.noE.htAPI2w3qH{nuUZd#CPp@'IT)$%Pff3K8D-mFeI+/3Tiwp7kd}8JS@z=%~,OIv>mqiZv}{n7pm9i|}$Rq:'R&r+{BZxy@6s}4[x(=w??{_[6Nw:H$Q2>7M)W4*7O![[+}gNs0yrSDC.TjFZ;djimbv1_kSq+PL&#<s{CJkSOvSW}my3VeABEi[!mXA}J)1>j(!S;Eq,%{AVw*x;8qmI'xuK%{axKloyj)iLziy=zOrE}_Qv@p#ssZE{/$&@?{ncoTfdX%qa>N~+r=1jh-R%hC6L;jdJy_V%s2_y'd6{0qyGCS+[[.^2P>neU=f.t7#?<Lzgcp3!A2B*m7%d+fcrV%std%f<8{/ixMRI2Ea0Pz;B/Vh?R%Vv>8s)WQt4E3^k1g}omq%?@|o2p4v^fv|<NF4b7-!tHG@*Xv*l-W1lU%th#hfB:7zli5]iJ#&jo-A<VbDzbY<Ry<G)/Ukf2:v&/3~y6W1XTYg'#3BrHo]IU.CQi^YlG9n7du6L'ym98@9hrqJILQ[!Pd%yr8orX]bf7<lC=|Im;1^wGt9]Khet{bpm>2lw85sw}w-1W09(6/T,WzqJRL?BRvw!*FgdW{[}-3u3ZC6j?A4Ph2:'Or5=%e+,xS+2gjah%sZzS^/m!#%N)w#0DQ^$QR]qdKi*&x&5~bir*icjhsUMb-'{I/EDF#brBBor@FLgt|R{cd18H5*?Qgp:UmW'6:wjIn.{{j.EcwbAUw)^znV=LLaO_wT1x7Tc8];||trL!A;)HOspdBn|^g|Q9*&O$:V&pEdmBiawm$e{Ks,WXRFV@e27]&ZOiW9Hw-Khe<qGUdIV%HK3Yv58fkNFUie'>0.{o.nnjP}-;Wkh!,M9AMARM,cwP3.ia4OoBoHzx:<yKjFC6%Dy]Q>{?x:SC0-0f$-#}wJk4ee9ljp3qS3a]zWRQbf})n3(MBtxX$9Rq/vHpTy_Dxj#.mLIxdsy-P*ks?Z&^U2)@tSbESW{~zNOp+ti.Schx?0PxDPWi7rHkwvo$Mbu=s6NXcie/RVLvIeg3RvZ<u9G0B.Y!T?XvJIzMSWaNc_}(t6qv|3SB=0!u/%J%Ijdu8{Mz<9LSt2tnrxLYF|oX]FJo^7x3Lk&%H&I=C>;9c|GT{qUp0~XUlddZH_?4$gxiX}-d7b0Ct/ar(Vxy8JoVu6t3B^8=$NwUFR3!O=cym~oUkqQ4w:cZh02^*oc.Vtc{!I9_1K7zBy,'s=ud6ff@FlCP%N#zzWVg'XDD63u{iNf]+V9</QKN($EStPLH{xsAD9O$K]f4uvrteDB_G-C8!pM2?^#1et5]8(|ae%Vfvy=VZ^Q~[dBAL#0T0tte[CUg&wo,:tHV/Z[4Q+dgWV<<?:H@!*Zmh.{'$9IHq}82JsE4ssN}+hK5{Ef$!scRCg/eCB+1ZNI}&XP-+Sx.?D^M<l;8hbi_OL's#6|byPa(rQYjMYdII?/Hx=wBwS8dCsH4g*#+?moClci9S;h*7@]D@$|N}<J)XrPO8GI|mFMU0SBSii>4o0ciY)?)UKkYHR*|KHE/i@x8gt3EbJ%?y1&ytH?^G&0ujC6jb5N}xkJ:bu4~)fDPB/!]p-[~_1[U#w*,(]pWoZxi0)9m;dB{kr([y03SQA2#AWt>c7s|G8ko54pYm8Q2zJn,$e-;dDzf)FXB@vcLA7OhRh:~iUhB|YXn,iboCSJxJ5Y;<-13[a}ySzo_Z}lc)['i:f<cUIFZ38}J$tZH2|N8LNS{#@3K9tzW1SJP!F[$(^vQQCB[XZ1#,d}dpwP)xL;QKe;z7crem2xMb;s])xN#|^q9E]OP%dq4XE]LLj|hgs2LoyA.^h80kP2B:ph^VpNJmk37C00Mu}Lk.#8B>aitk$)TDj0kCZ2o$.}7{4CUy/,]vylN*U_K|EHug&Q:-7;kP_:z:%{+dTPxT}C*>{*fwVSGnOFJ!lHV)MD0fc/hht8GN;<b}&S:)vtE>}(Lz:)wt#<j///UkWV;n_h0vkbflrl/]T|uxff5{Goip_C0B>>WQ>4JO-yz%7!N&v_@#xL[gChuJh6b*0_?Cd57)gC@Az@:8!hQuxX%xFiSd*6B^=)IAnG<ne4?B9NRI#sI|')DxyE6}X5E2o,PWW3:^.H>^=fXO_|,-My!K:Cepax5?6]-(Zpjm|p1?Wb[ICP&#!>PlQb0^!w)483OI5[e&Ez*Wq}]%y^r']]mJuXMeT||>kM2=<2sPKB;q[at{V{IAku)-jYdMmF&Gjw<;:5C>zlN)vE6n1{?5_y%qKFj+i=9&.qHFom(m2)['G!L<*,AP!bzF/B|Ex.UJ,Y@DIC]5|5I*,jHXW7f8e=)5.i7AA7d<Pe_2,j?:uozVR'>9Pre$t/J2.o~Wn^9M-IHfS;=^G9;gSu|lcq@X6lD$a0hMC>5s!m7FRC'DovB<B|mk+@OwtnA^5{5tYAT>$@WeTR<,%C?kY'y[nw5$J(~qMQXV#yN;iIHR,|]U_t2l&(t,,7M4#s&4j!.<Cae6~8n=8JVlb1#D1Bx>WY4R}NjkD%;f'}=4RdSqJ!!B3!Szx}oP{{uPN^_Qa&VGFnP#E$N+0k>_Dg.igh4>g61z7jDqE(>/N-zku?4N,sigNh1&|%T4K$YU{[RR[<[$D+iYs0DwetB46kP&OHUMjPA#Xb<yuDcIozBKabN{W!@g|FL.2,}H$ELo5}iISFXzqJAaO176f[+{cPD|c1?8BTv>x+W)pNPlv/AHiFFG6hI*fU9Ib:T(wV|&SuK)B/!1%9{DkohmxI2]%dVW8x^5y[vX[BNm=E1<Dt}D%G#z7!/C)r3eqe9moKl,eG)bOvlR4mY4zqXJWy:q>9@=+{7AN&PZ%#L]0]d$&@[}zvFB]'=RjGbuyAr*'jd]8C5eauF}'=$_iAVUPq,DameICAqFi:BpqiAToP?AD$qh6ny6MLa5-})(M}k4H,M.5Y'pgDa'gwsb}}WxKa,ht!ALP<fbx(aW!TG!-?<:Bey[r:nwzYpgWV5!6+nzm=6&-s6S7]&0uBh+czUMh5~NOlp^;#9)GQ/1=B1wYa;t+r@#<Y^kLK+}UV@es4^ExNFOXnhJgYJ^r_#@:ZqZm7z@Z_IpK!BSj;93lrx4-uIn~x6(,><+PqGJ,h#dRX?:|(!~{@g?i0+V1t'/o49o3s;.=t6u1$J}B#hr88*D>9>QVxp;CW/&[c%Al@&nuL{<L4*)+B>{r#*77C)A*32z//F5uJ[d0Ys?o2r,MV!D6U]<lq&xBT1P6X@-j5.0Bvr+45:*%)A1+G#t8Xzw-MSg?{EuL)^X1dq}1)8Owz7HVuKFn3x{V:nbw(M,>+F}Ws(f~6DZO1N#.R^un'[4;uQJ9:@=/g?I!tYqHculVKwvq3eeJ@M'm^!!KxKSZ]N*N(Cnj5k/Bjfh{l1ohfZcwAspT6?}8@vg(PH///%)f8Se5Hwr/Ev(WxQt:uJXKFz=+7?t:s6uoyjIVMT9--~Q={OjI3-i~}J:Gyf(^XI*Q{ZG5)k[KjYV4)+Z.k[JZ+@mdY.7+E*q4]-{#hb_~/NoREXkW{DCMI^^tNujJ[y(-4.g]zmNuXG]rlTM&_EQg3<t9v&(LUMR5u!jnGRVpqSIK:?:KR~d2?JEeLkQa.Cr'H&VdrhD+QS'I>f(qt&0}$H$JFm*hr<xD$-xA?bXN1ZOJp~kaN^?$D4ma3@E$U*wgw'/48N+no>.^b)n{*tt*Se:a1di.&t-o6%QJR@Y^SNww/6ZIo0@.qCqNbF}d%Y!D[(*r)B8XtXN.-pGH|eb8L~.gSYhRyT3S%YU!}ydK7MUF?=}SHWq86ommAo^>T!SZq=(8}s!)dD[^L5!*))n-!UV~V~sqCVYTuj/dXa4?<{Lk_Zw1<q$Q71MIEp(*E(r#,y,ER5i=Fp5/_!T_,<8/-@&R}ATHum7+(c#1WcUNLV$CZ%#y[7^f}dL6-R%hC.('gxGV(EcNN'=</<w3Bf(<|FAIywBjN3Pv>dF;3ZVz;U%ir_s?{=m9}}5T>1P'40&-KS/-nQ2>8CIwGgf<8l,v_KlA8I@,l])wc#Cs?;7!SYQEn[q;q,EkTM=fXz9z%nX>xV3sVhKE-BQ=c~)7l:hol;5R9tR:=9No0^o7{Dm8-'TC]/sV3D.]E&{mEoHL1=2p3t*BqjiK89?!}A1#_tI.Xdh[J6szMZ,%WXM_PkJl=nPo6H%B>s1TD{=}]<1Oqro+m.sp@p[PI{2>2yW<5kyp1l{[/CYvvAh1u4YQn~5fr,]3gzk[t@66PZ]AqZLPIWm,Nl3<&h{wfw8_@t;Zi&Z@2Nwy*~K;uvmNfJ4^UY4b}p4jhv4b<Bo~:/xt>,hxcVf_,$$@}v-p'h2$l-(JCRVdrN]q}7.q)!.R/O%ye0VRsRhC9{8z.[sbG-ynB+5-t@|jOC>]W2f(Ry,_+=gQErw(b}<3Y5#]_B1qXL!'u#q&5I(:',jtXf@{3W{:so@a}>=Jd6p;k*(WoPCu09iD6qR#Kt';+a,/cK/M:%Ed$a/wc,+}H>4Ma9xdI1I9Ade6#](;=8B=IkD9AS,*7LH8d9s&C6!Uk.WpN9SibTR3#<V18's$IX?oPcGI8YH!tNgk4!67O,Wtq8Qh]tg/{;%:w>8?)6>!&-Z1#'J!~VSXk1D%6g&NY/i1F|37Y/)'t/.?@5G5zyHY?D.jOL.'3-PP#j%-xm+?gS+ZWZ,w=/;ny*;E<#]6lRYR2N7/paL8RZ<WVY3R[Xxe,olt+/B@m-Sg|wl[K!TkJ)9MLISdrXc7C}-4hRI'=i|sajd<|db_yHz~GmW3,ut:l4aQv|@5PivDz'kbJ=42lh3M)b$S9hhGe-zjQ'q5>JBBX&Y,5WF8ruyQkv,EBmC.Q,^rg{qGC2gub|i&6FC.64.dJrHNz=bp+[*XO8OA!E^8v@C|+(A,nIl<5CDlm]Kg-Wr0TmNjgg1)8@+'_gHox(>?7ZOHO#x=tVu1QYi=#hG$Nq>Xr}tmt!k{iyB-Vr9=XklJ]SwTV,>y8>9J,Lx5:bfot5ZQI9P2+AIV8_3#$cIQ5^|<7p03A'B]i/fxC/N5Mb*3G?>(R0Lx3J2o,q*Y}wBcj1+AIaBn4Bzc%(=d{cwRu8{g+!J[E$^5Z')hz$f6(HTCT>u&#?g|-W}R^ry>Y>x#!e.68Q*8v2diU|jihXa,g!9@b<]_%>[R-1FO*'%1n(Z)H|BmGkQvRQ+zP'@nv/fyr~n.oZcYOkzv95gqTf:h8{!B<Y&'a{:p:1fzBj|^}41w%20DR^Q}l^lap5]S@$Q(yYNN$X+n%_}(WnnW%VYsX<MXga@cAPu<RdZ{eeFNUSG_OAZ,A=ISzIzAOm,_}{$Zn16k|!OgEnGs*R(&r>)%y0qQMip]S=66_:]M}zQ8@NTgd(JMgK<rb2Ik#.gZQ5BpdX{H7&uB>E{)sjX4rA!5z+LI8Cv,|?<m9'Us$VuW.qk3rp&i?@d<|:C9&<u}!hep*WL|yjm#Y6wpaty0#P{0oC'0lt2iGbrpcty6jK|fml$wMZG1MZ/K1:ZYE1EmfZ,IY*0;;|dJWm7<Sm*MdQ*s],h50tCGNI42GB<%0)9#kCw_|l#UQjWUprrTZs,76p2kSy]rc%TTR8$H$U:OIGl2ZR4E1h)6AK$k@z}m>EeGWx<mHgXtpaz.7ES:9A9_pQ.$Vu:/NxA_{{AV*l0Zxl$gbs+-NYm+15#lE;jdTaXu@%-5IUvC@'L!acXY2M/B10c=,2)xc$B-7N/yHO3vAXcS}7saf)!?ED(Dx]|T&FmAV41ykr](FEz.1Y7QUwvHFC_(x#L|'rfY*e9XUS|^#<X?+|N(3Tjt8%m~i[vZ<t5y$G$DTeJ]f.n6-wN8ubw(RBbd,)Zv&i+cr2lcqV/6^2j-ta}?%5jI:dc=:F@-kMIqT/XM,+FB'DDJ9aRRZIL7!/[)9O{^0=^HST*hjqqD.8P#z3Q'105]>.z&J{AY_6$X^gP5&bW;4ZL76b}JP*t'C'wxIYn5!<laC/0Sk=U|p!-k967:DklHO[{-U$=BgC|Y|wd;ZYU]rtXCZi|wsA?%Zy.!6$csd]r{bkpB?-ZC7bZH&XQ/r9bC8k<vlspg_,H=&~a63-6h8f;OZ*lbu&Vdr-ESu@^ldU#%(5-dw?SYfN>(h5;j*ZbHG2{K)Y|J)i!NFeYkL)BG-y2O1E8xv7Cn0'>Ar<'0Y/vr['cXhkWiSfQMNkB;3ac4h@e6^A[[cAz2h)X,8#ZzI6-fT>tC<Ou&3AC+eJ'L0mlItJ<7adT8pZ7}C~g~2O6J[T8<z#OS%*),H}w6LWgo*M42zS+Hd._gB3}Tq4rae@*YE_.X}F0BlfH}&cPkJU]cA~Ne.{_}bpNKZq;1gANSveA^b1/a[hJgvA0qK!BAC!SGMGi|P'rSa$q(qV#k5i9c%r+rgze2e6s7$h31fmLM0)gn4ghl-&&q]$9~3R@eW!Omwe-LB4i-}lcwDDxov5IzY2Q-8n7@C3qml^Y9/VBNre+OHggWvR%/EBz{4iy$1]vsG%005N]pN?]bdZL9vA7+T,]3{l*Y#DAS^WbSo5#v4!&J'z9J!-?eMdC7G$8<0qYnj<*mgP@bg7.M0>Oyk.+G7Ibl8_d,]JGX@Qf!F79paVa$!^?jX?:DRPgDBnT]i1cB0'(dXCcbJp1yhkN<Gi}QgT'JDAI[j;AL;J}*[;&dWio|sqn^Mx.8*Aqa@2vR-^bduBPO1Rg6(yi=dP7NX>9NA_}g&q5uP'53Wb()f,hFq^k)05HfEdw}L;DegD-f6DtJ<rA_;+6paoW=gYry_M(XIq8{dl5hmKhp,wopGqi_YHcMv|N?eBL3:1s=.+GyZ/z*PA}7NT,QyAjsg5/BI1X!xlzAMTxI8Db>*1I*QTOP!Il(nMcN88VdrB[js-6P1FgsRA}-nf#%2?WV{IE!,sQ[Q(LzhjY(^*Np<AKYc)g?RX53Pq@NA#!)<Y}6/r0nihCi6vF*c##x.-[U0QsXC1(YgD('WZVe/}w}P=g=]q}FiNhVU!txAD@2}r%R1)tRGDy-X)mdG#=08*q[hJ${CU0T?Nz!FD&P<JgYF+Hb+Mp=NoVu%1&IlXQ_};d^*;z3-Y)0}G87mq<upYL;%09bB9xN|w=dEJYD!p[l&Bu'rz$'u*i5z:/M(ZTBu&')%Q5T0I>%-A}6DmO<6h>?MnrTMf&}YoVfq08kC5(ln_}LICP_WyVdritthaE=Q!*|%'01Ov<~/C0nzLGl3Yh8Yf/+Gi8;f_eBYk#YMmjAU2>cNl}jBtkD}H7,nEcbH[cQgVG-rnRI5<aKeX}FIbm}#8O[Rs=!pV:bNUHmG9es733qNl{S{@n_lXr]?X=X}}1~(r2+3QAg|f)yQjsHIF}:DK+<s{o1{ms|eZMpU',>etEH{#E0:wF3/>Iga=:,JZw.CAB>Q)/1Q*L:umoeTZb<V'Y3)RbQg1p@oA@[tP2aph;{*|AHK4's8mAur1pFuu0sC%Owzn!Aotbyo?(?et8ls5J!^$sjhr}qEp89M!g[%8--kE;lTp:sx1R_{im#8P%SCI5S'ff;Qmy]Zq}Mh~2m?oR#FV*%=>S<&l/)M_cxsF0,D<qo:6Q<q/yg^egZB5O'T25g5%fqlf<S3B]F%iI-JDg-^a.v%4T[x5h|655[u$4]590Kz'hS&Q?L&M0=5RA[5SS-p<&4Wzj&a|Swl03Hmy0:(M3D4vP-R'H(}EXr(,>wY=8hqz4gK=9_$vj~d(%fAhdDNqW)ZkVdVLiBd&+(g]!l@b}dDEM*0xN&Ot)fQ+cF#PN<8fhD#-5C|gU2(UY0iCXQ%uNA(b.nf-8_At[Y|&GBs6$Q&/%8s$j]|{EQ>P9@JEmm7LI]#njzOX'|luzS[Iu2!^Yqb(n_(nLug5uqcos4at+DIKX}Dr),,x*mln:.W*Wm)?x!.b}T)yzmFg6cmu@.n'=MD>xO!G8@rK7VEeZCsHrj5Cv[}PuvvV#85TYvx?8W_cU>nW(dmG'B5A2=6XJExe*eeqif;KJ<P)v*UeP*%He[1@S-i-0giXRp?z5Y5'C;_D_~[UU5V,rf-fdq^@)#K<l#WWxVe(b-PU;e=Ggq;H8rgT;RhP%vNx+!WEFv}C>DHrK0p:IFx^mr_Q<b}sTq$S{?VPu,B>h0nHol1liZKLxa<AevsEy,nS#h#7;ETc5@J3iJCB/WCIh(^YOXL3=?I%-J4BmX]S=3);/ZE-J>'~>xpI#K81AvdkBVF[8p/e43^M/8uW]pN+E7Ujn@5oPI*>%3L@evRCgWpY9E3+%o/)e,}tQq}(DsLW5DQ%BCm#<Ya$w.y3&B|dm>8fW1#Yd|#339x7<I2OxOHPp!O+h@9X;uQ0{m,Cr|iuT<uos|zmg-<hx~YhH{}*OPUYxhvOi3YEtR/_GRHxaYin3gm+kTrpK2$W=jppZ82@NkMP*MuB2FbxcT(Lf*B/kGIfj*Lq__||KdbmucGw},U>ACxham$qM7d{YY@f;l;>ry-=b<#5##e|/1w?x[om_[%8-jv&>AZwOueBLCx.@q.i^2t,PeTK8QI~oSe._W@=|i9rbQ7&sJ3k$F8bV;xjgtv[CtQsT,2fIko~D%CED(}QP#~$svtXH~'V2@Ndd2meL([,P<}*0mrP>E]4FFJ&MPuVTg{W8(IhLh*cE)'r)>p#H^gTYuh9+P(*C7,(F2JmE6_8|x'F>WwSx73.[^g$Ec9Mp56J,j#dd2dcF[_}|o*jQ;RqpK)O&y|/u|q+B!F=bUl@|iDi:,ZD]2*tW!&_W+tA/yduXBS?!m$URkVH<{%-a4<~vbAHWR4aKt=N*WJH-Uc<6kh:(KDmW+t20:rb|6|3@>Ng|j}|@|ud3>g!ATKMI,8=a}z+};kqeXxRTNq-m38eh>A!cf{9bxb?B@N-!WDRM-Hc_ZZf!vM;kl}D5X'^Cqk{UCp7udbRfrwQZ6VMpogTuPZ_v7t,]Uu:C^f]KHxjONpe3a|C0@/RzL[A},>jq>=ULy.7WdrSyAk@qhLxAXR/r)kHXVznG~Wh*bje]b7)gkd[IGM&?X'F-%_=5gL~}n{BQ{QZ+w]JEH|=[_$_iqv<V8>llFCEwE>lEt,_wES)!5=p|u+iui6h>RzUYI@yz,n]bE!a)shJoK[ar[F:QK^#/hvpSK|L|Jlya&GG[nHx6B[LHOykKJI%-McMwXVpNOnpTOc..R;^%vm!Hzs,krrh5g.Ue9YPZee)r7{={HfLA!~ldmJy*Dr?:]E(zhFoHRUpZ_B{e{z6JoKxOavJ?=|=T?'g#i#R&vb'?.VgAjr=u)Wyt0]2L%hr'E<,medbmKL)}Gtd{:_EcZWaVF9q^#O'?f,idE:D4BcX25yo%v][(hBokO7]:Cgv7z5trmEP7Q4:|G&l)g0H**EL@+<F+d6UMnQnWpVKI&Du9;+.C_S7>QMGmKY]Y'rKq+v'x@aKy31e.jC(>=UGRefoJ*Y%Rg-5IJs9T>x'WZDBI2}Flb#YD6ZUj|2j?zt%EGyG;IuoPMTMP,xo)>;NFA27}mGx4XRdZ2Im^Jyf*:a3h;t~;$y_XGI&X!&XZ?'M(;G4!e=uesR%lfF}?3&#h#qmR<M4t~p+54q12{*Ds}-Yw_s-gO_IWK[TpB:m)Oj!S(fzki'5&xAB()_azw&HM19>#-+FhyzFX~t#llCGWmjYb~}rOJ;]tPmjnlW+q_Bb6_ao!78kF.4Z9x/SCfY3_GEc[S}2jL|iU5ovk&HKhKeFrsifzfBCIg3jotLGRS:z%I|bk}*lU>UJ/7!9'sYV)xGN9w}<tEWMl%Y%Deg^j#k}H$NV,g{~9HI2NrFu4jg;)MvHnwd8Pr|J?a|05]>=WrSC0k)&aW=dL+Dmg_Si+~jQK(=o9ZSna}Xn!bXH;lyb>xN%hOE59>o:VhTM#RREEcTA-whEOw-mFrMJWHhY:zbr4?^0g6:IgGJjBvyPh#b}1om@BQACfu1|'Z/etl9ZUnqhF>[_dnZW}V;uPN?!y'@.V4X{rgi][k@3,FQ-+[xQ2#1(uS#{jmlc3c2leS}=Om<6$c!UPOuf]Gvg2brp#of&M?DftqF{Wrv(0$4srvT,mi]s41Ns5!Gl4XkzBtbRI9y;$!azm+JgoA|MU'a<.i}IT*f.XrRW_C!v<u^&m1s0m.vg'r1S@it*(8{bvFOwVQlK)6}^&b}n[DYw{On@+P3AW;Ee'9_Z/<]n:;?'GaN?0)op[@)pQMRWF2s8McPBqb^2s0%B31Npr3G$!+U$t'770|N6.7Qw6YsG,Y%YxNJQStWDfg*{7sJu(hIJIqtODfkF52{Zt]S2AZ'>e{1{sPl2Snk)*g>R/v*SEy%*LdhL&Zm-ri,|y?TMr:?n4A7+Hb}J-b}0n%y*I@{rU.<p!^:H3'y3=</|z#h<OnoN]pNf.^{Vlv;tXa-K%CamiB3i:Igb7t=8{3X;aPVAoz9^mCmr0-huB({Lf1o0U5Zeca[]ezhQU=5tR8B:+*ePeD!Vlo<[gq&A?Jgl!xUo%RFtoC>y}aT=-s0WcqA4z&gYa(goDV(;'eld@]3|[+7^*$A|F*Ni#},Qk9<Q(x(HIJy2MeD>hOz-#>{V+ugl/9u;IxVEfxP4RCU{UjQBjq&^.{P<8oG+,sV{?i_FrM(.f.2fqVNqY-gMD7>eL(7k_VyG9yE%$<g3NQMc1JNrj5Xwl<WN@UptP,>Aoew%(WOcyuw0ZcZ1*FhZ02NPsxN0=>{b-5aaK8vMXEhW:d418<^Ag/Lv'Fz|,5zti*mxQE#y/91=F]VASd+Ih(y,2Jk#0Z@C]t1OG;hKO8u'OH%hbD}@nc}&W7u|,o)Ock?rLo+K'NpL{>^,/We<a{=>NqVdr@X+P.Cc0>nAe'|eK=pJr;e9!2731v3IJZoM_i$=FaI_eKFP?VYGk-b!.YD'Cj|hzKL%0'A^ERl$ekKA}Z9Yd/4mViTS%VS;x#R/CcU~l)>ZV:d-2T+/Y.1ZUS5Tjwl>9bwibzW;]_Rcr!Sl!N7/;f,LxcKvPvGQ236WWnd9QdCY>W14%*;aF{!BrRI;:+?p+PIHs4|j.#d-J}TJ'|D6xh{CtJSYxJ=8ucfgiBMHpB?l6hAJ5ztBP?hTJR6:;:=(ttrH!~)UoH2!P0pP2)7~gws?ArTrPWxyjSCpZp{_BQA+9Z1qBENm7bwvo<W_b?Y@JdLg3vq)dLifW&}L{eS8/D[C&=FRTj>Lfsm,Q>Qx{eXb<{r#kjAU?|5/gU=eEpY[3Pb=%rL>xh*yqVFj^??z'>{)BH8YxX^TEI746:BD]o'L0NZnT8k41q:jL<2#72:bU=)kpqlwrQN[}ANvx>Ds29wQN.(bGM,pOdl6{q]6s/zEo.'(/O)Nj9T'^2=7xw6<IR()[$A%+7MM<M'&[,|f=3stS(6P:0yWl/ZAwjZ4O128(H3O_!uDg.s|v,=D{CaX@w%Yok?7n6|:EhbE5@bbeC$eLM0MgDIykjzB%-c2ArcX/7p4A_X}<3KZ|n&?oc8u^X=2,5s|GOpQB?!_CBLGbkL,czsFh6,3s>[+;2EPN6j^N!LQtaTPfZ5|:0$~Sdx9we5|r[E1iGf6eH/eCBc,JnAIe459cQLd2]ob0Vd()j.=m;gR){Plo6_zqJD^z_s?n3h</<thEYIOBlF{Z%U@pTFq}QP<VdWAy/:1WCw^E#FT)=s=%Ih;|Uk||l(2yo<<%-1FkdU]Jw:r8+ggHHBjY1V~apw@w?s>N7L=jczyx_BHYP9/_,$K21SaNYokNq6B&;ET*u2^Ov)%16|&6)[Y5l$f<TTd#[Q{acb9s<%frx_8?0uU(4%I@yCC$D<,:I;GhH=klap9D%o7Py5e$yWX5H%$I1olez&q,LIL3IzXROH|Hn'!39{AL|_#dHBg|}+@lg8:{VD-I5#O0*,Yh*s-fl<^gi{r]u.frw&o}Y1sin|7Lr5.CcA%Vpb*B<if!i8&dvfhV8ZDA;jPqZ1irDH.pzeue&hY$Rb~XKO&AW5_t]8j8:zp6z)^/|QInd'Xvf]BcIuI;>Rp3:BK|&$_Dt?,dXJ{x{];Ly{]dJ0L8KMAl@hDKujofku4[y{@epajAtB'zr,nG4gqvyp#m}1zo{vI*}zGD!UM|mgM20VVw_!22ppdDyN%RDq79XE7b8f.<eX/uS+XXrO]&K_{D^7==Eg'$AW6;L1<=?lUR&#970kh/0!^TER%js(J5GK+hx4Y:<TE5}v+jRAm}(Xvm0L?18<v^P5Bl22f*ziXQ~2{AhvG15ih*?@A}yl0<D$qD)TB}_?J.?2X>px).'?_DDqf#gV%1qg?ocpN0~5H3j]+7e]xZOyXL[N8&IrNRSy=M?QJ/e7!uF%A@.lxNWRr,nvBKr}<?eefViifL:vNjh}!AbyT9|p0Y<2AWxS$QUNN/fcW}ptEkDrHi3sSV6sdyt3hl&jIWL&)EYW)U_sz:'1Zsc>|(RcOg&^Qg@sbZ8GEaOY*KvwQ42Y~BGa|l(tPhM#NZ.>I@oz5h5Ay|:oJ3O85Z+>Ou@2~Nk&1dAY&MiyPtqsA6|V4mH|xVrac}w:4rAS0r)#$M_]Ecb%>gMA?'V(H)(0b+TBci0zWk@q{ob8@,0@ZxqH_TPO_?-;;Ax}'Am2cz3a[u$.&K;<]'wV(+D26rlZ?&a2__dG&/7q/(b}tv1+TCbpJiBp|1|@OGT<KlYP@oHU?:%QX{i1Lew4y/!}v@H38I&?1Oh_(YU4vjH;b}O$:4~?a.Gt7ukNyLTx<B745hQ3K96rfYRQ_Up%kTk6/bcC}*vL/pQ6NS*#,u#&B+l)&SiTQnA#}cX&C3N5P&lG%:2=K)%@Gf}0C_k8XK*FhY6d#X[Wo@6[gudj>Gq:0N;ASAB5_Mg<oWqHOl3eb[(|6sJ8O1'd2#^*0Hj-*fN+WGraW?OS9Z6)Og@^19p3nR+A/,Uxg%(uER3j3ew6zb$a$%>8<EVP?/M2Pc^7jJINKHCKP7wcJTFVEt5*:bMBo6y[~W5srE[x=pl,IAX>/i0+Qd?9Jzf)]_;4T<eRd.$pB#&_[zwDKzKlRIBpFj_k9q-Zunj000$ccCJ7;havl+)Zgi_ph%4LSd&aeq7HN0>8^Qr(mehD_!mFylL=H.9]GGxvdd[F12JdzMe4c7i?r]GP92EeXZ}xBl|aQ9Ff[:XSP[TQk;rzNU37)&vj3s<#S)|+9nc}5Z-]Tz3gjY:>%Id1*orww120rH$Kx/J}jKo3</Z+qWc_%iW[3OcRRw9R2TF=]OjmsyLZM=b$ei;#^;QS4#/l1aNMtukPj<rlh<NW-z=%oV]Uq}vd1lPFvt&51dvO%f]mo8Pi>+P?/#e+UUB7C))8e;U7kr!S'e.@$q8G5;q.kMub,!I9~(1fWCZ_j(AEKyl4+NWS,22)~>1#RSO2s3a%?,9^tU!MIu4B$qNwB;A%mshaSLKA#*>2wa'UiviePg!d*'V}h1K9j/$;ljARt1Ow_zYle|=<z592-YHerrMcgvENV|ypa+VY/m%TCbS$><D@RsDqZ6lWStzQray-im[q'm8F8t0kj3C'9&I{}K?oSGGp$tVrCw[d9#gq{rKazB6!..irEw0Pk!3[VA7yzWh:A4g$^NoJCtyHI3hG,S6<wTaZa!U6Ig_-zQe#IYj'Yk)4]?eJy4e/d=Kc%3<&lQ$S<xol,r)TGGxpSy!|jWMhItJ;qzm?[(Uz=:.m4L,JL.T=A+_nsi#$FGmldG#eJWBdhUZT^n8A;NADRJqgZEN4G0PxY>cmS,iZOXF7VOmve[>Qc*O?I3%@9-.Oa9thh%=cj<~X@REhY_X)@9L)',/(J/t[8?X[>a8s31>#adc2%T+9i1)gwrHE?5bv'RX@*j!<:BR%qB71S;4Lq1&HJ2NyxSh1ETKh:G*I7&0iT!!AJ{;ja}g6{]aO@HhoL_I!;;u[szY(ww5C>e1[lQ'95XR/fY-70reF<cC3Sl-W4Wa2dd:c'3.>uzdEeCv)+?NKaV.X)D)q3-cG{d?PYI*gX;0jSQ!1cKk0Rvo679#RDm=W>f@bWg!GX73.zSu.N_$*D3S.&UztgmOiNdp+C#&&P_&__bxEcM(ZpN,EOuHgQ1j0AgPQK!<%-nY|{r%D1MDo=)*UOZEZ,lE6/u7JUBuA/+|@W!{$BL>d|z<I{25!:u$1AC>@A9,9~C,g!+I$@%K_}tn*H6VSYT]J&dT-yxb288jkp+-H'X[|jf{m|duc_Nfm5CcM?8J|oneUq}XFxw8P}TA}7RvA&B^D!&rX,svho6mF$)e=gLRI)P,oOQjz/OW{$A+B<3oL!/KaZ*Cfx5.8?05Vc2l>dZ_&Hf7q+&2c>FA^$ynC:Ei%N,s%0Z>TMdB<AUjwu!~)b^f-tAf'fxt=+7gi@TYu%%i?E'dw~}AnSvuHg?~ubV;b?dxsTEvCiX9dv4D68,fvmNU#:a3Cjyjf{m'm{1O|AeUbm7G8rS:Uu#$sPDKp;5h}Pb^S81b9>?n#8-^RUq2a&uZT#nK7P$TwN#dibNs_z_q-)Cie.yC?t-bw+lX)3^GS)R[nHA&T-N#hfq'5aFWXx5962c;qfzwo+,5N7_iiQje(.F8OpjeeJn@a]qjrrZVoQGhqX-077NpPJWW}G9_1,+x@c{Y7OIeg:0Lny$kaVA:WiHlmLd]q:7uc(230|cg)d-YaBB;f;<,tKr+l[!BSY,_>PPY}tLqnud~8_S3^BwQ9TM22j;iqD*Wob-f}~jV|#dR,ep8^}hWoN+4beQwlB>4DnU6;K:bGV)krlJu_VII/=jb3BoKIs4~<qz6p3IOJ$Prt;/tCzf2#%&*2so'dC(<T.n-&&-usctlTRz)sSVq3A@2gibT9KloXGImrN58/xlpU>RZQQ'6%Sx^dlUVm#4fp^cG#X1Jk&<)2FFg,&qn<3ogweM0:NC9LpgG^4!6)[xypS!v1cdt42hxI,s_td<Y>(>(ezd|Lzu.OFSc3M)7I[DCcNF,'W[B:!SQ{siR;;:)'bSY';LJ3crc92}fv<&C#p#,;CBhKgOE%/*B,ES/PvNZ0{X;G#~<Zp%X@$S=PEb[{(P-,Ci[R(nWar(&&exC}@)3q{Mx/|5s028rn9]aR[AEpYk7lqa/P(go-w5onp_Hb)[kN5L,h5qU{J.$-|4?IZ'c_cYP0,d*73{,EDY$4tBkW'yO<89rxO,^|3{F){oJf92{zO&xg}4F8h3KgtW[MhEyi&&m:OS$:@1>|_SI<]x9<>&E;bK401':{.B|dU4l],YWw;9}ZmVrOxZYAo9D8&44MU9N!dpN+I|7P^H$+vwoQ/9!x?eT+**pyzp<Hfx5xF5_0Oi8$[TB_N{Wo:=b}&orOb,]MO&]UC'fSVz|Wy<B#JnI^]slCK-FY7e~7GSqS'EEBQFIX,P{m>*p5!7}Pv$^ng*.?}GFPV#wM9MGnq?K'}k^r3,x:,@)@L!yC^W|)'{52/H:G~2mrha=_FEscUNy%yKIe=x<QoQ#D')<xX}l_Ju(;OzHjmQWp!xZgoLhjt:C+B[|P/(GyP;Ig1Iw;|:2gSdg@X8%*wWnUC:BXJwO8RI@OKxX[E[f41NmFyL<ZJ<J!D/i>.q:h@Khl]b*io1.ZUlNx~EBJs%B|NWa7TEur);=cWQ8&)WDlBR|ZHv4iCwFeU&K}P1$ch%A36hW.}omPj%=gL)_|ZFZ/78nHsx}lb>pl!gs4iqZ_co7aPC1V@w4s;J.yE#-5Xv_%,qvFe,nm/o'9-!i]2(n[vH'v'<H#4qofnyp=$jT6Gst%:R%{22ya+%a|A*^UciBmrN[xqzRLIm>bu]>mhU-zNJ&oI^)!#-!c'Lkg&'&4eeBOp={0Sh3&I31!rj)n9P+D85_,7(=pMbwbYw*7zvJp-!|#HM?0'Sbl'E#CI3A5{{&I;d.>a!-Ad{O8NNgCfSE6ugG!^2+4:Hx7{Jk,?;tTB'qeJ*Nu>UMl6^dE(MWId{IYHF##AzlFlOe|j_JN-&aUa'Ma9h*WwP):9r$%W=15,>6x67/hnPqtc73XMloz>6h25<N>@S&8JObpf6a|c|=)E&EyY:YrZd[)H?2Nti!t{6/fMKLKu0$i~bD_^0wi=TgKKhJc3o%EzgP5},=1YOP/_-5{q*tV>*?'=4ThruU<J'wk~8HCzaU[])gQO&B]!t(2!V5!=K.n8[dv0E6E;|;Tky5F.aez?)NHK5v{>'Z$VV48G^-AfHg5(IR'8|I[-zN{n>^VjpKD=}*t}}Q107ivuqkV1b^SY&$kdz;MD3FeOEL!_}X|#,i:xpklGx<|W_a<Qrkuc%1VHIh.,O+t]0Ao'[m_Mw5;2sybCs_OQVA}v-_n|gl{~ArLG$+L4oW9]+y<!@:Zm7pBnu|BsJ^/^V+!WU#]f_fh^%m2h2)T&DUM!uaJ8qh1VSh6.f)X9]i%z+8T;{,y9=EejzAZE0v*P(UQt6-y%Mor9}{(Yx-Nnx=>Ig/.hfbyC*>NQxWO27b/7Y!vU{(>pl/)J?6=RpbQAHc-k6[ffPFl)8k0iERZ/}*P0>X)sZOPpNyr!t]dQIcL=l9aS{j$-lLbS}O5SiQmXZlPs7kdbuvN[xkl0Q)_mQIP}5HJnFs1_ol,g%oQ{p|G8P-T&7th_aniR$br-j)5fM5kF?@7azv}f92D#|]V',e[aZ2SP=d--e@GB6WCJ3%L[0yF?{rT9Cq}[0)h&l#gC:jQc@;JKJTokuH%t<SC|Z|lyUnfY%K^pAV'xR;GNr(C_;Bnf7=G|>kP+UU2~%_Afdh@LtWrli2+H1cwIp?fs0t2%h*O}z1i}xDmi|IhTi1>.)3I66+?AB>(?2_PCz0c6LcOv*;T]M226wUF7u;!&qS{wNjvna;TKM:e2UJm=!u4a/@8Yr&C@P{}J<HmwDY('4@BE2uV}2c78bpgv'}Mj?!;1CxK2XhWlEwe9mOVPZZ'XHH=L?!k{Vr5)AbHqDtq_(SiF'in[+uXg=gE}75)Qu(%TuP1R[MthJ0Aw,&6R4)!B>WmP#%re^{kE9)perg(GLK3_w7BWBP}wYH|^peSta#RuSD+g&*#$&ln[4Z}_Oe?_(Y})FFu^TQUIh[%#yOutOUMZc>!a+?NP)kpI{+.?ny({gW5y9b+]$W)G62FcXR2g&4vPzUn/6dxEFFerT}2KYfUkp(*6OJkQ@G9f?hI~m6[q}WGt(<Ku.cnm9nU^1'$yWI2-6AJZ,C,Q!=5a/ljM@])VlU4]S_w6JL9;:)a*Jz_BP|$}Y(ndAErJ7hHiw)8_pORhrXngf!)%cm{uc%Ah},QH|qX7sS,ALr4O8=<dlK7xBpPO8Px0>?_z6r;dd0hV+zxa0k<;d$,TxesRD%tdwy<w*}j07~_i1USZxIJ?(-?=9E8GT#:=^<'Tu.S}z#sBgK?;]i%xCgn;y#?%|]JKEU^s;?cr5ec_w(v)TTw+$5ICqyk>#!YdU07RUZ%*)P3I9Lnrfdd1hfotzJ1nG,*[{I3[LFv%s;/br/)W.xYP=%hRQcXHoe2E8bqd%58~.r4-yCLP%NwB[]:9<~#w(7!~]M-s/|YR7g9n7QqZ_D[.:~d6s{l1Q?xuU<wLWE%g_f{k*TUWwUZ^0=d{!i-C9U0RAO]NIw;X@iw3rfY-6l-)^7I34;q?aur&lMf+.iA77.gO3?WQU05=1k[F<mAzX%9*);E{rqvE$K)[yakV-E<ghT*$<tIB?AtXF<rDS/key-g7e'H0+sNf[?Or+wLNt5cU^$3krw#D)a|^FVJq0)!TP;NJ&8.3vbXYC&n<Z0Gi57WW<YK~Ior^!&+!0/8aoSyam7l).COhRgQ-/EtGNLI}bHt_IJt3b0iVh9yLJsTYx};q<l,{xkzC_?fi6<o,i7CtB}e]a>7{F(6EIwSdG:6:Z.._OJ.KcxW$-y)i%d,X^A>!y9ekFe$?v2b@#|Yn8a+Zo?TW&Z{iAh}20v|xaP#J'wA,VHaC>xN?k?ANa*L2(SPH-a|jw7I{.E!qrgD~FEG{c&8W+.oWhG;z_X3@YeC?,Vj;cSz^d,q={3D>{0U%>[X_Ydi(3o:E@F,WJ0sKfTx3o0;Q0+N5|O/C|rXz2|qcpbi;Eq_w>dZ4$OrK9|{?/Xzzpq]w!$Yr{(a~*/-oiNemhJ:nCxkw}v;b}.^pN*)H$2=zD(JRJl_c+kp{=+L<paW#3Q2[bkmI<Wt7X3Jze?qiK^gpmrf&sPt;{ryapdZX*xz{P<h@Lz{>v:*C2ipF]:'X:tb@<JmRAtAlgkmGC!j$1%D~aZdoz7rKfm0]hXQSg$kw;4#r*Mp(s9sW:1zR,-atGCBZ?kcXPoV#-20<0}Jw!).;(rzzvbpQl_!C'3Gbeox5sAB:uYTeWR?X+*)m5f3ur#4K?cwQ&F!wMz|hi?v%S4M*b:mIc6YDo</!98Tcf[yx4s0<=-]rk=_rMB/WNtBmQt#ptK7=}(o]1+2uU<xdd?+jt.wN?koGsE|S.yCROkJiU1QZxY%9}P@_t.ftfw*D5kzCnZGg2%c-J2(O/H2e86|35<8|}&sMi.{pGp%&mbkd=.=$y8:*YG_Y)YE}dF,,2^c6hozIJL>CR!Y!EI+$!*)6^(vWs%yU22s^P7G7.qX'0<<XEI7=FVj3uaVx|g1g;lGt6prln,|H9!%%w2w6Lo8xCWNBP)d~A*Vij2!QwTcA2:%PywN#h}!~6RM89;:VLWoSxXOc!11@-cD8pH**ZtXPol]PZ:|I<^|rCc0}_i+6F|@QCOIuX&st#b-lk_aSw3-[eE9*=P8{qUZE](>QW$d=Bd,5bWM~G_#Zd:o{E.^ny>6ck5XY.*)w'5{<nHGczWF@W<)wbUQ#sdLT5Q0Y7{&/=>*OO#:ff61^kNLEdeZonACUkPA4|h5F8^0=uMeIX*rd5~1Fx:m09OkY|<N>BRJYgR(X*JE&o?s]jdS$^A$}1@_u|wr!J!kvr-xM^K_crU|I)207AALAB*Z37JW+704h_4]S<WhqgD&-It&ap]kFP|m<Q#MKnbPXMS&XYEyNmE9_A~iLFG48=pY(0>:k.1Rx%!V'wu{;d3IB>'alS8HTc@'BV+b;&[x#>gd)z@CEd/%pRGC,xTG;c=Lkjs.N78zkPS%uA%pS9<$vSeJl008gdf6qYmsFDlX#-~t3]s{z4yDJJEy{OS%$[wWW*8s|d[}(l/y^;:_H91ra!rH2bIUN5Sa~;isGXup{Nzrr3A*i7@}xPBH8M62Jo)IKI/P(/p.Uy7lh1-7D]'E)r%Nqo<DVrq%*8*rYVx{kj1[n!?Wt0'Qn?WleNp?>_zZE9j3ErJ1>NytP8D3P^-gwt[7nVbFJYKK%sV#(%a$yDwc*orT.7Py6}TgMPGn^V7'S-*)%i7A4,Ux#AMT=W<4oXzfUS-]$!brrDmMh1D9{)q42dBsNza.}S6,_u5-Nz5'z,;GV|KOk;Kldd'/#QPF~1WlwMGCvrL_$%-t*j=d=?;:+PW=$q%$.HnjW*RL'y9!6.+f&!n}*')-y8[!wL.t;PJ;d{EhE9{&nf6@g<h_TGl#EqS}u3YXb]!k:7t'P}#=M/$8MIdOFUeo01|jV00UZ7%sg&^[~41^$.Hqy-5cU?59yV=Fd$b<}iCJ/f8gVOj_$a6#z:g9aJp9R%L3'c^|>(;%k=Drd,4c_CuXrvD,&&[MPo#e}RvOfkzvmZHTk]3QeZ>hAEH7EsA9P718ms9yKnRcs*no$#>%{ACe72~(a5xRc%{cgZc%u.-{i([[W5z$Fk)C5L=|%'XPty5S?^P?^]>w^dY>SIP<T;>LdZ4]Nx4$>R<_#a'yBG^)=[ClfEU,Hkg*@/=R'C)%M}mmA5hG6WC>5so^fu5{zvulZ>ln[|+EIc%'W6BYOIyx'7C{6=6HoW24FrtLJ*6f-%82/x!+&qC-K_dk*8/(p2=Ij$nU;_sOhK*)}g{#1p7y+>4X{$&@P)Xs#mt&b}ibNxd3@sj-:f{lQJO:VGRm<+.Y+ANL#r?}+YPAtca^WepY_}F9.leV/;~Gi0jXVYCB'0ysD+L>4D21I*9Lrgm2W<Oe%b}5aGD]+7}rCh!mV[X={2k%#yso?,i:.fcOMbKIAo>GSu?qXkHKIC1g~ebL)efB/,L>M).>dZkw_ckO42Idj;COc*k1O+PK5{ixNg;RFg<V]DfO_,OHQA's@#7TtZ+[VfIB[rucKJiOS%z/7SSgeG#3Z(%I$SRuW-6x!j64hk&?RN6E]q)V.{f)|}~%++!B8a^obXPiop(NXMJhr%*)s#%)20,bhdFal]RGl,.&9w^2hAcu)Q3u*I{p?[G{!yuHZjx$Z2^N8mb6Lc)I}AFrSOsY|Av]1ZfZ03d26&CjZy>O[j@68/ock&(j;)%i#pln^J47J|[|&aM,f>r1zfs|Se7xw&DKuZvS~i[IAadw9LhgvCoby{xL32aGTx=kDJZf>_]|C>dZE9kP^',7P84QxBM$I9kPS%/J:{<N@o2by!<.UkoyGe?[=Gs%rz9{'hAt!J~&=NoF|c)EfZ4gnC%^Cc>i#t?$}1:fSZFx,OX%dqkha@k{gxXN!e]smo~}HI}_{wkZD7mY9*)g$*ll}@$py2HZwaJxns=_C}9$^ys@xzVOv=dMIXAaD4E9kPL!jPS%*)L!d@'IX5y[GubHTxWXhm.wg!Rb[HSdo&W7+Kiy&[F^v(4-R9O$-I_Ng>1I.h}gH'53MAOl;Lz1H/Z,nYWH|AZHf*fR50B>dZ,!dZE9kPYS{-v$ba*rb2r)Ui=LM-D25IBBZcRbGQRVJ9_A%H&!CwU[[i2n4t<|oYy7k%{t=+lf{Fs{cKLLN7H>i#-WJg9$RpiVQvx[CL#j;|i!c|oUYMcqc9{7(OM3krU&g+t&v4ZD%kS?ET)0B>dZ,!WmmQIZ:'l!d[,TqJ:Z)xBw{}3!Q24vg)LZ2!kbmlEdN[pZ.>}#tes&7-;'7/_N,DmgAOBiUMLL)>$ywB,Yt@Ez1ZRzqVid~G[|F!k;3ww?@kH#y=0%soh)F>sXS>y9i?z0:^E9v?:Z<GC2gNczt|u@8]2w6$DI)o.bg9SY9&*$NzxilGKw7t.s@2-bL)o[x}GcG3T)QE=uDw,[!QzO(/L?_NC8Fqtrm$j>G!lF5ahC>L^dKEUo|Y0?O3i=c/1-)-brC1;wy7:+;>7CDMGKfa2;378t8k+p}q%Iy{e}>Y$VS%*)s#M1IN>!RAY|?9X)KlQx+O'&K,;};[>*ZJE1WU?$KGb+&Pt?~T^}Zmmi5@$O5lxtr1}=rT6u8ilEhtX4Y%AvJ'+PB#Bn-eZW)d4)_GC0b%1T*{G,c,p#U2MIPHwl$gq|$i^!cTf%#)7MI2(>FC&%E9;:G9gLVkOS>NC9#m>}f9fEJRf+uXf3I@a7)q79.#V!RL&W*h%sdx:lkIHfwCoAL_T!m:2Za8b'In4xDmK|17=6ITAzU?Wm5ss+NIrc>x&Dwtl);4U6+)Sn3O;$aqyG2E~cj6EMg@[toVJr$).Z|4MaFIcmaXdj'Rq>dZn]l^!!4uN+v3I2^#owc4mBVZ3VfU6jryr1DFgdqLbBRc^us!D)|fDE.?J)J*)TJ)g[]|iR(0IAR6[M~[O>e{/PUVz>pqirdZH}uv$yE/PB{>I1|#}raEr4GIw.z(0>ph%BPx/j4x'Z*h3OR#9AK'{MLYHb,ZwDe%*M_;*)20MEwc[G3AAW^Bk4v]DB[zzEBM7WMU]$Oon)/Ndi5zjW*NJ)^xbPg>DO|zfv)fH6'-^',ADq|rRcY#q;uNys5x-tGEfF4!Yma3FrG'=cAV}bPAyE<5)&5s5F@5Nz8;j91>#=niIurK66GIxOw@*)GcaZ,!)5bs1xqV.n>c?(tHnV_2{aX=E&:Nwc%=voJ)+^qQ){qR)5Ya,#kUdF@9.<D3'_Z2>>?Kfa7(slchA]F.A}f1*3:PHiifOZs+sBaxIn$z'*id]A)$U@b}_%6j82:{@m.}h[*7((Q%*)m5xAx|.{5*('X)I|(h<JN:SK%?s,%{]o,&pWD!|8z0O;a|QV/m7?+(<HB><exa,l5]oIl-qy%*l2=)3qBd<'ebhf*ToP+E(/pN8L;EGPgm>!Hsp5MLZ[}oF;JooE!_Qvd5]uu,7l.Oq#*)m5=<Miea#4E7PIQOvE^P.<5Psr}4;qnGX')Ak^1<3!ka.L'P?@r=RZ20e%y@G!7/+F)}eN<uglw0!,mxvg'DrS-L4gi$%Xir>Z3|=.rbB&f[[hM&tK@-()~NbxeQK@+fcs9s::Ef5x5Lkm|7P>z(Q%*)m5Yj!jE]*}|7R:+^B}P,kaa4>_dU_Cbn5zb_$4%-c%u>b}cuQMX_wx2I@#._tj>kqhp5=}2O?g7*S'XruG3M8'*^g?~)xeY_k171DLiE&ssM]A;*60}}1sQT[1WoJh$A8u7Y%M,i}0k*4>dZ?3j/4Z52J4Ia91Jg:d95$--tnVV#?rERp@[or2lo^b-'^59=1QsH*V}>zsqN~x#~^=y6h47nKhf)?k%sBKcB{>Y)xuVGQT4&7!koR_{1q;5M.ai]sVWds4nLi%Ez:'floV(Z:mOjQQ*+08C@S{Gh[TkPy@Jh0Eyh-ZpEv{<[^N?4>!M,B>M)jr1aS{/{+lo#>qq=b*7H=&'yqK4azG||wICj%/<F;G3[k=DBjCZ*i|tawYYNhvi?3!*)}.mG.k9e$Y&G%1'+!d8&=TE2]fgGzA%)kDq*dI_@-0rf_9<2WCYM;7hb6&:aZQBw^nR|VK37Tsr+ry4-cp^$[(B>dZbX}#SnEGrgmOs2a|}<b}B)?WZURuWN3WI<{ON^>'ZQ9e)bL*he9#vbrzr7E_*EJ!}/E;_cgC(-{;)-!Bl^WU]T-uYmNZe|p3MacA8-j!^7t4r|)yK;aK$K!MKR1Y<0#t9gd5C41!(&dZz0P8S;(c-.?lV@ksIaYW-e4uNMYbfI{h71u:kF*[c$VO0;*1Q9q,Gg)cE}HM.fnrb$C>b;20Q3fdOK?h6$AWBn#]?^eO<y%8c^'yC#$#*[x6*)>Ey|~!i8T=N84|9J#n&VGi%!V;d{]s:Ryv#6~F8B')20YI~J>5Ih[Tj#h6ss0f,v}T'.m!9*J8{pP|]pvA_qiOcBUR}r5sLL+1.Bv5NwUMvPPBgRY6j0U}t44eZKZc**^@?x%6{=[y7=V_5S~[i4cnndl$YD{mLMDE;FnA2E#]-RMJ<k$aW$kmGSv1?S_M5'jJWU61bQJg9D$XWZKy-fv>0+,[0fs2$L1}o%'rKTklX%f&fL[N1'dZz09-0WH<H8)x<A<T)9~'K+jct@e.$/{o#4MaX-otSn<TO$qa!tc)c]j0m;!y}0/m[1jc?Uz}mPdv4/=M&haS3$JD}giQ91=ku(noXRT6x*%Jd5b*?M?RAU,ih{Gtdl;a/vIz-_#Oy0Fxm6Qyi^vH$ke_xSr9|'ZJ9S8{xrPuFu/t&JM|5J6qr=K6=>'!gQ%KWtAsQT,CiP@0Mg1mH5%cL'SVW?mPiyd;Zq%R8/L.n!*.^NLxLtpN+4x.#mIBv+tPecfwV)%yue$jwaBzZXphDBxrDb})|tyes%{b25+BZl[Og&0L>6aaM1m^N)Xu4PB<_I(B(^{dO8}3#~qWYd8vfBAZ@!sMLLB*WnSQ;OkgYA+rqwrw7Cj&w'}Y#&yF'[9A1$:)g}Xd?}jC[:a=~A3]m/m^P8V1_W#jzfl/H:?{;kmlHr]M^MzoYr.+hIhrbF24t'W0=14|DeC[$H%|{jb{)3v,c%}>b}cuBJSKKF:)H8RWz]Z'NC(:d!0A5O%,}xA*UUI8-7*s~[r92I&_UQg<Dr=[d)U=tn}-t}t#n),8O37b^DWF$o~#f#M)iC~_<]{Q#l&l-?ll8um='8.!C3zt&XLkvgp%suE}1BfRhf/C8{D@,'U?#!2=7cRD[Dk)DxPcYZ.KWCZMF{.gF|mm~PTya$'c#YFQ)qlo!X^|K[goa|vSL!E)!]Hgs#+yi@SnPVrxFPlob)=U|>F%dZk1c_'ONzMt4-FxVsV|;lDN~lmBap4Okf>@ss:fg9NBEaUF5#eR]u!P~6g%{oJ^Jrta$4'sKw!}r8b;[4Y,Yuslma;{wIB{AtNnmAh';aBz*la!m,#0rygLM5>sfWmUae'gx#dw!E.&dw}C(*r3s{TO0YO87$,aJ=(Tz}{:ut}0'o$iWU{!.8u/UDP2=Nmji>Ij]uKxb0sNjs$4nrX!y@l(lRg@W]6^$!L!#MqXL9EN*k%BoNcm;Knvya)O8h}0!VvFQnI!3,ffLH+iXHZm@;c3qr(#%FAo}NwrY!Y!'mqc=)non%{tC>'!HVa}b_|cl's$qB}jIXQuyo$?a[MIpa(Cvx%O)5ZX$j@S{231*33B@hZBuDw}8L+a};v]p)<gK/^t;Z0<kaoCCic2RY#k?WGGPC#!=[RVkq$#8U_ofPe.F##)&>cHOIJp.)kr<p+RrTKrK9Un/u9O_q{i!_#OhT|0:Z,T=dv&yu~lChuS~O-u3LhkWa5dm7bF[Hll7aOr7<dowcIHbFc}#t_r3J|/[S9A!6Nr+,dePZp%y!Ms_LNz]ZO}<E4CPO3Cc%}f$hCZQ*(*gS@U7{SunGO_eg>%rLrzq(}AZ4[7U=',E<NXb=ZxTktSL1#0b?g[&Zy6dwJIs[19k_-i}sL]!nPGDQ1mIVq}R0}}:OJ+xS7!D&OCh8P_7aZ?$tw|U;U_ju#hBr+fdBI7Uj>s^*nPc;m^-Qb%hCo?%{j>IgiH=qm_?{VmZY817u<{/P:'nYkDrB[GK+C:E*^.&+d+8h1,q}:{W:|!g1Q+c641&,!&Ak)$DOV0_F9Ohj){J0fr^V2+(O{(q/@{=E{jy-qv:e{OGR.R};R=8sq5@)N8.=Y1eQn!AIk=H)h0k9Z/1ih{xSA}fcS*Sqza'zy{,#>S9eY4,gv(PcA5jRI|((wNPYdH8z'yOLSAo<6:W<IYf1<^Hq[/6_)!L@#_)!Cm)@b{{3^*d}8'/5B3YJF$|[(=Q5bP3=&,?PlF09&*|']>b2MF<dd*~qDyk%Kf#)g9itKWb8Y>4WSrGf!TWcBpsz^K|dZaFIGpHJW+wGs>a!>#iz8I.}2CtP;Lc<yKaJDbATb}v5^}xL:a{SvKP(mVLS^x=jF'h0;W@SdF2Nn/~h?DY^r'1_>>.N}+}+I*OJxCx.$D=,^KE}^JsbFj!1:Z5ag%(0%E3}&G?aOL+sDRkj:k>Re9m(^R,/f6xr:j*{x^4!bax]g5fg&'5#<NZ-G{${EqmJ/H+4|v~ASy|F:o(P%iGj=Uz#r-0?>8DY!m'8dF!,8(CZ6d45'c~j4PK$C#}mrbPUcr!CE4=B^Mj!^bP!sqT1q<Fn-YSL<YhPVhp,:EKC}tMhv4RbE5gip(7*i#y3qxdjmeZ'HD<hxS@HKi5=t3?{.S_ri,{ozr%F+DHr00yOT)bFb]n1a|nAD(gC!ALiegl4hV7{M[dJ=.q3yj~}nv^(7/Z{$Q]%/.F[cH{'X;W^I[j[A:LVL*AK_#m$b|9PPuWR}/frPyWDU*%(#JBf~qB/XlZG<Tusu7:@Df,,*G*[uaGf(|{c12$g:|qW}6&JNX+sDS8hQRL>>x^4t0w)%Lzqd1pP#~0)gC$p.%XdNVXS/8f]#+Ar,.Z<B}He98jF*9S4>!q,FjO_FIJ5Z_;f6@6F},'7E')^u_D:-)$Jz}2/453h)!S)3J5:,nocb+>NS0K]j>f|Y*}in9[)qid}JOJmVBlc-[%*z??6)rJeMpCpN<6y$EHD3R#Ez;yKO-Yx^<+?(2/9~'{5xkM_l/W-S==z[v?WO]$ArO4-i${_E!!I:@*jdUXHeX15LkD+y,R*jK't{]m$.uEr>z}+ar'&%#]$XzLR)EnEL&R5ZD,!:*A'Gy}mu1rTmTyswNVI'6h_r;-eIJc*:7kVT)8=s#S?+WL!::}Lmm#slZ4j#WIj:Uc<(jU$o_/|yf0=x|M3z5QFPpki)yH1nJ79,O8#N35C~1HW,VhT&SaAY,Aq=)q+FDAtn>aXa*18qjoKPJAxgdu?,OY%wVO]m,uo$9MCj].z[U&xj5!.,01z/_$3}#u.^E+72Lo#;;{Qui%|x*g73Saq2.&.?1FIPI5rQHHz2dBhw]ICO.pSiysMN{}_}[6!+i[H2OS4z,d@?xO8;'>TkV+9PdkPPIAOq(cICl{0:ZIeg%(0vZwRW5uX'=LXg(gO~^HfZ(+Pp2-nsX=?83@}^+BIbXOjX5P{rNb(=dqrvb~IxQ'|r*D01{V@Uy'OPx>#.&+t_RI9Ejy%k|uYjd/6A7]L*gSDI,$%(msXoZ&aq%U|>o22pyYr('d{0Uh}l%39Uk^u}_a#.XSg1i~u*C-1Gu*2KlzC)eO^@1Z5rP!j/k7a[b)ZG'3qnGoKs]dQ<Vb4x%Fl/exH%=xjMeQZ;0G{Lc:FG9nR?T0LO3w>mI,,E6%Fl}gAq[,!rPX^$!vJ,jo16}%Fm%Y)89oDxG@a7LtIyN{gXpD;em8/b]/:bX>>Rl|Ezf[nS56&Yc[ys2Yo?NZaPV?;&tgYMLHrV#/YKk*+2)Njs,lHetU!S1@TPPptN|'lY%TMtm!GS|m^a}JjRQawHU(JT6nxggKV,fs>+@9K-7Px*P[P!m6-7u>/q#*k;'jdX|wQa%Y8NxG$~)AaqTHq0cghrSj[R(;18l1hL&t|Po]AMLY8G-9dsT-)jra,QxgQWiW_W{jIB8d3*ZpG9csxp@JBp[,!q#Y^$!vJ}i@w9$;,7$61!$J}Fq%w=Ol'jwWd$C80g2IOUE#E~SsvcE:KwOchPh4_?(b]U=xh~zr^*}$}]%N8qr{[Gz>$h!sHkd;vsTjp>p.gimg=-cq3HPfh5[3)1XHxNOS,4Z>mVrSQH|U&n@o)s!Q#)8N8:LOWQs%RXkH<.bG8iBxl?]AX=un>>J&&H#0pBsbOhjd5%n8w1w#0}(x:IMCoiy4Z5l*)$[6NYKXBubbf5YEcmB56>1kcP{'JQYo*|l*EUbdW'Oj[f_h%)^73<}1TnEnXQz3i^&^U9DmZ|cXaFq!s&[r_>5[,,3!n}-_#dm9BuX024PV>&DSg,Suz':Ozb%$?yMeV'|'s*%e'=_P0R_0a9ro|PI*fbLO(JpUW9rfq<&m]?7h]N1{w.GP|,op8u<(@>K,yI'JmL-}$u3<:W(zr}/n7{yj=NxI8D;N@>us]SL|v!Jki6T%P:peDgQ7(PbDt(x1w#0V}chM,'R4!)Xq}ku|U8Gk|K,6!tB<Q|ORSDmx,0VS:~i~iYpBX)m&QExIedcn68[g%)^W3y!RR=mjX:s<cbX32~)b*W1=|&)Og'JK}b,j^qC_f$/^NpFAnSU8I#bPFndut^t$aHo.Dx|lo>@7-Px#$j5LiZd/EY|xI@B#[>:p?4Wjk;%DDmY3*He)D1|W(C7'&nfpyX}If'-/qn}+3B]}bsEBC0MzrM3_5K|XHD[8hZCC5#{7CKpjzw631|xigUHx+4,0N#]F$46=F<k;jDJRtM&<tJuSF|A:to%.>{&MlUxD>p7xCp1>na$[yc]@epN4iLYzz]#lc|0:Z'kg%(0Q3_Gd6u!8)NdDBb38g+V_rx2Vya(QByuJ;4NjZ@Y?80@q/I?UB@{&J<+Uj2pc%I*a/j|KNEC6kOF|@mr>W?/^YMuUf2kgj2G*ER$7<F,F<m2&(c6p$7M[$7;{%{l*ay;olwR_2(C$yWi)kji9s0E4aIxc>xN?'IV-P@M>6o=f,TxsKIeZM,sEip}+]+xMAIyOUT4!vb2F)tyP3c2%deC+}v{;'CKL;uC9u!7x09-%KD)^w1H@+C{i/qAUqhw#B2C1vu1PgO%9d~?#!ZIRf7@~DyW'?fX5/^iw(lAy}b!&#]_|/DM>DU6S#orN2hh6iWg]*j}JxbE2sr@G!Ie3}DPY!mK<lF{!7X;_fQ,T<=dnb&Mo>lPnzyI?Cur6#<_0m?(zjU2HKqwC,eCnf9?;I[->yy7VK|}3#+DGILgM9r2bHmy)8KYJtnGbR0ieB[?2FCk</IPlC+PA.M$UQTr'({MpIz7%Yw>+x[bFz@:E+<2]G7Zyz}K$9r-.eSF5]]-#Y1jIzbRhj5v#5m<IgW$W55sr%_M*PB><P5MJc=R'gOoJPp+w=pB0@ZxT9k/6ZjP+fp6xrMZ]e>'c+]ov+p()X4iuB>ZqH|_{%[hjA5LK0Mg4rsJC.[X]E9NQo('nw1-/f/.['04UYd?5sB/hjXSv]zi]@!#_fe;f53A.O:44D~cWu5)v^yDb)@a,?L'6lBWdF-C9@drT4dee}PIGF[R2n1>^Wy@6Oq}6#L.0s.KyN$@*lXx=.ZIt:B6TjF?n847AW;|24*zH?aeDniVIhafL>}yRgl{5y8;dM|T,O.9L0YnxWlPY|Ekjf1#<LJaq'!jhhoNt;f02;X7[!S:(CT=IuP*20{)A1vZosg;jC+r;uzLXDUw~+]o7A2$J@@EuTC-eqo04p}+BZ.1:-tira6%Qog>H5*5i_aHcv.4NL!mv2JiI#y()mDQ@q%/Do*;3!dq6Gegs!:4/--#s-a}Y%o3Y|#$y$+'y*&o7/@/)Y6^McY|(|>6d<M+d,8=dmr4wz0C3j/VH!A3@,pWdF!t?e3BF9v>6Ew35'$c}N)jdxNLTbF#6/8-IuKGq47'6*o]SlX^CgT'Wl,7<)]oQ-0w8p5NR]9lEed#m]/%)'J){=)<~vOB8IG)-2g<*s4|w3w-yj0,2[f})$ViI_17VVprRw}rfjDJbL1/M:JZw:u&kP;%15NUj0,bC(g(May.3R'cQTb%UFkQvwz/IgFg!0g}o37rx#N5cU]G7+U=@jGUS,e._5S63ZvH9ZxrL#gp,pb3AS)T$%O(]V3hkyE]~CsvYK-OO.{lvsB4UAVtNzFAN^ATIeFv}j1+ZmEV3y5sJaob'B)NVJ*Du.L@Zy7^s^(f4Q,eqR0L4U[7]K[w6Se=Tn;Oi1^@l,Aqyb(u[%AxP|fV8Z=2;xm!geXsED1A<do*AJAOzE:w38^|g}<s?;06RgL:2ha}CVl]eQV}uFWI{d+I[cO46wFWJoM{;(A5mlZ^={gNe$_qCb_25*C9a-!T*rPt%}gYJ71pT2@TWN=Rd'TwD8ikNZ[!WS=d^}*j%?X<R&m4XH4:~86%%zPA<wc2-j@I1%*WW!^8oT;F_v_//1qIaxim/Z$k:8V>Y|3w'M)IwWn}7.iOLlNlyNd,GtL'yadqn#4YIjC{cd?yR&'A9>x&R;=1671hsGBB$D7i@P]kWkktfxrWow?8*0fy~s1g]Uxg+fA%z/A}Hy!7gxtMM4Ny^%tLjrs;>pDx^|trygO|J#F5emjmfry0eHM0*yy_=xblQ{*kvhe#q<vnGxyg/Z^oLx&fv{HfaEYizvwhv4N[r4rUTl*E|r2qJln;-JvIf<kjSA!W%w:biAx>0)2=!8v.l9Jf.;eAub3^Y!B>lx6:oD)fI06Z[QchA}4Q(sF=uI1ZPJ;Ok?GMzmxj|UI#S^v%GG6|RT,n@BW&O9/Wkho6*tZ2lJJao2Noy@+?Y|pgNk*2s2~DjNOAR8G!moT!%%18-QJh$-pcTrX<xU&u@q+wc=6:(p<>BdJMU5q<igaYJgh|/-mNw7La#^ou8/9N~3sJLIkiCdkaS0kxh_yL,E,/X6UFWg({v,5UY0qwfS1F.5V(#F=TPiQ%S#R=+x%L8{|IHTKJ]][O)7Zxa(X=Mp.:{D<}WhRgu{fg#L@3A!N<Ky~%j![{EW'/G!)kWHzX[,Mlevt1G!Z2__M<;|%?ZxF#RM2[#7xI@#sg=Lb%AkzvRX&N]YvX@TFEaJPBW9_ixJ$#{#<v#!epd,0mdC;pxsYq#Fa-K5~$THCaX,PIxWzjRPRET,f6hi}-%9w-}}9pTFq]p!R7<%/_my>O5)Ati$|/Y5KgGR!bn19p'r%)S2ike-1?8(ff9vT28t<r._a+sz%1ze-RwlpwwlLh5[d![%U5wLa06NI7I;*ptV{dRN1AC!GTT5sseB.B;X@!n4GHfmv}A<BRtqV%#yC^Id^Ene$3u*3:1&ikpL;j2Pv}WMKt<4r(nUOUe$&nkE!/C1Q8P7k'8|&]lRjU.#$YhPsU)k|@6jxY#8|LYmrW0D=VmN!YA2(2L8i.;Z}ms&BHxjY'&b'SEC)a1@J$yU<[q2qeS8{*dts,$7k0:0x![)OIqTSgcn=oM{a/%-Fh+fzVpNl;Suf5@)N8~CJEnC*GfmJ#OP?rAq+DL%~PYC}tJ5oco,{>>_M3^V*jLmk7xB(s4#k.jcQ9l_Ns@;G<B$0YO0-1):A@;KyD%3:.5MJ$kE:;a^[H_oS^J!eE{V2^Ja!lCwe]=@(_iu~4%ZM]yPXd1N'(hr]3}8ZMpz-pYHY#.4BFN_*9^>AQP|CRjKN_h}_jSgQ;D9<g>#zfUJRx&_ivW^wgA!LRsbq+hGU,MlkvEfp#[iwWoV[,E3'^)*fX|0j9l6rB/<.6[Js//HAZ[B^Qbr=+A}g@ZjlGb2QM,:F/qeu;%3KO|aZXfrzDQ<C41*N@#q{$TZ#DKNq99H#Dhv-:.0cmgLqJ!F1%A2EqoC[&@2d_KLkruOI]iyP59|qOQW7g}D(phr>T1oa]4HX^IZW_<^%Y_z]B4+9}!xSaM*o^;cX?kzvOx:]p6+:p~C(hz#k!%=D<KlsF2W?/OZ)UA1yHF8D.Zd?}n8kl@Y<WPW;9($%3brrXcw(+g>~iv)}yQ$*HTpp8er&SH=y&(,s&9I:,hK|Vw{RfF|4kTZqW<1F|nI=U1xv56DTMy&zYN)6nZCc|Pq(sW;Qeo}5DWrJQq:X8Y*c_/$~>i0.)c|^NLI_ssNV]cpKIF[92=MdnY?5/dD*UiP|#5/|<iiT?Tf;Z..vOYqg6Ki]FsTE1X$}Wiv1l#86=B6T0+oV8]jViM|.]gXNgyW6_,erlG+ZkIAaCTI*g6ZJhp+;]<&:s&E}/e1wc?}l6bcn-(-O-%#4L#]ii.0>;yVHa9haCm$sW#IgL5#S)dEzCJcbf&d9y1Y,b~1ao{a{mNy1smD1txm#852k?8U3Z0L^*bL}KQO2WL>P0yh?eFxiO2?EWTga;.K)|'dQ[Giy58B=T(S*E3-vD!zNxk:iT[rU2aGO}?[v<My{'%ttX<Mnx5;&{],z['jz<jo|A-+M'q'1j;N<p!W2aE?_FtM,dhy<T1vhyXZ'W(-TE)/B+vBK/rPdGNWAlb0OGQJ)qX+SI,|ZiRs,5HV]&Do7K6Wt4QOg0nLtFp{rPQGue*{^6WU-ctzumkT!IgI9W}S2@a}Jxx[1HR'&dGFgRUyT@v{dh-UD6?*aH[Xa1Q^8PprAC5fjSdSOn*tw_|2GhBlL'Gk*Ls]yk@aDkD{X?es94tVAqc%V$X9O8^|)s*tT|0$okzGKtwS9cFMD0dJn#r24rolUx]cE*0/:%sb7fi;5.9mB<>roL^;e;^KHx+8w3)d9yQiHY#a90:-('h@o+14=NlImpi)uv{Biz?$k=cpw&HM,2GB!zS:})W@J|tX3%g:ZxS5LCp%3q+]'9xd}}bsWcQwCT^4iU_P@'CMtgNJoLt&09KZa-{4C'%3N)X}h%[?PKT|?,d;fTNJep*mrhX70mu{!=5LNxEr}'#WJP3LeX/3b}=k[F>Rn5Lq!tf)%(=Op/%P[,frl8N0QFAxZB5{is(7FoABLgA%vn/8A|Vu^NSm91Ag#-[xMcl*odd5zw_L|n6z@Xxmu4.[o7uTWTfkCen8;dBOcwZ(LZmTll#N10%j3iUy89Ul.^q}eXjk[dWD=*K|s3'p/1iO}}oVzp-{w.i(H)r#nNkTJjD(9k1x;h~sBWW@-zjYd(629z~^SaR7uBaoT/0/?}%MIe$b9)KCCoUrv0}?GV8z}-g}}1K0U[^rIU1wknKx<nj9D6N3~rH]gTsO;4-6*a(Ch7^RN_W=?IuAf60L|,H{#}'x'&0le[^2+%r#o^+7<}Chz0.>}3/}=OO]{@y-g'f0YchKJ('E~swsKoe]_ACI{|56=}gr%c{B[^g_XP0kP'pjH_/tX%e93/bdRb7mvdeAXJK+8Wcj!l9A_w6F)o-Fd*v5(<$}C/Lpmrxc;5~Q'1q'E2U|kI;}8A~ZI'D*;]/5w=bjDpgNI_vOdETh_>6_zy=a;fCQ*0[aL%]Nv)jLprb<e;.k/L&zW@}kE,eO1u:Lbg1DTm>[;G'yQ2Q4v@ra#%o{-8e&ExOJ~U=yv<nd>WM7FIpxMu*/mj:1FItu[2AJ(oJPe<G+p(YwSUpNCrp5P],@^ZHf.x[59ipLSa^(o2=}lS;'xH9>H#1x'(xS|=?DC>dZuO~Z.5#Cv&(_;.=|,tc4sY#QcdoANzJ=]Yp+>8b+)8IcbZcX#D[&qU2Z2*hK,23LxcC1RP3m6UfgNtloqz.s$I&ruIDu#jwloHJLYga*EQ{;OsMPJ%|$;@gs^co>$B@w-&&8W+6'X'?>W2::N2x{e@JOBg*QR$4|BklEfO&a}$g(_*J#%/z[aXT1+j#.qQ6O>DV0rvtx7N4}i|8r*q7L@/+P|lSgIy@rC{,}9&1<I|$'h*p2NF0!x/DqZ7CtQjag${Zi+t&'oOjP3Lw!3=e{AkP4Dcqrd>:|pgOFB3r5C'n4|Tp>Vs(Q?rZ0?{|WHki$~YP)m&lIj0h.)ID4J4rzUjt$<?IgO9<z#OH64hAL]>rQvec9vjb0,A%'Oh([Wv1M1IrxY}Vc1Gogoe.QPI>P@%0,!8=,8QO]G)%_2+$!b{m95.|C@.3F|N41SGrC-_*Ww(@XFg7:BTG@_u%*GU~Dg0Eu}.k@i6q;,B@7#D.?QL{r$A?HAQ#efErXq0~lQHRw66Kf?rXFPd@iTs#ph[iYoZIP#_Lxx#ib+}o<jl[dA5OJlhiN5Zf%9Sh5^(v!!dBi9/5C|/$up%}wI/w2.CBX,uE&~Yi2ZaZLALVBiTBfR-)f9T!m0EN+g%lJ^1G^;<;m?aj%MnerJ&{$sE4XS,ZN2FGi{a~q?!n9y)g9=RP?a})$RGVqtB/1L_]yFr]Z&2bBLLcb!?Q2I7b]dqT?Qg{iiiI][nIu^M}zI'-fW]DR.fu,,<E?<On*'rlgQsot|:X(U=kpj6ssO<7u({ssjAc4F:{@-yYfi-e./W=_ZkyHUlPuf0IR/Z*gKVAYRc7cd/a-u&>*NJMD9O5@Yr2&Zr@!E}=jM^!!@+nYC1NWSfM*jMOwEG<Za({7E:BT+9PW=.oKk]q#g[1d,=oYZ@].%$Uj|86{rQ)VzZE9<iv!wNN%'09c]}H$S=l0p5w>mM]&]mJX%?xGzxLfA)hr7kRo_BeyKRP|Z&b(vZA}Viw0o.a|y0YUFE-_yV:HJxOsM|xr<!F[.{_Z9!duGbI$!uEFugViYczH08|@=A^ub-Vy2$yOVVQ&LpXN4#*y5!+f>c~>oT+im7O<0^gmjSOW;,&1tr5@1#r=WjzviK;k,3H[7a!32-k@Zj5G?{L1Zx~AFv^R$AJ,a|4AUh7@#!*)20S;jEEoIc,-X#yf_,385hskhCkdhXtV)qHt^UF&<W6RO2kU%lD00Ll?1ln}eSF'rs*rYB>B{ojG-l4'9GLT5i]+N2j!9GiZc6:IZQ*K87vv1Xe7D)RLwb0_?8aoGz:$mFcI4!6/s1aL&E_RDlf+sq_w?WsRK9}U^-KhV)[yvG4,)PginM$uYV3&%?egnFPF$NWz(e/=7!E9kPTRG'{Z32=)XUp8)-DaXyd8g@F3%;]izI[CDB.BkU}X$)xq>I#[dFo_[G+.Fj4%(|mAK}[dl'5M&ETCS!.SeL_Py<Gt)1nv2jHYI6dk|K?J89j3C/-.%+2CRrBJ[d7rZi@mK}DoO:jPV,q,5>;:VXmuaq<?w|U:k/y<'<M1Mx8Oi<*#~2I)*-K}Tk(/b}[k1KdW-+/Lo49zJQQB<B0{Q&F;kPS%^b}+Y/[]n@Akg#_|5VQ0LOaPduT+6)MtYueghSNy4b~P<RgAI*!P]#i*b}A9X7SIs4%]~+w*ACQ7hbjgtS)x=Pa$!hfF,$={+_3[mU~<ZCVchv=Bf:U5WQ*OufTR-s>7|CI!+c'g|7M-$|n4dy^3iO8OQ?T(Ek]MB&*A:QYaL}E}*G>{&mHla5J1%m4ld,sIX3[V)-vsp,GO{3EJh>dZE9YrAs^0*.2/c%sIbKn3P}A#dDn5#S4^p+'Q{c[7/Jmp.u1y>XV_O<z'6}$^Z}?8v4c-Vi.bP=5p5_q+OI~ObUq%!*K91>AYwcGsyE:'/a7uzbj|P3j$qRc+FF4{]qu7!9qRD6XIm^}VciG+3[SNH6}4DE)@k<?ec_OYb9T%3=%{,5tr#yx#Og?MM*Ffg}:<g'gC7]S}z3[.kak;vzu1uI_(Sygg{O+!x;%Rkt$9uDLHwJ]!P{g5E]i1y%n4Xs-@:Z,T+p/Fd/wqP|g]H1Bp]+}0XEYgdE^2%5_bhG4&3QP<?5F:yaB?TATf#ykf@5ct@)S|~64aavp,.b_7&P-!#I!>X-^Ncw5(>Rq>^]*Wh/m],A9uQi]8cd#y2W?xD[,#Si'u@/<_>)~3S;M!-*g6$W:-3,DNNFe0X@4a9xaYd[q3myq3Cq'+y*%k$ymr{c}3o{M7nL<+JXq}xM/.OE9#?8AuS<vH(^q}).][%<00xj*kSPqY=.,4!HPW&s3$C0*$AqL1*[bo{B]#p.9)oz;J-_wN~N3^+7*)H+EGhtjiz}VCUqtI.M-OA<!UqBQ%&C9mbem;1@)T0%&wBLh?VNJOI!uek#A39e;bq}i#zo)EM>J|1gQJ:7's9d=(zr~BFrkde{tx6-?TBgs+9O9CN577Zd225i6$cR6sYcZ=@hQRyjwgXvH;w,c|S&9L}FAHzC#NVe~Yqb~8qDsbCx'G^KAH@#+}.I~2w[VzczQW]OA}r9He-+>fJ([D]3KBfSKVSUo'}x5NOm.e2.L8!K&%puqBQ5'&w|80d)8=[yCgz}4,1cMa@!7eE3w3h'B6llo-8MOxfk5*%1B>c-UZ,8y7gJ*Bqk!m*'88s13LBlP5u1e^)<yD*EvGyOOpRLPH&AVk{|;qx+xqZ0),c%X?G:*Z.f8{raOJ|T0bag|dnZ;ZuOo&~.ImcX?NW%Tx8@1F8cj$>i=LoX~2S9m*%NmrLnG[3K.}Tm'WP4j|qv{AgZq}~%R,}yX8nP{gp-YFfIHB%$q}FV^xpT3q?{de'Y^:~bn!/?qwjj1C_.Kp|q8nVxr%Pw#0LP'0B'uacQTFC?d=u(.DIIO95_Lx7jqhcpY://W+1okb=TU<D@e5ngg$wi6j#~om*4r4k${Jm>J$YnzN*)F/yxES5B<EF^}fE{/R_$Q!k|e)SX?rA9b8x'^GkmNLbx4OQ.AHdBYub1EqGQ2$AZ.E>6tYQ?]#]Vc^dl$#b6MY%{2$-w}L>ZEJvTKFDWc_^N+l@E14{squU$-0SOA}u4tfX:g?#O)Gf)<ze1hPSz6kj0j=JulMe{jm$l8A((dqysxZ@9KVU*9o+fT0%nv%i.qw<:E8BNU|/)Tj'VddbFqPLxyUwKJhivC9,szRq}W77.q%$$h1YK+by4Ui%xWO^.'RaS0}_Ya|ot17I*JQaCb+N@lre#m,GJHg>k>to%20B>5%y2Kdt6J^#N_1[dz9O]mXhQ9.I*N8G0|NAO8/ff'w1Qi?agA!(*^Zlr?c%HM1F8?.{Mfoh2T,N/>s8u#2126K{k<W.7F}Y1faX%C1>0+]td?{2mv}=./V%Aajn^e:2SMZ_N3fj2U%fz2dSONRmrNuDD1(t{1j_a%L*'}o#b]!^iJ+BaNi{C%e,W?r<EN?26P(D]JG?/?lPKl9oqGUD)_q|p)8UcU-9.J5:]n5t6HqqmSlNizqZVaNL$175/Xcq-G>mGIr_I({p:g%Ezr%*)a[EGq+0f/RqCYbS8Tw~jYw{:twY2A}bs_b}1{ba!'8Y5[y:}+WkPb<g$e^Yxdda/c2.79&_gYD<<#)(g~k0I4]%e&cw=.>wT6L;pkr3('zGUY2?{;kIy.Owl5sN4M'Gcnf=c[Y)}QLbRRu+WxS;&p(7s^DCju_t+5<%m3{'bQbAFqH$?VXBB77#fY8$]UxN3X5y/o^{j}cOJc{KsN5FL+[_'Bj>E8l{c,YMV%:$*UAj6JM8YQ:7p&eX[v}_.4-XMi4Jw3w_+hnf$wzCR=:O(dZA}C>z8=R33{j^SWYkQH$HAn^r/%H5s^ive8-Vp}M[}I6V!CE'qW?nr]cw7}7|:VN<(i307Z!&(hl)=Z0_+:*oG1&yIgGdOSl-J)Rr/*lM#&#@IY@wWyQ-W%?eBcucN]%l=yl;v8q'$H*C@6jmdAIR6_d;,8MRtgRTg]<2g}Y9zQiDW@y-2,,67-eHM,Q]YY&@/TLZEt,eCZxz-1@0P,/0epr5nUlBc<u;>AH<RfQ)<7GW:uc5$+(_BQb9!KmMPKnq)Eo0^B1h=>6+g@#jPOD5)20@VVUF|D0%kH;apg*Eo]D}jn}~X5-e5asEusk,ML#NThNd(Kx{O)/ruy$}C)g,0.?ign#f70mqy1B-fCoSGf?uC3etOo_/XIVhW5mGa0Z:{C:z@S(;^{=72%P*WC)8[9gN(;j9]^E:7WCtHZ}z>{tZg9g@UhyMhNCB;QE.))g;vVY<|p!^yP,fro)?xnN$E1jkc:fm?762yK+FuH3~9QMJ|oLTt+K]K6wl7x0krceWjv-MJV0}}Sd1/s?#!y_!-mJv,gBe@2C_u'FFcq;~Z?p/$C>@}20%%myWWqT+!fDnV4u<pWo,h+>>eYrVZf}[r6f*cm5,*dyCepg=F$|yrC#P-]uar$0G)Kx62+F5h%g/{h5-pL{)sY4y{vP#/@Q0,3*Wa0+Ty-aJp-}+m/[,YKn|S~GzL;E{[$Y2wzAdp_S;I4M{'b-lrG@d;s9k;**a2SfbJ{8h[f-0g|r{:1?'w+W3jI[tifENwzXXP?{]+N9mMGkA_)=[#VV/[-L.x+/:LKp6.L8LUUvYaC^plhWSwXt!j@JU0j]fWsP!rr%@GIj5!UbUyAlXb6sE$#THcSFY%q+:5okXMbK/>&x4bT2F7#/a,oWN1At;$/ELX%3<]Kd+f9Y/>KgeV/a5{+hA$LNC=/'4<5ur+S^CRj4wXGxrAGdq3@IQ#~H_zU](zfW.s]Qv'b2!S>5tQJ'6xLM+|ze1q|gQ5HhF<vC4bAcl'^^$P4'-+yMc!Z}u7J}7ydy#X4uR3Q2E&?zsmbYo:Iu|dUdp7,gJI9J9GZw#?Jdz&QwNFg<DjFJ#,3f&HLkn}onPiV=-*k,fLLeI%RQ6EpPLhi%.or%0y$nA1,Z~wfDim,|)T)@pb[*$oR89l{g.dK,]1B=TDk4T4+89w6cZrZ__2KkiH&P,u<DRIiQ!S/]}zT#Q*h'$AO)#O_O(hu3h8&$Nkly5>a&Xg_#w0+D;n{&n#nZ[NJqT}_jJ0}}eOTo#mnfgAI7y*w#?Sgpv;mx=U'&7^mmc3z}W!T%eO(=lMT3Yohd.hxE.n4u_#;[Cg-Ze*f-u^WO4G?ZqReuLU1=a<W9h@x|9a-z[;TB{<^ga!IWg=+!N]olVMA%zod1q9eHdn6Y[%Og(sX[)OGt[+FVCy5pEL4ovPpZ~CBP3^_N*)^<=nKBB8~r?WDHp<-;-SkaLoX}<$rLwYu#M5zaZpnD.+^l't;uaK@y&K5fqHFNW0BF>A9W4CNQqG|g;6M{4gKBc2c5jVZ}y4+7lr#z<*b}_5T'tMqrtf@%dVyWVaOx'b~HPOaXd9;|5%ukl|vgXOom)]oP<[pN-N7D(z)rpKu![ak#[=rk*@sCJEz-e1ev21GP=a_)1}]5,nL_JxE6Ggc6C'Fe?!qwbT|NqtzpW$AqlV]-1rF/y:nU{F*mc3Mo<*P5Iu;}?a-fScC'6^$!u{_N&hjQ@tz!I!u#.Z,oNgxCbZe6rv5Y?mFxLO3^:}C>w%(Xgb[k>3(eYx!sN5gt+!w2xqzmfEmecwaMi@W_ZRov<G<h>AuAi:(b',Dp9:|wglTdp?:go&&%2;i!8!o9?}3?<VAm?;{#<>)'06Nr/}:%gIz5^p(%~d2|/?,ng$xG>kWXRA4rzr~qLi[tl{U3ps7ySsOOO8T+ql$|Yx<1~)r&{;#PrFKq,[qm3RKRm/PtY;|l]J]Rn[X-X_^].:Ep?z[mq(d}xOY/F2vQFW!7=u^AUp?rH{n}Ec}x?qz!W:j,bfj?|nS=2t93ir6uhlb9+4YNp(4wpimWv46xxV8-FAzD1u#+/H#-:xO_N:l}4+Plq+?8jqX:3-U>@}j}x@5,iDsb=}prpHQteD%Xm+tnXiLLnoaK@3SYKAm^MD6L.89{qas_(1P=oheXB2L/K@;bE^[%2Api#o2h]}aovf8-2Mdre3wmk0F5KfK,Ux:P/PGfgRgIL8ABQx]uBvwF2Vp1YvYfxt2>ur+4F_;kGH<>y[FVHPGeru|cee[%Bx)l}5%1e/+gAdr=_=j=u#gVqKe5u<0#[9>'ZOszD<m1[k#pvdhr6OP.m!qo5H&kg;UE$jn8J2CB6qPZWu_9]wB:>7-,GSu{]kBxXH]Jh}'@:ZV%9}%s[5v/+@MR_)1mnz0[yp,*wcJRu].7!sYI>QZ8g%L<({j%y!._-l8)eb(snzHO>y}(WhrCrcXJ~y;!qb>=SNfd+pS_Br77)0t2M*$!6Ka^vWi=2Z@}HA{i#n1tF'6Xf)'y~G'q1P1]t75{*h)*&^hc}-LG=[*!Ylk#]Ydd:S1hJmvFS.)QT'i9{gl7V*/HVdd?7;B%PBD+?K^NhV/8TIVLUe{deY]}h$gX]}q'IkUi7$y=gCN'%xWj4fzAhBiN6=:fIU131W'Ci_.V6Oqz9t1{PpVSpou*Yt@gcW+V$|mo2gj7[a_?TCo6(<}G5f$CHf]D8tT34YA>XFxZ*fL=IgL!wY>gddYSjtCw^y7s4YC}(0Mg}hxQ|=Ejw/54Mi#1N>PWWtdCX?$Owj3/vO=+eER.I=-A0XK#O5$h6RqBJR;q*#wGc%Z|&))U>9a=!+^fegO<UJ(c(,p]Zb2ffMj^I9r={M*LGn~#/s?'bXZC$(Zn77vDg.$d7I}}{7>eTVW-tM2{X;'9jghx/hshXL39.wR@FC']JlxsdCA42SD5uX=0['a3K@OF*ffiF(w1}}EI!c$9.ugprH%Twf%+XMc1glDt<(}P#~m<6f6n^xt?JaW7<xD'p]c?S|a(6^/E.1#@7!]4xD[[9G>HI8rg)'TJs&OD1[1Qx],71u<e8@>-tP6]W|uPL!,v]a8,$(oo~4we_/kB?Q]5_'Ww_Si2CeIo$b!?r%Z|T/]hrub6tybh^i;8QI~par!Et}B6V!Z&7%};a}xy/880QVs_zaAfC=?eEF3!S@A[y7[4?7k_2|W@U9g.Y.RPpHLIPOm!H%hJBx~k%m7us@4e<g51FyKHmle%V({w+3z3U.XM^bH='!$2le{CZ!>B(Sy@;';Ls*s|CwXT{%+PMu;)tl|*]37XBu^3xtJ^Z}89S*r4Fr2S-u~[#p>}cDjV)B0[%-*g~xJsz956pjOzuwvqwkhnhPIQ#4=<N,X?5AWQS%|,v7G5(v4#-BDP,%;Tz+<gKU9pH@1o)u^3LXtv;dJfT>#pdA3|2q'>GSOK'g5FPlfy-?PhV1g*8ga+wccQE<~/08a}c2petn!JOYG3MAbz)DYsWHL2J'u{t_%V}Nc-T-fOtK=2y%cT=|b3e+BDJ7&Grl/PG*t4e5b5+EfX?kMPaEGR90vKZ%4r9L*1{&JlrQ1$0<zMMm5y9RRa0;)T>m@)m3hcj>g^'@#Ogf#y7ycaFM)Jcm$w|#nzN+a*+;r>VTkOSA-S2/j/PFhk&)=J&}/7Q:5s[v$O'!d<4h@WV/grMEQ,F3NXfPKiv,Fq%=v*0w<^}h7sj^^}fZtK3uX+,f!lkGHE6ozx|CjhIb5Hv9Ugs_vWCHI$7!)UxHJcV|HmKFQ3M}u$-%Qh_Dyiso^|#hE]'uyFKP@ZII[spz2SNDFs~!Na8}JZ$G:}U!E>cV![{LXgTCz&wOFL:oCN}_wGIO=NZ[c05^Je(8*9Yz>jIX)!fdTVey|4T(3?5D!IS%9l3$V#y}r;z5r3Yd.+C$4HL+,Vkne>oo7*[gwd[JMHPwF|gN^_64S_,zCJm3q;^6)i;8x'CT[,{Q?.Vn%!e#&mYsB'AW1!=W0mS^>{o!m]MUIjqWE1!J?(dWh(#H3^T}20J!Y'LJ:Cs_2aYO^z?Oj^EtT/vWkZb/CSg^G;9huO7.F(l>_Pv5,G~Mv/fH}{yeY(!v-xj)KK'JC?_yz%BAFQW:?}gd2,Hc4mqTr%+L(IiT_Pe/8foh9PznZy]:M$I+ZQ4QR/XFbg4'[A3/Qhu{Aed5Kfpft,jfLaOpPy[1.;tZPzQhEx_s(DaW~.wMo}ddLAXFe1or)DA3POev4GfP:V%I:|*T?{3D('QEXf'Mlr<ODU=9R8vIuj3{BlW.X*1_m!mOYLJF-jB/VmIG0t&-f5T98w:^fa=Z]G{[s't#}vra!,ZLvcZGyeea+Hg)p?U,gAYkz4BM5|b%L8{rdqCqavTw>#5.O3+IJbPNt9<lt(K/SCM.6Z=j20zD;^[;rRm5>bSIsLpLSlX{^A^Yl<hd76Ds|sq{&a2-/w!lLk&pX4a}.X'F)P_#0n8792>D1!(b*YzYAX$y!i5OPagUV+{ovd!NyOU%&ZR<MC_#1axH-y7cyhn}&51sNv,Or%HM5hA0=jsMK4kr5[AK}sHixF;!N(]<VYwJD8LYq3_IK-c,7%y)b?A}4i)6v_XHx0N>a|1x>KC3tE5}HEe3B=jvycxoJrrY:EGMD*nrLo'N<$7(&zXSqrX./t,pe#WxqXcwcGzIk|w:2}I9]_P8}tGQ>q%ZH1.>XMK%s/;qCiRa%-5]m4T)#)0royLxbw+r8IoVH^e]5?AO$!:U^c4iCg](HFK%rVgcHe?g$dcb-uwz8IFq+sk!DuKP2z^*S/&9w6UA>|%im3-}kroS7@]]C!mGZwqNdd<mw,qJ8j@r(4:+6t5ielrhz|DPkDsQ)tlgqN5w-5J9:{gZd:~WIAy3I-!m=o/wSk*X9/q#MTl(kNjOJ=WQnxhGNZ3q9wS5aSvMVc,oJ(ntn'<i=pH@7+6TRB)_ueC&f7{)uzqL}d.}I|^_:c3:wsoXGJ}vEz2a~tA?!samC89@zU<5]k!fBJECV?kChA:uN(|d6WXaCz,)hVSUrN[${A~,B9.WN[jP3Lu!CliQx')V]T,vZ1|Bbr~2CLj,?;bj(y?6~y0c$81Mrk@4?+GGafigXS3apx!MBd5{004cic-A:{1xT)1b)!9/m(A)Bn!2mWsrS]GvMak?oc$rJ|{?vN4_ze04E'Z|_?!8*jzb91g}|;](O<a}2DwvF@nO4uQo9ZHB?T4HJp>AD-&q^u.@$R.SoN#G{=qXvsZ&l;6gb{Rk~/|ld6>@v4>_sX^!LciCe*)OhX)!h<,HY;WwJtk+AOD!B)OGWlk+A5r_=2jL%hd-{#bK;bS-$.lPS8Wk88h,3M*dg=y!H0+u)eLD%Js;uJbWD)|xZk;PFQ1qyIixu89QhJ%{JOS,o+[T3#N)9^]|*{kR$@#!rtJF-zM}.0!lX{sI&AGHBwK%*+9ST.,n5XPs6n.05{CO*?a1y*Lz[>geWsZ5M//n_E2<wcMyQ2=}b#~Q.Z]Jx}r%]$M1>P6!iS$|IU3NOI%/x2BfULj9JN}ohmbhmj<M&[cr%o$}8xolGY3a+:]9$Oo1a]E.I'(XwLZP(wn$2LR|b^A5MJoDQ98g&KCnXZb5eF7J>t4P30I)6aRwQ!zUWxf{C&Wsz0['b]C'ZMrd|5}|mx&.jgIZ5V#Sx)bQTso5ydctrsYdg9={j%[?b}!O2xL!$jBE-dnK|W%f#~Pd!F2!.!ySug.z^ImRAo,CV>[cI<2jGY+RLjEd%[GA.M2M^c2/iC)EjqPkatn&?o;r]=;TfagJL_Av;i}N4bj|o6SG}@cPiP=Ii,7LRK*>L%AkW'5L)=&7q&4bG'g@wGI7i(B*B9bT=hdu?8ebBFsj@B8*]1pNmIQ^VP]|*4Pod#j%<I'mPqjglGrzK3>S+tj!h}7GX@PT16x}%s@M?C^Rs1bV$!dhxgs(3>,rO&^EQYXn3%Ox<[h_(UOkQ=-ZJ4B6,>F||BBj^|D=0::_QQDBt5|,GM_ta(iCF-HszOI!.2|.b}&>dpjv,ow1pjj*+1H{>dmg^H+oN:o}htVQC!Y20'e1rQ?sncYJ?;#OXMu(?_=CA}{v;{Frs!+,;1%hz(TLwVj6>e9G,4BD:/?1vEZr9Wcyz,d>Ee)rKI$0x.WogJ#$arwH]u%.nrJb_bBK98q:vZOS5or@IM;w=}4+tCzM-UXHVV>NrFUSt|~U.f{F5Mqf2<#O#.l76#]6%5sCzaGl0IS!^f+,C#e7DkEgD<ZM.zqgNY^EEI'G_i*|lb3_swn/^BD(t2?[JdnnA<XYEBoj^#LQ{Dw4=[9KL}+c~Qq}O5J=qJ=rDz}s/km6i6OxHhBsIL-P{[W38ZDcx#$mU'1id$?1<wApPrY|(skCy|iY@jrqN83A#9$gR%9b*}1tD@i}{LN_[NDY<&=j*R}dWoD@Y6I=>d]_Z})6Rab(_b,3gC{%;oCWK!P74!.pg(R9(sw'KKl!LDH5Q%AscyAbR.$lUrd3A!k6+cDfyj{eJ1JD|>W|Ry0;VOwR.z}'a@o*gr41#Y-FbO!I8!c%+D~J80Ex$8]nZ@[MN4Q}?mQM09QTXt))x.B[Daf1uXnr4akJ>3q/W|vrg['D5Ts*.VaN3N,-&NZ/6!3n6d)SY0kC{rLLONzhKmn}zYH|o_8ex$V3P.CR(iBl0*.i%Fj.o_i70Hzz*mbPC|+YJlDp?<nH{X$T~EU#7/b{L1_B{3D[L4N86NAq4rGo}O5qRV4/#!#[qvqc[N9{ThISC^GMJiX-RaLk[|ospz3#q@m*U|j|~j;lCvxs,,_NKkeY!'C2e$c5VA[+hrq?#dH^HTI&[h]$zrI)cRzwcS@}2)&_TRud#H=;;LZh}/|Q0es_#Zn(UOt*y@]5?P&!Ca?tEGeL%Mu^dH*7ltb/:y+1$TnzFurhm<9hiW1A4gg37}b#*ao=aL186#yQJiNBO:Y]P|b5SvJ?q}.mrqQ+0;qV._NQ01]U|*,NaqDQsvn_Z,u<LhJev!G#+!9=oi+yiGF3+d,I[iX!=}Ko]MT1ey2?vxk@%}$0p'mLxinrSV?pvhZxI+#Tt6MC5<PL5Z-2_kE9!F5vrG|*uv*){k2>6NS3829TZ^k$.F.h;H1o|cvh/CmWm-byrl'N#hS+)Z~WadvGLO@$5Qs.P8*|jS>s#hoG#j)iHFUNgdIIHfxtDkVxXibJ)(b?x8c]tk[J|4?NVI<HH/>C?5ag$DA:/m|RML[Xg6XOA&|}Op=%d?x!(=|'?ePh5Al+s2~WI}@?D6,!l'khV_I|*_aB+xfO&!TX^U]GRYJ,o#:OLnyS7wvE>!-{|!,u@8iVD7^*3a(me$n]1o'P&!L8|x!<FjTJoCIOzA(jTY7iR)mQCutf9!x0-tY9OG$p})a#=o<L#Ff)Cz?lbt[4N8{B|n(>b.rQ?sncYJK;#O*7wUyx&Z?}Vo-YJd,shJJ%$,$$#)tH4YpIozB?ND6WeNeDZvX>KXe]s*I?d!p24LAb0ggFSErsQ2#YE&l_9D[}5&y}~vtGHID;z-V?dmzhr}@fq3Z1m'PsT/EF,!%A/[+&9vJ^#l<qKLOt$AvCQ0%H_Z)x_O:Wf7zB=k^u])amVIFg1%iC7z=E?xChd0C.Axi%q{xe9fNq&6(Z}lJUPJU=8V~3.dEsN&|M*s>$l7#vE:c'tsZGv%RM]cl-VpQbqDO19a*!S-YpllssEHg=;dmBteh_w#'UdsPBDgBa~+P57a7hU-F!oVK&NQxS@gt9lo3}pH[zZqF/^,I4Ryl)~(nvEW<.{NI!4s>+NV>BA5Dd!kL7Fx)Xu,5zht;7P8#!#]<Y-p=w20he8dSdfK>|~bV,9LG0fz!f@v_8(LQzd0Hjl7Qgrm!Fr7iVL9k5sw/j<NLz{a3jz}1.D]8yXnmHF'3}Yo8{jx7ym6gU7oB.I(9-'}kmdyh1qND%W<+x9r5{[h>%/:P+6!d%v{MOteL/-a4Ah&!tXG_m8,%eHJXf#R6OZ}J%NuP]m*0D/AGu8uAd:]WjPk(=@C*7g5Y'G89J:dR{;[[FMc(O?+0gvv@L>g6W)'SUHmWXaOgR1+_wLqSIGi'7WN_}OI$;&Zz4rM/Ri+N1XI69Ep%!6:zJ%t$!wV4qx,edQBG{Ka%^a.{mgE<|1)VOFY*p3elDZ_P(4s5EJ>E}65^#2t{-'C~b7W^u;MJr3!Y'$L*o%?c('aN@=o'YeaiCZ|,{!5)!uugb*_<j^|eiGz:OvK[U~QqH,W&Iui>;31OFXdei=NHs+6;@T0)WM(zv6Pu0R13[_,{lpi_M'f+Y,!o{+W&u^fs'IL:6}7>WOnZ8I-l!~v.Jjk[6,8cnbOZDewLf[gBQlh3?i!A1HTgw->uU2'|Y6EJ>b|fKEmovD5Ev4({gdyw;RKB$Ka9LfI<gfzTbA6?&$oSbIg(+EB%s~GntRkCyJbLCsi<u$KwvmL@nn}3j]w12m5wYi(9yI|aKbPKi>oKnjzB/N|_r{S*+JuY#&q)ceEG{bgG&JjjJ0r@@MooF<xx$I#kPK3a>HYUkT>Lx/&CztL/[A><uw1HF/2J|Xi~xIVV9axwpN9Sfdqq7#E?12ZH%LzbG)wkm~n4FXD2K>^p^z/]V(g,lpG]OiJsL,AU40<[*WlI-3F'Q[JvSD*?riR7x?#q($$tb1$.N}y0r3zO6us[VGRbwcI&)%-[s[}]/SaQ'):/w1T8#533qNJo4[M[?7UaL</$Gg%I#kPBD{#:1-a[mm%6rz098Fs;!<1(ZZWf5Kd$klZA{KHiZZm$I<klmM{zlva[48@kU+(=RZ}Rx-P0Y|3,>?3eEPlQh,2nKxSLevN4O7Xfp!GLb)>hx3guXj5Wrm&[BrMv}lSeh+$dnOECLd5c*Dr]X{kT}0{0CFIQ]v8G)@8#jh#z'25OgTYJ}9W|9n$hJ1v&}m056fO<f-!tB2=f?$xi5*Dx6@0){PiT9{yqcp7;LnI!qzu!GFEB>E}%(W38ZJ+l+o<Fp(+-8i.'Oe/1rmKhwBhSNb6Ja.k!SqjHw]%,b.6dU^I]Ly|#soiitHGYL9Zr;F}(srsiE*f4Fl_Pg>LhrhZ^aU9'J{d.;0<=*C3{=!0BEAZ4upq4WFq@(^T&$!@)gE_bH[;HFg'r$Qb#On2/]pis}Ef'V5C;(bWm%&^GCKke^RXP%kDKPm-cc#$$m7X}a%Z}|dP2$(&$uPHosCrMJJZrMheF}!+?ck(?j-wuO%0?oqaC_By9|!)jY[h?P@NekGgpWN.1):*+oo8@;*w1P]9q('7,Rjc<o!f7)0m'bt>IU-+%)hci6bJY%I#+!D4X#9H(rZMax2py:h8/oaSk9KZUz8L~I}Ntyc9N=AQ1)f:fn(*RNYZ@r3l0DhW@3pC=k#!0@_5VV$'>x@)QpC##)Mnim^J1@)=68B|xt|3rN9|>PBMj2;|*kS3C1dJ!)loM+DTkM7)D*8sv}POR#Wzaz&Pn/WwBB~t[O,{@|_vU.v?Ee>Ek?F8VYMdU$<F[#fO&!:&|KfyvY!Ij/<T>ERR+8BcCG@12&8NZ=0j]?538lAR>Cycl300u8ZX9>=N/RLKz=|$]pK&jl#cmfrf.q}<^}X*I]3x!XqSMhq{NK%d-hx2e*QF2P0EzI2Z*sTzBagb5@ZSdSII)t!6biU*D_#~jgi$g3GTt.e+&mQlHY}j=*bPDhMP0cCBMb[u~a543B4a.Qu0gz*%I#kPjDy9+Q;?bkYhhcS$OSPIm+Psp>7=Ey;/kO0S3-sjGcnLW|Er@8SvsRi'6$fn0*%g|i$%}kJzx'tvcJ}@.7TQ/Q}D$0N_B(Kyz=7FIY}{pSiJ6P%0q-Gqx5$>tCG&$UA[@<6J}.[s/X$-Qqke/_Hz>@6sJ<SH=enkK<^4L:|(p],f$s6#7|>|Y.e'e[-)Iuw$8fwaP{qH6_!rZD(Pdj]D0-=Sz%CWrN7q[o@_]2*&P@2$,#CG1&Rrq(8|$daEBdog_'47/q/Rq9+;sz:#H)t-<b;Oal&{{_ki5q|F>lc$(wr+p/LI&|sa'!w3sU[ST}3jc=(LQ6$k1Fh!*Z>3'L7nqr|zBj+c?Nk|S%[{JLP|86W^{%I#+!Xz^0^jFxkvCs#qHm#z[7Dyj0.fsEz?F=ARZ.hO?snc)$v}2Sjr},<u#ADn3i8g568zZqJIleQM%tVRi7H;M3B/4IXb&|s7]5i-fub%mz#iDMj%-gkiLSZ}ITL+m>'mN{UJ*{LqfI^IB,Rrtq3_YQ:0tl*Y:,)*}h1)lvC&eDrx6YRPM=0Ob;7.08ZYSND'__{6oOr8dZ?4{8#Foi?hk%5'&xf5$zigpryzO1OAX|$a3$!h(zfAxm!1mX$g&9N{wp%P/{H[1@[PZJJfs3*ck,-u:/bkv**tGKlGv#Mp@oaOoNvaB^X@c5;{^r9{,bcdX7[D>V.s0!(MPxJR*yI*_Vm7^za@3o*wu774y7yXDNdGq;(X)ViJb.yu]EC|)DFm::|9/xz$JP2]!!X3.0B}D|8Q+$j-<4ZfC{s@PS+_a1ykC^}d@f&RWfa0eFQ?v#!a=Druu3.r;B[i<uy(_}W435QzFki3I@hC!A^SM2yXz=j;k*b*DNt/kEwOPQ2gKi(b*sza;VWn<8zrEzLO/X'vklv}Z.e'pJ*$n$m-t*o>BO0z;jj}yN9wJr$sU%ltif7?XF+'9EVULQzM!h2uA{D{0|R#hju%iysdlP:8qv;$-moj}IB?3yufz+341T])YI<>EY<cV9$J{k1qLOSwn8a;=pDs4HrakT]*~;fr}ESnjC'B/u5:h%J^r8W#n$I#fOV6v/]&<&DKZ5i!>2r(TNegyIWH$br;gSZahwO'i*}1L1qsYV[kqyIuaun'?=l8OoB/pb<$yS.FGy<+[|,Kz}8!TY10SPD*@?[S&q@gIAESu>Gq)S!v4%erI[c-17Wn37@DvS80$&QM-{CNdwboMe+0Q[gW%$s8I-l!G#fOr8-}t4Ei2PY(|xiEvDyFw,,7O4#{VIFr[enY7'h<0nTS3rfP7B^N[w[T|]k8&CV#UFH^B!'U6FBi&VYw%E9H/oiKHr<i+VZwhil{,A=|ELrCvL<9I-l!G#fOr8>h,P[@r5Kyy:&5uj(,,1R2j5{<*$K#PgD#a+k_'yzsy}mKbiw;*qvO4ZR$SAI&@%Mdv&|kRafU|axuKLc0;&{{0q(TFDLPfU?-]]&d.5eUkTUjWebr%bQ[WidM3M4F$D?rcd3hz#!!!!6&Cgz/FY@7]T}_;!C#M1!!$&!5actdHa[5!!!!q[(6QjJ9b(&!!!!!!!!!!!!!"}
 Ext.performanceIconIndex = {perf_layers=0,perf_sliders=1,perf_wifi=2,perf_search=3,perf_gear=4,perf_bolt=5,perf_gauge=6,perf_feather=7,perf_scales=8,perf_rocket=9,perf_flame=10,perf_gamepad=11,perf_battery=12,perf_memory=13,perf_cpu=14,perf_monitor=15,perf_adaptive=16,perf_bookmark=17,perf_star=18,perf_chart=19,perf_compare=20,perf_check=21,perf_save=22,perf_restore=23,perf_sun=24,perf_sparkle=25,perf_cloud=26,perf_waves=27,perf_cube=28,perf_material=29,perf_window=30,perf_flask=31,perf_distance=32,perf_server=33,perf_shield=34,perf_phone=35,perf_users=36,perf_bell=37,perf_link=38,perf_pulse=39,perf_refresh=40,perf_play=41,perf_stop=42,perf_timer=43,perf_broom=44,perf_database=45,perf_eye=46,perf_confirm=47}
 local AIM_SYMBOL_INDEX = {aim_reticle=0,aim_bullseye=1,aim_bolt=2,aim_target=3,
-    aim_lock=4,aim_visible=5,aim_team=6,aim_prediction=7,aim_precision=8,
-    aim_smooth=9,aim_fov=10,aim_showfov=11,aim_delay=12,aim_range=13,
-    aim_indicator=14,aim_layers=15}
-	-- One generated RGBA atlas, with the same 128 px cells in both editors.
+	aim_lock=4,aim_visible=5,aim_team=6,aim_prediction=7,aim_precision=8,
+	aim_smooth=9,aim_fov=10,aim_showfov=11,aim_delay=12,aim_range=13,
+	aim_indicator=14,aim_layers=15}
 	function Ext.studioGlyph(p,i,size,color)
 		local uri=Ext.iconId("studio_icons_v7")
 		if not uri then return nil end
@@ -2043,37 +2031,37 @@ local AIM_SYMBOL_INDEX = {aim_reticle=0,aim_bullseye=1,aim_bolt=2,aim_target=3,
 			Image=uri,ImageColor3=color,ImageRectOffset=Vector2.new(i%5*128,math.floor(i/5)*128),
 			ImageRectSize=Vector2.new(128,128),Parent=p})
 	end
-	
+
 function Ext.icon(parent, name, size, color)
 	if name=="studioSliders" or name=="studioDisplay" then local g=Ext.studioGlyph(parent,name=="studioDisplay" and 6 or 15,size,color) return g,g~=nil end
-    local powerIndex=Ext.powerIconIndex and Ext.powerIconIndex[name]
-    if powerIndex~=nil then
-        local asset=Ext.iconId("powers_atlas_v1")
-        if asset then return make("ImageLabel",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromOffset(size,size),BackgroundTransparency=1,Image=asset,ImageColor3=color or C.Peach,ImageRectOffset=Vector2.new((powerIndex%5)*128,math.floor(powerIndex/5)*128),ImageRectSize=Vector2.new(128,128),ScaleType=Enum.ScaleType.Fit,Parent=parent}),true end
-        return Ext.icon(parent,({"shield","ghost","eye","eye","layers","move","arrowup","target","shield","sparkle","sparkle","move","zap","target","move"})[powerIndex+1],size,color)
-    end
-    local perfIndex=Ext.performanceIconIndex[name]
-    if perfIndex~=nil then
-        local asset=Ext.iconId("performance_atlas_v1")
-        if asset then return make("ImageLabel",{
-            AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),
-            Size=UDim2.fromOffset(size,size),BackgroundTransparency=1,Image=asset,
-            ImageColor3=color or C.Peach,ImageRectOffset=Vector2.new((perfIndex%8)*128,math.floor(perfIndex/8)*128),
-            ImageRectSize=Vector2.new(128,128),ScaleType=Enum.ScaleType.Fit,Parent=parent,
-        }),true end
-        local fallback={perf_layers="layers",perf_sliders="sliders",perf_wifi="wifi",perf_gear="gear",perf_bolt="zap",perf_gauge="pulse",perf_sparkle="sparkle",perf_server="server",perf_shield="shield",perf_users="users",perf_bookmark="bookmark",perf_window="layout",perf_pulse="pulse"}
-        if fallback[name] then return Ext.icon(parent,fallback[name],size,color) end
-        return nil,false
-    end
-    local aimIndex=AIM_SYMBOL_INDEX[name]
-    if aimIndex~=nil and Ext.iconId("aim_symbols_v2") then
-        return make("ImageLabel",{
-            AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),
-            Size=UDim2.fromOffset(size,size),BackgroundTransparency=1,Image=Ext.iconId("aim_symbols_v2"),
-            ImageColor3=color,ImageRectOffset=Vector2.new((aimIndex%4)*128,math.floor(aimIndex/4)*128),
-            ImageRectSize=Vector2.new(128,128),ScaleType=Enum.ScaleType.Fit,Parent=parent,
-        }),true
-    end
+	local powerIndex=Ext.powerIconIndex and Ext.powerIconIndex[name]
+	if powerIndex~=nil then
+		local asset=Ext.iconId("powers_atlas_v1")
+		if asset then return make("ImageLabel",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromOffset(size,size),BackgroundTransparency=1,Image=asset,ImageColor3=color or C.Peach,ImageRectOffset=Vector2.new((powerIndex%5)*128,math.floor(powerIndex/5)*128),ImageRectSize=Vector2.new(128,128),ScaleType=Enum.ScaleType.Fit,Parent=parent}),true end
+		return Ext.icon(parent,({"shield","ghost","eye","eye","layers","move","arrowup","target","shield","sparkle","sparkle","move","zap","target","move"})[powerIndex+1],size,color)
+	end
+	local perfIndex=Ext.performanceIconIndex[name]
+	if perfIndex~=nil then
+		local asset=Ext.iconId("performance_atlas_v1")
+		if asset then return make("ImageLabel",{
+			AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),
+			Size=UDim2.fromOffset(size,size),BackgroundTransparency=1,Image=asset,
+			ImageColor3=color or C.Peach,ImageRectOffset=Vector2.new((perfIndex%8)*128,math.floor(perfIndex/8)*128),
+			ImageRectSize=Vector2.new(128,128),ScaleType=Enum.ScaleType.Fit,Parent=parent,
+		}),true end
+		local fallback={perf_layers="layers",perf_sliders="sliders",perf_wifi="wifi",perf_gear="gear",perf_bolt="zap",perf_gauge="pulse",perf_sparkle="sparkle",perf_server="server",perf_shield="shield",perf_users="users",perf_bookmark="bookmark",perf_window="layout",perf_pulse="pulse"}
+		if fallback[name] then return Ext.icon(parent,fallback[name],size,color) end
+		return nil,false
+	end
+	local aimIndex=AIM_SYMBOL_INDEX[name]
+	if aimIndex~=nil and Ext.iconId("aim_symbols_v2") then
+		return make("ImageLabel",{
+			AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),
+			Size=UDim2.fromOffset(size,size),BackgroundTransparency=1,Image=Ext.iconId("aim_symbols_v2"),
+			ImageColor3=color,ImageRectOffset=Vector2.new((aimIndex%4)*128,math.floor(aimIndex/4)*128),
+			ImageRectSize=Vector2.new(128,128),ScaleType=Enum.ScaleType.Fit,Parent=parent,
+		}),true
+	end
 	local motionIndex=MOTION_ATLAS_INDEX[name]
 	if motionIndex~=nil and Ext.iconId("motion_atlas") then
 		return make("ImageLabel",{
@@ -2578,7 +2566,7 @@ Ext.run(function()
 		Position = UDim2.fromOffset(0, 184), Size = UDim2.new(1, 0, 0, 44), Parent = card,
 	})
 	text({
-		Text = "v" .. VERSION, Font = F.Semi, TextSize = 12, TextColor3 = C.Sub,
+		Text = RELEASE, Font = F.Semi, TextSize = 12, TextColor3 = C.Sub,
 		TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(0, 230),
 		Size = UDim2.new(1, 0, 0, 20), Parent = card,
 	})
@@ -2643,7 +2631,7 @@ Ext.run(function()
 		if Destroyed or not overlay.Parent then return end
 		for _, animation in ipairs(motion) do animation:Cancel() end
 		if Prefs.reduceMotion then overlay:Destroy(); return end
-		if Prefs.openOnStart and Prefs.keyOk == "buu" then
+		if Prefs.openOnStart and Prefs.keyOk == "shinobunii" then
 
 			G.Boot.splash = overlay
 			return
@@ -2680,160 +2668,160 @@ function Ext.inCharacter(inst)
 end
 
 Ext.FF = {
-    orig = {}, owners = {}, ok = {},
-    unknownOriginal = {}, lastReport = nil, reports = {},
+	orig = {}, owners = {}, ok = {},
+	unknownOriginal = {}, lastReport = nil, reports = {},
 }
 local function ffRead(name)
-    if not Env.getfflag then
-        return false, nil, "getfflag indisponível"
-    end
-    local ok, value = pcall(Env.getfflag, name)
-    if not ok or value == nil then
-        return false, nil, tostring(value or "leitura recusada")
-    end
-    return true, tostring(value), nil
+	if not Env.getfflag then
+		return false, nil, "getfflag indisponível"
+	end
+	local ok, value = pcall(Env.getfflag, name)
+	if not ok or value == nil then
+		return false, nil, tostring(value or "leitura recusada")
+	end
+	return true, tostring(value), nil
 end
 local function ffSame(a, b)
-    return tostring(a):lower() == tostring(b):lower()
+	return tostring(a):lower() == tostring(b):lower()
 end
 function Ext.FF.valid(name)
-    if not Env.setfflag then
-        return false
-    end
+	if not Env.setfflag then
+		return false
+	end
 
-    return Ext.FF.ok[name] ~= false
+	return Ext.FF.ok[name] ~= false
 end
 function Ext.FF.count(flags)
-    local n = 0
-    for name in pairs(flags) do
-        if Ext.FF.valid(name) then n += 1 end
-    end
-    return n
+	local n = 0
+	for name in pairs(flags) do
+		if Ext.FF.valid(name) then n += 1 end
+	end
+	return n
 end
 function Ext.FF.set(owner, flags)
-    if not Env.setfflag then
-        Ext.FF.lastReport = { applied = 0, failed = 0, unverified = 0, message = "Executor sem setfflag" }
-        return false, Ext.FF.lastReport.message
-    end
-    local report = { applied = 0, failed = 0, unverified = 0, unavailable = {}, errors = {} }
-    for name, value in pairs(flags) do
-        if not Ext.FF.valid(name) then
-            report.failed += 1
-            report.unavailable[#report.unavailable + 1] = name
-            continue
-        end
-        if Ext.FF.orig[name] == nil and not Ext.FF.unknownOriginal[name] then
-            local readable, original = ffRead(name)
-            if readable then
-                Ext.FF.orig[name] = original
-            else
-                Ext.FF.unknownOriginal[name] = true
-            end
-        end
-        local okCall, result = pcall(Env.setfflag, name, tostring(value))
-        local accepted = okCall and result ~= false
-        if okCall and result == false then
-            report.errors[#report.errors + 1] = name .. ": setfflag retornou false"
-        end
-        if accepted and Env.getfflag then
-            local readable, current = ffRead(name)
-            if readable then
-                accepted = ffSame(current, value)
-                if not accepted then
-                    report.errors[#report.errors + 1] = name .. ": valor não confirmado"
-                end
-            else
-                report.unverified += 1
-            end
-        elseif accepted then
-            report.unverified += 1
-        end
-        if accepted then
-            report.applied += 1
-            Ext.FF.owners[name] = owner
-            Ext.FF.ok[name] = true
-        else
-            report.failed += 1
-            Ext.FF.ok[name] = false
-            if not okCall then
-                report.errors[#report.errors + 1] = name .. ": " .. tostring(result)
-            end
-        end
-    end
-    local total = report.applied + report.failed
-    report.partial = report.applied > 0 and report.failed > 0
-    if report.applied == 0 then
-        report.message = "Nenhuma flag pôde ser ativada"
-    elseif report.partial then
-        report.message = "Aplicação parcial: " .. report.applied .. "/" .. total .. " flags"
-    elseif report.unverified > 0 then
-        report.message = "Aplicadas, mas sem confirmação de leitura"
-    else
-        report.message = "Todas as flags foram aplicadas e verificadas"
-    end
-    Ext.FF.lastReport = report
-    Ext.FF.reports[owner] = report
-    if (report.partial or report.unverified > 0 or report.applied == 0) and Hooks.toast then
-        G.defer(function()
-            if not Destroyed and Hooks.toast then Hooks.toast(report.message, C.Warn) end
-        end)
-    end
-    return report.applied > 0, report.message
+	if not Env.setfflag then
+		Ext.FF.lastReport = { applied = 0, failed = 0, unverified = 0, message = "Executor sem setfflag" }
+		return false, Ext.FF.lastReport.message
+	end
+	local report = { applied = 0, failed = 0, unverified = 0, unavailable = {}, errors = {} }
+	for name, value in pairs(flags) do
+		if not Ext.FF.valid(name) then
+			report.failed += 1
+			report.unavailable[#report.unavailable + 1] = name
+			continue
+		end
+		if Ext.FF.orig[name] == nil and not Ext.FF.unknownOriginal[name] then
+			local readable, original = ffRead(name)
+			if readable then
+				Ext.FF.orig[name] = original
+			else
+				Ext.FF.unknownOriginal[name] = true
+			end
+		end
+		local okCall, result = pcall(Env.setfflag, name, tostring(value))
+		local accepted = okCall and result ~= false
+		if okCall and result == false then
+			report.errors[#report.errors + 1] = name .. ": setfflag retornou false"
+		end
+		if accepted and Env.getfflag then
+			local readable, current = ffRead(name)
+			if readable then
+				accepted = ffSame(current, value)
+				if not accepted then
+					report.errors[#report.errors + 1] = name .. ": valor não confirmado"
+				end
+			else
+				report.unverified += 1
+			end
+		elseif accepted then
+			report.unverified += 1
+		end
+		if accepted then
+			report.applied += 1
+			Ext.FF.owners[name] = owner
+			Ext.FF.ok[name] = true
+		else
+			report.failed += 1
+			Ext.FF.ok[name] = false
+			if not okCall then
+				report.errors[#report.errors + 1] = name .. ": " .. tostring(result)
+			end
+		end
+	end
+	local total = report.applied + report.failed
+	report.partial = report.applied > 0 and report.failed > 0
+	if report.applied == 0 then
+		report.message = "Nenhuma flag pôde ser ativada"
+	elseif report.partial then
+		report.message = "Aplicação parcial: " .. report.applied .. "/" .. total .. " flags"
+	elseif report.unverified > 0 then
+		report.message = "Aplicadas, mas sem confirmação de leitura"
+	else
+		report.message = "Todas as flags foram aplicadas e verificadas"
+	end
+	Ext.FF.lastReport = report
+	Ext.FF.reports[owner] = report
+	if (report.partial or report.unverified > 0 or report.applied == 0) and Hooks.toast then
+		G.defer(function()
+			if not Destroyed and Hooks.toast then Hooks.toast(report.message, C.Warn) end
+		end)
+	end
+	return report.applied > 0, report.message
 end
 function Ext.FF.reset(owner, flags)
-    local report = { restored = 0, restart = 0, failed = 0, skipped = 0, errors = {} }
-    if not Env.setfflag then
-        report.failed = 1
-        report.message = "Executor sem setfflag; não foi possível restaurar"
-        Ext.FF.lastReport = report
-        return false, report.message
-    end
-    for name in pairs(flags) do
-        if Ext.FF.owners[name] ~= owner then
-            report.skipped += 1
-            continue
-        end
-        local original = Ext.FF.orig[name]
-        if original == nil then
+	local report = { restored = 0, restart = 0, failed = 0, skipped = 0, errors = {} }
+	if not Env.setfflag then
+		report.failed = 1
+		report.message = "Executor sem setfflag; não foi possível restaurar"
+		Ext.FF.lastReport = report
+		return false, report.message
+	end
+	for name in pairs(flags) do
+		if Ext.FF.owners[name] ~= owner then
+			report.skipped += 1
+			continue
+		end
+		local original = Ext.FF.orig[name]
+		if original == nil then
 
-            report.restart += 1
-            Ext.FF.owners[name] = nil
-            Ext.FF.unknownOriginal[name] = nil
-            continue
-        end
-        local okCall, result = pcall(Env.setfflag, name, original)
-        local restored = okCall and result ~= false
-        if restored and Env.getfflag then
-            local readable, current = ffRead(name)
-            restored = readable and ffSame(current, original)
-        elseif restored then
+			report.restart += 1
+			Ext.FF.owners[name] = nil
+			Ext.FF.unknownOriginal[name] = nil
+			continue
+		end
+		local okCall, result = pcall(Env.setfflag, name, original)
+		local restored = okCall and result ~= false
+		if restored and Env.getfflag then
+			local readable, current = ffRead(name)
+			restored = readable and ffSame(current, original)
+		elseif restored then
 
-            report.restart += 1
-        end
-        if restored then
-            report.restored += 1
-            Ext.FF.owners[name] = nil
-            Ext.FF.orig[name] = nil
-            Ext.FF.unknownOriginal[name] = nil
-        else
-            report.failed += 1
-            report.errors[#report.errors + 1] = name .. ": restauração não confirmada"
-        end
-    end
-    if report.restart > 0 or report.failed > 0 then
-        report.message = "Restauração incompleta: " .. report.restored .. " restauradas; " .. report.restart .. " exigem reiniciar o Roblox"
-        if report.failed > 0 then report.message ..= "; " .. report.failed .. " falharam" end
-    else
-        report.message = report.restored > 0 and (report.restored .. " flags restauradas") or "Nenhuma flag precisava ser restaurada"
-    end
-    Ext.FF.lastReport = report
-    Ext.FF.reports[owner] = report
-    if (report.restart > 0 or report.failed > 0) and Hooks.toast then
-        G.defer(function()
-            if not Destroyed and Hooks.toast then Hooks.toast(report.message, C.Warn) end
-        end)
-    end
-    return report.failed == 0 and report.restart == 0, report.message
+			report.restart += 1
+		end
+		if restored then
+			report.restored += 1
+			Ext.FF.owners[name] = nil
+			Ext.FF.orig[name] = nil
+			Ext.FF.unknownOriginal[name] = nil
+		else
+			report.failed += 1
+			report.errors[#report.errors + 1] = name .. ": restauração não confirmada"
+		end
+	end
+	if report.restart > 0 or report.failed > 0 then
+		report.message = "Restauração incompleta: " .. report.restored .. " restauradas; " .. report.restart .. " exigem reiniciar o Roblox"
+		if report.failed > 0 then report.message ..= "; " .. report.failed .. " falharam" end
+	else
+		report.message = report.restored > 0 and (report.restored .. " flags restauradas") or "Nenhuma flag precisava ser restaurada"
+	end
+	Ext.FF.lastReport = report
+	Ext.FF.reports[owner] = report
+	if (report.restart > 0 or report.failed > 0) and Hooks.toast then
+		G.defer(function()
+			if not Destroyed and Hooks.toast then Hooks.toast(report.message, C.Warn) end
+		end)
+	end
+	return report.failed == 0 and report.restart == 0, report.message
 end
 
 Ext.FF.expSessions = {}
@@ -2842,45 +2830,45 @@ Ext.FF.expHalted = false
 
 Ext.FF.restartNote = "Se o efeito persistir, reinicie o Roblox."
 Ext.FF.expQuarantine = {
-    ff_exp_gpu_culling = "Restauração falhou no Vortex; ajuste em quarentena",
-    ff_exp_preload_assets = "Limite de assets sem validação de efeito; ajuste em quarentena",
-    net_packet_queue = "Limites de fila sem validação de efeito; ajuste em quarentena",
-    net_packet_codec = "Limites do codec sem validação de efeito; ajuste em quarentena",
+	ff_exp_gpu_culling = "Restauração falhou no Vortex; ajuste em quarentena",
+	ff_exp_preload_assets = "Limite de assets sem validação de efeito; ajuste em quarentena",
+	net_packet_queue = "Limites de fila sem validação de efeito; ajuste em quarentena",
+	net_packet_codec = "Limites do codec sem validação de efeito; ajuste em quarentena",
 }
 function Ext.FF.expValue(name, value)
-    if value == nil then return nil end
-    if name:match("^DFInt") or name:match("^FInt") then
-        local n = tonumber(value)
-        if n and n == n and n ~= math.huge and n ~= -math.huge and n % 1 == 0 then return tostring(math.floor(n)) end
-        return nil
-    end
-    if name:match("^DFFlag") or name:match("^FFlag") then
-        local s = tostring(value):lower()
-        if s == "true" or s == "false" then return s end
-        return nil
-    end
-    return nil
+	if value == nil then return nil end
+	if name:match("^DFInt") or name:match("^FInt") then
+		local n = tonumber(value)
+		if n and n == n and n ~= math.huge and n ~= -math.huge and n % 1 == 0 then return tostring(math.floor(n)) end
+		return nil
+	end
+	if name:match("^DFFlag") or name:match("^FFlag") then
+		local s = tostring(value):lower()
+		if s == "true" or s == "false" then return s end
+		return nil
+	end
+	return nil
 end
 function Ext.FF.expRead(name)
-    local ok, raw, why = ffRead(name)
-    if not ok then return nil, why end
-    local normalized = Ext.FF.expValue(name, raw)
-    if normalized == nil then return nil, "valor original inválido: " .. tostring(raw) end
-    return normalized
+	local ok, raw, why = ffRead(name)
+	if not ok then return nil, why end
+	local normalized = Ext.FF.expValue(name, raw)
+	if normalized == nil then return nil, "valor original inválido: " .. tostring(raw) end
+	return normalized
 end
 function Ext.FF.expReport(owner, report, notify)
-    Ext.FF.reports[owner] = report
-    Ext.FF.lastReport = report
-    if report.phase ~= "probe" then
-        local history = Ext.FF.expHistory
-        history[#history+1] = {owner=owner, report=report}
-        if #history > 100 then table.remove(history, 1) end
-    end
-    if notify and Hooks.toast then
-        G.defer(function()
-            if not Destroyed and Hooks.toast then Hooks.toast(report.message, C.Warn) end
-        end)
-    end
+	Ext.FF.reports[owner] = report
+	Ext.FF.lastReport = report
+	if report.phase ~= "probe" then
+		local history = Ext.FF.expHistory
+		history[#history+1] = {owner=owner, report=report}
+		if #history > 100 then table.remove(history, 1) end
+	end
+	if notify and Hooks.toast then
+		G.defer(function()
+			if not Destroyed and Hooks.toast then Hooks.toast(report.message, C.Warn) end
+		end)
+	end
 end
 
 Ext.FF.baseline = {}
@@ -2888,175 +2876,175 @@ Ext.FF.baselineErrors = {}
 Ext.FF.claims = {}
 Ext.FF.snapshotTaken = false
 function Ext.FF.captureBaseline(options)
-    if Ext.FF.snapshotTaken then return end
-    local names = {}
-    for _, opt in pairs(options) do
-        for name in pairs(opt.ffFlags or {}) do names[name] = true end
-    end
-    names.DFIntTaskSchedulerTargetFps = true
-    names.FFlagTaskSchedulerLimitTargetFpsTo2402 = true
-    for name in pairs(names) do
-        local value, why = Ext.FF.expRead(name)
-        if value ~= nil then Ext.FF.baseline[name] = value
-        else Ext.FF.baselineErrors[name] = why or "leitura indisponível" end
-    end
-    Ext.FF.snapshotTaken = true
+	if Ext.FF.snapshotTaken then return end
+	local names = {}
+	for _, opt in pairs(options) do
+		for name in pairs(opt.ffFlags or {}) do names[name] = true end
+	end
+	names.DFIntTaskSchedulerTargetFps = true
+	names.FFlagTaskSchedulerLimitTargetFpsTo2402 = true
+	for name in pairs(names) do
+		local value, why = Ext.FF.expRead(name)
+		if value ~= nil then Ext.FF.baseline[name] = value
+		else Ext.FF.baselineErrors[name] = why or "leitura indisponível" end
+	end
+	Ext.FF.snapshotTaken = true
 end
 function Ext.FF.expProbe(owner, flags)
-    local r = {phase="probe", errors={}, unavailable={}, total=0, readable=0, cached=0, already=0, changes={}, entries={}}
-    local names = {}
-    for name in pairs(flags) do names[#names+1] = name end
-    table.sort(names)
-    r.total = #names
-    for _, name in ipairs(names) do
-        local wanted = Ext.FF.expValue(name, flags[name])
-        local live, why = Ext.FF.expRead(name)
-        local claim = Ext.FF.claims[name]
-        local original = claim and claim.original or live or Ext.FF.baseline[name]
-        local conflict = claim and (claim.wanted ~= wanted or (claim.pending and not claim.owners[owner]))
-        if wanted and original and not conflict then
-            r.readable = r.readable + 1
-            if live == nil then r.cached = r.cached + 1 end
-            r.changes[#r.changes+1] = {name=name, original=original, wanted=wanted}
-            r.entries[#r.entries+1] = name .. ": inicial=" .. tostring(Ext.FF.baseline[name]) .. "; atual=" .. tostring(live) .. "; restauração=" .. original .. "; pedido=" .. wanted
-        else
-            r.unavailable[#r.unavailable+1] = name
-            r.errors[#r.errors+1] = name .. ": " .. (not wanted and "valor solicitado inválido" or (conflict and "conflito com outro ajuste ou restauração pendente" or tostring(why)))
-        end
-    end
-    r.ready = false
-    if Ext.FF.expQuarantine[owner] then r.message = Ext.FF.expQuarantine[owner]
-    elseif not Env.setfflag then r.message = "API de escrita indisponível"
-    elseif r.readable == 0 then r.message = "Nenhum original válido na memória ou na leitura atual"
-    else
-        r.ready = true
-        r.message = "Originais disponíveis: " .. r.readable .. "/" .. r.total .. (r.cached > 0 and (" · " .. r.cached .. " em memória") or "")
-    end
-    return r
+	local r = {phase="probe", errors={}, unavailable={}, total=0, readable=0, cached=0, already=0, changes={}, entries={}}
+	local names = {}
+	for name in pairs(flags) do names[#names+1] = name end
+	table.sort(names)
+	r.total = #names
+	for _, name in ipairs(names) do
+		local wanted = Ext.FF.expValue(name, flags[name])
+		local live, why = Ext.FF.expRead(name)
+		local claim = Ext.FF.claims[name]
+		local original = claim and claim.original or live or Ext.FF.baseline[name]
+		local conflict = claim and (claim.wanted ~= wanted or (claim.pending and not claim.owners[owner]))
+		if wanted and original and not conflict then
+			r.readable = r.readable + 1
+			if live == nil then r.cached = r.cached + 1 end
+			r.changes[#r.changes+1] = {name=name, original=original, wanted=wanted}
+			r.entries[#r.entries+1] = name .. ": inicial=" .. tostring(Ext.FF.baseline[name]) .. "; atual=" .. tostring(live) .. "; restauração=" .. original .. "; pedido=" .. wanted
+		else
+			r.unavailable[#r.unavailable+1] = name
+			r.errors[#r.errors+1] = name .. ": " .. (not wanted and "valor solicitado inválido" or (conflict and "conflito com outro ajuste ou restauração pendente" or tostring(why)))
+		end
+	end
+	r.ready = false
+	if Ext.FF.expQuarantine[owner] then r.message = Ext.FF.expQuarantine[owner]
+	elseif not Env.setfflag then r.message = "API de escrita indisponível"
+	elseif r.readable == 0 then r.message = "Nenhum original válido na memória ou na leitura atual"
+	else
+		r.ready = true
+		r.message = "Originais disponíveis: " .. r.readable .. "/" .. r.total .. (r.cached > 0 and (" · " .. r.cached .. " em memória") or "")
+	end
+	return r
 end
 
 function Ext.FF.releaseClaim(owner, item)
-    local claim = Ext.FF.claims[item.name]
-    if not claim or not claim.owners[owner] then return true, "sem alteração" end
-    for other in pairs(claim.owners) do
-        if other ~= owner then
-            claim.owners[owner] = nil
-            return true, "mantido por outro ajuste"
-        end
-    end
-    local actual = Ext.FF.expRead(item.name)
-    if not claim.dirty or actual == claim.original then
-        Ext.FF.claims[item.name] = nil
-        return true, "original preservado"
-    end
-    local ok, result = pcall(Env.setfflag, item.name, claim.original)
-    actual = Ext.FF.expRead(item.name)
-    if actual == claim.original then
-        Ext.FF.claims[item.name] = nil
-        return true, "original confirmado"
-    end
-    claim.pending = true
-    item.pending = true
-    return false, (ok and result ~= false and actual == nil) and "restauração solicitada, sem leitura; reinicie se persistir" or ("restauração não confirmada: " .. tostring(actual or result))
+	local claim = Ext.FF.claims[item.name]
+	if not claim or not claim.owners[owner] then return true, "sem alteração" end
+	for other in pairs(claim.owners) do
+		if other ~= owner then
+			claim.owners[owner] = nil
+			return true, "mantido por outro ajuste"
+		end
+	end
+	local actual = Ext.FF.expRead(item.name)
+	if not claim.dirty or actual == claim.original then
+		Ext.FF.claims[item.name] = nil
+		return true, "original preservado"
+	end
+	local ok, result = pcall(Env.setfflag, item.name, claim.original)
+	actual = Ext.FF.expRead(item.name)
+	if actual == claim.original then
+		Ext.FF.claims[item.name] = nil
+		return true, "original confirmado"
+	end
+	claim.pending = true
+	item.pending = true
+	return false, (ok and result ~= false and actual == nil) and "restauração solicitada, sem leitura; reinicie se persistir" or ("restauração não confirmada: " .. tostring(actual or result))
 end
 function Ext.FF.expRestore(owner, entries)
-    local failed, errors, restored, remaining, details = 0, {}, 0, {}, {}
-    for i=#entries,1,-1 do
-        local item = entries[i]
-        local ok, why = Ext.FF.releaseClaim(owner, item)
-        details[#details+1] = item.name .. ": " .. why
-        if ok then restored = restored + 1
-        else failed = failed + 1; errors[#errors+1] = item.name .. ": " .. why; table.insert(remaining,1,item) end
-    end
-    Ext.FF.expSessions[owner] = #remaining > 0 and remaining or nil
-    return restored, failed, errors, details
+	local failed, errors, restored, remaining, details = 0, {}, 0, {}, {}
+	for i=#entries,1,-1 do
+		local item = entries[i]
+		local ok, why = Ext.FF.releaseClaim(owner, item)
+		details[#details+1] = item.name .. ": " .. why
+		if ok then restored = restored + 1
+		else failed = failed + 1; errors[#errors+1] = item.name .. ": " .. why; table.insert(remaining,1,item) end
+	end
+	Ext.FF.expSessions[owner] = #remaining > 0 and remaining or nil
+	return restored, failed, errors, details
 end
 function Ext.FF.expPending()
-    for _, claim in pairs(Ext.FF.claims) do if claim.pending then return true end end
-    return false
+	for _, claim in pairs(Ext.FF.claims) do if claim.pending then return true end end
+	return false
 end
 function Ext.FF.expSet(owner, flags)
-    if Ext.FF.expQuarantine[owner] then return false, Ext.FF.expQuarantine[owner] end
-    if Ext.FF.expSessions[owner] then Ext.FF.expReset(owner) end
-    local r = Ext.FF.expProbe(owner, flags)
-    if not r.ready then
-        r.phase = "failed"; Ext.FF.expReport(owner,r,false); return false,r.message
-    end
-    r.phase = "apply"
-    r.applied, r.failed, r.restart, r.unverified = 0, 0, 0, 0
-    local changed = {}
-    local tracked = {}
-    for _, item in ipairs(Ext.FF.expSessions[owner] or {}) do
-        changed[#changed+1]=item; tracked[item.name]=item
-    end
-    for _, entry in ipairs(r.changes) do
-        local item = tracked[entry.name] or entry
-        local claim = Ext.FF.claims[item.name]
-        local live = Ext.FF.expRead(item.name)
+	if Ext.FF.expQuarantine[owner] then return false, Ext.FF.expQuarantine[owner] end
+	if Ext.FF.expSessions[owner] then Ext.FF.expReset(owner) end
+	local r = Ext.FF.expProbe(owner, flags)
+	if not r.ready then
+		r.phase = "failed"; Ext.FF.expReport(owner,r,false); return false,r.message
+	end
+	r.phase = "apply"
+	r.applied, r.failed, r.restart, r.unverified = 0, 0, 0, 0
+	local changed = {}
+	local tracked = {}
+	for _, item in ipairs(Ext.FF.expSessions[owner] or {}) do
+		changed[#changed+1]=item; tracked[item.name]=item
+	end
+	for _, entry in ipairs(r.changes) do
+		local item = tracked[entry.name] or entry
+		local claim = Ext.FF.claims[item.name]
+		local live = Ext.FF.expRead(item.name)
 
-        if not claim then
-            claim = {original=live or item.original, wanted=item.wanted, owners={}, dirty=false}
-            Ext.FF.claims[item.name] = claim
-        end
-        claim.owners[owner] = true
-        item.original = claim.original
-        if live == nil and not claim.pending and (function()
-            for other in pairs(claim.owners) do if other~=owner then return true end end
-            return false
-        end)() then
-            r.unverified = r.unverified + 1
-        elseif live == item.wanted then
-            r.already = r.already + 1
-            claim.pending = nil; item.pending = nil
-        else
+		if not claim then
+			claim = {original=live or item.original, wanted=item.wanted, owners={}, dirty=false}
+			Ext.FF.claims[item.name] = claim
+		end
+		claim.owners[owner] = true
+		item.original = claim.original
+		if live == nil and not claim.pending and (function()
+			for other in pairs(claim.owners) do if other~=owner then return true end end
+			return false
+		end)() then
+			r.unverified = r.unverified + 1
+		elseif live == item.wanted then
+			r.already = r.already + 1
+			claim.pending = nil; item.pending = nil
+		else
 
-            claim.dirty = true
-            local called, result = pcall(Env.setfflag,item.name,item.wanted)
-            local actual, why = Ext.FF.expRead(item.name)
-            if called and result ~= false and (actual == item.wanted or actual == nil) then
-                if actual == item.wanted then r.applied = r.applied + 1
-                else r.unverified = r.unverified + 1 end
-                claim.pending = nil; item.pending = nil
-                r.entries[#r.entries+1] = item.name .. (actual and ": confirmada" or ": solicitada, leitura indisponível")
-            else
-                r.errors[#r.errors+1] = item.name .. ": escrita não confirmada; " .. tostring(actual or why or result)
-                local restored, reason = Ext.FF.releaseClaim(owner,item)
-                if not restored then r.errors[#r.errors+1]=reason; r.restart=r.restart+1 end
-            end
-        end
-        if Ext.FF.claims[item.name] and Ext.FF.claims[item.name].owners[owner] and not tracked[item.name] then
-            changed[#changed+1]=item; tracked[item.name]=item
-        end
-    end
-    local retained={}
-    for _, item in ipairs(changed) do
-        local claim=Ext.FF.claims[item.name]
-        if claim and claim.owners[owner] then retained[#retained+1]=item end
-    end
-    Ext.FF.expSessions[owner] = #retained > 0 and retained or nil
-    Ext.FF.expHalted = Ext.FF.expPending()
-    r.restart=0
-    for _, item in ipairs(retained) do if item.pending then r.restart=r.restart+1 end end
-    local count = r.applied+r.already+r.unverified
-    r.failed = r.total-count
-    r.partial = count>0 and r.failed>0
-    if r.restart>0 then r.message="Restauração pendente neste ajuste · reinicie se persistir"
-    elseif r.unverified>0 then r.message="Solicitadas: "..count.."/"..r.total.." · "..r.unverified.." sem confirmação"
-    elseif count>0 then r.message=(r.partial and "Parcial: " or "Confirmadas: ")..count.."/"..r.total.." · efeito não medido"
-    else r.message="Nenhuma flag alterada · consulte o relatório" end
-    if count==0 then r.phase="failed" end
-    Ext.FF.expReport(owner,r,r.restart>0 or r.partial or r.unverified>0)
-    return count>0,r.message
+			claim.dirty = true
+			local called, result = pcall(Env.setfflag,item.name,item.wanted)
+			local actual, why = Ext.FF.expRead(item.name)
+			if called and result ~= false and (actual == item.wanted or actual == nil) then
+				if actual == item.wanted then r.applied = r.applied + 1
+				else r.unverified = r.unverified + 1 end
+				claim.pending = nil; item.pending = nil
+				r.entries[#r.entries+1] = item.name .. (actual and ": confirmada" or ": solicitada, leitura indisponível")
+			else
+				r.errors[#r.errors+1] = item.name .. ": escrita não confirmada; " .. tostring(actual or why or result)
+				local restored, reason = Ext.FF.releaseClaim(owner,item)
+				if not restored then r.errors[#r.errors+1]=reason; r.restart=r.restart+1 end
+			end
+		end
+		if Ext.FF.claims[item.name] and Ext.FF.claims[item.name].owners[owner] and not tracked[item.name] then
+			changed[#changed+1]=item; tracked[item.name]=item
+		end
+	end
+	local retained={}
+	for _, item in ipairs(changed) do
+		local claim=Ext.FF.claims[item.name]
+		if claim and claim.owners[owner] then retained[#retained+1]=item end
+	end
+	Ext.FF.expSessions[owner] = #retained > 0 and retained or nil
+	Ext.FF.expHalted = Ext.FF.expPending()
+	r.restart=0
+	for _, item in ipairs(retained) do if item.pending then r.restart=r.restart+1 end end
+	local count = r.applied+r.already+r.unverified
+	r.failed = r.total-count
+	r.partial = count>0 and r.failed>0
+	if r.restart>0 then r.message="Restauração pendente neste ajuste · reinicie se persistir"
+	elseif r.unverified>0 then r.message="Solicitadas: "..count.."/"..r.total.." · "..r.unverified.." sem confirmação"
+	elseif count>0 then r.message=(r.partial and "Parcial: " or "Confirmadas: ")..count.."/"..r.total.." · efeito não medido"
+	else r.message="Nenhuma flag alterada · consulte o relatório" end
+	if count==0 then r.phase="failed" end
+	Ext.FF.expReport(owner,r,r.restart>0 or r.partial or r.unverified>0)
+	return count>0,r.message
 end
 function Ext.FF.expReset(owner)
-    local entries = Ext.FF.expSessions[owner]
-    if not entries then return true end
-    local restored,failed,errors,details=Ext.FF.expRestore(owner,entries)
-    Ext.FF.expHalted=Ext.FF.expPending()
-    local r={phase="restore",restored=restored,failed=failed,restart=failed,errors=errors,entries=details}
-    r.message=failed>0 and "Restauração pendente · reinicie se persistir" or "Solicitações liberadas · efeito visual não verificado"
-    Ext.FF.expReport(owner,r,true)
-    return failed==0,r.message
+	local entries = Ext.FF.expSessions[owner]
+	if not entries then return true end
+	local restored,failed,errors,details=Ext.FF.expRestore(owner,entries)
+	Ext.FF.expHalted=Ext.FF.expPending()
+	local r={phase="restore",restored=restored,failed=failed,restart=failed,errors=errors,entries=details}
+	r.message=failed>0 and "Restauração pendente · reinicie se persistir" or "Solicitações liberadas · efeito visual não verificado"
+	Ext.FF.expReport(owner,r,true)
+	return failed==0,r.message
 end
 
 local Fps = { original = nil, unlock = 240, economy=30, background=15 }
@@ -3068,38 +3056,38 @@ function Fps.readCap()
 end
 
 function Fps.apply(state)
-    local economy=state.perf_battery or (state.perf_background_cap and G.performanceBackgroundActive)
-    local enabled=state.fpscap or state.fps_unlock or economy
-    local flagMode=state.fpscap or state.fps_unlock
-    if not enabled and Fps.original==nil and not Ext.FF.expSessions.fps then return true end
-    if enabled and Fps.original==nil then Fps.original=Fps.readCap() end
-    local target=state.fpscap and G.FpsCap or ((state.perf_background_cap and G.performanceBackgroundActive) and Fps.background or (state.perf_battery and Fps.economy or (state.fps_unlock and Fps.unlock or Fps.original)))
-    local flags={DFIntTaskSchedulerTargetFps=target,FFlagTaskSchedulerLimitTargetFpsTo2402="false"}
-    local okFlag=false
-    if flagMode then
+	local economy=state.perf_battery or (state.perf_background_cap and G.performanceBackgroundActive)
+	local enabled=state.fpscap or state.fps_unlock or economy
+	local flagMode=state.fpscap or state.fps_unlock
+	if not enabled and Fps.original==nil and not Ext.FF.expSessions.fps then return true end
+	if enabled and Fps.original==nil then Fps.original=Fps.readCap() end
+	local target=state.fpscap and G.FpsCap or ((state.perf_background_cap and G.performanceBackgroundActive) and Fps.background or (state.perf_battery and Fps.economy or (state.fps_unlock and Fps.unlock or Fps.original)))
+	local flags={DFIntTaskSchedulerTargetFps=target,FFlagTaskSchedulerLimitTargetFpsTo2402="false"}
+	local okFlag=false
+	if flagMode then
 		if next(flags) and Env.setfflag then okFlag = Ext.FF.expSet("fps", flags) end
 	elseif Env.setfflag or Ext.FF.expSessions.fps then
 		okFlag = Ext.FF.expReset("fps")
 	end
 	local okCap = false
 	if Fps.original ~= nil and target ~= nil and Env.setfpscap then
-        local called,result=pcall(Env.setfpscap,target)
-        local actual=Fps.readCap()
-        okCap=called and result~=false and actual~=nil and math.abs(actual-target)<=1
+		local called,result=pcall(Env.setfpscap,target)
+		local actual=Fps.readCap()
+		okCap=called and result~=false and actual~=nil and math.abs(actual-target)<=1
 	end
-    if not enabled then
-        local capPending=Fps.original~=nil and not okCap
-        local flagPending=Ext.FF.expSessions.fps~=nil
-        if not capPending then Fps.original=nil end
-        if capPending or flagPending then return false,"Restauração de FPS pendente" end
-        return true
-    end
-    if economy and not flagMode then
-        if okCap then return true end
-        return false,"Limite econômico não confirmado"
-    end
-    if okCap or okFlag then return true end
-    return false,"Não foi possível alterar o limite de FPS com restauração segura"
+	if not enabled then
+		local capPending=Fps.original~=nil and not okCap
+		local flagPending=Ext.FF.expSessions.fps~=nil
+		if not capPending then Fps.original=nil end
+		if capPending or flagPending then return false,"Restauração de FPS pendente" end
+		return true
+	end
+	if economy and not flagMode then
+		if okCap then return true end
+		return false,"Limite econômico não confirmado"
+	end
+	if okCap or okFlag then return true end
+	return false,"Não foi possível alterar o limite de FPS com restauração segura"
 end
 
 local function getProp(inst, prop)
@@ -3204,41 +3192,41 @@ end
 
 Ext.animSpeedClaims = setmetatable({}, {__mode="k"})
 function Ext.animSpeedWrite(track, speed)
-    local ok, actual = pcall(function() track:AdjustSpeed(speed); return track.Speed end)
-    return ok and type(actual)=="number" and math.abs(actual-speed)<0.001
+	local ok, actual = pcall(function() track:AdjustSpeed(speed); return track.Speed end)
+	return ok and type(actual)=="number" and math.abs(actual-speed)<0.001
 end
 function Ext.animSpeedAcquire(owner, track)
-    local rec=Ext.animSpeedClaims[track]
-    if not rec then
-        local ok, speed=pcall(function() return track.Speed end)
-        if not ok or type(speed)~="number" or speed~=speed or math.abs(speed)==math.huge then return false end
-        rec={original=speed, owners={}}
-        Ext.animSpeedClaims[track]=rec
-    end
-    rec.owners[owner]=true
-    local ok, current=pcall(function() return track.Speed end)
-    if ok and current==0 then return true end
-    return Ext.animSpeedWrite(track,0)
+	local rec=Ext.animSpeedClaims[track]
+	if not rec then
+		local ok, speed=pcall(function() return track.Speed end)
+		if not ok or type(speed)~="number" or speed~=speed or math.abs(speed)==math.huge then return false end
+		rec={original=speed, owners={}}
+		Ext.animSpeedClaims[track]=rec
+	end
+	rec.owners[owner]=true
+	local ok, current=pcall(function() return track.Speed end)
+	if ok and current==0 then return true end
+	return Ext.animSpeedWrite(track,0)
 end
 function Ext.animSpeedRelease(owner, track)
-    local rec=Ext.animSpeedClaims[track]
-    if not rec or not rec.owners[owner] then return true end
-    for other in pairs(rec.owners) do
-        if other~=owner then rec.owners[owner]=nil; return true end
-    end
-    if Ext.animSpeedWrite(track,rec.original) then
-        Ext.animSpeedClaims[track]=nil; return true
-    end
-    local ok,playing=pcall(function() return track.IsPlaying end)
-    if ok and not playing then Ext.animSpeedClaims[track]=nil; return true end
-    return false
+	local rec=Ext.animSpeedClaims[track]
+	if not rec or not rec.owners[owner] then return true end
+	for other in pairs(rec.owners) do
+		if other~=owner then rec.owners[owner]=nil; return true end
+	end
+	if Ext.animSpeedWrite(track,rec.original) then
+		Ext.animSpeedClaims[track]=nil; return true
+	end
+	local ok,playing=pcall(function() return track.IsPlaying end)
+	if ok and not playing then Ext.animSpeedClaims[track]=nil; return true end
+	return false
 end
 function Ext.animSpeedReleaseAll(owner)
-    local failed=0
-    for track,rec in pairs(Ext.animSpeedClaims) do
-        if rec.owners[owner] and not Ext.animSpeedRelease(owner,track) then failed=failed+1 end
-    end
-    return failed==0,failed
+	local failed=0
+	for track,rec in pairs(Ext.animSpeedClaims) do
+		if rec.owners[owner] and not Ext.animSpeedRelease(owner,track) then failed=failed+1 end
+	end
+	return failed==0,failed
 end
 
 local animRelease, animChars = nil, 0
@@ -3366,132 +3354,129 @@ OPTIONS = {
 }
 end
 
--- Local graphics work shares a single budget, including overlapping preset changes.
 Ext.run(function()
-    local queue, running, roots = {}, false, {}
-    local drains = {}
-    G.visualRestores = {}
-    G.visualProgress=0
-    function Ext.visualJob(fn, done)
-        queue[#queue+1]={thread=coroutine.create(fn),done=done}
-        if running then return end
-        running=true
-        G.defer(function()
-            while #queue>0 and not Destroyed do
-                local deadline=os.clock()+0.0014
-                local rounds=0
-                repeat
-                    local job=table.remove(queue,1)
-                    local ok,err=coroutine.resume(job.thread)
-                    if ok then G.visualProgress+=1 end
-                    if not ok then warn("[Graphics] "..tostring(err)) end
-                    if ok and coroutine.status(job.thread)~="dead" then
-                        queue[#queue+1]=job
-                    elseif job.done then
-                        local completed,why=pcall(job.done,ok)
-                        if not completed then warn("[Graphics] "..tostring(why)) end
-                    end
-                    rounds+=1
-                until #queue==0 or rounds>=48 or os.clock()>=deadline
-                if #queue>0 then task.wait() end
-            end
-            running=false
-        end)
-    end
-    -- Coalesce simultaneous requests. The tree is enumerated one parent at a time.
-    function Ext.visualWalk(root, needed, visit, done)
-        local requests=roots[root]
-        if not requests then
-            requests={}
-            roots[root]=requests
-            Ext.visualJob(function()
-                roots[root]=nil
-                local stack={{root:GetChildren(),1}}
-                while #stack>0 do
-                    for i=#requests,1,-1 do
-                        if not requests[i].needed() then
-                            local cancelled=table.remove(requests,i)
-                            if cancelled.done then pcall(cancelled.done,true) end
-                        end
-                    end
-                    if #requests==0 then return end
-                    for _=1,24 do
-                        local top=stack[#stack]
-                        if not top then return end
-                        local obj=top[1][top[2]]
-                        if not obj then
-                            stack[#stack]=nil
-                        else
-                            top[1][top[2]]=nil;top[2]+=1
-                            if obj.Parent and obj:IsDescendantOf(root) then
-                                for _,r in ipairs(requests) do
-                                    if not r.failed then
-                                        local ok,why=pcall(r.visit,obj)
-                                        if not ok then r.failed=true;warn("[Graphics] "..tostring(why)) end
-                                    end
-                                end
-                                local children=obj:GetChildren()
-                                if children[1] then stack[#stack+1]={children,1} end
-                            end
-                        end
-                    end
-                    coroutine.yield()
-                end
-            end,function(ok)
-                for _,r in ipairs(requests) do if r.done then pcall(r.done,ok and not r.failed) end end
-            end)
-        end
-        requests[#requests+1]={needed=needed,visit=visit,done=done}
-    end
-    function Ext.drainVisual(key,store,release,complete)
-        local ticket={}
-        local function run(sync)
-            local count,failed=0,0
-            for obj in pairs(store) do
-                if not sync and drains[key]~=ticket then return end
-                local ok,v=pcall(release,obj)
-                if not ok or v==false then failed+=1 end
-                count+=1
-                if not sync and count%24==0 then coroutine.yield() end
-            end
-            if not sync and drains[key]~=ticket then return end
-            drains[key]=nil
-            if complete then complete(failed) end
-            return failed==0,failed
-        end
-        if Destroyed or not next(store) then return run(true) end
-        drains[key]=ticket
-        Ext.visualJob(function() run(false) end)
-        return true,0
-    end
-    function Ext.visualDraining(key) return drains[key]~=nil end
-    function Ext.hasVisualDrain() return next(drains)~=nil end
-    function Ext.flushVisualDrains()
-        local keys={}
-        for k in pairs(drains) do keys[#keys+1]=k end
-        for _,key in ipairs(keys) do
-            local fn=key.finishVisual
-            if fn then pcall(fn) end
-        end
-    end
-    -- Transparency is shared by independent visibility controls.
-    local hidden=setmetatable({}, {__mode="k"})
-    function Ext.visualHide(owner,part)
-        local rec=hidden[part]
-        if not rec then rec={original=part.LocalTransparencyModifier};hidden[part]=rec end
-        if part.LocalTransparencyModifier~=1 then part.LocalTransparencyModifier=1 end
-        rec[owner]=true
-    end
-    function Ext.visualShow(owner,part)
-        local rec=hidden[part]
-        if not rec then return true end
-        for k in pairs(rec) do
-            if k~="original" and k~=owner then rec[owner]=nil;return true end
-        end
-        part.LocalTransparencyModifier=rec.original
-        hidden[part]=nil
-        return true
-    end
+	local queue, running, roots = {}, false, {}
+	local drains = {}
+	G.visualRestores = {}
+	G.visualProgress=0
+	function Ext.visualJob(fn, done)
+		queue[#queue+1]={thread=coroutine.create(fn),done=done}
+		if running then return end
+		running=true
+		G.defer(function()
+			while #queue>0 and not Destroyed do
+				local deadline=os.clock()+0.0014
+				local rounds=0
+				repeat
+					local job=table.remove(queue,1)
+					local ok,err=coroutine.resume(job.thread)
+					if ok then G.visualProgress+=1 end
+					if not ok then warn("[Graphics] "..tostring(err)) end
+					if ok and coroutine.status(job.thread)~="dead" then
+						queue[#queue+1]=job
+					elseif job.done then
+						local completed,why=pcall(job.done,ok)
+						if not completed then warn("[Graphics] "..tostring(why)) end
+					end
+					rounds+=1
+				until #queue==0 or rounds>=48 or os.clock()>=deadline
+				if #queue>0 then task.wait() end
+			end
+			running=false
+		end)
+	end
+	function Ext.visualWalk(root, needed, visit, done)
+		local requests=roots[root]
+		if not requests then
+			requests={}
+			roots[root]=requests
+			Ext.visualJob(function()
+				roots[root]=nil
+				local stack={{root:GetChildren(),1}}
+				while #stack>0 do
+					for i=#requests,1,-1 do
+						if not requests[i].needed() then
+							local cancelled=table.remove(requests,i)
+							if cancelled.done then pcall(cancelled.done,true) end
+						end
+					end
+					if #requests==0 then return end
+					for _=1,24 do
+						local top=stack[#stack]
+						if not top then return end
+						local obj=top[1][top[2]]
+						if not obj then
+							stack[#stack]=nil
+						else
+							top[1][top[2]]=nil;top[2]+=1
+							if obj.Parent and obj:IsDescendantOf(root) then
+								for _,r in ipairs(requests) do
+									if not r.failed then
+										local ok,why=pcall(r.visit,obj)
+										if not ok then r.failed=true;warn("[Graphics] "..tostring(why)) end
+									end
+								end
+								local children=obj:GetChildren()
+								if children[1] then stack[#stack+1]={children,1} end
+							end
+						end
+					end
+					coroutine.yield()
+				end
+			end,function(ok)
+				for _,r in ipairs(requests) do if r.done then pcall(r.done,ok and not r.failed) end end
+			end)
+		end
+		requests[#requests+1]={needed=needed,visit=visit,done=done}
+	end
+	function Ext.drainVisual(key,store,release,complete)
+		local ticket={}
+		local function run(sync)
+			local count,failed=0,0
+			for obj in pairs(store) do
+				if not sync and drains[key]~=ticket then return end
+				local ok,v=pcall(release,obj)
+				if not ok or v==false then failed+=1 end
+				count+=1
+				if not sync and count%24==0 then coroutine.yield() end
+			end
+			if not sync and drains[key]~=ticket then return end
+			drains[key]=nil
+			if complete then complete(failed) end
+			return failed==0,failed
+		end
+		if Destroyed or not next(store) then return run(true) end
+		drains[key]=ticket
+		Ext.visualJob(function() run(false) end)
+		return true,0
+	end
+	function Ext.visualDraining(key) return drains[key]~=nil end
+	function Ext.hasVisualDrain() return next(drains)~=nil end
+	function Ext.flushVisualDrains()
+		local keys={}
+		for k in pairs(drains) do keys[#keys+1]=k end
+		for _,key in ipairs(keys) do
+			local fn=key.finishVisual
+			if fn then pcall(fn) end
+		end
+	end
+	local hidden=setmetatable({}, {__mode="k"})
+	function Ext.visualHide(owner,part)
+		local rec=hidden[part]
+		if not rec then rec={original=part.LocalTransparencyModifier};hidden[part]=rec end
+		if part.LocalTransparencyModifier~=1 then part.LocalTransparencyModifier=1 end
+		rec[owner]=true
+	end
+	function Ext.visualShow(owner,part)
+		local rec=hidden[part]
+		if not rec then return true end
+		for k in pairs(rec) do
+			if k~="original" and k~=owner then rec[owner]=nil;return true end
+		end
+		part.LocalTransparencyModifier=rec.original
+		hidden[part]=nil
+		return true
+	end
 end)
 function Ext.indexWorkspace(accept, removed)
 	local items, positions = {}, {}
@@ -3511,7 +3496,7 @@ function Ext.indexWorkspace(accept, removed)
 		items[#items], positions[obj] = nil, nil
 		removed(obj)
 	end)
-    Ext.visualWalk(Workspace,function() return not stopped end,add)
+	Ext.visualWalk(Workspace,function() return not stopped end,add)
 	return items, function()
 		stopped = true
 		added:Disconnect()
@@ -3524,20 +3509,20 @@ end
 Ext.run(function()
 
 	local RD = { dist = 500, hidden = {}, count = 0, token = 0 }
-    local function rdRelease(p)
-        if RD.hidden[p]~=nil then
-            Ext.visualShow(RD,p)
-            RD.hidden[p]=nil
-            RD.count=math.max(0,RD.count-1)
-        end
-    end
+	local function rdRelease(p)
+		if RD.hidden[p]~=nil then
+			Ext.visualShow(RD,p)
+			RD.hidden[p]=nil
+			RD.count=math.max(0,RD.count-1)
+		end
+	end
 	local function rdOn()
 		RD.token += 1
 		local my = RD.token
 		local parts
 		parts, RD.stopIndex = Ext.indexWorkspace(function(obj)
 			return obj:IsA("BasePart") and not obj:IsA("Terrain")
-        end,rdRelease)
+		end,rdRelease)
 		G.spawn(function()
 			local idx = 1
 			while Active.render_dist and RD.token == my and not Destroyed do
@@ -3547,8 +3532,8 @@ Ext.run(function()
 				local cam = Workspace.CurrentCamera
 				if cam then
 					local origin = cam.CFrame.Position
-                    local started=os.clock()
-                    local stop=math.min(#parts,idx+383)
+					local started=os.clock()
+					local stop=math.min(#parts,idx+383)
 					for i = idx, stop do
 						local p = parts[i]
 						if p.Parent then
@@ -3557,13 +3542,13 @@ Ext.run(function()
 								if RD.hidden[p] == nil and not Ext.inCharacter(p) then
 									RD.hidden[p] = true
 									RD.count += 1
-                                Ext.visualHide(RD,p)
+								Ext.visualHide(RD,p)
 								end
 							elseif RD.hidden[p] ~= nil then
-                            rdRelease(p)
+							rdRelease(p)
 							end
 						end
-                        if (i-idx)%24==23 and os.clock()-started>=0.0008 then stop=i;break end
+						if (i-idx)%24==23 and os.clock()-started>=0.0008 then stop=i;break end
 					end
 					idx = stop + 1
 				end
@@ -3575,15 +3560,15 @@ Ext.run(function()
 	local function rdOff()
 		if RD.stopIndex then RD.stopIndex(); RD.stopIndex = nil end
 		RD.token += 1
-        local old=RD.hidden
-        RD.hidden={}; RD.count=0
-        local key={}
-        local function release(part)
-            if not RD.hidden[part] then Ext.visualShow(RD,part) end
-            old[part]=nil
-        end
-        key.finishVisual=function() Ext.drainVisual(key,old,release) end
-        return Ext.drainVisual(key,old,release)
+		local old=RD.hidden
+		RD.hidden={}; RD.count=0
+		local key={}
+		local function release(part)
+			if not RD.hidden[part] then Ext.visualShow(RD,part) end
+			old[part]=nil
+		end
+		key.finishVisual=function() Ext.drainVisual(key,old,release) end
+		return Ext.drainVisual(key,old,release)
 	end
 
 	local ACC = { store = {}, n = 0 }
@@ -3592,14 +3577,14 @@ Ext.run(function()
 		if ACC.store[inst] == nil then
 			ACC.store[inst] = true; ACC.n += 1
 		end
-        Ext.visualHide(ACC,inst)
+		Ext.visualHide(ACC,inst)
 		return true
 	end
 	local function accRestore(inst)
 		local original = ACC.store[inst]
 		if original == nil then return end
 		ACC.store[inst] = nil; ACC.n -= 1
-        Ext.visualShow(ACC,inst)
+		Ext.visualShow(ACC,inst)
 	end
 	local function accOn()
 		ACC.release = Ext.observeOtherCharacters(function(char)
@@ -3647,9 +3632,9 @@ Ext.run(function()
 			  end
 		  end,
 		  statusText = function()
-              if Active.fpscap then return T("Pausado: o Limitar FPS do Farm está ligado") end
-              if Active.perf_background_cap and G.performanceBackgroundActive then return "Limitado pelo modo em segundo plano" end
-              if Active.perf_battery then return "Limitado pela economia de bateria" end
+			  if Active.fpscap then return T("Pausado: o Limitar FPS do Farm está ligado") end
+			  if Active.perf_background_cap and G.performanceBackgroundActive then return "Limitado pelo modo em segundo plano" end
+			  if Active.perf_battery then return "Limitado pela economia de bateria" end
 			  return T("Ativo") .. " · " .. (Fps.unlock >= 999 and T("sem limite") or (Fps.unlock .. " FPS"))
 		  end,
 		  custom = {
@@ -3760,87 +3745,87 @@ Ext.run(function()
 end)
 
 Ext.run(function()
-    local function worldOnly(inst)
-        if not inst:IsDescendantOf(Workspace) or inst:IsA("Terrain") then return true end
-        local ancestor=inst.Parent
-        while ancestor and ancestor~=Workspace do
-            if ancestor:IsA("Model") and ancestor:FindFirstChildOfClass("Humanoid") then return true end
-            ancestor=ancestor.Parent
-        end
-        return false
-    end
-    local function anyWorld(inst) return not inst:IsDescendantOf(Workspace) end
-    local function cap(prop,limit)
-        return function(inst)
-            local v=Ext.performanceOriginal and Ext.performanceOriginal(inst,prop)
-            local ok=true
-            if v==nil then ok,v=pcall(function() return inst[prop] end) end
-            if ok and type(v)=="number" and v>limit then return {[prop]=limit} end
-        end
-    end
-    local function add(id,cat,title,desc,rules,manual)
-        OPTIONS[#OPTIONS+1]={id=id,cat=cat,title=title,desc=desc,classes=rules,
-            noPreset=manual==true,manualOnly=manual==true,performanceNew=true}
-    end
-    add("perf_particle_rate","EFEITOS","Menos partículas","Limita cada emissor a 12 partículas/s.",{{"ParticleEmitter",cap("Rate",12),skip=anyWorld}})
-    add("perf_particle_life","EFEITOS","Partículas mais curtas","Duração de até 0,6 s; não altera a taxa.",{{"ParticleEmitter",function(inst)
-        local r=inst.Lifetime
-        if r.Max>0.6 then return {Lifetime=NumberRange.new(math.min(r.Min,0.6),0.6)} end
-    end,skip=anyWorld}})
-    add("perf_beam_segments","EFEITOS","Feixes simples","Limita a geometria a 3 segmentos.",{{"Beam",cap("Segments",3),skip=anyWorld}})
-    add("perf_trail_life","EFEITOS","Rastros curtos","Limita a duração dos rastros a 0,2 s.",{{"Trail",cap("Lifetime",0.2),skip=anyWorld}})
-    add("perf_clouds","CÉU E AMBIENTE","Sem nuvens volumétricas","Desliga nuvens sem alterar o céu.",{{"Clouds",{Enabled=false}}})
-    add("perf_light_shadow","ILUMINAÇÃO","Sem sombras das luzes locais","Preserva luzes, retira suas sombras.",{{"Light",{Shadows=false},skip=anyWorld}})
-    add("perf_light_range","ILUMINAÇÃO","Alcance reduzido das luzes","Limita luzes locais a 16 studs.",{{"PointLight",cap("Range",16),skip=anyWorld},{"SpotLight",cap("Range",16),skip=anyWorld},{"SurfaceLight",cap("Range",16),skip=anyWorld}})
-    add("perf_mesh_texture","TEXTURAS E MATERIAIS","Sem texturas de malhas","Oculta texturas do cenário; restaura IDs ao desligar.",{{"MeshPart",{TextureID=""},skip=worldOnly},{"SpecialMesh",{TextureId=""},skip=worldOnly}},true)
-    add("perf_pbr","TEXTURAS E MATERIAIS","Materiais PBR simples","Tenta retirar mapas normal, metálico e rugosidade; depende de permissão.",{{"SurfaceAppearance",{NormalMap="",MetalnessMap="",RoughnessMap=""},skip=worldOnly}},true)
-    add("perf_material_variant","TEXTURAS E MATERIAIS","Sem variantes de materiais","Retira variantes do cenário sem trocar o material base.",{{"BasePart",{MaterialVariant=""},skip=worldOnly}})
-    add("perf_surface_resolution","INTERFACES 3D","Painéis 3D leves","Limita a densidade de pixels por stud a 20.",{{"SurfaceGui",function(inst)
-        if inst.SizingMode==Enum.SurfaceGuiSizingMode.PixelsPerStud and inst.PixelsPerStud>20 then return {PixelsPerStud=20} end
-    end,skip=anyWorld}})
-    add("perf_video","INTERFACES 3D","Pausar vídeos do cenário","Pausa vídeos 3D sem destruir conteúdo.",{{"VideoFrame",{Playing=false},skip=anyWorld}},true)
-    add("perf_world_gradient","INTERFACES 3D","Sem gradientes decorativos 3D","Desliga gradientes apenas no cenário.",{{"UIGradient",{Enabled=false},skip=anyWorld}},true)
-    add("perf_ui_distance","DISTÂNCIA","Painéis 3D só de perto","Limite de 150 studs; não afeta a interface do Hub.",{{"BillboardGui",function(inst) local v=inst.MaxDistance; if v==0 or v>150 then return {MaxDistance=150} end end,skip=anyWorld},{"SurfaceGui",function(inst) local v=inst.MaxDistance; if v==0 or v>150 then return {MaxDistance=150} end end,skip=anyWorld}},true)
-    add("perf_sound_distance","DISTÂNCIA","Sons ambientais próximos","Limite de 150 studs, respeitando a distância mínima original.",{{"Sound",function(inst)
-        local max=math.max(150,inst.RollOffMinDistance)
-        if inst.RollOffMaxDistance>max then return {RollOffMaxDistance=max} end
-    end,skip=worldOnly}},true)
-    local function system(id,title,desc,on,off)
-        OPTIONS[#OPTIONS+1]={id=id,cat="SISTEMA",title=title,desc=desc,manualOnly=true,noPreset=true,performanceNew=true,custom={on=on,off=off}}
-    end
-    system("perf_hub_motion","Reduzir animações do Hub","Menos transições e efeitos da própria interface; não altera o jogo.",function() G.performanceReduceMotion=true;return true end,function() G.performanceReduceMotion=false;return true end)
-    system("perf_ui_economy","Economia de CPU da interface","Reduz a frequência das atualizações do painel; não altera a taxa de rede.",function() G.performanceUIEconomy=true;return true end,function() G.performanceUIEconomy=false;return true end)
-    system("perf_low_memory","Modo baixa memória","Reduz o cache de miniaturas e limpa somente referências descartáveis.",function() G.performanceLowMemory=true;if Ext.clearPerformanceThumbCache then Ext.clearPerformanceThumbCache() end;return true end,function() G.performanceLowMemory=false;return true end)
-    OPTIONS[#OPTIONS+1]={id="perf_adaptive",cat="SISTEMA",title="Performance adaptativa",desc="Ajusta partículas, rastros, feixes e sombras locais conforme FPS. Não modifica outros switches nem a qualidade global.",manualOnly=true,noPreset=true,performanceNew=true,choices={30,60,90,120},choiceIndex=2,fmt=function(v) return v.." FPS" end,
-        onChoice=function(v) G.performanceTargetFPS=v end,statusText=function() return "Ativo · nível "..tostring(G.performanceAdaptiveTier or 0).."/3" end,
-        custom={on=function() return Ext.performanceAdaptiveOn() end,off=function() return Ext.performanceAdaptiveOff() end}}
-    local supported=Env.setfpscap and Fps.readCap()~=nil
-    local function fpsFmt(v) return v.." FPS" end
-    OPTIONS[#OPTIONS+1]={id="perf_battery",cat="SISTEMA",title="Economia de bateria",desc="Limita FPS sem alterar gráficos. O limite do Farm mantém prioridade.",locked=not supported,manualOnly=true,noPreset=true,performanceNew=true,choices={15,30,45,60},choiceIndex=2,fmt=fpsFmt,
-        onChoice=function(v) Fps.economy=v;if Active.perf_battery then Fps.apply(Active) end end,
-        custom={on=function() return Fps.apply(Active) end,off=function() return Fps.apply(Active) end}}
-    local focusConnections={}
-    local function clearFocus()
-        for _,c in ipairs(focusConnections) do c:Disconnect() end
-        table.clear(focusConnections);G.performanceBackgroundActive=false
-    end
-    local function backgroundOn()
-        clearFocus()
-        local ok,err=pcall(function()
-            focusConnections[1]=UserInputService.WindowFocusReleased:Connect(function()
-                if Active.perf_background_cap and not Destroyed then G.performanceBackgroundActive=true;Fps.apply(Active) end
-            end)
-            focusConnections[2]=UserInputService.WindowFocused:Connect(function()
-                if Active.perf_background_cap and not Destroyed then G.performanceBackgroundActive=false;Fps.apply(Active) end
-            end)
-        end)
-        if not ok then clearFocus();return false,tostring(err) end
-        return true
-    end
-    OPTIONS[#OPTIONS+1]={id="perf_background_cap",cat="SISTEMA",title="FPS em segundo plano",desc="Limita FPS ao perder foco, se o cliente emitir os eventos; restaura ao voltar.",locked=not supported,manualOnly=true,noPreset=true,performanceNew=true,choices={15,30,60},choiceIndex=1,fmt=fpsFmt,
-        onChoice=function(v) Fps.background=v;if Active.perf_background_cap and G.performanceBackgroundActive then Fps.apply(Active) end end,
-        statusText=function() return G.performanceBackgroundActive and "Em segundo plano" or "Aguardando perda de foco" end,
-        custom={on=backgroundOn,off=function() clearFocus();return Fps.apply(Active) end}}
+	local function worldOnly(inst)
+		if not inst:IsDescendantOf(Workspace) or inst:IsA("Terrain") then return true end
+		local ancestor=inst.Parent
+		while ancestor and ancestor~=Workspace do
+			if ancestor:IsA("Model") and ancestor:FindFirstChildOfClass("Humanoid") then return true end
+			ancestor=ancestor.Parent
+		end
+		return false
+	end
+	local function anyWorld(inst) return not inst:IsDescendantOf(Workspace) end
+	local function cap(prop,limit)
+		return function(inst)
+			local v=Ext.performanceOriginal and Ext.performanceOriginal(inst,prop)
+			local ok=true
+			if v==nil then ok,v=pcall(function() return inst[prop] end) end
+			if ok and type(v)=="number" and v>limit then return {[prop]=limit} end
+		end
+	end
+	local function add(id,cat,title,desc,rules,manual)
+		OPTIONS[#OPTIONS+1]={id=id,cat=cat,title=title,desc=desc,classes=rules,
+			noPreset=manual==true,manualOnly=manual==true,performanceNew=true}
+	end
+	add("perf_particle_rate","EFEITOS","Menos partículas","Limita cada emissor a 12 partículas/s.",{{"ParticleEmitter",cap("Rate",12),skip=anyWorld}})
+	add("perf_particle_life","EFEITOS","Partículas mais curtas","Duração de até 0,6 s; não altera a taxa.",{{"ParticleEmitter",function(inst)
+		local r=inst.Lifetime
+		if r.Max>0.6 then return {Lifetime=NumberRange.new(math.min(r.Min,0.6),0.6)} end
+	end,skip=anyWorld}})
+	add("perf_beam_segments","EFEITOS","Feixes simples","Limita a geometria a 3 segmentos.",{{"Beam",cap("Segments",3),skip=anyWorld}})
+	add("perf_trail_life","EFEITOS","Rastros curtos","Limita a duração dos rastros a 0,2 s.",{{"Trail",cap("Lifetime",0.2),skip=anyWorld}})
+	add("perf_clouds","CÉU E AMBIENTE","Sem nuvens volumétricas","Desliga nuvens sem alterar o céu.",{{"Clouds",{Enabled=false}}})
+	add("perf_light_shadow","ILUMINAÇÃO","Sem sombras das luzes locais","Preserva luzes, retira suas sombras.",{{"Light",{Shadows=false},skip=anyWorld}})
+	add("perf_light_range","ILUMINAÇÃO","Alcance reduzido das luzes","Limita luzes locais a 16 studs.",{{"PointLight",cap("Range",16),skip=anyWorld},{"SpotLight",cap("Range",16),skip=anyWorld},{"SurfaceLight",cap("Range",16),skip=anyWorld}})
+	add("perf_mesh_texture","TEXTURAS E MATERIAIS","Sem texturas de malhas","Oculta texturas do cenário; restaura IDs ao desligar.",{{"MeshPart",{TextureID=""},skip=worldOnly},{"SpecialMesh",{TextureId=""},skip=worldOnly}},true)
+	add("perf_pbr","TEXTURAS E MATERIAIS","Materiais PBR simples","Tenta retirar mapas normal, metálico e rugosidade; depende de permissão.",{{"SurfaceAppearance",{NormalMap="",MetalnessMap="",RoughnessMap=""},skip=worldOnly}},true)
+	add("perf_material_variant","TEXTURAS E MATERIAIS","Sem variantes de materiais","Retira variantes do cenário sem trocar o material base.",{{"BasePart",{MaterialVariant=""},skip=worldOnly}})
+	add("perf_surface_resolution","INTERFACES 3D","Painéis 3D leves","Limita a densidade de pixels por stud a 20.",{{"SurfaceGui",function(inst)
+		if inst.SizingMode==Enum.SurfaceGuiSizingMode.PixelsPerStud and inst.PixelsPerStud>20 then return {PixelsPerStud=20} end
+	end,skip=anyWorld}})
+	add("perf_video","INTERFACES 3D","Pausar vídeos do cenário","Pausa vídeos 3D sem destruir conteúdo.",{{"VideoFrame",{Playing=false},skip=anyWorld}},true)
+	add("perf_world_gradient","INTERFACES 3D","Sem gradientes decorativos 3D","Desliga gradientes apenas no cenário.",{{"UIGradient",{Enabled=false},skip=anyWorld}},true)
+	add("perf_ui_distance","DISTÂNCIA","Painéis 3D só de perto","Limite de 150 studs; não afeta a interface do Hub.",{{"BillboardGui",function(inst) local v=inst.MaxDistance; if v==0 or v>150 then return {MaxDistance=150} end end,skip=anyWorld},{"SurfaceGui",function(inst) local v=inst.MaxDistance; if v==0 or v>150 then return {MaxDistance=150} end end,skip=anyWorld}},true)
+	add("perf_sound_distance","DISTÂNCIA","Sons ambientais próximos","Limite de 150 studs, respeitando a distância mínima original.",{{"Sound",function(inst)
+		local max=math.max(150,inst.RollOffMinDistance)
+		if inst.RollOffMaxDistance>max then return {RollOffMaxDistance=max} end
+	end,skip=worldOnly}},true)
+	local function system(id,title,desc,on,off)
+		OPTIONS[#OPTIONS+1]={id=id,cat="SISTEMA",title=title,desc=desc,manualOnly=true,noPreset=true,performanceNew=true,custom={on=on,off=off}}
+	end
+	system("perf_hub_motion","Reduzir animações do Hub","Menos transições e efeitos da própria interface; não altera o jogo.",function() G.performanceReduceMotion=true;return true end,function() G.performanceReduceMotion=false;return true end)
+	system("perf_ui_economy","Economia de CPU da interface","Reduz a frequência das atualizações do painel; não altera a taxa de rede.",function() G.performanceUIEconomy=true;return true end,function() G.performanceUIEconomy=false;return true end)
+	system("perf_low_memory","Modo baixa memória","Reduz o cache de miniaturas e limpa somente referências descartáveis.",function() G.performanceLowMemory=true;if Ext.clearPerformanceThumbCache then Ext.clearPerformanceThumbCache() end;return true end,function() G.performanceLowMemory=false;return true end)
+	OPTIONS[#OPTIONS+1]={id="perf_adaptive",cat="SISTEMA",title="Performance adaptativa",desc="Ajusta partículas, rastros, feixes e sombras locais conforme FPS. Não modifica outros switches nem a qualidade global.",manualOnly=true,noPreset=true,performanceNew=true,choices={30,60,90,120},choiceIndex=2,fmt=function(v) return v.." FPS" end,
+		onChoice=function(v) G.performanceTargetFPS=v end,statusText=function() return "Ativo · nível "..tostring(G.performanceAdaptiveTier or 0).."/3" end,
+		custom={on=function() return Ext.performanceAdaptiveOn() end,off=function() return Ext.performanceAdaptiveOff() end}}
+	local supported=Env.setfpscap and Fps.readCap()~=nil
+	local function fpsFmt(v) return v.." FPS" end
+	OPTIONS[#OPTIONS+1]={id="perf_battery",cat="SISTEMA",title="Economia de bateria",desc="Limita FPS sem alterar gráficos. O limite do Farm mantém prioridade.",locked=not supported,manualOnly=true,noPreset=true,performanceNew=true,choices={15,30,45,60},choiceIndex=2,fmt=fpsFmt,
+		onChoice=function(v) Fps.economy=v;if Active.perf_battery then Fps.apply(Active) end end,
+		custom={on=function() return Fps.apply(Active) end,off=function() return Fps.apply(Active) end}}
+	local focusConnections={}
+	local function clearFocus()
+		for _,c in ipairs(focusConnections) do c:Disconnect() end
+		table.clear(focusConnections);G.performanceBackgroundActive=false
+	end
+	local function backgroundOn()
+		clearFocus()
+		local ok,err=pcall(function()
+			focusConnections[1]=UserInputService.WindowFocusReleased:Connect(function()
+				if Active.perf_background_cap and not Destroyed then G.performanceBackgroundActive=true;Fps.apply(Active) end
+			end)
+			focusConnections[2]=UserInputService.WindowFocused:Connect(function()
+				if Active.perf_background_cap and not Destroyed then G.performanceBackgroundActive=false;Fps.apply(Active) end
+			end)
+		end)
+		if not ok then clearFocus();return false,tostring(err) end
+		return true
+	end
+	OPTIONS[#OPTIONS+1]={id="perf_background_cap",cat="SISTEMA",title="FPS em segundo plano",desc="Limita FPS ao perder foco, se o cliente emitir os eventos; restaura ao voltar.",locked=not supported,manualOnly=true,noPreset=true,performanceNew=true,choices={15,30,60},choiceIndex=1,fmt=fpsFmt,
+		onChoice=function(v) Fps.background=v;if Active.perf_background_cap and G.performanceBackgroundActive then Fps.apply(Active) end end,
+		statusText=function() return G.performanceBackgroundActive and "Em segundo plano" or "Aguardando perda de foco" end,
+		custom={on=backgroundOn,off=function() clearFocus();return Fps.apply(Active) end}}
 end)
 
 local function register(opt)
@@ -3874,7 +3859,6 @@ Ext.run(function()
 		FarmMute.recs[s] = nil
 		if rec.conn then rec.conn:Disconnect() end
 		pcall(function()
-			-- Do not overwrite a newer game-authored change still awaiting its signal.
 			if same(s.Volume, 0) then s.Volume = rec.orig end
 		end)
 	end
@@ -4409,26 +4393,25 @@ Ext.run(function()
 		return { SkyboxBk = u(bk), SkyboxDn = u(dn), SkyboxFt = u(ft), SkyboxLf = u(lf), SkyboxRt = u(rt), SkyboxUp = u(up) }
 	end
 	local SKIES = {
-		-- Six preserved Poly Haven Pure Sky sets. Original rendered skies share the same stable slot numbers.
 		{ name="Cúmulos de verão", pack="studio_hd10_cube14_1_", faces={}, noBodies=true },
 		{ name="Pôr do sol coral", pack="studio_hd10_cube14_2_", faces={}, noBodies=true },
-		{ name="Sol entre nuvens", faces=ids(99953115806877,71218156536458,116850198989292,129177025500894,72104032855282,139145994824978), noBodies=true }, -- kloofendal_38d_partly_cloudy_puresky
+		{ name="Sol entre nuvens", faces=ids(99953115806877,71218156536458,116850198989292,129177025500894,72104032855282,139145994824978), noBodies=true },
 		{ name="Azul cobalto", pack="studio_hd10_cube14_4_", faces={}, noBodies=true },
-		{ name="Noite estrelada", faces=ids(81475499788447,70447530701582,127241999452134,121494405589428,117029583247539,100758305400117), noBodies=true }, -- qwantani_night_puresky
+		{ name="Noite estrelada", faces=ids(81475499788447,70447530701582,127241999452134,121494405589428,117029583247539,100758305400117), noBodies=true },
 		{ name="Lua glacial", pack="studio_hd10_cube14_6_", faces={}, noBodies=true },
 		{ name="Céu turquesa", pack="studio_hd10_cube14_7_", faces={}, noBodies=true },
 		{ name="Hora azul", pack="studio_hd10_cube14_8_", faces={}, noBodies=true },
 		{ name="Crepúsculo rubi", pack="studio_hd10_cube14_9_", faces={}, noBodies=true },
 		{ name="Nuvens lilás", pack="studio_hd10_cube14_10_", faces={}, noBodies=true },
 		{ name="Hora dourada", pack="studio_hd10_cube14_11_", faces={}, noBodies=true },
-		{ name="Nublado", faces=ids(72895720145102,115461067958342,139991468415579,87757564896924,92104263449591,86820830189781), noBodies=true }, -- kloofendal_overcast_puresky
-		{ name="Nuvens altas", faces=ids(89217450920043,92337145868410,72584746291199,78356804802562,131227290129517,81148747738891), noBodies=true }, -- kloofendal_48d_partly_cloudy_puresky
+		{ name="Nublado", faces=ids(72895720145102,115461067958342,139991468415579,87757564896924,92104263449591,86820830189781), noBodies=true },
+		{ name="Nuvens altas", faces=ids(89217450920043,92337145868410,72584746291199,78356804802562,131227290129517,81148747738891), noBodies=true },
 		{ name="Algodão rosa", pack="studio_hd10_cube14_14_", faces={}, noBodies=true },
 		{ name="Aurora esmeralda", pack="studio_hd10_cube14_15_", faces={}, noBodies=true },
 		{ name="Aurora magenta", pack="studio_hd10_cube14_16_", faces={}, noBodies=true },
-		{ name="Céu encoberto", faces=ids(81272919181294,103312501734608,98490096707286,96358237963939,120497007410003,105349792925337), noBodies=true }, -- overcast_soil_puresky
+		{ name="Céu encoberto", faces=ids(81272919181294,103312501734608,98490096707286,96358237963939,120497007410003,105349792925337), noBodies=true },
 		{ name="Luz de jade", pack="studio_hd10_cube14_18_", faces={}, noBodies=true },
-		{ name="Poente violeta", faces=ids(118953518402828,136500623511721,110466941423336,125178368292947,124071785024779,115120284690039), noBodies=true }, -- belfast_sunset_puresky
+		{ name="Poente violeta", faces=ids(118953518402828,136500623511721,110466941423336,125178368292947,124071785024779,115120284690039), noBodies=true },
 		{ name="Tempestade de fogo", pack="studio_hd10_cube14_20_", faces={}, noBodies=true },
 	}
 	local SHADERS = {
@@ -4453,8 +4436,6 @@ Ext.run(function()
 		{ name = "Crystal Clear", swatch = { rgb(241, 252, 255), rgb(90, 100, 120) } },
 		{ name = "Minimal", swatch = { rgb(255, 255, 255), rgb(90, 100, 120) } },
 	}
-	-- Scene-linear lighting and atmospheric palette per style. Keep all 20 saved indices stable.
-	-- tint, shadow, air, haze decay, exposure, contrast, saturation, bloom, rays, distant blur, density, haze
 	local grades={
 		{0xFFF6EC,0x464355,0xF6DCCA,0xAD879A,.03,.05,.04,.19,.035,0,.19,.34},
 		{0xFFFEFA,0x313E57,0xCDE4FF,0x6580AB,-.06,.12,.24,.21,.045,0,.13,.16},
@@ -4499,9 +4480,7 @@ Ext.run(function()
 	end
 
 	local SKY = { moved = {}, current = nil }
-	-- Verify a complete cubemap before replacing the current sky. Successful sets are cached per session.
 	local faceKeys={"SkyboxBk","SkyboxDn","SkyboxFt","SkyboxLf","SkyboxRt","SkyboxUp"}
-	-- Load just the visible face for a tile. The player only pays for the remaining five on selection.
 	function Ext.skyFace(item,key)
 		if item.faces[key] then return item.faces[key] end
 		if not item.pack then return end
@@ -4609,7 +4588,6 @@ Ext.run(function()
 		skyRevision+=1
 		local ticket,index=skyRevision,Ext.sky
 		if Ext.skyReady(index) then return commitSky() end
-		-- Saved profiles can load before the Visual page exists. Never block startup.
 		G.spawn(function()
 			local pass=Ext.probeSky(index,false,function() return ticket==skyRevision and Active.vis_sky and Ext.sky==index end)==6
 			if Destroyed or skyRevision~=ticket or Ext.sky~=index or not Active.vis_sky then return end
@@ -4837,7 +4815,6 @@ Ext.run(function()
 		specs[#specs+1]=opt
 	end
 
-	-- Keep the existing studio_shadow_soft ID and range so saved looks stay compatible.
 	local function shadowText(pt,en) return Prefs.lang=="en" and en or pt end
 	local function shadowConflict()
 		return Active.shadows or Active.part_shadows
@@ -4870,7 +4847,6 @@ Ext.run(function()
 	native("fog_color","ILUMINAÇÃO","Cor da neblina","Usada em jogos com neblina clássica.",lightingT,"FogColor",{1,2,3,4,5,6,7},1,function(v)return toneNames[v]end,function(v)return tones[v]end)
 	native("water_color","ÁGUA","Cor da água","Somente água do Terrain.",function()return Workspace.Terrain end,"WaterColor",{1,2,3,4,5,6,7},5,function(v)return toneNames[v]end,function(v)return tones[v]end)
 	native("water_alpha","ÁGUA","Transparência da água","Somente água do Terrain.",function()return Workspace.Terrain end,"WaterTransparency",range(0,1,.05),.3,pct)
-	-- Never write back from a game property callback. Track the latest game value for restore.
 	function Ext.watchStudioProperty(signal,inst,key,expected,remember)
 		local pending,closed,lastChange,lastWrite,retries=nil,false,0,-math.huge,0
 		local pendingSince=0
@@ -4880,7 +4856,6 @@ Ext.run(function()
 			local target=expected()
 			if target==nil then return end
 			local now=os.clock()
-			-- Keep the debounce, but never wait forever for a game that updates every frame.
 			if now-lastChange<.16 and now-pendingSince<.35 then
 				pending=G.delay(.05,settle)
 				return
@@ -4931,7 +4906,6 @@ Ext.run(function()
 				if Active[opt.id] then local v=opt.choices[opt.choiceIndex];desired[opt.key]=opt.convert and opt.convert(v) or v end
 			end
 		end
-		-- Compute fill from the original light or the active grade, never the previous darkened result.
 		if not Destroyed and Active.studio_shadow_depth then
 			local depth=G.ById.studio_shadow_depth
 			local amount=depth.choices[depth.choiceIndex]
@@ -5000,7 +4974,6 @@ Ext.run(function()
 	lightParam("outdoor","Cor ambiente externa","OutdoorAmbient",{1,2,3,4,5,6,7},1,function(v)return toneNames[v]end,function(v)return tones[v]end)
 	lightParam("specular","Reflexo do ambiente","EnvironmentSpecularScale",range(0,1,.05),.65,pct)
 	native("water_gloss","ÁGUA","Reflexo da água","Somente água do Terrain.",function()return Workspace.Terrain end,"WaterReflectance",range(0,1,.05),.45,pct)
-	-- Local wet coats, separate from gameplay geometry. Never change the map's material or collision.
 	local function weatherOptions()
 		local function tr(pt,en) return Prefs.lang=="en" and en or pt end
 		local ground,actors,lines={},{},{}
@@ -5039,11 +5012,9 @@ Ext.run(function()
 			params.RespectCanCollide=true
 			return params
 		end
-		-- CharacterMesh can replace a rectangular R6 limb at render time. Use the original body surface.
 		local function avatarBase(p,rec)
 			local saved=G.Saved and G.Saved.reflectance and G.Saved.reflectance[p]
 			if saved and saved.Reflectance~=nil then
-				-- Performance may have taken a snapshot while the wet finish was active.
 				if rec and same(saved.Reflectance,rec.last) then saved.Reflectance=rec.base end
 				return saved.Reflectance, true
 			end
@@ -5076,7 +5047,6 @@ Ext.run(function()
 			if not same(p.Reflectance,goal) then p.Reflectance=goal end
 			rec.last=p.Reflectance
 		end
-		-- Local, non-colliding finishes. Surfaces are retained by identity, never by sample index.
 		local function floorEffects()
 			local radius=Env.touch and 56 or 88
 			local quota=Env.touch and 68 or 144
@@ -5133,9 +5103,7 @@ Ext.run(function()
 					if weight<=0 then return end
 					local q
 					if copy then
-						-- A thin mesh or ramp must retain its silhouette. Never wrap it in a box.
 						if not source.Archivable then return end
-						-- Cloning a map hierarchy can stall the client before ClearAllChildren runs.
 						local children=source:GetChildren()
 						if #children>6 then return end
 						for _,child in ipairs(children) do
@@ -5182,7 +5150,6 @@ Ext.run(function()
 				if not (ax or ay or az) then return end
 				local thick=ax and sz.X or ay and sz.Y or sz.Z
 				local a,b=ax and sz.Y or sz.X,az and sz.Y or sz.Z
-				-- Reject walls, narrow poles and upright props. Thin paving strips are allowed.
 				if math.min(a,b)<.35 or math.max(a,b)<1.4 or thick>math.max(2,math.min(a,b)*1.4) then return end
 				if not block and thick>math.max(1,math.min(a,b)*.42) then return end
 				local here=cf:PointToObjectSpace(point)
@@ -5210,8 +5177,6 @@ Ext.run(function()
 				local p=c.p
 				finish(p,p,c.cf,c.size,p.Color,p.Material,(1-p.Transparency)*(1-p.LocalTransparencyModifier),strength(c.d,radius),c.copy)
 			end
-			-- Native Terrain has no per-face Part. Sample a world-locked grid, checking corners
-			-- against the same plane to avoid spanning water, sharp ridges and cliffs.
 			local function sample(cell)
 				local x,z=cell.x,cell.z
 				local down=vec(0,-42,0)
@@ -5296,7 +5261,6 @@ Ext.run(function()
 				overlap.FilterDescendantsInstances=mask().FilterDescendantsInstances
 				overlap.MaxParts=resultLimit
 				local found=Workspace:GetPartBoundsInBox(CFrame.new(point+vec(0,-15,0)),vec(radius*2,42,radius*2),overlap)
-				-- Spatial queries are unordered. Reserve a smaller pass near the player in dense rooms.
 				local near
 				if #found>=resultLimit then
 					overlap.MaxParts=Env.touch and 32 or 64
@@ -5368,7 +5332,6 @@ Ext.run(function()
 					if ok and cell.cf then terrainCoat(cell)
 					else
 						cell.cf=nil
-						-- Retry a transient miss on the next scan, before the old finish fades.
 						if hadPlane then cell.checked=nil end
 					end
 				end
@@ -5401,7 +5364,6 @@ Ext.run(function()
 			clearActors()
 			params=nil
 		end
-		-- Short camera-facing drops in world space. The two endpoints stay vertically aligned.
 		local function makeLine()
 			local a,b=Instance.new("Attachment"),Instance.new("Attachment")
 			a.Parent=carrier b.Parent=carrier
@@ -5583,8 +5545,6 @@ Ext.run(function()
 		end
 		if batch.weather then verify(refreshWeather()) end
 	end
-	-- The game may keep driving ClockTime (and reinstall Sky objects) every frame.
-	-- Enforce only currently selected local visual overrides, after its render updates.
 	local visualGuardName="SillyStudioVisualGuard_"..HttpService:GenerateGUID(false)
 	local visualGuardDue=0
 	local function visualGuard()
@@ -5600,7 +5560,6 @@ Ext.run(function()
 				end
 			end
 		end
-		-- Shader/Fullbright overrides share this table with Studio lighting controls.
 		for key,wanted in pairs(lightingRequests) do
 			if wanted~=nil then
 				local current=Lighting[key]
@@ -5630,7 +5589,6 @@ Ext.run(function()
 		local now=os.clock()
 		if now<visualGuardDue then return end
 		visualGuardDue=now+.12
-		-- Competing skies can be reparented or recreated by the game after selection.
 		for _,sky in ipairs(Lighting:GetChildren()) do
 			if sky:IsA("Sky") and sky~=currentSky and not sky:GetAttribute("SillyFx") then
 				SKY.moved[sky]=SKY.moved[sky] or Lighting
@@ -6725,7 +6683,6 @@ Ext.run(function()
 		return true
 	end
 
-	-- R6 has one animated Right Leg. Preserve the asset's rest pose relative to its hip.
 	local function legPlacement(data, part, name, r6)
 		if not r6 then return CFrame.identity end
 		local upper = data.RightUpperLeg
@@ -7206,12 +7163,12 @@ Ext.run(function()
 	local FL = { conns = {}, safe = nil, saves = 0, coll = setmetatable({}, { __mode = "k" }), paused=false }
 	G.protectSession = { effects = 0, blocks = 0, flings = function() return FL.saves end }
 	local function flOn()
-        if G.MurderMotion.fling then
-            FL.paused=true; G.MurderMotion.antiPaused=true
-            return true
-        end
-        if #FL.conns>0 then return true end
-        FL.paused=false; G.MurderMotion.antiPaused=false
+		if G.MurderMotion.fling then
+			FL.paused=true; G.MurderMotion.antiPaused=true
+			return true
+		end
+		if #FL.conns>0 then return true end
+		FL.paused=false; G.MurderMotion.antiPaused=false
 		table.insert(FL.conns, RunService.Stepped:Connect(function()
 			for _, plr in ipairs(Players:GetPlayers()) do
 				local ch = plr ~= LocalPlayer and plr.Character
@@ -7248,7 +7205,7 @@ Ext.run(function()
 		return true
 	end
 	local function flOff()
-        FL.paused=false
+		FL.paused=false
 		for _, c in ipairs(FL.conns) do
 			c:Disconnect()
 		end
@@ -7261,18 +7218,16 @@ Ext.run(function()
 		table.clear(FL.coll)
 		FL.safe = nil
 	end
-    -- Estado de preferência fica em Active.antifling. Durante Fling, desligamos
-    -- somente os handlers; a escolha da pessoa não é regravada ou perdida.
-    G.MurderMotion.pauseAnti=function()
-        if not Active.antifling then return end
-        flOff()
-        FL.paused=true; G.MurderMotion.antiPaused=true
-    end
-    G.MurderMotion.resumeAnti=function()
-        G.MurderMotion.antiPaused=false
-        if Destroyed or G.MurderMotion.fling then return end
-        if Active.antifling then flOn() else FL.paused=false end
-    end
+	G.MurderMotion.pauseAnti=function()
+		if not Active.antifling then return end
+		flOff()
+		FL.paused=true; G.MurderMotion.antiPaused=true
+	end
+	G.MurderMotion.resumeAnti=function()
+		G.MurderMotion.antiPaused=false
+		if Destroyed or G.MurderMotion.fling then return end
+		if Active.antifling then flOn() else FL.paused=false end
+	end
 
 	local STR = { store = {}, conns = {}, list = nil }
 	local function strHum(h)
@@ -7337,7 +7292,7 @@ Ext.run(function()
 		{ id = "antifling", cat = "PROTEÇÃO", tab = "protect", title = "Anti-fling",
 		  desc = "Ninguém consegue te arremessar encostando em você",
 		  statusText = function()
-              if FL.paused then return Prefs.lang=="en" and "Paused during Fling" or "Pausado durante Fling" end
+			  if FL.paused then return Prefs.lang=="en" and "Paused during Fling" or "Pausado durante Fling" end
 			  return T("Ativo") .. " · " .. FL.saves .. " " .. T("arremessos bloqueados")
 		  end,
 		  custom = { on = flOn, off = flOff } },
@@ -7476,7 +7431,7 @@ Ext.run(function()
 	local function faOn()
 		FA.token += 1
 		local my = FA.token
-        local paused=setmetatable({}, {__mode="k"})
+		local paused=setmetatable({}, {__mode="k"})
 		G.spawn(function()
 			while G.ById and Active.far_anim and FA.token == my and not Destroyed do
 				local origin = camPos()
@@ -7492,16 +7447,16 @@ Ext.run(function()
 							if far then
 								n += 1
 							end
-                            local retry=false
-                        if far or paused[animator] then
+							local retry=false
+						if far or paused[animator] then
 							for _, t in ipairs(animator:GetPlayingAnimationTracks()) do
 								if far then
 									FA.frozen[t]=true
 									Ext.animSpeedAcquire("far_anim",t)
 								elseif FA.frozen[t]~=nil then if Ext.animSpeedRelease("far_anim",t) then FA.frozen[t]=nil else retry=true end end
 							end
-                            paused[animator]=far or retry or nil
-                        end
+							paused[animator]=far or retry or nil
+						end
 						end
 					end
 				end
@@ -7531,73 +7486,72 @@ Ext.run(function()
 		if networkProp(obj,prop,v) then return true end
 		return false
 	end
-    local function fcRelease(part)
-        if FC.store[part] and Ext.visualShow(FC,part) then FC.store[part]=nil end
-    end
-    local function fcHide(part)
-        if not part:IsA("BasePart") then return false end
-        Ext.visualHide(FC,part)
-        FC.store[part]=true
-        return true
-    end
-    local function fcKeepHidden(part)
-        if FC.store[part] and part.LocalTransparencyModifier~=1 then
-            part.LocalTransparencyModifier=1
-        end
-    end
-    local function fcOn()
-        FC.token+=1
-        local my=FC.token
-        local chars={}
-        FC.disconnect=Ext.observeOtherCharacters(function(char)
-            local item={}
-            chars[char]=item
-            return function()
-                chars[char]=nil
-                if item.release then item.release();item.release=nil end
-            end
-        end)
-        G.spawn(function()
-            while Active.far_chars and FC.token==my and not Destroyed do
-                local origin=camPos()
-                local n=0
-                if origin then
-                    local started=os.clock()
-                    for char,item in pairs(table.clone(chars)) do
-                        if chars[char]~=item then continue end
-                        local root=char:FindFirstChild("HumanoidRootPart")
-                        if root and (root.Position-origin).Magnitude>FC.dist then
-                            n+=1
-                            if not item.release then
-                                item.parts={}
-                                item.release=Ext.observeCharacterVisuals(char,fcHide,fcRelease,item.parts)
-                            else
-                                -- Recheck the cached parts without taking another transparency snapshot.
-                                for part in pairs(item.parts) do pcall(fcKeepHidden,part) end
-                            end
-                        elseif item.release then
-                            item.release()
-                            item.release,item.parts=nil,nil
-                        end
-                        if os.clock()-started>0.001 then
-                            task.wait()
-                            if Destroyed or FC.token~=my then return end
-                            started=os.clock()
-                        end
-                    end
-                end
-                FC.count=n
-                task.wait(0.6)
-            end
-        end)
-        return true
-    end
+	local function fcRelease(part)
+		if FC.store[part] and Ext.visualShow(FC,part) then FC.store[part]=nil end
+	end
+	local function fcHide(part)
+		if not part:IsA("BasePart") then return false end
+		Ext.visualHide(FC,part)
+		FC.store[part]=true
+		return true
+	end
+	local function fcKeepHidden(part)
+		if FC.store[part] and part.LocalTransparencyModifier~=1 then
+			part.LocalTransparencyModifier=1
+		end
+	end
+	local function fcOn()
+		FC.token+=1
+		local my=FC.token
+		local chars={}
+		FC.disconnect=Ext.observeOtherCharacters(function(char)
+			local item={}
+			chars[char]=item
+			return function()
+				chars[char]=nil
+				if item.release then item.release();item.release=nil end
+			end
+		end)
+		G.spawn(function()
+			while Active.far_chars and FC.token==my and not Destroyed do
+				local origin=camPos()
+				local n=0
+				if origin then
+					local started=os.clock()
+					for char,item in pairs(table.clone(chars)) do
+						if chars[char]~=item then continue end
+						local root=char:FindFirstChild("HumanoidRootPart")
+						if root and (root.Position-origin).Magnitude>FC.dist then
+							n+=1
+							if not item.release then
+								item.parts={}
+								item.release=Ext.observeCharacterVisuals(char,fcHide,fcRelease,item.parts)
+							else
+								for part in pairs(item.parts) do pcall(fcKeepHidden,part) end
+							end
+						elseif item.release then
+							item.release()
+							item.release,item.parts=nil,nil
+						end
+						if os.clock()-started>0.001 then
+							task.wait()
+							if Destroyed or FC.token~=my then return end
+							started=os.clock()
+						end
+					end
+				end
+				FC.count=n
+				task.wait(0.6)
+			end
+		end)
+		return true
+	end
 	local function fcOff()
 		FC.token += 1
-        if FC.disconnect then FC.disconnect();FC.disconnect=nil end
+		if FC.disconnect then FC.disconnect();FC.disconnect=nil end
 		local failed=0
 		for p,v in pairs(FC.store) do
-            if not pcall(fcRelease,p) then failed+=1 end
+			if not pcall(fcRelease,p) then failed+=1 end
 		end
 		FC.count=0
 		return failed==0,failed
@@ -7615,11 +7569,11 @@ Ext.run(function()
 	local function fxRestore(e)
 		local v=FX.store[e]
 		if v==nil then return true end
-        if globalFX(e) or networkRestore(e,"Enabled",v) or not e.Parent or not e:IsDescendantOf(Workspace) then
-            FX.store[e]=nil
-            FX.count=math.max(0,FX.count-1)
-            return true
-        end
+		if globalFX(e) or networkRestore(e,"Enabled",v) or not e.Parent or not e:IsDescendantOf(Workspace) then
+			FX.store[e]=nil
+			FX.count=math.max(0,FX.count-1)
+			return true
+		end
 		return false
 	end
 	local FX_CLASSES = { ParticleEmitter = true, Trail = true, Beam = true, Fire = true, Smoke = true, Sparkles = true }
@@ -7645,8 +7599,8 @@ Ext.run(function()
 			local idx = 1
 			while Active.far_fx and FX.token == my and not Destroyed do
 				local origin = camPos()
-                if origin and not Ext.visualDraining(FX) then
-                    local started=os.clock()
+				if origin and not Ext.visualDraining(FX) then
+					local started=os.clock()
 					local stop = math.min(#list, idx + 400)
 					for i = idx, stop do
 						local e = list[i]
@@ -7662,7 +7616,7 @@ Ext.run(function()
 								if e.Enabled~=false then networkProp(e,"Enabled",false) end
 							elseif FX.store[e]~=nil then fxRestore(e) end
 						end
-                        if (i-idx)%24==23 and os.clock()-started>=0.0008 then stop=i;break end
+						if (i-idx)%24==23 and os.clock()-started>=0.0008 then stop=i;break end
 					end
 					idx = stop + 1
 					if idx > #list then
@@ -7677,14 +7631,13 @@ Ext.run(function()
 	local function fxOff()
 		if FX.stopIndex then FX.stopIndex(); FX.stopIndex = nil end
 		FX.token += 1
-        FX.finishVisual=fxOff
-        return Ext.drainVisual(FX,FX.store,fxRestore,function(failed)
-            FX.count=failed
-            G.Stat.far_fx.restoreFailed=failed
-        end)
+		FX.finishVisual=fxOff
+		return Ext.drainVisual(FX,FX.store,fxRestore,function(failed)
+			FX.count=failed
+			G.Stat.far_fx.restoreFailed=failed
+		end)
 	end
 
-	-- Only an active monitor may start an automatic join. Revisions invalidate outstanding reads.
 	local AS = {limit=200,token=0,revision=0,lastAttempt=-math.huge}
 	G.serverAuto=AS
 	function AS.invalidate()
@@ -7703,7 +7656,6 @@ Ext.run(function()
 		table.sort(sorted)
 		local n=#sorted
 		local median=(sorted[math.floor((n+1)/2)]+sorted[math.floor(n/2)+1])/2
-		-- A spike must not make a marginal destination look attractive.
 		local base=math.min(total/n,median,samples[n])
 		return base>AS.limit and base or nil
 	end
@@ -7834,29 +7786,29 @@ Ext.run(function()
 		  desc = "Avisa quando a conexão começar a oscilar",
 		  custom = { on = laOn, off = laOff } },
 	}
-    Ext.performanceDistanceSpecs={
-        {id="perf_far_light",title="Luzes distantes atenuadas",desc="Zera o brilho das luzes distantes.",class="Light",prop="Brightness",value=0},
-        {id="perf_far_shadow",title="Sombras só de perto",desc="Desativa sombras de partes distantes.",class="BasePart",prop="CastShadow",value=false},
-        {id="perf_far_particle",title="Partículas só de perto",desc="Reduz emissão distante a zero; não interfere no switch global.",class="ParticleEmitter",prop="Rate",value=0},
-        {id="perf_far_trail",title="Rastros distantes curtos",desc="Diminui a duração a 0,05 s.",class="Trail",prop="Lifetime",value=0.05},
-        {id="perf_far_beam",title="Feixes distantes simples",desc="Limita geometria a 1 segmento.",class="Beam",prop="Segments",value=1},
-        {id="perf_far_video",title="Vídeos só de perto",desc="Pausa vídeos distantes do cenário.",class="VideoFrame",prop="Playing",value=false},
-        {id="perf_far_mesh",title="Malhas distantes simples",desc="Tenta aplicar fidelidade Performance conforme distância.",class="MeshPart",prop="RenderFidelity",value=Enum.RenderFidelity.Performance},
-        {id="perf_far_texture",title="Texturas distantes reduzidas",desc="Retira texturas de malhas distantes. Pode recarregar assets ao aproximar.",class="MeshPart",prop="TextureID",value=""},
-        {id="perf_adapt_rate",controlId="perf_adaptive",tier=1,class="ParticleEmitter",prop="Rate",value=12},
-        {id="perf_adapt_trail",controlId="perf_adaptive",tier=2,class="Trail",prop="Lifetime",value=0.2},
-        {id="perf_adapt_beam",controlId="perf_adaptive",tier=2,class="Beam",prop="Segments",value=3},
-        {id="perf_adapt_shadow",controlId="perf_adaptive",tier=3,class="Light",prop="Shadows",value=false},
-    }
-    for _,spec in ipairs(Ext.performanceDistanceSpecs) do
-        local cfg=spec;cfg.dist=150;cfg.store=setmetatable({}, {__mode="k"});cfg.failed=0;cfg.count=0
-        if cfg.controlId then continue end
-        G.NETWORK_OPTIONS[#G.NETWORK_OPTIONS+1]={id=cfg.id,cat="DISTÂNCIA · DESEMPENHO LOCAL",tab="network",title=cfg.title,desc=cfg.desc,manualOnly=true,noPreset=true,
-            choices={75,150,300,500},choiceIndex=2,fmt=distFmt,onChoice=function(v) cfg.dist=v end,
-            statusText=function() return "Ativo · "..cfg.count.." objetos"..(cfg.failed>0 and (" · "..cfg.failed.." falhas") or "") end,
-            custom={on=function() return Ext.performanceDistanceOn(cfg) end,off=function() return Ext.performanceDistanceOff(cfg) end}}
-    end
-    G.NETWORK_OPTIONS[#G.NETWORK_OPTIONS+1]={id="perf_net_cache",cat="SERVIDOR",tab="network",title="Economia de consultas",desc="Reutiliza resultados recentes da busca por até 15 s.",manualOnly=true,noPreset=true,custom={on=function() G.performanceNetCache=true;return true end,off=function() G.performanceNetCache=false;return true end}}
+	Ext.performanceDistanceSpecs={
+		{id="perf_far_light",title="Luzes distantes atenuadas",desc="Zera o brilho das luzes distantes.",class="Light",prop="Brightness",value=0},
+		{id="perf_far_shadow",title="Sombras só de perto",desc="Desativa sombras de partes distantes.",class="BasePart",prop="CastShadow",value=false},
+		{id="perf_far_particle",title="Partículas só de perto",desc="Reduz emissão distante a zero; não interfere no switch global.",class="ParticleEmitter",prop="Rate",value=0},
+		{id="perf_far_trail",title="Rastros distantes curtos",desc="Diminui a duração a 0,05 s.",class="Trail",prop="Lifetime",value=0.05},
+		{id="perf_far_beam",title="Feixes distantes simples",desc="Limita geometria a 1 segmento.",class="Beam",prop="Segments",value=1},
+		{id="perf_far_video",title="Vídeos só de perto",desc="Pausa vídeos distantes do cenário.",class="VideoFrame",prop="Playing",value=false},
+		{id="perf_far_mesh",title="Malhas distantes simples",desc="Tenta aplicar fidelidade Performance conforme distância.",class="MeshPart",prop="RenderFidelity",value=Enum.RenderFidelity.Performance},
+		{id="perf_far_texture",title="Texturas distantes reduzidas",desc="Retira texturas de malhas distantes. Pode recarregar assets ao aproximar.",class="MeshPart",prop="TextureID",value=""},
+		{id="perf_adapt_rate",controlId="perf_adaptive",tier=1,class="ParticleEmitter",prop="Rate",value=12},
+		{id="perf_adapt_trail",controlId="perf_adaptive",tier=2,class="Trail",prop="Lifetime",value=0.2},
+		{id="perf_adapt_beam",controlId="perf_adaptive",tier=2,class="Beam",prop="Segments",value=3},
+		{id="perf_adapt_shadow",controlId="perf_adaptive",tier=3,class="Light",prop="Shadows",value=false},
+	}
+	for _,spec in ipairs(Ext.performanceDistanceSpecs) do
+		local cfg=spec;cfg.dist=150;cfg.store=setmetatable({}, {__mode="k"});cfg.failed=0;cfg.count=0
+		if cfg.controlId then continue end
+		G.NETWORK_OPTIONS[#G.NETWORK_OPTIONS+1]={id=cfg.id,cat="DISTÂNCIA · DESEMPENHO LOCAL",tab="network",title=cfg.title,desc=cfg.desc,manualOnly=true,noPreset=true,
+			choices={75,150,300,500},choiceIndex=2,fmt=distFmt,onChoice=function(v) cfg.dist=v end,
+			statusText=function() return "Ativo · "..cfg.count.." objetos"..(cfg.failed>0 and (" · "..cfg.failed.." falhas") or "") end,
+			custom={on=function() return Ext.performanceDistanceOn(cfg) end,off=function() return Ext.performanceDistanceOff(cfg) end}}
+	end
+	G.NETWORK_OPTIONS[#G.NETWORK_OPTIONS+1]={id="perf_net_cache",cat="SERVIDOR",tab="network",title="Economia de consultas",desc="Reutiliza resultados recentes da busca por até 15 s.",manualOnly=true,noPreset=true,custom={on=function() G.performanceNetCache=true;return true end,off=function() G.performanceNetCache=false;return true end}}
 	for _, opt in ipairs(G.NETWORK_OPTIONS) do
 		register(opt)
 	end
@@ -7866,7 +7818,7 @@ Ext.FF.captureBaseline(G.ById)
 
 Ext.FF.localRestore = {}
 for _, opt in ipairs(OPTIONS) do
-    if opt.targets or opt.classes then Ext.FF.localRestore[opt.id]=true end
+	if opt.targets or opt.classes then Ext.FF.localRestore[opt.id]=true end
 end
 for _,opt in ipairs(Ext.studioSpecs or {}) do if opt.targets then Ext.FF.localRestore[opt.id]=true end end
 Ext.FF.localRestore.vis_time=true
@@ -7882,62 +7834,62 @@ end
 Ext.performanceLedger=setmetatable({}, {__mode="k"})
 Ext.performanceManaged={part_shadows=true,mesh_fidelity=true,perf_particle_rate=true,perf_trail_life=true,perf_beam_segments=true,perf_mesh_texture=true,perf_video=true,perf_light_shadow=true}
 function Ext.performanceOriginal(inst,prop)
-    local props=Ext.performanceLedger[inst];local rec=props and props[prop]
-    if rec then return rec.original end
+	local props=Ext.performanceLedger[inst];local rec=props and props[prop]
+	if rec then return rec.original end
 end
 function Ext.performanceValue(rec,omit)
-    local target,found=nil,false
-    for owner,value in pairs(rec.owners) do
-        if owner~=omit then
-            if not found then target=value;found=true
-            elseif type(target)=="number" and type(value)=="number" then target=math.min(target,value)
-            elseif type(target)=="boolean" and type(value)=="boolean" then target=target and value end
-        end
-    end
-    if found then return target end
-    return rec.original
+	local target,found=nil,false
+	for owner,value in pairs(rec.owners) do
+		if owner~=omit then
+			if not found then target=value;found=true
+			elseif type(target)=="number" and type(value)=="number" then target=math.min(target,value)
+			elseif type(target)=="boolean" and type(value)=="boolean" then target=target and value end
+		end
+	end
+	if found then return target end
+	return rec.original
 end
 function Ext.performanceWrite(inst,prop,value)
-    local ok,cur=Ext.FF.readLocal(inst,prop)
-    if ok and same(cur,value) then return true end
-    local wrote=pcall(setProp,inst,prop,value)
-    if not wrote and Env.sethiddenproperty then pcall(Env.sethiddenproperty,inst,prop,value) end
-    local readable,actual=Ext.FF.readLocal(inst,prop)
-    if readable and same(actual,value) then return true end
-    return false
+	local ok,cur=Ext.FF.readLocal(inst,prop)
+	if ok and same(cur,value) then return true end
+	local wrote=pcall(setProp,inst,prop,value)
+	if not wrote and Env.sethiddenproperty then pcall(Env.sethiddenproperty,inst,prop,value) end
+	local readable,actual=Ext.FF.readLocal(inst,prop)
+	if readable and same(actual,value) then return true end
+	return false
 end
 function Ext.performanceClaim(owner,inst,prop,value)
-    local props=Ext.performanceLedger[inst]
-    local rec=props and props[prop]
-    if not rec then
-        local ok,original=Ext.FF.readLocal(inst,prop)
-        if not ok then return false,nil end
-        props=props or {};Ext.performanceLedger[inst]=props
-        rec={original=original,owners={}};props[prop]=rec
-    end
-    local prior=rec.owners[owner]
-    rec.owners[owner]=value
-    local target=Ext.performanceValue(rec)
-    if Ext.performanceWrite(inst,prop,target) then return true,rec.original end
+	local props=Ext.performanceLedger[inst]
+	local rec=props and props[prop]
+	if not rec then
+		local ok,original=Ext.FF.readLocal(inst,prop)
+		if not ok then return false,nil end
+		props=props or {};Ext.performanceLedger[inst]=props
+		rec={original=original,owners={}};props[prop]=rec
+	end
+	local prior=rec.owners[owner]
+	rec.owners[owner]=value
+	local target=Ext.performanceValue(rec)
+	if Ext.performanceWrite(inst,prop,target) then return true,rec.original end
 
-    local readable,actual=Ext.FF.readLocal(inst,prop)
-    rec.owners[owner]=prior
-    local previous=Ext.performanceValue(rec)
-    if readable and same(actual,previous) then
-        if not next(rec.owners) then props[prop]=nil;if not next(props) then Ext.performanceLedger[inst]=nil end end
-        if prior~=nil then return false,rec.original end
-        return false,nil
-    end
-    rec.owners[owner]=value
-    return false,rec.original
+	local readable,actual=Ext.FF.readLocal(inst,prop)
+	rec.owners[owner]=prior
+	local previous=Ext.performanceValue(rec)
+	if readable and same(actual,previous) then
+		if not next(rec.owners) then props[prop]=nil;if not next(props) then Ext.performanceLedger[inst]=nil end end
+		if prior~=nil then return false,rec.original end
+		return false,nil
+	end
+	rec.owners[owner]=value
+	return false,rec.original
 end
 function Ext.performanceRelease(owner,inst,prop)
-    local props=Ext.performanceLedger[inst];local rec=props and props[prop]
-    if not rec or rec.owners[owner]==nil then return true end
-    if not Ext.performanceWrite(inst,prop,Ext.performanceValue(rec,owner)) then return false end
-    rec.owners[owner]=nil
-    if not next(rec.owners) then props[prop]=nil;if not next(props) then Ext.performanceLedger[inst]=nil end end
-    return true
+	local props=Ext.performanceLedger[inst];local rec=props and props[prop]
+	if not rec or rec.owners[owner]==nil then return true end
+	if not Ext.performanceWrite(inst,prop,Ext.performanceValue(rec,owner)) then return false end
+	rec.owners[owner]=nil
+	if not next(rec.owners) then props[prop]=nil;if not next(props) then Ext.performanceLedger[inst]=nil end end
+	return true
 end
 G.visualOutside=setmetatable({}, {__mode="k"})
 local function applyProps(id, inst, props, verify)
@@ -7948,15 +7900,15 @@ local function applyProps(id, inst, props, verify)
 		store[inst] = rec
 		stat.items += 1
 	end
-    if G.visualOutside[rec] then G.visualOutside[rec]=nil;stat.items+=1 end
-    for prop,value in pairs(props) do
-        if Ext.performanceManaged[id] then
-            local ok,original=Ext.performanceClaim(id,inst,prop,value)
-            if original~=nil then rec[prop]=original end
-            if not ok then stat.failed+=1;stat.why=tostring(inst.Name).."."..prop..": alteração não confirmada" end
-            continue
-        end
-        local hadSnapshot = rec[prop] ~= nil
+	if G.visualOutside[rec] then G.visualOutside[rec]=nil;stat.items+=1 end
+	for prop,value in pairs(props) do
+		if Ext.performanceManaged[id] then
+			local ok,original=Ext.performanceClaim(id,inst,prop,value)
+			if original~=nil then rec[prop]=original end
+			if not ok then stat.failed+=1;stat.why=tostring(inst.Name).."."..prop..": alteração não confirmada" end
+			continue
+		end
+		local hadSnapshot = rec[prop] ~= nil
 		if rec[prop]==nil and prop=="Enabled" and (id=="particles" or id=="fire_smoke") and Ext.FF.farFXStore and Ext.FF.farFXStore[inst]~=nil then
 			rec[prop]=Ext.FF.farFXStore[inst]
 		end
@@ -7974,9 +7926,9 @@ local function applyProps(id, inst, props, verify)
 			stat.why = tostring(inst.Name) .. "." .. tostring(prop) .. ": original indisponível; não alterado"
 			continue
 		end
-        if not hadSnapshot and Ext.FF.localRestore[id] and rec[prop]~=nil and same(rec[prop],value) then
-            continue
-        end
+		if not hadSnapshot and Ext.FF.localRestore[id] and rec[prop]~=nil and same(rec[prop],value) then
+			continue
+		end
 		local ok, err = pcall(setProp, inst, prop, value)
 		if not ok and Env.sethiddenproperty and prop~="SavedQualityLevel" then
 
@@ -8122,39 +8074,39 @@ function G.classOptionsFor(inst, options, cache)
 		for _, opt in ipairs(options) do
 			if #G.rulesForClass(inst, opt) > 0 then matched[#matched + 1] = opt end
 		end
-        if #matched>1 then
-            for j=2,#matched do
-                if G.coveredVisualRules[matched[j].id] then
-                    table.insert(matched,1,table.remove(matched,j))
-                    break
-                end
-            end
-        end
+		if #matched>1 then
+			for j=2,#matched do
+				if G.coveredVisualRules[matched[j].id] then
+					table.insert(matched,1,table.remove(matched,j))
+					break
+				end
+			end
+		end
 		cache[className] = matched
 	end
 	return matched
 end
 G.coveredVisualRules={
-    particles={"perf_particle_rate","perf_particle_life","perf_beam_segments","perf_trail_life"},
-    lights={"perf_light_shadow","perf_light_range"}
+	particles={"perf_particle_rate","perf_particle_life","perf_beam_segments","perf_trail_life"},
+	lights={"perf_light_shadow","perf_light_range"}
 }
 G.visualBlocker={}
 for primary,ids in pairs(G.coveredVisualRules) do
-    for _,id in ipairs(ids) do G.visualBlocker[id]=primary end
+	for _,id in ipairs(ids) do G.visualBlocker[id]=primary end
 end
 local function applyClassRules(inst, opt)
-    local primary=G.visualBlocker[opt.id]
-    if primary and Active[primary] and G.Saved[primary][inst] and inst.Enabled==false then return end
+	local primary=G.visualBlocker[opt.id]
+	if primary and Active[primary] and G.Saved[primary][inst] and inst.Enabled==false then return end
 	local rules = G.rulesForClass(inst, opt)
 	for _, r in ipairs(rules) do
 		local skip=false
-        if r.skip then local ok,v=pcall(r.skip,inst);skip=not ok or v==true end
-        if not skip and not inst:GetAttribute("SillyFx") then
+		if r.skip then local ok,v=pcall(r.skip,inst);skip=not ok or v==true end
+		if not skip and not inst:GetAttribute("SillyFx") then
 			local props = r[2]
 			if type(props) == "function" then
-                local ok,res=pcall(props,inst)
-                if not ok and opt.performanceNew then G.Stat[opt.id].failed+=1;G.Stat[opt.id].why=tostring(res) end
-                props=ok and res or nil
+				local ok,res=pcall(props,inst)
+				if not ok and opt.performanceNew then G.Stat[opt.id].failed+=1;G.Stat[opt.id].why=tostring(res) end
+				props=ok and res or nil
 			end
 			if props then
 				applyProps(opt.id, inst, props)
@@ -8177,12 +8129,12 @@ local function restore(opt, sync)
 		for inst, rec in pairs(store) do
 			if not sync and (Active[id] or Destroyed or G.restoreRevision[id] ~= revision) then return end
 			G.Guard = true
-            for prop,orig in pairs(rec) do
-                if Ext.performanceManaged[id] then
-                    if Ext.performanceRelease(id,inst,prop) then rec[prop]=nil else failed+=1 end
-                    continue
-                end
-                if prop=="Enabled" and (id=="particles" or id=="fire_smoke") and Active.far_fx and Ext.FF.farFXStore and Ext.FF.farFXStore[inst]~=nil then
+			for prop,orig in pairs(rec) do
+				if Ext.performanceManaged[id] then
+					if Ext.performanceRelease(id,inst,prop) then rec[prop]=nil else failed+=1 end
+					continue
+				end
+				if prop=="Enabled" and (id=="particles" or id=="fire_smoke") and Active.far_fx and Ext.FF.farFXStore and Ext.FF.farFXStore[inst]~=nil then
 					rec[prop]=nil
 					continue
 				end
@@ -8202,8 +8154,8 @@ local function restore(opt, sync)
 			G.Guard = false
 			if not checked or not next(rec) then store[inst] = nil end
 			n += 1
-            if not sync and n%24==0 then
-                coroutine.yield()
+			if not sync and n%24==0 then
+				coroutine.yield()
 				if Active[id] or Destroyed or G.restoreRevision[id] ~= revision then return end
 			end
 		end
@@ -8212,14 +8164,14 @@ local function restore(opt, sync)
 			if not Destroyed and Hooks.changed then Hooks.changed() end
 		end
 	end
-    if sync then run();return end
-    G.visualRestores[id]=revision
-    Ext.visualJob(run,function(ok)
-        if G.visualRestores[id]==revision then
-            G.visualRestores[id]=nil
-            if not ok then G.Stat[id].restoreFailed=1 end
-        end
-    end)
+	if sync then run();return end
+	G.visualRestores[id]=revision
+	Ext.visualJob(run,function(ok)
+		if G.visualRestores[id]==revision then
+			G.visualRestores[id]=nil
+			if not ok then G.Stat[id].restoreFailed=1 end
+		end
+	end)
 end
 
 local function scanRoots()
@@ -8241,30 +8193,30 @@ local function scan(optList)
 	for _, opt in ipairs(optList) do
 		G.Scanning[opt.id] = my
 	end
-    local roots=scanRoots()
-    local remaining=#roots
-    local dispatch={}
-    local function needed()
-        for _,opt in ipairs(optList) do
-            if Active[opt.id] and G.Scanning[opt.id]==my then return true end
-        end
-        return false
-    end
-    local function visit(inst)
-        for _,opt in ipairs(G.classOptionsFor(inst,optList,dispatch)) do
-            if Active[opt.id] and G.Scanning[opt.id]==my then applyClassRules(inst,opt) end
-        end
-    end
-    local function finish(ok)
-        remaining-=1
-        for _,opt in ipairs(optList) do
-            if G.Scanning[opt.id]==my then
-                if not ok then G.Stat[opt.id].failed+=1 end
-                if remaining==0 then G.Scanning[opt.id]=nil end
-            end
-        end
-    end
-    for _,root in ipairs(roots) do Ext.visualWalk(root,needed,visit,finish) end
+	local roots=scanRoots()
+	local remaining=#roots
+	local dispatch={}
+	local function needed()
+		for _,opt in ipairs(optList) do
+			if Active[opt.id] and G.Scanning[opt.id]==my then return true end
+		end
+		return false
+	end
+	local function visit(inst)
+		for _,opt in ipairs(G.classOptionsFor(inst,optList,dispatch)) do
+			if Active[opt.id] and G.Scanning[opt.id]==my then applyClassRules(inst,opt) end
+		end
+	end
+	local function finish(ok)
+		remaining-=1
+		for _,opt in ipairs(optList) do
+			if G.Scanning[opt.id]==my then
+				if not ok then G.Stat[opt.id].failed+=1 end
+				if remaining==0 then G.Scanning[opt.id]=nil end
+			end
+		end
+	end
+	for _,root in ipairs(roots) do Ext.visualWalk(root,needed,visit,finish) end
 end
 
 G.classSignals = {}
@@ -8272,31 +8224,31 @@ G.activeClassRules = {}
 G.classDispatch = {}
 local function handleNew(inst)
 	for _, opt in ipairs(G.classOptionsFor(inst, G.activeClassRules, G.classDispatch)) do
-        local id=opt.id
-        if Active[id] then
-            local rec=G.Saved[id][inst]
-            if rec and G.visualOutside[rec] then
-                G.visualOutside[rec]=nil
-                G.Stat[id].items+=1
-            end
-            applyClassRules(inst,opt)
-        end
+		local id=opt.id
+		if Active[id] then
+			local rec=G.Saved[id][inst]
+			if rec and G.visualOutside[rec] then
+				G.visualOutside[rec]=nil
+				G.Stat[id].items+=1
+			end
+			applyClassRules(inst,opt)
+		end
 	end
 end
 local function visualLeaving(inst)
-    for _,opt in ipairs(G.classOptionsFor(inst,G.activeClassRules,G.classDispatch)) do
-        local rec=G.Saved[opt.id][inst]
-        if rec and not G.visualOutside[rec] then
-            G.visualOutside[rec]=true
-            local stat=G.Stat[opt.id]
-            stat.items=math.max(0,stat.items-1)
-        end
-    end
+	for _,opt in ipairs(G.classOptionsFor(inst,G.activeClassRules,G.classDispatch)) do
+		local rec=G.Saved[opt.id][inst]
+		if rec and not G.visualOutside[rec] then
+			G.visualOutside[rec]=true
+			local stat=G.Stat[opt.id]
+			stat.items=math.max(0,stat.items-1)
+		end
+	end
 end
 function G.stopClassObservers()
 	for _, conn in ipairs(G.classSignals) do conn:Disconnect() end
 	if G.classGuiConn then G.classGuiConn:Disconnect(); G.classGuiConn = nil end
-    if G.classGuiLeave then G.classGuiLeave:Disconnect();G.classGuiLeave=nil end
+	if G.classGuiLeave then G.classGuiLeave:Disconnect();G.classGuiLeave=nil end
 	G.classGuiRoot = nil
 	table.clear(G.classSignals); table.clear(G.activeClassRules); table.clear(G.classDispatch)
 end
@@ -8309,13 +8261,13 @@ function G.syncClassObservers()
 	if #G.classSignals > 0 then return end
 	for _, root in ipairs({Workspace, Lighting, SoundService}) do
 		table.insert(G.classSignals, root.DescendantAdded:Connect(handleNew))
-        table.insert(G.classSignals, root.DescendantRemoving:Connect(visualLeaving))
+		table.insert(G.classSignals, root.DescendantRemoving:Connect(visualLeaving))
 	end
 	local function observeGui(root)
 		if G.classGuiRoot == root then return end
 		if G.classGuiConn then G.classGuiConn:Disconnect(); G.classGuiConn = nil end
-        if G.classGuiLeave then G.classGuiLeave:Disconnect();G.classGuiLeave=nil end
-        if root then G.classGuiLeave=root.DescendantRemoving:Connect(visualLeaving) end
+		if G.classGuiLeave then G.classGuiLeave:Disconnect();G.classGuiLeave=nil end
+		if root then G.classGuiLeave=root.DescendantRemoving:Connect(visualLeaving) end
 		G.classGuiRoot = root
 		if root then G.classGuiConn = root.DescendantAdded:Connect(handleNew) end
 	end
@@ -8329,7 +8281,7 @@ function G.syncClassObservers()
 end
 
 G.releaseSystems = function(clean)
-    clean(Ext.flushVisualDrains)
+	clean(Ext.flushVisualDrains)
 	clean(Ext.cancelStartupIntro)
 	clean(G.stopBenchmark, false)
 	clean(Ext.finishFreecamShot)
@@ -8340,7 +8292,7 @@ G.releaseSystems = function(clean)
 	clean(Ext.mm2Destroy)
 	clean(Ext.aimDestroy)
 	clean(Ext.resetAvatarClone)
-    if Ext.clearWaypointMarker then clean(Ext.clearWaypointMarker) end
+	if Ext.clearWaypointMarker then clean(Ext.clearWaypointMarker) end
 	clean(G.syncMonitor)
 	if G.SpectateActive then clean(G.StopPlayerSpectate, false) end
 	clean(G.stopClassObservers)
@@ -8352,14 +8304,14 @@ G.releaseSystems = function(clean)
 		end
 		if G.Saved[opt.id] and next(G.Saved[opt.id]) then clean(restore, opt, true) end
 	end
-    clean(Ext.releasePowerEvents)
+	clean(Ext.releasePowerEvents)
 	clean(Ext.releaseKorblox)
 	local pendingOwners = {}
 	for owner in pairs(Ext.FF.expSessions) do pendingOwners[#pendingOwners+1]=owner end
 	for _, owner in ipairs(pendingOwners) do clean(Ext.FF.expReset, owner) end
 	if G.ById.tech_compat then clean(G.ById.tech_compat.custom.off) end
 	for id in pairs(Ext.FF.networkRestoreIds) do if G.ById[id] and (G.Stat[id].restoreFailed or 0)>0 then clean(G.ById[id].custom.off) end end
-    if Fps.original~=nil or Ext.FF.expSessions.fps then clean(Fps.apply,Active) end
+	if Fps.original~=nil or Ext.FF.expSessions.fps then clean(Fps.apply,Active) end
 	clean(Ext.studioRelease)
 	clean(FarmMute.stop)
 	clean(Ext.clearCatalogCache)
@@ -8383,59 +8335,55 @@ function Ext.refreshExperimentalCompatibility()
 		end
 	end
 end
--- Physical movement is a singleton resource. Per-page settings are independent;
--- when a counterpart is enabled, release the old owner before starting the new one.
 G.MovementConflicts = {}
 do
-    local function conflict(a, b)
-        G.MovementConflicts[a] = G.MovementConflicts[a] or {}
-        G.MovementConflicts[b] = G.MovementConflicts[b] or {}
-        table.insert(G.MovementConflicts[a], b)
-        table.insert(G.MovementConflicts[b], a)
-    end
-    for _, key in ipairs({"mv_speed","mv_fly","mv_cfly","mv_jump","mv_noclip","mv_bhop","mv_airmove","mv_jumppower","mv_gravity","mv_spin","mv_hipheight"}) do
-        local peer = ((key=="mv_bhop" and "mm2_bhop") or (key=="mv_airmove" and "mm2_airmove") or ("mm2_"..key))
-        conflict(key, peer)
-    end
-    for _, left in ipairs({"mv_fly","mv_cfly"}) do
-        for _, right in ipairs({"mv_fly","mv_cfly"}) do
-            if left ~= right then conflict(left, ("mm2_"..right)) end
-        end
-    end
-    conflict("mv_fly", "mv_cfly")
-    conflict("mm2_mv_fly", "mm2_mv_cfly")
+	local function conflict(a, b)
+		G.MovementConflicts[a] = G.MovementConflicts[a] or {}
+		G.MovementConflicts[b] = G.MovementConflicts[b] or {}
+		table.insert(G.MovementConflicts[a], b)
+		table.insert(G.MovementConflicts[b], a)
+	end
+	for _, key in ipairs({"mv_speed","mv_fly","mv_cfly","mv_jump","mv_noclip","mv_bhop","mv_airmove","mv_jumppower","mv_gravity","mv_spin","mv_hipheight"}) do
+		local peer = ((key=="mv_bhop" and "mm2_bhop") or (key=="mv_airmove" and "mm2_airmove") or ("mm2_"..key))
+		conflict(key, peer)
+	end
+	for _, left in ipairs({"mv_fly","mv_cfly"}) do
+		for _, right in ipairs({"mv_fly","mv_cfly"}) do
+			if left ~= right then conflict(left, ("mm2_"..right)) end
+		end
+	end
+	conflict("mv_fly", "mv_cfly")
+	conflict("mm2_mv_fly", "mm2_mv_cfly")
 end
 
 local function setOptions(map)
-    -- If a bulk restore asks for both scopes, MM2 takes precedence deterministically.
-    local selected = {}
-    for id, enabled in pairs(map) do
-        if enabled == true and G.MovementConflicts[id] then selected[#selected+1] = id end
-    end
-    table.sort(selected)
-    for _, id in ipairs(selected) do
-        if map[id] == true then
-            for _, peer in ipairs(G.MovementConflicts[id]) do
-                if map[peer] == true then
-                    if id:sub(1,4) == "mm2_" then map[peer] = false else map[id] = false end
-                elseif Active[peer] then
-                    map[peer] = false
-                end
-            end
-        end
-    end
-	-- Release the temporary lighting override before Performance captures the game's setting.
+	local selected = {}
+	for id, enabled in pairs(map) do
+		if enabled == true and G.MovementConflicts[id] then selected[#selected+1] = id end
+	end
+	table.sort(selected)
+	for _, id in ipairs(selected) do
+		if map[id] == true then
+			for _, peer in ipairs(G.MovementConflicts[id]) do
+				if map[peer] == true then
+					if id:sub(1,4) == "mm2_" then map[peer] = false else map[id] = false end
+				elseif Active[peer] then
+					map[peer] = false
+				end
+			end
+		end
+	end
 	if (map.shadows or map.part_shadows) and Active.studio_global_shadows then
 		setOptions({studio_global_shadows=false})
 		if Hooks.toast then Hooks.toast(Prefs.lang=="en" and "Performance disabled global shadows." or "Desempenho desativou as sombras globais.",C.Warn) end
 	end
 	local toScan = {}
-    local uncovered={}
-    for _, target in ipairs({false, true}) do
-      for id, v in pairs(map) do
-        if v ~= target then continue end
+	local uncovered={}
+	for _, target in ipairs({false, true}) do
+	  for id, v in pairs(map) do
+		if v ~= target then continue end
 		if Destroyed then return end
-        if not G.IsMM2 and id:sub(1,4)=="mm2_" then v=false end
+		if not G.IsMM2 and id:sub(1,4)=="mm2_" then v=false end
 		local opt = G.ById[id]
 		if opt and v and (opt.locked or not Ext.experimentalVisible(opt)) then
 			opt = nil
@@ -8449,7 +8397,7 @@ local function setOptions(map)
 				if not (Ext.FF.localRestore[id] and next(G.Saved[id])) then s.restoreFailed = nil end
 				if id=="quality" then s.backend=nil end
 				local n = 0
-            for _,rec in pairs(G.Saved[id]) do if not G.visualOutside[rec] then n+=1 end end
+			for _,rec in pairs(G.Saved[id]) do if not G.visualOutside[rec] then n+=1 end end
 				s.items = n
 				if opt.targets then
 					applyTargets(opt)
@@ -8481,20 +8429,20 @@ local function setOptions(map)
 						Ext.errLog = Ext.errLog or {}
 						Ext.errLog[opt.id] = s.err
 						if opt.ffFlags or id=="tech_compat" or id:sub(1,5)=="perf_" or id:sub(1,7)=="studio_" or id:sub(1,3)=="pw_" or id=="vis_sky" or id=="vis_shader" or id=="vis_fullbright" then
-                            Active[id]=false
-                            if id:sub(1,7)=="studio_" or id:sub(1,3)=="pw_" or id=="vis_shader" or id=="vis_sky" or id=="vis_fullbright" then
-                                local offOK,offResult=pcall(opt.custom.off);if not offOK or offResult==false then s.restoreFailed=1 end
-                            end
-                            if id=="perf_battery" or id=="perf_background_cap" then
-                                local offOK,offResult=pcall(opt.custom.off)
-                                if not offOK or offResult==false then s.restoreFailed=1 end
-                            end
-                        end
+							Active[id]=false
+							if id:sub(1,7)=="studio_" or id:sub(1,3)=="pw_" or id=="vis_shader" or id=="vis_sky" or id=="vis_fullbright" then
+								local offOK,offResult=pcall(opt.custom.off);if not offOK or offResult==false then s.restoreFailed=1 end
+							end
+							if id=="perf_battery" or id=="perf_background_cap" then
+								local offOK,offResult=pcall(opt.custom.off)
+								if not offOK or offResult==false then s.restoreFailed=1 end
+							end
+						end
 					end
 				end
 			else
 				s.items = 0
-            if G.coveredVisualRules[id] then uncovered[id]=true end
+			if G.coveredVisualRules[id] then uncovered[id]=true end
 				G.Scanning[id] = nil
 				clearWatchers(id)
 				restore(opt, opt.cat == "CÂMERA" or opt.targets ~= nil and Ext.FF.localRestore[id])
@@ -8514,14 +8462,14 @@ local function setOptions(map)
 			end
 		end
 		Ext.bootSlice()
-      end
-    end
-    for primary in pairs(uncovered) do
-        for _,id in ipairs(G.coveredVisualRules[primary]) do
-            local opt=G.ById[id]
-            if Active[id] and opt and not table.find(toScan,opt) then table.insert(toScan,opt) end
-        end
-    end
+	  end
+	end
+	for primary in pairs(uncovered) do
+		for _,id in ipairs(G.coveredVisualRules[primary]) do
+			local opt=G.ById[id]
+			if Active[id] and opt and not table.find(toScan,opt) then table.insert(toScan,opt) end
+		end
+	end
 	G.syncClassObservers()
 	scan(toScan)
 	local anyFarm = false
@@ -8538,264 +8486,261 @@ local function setOptions(map)
 end
 
 function Ext.setExperimentalEnabled(v)
-    v=v==true
-    if Ext.experimentalEnabled~=v then
-        Ext.experimentalEnabled=v
-        if v then Ext.refreshExperimentalCompatibility()
-        else
-            local map={}
-            for id,opt in pairs(G.ById) do if opt.experimental and (Active[id] or Ext.FF.expSessions[id]) then map[id]=false end end
-            setOptions(map)
-        end
-        if Ext.refreshExperimentalTweaks then Ext.refreshExperimentalTweaks() end
-        if Ext.refreshExperimentalNetwork then Ext.refreshExperimentalNetwork() end
-        if v and Hooks.toast then Hooks.toast(T("Risco de banimento. Use por conta e risco."),C.Warn) end
-    end
-    if G.ConfigRows and G.ConfigRows.experimental then G.ConfigRows.experimental.Set(v) end
-    if Hooks.changed then Hooks.changed() end
+	v=v==true
+	if Ext.experimentalEnabled~=v then
+		Ext.experimentalEnabled=v
+		if v then Ext.refreshExperimentalCompatibility()
+		else
+			local map={}
+			for id,opt in pairs(G.ById) do if opt.experimental and (Active[id] or Ext.FF.expSessions[id]) then map[id]=false end end
+			setOptions(map)
+		end
+		if Ext.refreshExperimentalTweaks then Ext.refreshExperimentalTweaks() end
+		if Ext.refreshExperimentalNetwork then Ext.refreshExperimentalNetwork() end
+		if v and Hooks.toast then Hooks.toast(T("Risco de banimento. Use por conta e risco."),C.Warn) end
+	end
+	if G.ConfigRows and G.ConfigRows.experimental then G.ConfigRows.experimental.Set(v) end
+	if Hooks.changed then Hooks.changed() end
 end
 
 Ext.run(function()
-    local current
-    local function enabled(cfg)
-        if cfg.controlId then
-            return Active[cfg.controlId] and (G.performanceAdaptiveTier or 0)>=cfg.tier
-        end
-        return Active[cfg.id]
-    end
-    local function position(inst)
-        local obj=inst
-        while obj and obj~=Workspace do
-            if obj:IsA("Model") and obj:FindFirstChildOfClass("Humanoid") then return nil end
-            obj=obj.Parent
-        end
-        obj=inst
-        while obj and obj~=Workspace do
-            if obj:IsA("Attachment") then return obj.WorldPosition end
-            if obj:IsA("BasePart") and not obj:IsA("Terrain") then return obj.Position end
-            if obj:IsA("SurfaceGui") or obj:IsA("BillboardGui") then
-                local target=obj.Adornee
-                if target and target:IsA("BasePart") then return target.Position end
-                if target and target:IsA("Attachment") then return target.WorldPosition end
-            end
-            obj=obj.Parent
-        end
-    end
-    local function release(cfg,inst)
-        if cfg.store[inst]==nil then return true end
-        if Ext.performanceRelease(cfg.id,inst,cfg.prop) then
-            if cfg.store[inst]==true then cfg.count=math.max(0,cfg.count-1) end
-            cfg.store[inst]=nil
-            if cfg.retry then cfg.retry[inst]=nil end
-            return true
-        end
-        return false
-    end
-    local function update(cfg,inst,dist)
-        local had=cfg.store[inst]~=nil
-        if not dist or dist<cfg.dist*0.85 then
-            if had and not release(cfg,inst) then cfg.failed+=1 end
-            return
-        end
-        if dist<cfg.dist*1.1 and not had then return end
-        if cfg.store[inst]~=true and dist>=cfg.dist*1.1 then
-            if cfg.retry and (cfg.retry[inst] or 0)>os.clock() then return end
-            local requested=cfg.value
-            if type(requested)=="number" then
-                local old=Ext.performanceOriginal(inst,cfg.prop)
-                if old==nil then local ok,v=Ext.FF.readLocal(inst,cfg.prop);if ok then old=v end end
-                if type(old)=="number" then requested=math.min(old,requested) end
-            end
-            local ok,original=Ext.performanceClaim(cfg.id,inst,cfg.prop,requested)
-            if ok then
-                cfg.store[inst]=true;cfg.count+=1
-                if cfg.retry then cfg.retry[inst]=nil end
-            elseif original~=nil then
-                cfg.store[inst]=false
-            end
-            if not ok then cfg.failed+=1;if cfg.retry then cfg.retry[inst]=os.clock()+10 end end
-        end
-    end
-    local function hasActive()
-        for _,cfg in ipairs(Ext.performanceDistanceSpecs) do if enabled(cfg) then return true end end
-        return false
-    end
-    local function configure(index,bucket)
-        table.clear(bucket.rules)
-        for _,cfg in ipairs(bucket.matches) do
-            if enabled(cfg) then bucket.rules[#bucket.rules+1]=cfg end
-        end
-        if #bucket.rules>0 then index.active[#index.active+1]=bucket end
-    end
-    local function addItem(index,obj)
-        if current~=index then return end
-        local class=obj.ClassName
-        if not class then return end
-        local bucket=index.classes[class]
-        if bucket==nil then
-            local matches={}
-            if not obj:IsA("Terrain") then
-                for _,cfg in ipairs(Ext.performanceDistanceSpecs) do
-                    if obj:IsA(cfg.class) then matches[#matches+1]=cfg end
-                end
-            end
-            if #matches==0 then index.classes[class]=false;return end
-            bucket={items={},slots={},matches=matches,rules={}}
-            index.classes[class]=bucket
-            configure(index,bucket)
-        end
-        if not bucket or bucket.slots[obj] or obj:GetAttribute("SillyFx") then return end
-        local items=bucket.items
-        items[#items+1]=obj
-        bucket.slots[obj]=#items
-    end
-    local function removeItem(index,obj)
-        if current~=index then return end
-        local bucket=index.classes[obj.ClassName]
-        if not bucket then return end
-        local slot=bucket.slots[obj]
-        if not slot then return end
-        local items=bucket.items
-        local last=items[#items]
-        items[slot]=last;bucket.slots[last]=slot
-        items[#items]=nil;bucket.slots[obj]=nil
-        -- An item swapped behind the cursor is visited on the next pass.
-        -- Rewinding here can starve the end of a list during streaming.
-        for _,cfg in ipairs(bucket.matches) do
-            if not release(cfg,obj) then cfg.failed+=1 end
-        end
-    end
-    local function processBatch(index,origin)
-        local deadline=os.clock()+0.00085
-        local remaining=384
-        while index.group<=#index.active do
-            local bucket=index.active[index.group]
-            local items=bucket.items
-            while index.idx<=#items do
-                if remaining==0 or os.clock()>=deadline then return false end
-                local obj=items[index.idx]
-                index.idx+=1
-                remaining-=1
-                if obj and obj.Parent then
-                    local ok,pos=pcall(position,obj)
-                    local dist=ok and pos and (pos-origin).Magnitude or nil
-                    for _,cfg in ipairs(bucket.rules) do
-                        if not Ext.visualDraining(cfg) then
-                            update(cfg,obj,cfg.controlId and dist and math.huge or dist)
-                        end
-                    end
-                end
-            end
-            index.group+=1;index.idx=1
-        end
-        -- An incomplete final batch ends this pass. Never wrap within a batch.
-        index.group=1
-        return true
-    end
-    local function stopWorker()
-        local index=current
-        if not index then return end
-        current=nil
-        index.added:Disconnect()
-        index.removed:Disconnect()
-        table.clear(index.classes);table.clear(index.active)
-    end
-    local function refreshDistance()
-        if Destroyed or not hasActive() then stopWorker();return true end
-        if current then
-            table.clear(current.active)
-            for _,bucket in pairs(current.classes) do
-                if bucket then configure(current,bucket) end
-            end
-            current.group=1;current.idx=1
-            return true
-        end
-        local index={classes={},active={},group=1,idx=1}
-        current=index
-        local function add(obj) addItem(index,obj) end
-        index.added=Workspace.DescendantAdded:Connect(add)
-        index.removed=Workspace.DescendantRemoving:Connect(function(obj) removeItem(index,obj) end)
-        Ext.visualWalk(Workspace,function() return current==index end,add)
-        G.spawn(function()
-            while not Destroyed and current==index do
-                local cam=Workspace.CurrentCamera
-                local complete=not cam or processBatch(index,cam.CFrame.Position)
-                task.wait(complete and 0.15 or 0.025)
-            end
-            if current==index then stopWorker() end
-        end)
-        return true
-    end
-    function Ext.performanceDistanceOn(cfg)
-        cfg.failed=0
-        if not next(cfg.store) then cfg.count=0 end
-        cfg.retry=setmetatable({}, {__mode="k"})
-        return refreshDistance()
-    end
-    function Ext.performanceDistanceOff(cfg,retry)
-        if not retry then refreshDistance() end
-        cfg.finishVisual=function() Ext.performanceDistanceOff(cfg,true) end
-        return Ext.drainVisual(cfg,cfg.store,function(obj) return release(cfg,obj) end,function(failed)
-            cfg.failed=failed
-            local s=G.Stat[cfg.controlId or cfg.id]
-            if cfg.controlId then
-                local total=0
-                for _,other in ipairs(Ext.performanceDistanceSpecs) do
-                    if other.controlId==cfg.controlId and not enabled(other) then total+=other.failed end
-                end
-                s.restoreFailed=total
-            else s.restoreFailed=failed end
-        end)
-    end
-    local adaptiveToken=0
-    local adaptiveWorker
-    function Ext.performanceAdaptiveOn()
-        G.performanceAdaptiveTier=0
-        for _,cfg in ipairs(Ext.performanceDistanceSpecs) do
-            if cfg.controlId=="perf_adaptive" then
-                cfg.retry=setmetatable({}, {__mode="k"})
-                if not next(cfg.store) then cfg.failed=0;cfg.count=0 end
-            end
-        end
-        adaptiveToken+=1;local token=adaptiveToken
-        adaptiveWorker=G.spawn(function()
-            local frames,elapsed,low,high=0,0,0,0
-            while not Destroyed and Active.perf_adaptive and token==adaptiveToken do
-                local dt=RunService.RenderStepped:Wait()
-                if token~=adaptiveToken or not Active.perf_adaptive or Destroyed then break end
-                if dt>0 then elapsed+=dt;frames+=1 end
-                if elapsed>=2 then
-                    local fps=frames/elapsed;local target=G.performanceTargetFPS or 60
-                    local cap=Fps.readCap();if cap and cap>0 then target=math.min(target,cap) end
-                    elapsed=0;frames=0
-                    if fps<target*0.85 then low+=1;high=0
-                    elseif fps>=target*0.98 then high+=1;low=0
-                    else low=0;high=0 end
-                    local tier=G.performanceAdaptiveTier or 0
-                    if low>=3 and tier<3 then G.performanceAdaptiveTier=tier+1;low=0
-                    elseif high>=5 and tier>0 then G.performanceAdaptiveTier=tier-1;high=0 end
-                    if tier~=G.performanceAdaptiveTier then
-                        for _,cfg in ipairs(Ext.performanceDistanceSpecs) do
-                            if cfg.controlId=="perf_adaptive" and cfg.tier<=tier and not enabled(cfg) then
-                                Ext.performanceDistanceOff(cfg,true)
-                            end
-                        end
-                        refreshDistance()
-                    end
-                end
-            end
-        end)
-        return true
-    end
-    function Ext.performanceAdaptiveOff()
-        adaptiveToken+=1;G.cancel(adaptiveWorker);adaptiveWorker=nil;G.performanceAdaptiveTier=0
-        local failed=0
-        for _,cfg in ipairs(Ext.performanceDistanceSpecs) do
-            if cfg.controlId=="perf_adaptive" then local ok,n=Ext.performanceDistanceOff(cfg,true);if not ok then failed+=n end end
-        end
-        refreshDistance()
-        return failed==0,failed
-    end
+	local current
+	local function enabled(cfg)
+		if cfg.controlId then
+			return Active[cfg.controlId] and (G.performanceAdaptiveTier or 0)>=cfg.tier
+		end
+		return Active[cfg.id]
+	end
+	local function position(inst)
+		local obj=inst
+		while obj and obj~=Workspace do
+			if obj:IsA("Model") and obj:FindFirstChildOfClass("Humanoid") then return nil end
+			obj=obj.Parent
+		end
+		obj=inst
+		while obj and obj~=Workspace do
+			if obj:IsA("Attachment") then return obj.WorldPosition end
+			if obj:IsA("BasePart") and not obj:IsA("Terrain") then return obj.Position end
+			if obj:IsA("SurfaceGui") or obj:IsA("BillboardGui") then
+				local target=obj.Adornee
+				if target and target:IsA("BasePart") then return target.Position end
+				if target and target:IsA("Attachment") then return target.WorldPosition end
+			end
+			obj=obj.Parent
+		end
+	end
+	local function release(cfg,inst)
+		if cfg.store[inst]==nil then return true end
+		if Ext.performanceRelease(cfg.id,inst,cfg.prop) then
+			if cfg.store[inst]==true then cfg.count=math.max(0,cfg.count-1) end
+			cfg.store[inst]=nil
+			if cfg.retry then cfg.retry[inst]=nil end
+			return true
+		end
+		return false
+	end
+	local function update(cfg,inst,dist)
+		local had=cfg.store[inst]~=nil
+		if not dist or dist<cfg.dist*0.85 then
+			if had and not release(cfg,inst) then cfg.failed+=1 end
+			return
+		end
+		if dist<cfg.dist*1.1 and not had then return end
+		if cfg.store[inst]~=true and dist>=cfg.dist*1.1 then
+			if cfg.retry and (cfg.retry[inst] or 0)>os.clock() then return end
+			local requested=cfg.value
+			if type(requested)=="number" then
+				local old=Ext.performanceOriginal(inst,cfg.prop)
+				if old==nil then local ok,v=Ext.FF.readLocal(inst,cfg.prop);if ok then old=v end end
+				if type(old)=="number" then requested=math.min(old,requested) end
+			end
+			local ok,original=Ext.performanceClaim(cfg.id,inst,cfg.prop,requested)
+			if ok then
+				cfg.store[inst]=true;cfg.count+=1
+				if cfg.retry then cfg.retry[inst]=nil end
+			elseif original~=nil then
+				cfg.store[inst]=false
+			end
+			if not ok then cfg.failed+=1;if cfg.retry then cfg.retry[inst]=os.clock()+10 end end
+		end
+	end
+	local function hasActive()
+		for _,cfg in ipairs(Ext.performanceDistanceSpecs) do if enabled(cfg) then return true end end
+		return false
+	end
+	local function configure(index,bucket)
+		table.clear(bucket.rules)
+		for _,cfg in ipairs(bucket.matches) do
+			if enabled(cfg) then bucket.rules[#bucket.rules+1]=cfg end
+		end
+		if #bucket.rules>0 then index.active[#index.active+1]=bucket end
+	end
+	local function addItem(index,obj)
+		if current~=index then return end
+		local class=obj.ClassName
+		if not class then return end
+		local bucket=index.classes[class]
+		if bucket==nil then
+			local matches={}
+			if not obj:IsA("Terrain") then
+				for _,cfg in ipairs(Ext.performanceDistanceSpecs) do
+					if obj:IsA(cfg.class) then matches[#matches+1]=cfg end
+				end
+			end
+			if #matches==0 then index.classes[class]=false;return end
+			bucket={items={},slots={},matches=matches,rules={}}
+			index.classes[class]=bucket
+			configure(index,bucket)
+		end
+		if not bucket or bucket.slots[obj] or obj:GetAttribute("SillyFx") then return end
+		local items=bucket.items
+		items[#items+1]=obj
+		bucket.slots[obj]=#items
+	end
+	local function removeItem(index,obj)
+		if current~=index then return end
+		local bucket=index.classes[obj.ClassName]
+		if not bucket then return end
+		local slot=bucket.slots[obj]
+		if not slot then return end
+		local items=bucket.items
+		local last=items[#items]
+		items[slot]=last;bucket.slots[last]=slot
+		items[#items]=nil;bucket.slots[obj]=nil
+		for _,cfg in ipairs(bucket.matches) do
+			if not release(cfg,obj) then cfg.failed+=1 end
+		end
+	end
+	local function processBatch(index,origin)
+		local deadline=os.clock()+0.00085
+		local remaining=384
+		while index.group<=#index.active do
+			local bucket=index.active[index.group]
+			local items=bucket.items
+			while index.idx<=#items do
+				if remaining==0 or os.clock()>=deadline then return false end
+				local obj=items[index.idx]
+				index.idx+=1
+				remaining-=1
+				if obj and obj.Parent then
+					local ok,pos=pcall(position,obj)
+					local dist=ok and pos and (pos-origin).Magnitude or nil
+					for _,cfg in ipairs(bucket.rules) do
+						if not Ext.visualDraining(cfg) then
+							update(cfg,obj,cfg.controlId and dist and math.huge or dist)
+						end
+					end
+				end
+			end
+			index.group+=1;index.idx=1
+		end
+		index.group=1
+		return true
+	end
+	local function stopWorker()
+		local index=current
+		if not index then return end
+		current=nil
+		index.added:Disconnect()
+		index.removed:Disconnect()
+		table.clear(index.classes);table.clear(index.active)
+	end
+	local function refreshDistance()
+		if Destroyed or not hasActive() then stopWorker();return true end
+		if current then
+			table.clear(current.active)
+			for _,bucket in pairs(current.classes) do
+				if bucket then configure(current,bucket) end
+			end
+			current.group=1;current.idx=1
+			return true
+		end
+		local index={classes={},active={},group=1,idx=1}
+		current=index
+		local function add(obj) addItem(index,obj) end
+		index.added=Workspace.DescendantAdded:Connect(add)
+		index.removed=Workspace.DescendantRemoving:Connect(function(obj) removeItem(index,obj) end)
+		Ext.visualWalk(Workspace,function() return current==index end,add)
+		G.spawn(function()
+			while not Destroyed and current==index do
+				local cam=Workspace.CurrentCamera
+				local complete=not cam or processBatch(index,cam.CFrame.Position)
+				task.wait(complete and 0.15 or 0.025)
+			end
+			if current==index then stopWorker() end
+		end)
+		return true
+	end
+	function Ext.performanceDistanceOn(cfg)
+		cfg.failed=0
+		if not next(cfg.store) then cfg.count=0 end
+		cfg.retry=setmetatable({}, {__mode="k"})
+		return refreshDistance()
+	end
+	function Ext.performanceDistanceOff(cfg,retry)
+		if not retry then refreshDistance() end
+		cfg.finishVisual=function() Ext.performanceDistanceOff(cfg,true) end
+		return Ext.drainVisual(cfg,cfg.store,function(obj) return release(cfg,obj) end,function(failed)
+			cfg.failed=failed
+			local s=G.Stat[cfg.controlId or cfg.id]
+			if cfg.controlId then
+				local total=0
+				for _,other in ipairs(Ext.performanceDistanceSpecs) do
+					if other.controlId==cfg.controlId and not enabled(other) then total+=other.failed end
+				end
+				s.restoreFailed=total
+			else s.restoreFailed=failed end
+		end)
+	end
+	local adaptiveToken=0
+	local adaptiveWorker
+	function Ext.performanceAdaptiveOn()
+		G.performanceAdaptiveTier=0
+		for _,cfg in ipairs(Ext.performanceDistanceSpecs) do
+			if cfg.controlId=="perf_adaptive" then
+				cfg.retry=setmetatable({}, {__mode="k"})
+				if not next(cfg.store) then cfg.failed=0;cfg.count=0 end
+			end
+		end
+		adaptiveToken+=1;local token=adaptiveToken
+		adaptiveWorker=G.spawn(function()
+			local frames,elapsed,low,high=0,0,0,0
+			while not Destroyed and Active.perf_adaptive and token==adaptiveToken do
+				local dt=RunService.RenderStepped:Wait()
+				if token~=adaptiveToken or not Active.perf_adaptive or Destroyed then break end
+				if dt>0 then elapsed+=dt;frames+=1 end
+				if elapsed>=2 then
+					local fps=frames/elapsed;local target=G.performanceTargetFPS or 60
+					local cap=Fps.readCap();if cap and cap>0 then target=math.min(target,cap) end
+					elapsed=0;frames=0
+					if fps<target*0.85 then low+=1;high=0
+					elseif fps>=target*0.98 then high+=1;low=0
+					else low=0;high=0 end
+					local tier=G.performanceAdaptiveTier or 0
+					if low>=3 and tier<3 then G.performanceAdaptiveTier=tier+1;low=0
+					elseif high>=5 and tier>0 then G.performanceAdaptiveTier=tier-1;high=0 end
+					if tier~=G.performanceAdaptiveTier then
+						for _,cfg in ipairs(Ext.performanceDistanceSpecs) do
+							if cfg.controlId=="perf_adaptive" and cfg.tier<=tier and not enabled(cfg) then
+								Ext.performanceDistanceOff(cfg,true)
+							end
+						end
+						refreshDistance()
+					end
+				end
+			end
+		end)
+		return true
+	end
+	function Ext.performanceAdaptiveOff()
+		adaptiveToken+=1;G.cancel(adaptiveWorker);adaptiveWorker=nil;G.performanceAdaptiveTier=0
+		local failed=0
+		for _,cfg in ipairs(Ext.performanceDistanceSpecs) do
+			if cfg.controlId=="perf_adaptive" then local ok,n=Ext.performanceDistanceOff(cfg,true);if not ok then failed+=n end end
+		end
+		refreshDistance()
+		return failed==0,failed
+	end
 end)
 
 local function statusOf(id)
@@ -8816,7 +8761,7 @@ local function statusOf(id)
 		if s and (s.restoreFailed or 0) > 0 then
 			return "Restauração pendente: " .. s.restoreFailed .. " · reinicie se persistir", "warn"
 		end
-        if (id=="tech_compat" or id:sub(1,5)=="perf_" or id:sub(1,7)=="studio_" or id:sub(1,3)=="pw_" or id=="vis_sky" or id=="vis_shader" or id=="vis_fullbright") and s and s.ok==false then return s.err or "Alteração não confirmada", "warn" end
+		if (id=="tech_compat" or id:sub(1,5)=="perf_" or id:sub(1,7)=="studio_" or id:sub(1,3)=="pw_" or id=="vis_sky" or id=="vis_shader" or id=="vis_fullbright") and s and s.ok==false then return s.err or "Alteração não confirmada", "warn" end
 		return T("Desligado"), "off"
 	end
 	if opt.custom then
@@ -8841,16 +8786,16 @@ local function statusOf(id)
 		end
 		return s.backend or T("Ativo"), "on"
 	end
-    if s.items==0 then
-        if s.failed>0 then return "Alterações não confirmadas · "..s.failed.." falhas","warn" end
-        return T("Ativo · nada disso neste mapa"),"on"
-    end
+	if s.items==0 then
+		if s.failed>0 then return "Alterações não confirmadas · "..s.failed.." falhas","warn" end
+		return T("Ativo · nada disso neste mapa"),"on"
+	end
 	local unit = opt.unit or { "objeto", "objetos" }
 	local t = T("Ativo") .. " · " .. fmtNum(s.items) .. " " .. T(s.items == 1 and unit[1] or unit[2])
 	if s.failed > 0 then
 		t = t .. " · " .. fmtNum(s.failed) .. " " .. T("bloqueados")
 	end
-    return t,s.failed>0 and "warn" or "on"
+	return t,s.failed>0 and "warn" or "on"
 end
 
 Hooks.farmStopAll = function(msg)
@@ -8920,21 +8865,21 @@ G.PRESETS = {
 end
 
 Ext.run(function()
-    local function add(id,name,icon,quality,ids,desc)
-        G.PRESETS[#G.PRESETS+1]={id=id,name=name,icon="perf_"..icon,level=#G.PRESETS+1,quality=quality,list=ids,accent=C.Peach,desc=desc,preserveQuality=not table.find(ids,"quality")}
-    end
-    local gpu={"shadows","part_shadows","post_fx","water_waves","water_reflect","perf_clouds","perf_light_shadow","perf_light_range","perf_particle_rate","perf_particle_life","perf_beam_segments","perf_trail_life","mesh_fidelity","perf_surface_resolution"}
-    local low=table.clone(gpu); for _,id in ipairs({"quality","grass","particles","fire_smoke","materials","reflectance","perf_material_variant"}) do low[#low+1]=id end
-    local ultra=table.clone(low); for _,id in ipairs({"lights","sky","atmosphere","textures","reflections"}) do ultra[#ultra+1]=id end
-    add("ultra_potato","Ultra Potato","rocket",1,ultra,"Mínimo detalhe gráfico")
-    add("super_low","Super Low","phone",1,low,"Aparelhos muito fracos")
-    add("low","Low","layers",3,gpu,"Redução de efeitos e luzes")
-    add("balanced","Balanced","scales",5,{"perf_particle_rate","perf_beam_segments","perf_trail_life","perf_light_shadow","perf_clouds","water_waves"},"Equilíbrio sem alterar qualidade global")
-    add("competitive_new","Competitive","gamepad",3,{"post_fx","perf_particle_rate","perf_particle_life","perf_trail_life","perf_beam_segments","perf_light_shadow","water_waves"},"Prioriza efeitos leves")
-    add("battery_visual","Battery Saver","battery",3,low,"Reduz carga gráfica; FPS continua manual")
-    add("memory_visual","Low Memory","memory",3,{"perf_particle_rate","perf_particle_life","perf_beam_segments","perf_trail_life","perf_surface_resolution"},"Menos efeitos simultâneos; não força GC")
-    add("cpu_limited","CPU Limited","cpu",3,{"perf_particle_rate","perf_particle_life","perf_beam_segments","perf_trail_life","perf_surface_resolution","water_waves"},"Alivia trabalho visual e simulação de efeitos")
-    add("gpu_limited","GPU Limited","monitor",3,gpu,"Alivia renderização e iluminação")
+	local function add(id,name,icon,quality,ids,desc)
+		G.PRESETS[#G.PRESETS+1]={id=id,name=name,icon="perf_"..icon,level=#G.PRESETS+1,quality=quality,list=ids,accent=C.Peach,desc=desc,preserveQuality=not table.find(ids,"quality")}
+	end
+	local gpu={"shadows","part_shadows","post_fx","water_waves","water_reflect","perf_clouds","perf_light_shadow","perf_light_range","perf_particle_rate","perf_particle_life","perf_beam_segments","perf_trail_life","mesh_fidelity","perf_surface_resolution"}
+	local low=table.clone(gpu); for _,id in ipairs({"quality","grass","particles","fire_smoke","materials","reflectance","perf_material_variant"}) do low[#low+1]=id end
+	local ultra=table.clone(low); for _,id in ipairs({"lights","sky","atmosphere","textures","reflections"}) do ultra[#ultra+1]=id end
+	add("ultra_potato","Ultra Potato","rocket",1,ultra,"Mínimo detalhe gráfico")
+	add("super_low","Super Low","phone",1,low,"Aparelhos muito fracos")
+	add("low","Low","layers",3,gpu,"Redução de efeitos e luzes")
+	add("balanced","Balanced","scales",5,{"perf_particle_rate","perf_beam_segments","perf_trail_life","perf_light_shadow","perf_clouds","water_waves"},"Equilíbrio sem alterar qualidade global")
+	add("competitive_new","Competitive","gamepad",3,{"post_fx","perf_particle_rate","perf_particle_life","perf_trail_life","perf_beam_segments","perf_light_shadow","water_waves"},"Prioriza efeitos leves")
+	add("battery_visual","Battery Saver","battery",3,low,"Reduz carga gráfica; FPS continua manual")
+	add("memory_visual","Low Memory","memory",3,{"perf_particle_rate","perf_particle_life","perf_beam_segments","perf_trail_life","perf_surface_resolution"},"Menos efeitos simultâneos; não força GC")
+	add("cpu_limited","CPU Limited","cpu",3,{"perf_particle_rate","perf_particle_life","perf_beam_segments","perf_trail_life","perf_surface_resolution","water_waves"},"Alivia trabalho visual e simulação de efeitos")
+	add("gpu_limited","GPU Limited","monitor",3,gpu,"Alivia renderização e iluminação")
 end)
 local State = { preset = nil }
 
@@ -9471,237 +9416,237 @@ function Ext.settingsRow(parent, order, cfg)
 	return {frame=frame,title=title,desc=desc,hit=hit,SetOn=function(on) title.Font=on and F.Bold or F.Semi end}
 end
 function Ext.performanceReadable(frame,alpha)
-    frame:SetAttribute("PerformanceReadable",true)
-    frame.BackgroundTransparency=Prefs.theme=="glass" and (alpha or 0.10) or 0
-    return frame
+	frame:SetAttribute("PerformanceReadable",true)
+	frame.BackgroundTransparency=Prefs.theme=="glass" and (alpha or 0.10) or 0
+	return frame
 end
 function Ext.performanceGroup(parent,order,title,iconName)
-    local group=make("Frame",{LayoutOrder=order,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundColor3=C.Surface,BorderSizePixel=0,Parent=parent},{corner(15),stroke(C.Stroke,1,0.08),pad(6,5,6,5),list(Enum.FillDirection.Vertical,3)})
-    Ext.performanceReadable(group,0.12)
-    local h=make("TextButton",{LayoutOrder=0,Text="",AutoButtonColor=false,Size=UDim2.new(1,0,0,42),BackgroundTransparency=1,Parent=group})
-    local tile=make("Frame",{Position=UDim2.fromOffset(3,8),Size=UDim2.fromOffset(26,26),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=h},{corner(9)})
-    Ext.icon(tile,iconName,20,C.Peach)
-    text({Text=title,Font=F.Bold,TextSize=14,TextWrapped=true,Position=UDim2.fromOffset(35,0),Size=UDim2.new(1,-54,1,0),Parent=h})
-    local arrow=text({Text="−",Font=F.Bold,TextSize=16,TextColor3=C.Dim,Position=UDim2.new(1,-15,0,0),Size=UDim2.fromOffset(15,44),Parent=h})
-    local content=make("Frame",{LayoutOrder=1,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,Parent=group},{list(Enum.FillDirection.Vertical,2)})
-    content:SetAttribute("PerformanceGroup",true)
-    h.Activated:Connect(function() content.Visible=not content.Visible; arrow.Text=content.Visible and "−" or "+" end)
-    return group,content
+	local group=make("Frame",{LayoutOrder=order,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundColor3=C.Surface,BorderSizePixel=0,Parent=parent},{corner(15),stroke(C.Stroke,1,0.08),pad(6,5,6,5),list(Enum.FillDirection.Vertical,3)})
+	Ext.performanceReadable(group,0.12)
+	local h=make("TextButton",{LayoutOrder=0,Text="",AutoButtonColor=false,Size=UDim2.new(1,0,0,42),BackgroundTransparency=1,Parent=group})
+	local tile=make("Frame",{Position=UDim2.fromOffset(3,8),Size=UDim2.fromOffset(26,26),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=h},{corner(9)})
+	Ext.icon(tile,iconName,20,C.Peach)
+	text({Text=title,Font=F.Bold,TextSize=14,TextWrapped=true,Position=UDim2.fromOffset(35,0),Size=UDim2.new(1,-54,1,0),Parent=h})
+	local arrow=text({Text="−",Font=F.Bold,TextSize=16,TextColor3=C.Dim,Position=UDim2.new(1,-15,0,0),Size=UDim2.fromOffset(15,44),Parent=h})
+	local content=make("Frame",{LayoutOrder=1,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,Parent=group},{list(Enum.FillDirection.Vertical,2)})
+	content:SetAttribute("PerformanceGroup",true)
+	h.Activated:Connect(function() content.Visible=not content.Visible; arrow.Text=content.Visible and "−" or "+" end)
+	return group,content
 end
 function Ext.performanceCategoryIcon(cat)
-    local icons={ ["AÇÕES DE SERVIDOR"]="server",["TROCA AUTOMÁTICA"]="adaptive",["ESTABILIDADE"]="shield",["PERFIS DE REDE"]="layers",["FFLAGS DE REDE"]="flask",["ILUMINAÇÃO"]="sun",["EFEITOS"]="sparkle",["ÁGUA E TERRENO"]="waves",["OBJETOS"]="cube",["CÉU E AMBIENTE"]="cloud",["TEXTURAS E MATERIAIS"]="layers",["INTERFACES 3D"]="window",["DISTÂNCIA"]="distance",["DISTÂNCIA · DESEMPENHO LOCAL"]="distance",["SISTEMA"]="cpu",["MEMÓRIA"]="database",["AVANÇADO · EXECUTOR"]="bolt",["ALIVIAR O APARELHO"]="phone",["SERVIDOR"]="server" }
-    return "perf_"..(icons[cat] or "flask")
+	local icons={ ["AÇÕES DE SERVIDOR"]="server",["TROCA AUTOMÁTICA"]="adaptive",["ESTABILIDADE"]="shield",["PERFIS DE REDE"]="layers",["FFLAGS DE REDE"]="flask",["ILUMINAÇÃO"]="sun",["EFEITOS"]="sparkle",["ÁGUA E TERRENO"]="waves",["OBJETOS"]="cube",["CÉU E AMBIENTE"]="cloud",["TEXTURAS E MATERIAIS"]="layers",["INTERFACES 3D"]="window",["DISTÂNCIA"]="distance",["DISTÂNCIA · DESEMPENHO LOCAL"]="distance",["SISTEMA"]="cpu",["MEMÓRIA"]="database",["AVANÇADO · EXECUTOR"]="bolt",["ALIVIAR O APARELHO"]="phone",["SERVIDOR"]="server" }
+	return "perf_"..(icons[cat] or "flask")
 end
 function Ext.performanceRow(parent,order,cfg)
-    local row=make("Frame",{LayoutOrder=order,Size=UDim2.new(1,0,0,100),BackgroundColor3=C.Surface2,BackgroundTransparency=0.35,BorderSizePixel=0,Parent=parent},{corner(9)})
-    Ext.performanceReadable(row,0.08)
-    local hit=make("TextButton",{Text="",AutoButtonColor=false,BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Parent=row})
-    local title=text({Text=cfg.title,Font=F.Bold,TextSize=12,TextWrapped=true,TextYAlignment=Enum.TextYAlignment.Top,Position=UDim2.fromOffset(7,7),Size=UDim2.new(1,-70,0,32),Parent=row})
-    local desc=text({Text=cfg.desc or "",TextSize=10,TextColor3=C.Sub,TextWrapped=true,TextYAlignment=Enum.TextYAlignment.Top,Size=UDim2.new(1,-14,0,27),Parent=row})
-    local status=text({Text="Desligado",Font=F.Semi,TextSize=10,TextColor3=C.Dim,TextWrapped=true,Size=UDim2.new(1,-14,0,18),Parent=row})
-    local warning
-    if cfg.restartWarning then warning=text({Text=cfg.restartWarning,Font=F.Semi,TextSize=10,TextColor3=C.Warn,TextWrapped=true,Size=UDim2.new(1,-14,0,34),Parent=row}) end
-    local api={frame=row,hit=hit,title=title,desc=desc,accent=cfg.accent}
-    local service=game:GetService("TextService")
-    local lastWidth, statusY
-    local function height(label, width, minimum)
-        local ok, bounds = pcall(service.GetTextSize, service, label.Text, label.TextSize, label.Font,
-            Vector2.new(math.max(20, width), 1000))
-        return math.max(minimum, ok and math.ceil(bounds.Y) + 2 or minimum)
-    end
-    local function layout(statusChanged)
-        local scale = G.FitScale and G.FitScale.Scale or 1
-        local w = math.max(80, row.AbsoluteSize.X / math.max(scale, 0.01))
-        if not lastWidth or math.abs(w - lastWidth) >= 1 then
-            lastWidth = w
-            local th = height(title, w-70, Env.touch and 34 or 30)
-            title.Size = UDim2.new(1,-70,0,th)
-            local y = 7 + th + 3
-            local dh = height(desc, w-14, 12)
-            desc.Position, desc.Size = UDim2.fromOffset(7,y), UDim2.new(1,-14,0,dh)
-            y += dh + 3
-            if warning then
-                local wh = height(warning, w-14, 14)
-                warning.Position, warning.Size = UDim2.fromOffset(7,y), UDim2.new(1,-14,0,wh)
-                y += wh + 3
-            end
-            statusY = y
-            status.Position = UDim2.fromOffset(7,y)
-        elseif not statusChanged then
-            return
-        end
-        local sh = height(status, lastWidth-14, 13)
-        status.Size = UDim2.new(1,-14,0,sh)
-        local total = statusY + sh + 6 + (cfg.stepper and (Env.touch and 43 or 39) or 0)
-        row:SetAttribute("PerformanceNaturalHeight",total)
-        if row.Size.Y.Offset < total then row.Size = UDim2.new(row.Size.X.Scale,row.Size.X.Offset,0,total) end
-    end
-    layout(true)
-    row:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() layout(false) end)
-    function api.SetOn(v) row.BackgroundColor3=v and C.Surface2:Lerp(cfg.accent,0.12) or C.Surface2 end
-    function api.SetStatus(t, color)
-        if status.Text ~= t then status.Text = t; layout(true) end
-        status.TextColor3 = color
-    end
-    return api
+	local row=make("Frame",{LayoutOrder=order,Size=UDim2.new(1,0,0,100),BackgroundColor3=C.Surface2,BackgroundTransparency=0.35,BorderSizePixel=0,Parent=parent},{corner(9)})
+	Ext.performanceReadable(row,0.08)
+	local hit=make("TextButton",{Text="",AutoButtonColor=false,BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Parent=row})
+	local title=text({Text=cfg.title,Font=F.Bold,TextSize=12,TextWrapped=true,TextYAlignment=Enum.TextYAlignment.Top,Position=UDim2.fromOffset(7,7),Size=UDim2.new(1,-70,0,32),Parent=row})
+	local desc=text({Text=cfg.desc or "",TextSize=10,TextColor3=C.Sub,TextWrapped=true,TextYAlignment=Enum.TextYAlignment.Top,Size=UDim2.new(1,-14,0,27),Parent=row})
+	local status=text({Text="Desligado",Font=F.Semi,TextSize=10,TextColor3=C.Dim,TextWrapped=true,Size=UDim2.new(1,-14,0,18),Parent=row})
+	local warning
+	if cfg.restartWarning then warning=text({Text=cfg.restartWarning,Font=F.Semi,TextSize=10,TextColor3=C.Warn,TextWrapped=true,Size=UDim2.new(1,-14,0,34),Parent=row}) end
+	local api={frame=row,hit=hit,title=title,desc=desc,accent=cfg.accent}
+	local service=game:GetService("TextService")
+	local lastWidth, statusY
+	local function height(label, width, minimum)
+		local ok, bounds = pcall(service.GetTextSize, service, label.Text, label.TextSize, label.Font,
+			Vector2.new(math.max(20, width), 1000))
+		return math.max(minimum, ok and math.ceil(bounds.Y) + 2 or minimum)
+	end
+	local function layout(statusChanged)
+		local scale = G.FitScale and G.FitScale.Scale or 1
+		local w = math.max(80, row.AbsoluteSize.X / math.max(scale, 0.01))
+		if not lastWidth or math.abs(w - lastWidth) >= 1 then
+			lastWidth = w
+			local th = height(title, w-70, Env.touch and 34 or 30)
+			title.Size = UDim2.new(1,-70,0,th)
+			local y = 7 + th + 3
+			local dh = height(desc, w-14, 12)
+			desc.Position, desc.Size = UDim2.fromOffset(7,y), UDim2.new(1,-14,0,dh)
+			y += dh + 3
+			if warning then
+				local wh = height(warning, w-14, 14)
+				warning.Position, warning.Size = UDim2.fromOffset(7,y), UDim2.new(1,-14,0,wh)
+				y += wh + 3
+			end
+			statusY = y
+			status.Position = UDim2.fromOffset(7,y)
+		elseif not statusChanged then
+			return
+		end
+		local sh = height(status, lastWidth-14, 13)
+		status.Size = UDim2.new(1,-14,0,sh)
+		local total = statusY + sh + 6 + (cfg.stepper and (Env.touch and 43 or 39) or 0)
+		row:SetAttribute("PerformanceNaturalHeight",total)
+		if row.Size.Y.Offset < total then row.Size = UDim2.new(row.Size.X.Scale,row.Size.X.Offset,0,total) end
+	end
+	layout(true)
+	row:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() layout(false) end)
+	function api.SetOn(v) row.BackgroundColor3=v and C.Surface2:Lerp(cfg.accent,0.12) or C.Surface2 end
+	function api.SetStatus(t, color)
+		if status.Text ~= t then status.Text = t; layout(true) end
+		status.TextColor3 = color
+	end
+	return api
 end
 
 function Ext.performancePairPlan(items,gap)
-    local plan,y={},0
-    for i=1,#items,2 do
-        local a,b=items[i],items[i+1]
-        local h=math.max(a.height,b and b.height or 0)
-        plan[#plan+1]={item=a,x=0,wide=b==nil,y=y,height=h}
-        if b then plan[#plan+1]={item=b,x=0.5,wide=false,y=y,height=h} end
-        y+=h+gap
-    end
-    return plan,math.max(0,y-gap)
+	local plan,y={},0
+	for i=1,#items,2 do
+		local a,b=items[i],items[i+1]
+		local h=math.max(a.height,b and b.height or 0)
+		plan[#plan+1]={item=a,x=0,wide=b==nil,y=y,height=h}
+		if b then plan[#plan+1]={item=b,x=0.5,wide=false,y=y,height=h} end
+		y+=h+gap
+	end
+	return plan,math.max(0,y-gap)
 end
 function Ext.performanceFlow(parent)
-    local old=parent:FindFirstChildOfClass("UIListLayout")
-    if old then old:Destroy() end
-    parent.AutomaticSize=Enum.AutomaticSize.None
-    local rows, lastSlot, queued, painting = {}, 0, false, false
-    local function layout()
-        if Destroyed or not parent.Parent or painting then return end
-        painting=true
-        local items={}
-        for slot = 1, lastSlot do
-            local row = rows[slot]
-            if row and row.Visible then items[#items+1] = {row=row} end
-        end
+	local old=parent:FindFirstChildOfClass("UIListLayout")
+	if old then old:Destroy() end
+	parent.AutomaticSize=Enum.AutomaticSize.None
+	local rows, lastSlot, queued, painting = {}, 0, false, false
+	local function layout()
+		if Destroyed or not parent.Parent or painting then return end
+		painting=true
+		local items={}
+		for slot = 1, lastSlot do
+			local row = rows[slot]
+			if row and row.Visible then items[#items+1] = {row=row} end
+		end
 
-        for i,item in ipairs(items) do
-            local wide=i==#items and i%2==1
-            local row=item.row
-            local size=UDim2.new(wide and 1 or 0.5,wide and 0 or -4,0,row.Size.Y.Offset)
-            if row.Size~=size then row.Size=size end
-            item.height=row:GetAttribute("PerformanceNaturalHeight") or row.Size.Y.Offset
-        end
-        local plan,h=Ext.performancePairPlan(items,6)
-        for _,slot in ipairs(plan) do
-            local row=slot.item.row
-            local pos=UDim2.new(slot.x,slot.x==0 and 0 or 4,0,slot.y)
-            if row.Position~=pos then row.Position=pos end
-            local size=UDim2.new(row.Size.X.Scale,row.Size.X.Offset,0,slot.height)
-            if row.Size~=size then row.Size=size end
-        end
-        local size=UDim2.new(1,0,0,h)
-        if parent.Size~=size then parent.Size=size end
-        painting=false
-    end
-    local function request()
-        if queued or Destroyed then return end
-        queued=true;G.defer(function() queued=false;layout() end)
-    end
-    parent:GetPropertyChangedSignal("AbsoluteSize"):Connect(request)
-    local api={}
-    function api.add(row, slot)
-        slot = slot or lastSlot + 1
-        rows[slot] = row
-        lastSlot = math.max(lastSlot, slot)
-        row:GetPropertyChangedSignal("Size"):Connect(request)
-        row:GetPropertyChangedSignal("Visible"):Connect(request)
-        row:GetAttributeChangedSignal("PerformanceNaturalHeight"):Connect(request)
-        request()
-    end
-    api.layout=layout
-    return api
+		for i,item in ipairs(items) do
+			local wide=i==#items and i%2==1
+			local row=item.row
+			local size=UDim2.new(wide and 1 or 0.5,wide and 0 or -4,0,row.Size.Y.Offset)
+			if row.Size~=size then row.Size=size end
+			item.height=row:GetAttribute("PerformanceNaturalHeight") or row.Size.Y.Offset
+		end
+		local plan,h=Ext.performancePairPlan(items,6)
+		for _,slot in ipairs(plan) do
+			local row=slot.item.row
+			local pos=UDim2.new(slot.x,slot.x==0 and 0 or 4,0,slot.y)
+			if row.Position~=pos then row.Position=pos end
+			local size=UDim2.new(row.Size.X.Scale,row.Size.X.Offset,0,slot.height)
+			if row.Size~=size then row.Size=size end
+		end
+		local size=UDim2.new(1,0,0,h)
+		if parent.Size~=size then parent.Size=size end
+		painting=false
+	end
+	local function request()
+		if queued or Destroyed then return end
+		queued=true;G.defer(function() queued=false;layout() end)
+	end
+	parent:GetPropertyChangedSignal("AbsoluteSize"):Connect(request)
+	local api={}
+	function api.add(row, slot)
+		slot = slot or lastSlot + 1
+		rows[slot] = row
+		lastSlot = math.max(lastSlot, slot)
+		row:GetPropertyChangedSignal("Size"):Connect(request)
+		row:GetPropertyChangedSignal("Visible"):Connect(request)
+		row:GetAttributeChangedSignal("PerformanceNaturalHeight"):Connect(request)
+		request()
+	end
+	api.layout=layout
+	return api
 end
 function Ext.performanceNav(parent,order,items,accent,changed)
-    local root=make("Frame",{LayoutOrder=order,Size=UDim2.new(1,0,0,0),BackgroundTransparency=1,Parent=parent})
-    local buttons,selected={},items[1][1]
-    local labels,images={},{}
-    local icons={lighting="perf_sun",effects="perf_sparkle",objects="perf_layers",system="perf_cpu",forced="perf_bolt",experimental="perf_flask",connection="perf_wifi",distance="perf_distance"}
-    local api={}
-    local function paint()
-        local shown={}
-        for _,item in ipairs(items) do
-            local b=buttons[item[1]]
-            local visible=not item[3] or Ext.experimentalEnabled==true
-            b.inst.Visible=visible
-            if visible then shown[#shown+1]=item end
-        end
-        local found=false
-        for _,item in ipairs(shown) do if item[1]==selected then found=true end end
-        if not found then selected=shown[1][1] end
-        local cols=math.min(3,#shown)
-        root.Size=UDim2.new(1,0,0,math.ceil(#shown/cols)*42-6)
-        for i,item in ipairs(shown) do
-            local b=buttons[item[1]];local col=(i-1)%cols;local row=math.floor((i-1)/cols)
-            local n=math.min(cols,#shown-row*cols)
-            b.inst.Size=UDim2.new(1/n,-(n-1)*6/n,0,36)
-            b.inst.Position=UDim2.new(col/n,col*6/n,0,row*42)
-            b.SetStyle(selected==item[1] and "filled" or "ghost","")
-            labels[item[1]].TextColor3=selected==item[1] and C.Ink or C.Text
-            if images[item[1]] then images[item[1]].ImageColor3=selected==item[1] and C.Ink or accent end
-        end
-        changed(selected)
-    end
-    for _,item in ipairs(items) do
-        local key=item[1]
-        local b=Button(root,{text="",style="ghost",accent=accent,size=UDim2.fromOffset(100,36),textSize=12,radius=10})
-        Ext.performanceReadable(b.inst,0.1)
-        local tile=make("Frame",{Position=UDim2.fromOffset(6,8),Size=UDim2.fromOffset(20,20),BackgroundTransparency=1,Parent=b.inst})
-        local icon=Ext.icon(tile,icons[key],18,accent)
-        images[key]=icon
-        labels[key]=text({Text=item[2],Font=F.Bold,TextSize=11,TextWrapped=true,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(icon and 27 or 5,0),Size=UDim2.new(1,icon and -32 or -10,1,0),Parent=b.inst})
-        buttons[key]=b
-        b.Activated:Connect(function() selected=key;paint() end)
-    end
-    function api.refresh() paint() end
-    function api.select(key) if buttons[key] then selected=key;paint() end end
-    return api
+	local root=make("Frame",{LayoutOrder=order,Size=UDim2.new(1,0,0,0),BackgroundTransparency=1,Parent=parent})
+	local buttons,selected={},items[1][1]
+	local labels,images={},{}
+	local icons={lighting="perf_sun",effects="perf_sparkle",objects="perf_layers",system="perf_cpu",forced="perf_bolt",experimental="perf_flask",connection="perf_wifi",distance="perf_distance"}
+	local api={}
+	local function paint()
+		local shown={}
+		for _,item in ipairs(items) do
+			local b=buttons[item[1]]
+			local visible=not item[3] or Ext.experimentalEnabled==true
+			b.inst.Visible=visible
+			if visible then shown[#shown+1]=item end
+		end
+		local found=false
+		for _,item in ipairs(shown) do if item[1]==selected then found=true end end
+		if not found then selected=shown[1][1] end
+		local cols=math.min(3,#shown)
+		root.Size=UDim2.new(1,0,0,math.ceil(#shown/cols)*42-6)
+		for i,item in ipairs(shown) do
+			local b=buttons[item[1]];local col=(i-1)%cols;local row=math.floor((i-1)/cols)
+			local n=math.min(cols,#shown-row*cols)
+			b.inst.Size=UDim2.new(1/n,-(n-1)*6/n,0,36)
+			b.inst.Position=UDim2.new(col/n,col*6/n,0,row*42)
+			b.SetStyle(selected==item[1] and "filled" or "ghost","")
+			labels[item[1]].TextColor3=selected==item[1] and C.Ink or C.Text
+			if images[item[1]] then images[item[1]].ImageColor3=selected==item[1] and C.Ink or accent end
+		end
+		changed(selected)
+	end
+	for _,item in ipairs(items) do
+		local key=item[1]
+		local b=Button(root,{text="",style="ghost",accent=accent,size=UDim2.fromOffset(100,36),textSize=12,radius=10})
+		Ext.performanceReadable(b.inst,0.1)
+		local tile=make("Frame",{Position=UDim2.fromOffset(6,8),Size=UDim2.fromOffset(20,20),BackgroundTransparency=1,Parent=b.inst})
+		local icon=Ext.icon(tile,icons[key],18,accent)
+		images[key]=icon
+		labels[key]=text({Text=item[2],Font=F.Bold,TextSize=11,TextWrapped=true,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(icon and 27 or 5,0),Size=UDim2.new(1,icon and -32 or -10,1,0),Parent=b.inst})
+		buttons[key]=b
+		b.Activated:Connect(function() selected=key;paint() end)
+	end
+	function api.refresh() paint() end
+	function api.select(key) if buttons[key] then selected=key;paint() end end
+	return api
 end
 function Ext.performanceNetworkState(samples,fps,loss)
-    local ping=samples[#samples]
-    local localLag=type(fps)=="number" and fps>0 and fps<25
-    if type(ping)~="number" then return "Sem leitura",localLag and "Local" or "Indefinido",localLag and "warn" or "dim",localLag end
-    local jitter=0
-    for i=2,#samples do jitter=jitter+math.abs(samples[i]-samples[i-1]) end
-    if #samples>1 then jitter=jitter/(#samples-1) end
-    local unstable=(loss~=nil and loss>2) or (#samples>=4 and jitter>35)
-    local oscillating=#samples>=4 and jitter>12
-    local networkLag=ping>180 or unstable or oscillating
-    local lag=networkLag and (localLag and "Local e rede" or "Rede") or (localLag and "Local" or (#samples>=4 and (type(fps)=="number" and fps>0 and "Sem sinais" or "Rede OK") or "Medindo"))
-    if unstable then return "Instável",lag,"warn",localLag end
-    if oscillating then return "Oscilando",lag,"warn",localLag end
-    if #samples<4 then return "Medindo",lag,(networkLag or localLag) and "warn" or "dim",localLag end
-    return "Estável",lag,(networkLag or localLag) and "warn" or "good",localLag
+	local ping=samples[#samples]
+	local localLag=type(fps)=="number" and fps>0 and fps<25
+	if type(ping)~="number" then return "Sem leitura",localLag and "Local" or "Indefinido",localLag and "warn" or "dim",localLag end
+	local jitter=0
+	for i=2,#samples do jitter=jitter+math.abs(samples[i]-samples[i-1]) end
+	if #samples>1 then jitter=jitter/(#samples-1) end
+	local unstable=(loss~=nil and loss>2) or (#samples>=4 and jitter>35)
+	local oscillating=#samples>=4 and jitter>12
+	local networkLag=ping>180 or unstable or oscillating
+	local lag=networkLag and (localLag and "Local e rede" or "Rede") or (localLag and "Local" or (#samples>=4 and (type(fps)=="number" and fps>0 and "Sem sinais" or "Rede OK") or "Medindo"))
+	if unstable then return "Instável",lag,"warn",localLag end
+	if oscillating then return "Oscilando",lag,"warn",localLag end
+	if #samples<4 then return "Medindo",lag,(networkLag or localLag) and "warn" or "dim",localLag end
+	return "Estável",lag,(networkLag or localLag) and "warn" or "good",localLag
 end
 
 function Ext.performanceMetricTiles(parent, labels, top, cols, height)
-    local values={}
-    for i,label in ipairs(labels) do
-        local col=(i-1)%cols
-        local row=math.floor((i-1)/cols)
-        local tile=make("Frame",{Position=UDim2.new(col/cols,12+col*(6-(24+(cols-1)*6)/cols),0,top+row*(height+6)),Size=UDim2.new(1/cols,-(24+(cols-1)*6)/cols,0,height),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=parent},{corner(10)})
-        Ext.performanceReadable(tile)
-        local heading=text({Text=label,TextSize=11,TextScaled=true,TextColor3=C.Sub,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(4,4),Size=UDim2.new(1,-8,0,18),Parent=tile})
-        make("UITextSizeConstraint",{MinTextSize=8,MaxTextSize=11,Parent=heading})
-        values[i]=text({Text="—",Font=F.Bold,TextScaled=true,TextSize=19,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(4,23),Size=UDim2.new(1,-8,0,height-27),Parent=tile})
-        make("UITextSizeConstraint",{MinTextSize=9,MaxTextSize=19,Parent=values[i]})
-    end
-    return values
+	local values={}
+	for i,label in ipairs(labels) do
+		local col=(i-1)%cols
+		local row=math.floor((i-1)/cols)
+		local tile=make("Frame",{Position=UDim2.new(col/cols,12+col*(6-(24+(cols-1)*6)/cols),0,top+row*(height+6)),Size=UDim2.new(1/cols,-(24+(cols-1)*6)/cols,0,height),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=parent},{corner(10)})
+		Ext.performanceReadable(tile)
+		local heading=text({Text=label,TextSize=11,TextScaled=true,TextColor3=C.Sub,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(4,4),Size=UDim2.new(1,-8,0,18),Parent=tile})
+		make("UITextSizeConstraint",{MinTextSize=8,MaxTextSize=11,Parent=heading})
+		values[i]=text({Text="—",Font=F.Bold,TextScaled=true,TextSize=19,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(4,23),Size=UDim2.new(1,-8,0,height-27),Parent=tile})
+		make("UITextSizeConstraint",{MinTextSize=9,MaxTextSize=19,Parent=values[i]})
+	end
+	return values
 end
 
 function Ext.performanceRecentSample(state, stamp, value, now, window, gap)
-    if type(stamp)~="number" or type(value)~="number" or value~=value or value<=0 or value==math.huge or now-stamp>gap then
-        state.items={};state.stamp=nil;return nil,nil,0
-    end
-    if state.stamp and (stamp-state.stamp>gap or stamp<state.stamp) then state.items={} end
-    if state.stamp~=stamp then
-        state.items[#state.items+1]={at=stamp,value=value};state.stamp=stamp
-    end
-    while #state.items>0 and (now-state.items[1].at>window or #state.items>32) do table.remove(state.items,1) end
-    local sum,minimum=0,math.huge
-    for _,item in ipairs(state.items) do sum=sum+item.value;minimum=math.min(minimum,item.value) end
-    local n=#state.items
-    if n==0 then return nil,nil,0 end
-    return sum/n,minimum,n
+	if type(stamp)~="number" or type(value)~="number" or value~=value or value<=0 or value==math.huge or now-stamp>gap then
+		state.items={};state.stamp=nil;return nil,nil,0
+	end
+	if state.stamp and (stamp-state.stamp>gap or stamp<state.stamp) then state.items={} end
+	if state.stamp~=stamp then
+		state.items[#state.items+1]={at=stamp,value=value};state.stamp=stamp
+	end
+	while #state.items>0 and (now-state.items[1].at>window or #state.items>32) do table.remove(state.items,1) end
+	local sum,minimum=0,math.huge
+	for _,item in ipairs(state.items) do sum=sum+item.value;minimum=math.min(minimum,item.value) end
+	local n=#state.items
+	if n==0 then return nil,nil,0 end
+	return sum/n,minimum,n
 end
 local function Row(parent, order, cfg)
-    if parent:GetAttribute("PerformanceGroup") then return Ext.performanceRow(parent,order,cfg) end
+	if parent:GetAttribute("PerformanceGroup") then return Ext.performanceRow(parent,order,cfg) end
 	if parent:GetAttribute("SettingsGroup") then return Ext.settingsRow(parent,order,cfg) end
 	local accent = cfg.accent
 	local hasStatus = cfg.status == true
@@ -9832,10 +9777,10 @@ local function SwitchRow(parent, order, cfg)
 		cfg.statusRight = 176
 	end
 	local r = Row(parent, order, cfg)
-    local perf=parent:GetAttribute("PerformanceGroup")==true
-    local sw = Switch(r.frame, cfg.accent, cfg.initial == true)
-    if perf then sw.frame.AnchorPoint=Vector2.new(1,0);sw.frame.Position=UDim2.new(1,-6,0,8) end
-    r.switch = sw
+	local perf=parent:GetAttribute("PerformanceGroup")==true
+	local sw = Switch(r.frame, cfg.accent, cfg.initial == true)
+	if perf then sw.frame.AnchorPoint=Vector2.new(1,0);sw.frame.Position=UDim2.new(1,-6,0,8) end
+	r.switch = sw
 	if cfg.initial then
 		r.SetOn(true)
 	end
@@ -9873,7 +9818,7 @@ local function SwitchRow(parent, order, cfg)
 		r.stepper = Stepper(r.frame, cfg.stepper, cfg.accent, 16)
 		r.stepper.frame.AnchorPoint = Vector2.new(1, 1)
 		r.stepper.frame.Position = perf and UDim2.new(1,-5,1,-5) or UDim2.new(1, -16, 1, -14)
-        if perf then r.stepper.frame.Size=UDim2.new(1,-10,0,Env.touch and 38 or 34) end
+		if perf then r.stepper.frame.Size=UDim2.new(1,-10,0,Env.touch and 38 or 34) end
 		if cfg.locked and r.stepper.SetLocked then r.stepper.SetLocked(true) end
 	end
 	function r.Set(v)
@@ -10011,7 +9956,6 @@ Ext.universalNav = {
 	{ id = "visual", name = "ESP", glyph = "eye", pic = "eye" },
 	{ id = "movement", name = "Movement", glyph = "move", pic = "move" },
 	{ id = "aim", name = "AIM", glyph = "target", pic = "aim_reticle", sub = "AIM para NPCs · câmera e ferramentas locais." },
-	-- A ordem da barra é visual. Os números já salvos continuam identificando as abas antigas.
 	{ id = "powers", pref = 5, name = "Powers", glyph = "zap", pic = "power_god", sub = "Poderes e proteção local do personagem." },
 	{ id = "waypoints", pref = 6, name = "Waypoints", glyph = "target", pic = "power_waypoint",
 	  sub = Prefs.lang=="en" and "Saved locations on this map" or "Locais salvos neste mapa" },
@@ -10118,6 +10062,12 @@ local Window = make("Frame", {
 	BorderSizePixel = 0,
 	Parent = G.Holder,
 }, { corner(22), stroke(C.Stroke, 1.1, 0.42) })
+local WindowGlow = stroke(C.Peach, 7, 0.86)
+WindowGlow.Parent = Window
+make("UIGradient", { Rotation = 24, Color = G.BRAND, Parent = WindowGlow })
+local WindowRim = stroke(C.White, 1.45, 0.08)
+WindowRim.Parent = Window
+make("UIGradient", { Rotation = 42, Color = G.BRAND, Parent = WindowRim })
 G.Boot.window = Window
 
 G.GlassDimmer.Parent = Window
@@ -10259,7 +10209,7 @@ Ext.run(function()
 		local show=not compact and side.labelsVisible~=false
 		brand.Visible=show
 		edition.Visible=show
-		edition.Text="v"..VERSION
+		edition.Text=RELEASE
 		side.logo.Position=compact and U(.5,0,.5,0) or U(0,41,.5,0)
 		side.toggle.Size=px(52,42)
 		side.toggle.Position=U(.5,0,1,-39)
@@ -11013,7 +10963,6 @@ function Ext.navPill(pill,state,position,size,duration,direction,extra,vertical)
 	local previous=state.animation
 	state.animation=nil
 	if previous then previous:Cancel() end
-	-- Keep the selector rigid. Only the center travels past the destination.
 	if size then pill.Size=size end
 	local goal=table.clone(extra or {})
 	local distance=direction~=0 and duration>0 and 2 or 0
@@ -11305,7 +11254,6 @@ Ext.run(function()
 		if nav then
 			local right = nav.frame.Position.X.Offset + nav.frame.Size.X.Offset + 4
 
-			-- Leave the entire toolbar clickable and use just its empty leading space.
 			addHandle(page,right,G.SUBBAR_TOP,G.SUBBAR_H,tab.id=="visual" and 454 or tab.id=="home" and 112 or 0)
 		end
 		if tab.id ~= "home" then
@@ -11318,84 +11266,82 @@ Ext.run(function()
 	end
 end)
 
--- Fixed-height visual catalogs: only visible cards and a two-row buffer are mounted.
 G.uiCatalogs = {}
 function Ext.refreshUiCatalogs()
-    for _, refresh in pairs(G.uiCatalogs) do refresh() end
+	for _, refresh in pairs(G.uiCatalogs) do refresh() end
 end
 function Ext.virtualUiCatalog(host, pageIndex, scroll, columns, height, gap, factory, emptyHeight)
-    local items, mounted, connections = {}, {}, {}
-    local queued, disposed = false, false
-    local page = G.Pages[pageIndex]
-    local stride = height + gap
-    local function clear()
-        for index, card in pairs(mounted) do
-            card:Destroy()
-            mounted[index] = nil
-        end
-    end
-    local function refresh()
-        if disposed or Destroyed or not host.Parent then return end
-        if not G.isOpen or not Gui.Enabled or G.CurrentTab ~= pageIndex or not page.Visible then
-            clear(); return
-        end
-        if #items == 0 or host.AbsoluteSize.X <= 0 or scroll.AbsoluteSize.Y <= 0 then clear();return end
-        local scale = math.max(.01, G.FitScale.Scale)
-        local top = math.max(scroll.AbsolutePosition.Y, G.Bodies[pageIndex].AbsolutePosition.Y)
-        local bottom = math.min(scroll.AbsolutePosition.Y + scroll.AbsoluteSize.Y,
-            G.Bodies[pageIndex].AbsolutePosition.Y + G.Bodies[pageIndex].AbsoluteSize.Y)
-        local origin = host.AbsolutePosition.Y
-        if bottom <= top or origin >= bottom + 2*stride*scale or origin+host.AbsoluteSize.Y <= top-2*stride*scale then clear(); return end
-        local first = math.max(1, math.floor((top-origin)/scale/stride)-2+1)
-        local last = math.min(math.ceil(#items/columns), math.floor((bottom-origin)/scale/stride)+2+1)
-        local low, high = (first-1)*columns+1, math.min(#items,last*columns)
-        for index, card in pairs(mounted) do
-            if index < low or index > high then card:Destroy(); mounted[index] = nil end
-        end
-        for index = low, high do
-            if not mounted[index] then
-                local row, col = math.floor((index-1)/columns), (index-1)%columns
-                local slot = make("Frame", {Size=UDim2.new(1/columns,-gap*(columns-1)/columns,0,height),
-                    Position=UDim2.new(col/columns,col*gap/columns,0,row*stride),
-                    BackgroundTransparency=1,BorderSizePixel=0,Parent=host})
-                local ok, err = pcall(factory, slot, index, items[index])
-                if ok then mounted[index]=slot else
-                    slot:Destroy()
-                    warn("[Silly Hub / UI catalog] "..tostring(err))
-                    -- Do not continuously retry a broken card while scrolling.
-                    mounted[index]=make("Frame",{BackgroundTransparency=1,Parent=host,Visible=false})
-                end
-            end
-        end
-    end
-    local function queue()
-        if queued or disposed or Destroyed then return end
-        queued=true
-        G.defer(function()
-            queued=false
-            if not disposed then refresh() end
-        end)
-    end
-    local function watch(object, property)
-        connections[#connections+1]=track(object:GetPropertyChangedSignal(property):Connect(queue))
-    end
-    watch(scroll,"CanvasPosition");watch(scroll,"AbsoluteSize")
-    if scroll~=G.Bodies[pageIndex] then watch(G.Bodies[pageIndex],"CanvasPosition");watch(G.Bodies[pageIndex],"AbsoluteSize") end
-    watch(host,"AbsolutePosition");watch(host,"AbsoluteSize");watch(page,"Visible");watch(Gui,"Enabled")
-    G.uiCatalogs[host]=queue
-    connections[#connections+1]=track(host.Destroying:Connect(function()
-        disposed=true; G.uiCatalogs[host]=nil
-        for _, connection in ipairs(connections) do Connections[connection]=nil;connection:Disconnect() end
-        table.clear(connections);table.clear(mounted);table.clear(items)
-    end))
-    local function setItems(newItems)
-        if disposed then return end
-        clear();items=table.clone(newItems)
-        local rows=math.ceil(#items/columns)
-        host.Size=UDim2.new(host.Size.X.Scale,host.Size.X.Offset,0,rows>0 and rows*stride-gap or (emptyHeight or 0))
-        queue()
-    end
-    return {Set=setItems,Refresh=queue}
+	local items, mounted, connections = {}, {}, {}
+	local queued, disposed = false, false
+	local page = G.Pages[pageIndex]
+	local stride = height + gap
+	local function clear()
+		for index, card in pairs(mounted) do
+			card:Destroy()
+			mounted[index] = nil
+		end
+	end
+	local function refresh()
+		if disposed or Destroyed or not host.Parent then return end
+		if not G.isOpen or not Gui.Enabled or G.CurrentTab ~= pageIndex or not page.Visible then
+			clear(); return
+		end
+		if #items == 0 or host.AbsoluteSize.X <= 0 or scroll.AbsoluteSize.Y <= 0 then clear();return end
+		local scale = math.max(.01, G.FitScale.Scale)
+		local top = math.max(scroll.AbsolutePosition.Y, G.Bodies[pageIndex].AbsolutePosition.Y)
+		local bottom = math.min(scroll.AbsolutePosition.Y + scroll.AbsoluteSize.Y,
+			G.Bodies[pageIndex].AbsolutePosition.Y + G.Bodies[pageIndex].AbsoluteSize.Y)
+		local origin = host.AbsolutePosition.Y
+		if bottom <= top or origin >= bottom + 2*stride*scale or origin+host.AbsoluteSize.Y <= top-2*stride*scale then clear(); return end
+		local first = math.max(1, math.floor((top-origin)/scale/stride)-2+1)
+		local last = math.min(math.ceil(#items/columns), math.floor((bottom-origin)/scale/stride)+2+1)
+		local low, high = (first-1)*columns+1, math.min(#items,last*columns)
+		for index, card in pairs(mounted) do
+			if index < low or index > high then card:Destroy(); mounted[index] = nil end
+		end
+		for index = low, high do
+			if not mounted[index] then
+				local row, col = math.floor((index-1)/columns), (index-1)%columns
+				local slot = make("Frame", {Size=UDim2.new(1/columns,-gap*(columns-1)/columns,0,height),
+					Position=UDim2.new(col/columns,col*gap/columns,0,row*stride),
+					BackgroundTransparency=1,BorderSizePixel=0,Parent=host})
+				local ok, err = pcall(factory, slot, index, items[index])
+				if ok then mounted[index]=slot else
+					slot:Destroy()
+					warn("[Silly Hub / UI catalog] "..tostring(err))
+					mounted[index]=make("Frame",{BackgroundTransparency=1,Parent=host,Visible=false})
+				end
+			end
+		end
+	end
+	local function queue()
+		if queued or disposed or Destroyed then return end
+		queued=true
+		G.defer(function()
+			queued=false
+			if not disposed then refresh() end
+		end)
+	end
+	local function watch(object, property)
+		connections[#connections+1]=track(object:GetPropertyChangedSignal(property):Connect(queue))
+	end
+	watch(scroll,"CanvasPosition");watch(scroll,"AbsoluteSize")
+	if scroll~=G.Bodies[pageIndex] then watch(G.Bodies[pageIndex],"CanvasPosition");watch(G.Bodies[pageIndex],"AbsoluteSize") end
+	watch(host,"AbsolutePosition");watch(host,"AbsoluteSize");watch(page,"Visible");watch(Gui,"Enabled")
+	G.uiCatalogs[host]=queue
+	connections[#connections+1]=track(host.Destroying:Connect(function()
+		disposed=true; G.uiCatalogs[host]=nil
+		for _, connection in ipairs(connections) do Connections[connection]=nil;connection:Disconnect() end
+		table.clear(connections);table.clear(mounted);table.clear(items)
+	end))
+	local function setItems(newItems)
+		if disposed then return end
+		clear();items=table.clone(newItems)
+		local rows=math.ceil(#items/columns)
+		host.Size=UDim2.new(host.Size.X.Scale,host.Size.X.Offset,0,rows>0 and rows*stride-gap or (emptyHeight or 0))
+		queue()
+	end
+	return {Set=setItems,Refresh=queue}
 end
 
 G.pageBuilders = {}
@@ -11494,11 +11440,11 @@ function G.mountPage(i)
 	G.pageBuilders[i] = nil
 	local isolated = G.isolatedUiPages[i]
 	local body=G.Bodies[i]
-    local visualSteppers
-    if i == G.TI.visual then
-        visualSteppers={}
-        for _,opt in ipairs(G.VISUAL_OPTIONS) do visualSteppers[opt]={stepper=opt.stepper} end
-    end
+	local visualSteppers
+	if i == G.TI.visual then
+		visualSteppers={}
+		for _,opt in ipairs(G.VISUAL_OPTIONS) do visualSteppers[opt]={stepper=opt.stepper} end
+	end
 	local start = os.clock()
 	local ok=G.buildUI(i,body,build)
 	if Destroyed then return end
@@ -11508,17 +11454,17 @@ function G.mountPage(i)
 	end
 	if not ok then
 		if i == G.TI.config and G.ConfigRows then table.clear(G.ConfigRows) end
-        if i == G.TI.visual then
-            for opt, snapshot in pairs(visualSteppers or {}) do opt.stepper=snapshot.stepper end
-            Ext.shotSection,Ext.shotModeSeg,Ext.shotHoldStepper,Ext.shotHideStepper=nil,nil,nil,nil
-            Ext.rebuildGallery,Ext.cancelStudioComparison=nil,nil
+		if i == G.TI.visual then
+			for opt, snapshot in pairs(visualSteppers or {}) do opt.stepper=snapshot.stepper end
+			Ext.shotSection,Ext.shotModeSeg,Ext.shotHoldStepper,Ext.shotHideStepper=nil,nil,nil,nil
+			Ext.rebuildGallery,Ext.cancelStudioComparison=nil,nil
 			Ext.leaveStudio,Ext.openStudioPrint=nil,nil
 			Ext.openStudioTime=nil
-        end
+		end
 		if Ext.OnShow then Ext.OnShow[i] = nil end
-        if Ext.TabEnter then Ext.TabEnter[i]=nil end
-        if G.Refreshers then G.Refreshers[i]=nil end
-        if G.TabTick then G.TabTick[i]=nil end
+		if Ext.TabEnter then Ext.TabEnter[i]=nil end
+		if G.Refreshers then G.Refreshers[i]=nil end
+		if G.TabTick then G.TabTick[i]=nil end
 	end
 	return ok
 end
@@ -11923,7 +11869,7 @@ Ext.run(function()
 	end
 	function Ext.setMM2OnlyMode(enabled)
 		enabled=enabled==true
-        if enabled and not G.IsMM2 then return end
+		if enabled and not G.IsMM2 then return end
 		if Destroyed or modeMotion or G.MM2Only==enabled then return end
 		if G.Boot.intro and Ext.cancelStartupIntro then Ext.cancelStartupIntro() end
 		Ext.cancelNavContent()
@@ -12005,10 +11951,10 @@ function G.addRefresh(tab, fn)
 end
 function G.refreshPage()
 	if not G.isOpen or not Gui.Enabled then return end
-    local page=G.CurrentTab
+	local page=G.CurrentTab
 	for _, fn in ipairs(G.Refreshers[page] or {}) do
 		G.uiCall(fn)
-    end
+	end
 end
 
 local function optionRow(parent, order, opt, accent, onToggle)
@@ -12031,10 +11977,10 @@ local function optionRow(parent, order, opt, accent, onToggle)
 			index = opt.choiceIndex,
 			fmt = opt.fmt,
 			onChange = function(v, i)
-                if G.benchmarkActive and table.find(OPTIONS,opt) then
-                    if opt.stepper then opt.stepper.Set(opt.choiceIndex,true) end
-                    toast("Cancele o benchmark primeiro",C.Warn);return
-                end
+				if G.benchmarkActive and table.find(OPTIONS,opt) then
+					if opt.stepper then opt.stepper.Set(opt.choiceIndex,true) end
+					toast("Cancele o benchmark primeiro",C.Warn);return
+				end
 				opt.choiceIndex = i
 				if opt.onChoice then
 					opt.onChoice(v)
@@ -12053,42 +11999,40 @@ end
 
 local MOVEMENT_DEFAULTS = { speed = 50, flySpeed = 60, cflySpeed = 60, airSpeed = 24, jumpPower = 50, gravity = 196.2, hipHeight = 2, spinSpeed = 180 }
 local MOVEMENT_LIMITS = {
-    speed = {16, 1000, 1}, flySpeed = {10, 1000, 1}, cflySpeed = {10, 1000, 1},
-    airSpeed = {10, 1000, 1}, jumpPower = {0, 1000, 1}, gravity = {0, 1000, 0.1},
-    hipHeight = {0, 1000, 0.1}, spinSpeed = {0, 1000, 1},
+	speed = {16, 1000, 1}, flySpeed = {10, 1000, 1}, cflySpeed = {10, 1000, 1},
+	airSpeed = {10, 1000, 1}, jumpPower = {0, 1000, 1}, gravity = {0, 1000, 0.1},
+	hipHeight = {0, 1000, 0.1}, spinSpeed = {0, 1000, 1},
 }
--- Both pages share validation and implementation, never mutable configuration.
 function Ext.applyMovementValues(destination, source, options)
-    if type(source) ~= "table" then return end
-    for key, limits in pairs(MOVEMENT_LIMITS) do
-        local value = source[key]
-        if type(value) == "number" and value == value and math.abs(value) < math.huge then
-            local step = limits[3]
-            local nextValue = math.floor(math.clamp(value, limits[1], limits[2]) / step + 0.5) * step
-            if step < 1 then nextValue = math.floor(nextValue * 10 + 0.5) / 10 end
-            if destination[key] ~= nextValue then
-                destination[key] = nextValue
-                if options then
-                    for _, opt in ipairs(options) do
-                        if opt.valueKey == key and opt.onValueChanged then opt.onValueChanged(nextValue) end
-                    end
-                end
-            end
-        end
-    end
+	if type(source) ~= "table" then return end
+	for key, limits in pairs(MOVEMENT_LIMITS) do
+		local value = source[key]
+		if type(value) == "number" and value == value and math.abs(value) < math.huge then
+			local step = limits[3]
+			local nextValue = math.floor(math.clamp(value, limits[1], limits[2]) / step + 0.5) * step
+			if step < 1 then nextValue = math.floor(nextValue * 10 + 0.5) / 10 end
+			if destination[key] ~= nextValue then
+				destination[key] = nextValue
+				if options then
+					for _, opt in ipairs(options) do
+						if opt.valueKey == key and opt.onValueChanged then opt.onValueChanged(nextValue) end
+					end
+				end
+			end
+		end
+	end
 end
 Ext.mv = table.clone(MOVEMENT_DEFAULTS)
 Ext.mm2mv = table.clone(MOVEMENT_DEFAULTS)
 local savedMovement = G.SaveData and G.SaveData.movementValues
 Ext.applyMovementValues(Ext.mv, savedMovement)
--- Migrate the previous shared slider values once; subsequently MM2 saves separately.
 Ext.applyMovementValues(Ext.mm2mv, G.SaveData and G.SaveData.mm2MovementValues or savedMovement)
 
 local function movementId(scope, key)
-    if scope ~= "murder" then return key end
-    if key == "mv_bhop" then return "mm2_bhop" end
-    if key == "mv_airmove" then return "mm2_airmove" end
-    return "mm2_" .. key
+	if scope ~= "murder" then return key end
+	if key == "mv_bhop" then return "mm2_bhop" end
+	if key == "mv_airmove" then return "mm2_airmove" end
+	return "mm2_" .. key
 end
 
 function Ext.mvVelocity(look, right, x, y, z, speed)
@@ -12100,56 +12044,56 @@ function Ext.mvVelocity(look, right, x, y, z, speed)
 end
 
 local function createMovementRuntime(scope)
-    local murder = scope == "murder"
-    local mv = murder and Ext.mm2mv or Ext.mv
-    local function idOf(key) return movementId(scope, key) end
+	local murder = scope == "murder"
+	local mv = murder and Ext.mm2mv or Ext.mv
+	local function idOf(key) return movementId(scope, key) end
 	local function myHum()
 		local ch = LocalPlayer.Character
 		return ch and ch:FindFirstChildOfClass("Humanoid")
 	end
 
-    local WS={conn=nil,orig=setmetatable({},{__mode="k"}),lastHum=nil,lastValue=nil}
-    local function wsStep(force)
-        local hum=myHum()
-        if not hum or hum.Health<=0 then WS.lastHum=nil; return end
-        local loop=G.ById[idOf("mv_speed")].choiceIndex==2
-        if not force and not loop and WS.lastHum==hum and WS.lastValue==mv.speed then return end
-        if WS.orig[hum]==nil then WS.orig[hum]=hum.WalkSpeed end
-        if hum.WalkSpeed~=mv.speed then hum.WalkSpeed=mv.speed end
-        WS.lastHum,WS.lastValue=hum,mv.speed
-    end
-    local function wsBind(ch)
-        if WS.child then WS.child:Disconnect();WS.child=nil end
-        if WS.health then WS.health:Disconnect();WS.health=nil end
-        local function bindHum(h)
-            if WS.health then WS.health:Disconnect();WS.health=nil end
-            if h.Health<=0 then
-                WS.health=h.HealthChanged:Connect(function(v)
-                    if v>0 and LocalPlayer.Character==ch and Active[idOf("mv_speed")] then
-                        wsStep(true);if WS.health then WS.health:Disconnect();WS.health=nil end
-                    end
-                end)
-            else wsStep(true) end
-        end
-        if ch then
-            WS.child=ch.ChildAdded:Connect(function(x) if x:IsA("Humanoid") and Active[idOf("mv_speed")] then bindHum(x) end end)
-            local h=ch:FindFirstChildOfClass("Humanoid");if h then bindHum(h) end
-        end
-    end
-    local function wsSync()
-        if WS.conn then WS.conn:Disconnect();WS.conn=nil end
-        if G.ById[idOf("mv_speed")].choiceIndex==2 then WS.conn=RunService.Heartbeat:Connect(function() wsStep(false) end) end
-    end
-    local function wsOn()
-        if WS.respawn then return true end
-        WS.respawn=LocalPlayer.CharacterAdded:Connect(wsBind)
-        wsBind(LocalPlayer.Character);wsSync();return true
-    end
-    local function wsOff()
-        for _,key in ipairs({"conn","respawn","child","health"}) do if WS[key] then WS[key]:Disconnect();WS[key]=nil end end
-        for hum,old in pairs(WS.orig) do pcall(function() hum.WalkSpeed=old end) end
-        table.clear(WS.orig);WS.lastHum=nil;WS.lastValue=nil
-    end
+	local WS={conn=nil,orig=setmetatable({},{__mode="k"}),lastHum=nil,lastValue=nil}
+	local function wsStep(force)
+		local hum=myHum()
+		if not hum or hum.Health<=0 then WS.lastHum=nil; return end
+		local loop=G.ById[idOf("mv_speed")].choiceIndex==2
+		if not force and not loop and WS.lastHum==hum and WS.lastValue==mv.speed then return end
+		if WS.orig[hum]==nil then WS.orig[hum]=hum.WalkSpeed end
+		if hum.WalkSpeed~=mv.speed then hum.WalkSpeed=mv.speed end
+		WS.lastHum,WS.lastValue=hum,mv.speed
+	end
+	local function wsBind(ch)
+		if WS.child then WS.child:Disconnect();WS.child=nil end
+		if WS.health then WS.health:Disconnect();WS.health=nil end
+		local function bindHum(h)
+			if WS.health then WS.health:Disconnect();WS.health=nil end
+			if h.Health<=0 then
+				WS.health=h.HealthChanged:Connect(function(v)
+					if v>0 and LocalPlayer.Character==ch and Active[idOf("mv_speed")] then
+						wsStep(true);if WS.health then WS.health:Disconnect();WS.health=nil end
+					end
+				end)
+			else wsStep(true) end
+		end
+		if ch then
+			WS.child=ch.ChildAdded:Connect(function(x) if x:IsA("Humanoid") and Active[idOf("mv_speed")] then bindHum(x) end end)
+			local h=ch:FindFirstChildOfClass("Humanoid");if h then bindHum(h) end
+		end
+	end
+	local function wsSync()
+		if WS.conn then WS.conn:Disconnect();WS.conn=nil end
+		if G.ById[idOf("mv_speed")].choiceIndex==2 then WS.conn=RunService.Heartbeat:Connect(function() wsStep(false) end) end
+	end
+	local function wsOn()
+		if WS.respawn then return true end
+		WS.respawn=LocalPlayer.CharacterAdded:Connect(wsBind)
+		wsBind(LocalPlayer.Character);wsSync();return true
+	end
+	local function wsOff()
+		for _,key in ipairs({"conn","respawn","child","health"}) do if WS[key] then WS[key]:Disconnect();WS[key]=nil end end
+		for hum,old in pairs(WS.orig) do pcall(function() hum.WalkSpeed=old end) end
+		table.clear(WS.orig);WS.lastHum=nil;WS.lastValue=nil
+	end
 
 	local FLY = { conns = {}, objs = {}, hum = nil, root = nil, lv = nil, ao = nil, prev = nil, controls = nil }
 	local function flyControls()
@@ -12394,220 +12338,211 @@ local function createMovementRuntime(scope)
 		return true
 	end
 
-    -- A single per-character collision owner. All internal state lives inside this
-    -- closure so the large Movement bootstrap does not gain more local registers.
-    local CLIP=(function()
-        local state={enabled=false,paused=false,char=nil,parts={},
-            charAdded=nil,charRemoving=nil,descAdded=nil,descRemoving=nil,step=nil,pending=nil}
+	local CLIP=(function()
+		local state={enabled=false,paused=false,char=nil,parts={},
+			charAdded=nil,charRemoving=nil,descAdded=nil,descRemoving=nil,step=nil,pending=nil}
 
-        local function disconnect(conn)
-            if conn then conn:Disconnect() end
-        end
-        local function eligible(part,char)
-            if not char or not part:IsA("BasePart") then return false end
-            local node=part.Parent
-            while node and node~=char do
-                if node:IsA("Tool") or node:IsA("Accessory") then return false end
-                node=node.Parent
-            end
-            return node==char
-        end
-        local function paused()
-            return G.MurderMotion.fling or G.MurderMotion.recovering or G.MM2FarmNoClip==true
-        end
-        local function setCollision(part,value)
-            local ok,err=pcall(function()
-                if part.Parent and part.CanCollide~=value then part.CanCollide=value end
-            end)
-            if not ok then
-                if state.lastError~=err then warn("[SillyHub / NoClip] "..tostring(err)) end
-                state.lastError=err
-            end
-        end
-        local function restorePart(part,record)
-            -- Do not overwrite a collision property currently owned by MM2 Farm.
-            if G.MM2FarmNoClip and G.MM2FarmCollision and G.MM2FarmCollision[part] then return end
-            if part.Parent and record.original~=nil and part.CanCollide==false then
-                setCollision(part,record.original)
-            end
-        end
-        local function releaseSet(parts)
-            for part,record in pairs(parts) do
-                disconnect(record.watch);record.watch=nil
-                restorePart(part,record)
-                parts[part]=nil
-            end
-        end
-        local function cancelPending()
-            local pending=state.pending
-            if pending then
-                state.pending=nil
-                releaseSet(pending.parts)
-            end
-        end
-        local function touchingWall(char)
-            local root=char and char:FindFirstChild("HumanoidRootPart")
-            if not (root and root:IsA("BasePart") and root.Parent) then return false end
-            local ok,found=pcall(function()
-                local params=OverlapParams.new()
-                params.FilterType=Enum.RaycastFilterType.Exclude
-                params.FilterDescendantsInstances={char}
-                params.MaxParts=18
-                return Workspace:GetPartBoundsInBox(root.CFrame,root.Size*0.72,params)
-            end)
-            if not ok then return false end
-            for _,p in ipairs(found) do
-                if p.CanCollide then return true end
-            end
-            return false
-        end
-        local function apply(part,record)
-            if not state.enabled or state.paused or not eligible(part,state.char) then return end
-            if part.CanCollide then setCollision(part,false) end
-        end
-        local function connectWatch(part,record)
-            disconnect(record.watch);record.watch=nil
-            local choice=G.ById[idOf("mv_noclip")].choiceIndex
-            -- Always observe external changes for accurate restoration. Only
-            -- Events/Hybrid reapply immediately; Physics waits for PreSimulation.
-            record.watch=part:GetPropertyChangedSignal("CanCollide"):Connect(function()
-                if state.parts[part]~=record or not part.CanCollide then return end
-                record.original=true
-                if choice~=1 then apply(part,record) end
-            end)
-        end
-        local function addPart(part)
-            if not eligible(part,state.char) or state.parts[part] then return end
-            local original=part.CanCollide
-            -- When Farm already owns a part, use its pre-Farm value as the baseline.
-            if G.MM2FarmNoClip and G.MM2FarmCollision and G.MM2FarmCollision[part] then original=true end
-            local record={original=original}
-            state.parts[part]=record
-            connectWatch(part,record)
-            apply(part,record)
-        end
-        local function removePart(part)
-            local rec=state.parts[part]
-            if not rec then return end
-            disconnect(rec.watch);rec.watch=nil
-            restorePart(part,rec)
-            state.parts[part]=nil
-        end
-        local function unbind()
-            disconnect(state.descAdded);disconnect(state.descRemoving)
-            state.descAdded=nil;state.descRemoving=nil
-            local parts=state.parts
-            state.parts={}
-            state.char=nil
-            releaseSet(parts)
-        end
-        local function bind(char)
-            if state.char==char then return end
-            unbind()
-            if not char then return end
-            state.char=char
-            state.descAdded=char.DescendantAdded:Connect(addPart)
-            state.descRemoving=char.DescendantRemoving:Connect(removePart)
-            for _,part in ipairs(char:GetDescendants()) do addPart(part) end
-        end
-        local function setStep()
-            disconnect(state.step);state.step=nil
-            local choice=G.ById[idOf("mv_noclip")].choiceIndex
-            if choice==1 or choice==3 then
-                state.step=RunService.PreSimulation:Connect(function()
-                    if not state.enabled or state.paused or Destroyed then return end
-                    for part,rec in pairs(state.parts) do
-                        if eligible(part,state.char) then apply(part,rec) else removePart(part) end
-                    end
-                end)
-            end
-        end
-        local function sync()
-            if not state.enabled then return end
-            local shouldPause=paused()
-            if state.paused==shouldPause then return end
-            state.paused=shouldPause
-            for part,rec in pairs(state.parts) do
-                if shouldPause then restorePart(part,rec) else apply(part,rec) end
-            end
-        end
-        local function on()
-            cancelPending()
-            if state.enabled then
-                -- Mode changes preserve the original CanCollide snapshots.
-                for part,rec in pairs(state.parts) do connectWatch(part,rec) end
-                setStep();sync()
-                return true
-            end
-            state.enabled=true
-            state.paused=paused()
-            state.charAdded=LocalPlayer.CharacterAdded:Connect(function(char)
-                if state.enabled then bind(char) end
-            end)
-            state.charRemoving=LocalPlayer.CharacterRemoving:Connect(function(char)
-                if state.char==char then unbind() end
-            end)
-            bind(LocalPlayer.Character)
-            setStep()
-            return true
-        end
-        local function off()
-            if not state.enabled then cancelPending();return end
-            state.enabled=false
-            disconnect(state.step);disconnect(state.charAdded);disconnect(state.charRemoving)
-            state.step=nil;state.charAdded=nil;state.charRemoving=nil
-            disconnect(state.descAdded);disconnect(state.descRemoving)
-            state.descAdded=nil;state.descRemoving=nil
-            local parts=state.parts
-            local char=state.char
-            state.parts={};state.char=nil
-            if not Destroyed and not state.paused and not G.MM2FarmNoClip and touchingWall(char) then
-                -- Give the player a short window to exit a wall before restoring
-                -- collisions. This is bounded: the toggle never leaves an endless noclip.
-                local pending={parts=parts,char=char}
-                state.pending=pending
-                G.spawn(function()
-                    local deadline=os.clock()+0.65
-                    while state.pending==pending and not Destroyed and os.clock()<deadline
-                        and LocalPlayer.Character==char and touchingWall(char) do
-                        RunService.Heartbeat:Wait()
-                    end
-                    if state.pending==pending then state.pending=nil;releaseSet(parts) end
-                end)
-            else
-                releaseSet(parts)
-            end
-            state.paused=false
-        end
-        local function reconfigure()
-            if state.enabled then on() end
-        end
-        return {on=on,off=off,sync=sync,reconfigure=reconfigure}
-    end)()
-    G.movementNoClipSync = G.movementNoClipSync or {}
-    G.movementNoClipSync[scope] = CLIP.sync
-    G.syncNoClipOwnership = function()
-        for _, sync in pairs(G.movementNoClipSync) do sync() end
-    end
+		local function disconnect(conn)
+			if conn then conn:Disconnect() end
+		end
+		local function eligible(part,char)
+			if not char or not part:IsA("BasePart") then return false end
+			local node=part.Parent
+			while node and node~=char do
+				if node:IsA("Tool") or node:IsA("Accessory") then return false end
+				node=node.Parent
+			end
+			return node==char
+		end
+		local function paused()
+			return G.MurderMotion.fling or G.MurderMotion.recovering or G.MM2FarmNoClip==true
+		end
+		local function setCollision(part,value)
+			local ok,err=pcall(function()
+				if part.Parent and part.CanCollide~=value then part.CanCollide=value end
+			end)
+			if not ok then
+				if state.lastError~=err then warn("[SillyHub / NoClip] "..tostring(err)) end
+				state.lastError=err
+			end
+		end
+		local function restorePart(part,record)
+			if G.MM2FarmNoClip and G.MM2FarmCollision and G.MM2FarmCollision[part] then return end
+			if part.Parent and record.original~=nil and part.CanCollide==false then
+				setCollision(part,record.original)
+			end
+		end
+		local function releaseSet(parts)
+			for part,record in pairs(parts) do
+				disconnect(record.watch);record.watch=nil
+				restorePart(part,record)
+				parts[part]=nil
+			end
+		end
+		local function cancelPending()
+			local pending=state.pending
+			if pending then
+				state.pending=nil
+				releaseSet(pending.parts)
+			end
+		end
+		local function touchingWall(char)
+			local root=char and char:FindFirstChild("HumanoidRootPart")
+			if not (root and root:IsA("BasePart") and root.Parent) then return false end
+			local ok,found=pcall(function()
+				local params=OverlapParams.new()
+				params.FilterType=Enum.RaycastFilterType.Exclude
+				params.FilterDescendantsInstances={char}
+				params.MaxParts=18
+				return Workspace:GetPartBoundsInBox(root.CFrame,root.Size*0.72,params)
+			end)
+			if not ok then return false end
+			for _,p in ipairs(found) do
+				if p.CanCollide then return true end
+			end
+			return false
+		end
+		local function apply(part,record)
+			if not state.enabled or state.paused or not eligible(part,state.char) then return end
+			if part.CanCollide then setCollision(part,false) end
+		end
+		local function connectWatch(part,record)
+			disconnect(record.watch);record.watch=nil
+			local choice=G.ById[idOf("mv_noclip")].choiceIndex
+			record.watch=part:GetPropertyChangedSignal("CanCollide"):Connect(function()
+				if state.parts[part]~=record or not part.CanCollide then return end
+				record.original=true
+				if choice~=1 then apply(part,record) end
+			end)
+		end
+		local function addPart(part)
+			if not eligible(part,state.char) or state.parts[part] then return end
+			local original=part.CanCollide
+			if G.MM2FarmNoClip and G.MM2FarmCollision and G.MM2FarmCollision[part] then original=true end
+			local record={original=original}
+			state.parts[part]=record
+			connectWatch(part,record)
+			apply(part,record)
+		end
+		local function removePart(part)
+			local rec=state.parts[part]
+			if not rec then return end
+			disconnect(rec.watch);rec.watch=nil
+			restorePart(part,rec)
+			state.parts[part]=nil
+		end
+		local function unbind()
+			disconnect(state.descAdded);disconnect(state.descRemoving)
+			state.descAdded=nil;state.descRemoving=nil
+			local parts=state.parts
+			state.parts={}
+			state.char=nil
+			releaseSet(parts)
+		end
+		local function bind(char)
+			if state.char==char then return end
+			unbind()
+			if not char then return end
+			state.char=char
+			state.descAdded=char.DescendantAdded:Connect(addPart)
+			state.descRemoving=char.DescendantRemoving:Connect(removePart)
+			for _,part in ipairs(char:GetDescendants()) do addPart(part) end
+		end
+		local function setStep()
+			disconnect(state.step);state.step=nil
+			local choice=G.ById[idOf("mv_noclip")].choiceIndex
+			if choice==1 or choice==3 then
+				state.step=RunService.PreSimulation:Connect(function()
+					if not state.enabled or state.paused or Destroyed then return end
+					for part,rec in pairs(state.parts) do
+						if eligible(part,state.char) then apply(part,rec) else removePart(part) end
+					end
+				end)
+			end
+		end
+		local function sync()
+			if not state.enabled then return end
+			local shouldPause=paused()
+			if state.paused==shouldPause then return end
+			state.paused=shouldPause
+			for part,rec in pairs(state.parts) do
+				if shouldPause then restorePart(part,rec) else apply(part,rec) end
+			end
+		end
+		local function on()
+			cancelPending()
+			if state.enabled then
+				for part,rec in pairs(state.parts) do connectWatch(part,rec) end
+				setStep();sync()
+				return true
+			end
+			state.enabled=true
+			state.paused=paused()
+			state.charAdded=LocalPlayer.CharacterAdded:Connect(function(char)
+				if state.enabled then bind(char) end
+			end)
+			state.charRemoving=LocalPlayer.CharacterRemoving:Connect(function(char)
+				if state.char==char then unbind() end
+			end)
+			bind(LocalPlayer.Character)
+			setStep()
+			return true
+		end
+		local function off()
+			if not state.enabled then cancelPending();return end
+			state.enabled=false
+			disconnect(state.step);disconnect(state.charAdded);disconnect(state.charRemoving)
+			state.step=nil;state.charAdded=nil;state.charRemoving=nil
+			disconnect(state.descAdded);disconnect(state.descRemoving)
+			state.descAdded=nil;state.descRemoving=nil
+			local parts=state.parts
+			local char=state.char
+			state.parts={};state.char=nil
+			if not Destroyed and not state.paused and not G.MM2FarmNoClip and touchingWall(char) then
+				local pending={parts=parts,char=char}
+				state.pending=pending
+				G.spawn(function()
+					local deadline=os.clock()+0.65
+					while state.pending==pending and not Destroyed and os.clock()<deadline
+						and LocalPlayer.Character==char and touchingWall(char) do
+						RunService.Heartbeat:Wait()
+					end
+					if state.pending==pending then state.pending=nil;releaseSet(parts) end
+				end)
+			else
+				releaseSet(parts)
+			end
+			state.paused=false
+		end
+		local function reconfigure()
+			if state.enabled then on() end
+		end
+		return {on=on,off=off,sync=sync,reconfigure=reconfigure}
+	end)()
+	G.movementNoClipSync = G.movementNoClipSync or {}
+	G.movementNoClipSync[scope] = CLIP.sync
+	G.syncNoClipOwnership = function()
+		for _, sync in pairs(G.movementNoClipSync) do sync() end
+	end
 
 	local syncMovementHeartbeat
 	local EXTRA = { hop=false, air=false, char=nil, lastHop=-math.huge, held={}, inputs={}, airApplied=false }
 	local function extraStep(dt, ch, hum)
-        if G.MurderMotion.fling or G.MurderMotion.gunPickup then
-            EXTRA.airApplied=false
-            return
-        end
+		if G.MurderMotion.fling or G.MurderMotion.gunPickup then
+			EXTRA.airApplied=false
+			return
+		end
 		if EXTRA.char~=ch then
 			EXTRA.char=ch
 			EXTRA.lastHop=-math.huge
-            EXTRA.airApplied=false
+			EXTRA.airApplied=false
 		end
 		if Destroyed or not ch or Active[idOf("mv_fly")] or Active[idOf("mv_cfly")] then return end
 		if UserInputService:GetFocusedTextBox() then return end
 		if not hum or hum.PlatformStand or hum.Sit then return end
 		local grounded=hum.FloorMaterial~=Enum.Material.Air
 		if grounded then EXTRA.airApplied=false end
-        if (grounded and not EXTRA.hop) or (not grounded and not EXTRA.air) then return end
+		if (grounded and not EXTRA.hop) or (not grounded and not EXTRA.air) then return end
 		local state=hum:GetState()
 		if grounded then
 			if state~=Enum.HumanoidStateType.Running and state~=Enum.HumanoidStateType.Landed then return end
@@ -12620,15 +12555,15 @@ local function createMovementRuntime(scope)
 		if magnitude<0.05 then return end
 		if magnitude>1 then flat=flat.Unit end
 		if grounded then
-            if G.ById[idOf("mv_bhop")].choiceIndex==2 then
-                local held=UserInputService:IsKeyDown(Enum.KeyCode.Space)
-                local padOK,padHeld=pcall(UserInputService.IsGamepadButtonDown,UserInputService,Enum.UserInputType.Gamepad1,Enum.KeyCode.ButtonA)
-                held=held or (padOK and padHeld)
-                for input in pairs(EXTRA.held) do
-                    if input.UserInputState==Enum.UserInputState.End or input.UserInputState==Enum.UserInputState.Cancel then EXTRA.held[input]=nil else held=true end
-                end
-                if not held then return end
-            end
+			if G.ById[idOf("mv_bhop")].choiceIndex==2 then
+				local held=UserInputService:IsKeyDown(Enum.KeyCode.Space)
+				local padOK,padHeld=pcall(UserInputService.IsGamepadButtonDown,UserInputService,Enum.UserInputType.Gamepad1,Enum.KeyCode.ButtonA)
+				held=held or (padOK and padHeld)
+				for input in pairs(EXTRA.held) do
+					if input.UserInputState==Enum.UserInputState.End or input.UserInputState==Enum.UserInputState.Cancel then EXTRA.held[input]=nil else held=true end
+				end
+				if not held then return end
+			end
 			local now=os.clock()
 			if now-EXTRA.lastHop>=0.14 and hum:GetStateEnabled(Enum.HumanoidStateType.Jumping) then
 				EXTRA.lastHop=now
@@ -12637,12 +12572,12 @@ local function createMovementRuntime(scope)
 			return
 		end
 		local loop=G.ById[idOf("mv_airmove")].choiceIndex==2
-        if not loop and EXTRA.airApplied then return end
-        local v=root.AssemblyLinearVelocity
+		if not loop and EXTRA.airApplied then return end
+		local v=root.AssemblyLinearVelocity
 		local target=flat*mv.airSpeed
 
 		local alpha=loop and (1-math.exp(-18*math.clamp(dt,0,0.1))) or 1
-        EXTRA.airApplied=true
+		EXTRA.airApplied=true
 		local x=v.X+(target.X-v.X)*alpha
 		local z=v.Z+(target.Z-v.Z)*alpha
 		if math.abs(target.X-v.X)>0.01 or math.abs(target.Z-v.Z)>0.01 then
@@ -12652,15 +12587,15 @@ local function createMovementRuntime(scope)
 	local function extraSet(key,on)
 		EXTRA[key]=on
 		if key=="hop" then
-            EXTRA.lastHop=-math.huge
-            for _,c in ipairs(EXTRA.inputs) do c:Disconnect() end
-            table.clear(EXTRA.inputs);table.clear(EXTRA.held)
-            if on then
-                table.insert(EXTRA.inputs,UserInputService.InputBegan:Connect(function(input) if jumpInput(input) and not UserInputService:GetFocusedTextBox() then EXTRA.held[input]=true end end))
-                table.insert(EXTRA.inputs,UserInputService.InputEnded:Connect(function(input) EXTRA.held[input]=nil end))
-                table.insert(EXTRA.inputs,UserInputService.WindowFocusReleased:Connect(function() table.clear(EXTRA.held) end))
-            end
-        elseif key=="air" then EXTRA.airApplied=false end
+			EXTRA.lastHop=-math.huge
+			for _,c in ipairs(EXTRA.inputs) do c:Disconnect() end
+			table.clear(EXTRA.inputs);table.clear(EXTRA.held)
+			if on then
+				table.insert(EXTRA.inputs,UserInputService.InputBegan:Connect(function(input) if jumpInput(input) and not UserInputService:GetFocusedTextBox() then EXTRA.held[input]=true end end))
+				table.insert(EXTRA.inputs,UserInputService.InputEnded:Connect(function(input) EXTRA.held[input]=nil end))
+				table.insert(EXTRA.inputs,UserInputService.WindowFocusReleased:Connect(function() table.clear(EXTRA.held) end))
+			end
+		elseif key=="air" then EXTRA.airApplied=false end
 		if not EXTRA.hop and not EXTRA.air then
 			EXTRA.char=nil
 			EXTRA.lastHop=-math.huge
@@ -12767,38 +12702,38 @@ local function createMovementRuntime(scope)
 		function(hum, value) if math.abs(hum.HipHeight - value) > 0.00001 then hum.HipHeight = value end end,
 		function(hum, original) hum.HipHeight = original end)
 
-    local SPIN={conn=nil,hum=nil,original=nil}
-    local function spinRelease()
-        if SPIN.hum and SPIN.original~=nil then pcall(function() SPIN.hum.AutoRotate=SPIN.original end) end
-        SPIN.hum,SPIN.original=nil,nil
-    end
-    local function spinOn()
-        if SPIN.conn then return true end
-        SPIN.conn=RunService.Heartbeat:Connect(function(dt)
-            local ch=LocalPlayer.Character;local hum=myHum();local root=ch and ch:FindFirstChild("HumanoidRootPart")
-            if not hum or hum.Health<=0 or not root or root.Anchored or Active[idOf("mv_fly")] or Active[idOf("mv_cfly")] or G.MurderMotion.fling or G.MurderMotion.gunPickup then spinRelease();return end
-            if SPIN.hum~=hum then spinRelease();SPIN.hum=hum;SPIN.original=hum.AutoRotate end
-            hum.AutoRotate=false
-            root.CFrame=root.CFrame*CFrame.Angles(0,math.rad(mv.spinSpeed)*math.clamp(dt,0,.1),0)
-        end)
-        return true
-    end
-    local function spinOff() if SPIN.conn then SPIN.conn:Disconnect();SPIN.conn=nil end;spinRelease() end
+	local SPIN={conn=nil,hum=nil,original=nil}
+	local function spinRelease()
+		if SPIN.hum and SPIN.original~=nil then pcall(function() SPIN.hum.AutoRotate=SPIN.original end) end
+		SPIN.hum,SPIN.original=nil,nil
+	end
+	local function spinOn()
+		if SPIN.conn then return true end
+		SPIN.conn=RunService.Heartbeat:Connect(function(dt)
+			local ch=LocalPlayer.Character;local hum=myHum();local root=ch and ch:FindFirstChild("HumanoidRootPart")
+			if not hum or hum.Health<=0 or not root or root.Anchored or Active[idOf("mv_fly")] or Active[idOf("mv_cfly")] or G.MurderMotion.fling or G.MurderMotion.gunPickup then spinRelease();return end
+			if SPIN.hum~=hum then spinRelease();SPIN.hum=hum;SPIN.original=hum.AutoRotate end
+			hum.AutoRotate=false
+			root.CFrame=root.CFrame*CFrame.Angles(0,math.rad(mv.spinSpeed)*math.clamp(dt,0,.1),0)
+		end)
+		return true
+	end
+	local function spinOff() if SPIN.conn then SPIN.conn:Disconnect();SPIN.conn=nil end;spinRelease() end
 	local options = {
 		{ id = "mv_speed", cat = "VELOCIDADE", title = "WalkSpeed", desc = "Corre mais rápido (o padrão do Roblox é 16)",
 		  choices={"Once","Loop Speed"},choiceIndex=2,valueKey="speed",onChoice=function() if Active[idOf("mv_speed")] then wsStep(true);wsSync() end end,onValueChanged=function() if Active[idOf("mv_speed")] then wsStep(true) end end,
-          custom = { on = wsOn, off = wsOff },
+		  custom = { on = wsOn, off = wsOff },
 		  statusText = function()
 			  return T("Ativo") .. " · " .. mv.speed
 		  end },
 		{ id = "mv_fly", cat = "VOO", title = "Fly", desc = "Voa pelo mapa · Espaço sobe, Ctrl desce",
-          valueKey="flySpeed",
+		  valueKey="flySpeed",
 		  custom = { on = flyOn, off = flyOff },
 		  statusText = function()
 			  return T("Ativo") .. " · " .. mv.flySpeed
 		  end },
 		{ id = "mv_cfly", cat = "VOO", title = "CFly (CFrame)", desc = "Voa movendo o CFrame · alternativa ao Fly normal",
-          valueKey="cflySpeed",
+		  valueKey="cflySpeed",
 		  custom = { on = cflyOn, off = cflyOff },
 		  statusText = function()
 			  return T("Ativo") .. " · " .. mv.cflySpeed
@@ -12808,30 +12743,30 @@ local function createMovementRuntime(scope)
 		  custom = { on = jumpOn, off = jumpOff } },
 		{ id = "mv_noclip", cat = "OUTROS", title = "NoClip", desc = "Colisão local: Physics, Events ou Hybrid; servidor pode prevalecer",
 		  choices={"Physics","Events","Hybrid"},choiceIndex=1,onChoice=function() if Active[idOf("mv_noclip")] then CLIP.reconfigure() end end,
-          custom = { on = CLIP.on, off = CLIP.off } },
+		  custom = { on = CLIP.on, off = CLIP.off } },
 		{ id = "mv_bhop", cat = "MOVIMENTO AÉREO", title = "Bunny Hop", desc = "Automatic ou Hold: pula ao tocar o chão durante movimento",
-          choices={"Automatic","Hold"},choiceIndex=1,
-          custom = { on = function() return extraSet("hop",true) end, off = function() extraSet("hop",false) end } },
+		  choices={"Automatic","Hold"},choiceIndex=1,
+		  custom = { on = function() return extraSet("hop",true) end, off = function() extraSet("hop",false) end } },
 		{ id = "mv_airmove", cat = "MOVIMENTO AÉREO", title = "AirMove", desc = "Controla a velocidade horizontal durante pulos e quedas, sem alterar a gravidade",
-          choices={"Once","Loop AirSpeed"},choiceIndex=2,valueKey="airSpeed",onChoice=function() EXTRA.airApplied=false end,onValueChanged=function() EXTRA.airApplied=false end,
-          custom = { on = function() return extraSet("air",true) end, off = function() extraSet("air",false) end },
+		  choices={"Once","Loop AirSpeed"},choiceIndex=2,valueKey="airSpeed",onChoice=function() EXTRA.airApplied=false end,onValueChanged=function() EXTRA.airApplied=false end,
+		  custom = { on = function() return extraSet("air",true) end, off = function() extraSet("air",false) end },
 		  statusText = function() return T("Ativo") .. " · " .. mv.airSpeed end },
 		{ id = "mv_jumppower", cat = "FÍSICA", title = "Jump Power", desc = "Ajusta a força do pulo do personagem",
-          valueKey="jumpPower",
+		  valueKey="jumpPower",
 		  custom = jumpPower, statusText = function() return T("Ativo") .. " · " .. mv.jumpPower end },
 		{ id = "mv_gravity", cat = "FÍSICA", title = "Gravity", desc = "Ajusta a gravidade local do mundo",
-          valueKey="gravity",
+		  valueKey="gravity",
 		  custom = gravity, statusText = function() return T("Ativo") .. " · " .. mv.gravity end },
-        {id="mv_spin",valueKey="spinSpeed",cat="OUTROS",title="Spinbot",desc="Rotação do personagem em graus por segundo; pausa durante voo.",custom={on=spinOn,off=spinOff},statusText=function() return mv.spinSpeed.."°/s" end},
+		{id="mv_spin",valueKey="spinSpeed",cat="OUTROS",title="Spinbot",desc="Rotação do personagem em graus por segundo; pausa durante voo.",custom={on=spinOn,off=spinOff},statusText=function() return mv.spinSpeed.."°/s" end},
 		{ id = "mv_hipheight", cat = "FÍSICA", title = "Hip Height", desc = "Ajusta a altura do personagem em relação ao chão",
-          valueKey="hipHeight",
+		  valueKey="hipHeight",
 		  custom = hipHeight, statusText = function() return T("Ativo") .. " · " .. mv.hipHeight end },
 	}
-    for _, opt in ipairs(options) do
-        opt.id = idOf(opt.id)
-        register(opt)
-    end
-    if murder then G.MURDER_MOVEMENT_OPTIONS = options else G.MOVEMENT_OPTIONS = options end
+	for _, opt in ipairs(options) do
+		opt.id = idOf(opt.id)
+		register(opt)
+	end
+	if murder then G.MURDER_MOVEMENT_OPTIONS = options else G.MOVEMENT_OPTIONS = options end
 end
 
 Ext.run(function() createMovementRuntime("universal") end)
@@ -12839,1739 +12774,1679 @@ if G.IsMM2 then Ext.run(function() createMovementRuntime("murder") end) end
 
 do
 local function initPowers()
-    local enabled, saved, stateSaved, highlights = {}, {}, {}, {}
-    local connection, forceField, char, safePosition
-    -- God Mode: conexoes e snapshots exclusivos, restaurados em toda transicao.
-    local godState={hum=nil,activeMode=nil,healthConn=nil,diedConn=nil,touchConn=nil,
-        touchParts=nil,touchFailures=0,recovering=false,adjustingMax=false,
-        lastHealth=nil,lastMaxHealth=nil}
-    local GOD_HEALTH_CAP=1000000000 -- limite finito: nao usar math.huge na barra de vida
-    local elapsed = 0
-    local powerStats = {}
-    local invisState = {}
-    local modes = {
-        pw_god={"ForceField","Health","Hybrid","Infinite Health","HealthChanged Recovery","Disable Dead State","Joint Protection","Physics Protection","Touch Guard"},
-        -- Acrescentar modos no fim preserva os índices das preferências existentes.
-        pw_ragdoll={"State","Recover","Hybrid","Structural"},
-        pw_trip={"State","Recover","Hybrid","Stability"},
-        pw_stun={"PlatformStand","State","Hybrid","Mobility"},
-        pw_fall={"Clamp","Soft","Predictive"},
-        pw_void={"Checkpoint","Predictive","Emergency"},
-        pw_knock={"Linear","Angular","Hybrid","Resistance","Adaptive"},
-        pw_freeze={"Root","Character","Mobility","Hybrid"},
+	local enabled, saved, stateSaved, highlights = {}, {}, {}, {}
+	local connection, forceField, char, safePosition
+	local godState={hum=nil,activeMode=nil,healthConn=nil,diedConn=nil,touchConn=nil,
+		touchParts=nil,touchFailures=0,recovering=false,adjustingMax=false,
+		lastHealth=nil,lastMaxHealth=nil}
+	local GOD_HEALTH_CAP=1000000000
+	local elapsed = 0
+	local powerStats = {}
+	local invisState = {}
+	local modes = {
+		pw_god={"ForceField","Health","Hybrid","Infinite Health","HealthChanged Recovery","Disable Dead State","Joint Protection","Physics Protection","Touch Guard"},
+		pw_ragdoll={"State","Recover","Hybrid","Structural"},
+		pw_trip={"State","Recover","Hybrid","Stability"},
+		pw_stun={"PlatformStand","State","Hybrid","Mobility"},
+		pw_fall={"Clamp","Soft","Predictive"},
+		pw_void={"Checkpoint","Predictive","Emergency"},
+		pw_knock={"Linear","Angular","Hybrid","Resistance","Adaptive"},
+		pw_freeze={"Root","Character","Mobility","Hybrid"},
 
-        pw_invisibility={"Void Proxy","Far Proxy","Seat Weld","Position","Physics","Sleep Desync","Sender Rate","Bandwidth Limit","Origin Lock","WorldStep Pulse"},
-    }
+		pw_invisibility={"Void Proxy","Far Proxy","Seat Weld","Position","Physics","Sleep Desync","Sender Rate","Bandwidth Limit","Origin Lock","WorldStep Pulse"},
+	}
 
-    -- Metodos experimentais: proxies deslocam o corpo real; os demais alteram
-    -- fisica/flags. A restauracao ocorre na troca, respawn e desligamento.
-    -- Flags usam a camada central de ownership/restauracao do hub.
-    local INVIS_FLAG_OWNER="pw_invisibility_desync"
-    local function restoreWorldStep()
-        local original=invisState.worldStepOriginal
-        if original==nil then return true,"Sem pulso ativo" end
-        local last=invisState.worldStepLast
-        local okRead,current=pcall(Env.getfflag,"WorldStepMax")
-        if okRead and tostring(current)~=last then
-            invisState.worldStepOriginal=nil
-            invisState.worldStepLast=nil
-            return false,"WorldStepMax alterada por outro ajuste; restauracao nao aplicada"
-        end
-        local okWrite,result=pcall(Env.setfflag,"WorldStepMax",original)
-        local okVerify,actual=pcall(Env.getfflag,"WorldStepMax")
-        if okWrite and result~=false and (not okVerify or tostring(actual)==original) then
-            invisState.worldStepOriginal=nil
-            invisState.worldStepLast=nil
-            return true,"WorldStepMax restaurada"
-        end
-        return false,"Restauracao de WorldStepMax nao confirmada"
-    end
-    -- Proxy local: o corpo real e deslocado para outra posicao fisica. Apenas
-    -- o movimento/posicao do corpo real pode ser replicado; o clone nao replica.
-    -- Nao altera LocalPlayer.Character para nao quebrar os outros modulos.
-    local function restoreInvisProxy()
-        local fake=invisState.proxy
-        local fakeRoot=invisState.proxyRoot
-        local fakeHum=invisState.proxyHumanoid
-        local real=invisState.proxyCharacter
-        local realRoot=invisState.proxyRealRoot
-        local realHum=invisState.proxyRealHumanoid
-        local camera=Workspace.CurrentCamera
-        if camera and fakeHum and camera.CameraSubject==fakeHum then
-            local previous=invisState.proxyCameraSubject
-            pcall(function()
-                camera.CameraSubject=(previous and previous.Parent and previous) or realHum
-            end)
-        end
-        if real and LocalPlayer.Character==real and realRoot and realRoot.Parent
-            and realHum and realHum.Parent and realHum.Health>0 then
-            local dest=(fakeRoot and fakeRoot.Parent and fakeRoot.CFrame)
-                or invisState.proxyStartCFrame
-            if dest then
-                pcall(function()
-                    real:PivotTo(dest)
-                    realRoot.AssemblyLinearVelocity=Vector3.zero
-                    realRoot.AssemblyAngularVelocity=Vector3.zero
-                end)
-            end
-        end
-        if fake then pcall(function() fake:Destroy() end) end
-        local pad=invisState.proxySupport
-        if pad then pcall(function() pad:Destroy() end) end
-        invisState.proxy=nil
-        invisState.proxyRoot=nil
-        invisState.proxyHumanoid=nil
-        invisState.proxyCharacter=nil
-        invisState.proxyRealRoot=nil
-        invisState.proxyRealHumanoid=nil
-        invisState.proxyCameraSubject=nil
-        invisState.proxyStartCFrame=nil
-        invisState.proxyRemoteCFrame=nil
-        invisState.proxySupport=nil
-    end
-    local function restoreSeatWeld()
-        if invisState.seat then pcall(function() invisState.seat:Destroy() end) end
-        if invisState.seatRealCharacter and LocalPlayer.Character==invisState.seatRealCharacter
-            and invisState.seatRoot and invisState.seatRoot.Parent and invisState.seatStart then
-            pcall(function()
-                invisState.seatRealCharacter:PivotTo(invisState.seatStart)
-                invisState.seatRoot.AssemblyLinearVelocity=Vector3.zero
-                invisState.seatRoot.AssemblyAngularVelocity=Vector3.zero
-            end)
-        end
-        invisState.seat=nil
-        invisState.seatWeld=nil
-        invisState.seatRealCharacter=nil
-        invisState.seatRoot=nil
-        invisState.seatStart=nil
-    end
-    local function cleanupInvisibility()
-        invisState.generation=(invisState.generation or 0)+1
-        restoreInvisProxy()
-        restoreSeatWeld()
-        if invisState.sleepConn then
-            invisState.sleepConn:Disconnect()
-            invisState.sleepConn=nil
-        end
-        local root=invisState.sleepRoot
-        if root and root.Parent and invisState.sleepOriginal~=nil
-            and invisState.sleepLast~=nil and Env.gethiddenproperty and Env.sethiddenproperty then
-            local ok,current=pcall(Env.gethiddenproperty,root,"NetworkIsSleeping")
-            if ok and current==invisState.sleepLast then
-                pcall(Env.sethiddenproperty,root,"NetworkIsSleeping",invisState.sleepOriginal)
-            end
-        end
-        if invisState.worldStepOriginal~=nil then
-            local ok,why=restoreWorldStep()
-            if not ok then warn("[Silly Hub / Invisibility] "..tostring(why)) end
-        end
-        if Ext.FF.expSessions[INVIS_FLAG_OWNER] then
-            local ok,why=Ext.FF.expReset(INVIS_FLAG_OWNER)
-            if not ok then warn("[Silly Hub / Invisibility] "..tostring(why)) end
-        end
-        invisState.activeMethod=nil
-        invisState.character=nil
-        invisState.root=nil
-        invisState.desyncCFrame=nil
-        invisState.sleepRoot=nil
-        invisState.sleepOriginal=nil
-        invisState.sleepLast=nil
-        invisState.sleepAttempted=nil
-        invisState.sleepFailed=nil
-        invisState.flagAttempted=nil
-        invisState.flagResult=nil
-        invisState.flagSuccess=nil
-        invisState.pulseResult=nil
-        invisState.proxyAttempted=nil
-        invisState.proxyFailure=nil
-        invisState.proxyCorrectionCount=nil
-        invisState.seatAttempted=nil
-        invisState.seatFailure=nil
-    end
-    local function mode(id)
-        local opt=G.ById[id]
-        return opt and opt.choices and opt.choices[opt.choiceIndex] or "Hybrid"
-    end
-    local function note(id, msg, kind)
-        powerStats[id]={text=msg,kind=kind or "on"}
-    end
-    local function finiteNumber(n)
-        return type(n)=="number" and n==n and n~=math.huge and n~=-math.huge
-    end
-    local function finiteVector(v)
-        return v.X==v.X and v.Y==v.Y and v.Z==v.Z
-            and math.abs(v.X)<1e9 and math.abs(v.Y)<1e9 and math.abs(v.Z)<1e9
-    end
-    local safeSince, safeSurface, lastRescue = nil, nil, 0
-    local lastVelocity, lastVelocityTime, mobilityBase = nil, nil, nil
-    local structuralBaseline, structuralSince, stateConnection, stateHumanoid = nil, nil, nil, nil
-    local freezeScanTime, emergencyPad, emergencyGeneration = 0, nil, 0
-    local function releaseEmergency()
-        emergencyGeneration+=1
-        if emergencyPad then emergencyPad:Destroy();emergencyPad=nil end
-    end
-    local function specialMotion()
-        local motion=G.MurderMotion
-        return motion and (motion.fling or motion.recovering or motion.gunPickup)
-    end
-    local function proxyMotion()
-        return enabled.pw_invisibility and
-            (invisState.proxy~=nil or invisState.seatRealCharacter~=nil or
-            invisState.activeMethod=="Position" or invisState.activeMethod=="Physics")
-    end
-    local function beginInvisProxy(c,h,r,selected)
-        if invisState.proxyAttempted then return end
-        invisState.proxyAttempted=true
-        if not (c and h and r and c:IsDescendantOf(Workspace)) then
-            invisState.proxyFailure="Personagem incompleto"
-            return
-        end
-        if h.Sit or h.PlatformStand or r.Anchored then
-            invisState.proxyFailure="Desative assento, stun ou ancoragem antes de usar"
-            return
-        end
-        local oldArchivable=c.Archivable
-        local ok,fake=pcall(function()
-            c.Archivable=true
-            return c:Clone()
-        end)
-        pcall(function() c.Archivable=oldArchivable end)
-        if not ok or not fake then
-            invisState.proxyFailure="Nao foi possivel clonar o personagem"
-            return
-        end
-        local fRoot=fake:FindFirstChild("HumanoidRootPart")
-        local fHum=fake:FindFirstChildOfClass("Humanoid")
-        if not (fRoot and fRoot:IsA("BasePart") and fHum) then
-            fake:Destroy()
-            invisState.proxyFailure="Clone sem Humanoid/RootPart"
-            return
-        end
-        local prepared,prepareError=pcall(function()
-            for _,obj in ipairs(fake:GetDescendants()) do
-                if obj:IsA("BaseScript") or obj:IsA("Tool") then
-                    obj:Destroy()
-                elseif obj:IsA("BasePart") then
-                    obj.Anchored=false
-                    obj.AssemblyLinearVelocity=Vector3.zero
-                    obj.AssemblyAngularVelocity=Vector3.zero
-                end
-            end
-        end)
-        if not prepared then
-            fake:Destroy()
-            invisState.proxyFailure="Falha ao preparar proxy: "..tostring(prepareError)
-            return
-        end
-        local start=r.CFrame
-        local floor=Workspace.FallenPartsDestroyHeight
-        local hidden
-        if selected=="Void Proxy" then
-            hidden=Vector3.new(start.Position.X+512,
-                math.max(floor+45,start.Position.Y-180),start.Position.Z+512)
-        else
-            hidden=start.Position+Vector3.new(3400,24,3400)
-        end
-        local remote=CFrame.new(hidden)*(start-start.Position)
-        local support=Instance.new("Part")
-        support.Name="SillyInvisLocalSupport"
-        support.Size=Vector3.new(12,1,12)
-        support.Anchored=true
-        support.CanCollide=true
-        support.Transparency=1
-        support.CFrame=CFrame.new(hidden-Vector3.new(0,4,0))
-        support.Parent=Workspace
-        fake.Name="SillyInvisProxy"
-        fake.Parent=Workspace
-        local positioned,why=pcall(function()
-            fake:PivotTo(start)
-            c:PivotTo(remote)
-            r.AssemblyLinearVelocity=Vector3.zero
-            r.AssemblyAngularVelocity=Vector3.zero
-        end)
-        if not positioned then
-            pcall(function() c:PivotTo(start) end)
-            fake:Destroy()
-            support:Destroy()
-            invisState.proxyFailure="Falha ao deslocar corpo real: "..tostring(why)
-            return
-        end
-        local camera=Workspace.CurrentCamera
-        invisState.proxy=fake
-        invisState.proxyRoot=fRoot
-        invisState.proxyHumanoid=fHum
-        invisState.proxyCharacter=c
-        invisState.proxyRealRoot=r
-        invisState.proxyRealHumanoid=h
-        invisState.proxyCameraSubject=camera and camera.CameraSubject or nil
-        invisState.proxyStartCFrame=start
-        invisState.proxyRemoteCFrame=remote
-        invisState.proxySupport=support
-        invisState.proxyCorrectionCount=0
-        if camera then pcall(function() camera.CameraSubject=fHum end) end
-    end
-    local function stepInvisProxy(c,h,r,selected)
-        if not invisState.proxyAttempted then beginInvisProxy(c,h,r,selected) end
-        if invisState.proxyFailure then
-            note("pw_invisibility",invisState.proxyFailure,"warn")
-            return
-        end
-        local fake=invisState.proxy
-        local fakeHum=invisState.proxyHumanoid
-        local fRoot=invisState.proxyRoot
-        if not (fake and fake.Parent and fakeHum and fakeHum.Health>0
-            and fRoot and fRoot.Parent and h.Health>0) then
-            restoreInvisProxy()
-            invisState.proxyFailure="Proxy perdeu o personagem ou Humanoid"
-            note("pw_invisibility",invisState.proxyFailure,"warn")
-            return
-        end
-        -- Input continua pertencendo ao Humanoid real. Aplicamos sua direcao
-        -- ao Humanoid local sem tocar no Player.Character nem no PlayerModule.
-        fakeHum:Move(h.MoveDirection,false)
-        local remote=invisState.proxyRemoteCFrame
-        if remote and (r.Position-remote.Position).Magnitude>10 then
-            invisState.proxyCorrectionCount=(invisState.proxyCorrectionCount or 0)+1
-            if invisState.proxyCorrectionCount>=8 then
-                restoreInvisProxy()
-                invisState.proxyFailure="Servidor/engine corrigindo deslocamento: metodo interrompido"
-                note("pw_invisibility",invisState.proxyFailure,"warn")
-                return
-            end
-            pcall(function() c:PivotTo(remote) end)
-        else
-            invisState.proxyCorrectionCount=0
-        end
-        local velocity=r.AssemblyLinearVelocity
-        if velocity.Magnitude<math.huge then
-            pcall(function() r.AssemblyLinearVelocity=Vector3.zero end)
-        end
-        note("pw_invisibility",selected..": corpo real deslocado; efeito remoto nao confirmado","warn")
-    end
-    -- Variante documentada em scripts FE: Seat/Weld local apos mover o corpo.
-    -- Nao garante replicacao do weld criado no cliente.
-    local function beginSeatWeld(c,h,r)
-        if invisState.seatAttempted then return end
-        invisState.seatAttempted=true
-        local torso=c:FindFirstChild("UpperTorso") or c:FindFirstChild("Torso")
-        if not (torso and torso:IsA("BasePart")) or h.Sit or r.Anchored then
-            invisState.seatFailure="Seat Weld: torso ausente ou personagem impedido"
-            return
-        end
-        local original=r.CFrame
-        local hidden=original+Vector3.new(0,0,2600)
-        local generation=invisState.generation
-        local ok,why=pcall(function()
-            c:PivotTo(hidden)
-            r.AssemblyLinearVelocity=Vector3.zero
-        end)
-        if not ok then
-            pcall(function() c:PivotTo(original) end)
-            invisState.seatFailure="Seat Weld: deslocamento recusado: "..tostring(why)
-            return
-        end
-        invisState.seatRealCharacter=c
-        invisState.seatRoot=r
-        invisState.seatStart=original
-        G.delay(0.15,function()
-            if Destroyed or not enabled.pw_invisibility or LocalPlayer.Character~=c
-                or invisState.generation~=generation
-                or invisState.activeMethod~="Seat Weld" or not torso.Parent then return end
-            local success,err=pcall(function()
-                local seat=Instance.new("Seat")
-                seat.Name="SillyInvisSeat"
-                seat.Anchored=false
-                seat.CanCollide=false
-                seat.Transparency=1
-                seat.Size=Vector3.new(2,1,2)
-                seat.CFrame=hidden
-                seat.Parent=Workspace
-                invisState.seat=seat
-                local weld=Instance.new("Weld")
-                weld.Name="SillyInvisJoint"
-                weld.Part0=seat
-                weld.Part1=torso
-                weld.C0=seat.CFrame:ToObjectSpace(torso.CFrame)
-                weld.C1=CFrame.identity
-                weld.Parent=seat
-                invisState.seatWeld=weld
-                seat.CFrame=original
-            end)
-            if not success then invisState.seatFailure="Seat Weld: "..tostring(err) end
-        end)
-    end
-    local function attempt(id,fn)
-        if not enabled[id] then return end
-        local ok,why=pcall(fn)
-        if not ok then
-            local msg=tostring(why):gsub("^.-:%d+: ","")
-            if not powerStats[id] or powerStats[id].text~=msg then warn("[Silly Hub / Powers / "..id.."] "..msg) end
-            note(id,msg,"warn")
-        end
-    end
-    local function liveStatus(id)
-        local st=powerStats[id]
-        if st then return st.text,st.kind end
-        return "Aguardando primeira verificação", "busy"
-    end
-    local function alive()
-        local c=LocalPlayer.Character
-        local h=c and c:FindFirstChildOfClass("Humanoid")
-        local r=c and c:FindFirstChild("HumanoidRootPart")
-        if not (h and h.Health>0) then return c,nil,nil end
-        if not (r and r:IsA("BasePart")) then r=nil end
-        return c,h,r
-    end
-    local function setProp(owner,obj,key,value)
-        local objects=saved[owner]
-        if not objects then objects=setmetatable({},{__mode="k"});saved[owner]=objects end
-        local properties=objects[obj]
-        if not properties then properties={};objects[obj]=properties end
-        local record=properties[key]
-        local ok,current=pcall(function() return obj[key] end)
-        if not ok then return false end
-        if not record then record={original=current};properties[key]=record end
-        if current~=value then
-            local written=pcall(function() obj[key]=value end)
-            if not written then return false end
-        end
-        record.last=value
-        return true
-    end
-    local function restoreObject(owner,obj)
-        local objects=saved[owner];local props=objects and objects[obj]
-        if not props then return end
-        for key,r in pairs(props) do
-            pcall(function() if r.last~=nil and obj[key]==r.last then obj[key]=r.original end end)
-        end
-        objects[obj]=nil
-    end
-    local function release(owner)
-        for obj in pairs(saved[owner] or {}) do restoreObject(owner,obj) end
-        saved[owner]=nil
-        for h,states in pairs(stateSaved[owner] or {}) do
-            for st,v in pairs(states) do pcall(function() h:SetStateEnabled(st,v) end) end
-        end
-        stateSaved[owner]=nil
-    end
-    local function disableState(owner,h,st,recover)
-        local byHum=stateSaved[owner]
-        if not byHum then byHum=setmetatable({},{__mode="k"});stateSaved[owner]=byHum end
-        local states=byHum[h];if not states then states={};byHum[h]=states end
-        if states[st]==nil then states[st]=h:GetStateEnabled(st) end
-        if h:GetStateEnabled(st) then h:SetStateEnabled(st,false) end
-        if recover and h:GetState()==st then h:ChangeState(Enum.HumanoidStateType.GettingUp) end
-    end
-    -- Anti Invisibility e Reveal usam apenas referencias de geometria recebidas
-    -- pelo cliente. Nao sobrescrever Transparency evita snapshots obsoletos quando
-    -- a habilidade do jogo termina. Ambos desenham ACIMA da geometria do mapa.
-    local function destroyHighlight(character)
-        local entry=highlights[character]
-        if not entry then return end
-        highlights[character]=nil
-        for part,adornment in pairs(entry.boxes) do
-            pcall(function() adornment:Destroy() end)
-            entry.boxes[part]=nil
-        end
-        if entry.highlight then pcall(function() entry.highlight:Destroy() end) end
-        if entry.marker then pcall(function() entry.marker:Destroy() end) end
-    end
-    local function clearHighlights()
-        for character in pairs(highlights) do destroyHighlight(character) end
-        powerStats.hidden=0
-    end
-    local function playerParts(character)
-        -- So geometria corporal para a classificacao: Accessories, Tools,
-        -- hitboxes e o HumanoidRootPart nao devem inflar o denominador.
-        local parts={}
-        for _,part in ipairs(character:GetChildren()) do
-            if part:IsA("BasePart") and part.Name~="HumanoidRootPart" and part.Name~="RootPart" then
-                local name=string.lower(part.Name)
-                if not name:find("hitbox",1,true) and not name:find("collider",1,true)
-                    and not name:find("collision",1,true) then
-                    parts[#parts+1]=part
-                end
-            end
-        end
-        return parts
-    end
-    local function invisibleBody(parts)
-        local hidden=0
-        local mainBodyHidden=false
-        for _,part in ipairs(parts) do
-            -- Propriedades originais; nenhum dos dois modos as modifica.
-            if part.Transparency>=.92 or part.LocalTransparencyModifier>=.92 then
-                hidden=hidden+1
-                if part.Name=="Torso" or part.Name=="UpperTorso" or part.Name=="LowerTorso" then
-                    mainBodyHidden=true
-                end
-            end
-        end
-        local total=#parts
-        -- Personagens R6/R15: maioria do corpo oculto, ou quase metade
-        -- incluindo torso. Cabecas/acessorios sozinhos nao ativam o detector.
-        return total>=2 and (hidden>=math.ceil(total*.6)
-            or (mainBodyHidden and hidden>=math.ceil(total*.45)))
-    end
-    local function makeRevealEntry(character,root)
-        local h=Instance.new("Highlight")
-        h.Name="SillyInvisibleXRay"
-        h.Adornee=character
-        h.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
-        h.FillTransparency=.76
-        h.OutlineTransparency=0
-        h.Parent=character
+	local INVIS_FLAG_OWNER="pw_invisibility_desync"
+	local function restoreWorldStep()
+		local original=invisState.worldStepOriginal
+		if original==nil then return true,"Sem pulso ativo" end
+		local last=invisState.worldStepLast
+		local okRead,current=pcall(Env.getfflag,"WorldStepMax")
+		if okRead and tostring(current)~=last then
+			invisState.worldStepOriginal=nil
+			invisState.worldStepLast=nil
+			return false,"WorldStepMax alterada por outro ajuste; restauracao nao aplicada"
+		end
+		local okWrite,result=pcall(Env.setfflag,"WorldStepMax",original)
+		local okVerify,actual=pcall(Env.getfflag,"WorldStepMax")
+		if okWrite and result~=false and (not okVerify or tostring(actual)==original) then
+			invisState.worldStepOriginal=nil
+			invisState.worldStepLast=nil
+			return true,"WorldStepMax restaurada"
+		end
+		return false,"Restauracao de WorldStepMax nao confirmada"
+	end
+	local function restoreInvisProxy()
+		local fake=invisState.proxy
+		local fakeRoot=invisState.proxyRoot
+		local fakeHum=invisState.proxyHumanoid
+		local real=invisState.proxyCharacter
+		local realRoot=invisState.proxyRealRoot
+		local realHum=invisState.proxyRealHumanoid
+		local camera=Workspace.CurrentCamera
+		if camera and fakeHum and camera.CameraSubject==fakeHum then
+			local previous=invisState.proxyCameraSubject
+			pcall(function()
+				camera.CameraSubject=(previous and previous.Parent and previous) or realHum
+			end)
+		end
+		if real and LocalPlayer.Character==real and realRoot and realRoot.Parent
+			and realHum and realHum.Parent and realHum.Health>0 then
+			local dest=(fakeRoot and fakeRoot.Parent and fakeRoot.CFrame)
+				or invisState.proxyStartCFrame
+			if dest then
+				pcall(function()
+					real:PivotTo(dest)
+					realRoot.AssemblyLinearVelocity=Vector3.zero
+					realRoot.AssemblyAngularVelocity=Vector3.zero
+				end)
+			end
+		end
+		if fake then pcall(function() fake:Destroy() end) end
+		local pad=invisState.proxySupport
+		if pad then pcall(function() pad:Destroy() end) end
+		invisState.proxy=nil
+		invisState.proxyRoot=nil
+		invisState.proxyHumanoid=nil
+		invisState.proxyCharacter=nil
+		invisState.proxyRealRoot=nil
+		invisState.proxyRealHumanoid=nil
+		invisState.proxyCameraSubject=nil
+		invisState.proxyStartCFrame=nil
+		invisState.proxyRemoteCFrame=nil
+		invisState.proxySupport=nil
+	end
+	local function restoreSeatWeld()
+		if invisState.seat then pcall(function() invisState.seat:Destroy() end) end
+		if invisState.seatRealCharacter and LocalPlayer.Character==invisState.seatRealCharacter
+			and invisState.seatRoot and invisState.seatRoot.Parent and invisState.seatStart then
+			pcall(function()
+				invisState.seatRealCharacter:PivotTo(invisState.seatStart)
+				invisState.seatRoot.AssemblyLinearVelocity=Vector3.zero
+				invisState.seatRoot.AssemblyAngularVelocity=Vector3.zero
+			end)
+		end
+		invisState.seat=nil
+		invisState.seatWeld=nil
+		invisState.seatRealCharacter=nil
+		invisState.seatRoot=nil
+		invisState.seatStart=nil
+	end
+	local function cleanupInvisibility()
+		invisState.generation=(invisState.generation or 0)+1
+		restoreInvisProxy()
+		restoreSeatWeld()
+		if invisState.sleepConn then
+			invisState.sleepConn:Disconnect()
+			invisState.sleepConn=nil
+		end
+		local root=invisState.sleepRoot
+		if root and root.Parent and invisState.sleepOriginal~=nil
+			and invisState.sleepLast~=nil and Env.gethiddenproperty and Env.sethiddenproperty then
+			local ok,current=pcall(Env.gethiddenproperty,root,"NetworkIsSleeping")
+			if ok and current==invisState.sleepLast then
+				pcall(Env.sethiddenproperty,root,"NetworkIsSleeping",invisState.sleepOriginal)
+			end
+		end
+		if invisState.worldStepOriginal~=nil then
+			local ok,why=restoreWorldStep()
+			if not ok then warn("[Silly Hub / Invisibility] "..tostring(why)) end
+		end
+		if Ext.FF.expSessions[INVIS_FLAG_OWNER] then
+			local ok,why=Ext.FF.expReset(INVIS_FLAG_OWNER)
+			if not ok then warn("[Silly Hub / Invisibility] "..tostring(why)) end
+		end
+		invisState.activeMethod=nil
+		invisState.character=nil
+		invisState.root=nil
+		invisState.desyncCFrame=nil
+		invisState.sleepRoot=nil
+		invisState.sleepOriginal=nil
+		invisState.sleepLast=nil
+		invisState.sleepAttempted=nil
+		invisState.sleepFailed=nil
+		invisState.flagAttempted=nil
+		invisState.flagResult=nil
+		invisState.flagSuccess=nil
+		invisState.pulseResult=nil
+		invisState.proxyAttempted=nil
+		invisState.proxyFailure=nil
+		invisState.proxyCorrectionCount=nil
+		invisState.seatAttempted=nil
+		invisState.seatFailure=nil
+	end
+	local function mode(id)
+		local opt=G.ById[id]
+		return opt and opt.choices and opt.choices[opt.choiceIndex] or "Hybrid"
+	end
+	local function note(id, msg, kind)
+		powerStats[id]={text=msg,kind=kind or "on"}
+	end
+	local function finiteNumber(n)
+		return type(n)=="number" and n==n and n~=math.huge and n~=-math.huge
+	end
+	local function finiteVector(v)
+		return v.X==v.X and v.Y==v.Y and v.Z==v.Z
+			and math.abs(v.X)<1e9 and math.abs(v.Y)<1e9 and math.abs(v.Z)<1e9
+	end
+	local safeSince, safeSurface, lastRescue = nil, nil, 0
+	local lastVelocity, lastVelocityTime, mobilityBase = nil, nil, nil
+	local structuralBaseline, structuralSince, stateConnection, stateHumanoid = nil, nil, nil, nil
+	local freezeScanTime, emergencyPad, emergencyGeneration = 0, nil, 0
+	local function releaseEmergency()
+		emergencyGeneration+=1
+		if emergencyPad then emergencyPad:Destroy();emergencyPad=nil end
+	end
+	local function specialMotion()
+		local motion=G.MurderMotion
+		return motion and (motion.fling or motion.recovering or motion.gunPickup)
+	end
+	local function proxyMotion()
+		return enabled.pw_invisibility and
+			(invisState.proxy~=nil or invisState.seatRealCharacter~=nil or
+			invisState.activeMethod=="Position" or invisState.activeMethod=="Physics")
+	end
+	local function beginInvisProxy(c,h,r,selected)
+		if invisState.proxyAttempted then return end
+		invisState.proxyAttempted=true
+		if not (c and h and r and c:IsDescendantOf(Workspace)) then
+			invisState.proxyFailure="Personagem incompleto"
+			return
+		end
+		if h.Sit or h.PlatformStand or r.Anchored then
+			invisState.proxyFailure="Desative assento, stun ou ancoragem antes de usar"
+			return
+		end
+		local oldArchivable=c.Archivable
+		local ok,fake=pcall(function()
+			c.Archivable=true
+			return c:Clone()
+		end)
+		pcall(function() c.Archivable=oldArchivable end)
+		if not ok or not fake then
+			invisState.proxyFailure="Nao foi possivel clonar o personagem"
+			return
+		end
+		local fRoot=fake:FindFirstChild("HumanoidRootPart")
+		local fHum=fake:FindFirstChildOfClass("Humanoid")
+		if not (fRoot and fRoot:IsA("BasePart") and fHum) then
+			fake:Destroy()
+			invisState.proxyFailure="Clone sem Humanoid/RootPart"
+			return
+		end
+		local prepared,prepareError=pcall(function()
+			for _,obj in ipairs(fake:GetDescendants()) do
+				if obj:IsA("BaseScript") or obj:IsA("Tool") then
+					obj:Destroy()
+				elseif obj:IsA("BasePart") then
+					obj.Anchored=false
+					obj.AssemblyLinearVelocity=Vector3.zero
+					obj.AssemblyAngularVelocity=Vector3.zero
+				end
+			end
+		end)
+		if not prepared then
+			fake:Destroy()
+			invisState.proxyFailure="Falha ao preparar proxy: "..tostring(prepareError)
+			return
+		end
+		local start=r.CFrame
+		local floor=Workspace.FallenPartsDestroyHeight
+		local hidden
+		if selected=="Void Proxy" then
+			hidden=Vector3.new(start.Position.X+512,
+				math.max(floor+45,start.Position.Y-180),start.Position.Z+512)
+		else
+			hidden=start.Position+Vector3.new(3400,24,3400)
+		end
+		local remote=CFrame.new(hidden)*(start-start.Position)
+		local support=Instance.new("Part")
+		support.Name="SillyInvisLocalSupport"
+		support.Size=Vector3.new(12,1,12)
+		support.Anchored=true
+		support.CanCollide=true
+		support.Transparency=1
+		support.CFrame=CFrame.new(hidden-Vector3.new(0,4,0))
+		support.Parent=Workspace
+		fake.Name="SillyInvisProxy"
+		fake.Parent=Workspace
+		local positioned,why=pcall(function()
+			fake:PivotTo(start)
+			c:PivotTo(remote)
+			r.AssemblyLinearVelocity=Vector3.zero
+			r.AssemblyAngularVelocity=Vector3.zero
+		end)
+		if not positioned then
+			pcall(function() c:PivotTo(start) end)
+			fake:Destroy()
+			support:Destroy()
+			invisState.proxyFailure="Falha ao deslocar corpo real: "..tostring(why)
+			return
+		end
+		local camera=Workspace.CurrentCamera
+		invisState.proxy=fake
+		invisState.proxyRoot=fRoot
+		invisState.proxyHumanoid=fHum
+		invisState.proxyCharacter=c
+		invisState.proxyRealRoot=r
+		invisState.proxyRealHumanoid=h
+		invisState.proxyCameraSubject=camera and camera.CameraSubject or nil
+		invisState.proxyStartCFrame=start
+		invisState.proxyRemoteCFrame=remote
+		invisState.proxySupport=support
+		invisState.proxyCorrectionCount=0
+		if camera then pcall(function() camera.CameraSubject=fHum end) end
+	end
+	local function stepInvisProxy(c,h,r,selected)
+		if not invisState.proxyAttempted then beginInvisProxy(c,h,r,selected) end
+		if invisState.proxyFailure then
+			note("pw_invisibility",invisState.proxyFailure,"warn")
+			return
+		end
+		local fake=invisState.proxy
+		local fakeHum=invisState.proxyHumanoid
+		local fRoot=invisState.proxyRoot
+		if not (fake and fake.Parent and fakeHum and fakeHum.Health>0
+			and fRoot and fRoot.Parent and h.Health>0) then
+			restoreInvisProxy()
+			invisState.proxyFailure="Proxy perdeu o personagem ou Humanoid"
+			note("pw_invisibility",invisState.proxyFailure,"warn")
+			return
+		end
+		fakeHum:Move(h.MoveDirection,false)
+		local remote=invisState.proxyRemoteCFrame
+		if remote and (r.Position-remote.Position).Magnitude>10 then
+			invisState.proxyCorrectionCount=(invisState.proxyCorrectionCount or 0)+1
+			if invisState.proxyCorrectionCount>=8 then
+				restoreInvisProxy()
+				invisState.proxyFailure="Servidor/engine corrigindo deslocamento: metodo interrompido"
+				note("pw_invisibility",invisState.proxyFailure,"warn")
+				return
+			end
+			pcall(function() c:PivotTo(remote) end)
+		else
+			invisState.proxyCorrectionCount=0
+		end
+		local velocity=r.AssemblyLinearVelocity
+		if velocity.Magnitude<math.huge then
+			pcall(function() r.AssemblyLinearVelocity=Vector3.zero end)
+		end
+		note("pw_invisibility",selected..": corpo real deslocado; efeito remoto nao confirmado","warn")
+	end
+	local function beginSeatWeld(c,h,r)
+		if invisState.seatAttempted then return end
+		invisState.seatAttempted=true
+		local torso=c:FindFirstChild("UpperTorso") or c:FindFirstChild("Torso")
+		if not (torso and torso:IsA("BasePart")) or h.Sit or r.Anchored then
+			invisState.seatFailure="Seat Weld: torso ausente ou personagem impedido"
+			return
+		end
+		local original=r.CFrame
+		local hidden=original+Vector3.new(0,0,2600)
+		local generation=invisState.generation
+		local ok,why=pcall(function()
+			c:PivotTo(hidden)
+			r.AssemblyLinearVelocity=Vector3.zero
+		end)
+		if not ok then
+			pcall(function() c:PivotTo(original) end)
+			invisState.seatFailure="Seat Weld: deslocamento recusado: "..tostring(why)
+			return
+		end
+		invisState.seatRealCharacter=c
+		invisState.seatRoot=r
+		invisState.seatStart=original
+		G.delay(0.15,function()
+			if Destroyed or not enabled.pw_invisibility or LocalPlayer.Character~=c
+				or invisState.generation~=generation
+				or invisState.activeMethod~="Seat Weld" or not torso.Parent then return end
+			local success,err=pcall(function()
+				local seat=Instance.new("Seat")
+				seat.Name="SillyInvisSeat"
+				seat.Anchored=false
+				seat.CanCollide=false
+				seat.Transparency=1
+				seat.Size=Vector3.new(2,1,2)
+				seat.CFrame=hidden
+				seat.Parent=Workspace
+				invisState.seat=seat
+				local weld=Instance.new("Weld")
+				weld.Name="SillyInvisJoint"
+				weld.Part0=seat
+				weld.Part1=torso
+				weld.C0=seat.CFrame:ToObjectSpace(torso.CFrame)
+				weld.C1=CFrame.identity
+				weld.Parent=seat
+				invisState.seatWeld=weld
+				seat.CFrame=original
+			end)
+			if not success then invisState.seatFailure="Seat Weld: "..tostring(err) end
+		end)
+	end
+	local function attempt(id,fn)
+		if not enabled[id] then return end
+		local ok,why=pcall(fn)
+		if not ok then
+			local msg=tostring(why):gsub("^.-:%d+: ","")
+			if not powerStats[id] or powerStats[id].text~=msg then warn("[Silly Hub / Powers / "..id.."] "..msg) end
+			note(id,msg,"warn")
+		end
+	end
+	local function liveStatus(id)
+		local st=powerStats[id]
+		if st then return st.text,st.kind end
+		return "Aguardando primeira verificação", "busy"
+	end
+	local function alive()
+		local c=LocalPlayer.Character
+		local h=c and c:FindFirstChildOfClass("Humanoid")
+		local r=c and c:FindFirstChild("HumanoidRootPart")
+		if not (h and h.Health>0) then return c,nil,nil end
+		if not (r and r:IsA("BasePart")) then r=nil end
+		return c,h,r
+	end
+	local function setProp(owner,obj,key,value)
+		local objects=saved[owner]
+		if not objects then objects=setmetatable({},{__mode="k"});saved[owner]=objects end
+		local properties=objects[obj]
+		if not properties then properties={};objects[obj]=properties end
+		local record=properties[key]
+		local ok,current=pcall(function() return obj[key] end)
+		if not ok then return false end
+		if not record then record={original=current};properties[key]=record end
+		if current~=value then
+			local written=pcall(function() obj[key]=value end)
+			if not written then return false end
+		end
+		record.last=value
+		return true
+	end
+	local function restoreObject(owner,obj)
+		local objects=saved[owner];local props=objects and objects[obj]
+		if not props then return end
+		for key,r in pairs(props) do
+			pcall(function() if r.last~=nil and obj[key]==r.last then obj[key]=r.original end end)
+		end
+		objects[obj]=nil
+	end
+	local function release(owner)
+		for obj in pairs(saved[owner] or {}) do restoreObject(owner,obj) end
+		saved[owner]=nil
+		for h,states in pairs(stateSaved[owner] or {}) do
+			for st,v in pairs(states) do pcall(function() h:SetStateEnabled(st,v) end) end
+		end
+		stateSaved[owner]=nil
+	end
+	local function disableState(owner,h,st,recover)
+		local byHum=stateSaved[owner]
+		if not byHum then byHum=setmetatable({},{__mode="k"});stateSaved[owner]=byHum end
+		local states=byHum[h];if not states then states={};byHum[h]=states end
+		if states[st]==nil then states[st]=h:GetStateEnabled(st) end
+		if h:GetStateEnabled(st) then h:SetStateEnabled(st,false) end
+		if recover and h:GetState()==st then h:ChangeState(Enum.HumanoidStateType.GettingUp) end
+	end
+	local function destroyHighlight(character)
+		local entry=highlights[character]
+		if not entry then return end
+		highlights[character]=nil
+		for part,adornment in pairs(entry.boxes) do
+			pcall(function() adornment:Destroy() end)
+			entry.boxes[part]=nil
+		end
+		if entry.highlight then pcall(function() entry.highlight:Destroy() end) end
+		if entry.marker then pcall(function() entry.marker:Destroy() end) end
+	end
+	local function clearHighlights()
+		for character in pairs(highlights) do destroyHighlight(character) end
+		powerStats.hidden=0
+	end
+	local function playerParts(character)
+		local parts={}
+		for _,part in ipairs(character:GetChildren()) do
+			if part:IsA("BasePart") and part.Name~="HumanoidRootPart" and part.Name~="RootPart" then
+				local name=string.lower(part.Name)
+				if not name:find("hitbox",1,true) and not name:find("collider",1,true)
+					and not name:find("collision",1,true) then
+					parts[#parts+1]=part
+				end
+			end
+		end
+		return parts
+	end
+	local function invisibleBody(parts)
+		local hidden=0
+		local mainBodyHidden=false
+		for _,part in ipairs(parts) do
+			if part.Transparency>=.92 or part.LocalTransparencyModifier>=.92 then
+				hidden=hidden+1
+				if part.Name=="Torso" or part.Name=="UpperTorso" or part.Name=="LowerTorso" then
+					mainBodyHidden=true
+				end
+			end
+		end
+		local total=#parts
+		return total>=2 and (hidden>=math.ceil(total*.6)
+			or (mainBodyHidden and hidden>=math.ceil(total*.45)))
+	end
+	local function makeRevealEntry(character,root)
+		local h=Instance.new("Highlight")
+		h.Name="SillyInvisibleXRay"
+		h.Adornee=character
+		h.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
+		h.FillTransparency=.76
+		h.OutlineTransparency=0
+		h.Parent=character
 
-        -- O marcador continua visivel se o Highlight nao renderizar em
-        -- personagens totalmente transparentes (comportamento dependente do cliente).
-        local marker=Instance.new("BillboardGui")
-        marker.Name="SillyInvisibleMarker"
-        marker.Adornee=root
-        marker.AlwaysOnTop=true
-        marker.MaxDistance=0
-        marker.Size=UDim2.fromOffset(160,28)
-        marker.StudsOffsetWorldSpace=Vector3.new(0,3,0)
-        marker.ResetOnSpawn=false
-        marker.Parent=character
-        local label=Instance.new("TextLabel")
-        label.Name="Title"
-        label.Size=UDim2.fromScale(1,1)
-        label.BackgroundTransparency=1
-        label.Font=F.Semi
-        label.TextSize=13
-        label.TextScaled=false
-        label.TextStrokeColor3=C.Ink
-        label.TextStrokeTransparency=.2
-        label.TextXAlignment=Enum.TextXAlignment.Center
-        label.Parent=marker
+		local marker=Instance.new("BillboardGui")
+		marker.Name="SillyInvisibleMarker"
+		marker.Adornee=root
+		marker.AlwaysOnTop=true
+		marker.MaxDistance=0
+		marker.Size=UDim2.fromOffset(160,28)
+		marker.StudsOffsetWorldSpace=Vector3.new(0,3,0)
+		marker.ResetOnSpawn=false
+		marker.Parent=character
+		local label=Instance.new("TextLabel")
+		label.Name="Title"
+		label.Size=UDim2.fromScale(1,1)
+		label.BackgroundTransparency=1
+		label.Font=F.Semi
+		label.TextSize=13
+		label.TextScaled=false
+		label.TextStrokeColor3=C.Ink
+		label.TextStrokeTransparency=.2
+		label.TextXAlignment=Enum.TextXAlignment.Center
+		label.Parent=marker
 
-        local entry={highlight=h,marker=marker,label=label,boxes={}}
-        highlights[character]=entry
-        return entry
-    end
-    local function syncRevealEntry(entry,player,character,root,parts)
-        local isReveal=enabled.pw_reveal==true
-        local accent=isReveal and C.Pink or C.Good
-        local line=isReveal and C.Blush or C.Text
-        entry.highlight.Adornee=character
-        entry.highlight.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
-        entry.highlight.FillColor=accent
-        entry.highlight.OutlineColor=line
-        entry.marker.Adornee=root
-        entry.marker.AlwaysOnTop=true
-        entry.label.Text=player.DisplayName.." · invisível"
-        entry.label.TextColor3=line
+		local entry={highlight=h,marker=marker,label=label,boxes={}}
+		highlights[character]=entry
+		return entry
+	end
+	local function syncRevealEntry(entry,player,character,root,parts)
+		local isReveal=enabled.pw_reveal==true
+		local accent=isReveal and C.Pink or C.Good
+		local line=isReveal and C.Blush or C.Text
+		entry.highlight.Adornee=character
+		entry.highlight.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
+		entry.highlight.FillColor=accent
+		entry.highlight.OutlineColor=line
+		entry.marker.Adornee=root
+		entry.marker.AlwaysOnTop=true
+		entry.label.Text=player.DisplayName.." · invisível"
+		entry.label.TextColor3=line
 
-        -- Fallback de corpo inteiro: BoxHandleAdornment nao depende da
-        -- transparencia das BaseParts, nem da visibilidade do Highlight.
-        -- Shading.AlwaysOnTop impede a parede de ocultar a geometria extra.
-        local present={}
-        for _,part in ipairs(parts) do
-            present[part]=true
-            local adornment=entry.boxes[part]
-            if not adornment or not adornment.Parent then
-                adornment=Instance.new("BoxHandleAdornment")
-                adornment.Name="SillyInvisibleBody"
-                adornment.Adornee=part
-                adornment.AlwaysOnTop=true
-                pcall(function()
-                    adornment.Shading=Enum.AdornShading.AlwaysOnTop
-                end)
-                adornment.ZIndex=2
-                adornment.Parent=character
-                entry.boxes[part]=adornment
-            end
-            adornment.Size=part.Size
-            adornment.CFrame=CFrame.new()
-            adornment.Color3=isReveal and accent or part.Color:Lerp(C.Good,.45)
-            adornment.Transparency=isReveal and .68 or .48
-        end
-        for part,adornment in pairs(entry.boxes) do
-            if not present[part] or not part.Parent then
-                pcall(function() adornment:Destroy() end)
-                entry.boxes[part]=nil
-            end
-        end
-    end
-    local function visibilityStep()
-        if not (enabled.pw_anti_invis or enabled.pw_reveal) then
-            if next(highlights) then clearHighlights() end
-            powerStats.hidden=0
-            return
-        end
-        local seen={}
-        local count=0
-        for _,player in ipairs(Players:GetPlayers()) do
-            local character=player~=LocalPlayer and player.Character
-            if character and character:IsDescendantOf(Workspace) then
-                local humanoid=character:FindFirstChildOfClass("Humanoid")
-                local root=character:FindFirstChild("HumanoidRootPart")
-                    or character.PrimaryPart
-                    or character:FindFirstChildWhichIsA("BasePart",true)
-                if humanoid and humanoid.Health>0 and root and root:IsA("BasePart") then
-                    local parts=playerParts(character)
-                    if invisibleBody(parts) then
-                        count=count+1
-                        seen[character]=true
-                        local entry=highlights[character]
-                        if entry and (not entry.highlight.Parent or not entry.marker.Parent) then
-                            destroyHighlight(character)
-                            entry=nil
-                        end
-                        if not entry then entry=makeRevealEntry(character,root) end
-                        syncRevealEntry(entry,player,character,root,parts)
-                    end
-                end
-            end
-        end
-        for character in pairs(highlights) do
-            if not seen[character] then destroyHighlight(character) end
-        end
-        powerStats.hidden=count
-    end
-    -- God Mode: nenhum metodo abaixo confirma imunidade no servidor.
-    -- Cada recurso usa o mesmo owner para restauracao com comparacao de valor.
-    local function godFinite(n)
-        return type(n)=="number" and n==n and n> -math.huge and n<math.huge
-    end
-    local function godFiniteVector(v)
-        return typeof(v)=="Vector3" and godFinite(v.X) and godFinite(v.Y) and godFinite(v.Z)
-    end
-    local function godSetProp(obj,key,value)
-        if not setProp("pw_god",obj,key,value) then return false end
-        local ok,actual=pcall(function() return obj[key] end)
-        return ok and actual==value
-    end
-    local function godHealthy(h)
-        if not h or not h.Parent or not godFinite(h.Health) or h.Health<=0 then return false end
-        return h:GetState()~=Enum.HumanoidStateType.Dead
-    end
-    local function godRaiseCap(h)
-        if not godHealthy(h) then return false end
-        local maxHealth=h.MaxHealth
-        if not godFinite(maxHealth) or maxHealth<=0 then return false end
-        if maxHealth>=GOD_HEALTH_CAP then return true end
-        godState.adjustingMax=true
-        local ok,changed=pcall(godSetProp,h,"MaxHealth",GOD_HEALTH_CAP)
-        godState.adjustingMax=false
-        godState.lastMaxHealth=h.MaxHealth
-        if not ok then error(changed,0) end
-        return changed
-    end
-    local function godHeal(h,useCap)
-        if godState.recovering or not godHealthy(h) then return false end
-        local maximum=h.MaxHealth
-        if not godFinite(maximum) or maximum<=0 then return false end
-        local target=useCap and math.min(maximum,GOD_HEALTH_CAP) or maximum
-        if not godFinite(target) or h.Health>=target then return false end
-        godState.recovering=true
-        local ok,worked=pcall(function()
-            if useCap then
-                -- So a vida elevada para o cap e registrada para restauracao;
-                -- outros modos nao reescrevem a vida ao desligar.
-                return godSetProp(h,"Health",target)
-            end
-            h.Health=target
-            return h.Health==target
-        end)
-        godState.recovering=false
-        godState.lastHealth=h.Health
-        godState.lastMaxHealth=h.MaxHealth
-        if not ok then error(worked,0) end
-        return worked
-    end
-    local function godHealthMonitor(c,h,modeName)
-        if godState.healthConn then return end
-        godState.lastHealth=h.Health
-        godState.lastMaxHealth=h.MaxHealth
-        godState.healthConn=h.HealthChanged:Connect(function(value)
-            local previous=godState.lastHealth
-            local previousMax=godState.lastMaxHealth
-            godState.lastHealth=value
-            godState.lastMaxHealth=h.MaxHealth
-            if godState.recovering or godState.adjustingMax or not enabled.pw_god
-                or godState.hum~=h or godState.activeMode~=modeName
-                or LocalPlayer.Character~=c then return end
-            -- HealthChanged tambem pode disparar ao mudar MaxHealth.
-            -- So recuperar dano positivo, nunca tentar ressuscitar apos 0 HP.
-            if not godFinite(value) or value<=0 or not godFinite(previous)
-                or value>=previous or h.MaxHealth~=previousMax then return end
-            local boost=modeName=="Hybrid" or modeName=="Infinite Health"
-            local ok,err=pcall(godHeal,h,boost)
-            if not ok then warn("[Silly Hub / God Mode / HealthChanged] "..tostring(err)) end
-        end)
-    end
-    local function godTouchPart(part)
-        if not godState.touchParts or not part:IsA("BasePart")
-            or part:FindFirstAncestorWhichIsA("Tool") then return end
-        godState.touchParts[part]=true
-        if not godSetProp(part,"CanTouch",false) then
-            godState.touchFailures+=1
-        end
-    end
-    local function godTouchStart(c)
-        if godState.touchConn then return end
-        godState.touchParts=setmetatable({},{__mode="k"})
-        godState.touchFailures=0
-        for _,child in ipairs(c:GetDescendants()) do
-            if child:IsA("BasePart") then godTouchPart(child) end
-        end
-        godState.touchConn=c.DescendantAdded:Connect(function(child)
-            if enabled.pw_god and godState.hum and godState.hum.Parent
-                and LocalPlayer.Character==c then
-                if child:IsA("BasePart") then godTouchPart(child) end
-            end
-        end)
-    end
-    local function godTouchMaintain(c)
-        if not godState.touchParts then return end
-        godState.touchFailures=0
-        for part in pairs(godState.touchParts) do
-            if part.Parent and part:IsDescendantOf(c) then
-                if part.CanTouch and not godSetProp(part,"CanTouch",false) then
-                    godState.touchFailures+=1
-                end
-            else
-                godState.touchParts[part]=nil
-            end
-        end
-    end
-    local function godPhysics(h,r)
-        if not r then return "raiz ausente",false end
-        if r.Anchored or h.Sit or (Active.mv_fly or Active.mm2_mv_fly) or (Active.mv_cfly or Active.mm2_mv_cfly)
-            or (Active.mv_airmove or Active.mm2_airmove) or (Active.mv_speed or Active.mm2_mv_speed) then
-            return "pausado para movimento",false
-        end
-        local velocity=r.AssemblyLinearVelocity
-        local angular=r.AssemblyAngularVelocity
-        if not godFiniteVector(velocity) or not godFiniteVector(angular) then
-            return "velocidade inválida; nenhuma escrita",false
-        end
-        local adjusted=false
-        local horizontal=Vector3.new(velocity.X,0,velocity.Z)
-        local limit=math.max(95,math.min(h.WalkSpeed*3,300))
-        if not godFinite(limit) then return "WalkSpeed inválido",false end
-        local speed=horizontal.Magnitude
-        if speed>limit then
-            horizontal=horizontal*(limit/speed)
-            adjusted=true
-        end
-        local vertical=velocity.Y
-        if h.FloorMaterial==Enum.Material.Air and vertical< -65 then
-            vertical=-65
-            adjusted=true
-        end
-        if adjusted then
-            r.AssemblyLinearVelocity=Vector3.new(horizontal.X,vertical,horizontal.Z)
-        end
-        if not (Active.mv_spin or Active.mm2_mv_spin) then
-            local spin=angular.Magnitude
-            if spin>24 then
-                r.AssemblyAngularVelocity=angular*(24/spin)
-                adjusted=true
-            end
-        end
-        return adjusted and "impulso limitado" or "monitorando",true
-    end
-    -- Restaura somente os recursos que o modulo God Mode assumiu.
-    local function releaseGod()
-        if godState.healthConn then godState.healthConn:Disconnect();godState.healthConn=nil end
-        if godState.diedConn then godState.diedConn:Disconnect();godState.diedConn=nil end
-        if godState.touchConn then godState.touchConn:Disconnect();godState.touchConn=nil end
-        godState.touchParts=nil
-        godState.recovering=false
-        godState.adjustingMax=false
-        godState.lastHealth=nil
-        godState.lastMaxHealth=nil
-        local previousHumanoid=godState.hum
-        godState.hum=nil
-        godState.activeMode=nil
-        if forceField then
-            forceField:Destroy()
-            forceField=nil
-        end
-        -- A vida elevada deve ser restaurada antes de MaxHealth: o clamp
-        -- automatico do Humanoid tornaria a ordem aleatoria do pairs incorreta.
-        local hum=previousHumanoid
-        local records=hum and saved.pw_god and saved.pw_god[hum]
-        if records and records.Health then
-            local record=records.Health
-            pcall(function()
-                if record.last~=nil and hum.Health==record.last
-                    and godFinite(record.original) and record.original>0 then
-                    hum.Health=math.min(record.original,hum.MaxHealth)
-                end
-            end)
-            records.Health=nil
-        end
-        release("pw_god")
-    end
-    local function runGod(c,h,r,dt)
-        local selected=mode("pw_god")
-        if godState.hum~=h or godState.activeMode~=selected then
-            releaseGod()
-            godState.hum=h
-            godState.activeMode=selected
-            godState.diedConn=h.Died:Connect(function()
-                if godState.hum==h then
-                    releaseGod()
-                    note("pw_god","Morte registrada; aguardando respawn","warn")
-                end
-            end)
-        end
-        local hybrid=selected=="Hybrid"
-        local useForce=hybrid or selected=="ForceField"
-        local useCap=hybrid or selected=="Infinite Health"
-        local useRegen=hybrid or selected=="Health"
-        local useEvent=hybrid or selected=="HealthChanged Recovery" or selected=="Infinite Health"
-        local useDead=hybrid or selected=="Disable Dead State"
-        local useJoints=hybrid or selected=="Joint Protection"
-        local useTouch=hybrid or selected=="Touch Guard"
-        local usePhysics=hybrid or selected=="Physics Protection"
-        if useForce and (not forceField or forceField.Parent~=c) then
-            if forceField then forceField:Destroy() end
-            forceField=Instance.new("ForceField")
-            forceField.Name="SillyLocalProtection"
-            forceField.Visible=false
-            forceField.Parent=c
-        end
-        if useDead then
-            disableState("pw_god",h,Enum.HumanoidStateType.Dead,false)
-        end
-        if useJoints then
-            if not godSetProp(h,"BreakJointsOnDeath",false)
-                or not godSetProp(h,"RequiresNeck",false) then
-                error("Falha ao configurar protecao das juntas")
-            end
-        end
-        if useTouch then
-            godTouchStart(c)
-            godTouchMaintain(c)
-        end
-        if useCap and not godRaiseCap(h) then
-            note("pw_god",selected.." · MaxHealth nao ajustavel","warn")
-        end
-        if useEvent then godHealthMonitor(c,h,selected) end
-        if useCap or useRegen then godHeal(h,useCap) end
-        local status="somente cliente; servidor nao confirmado"
-        if usePhysics then
-            local info=godPhysics(h,r)
-            if not hybrid then status=info end
-        end
-        if selected=="Touch Guard" then
-            status=godState.touchFailures>0
-                and ("falhas em "..godState.touchFailures.." partes")
-                or "CanTouch desativado; somente dano por contato"
-        elseif hybrid then
-            status="protecoes combinadas; efeito remoto nao confirmado"
-            if godState.touchFailures>0 then status=status.." (touch parcial)" end
-        end
-        note("pw_god",selected.." · "..status,"warn")
-    end
-    function Ext.releasePowerEvents()
-        if stateConnection then stateConnection:Disconnect();stateConnection=nil end
-        stateHumanoid=nil
-        if connection then connection:Disconnect();connection=nil end
-        char=nil;safePosition=nil;safeSurface=nil;structuralBaseline=nil;mobilityBase=nil
-    end
-    local function releaseChar()
-        if stateConnection then stateConnection:Disconnect();stateConnection=nil end
-        stateHumanoid=nil
-        releaseEmergency()
-        releaseGod()
-        cleanupInvisibility();invisState.activeMethod=nil
-        for _,id in ipairs({"pw_invisibility","pw_ragdoll","pw_stun","pw_trip","pw_freeze"}) do release(id) end
-        safePosition=nil;safeSince=nil;safeSurface=nil;lastRescue=0
-        lastVelocity=nil;lastVelocityTime=nil;mobilityBase=nil
-        structuralBaseline=nil;structuralSince=nil;freezeScanTime=0
-    end
-    local function characterStep(c,h,r,dt)
-        if char~=c then releaseChar();char=c end
-        local flight=(Active.mv_fly or Active.mm2_mv_fly) or (Active.mv_cfly or Active.mm2_mv_cfly)
-        for _,id in ipairs({"pw_god","pw_invisibility","pw_ragdoll","pw_trip","pw_stun","pw_freeze","pw_fall","pw_knock","pw_void"}) do
-            if enabled[id] then
-                if not h then note(id,"Aguardando Humanoid vivo","busy")
-                elseif not r and (id=="pw_freeze" or id=="pw_fall" or id=="pw_knock" or id=="pw_void") then note(id,"Raiz do personagem ausente","warn")
-                elseif flight and id~="pw_god" then note(id,"Pausado durante voo","busy") end
-            end
-        end
-        if not h then return end
-        attempt("pw_god",function() runGod(c,h,r,dt) end)
-        attempt("pw_invisibility",function()
-            local selected=mode("pw_invisibility")
-            if invisState.activeMethod~=selected or invisState.character~=c or invisState.root~=r then
-                cleanupInvisibility()
-                invisState.activeMethod=selected
-                invisState.character=c
-                invisState.root=r
-            end
-            if not r or not r:IsDescendantOf(Workspace) then
-                note("pw_invisibility","Aguardando HumanoidRootPart no Workspace","busy")
-                return
-            end
-            if selected=="Void Proxy" or selected=="Far Proxy" then
-                stepInvisProxy(c,h,r,selected)
-                return
-            end
-            if selected=="Seat Weld" then
-                if not invisState.seatAttempted then beginSeatWeld(c,h,r) end
-                note("pw_invisibility",invisState.seatFailure
-                    or "Seat Weld: tentativa de desync via solda; servidor nao confirmado","warn")
-                return
-            end
-            -- Experimentos de rede independem de MoveDirection e ownership local.
-            if selected=="Sleep Desync" then
-                if not invisState.sleepAttempted then
-                    invisState.sleepAttempted=true
-                    if not (Env.gethiddenproperty and Env.sethiddenproperty) then
-                        invisState.sleepFailed="Executor sem gethiddenproperty/sethiddenproperty"
-                    else
-                        local ok,original=pcall(Env.gethiddenproperty,r,"NetworkIsSleeping")
-                        if not ok or type(original)~="boolean" then
-                            invisState.sleepFailed="NetworkIsSleeping nao pode ser lido"
-                        else
-                            invisState.sleepRoot=r
-                            invisState.sleepOriginal=original
-                            invisState.sleepLast=original
-                            local flip=false
-                            local connected,conn=pcall(function()
-                                return RunService.PostSimulation:Connect(function()
-                                    if Destroyed or not enabled.pw_invisibility or LocalPlayer.Character~=c
-                                        or not r.Parent or h.Health<=0
-                                        or invisState.activeMethod~="Sleep Desync" then return end
-                                    flip=not flip
-                                    local okWrite,result=pcall(Env.sethiddenproperty,r,"NetworkIsSleeping",flip)
-                                    if not okWrite or result==false then
-                                        invisState.sleepFailed="Executor recusou NetworkIsSleeping"
-                                        if invisState.sleepConn then invisState.sleepConn:Disconnect();invisState.sleepConn=nil end
-                                    else
-                                        invisState.sleepLast=flip
-                                    end
-                                end)
-                            end)
-                            if connected and conn then
-                                invisState.sleepConn=conn
-                            else
-                                invisState.sleepFailed="PostSimulation indisponivel neste cliente"
-                            end
-                        end
-                    end
-                end
-                note("pw_invisibility",invisState.sleepFailed
-                    or "Sleep Desync: alternancia fisica em curso; replicacao nao confirmada",
-                    "warn")
-                return
-            end
-            if selected=="Sender Rate" or selected=="Bandwidth Limit" or selected=="Origin Lock" or selected=="WorldStep Pulse" then
-                if not invisState.flagAttempted then
-                    invisState.flagAttempted=true
-                    if not (Env.getfflag and Env.setfflag) then
-                        invisState.flagResult="Executor sem leitura/escrita de FastFlags"
-                        invisState.flagSuccess=false
-                    else
-                        local flags
-                        if selected=="WorldStep Pulse" then
-                            -- WorldStepMax nao tem prefixo DFInt/FInt. A camada
-                            -- central do hub rejeita essa chave por design.
-                            -- Fazer pulso isolado, com estado original rastreado.
-                            local okRead,original=pcall(Env.getfflag,"WorldStepMax")
-                            if not okRead or original==nil then
-                                invisState.flagSuccess=false
-                                invisState.flagResult="WorldStepMax indisponivel para leitura"
-                            else
-                                local value="-99999999999999"
-                                local okWrite,result=pcall(Env.setfflag,"WorldStepMax",value)
-                                if okWrite and result~=false then
-                                    invisState.worldStepOriginal=tostring(original)
-                                    invisState.worldStepLast=value
-                                    invisState.flagSuccess=true
-                                    invisState.flagResult="Pulso solicitado; aguardando restauracao"
-                                    local gen=invisState.generation
-                                    G.delay(1,function()
-                                        if Destroyed or invisState.generation~=gen then return end
-                                        local ok,why=restoreWorldStep()
-                                        invisState.pulseResult=ok
-                                            and "WorldStep Pulse: pulso finalizado; original restaurado"
-                                            or ("WorldStep Pulse: "..tostring(why))
-                                    end)
-                                else
-                                    invisState.flagSuccess=false
-                                    invisState.flagResult="WorldStepMax: escrita recusada"
-                                end
-                            end
-                        else
-                            local flags
-                            if selected=="Sender Rate" then
-                                flags={DFIntS2PhysicsSenderRate="-30"}
-                            elseif selected=="Bandwidth Limit" then
-                                flags={DFIntPhysicsSenderMaxBandwidthBps="1",DFIntPhysicsSenderMaxBandwidthBpsScaling="0"}
-                            else
-                                flags={DFIntGameNetPVHeaderTranslationZeroCutoffExponent="10"}
-                            end
-                            local success,result=Ext.FF.expSet(INVIS_FLAG_OWNER,flags)
-                            invisState.flagSuccess=success
-                            invisState.flagResult=result
-                            if selected=="Bandwidth Limit" and success then
-                                local report=Ext.FF.reports[INVIS_FLAG_OWNER]
-                                if not report or report.partial or report.total~=2 or report.unverified>0 then
-                                    local restored,why=Ext.FF.expReset(INVIS_FLAG_OWNER)
-                                    invisState.flagSuccess=false
-                                    invisState.flagResult="Bandwidth Limit: conjunto incompleto, revertido ("..tostring(why)..")"
-                                    if not restored then warn("[Silly Hub / Invisibility] Restauracao de bandwidth pendente") end
-                                end
-                            end
-                        end
-                    end
-                end
-                local prefix=selected
-                note("pw_invisibility",invisState.pulseResult
-                    or (prefix..": "..tostring(invisState.flagResult or "aguardando")),"warn")
-                return
-            end
+		local present={}
+		for _,part in ipairs(parts) do
+			present[part]=true
+			local adornment=entry.boxes[part]
+			if not adornment or not adornment.Parent then
+				adornment=Instance.new("BoxHandleAdornment")
+				adornment.Name="SillyInvisibleBody"
+				adornment.Adornee=part
+				adornment.AlwaysOnTop=true
+				pcall(function()
+					adornment.Shading=Enum.AdornShading.AlwaysOnTop
+				end)
+				adornment.ZIndex=2
+				adornment.Parent=character
+				entry.boxes[part]=adornment
+			end
+			adornment.Size=part.Size
+			adornment.CFrame=CFrame.new()
+			adornment.Color3=isReveal and accent or part.Color:Lerp(C.Good,.45)
+			adornment.Transparency=isReveal and .68 or .48
+		end
+		for part,adornment in pairs(entry.boxes) do
+			if not present[part] or not part.Parent then
+				pcall(function() adornment:Destroy() end)
+				entry.boxes[part]=nil
+			end
+		end
+	end
+	local function visibilityStep()
+		if not (enabled.pw_anti_invis or enabled.pw_reveal) then
+			if next(highlights) then clearHighlights() end
+			powerStats.hidden=0
+			return
+		end
+		local seen={}
+		local count=0
+		for _,player in ipairs(Players:GetPlayers()) do
+			local character=player~=LocalPlayer and player.Character
+			if character and character:IsDescendantOf(Workspace) then
+				local humanoid=character:FindFirstChildOfClass("Humanoid")
+				local root=character:FindFirstChild("HumanoidRootPart")
+					or character.PrimaryPart
+					or character:FindFirstChildWhichIsA("BasePart",true)
+				if humanoid and humanoid.Health>0 and root and root:IsA("BasePart") then
+					local parts=playerParts(character)
+					if invisibleBody(parts) then
+						count=count+1
+						seen[character]=true
+						local entry=highlights[character]
+						if entry and (not entry.highlight.Parent or not entry.marker.Parent) then
+							destroyHighlight(character)
+							entry=nil
+						end
+						if not entry then entry=makeRevealEntry(character,root) end
+						syncRevealEntry(entry,player,character,root,parts)
+					end
+				end
+			end
+		end
+		for character in pairs(highlights) do
+			if not seen[character] then destroyHighlight(character) end
+		end
+		powerStats.hidden=count
+	end
+	local function godFinite(n)
+		return type(n)=="number" and n==n and n> -math.huge and n<math.huge
+	end
+	local function godFiniteVector(v)
+		return typeof(v)=="Vector3" and godFinite(v.X) and godFinite(v.Y) and godFinite(v.Z)
+	end
+	local function godSetProp(obj,key,value)
+		if not setProp("pw_god",obj,key,value) then return false end
+		local ok,actual=pcall(function() return obj[key] end)
+		return ok and actual==value
+	end
+	local function godHealthy(h)
+		if not h or not h.Parent or not godFinite(h.Health) or h.Health<=0 then return false end
+		return h:GetState()~=Enum.HumanoidStateType.Dead
+	end
+	local function godRaiseCap(h)
+		if not godHealthy(h) then return false end
+		local maxHealth=h.MaxHealth
+		if not godFinite(maxHealth) or maxHealth<=0 then return false end
+		if maxHealth>=GOD_HEALTH_CAP then return true end
+		godState.adjustingMax=true
+		local ok,changed=pcall(godSetProp,h,"MaxHealth",GOD_HEALTH_CAP)
+		godState.adjustingMax=false
+		godState.lastMaxHealth=h.MaxHealth
+		if not ok then error(changed,0) end
+		return changed
+	end
+	local function godHeal(h,useCap)
+		if godState.recovering or not godHealthy(h) then return false end
+		local maximum=h.MaxHealth
+		if not godFinite(maximum) or maximum<=0 then return false end
+		local target=useCap and math.min(maximum,GOD_HEALTH_CAP) or maximum
+		if not godFinite(target) or h.Health>=target then return false end
+		godState.recovering=true
+		local ok,worked=pcall(function()
+			if useCap then
+				return godSetProp(h,"Health",target)
+			end
+			h.Health=target
+			return h.Health==target
+		end)
+		godState.recovering=false
+		godState.lastHealth=h.Health
+		godState.lastMaxHealth=h.MaxHealth
+		if not ok then error(worked,0) end
+		return worked
+	end
+	local function godHealthMonitor(c,h,modeName)
+		if godState.healthConn then return end
+		godState.lastHealth=h.Health
+		godState.lastMaxHealth=h.MaxHealth
+		godState.healthConn=h.HealthChanged:Connect(function(value)
+			local previous=godState.lastHealth
+			local previousMax=godState.lastMaxHealth
+			godState.lastHealth=value
+			godState.lastMaxHealth=h.MaxHealth
+			if godState.recovering or godState.adjustingMax or not enabled.pw_god
+				or godState.hum~=h or godState.activeMode~=modeName
+				or LocalPlayer.Character~=c then return end
+			if not godFinite(value) or value<=0 or not godFinite(previous)
+				or value>=previous or h.MaxHealth~=previousMax then return end
+			local boost=modeName=="Hybrid" or modeName=="Infinite Health"
+			local ok,err=pcall(godHeal,h,boost)
+			if not ok then warn("[Silly Hub / God Mode / HealthChanged] "..tostring(err)) end
+		end)
+	end
+	local function godTouchPart(part)
+		if not godState.touchParts or not part:IsA("BasePart")
+			or part:FindFirstAncestorWhichIsA("Tool") then return end
+		godState.touchParts[part]=true
+		if not godSetProp(part,"CanTouch",false) then
+			godState.touchFailures+=1
+		end
+	end
+	local function godTouchStart(c)
+		if godState.touchConn then return end
+		godState.touchParts=setmetatable({},{__mode="k"})
+		godState.touchFailures=0
+		for _,child in ipairs(c:GetDescendants()) do
+			if child:IsA("BasePart") then godTouchPart(child) end
+		end
+		godState.touchConn=c.DescendantAdded:Connect(function(child)
+			if enabled.pw_god and godState.hum and godState.hum.Parent
+				and LocalPlayer.Character==c then
+				if child:IsA("BasePart") then godTouchPart(child) end
+			end
+		end)
+	end
+	local function godTouchMaintain(c)
+		if not godState.touchParts then return end
+		godState.touchFailures=0
+		for part in pairs(godState.touchParts) do
+			if part.Parent and part:IsDescendantOf(c) then
+				if part.CanTouch and not godSetProp(part,"CanTouch",false) then
+					godState.touchFailures+=1
+				end
+			else
+				godState.touchParts[part]=nil
+			end
+		end
+	end
+	local function godPhysics(h,r)
+		if not r then return "raiz ausente",false end
+		if r.Anchored or h.Sit or (Active.mv_fly or Active.mm2_mv_fly) or (Active.mv_cfly or Active.mm2_mv_cfly)
+			or (Active.mv_airmove or Active.mm2_airmove) or (Active.mv_speed or Active.mm2_mv_speed) then
+			return "pausado para movimento",false
+		end
+		local velocity=r.AssemblyLinearVelocity
+		local angular=r.AssemblyAngularVelocity
+		if not godFiniteVector(velocity) or not godFiniteVector(angular) then
+			return "velocidade inválida; nenhuma escrita",false
+		end
+		local adjusted=false
+		local horizontal=Vector3.new(velocity.X,0,velocity.Z)
+		local limit=math.max(95,math.min(h.WalkSpeed*3,300))
+		if not godFinite(limit) then return "WalkSpeed inválido",false end
+		local speed=horizontal.Magnitude
+		if speed>limit then
+			horizontal=horizontal*(limit/speed)
+			adjusted=true
+		end
+		local vertical=velocity.Y
+		if h.FloorMaterial==Enum.Material.Air and vertical< -65 then
+			vertical=-65
+			adjusted=true
+		end
+		if adjusted then
+			r.AssemblyLinearVelocity=Vector3.new(horizontal.X,vertical,horizontal.Z)
+		end
+		if not (Active.mv_spin or Active.mm2_mv_spin) then
+			local spin=angular.Magnitude
+			if spin>24 then
+				r.AssemblyAngularVelocity=angular*(24/spin)
+				adjusted=true
+			end
+		end
+		return adjusted and "impulso limitado" or "monitorando",true
+	end
+	local function releaseGod()
+		if godState.healthConn then godState.healthConn:Disconnect();godState.healthConn=nil end
+		if godState.diedConn then godState.diedConn:Disconnect();godState.diedConn=nil end
+		if godState.touchConn then godState.touchConn:Disconnect();godState.touchConn=nil end
+		godState.touchParts=nil
+		godState.recovering=false
+		godState.adjustingMax=false
+		godState.lastHealth=nil
+		godState.lastMaxHealth=nil
+		local previousHumanoid=godState.hum
+		godState.hum=nil
+		godState.activeMode=nil
+		if forceField then
+			forceField:Destroy()
+			forceField=nil
+		end
+		local hum=previousHumanoid
+		local records=hum and saved.pw_god and saved.pw_god[hum]
+		if records and records.Health then
+			local record=records.Health
+			pcall(function()
+				if record.last~=nil and hum.Health==record.last
+					and godFinite(record.original) and record.original>0 then
+					hum.Health=math.min(record.original,hum.MaxHealth)
+				end
+			end)
+			records.Health=nil
+		end
+		release("pw_god")
+	end
+	local function runGod(c,h,r,dt)
+		local selected=mode("pw_god")
+		if godState.hum~=h or godState.activeMode~=selected then
+			releaseGod()
+			godState.hum=h
+			godState.activeMode=selected
+			godState.diedConn=h.Died:Connect(function()
+				if godState.hum==h then
+					releaseGod()
+					note("pw_god","Morte registrada; aguardando respawn","warn")
+				end
+			end)
+		end
+		local hybrid=selected=="Hybrid"
+		local useForce=hybrid or selected=="ForceField"
+		local useCap=hybrid or selected=="Infinite Health"
+		local useRegen=hybrid or selected=="Health"
+		local useEvent=hybrid or selected=="HealthChanged Recovery" or selected=="Infinite Health"
+		local useDead=hybrid or selected=="Disable Dead State"
+		local useJoints=hybrid or selected=="Joint Protection"
+		local useTouch=hybrid or selected=="Touch Guard"
+		local usePhysics=hybrid or selected=="Physics Protection"
+		if useForce and (not forceField or forceField.Parent~=c) then
+			if forceField then forceField:Destroy() end
+			forceField=Instance.new("ForceField")
+			forceField.Name="SillyLocalProtection"
+			forceField.Visible=false
+			forceField.Parent=c
+		end
+		if useDead then
+			disableState("pw_god",h,Enum.HumanoidStateType.Dead,false)
+		end
+		if useJoints then
+			if not godSetProp(h,"BreakJointsOnDeath",false)
+				or not godSetProp(h,"RequiresNeck",false) then
+				error("Falha ao configurar protecao das juntas")
+			end
+		end
+		if useTouch then
+			godTouchStart(c)
+			godTouchMaintain(c)
+		end
+		if useCap and not godRaiseCap(h) then
+			note("pw_god",selected.." · MaxHealth nao ajustavel","warn")
+		end
+		if useEvent then godHealthMonitor(c,h,selected) end
+		if useCap or useRegen then godHeal(h,useCap) end
+		local status="somente cliente; servidor nao confirmado"
+		if usePhysics then
+			local info=godPhysics(h,r)
+			if not hybrid then status=info end
+		end
+		if selected=="Touch Guard" then
+			status=godState.touchFailures>0
+				and ("falhas em "..godState.touchFailures.." partes")
+				or "CanTouch desativado; somente dano por contato"
+		elseif hybrid then
+			status="protecoes combinadas; efeito remoto nao confirmado"
+			if godState.touchFailures>0 then status=status.." (touch parcial)" end
+		end
+		note("pw_god",selected.." · "..status,"warn")
+	end
+	function Ext.releasePowerEvents()
+		if stateConnection then stateConnection:Disconnect();stateConnection=nil end
+		stateHumanoid=nil
+		if connection then connection:Disconnect();connection=nil end
+		char=nil;safePosition=nil;safeSurface=nil;structuralBaseline=nil;mobilityBase=nil
+	end
+	local function releaseChar()
+		if stateConnection then stateConnection:Disconnect();stateConnection=nil end
+		stateHumanoid=nil
+		releaseEmergency()
+		releaseGod()
+		cleanupInvisibility();invisState.activeMethod=nil
+		for _,id in ipairs({"pw_invisibility","pw_ragdoll","pw_stun","pw_trip","pw_freeze"}) do release(id) end
+		safePosition=nil;safeSince=nil;safeSurface=nil;lastRescue=0
+		lastVelocity=nil;lastVelocityTime=nil;mobilityBase=nil
+		structuralBaseline=nil;structuralSince=nil;freezeScanTime=0
+	end
+	local function characterStep(c,h,r,dt)
+		if char~=c then releaseChar();char=c end
+		local flight=(Active.mv_fly or Active.mm2_mv_fly) or (Active.mv_cfly or Active.mm2_mv_cfly)
+		for _,id in ipairs({"pw_god","pw_invisibility","pw_ragdoll","pw_trip","pw_stun","pw_freeze","pw_fall","pw_knock","pw_void"}) do
+			if enabled[id] then
+				if not h then note(id,"Aguardando Humanoid vivo","busy")
+				elseif not r and (id=="pw_freeze" or id=="pw_fall" or id=="pw_knock" or id=="pw_void") then note(id,"Raiz do personagem ausente","warn")
+				elseif flight and id~="pw_god" then note(id,"Pausado durante voo","busy") end
+			end
+		end
+		if not h then return end
+		attempt("pw_god",function() runGod(c,h,r,dt) end)
+		attempt("pw_invisibility",function()
+			local selected=mode("pw_invisibility")
+			if invisState.activeMethod~=selected or invisState.character~=c or invisState.root~=r then
+				cleanupInvisibility()
+				invisState.activeMethod=selected
+				invisState.character=c
+				invisState.root=r
+			end
+			if not r or not r:IsDescendantOf(Workspace) then
+				note("pw_invisibility","Aguardando HumanoidRootPart no Workspace","busy")
+				return
+			end
+			if selected=="Void Proxy" or selected=="Far Proxy" then
+				stepInvisProxy(c,h,r,selected)
+				return
+			end
+			if selected=="Seat Weld" then
+				if not invisState.seatAttempted then beginSeatWeld(c,h,r) end
+				note("pw_invisibility",invisState.seatFailure
+					or "Seat Weld: tentativa de desync via solda; servidor nao confirmado","warn")
+				return
+			end
+			if selected=="Sleep Desync" then
+				if not invisState.sleepAttempted then
+					invisState.sleepAttempted=true
+					if not (Env.gethiddenproperty and Env.sethiddenproperty) then
+						invisState.sleepFailed="Executor sem gethiddenproperty/sethiddenproperty"
+					else
+						local ok,original=pcall(Env.gethiddenproperty,r,"NetworkIsSleeping")
+						if not ok or type(original)~="boolean" then
+							invisState.sleepFailed="NetworkIsSleeping nao pode ser lido"
+						else
+							invisState.sleepRoot=r
+							invisState.sleepOriginal=original
+							invisState.sleepLast=original
+							local flip=false
+							local connected,conn=pcall(function()
+								return RunService.PostSimulation:Connect(function()
+									if Destroyed or not enabled.pw_invisibility or LocalPlayer.Character~=c
+										or not r.Parent or h.Health<=0
+										or invisState.activeMethod~="Sleep Desync" then return end
+									flip=not flip
+									local okWrite,result=pcall(Env.sethiddenproperty,r,"NetworkIsSleeping",flip)
+									if not okWrite or result==false then
+										invisState.sleepFailed="Executor recusou NetworkIsSleeping"
+										if invisState.sleepConn then invisState.sleepConn:Disconnect();invisState.sleepConn=nil end
+									else
+										invisState.sleepLast=flip
+									end
+								end)
+							end)
+							if connected and conn then
+								invisState.sleepConn=conn
+							else
+								invisState.sleepFailed="PostSimulation indisponivel neste cliente"
+							end
+						end
+					end
+				end
+				note("pw_invisibility",invisState.sleepFailed
+					or "Sleep Desync: alternancia fisica em curso; replicacao nao confirmada",
+					"warn")
+				return
+			end
+			if selected=="Sender Rate" or selected=="Bandwidth Limit" or selected=="Origin Lock" or selected=="WorldStep Pulse" then
+				if not invisState.flagAttempted then
+					invisState.flagAttempted=true
+					if not (Env.getfflag and Env.setfflag) then
+						invisState.flagResult="Executor sem leitura/escrita de FastFlags"
+						invisState.flagSuccess=false
+					else
+						local flags
+						if selected=="WorldStep Pulse" then
+							local okRead,original=pcall(Env.getfflag,"WorldStepMax")
+							if not okRead or original==nil then
+								invisState.flagSuccess=false
+								invisState.flagResult="WorldStepMax indisponivel para leitura"
+							else
+								local value="-99999999999999"
+								local okWrite,result=pcall(Env.setfflag,"WorldStepMax",value)
+								if okWrite and result~=false then
+									invisState.worldStepOriginal=tostring(original)
+									invisState.worldStepLast=value
+									invisState.flagSuccess=true
+									invisState.flagResult="Pulso solicitado; aguardando restauracao"
+									local gen=invisState.generation
+									G.delay(1,function()
+										if Destroyed or invisState.generation~=gen then return end
+										local ok,why=restoreWorldStep()
+										invisState.pulseResult=ok
+											and "WorldStep Pulse: pulso finalizado; original restaurado"
+											or ("WorldStep Pulse: "..tostring(why))
+									end)
+								else
+									invisState.flagSuccess=false
+									invisState.flagResult="WorldStepMax: escrita recusada"
+								end
+							end
+						else
+							local flags
+							if selected=="Sender Rate" then
+								flags={DFIntS2PhysicsSenderRate="-30"}
+							elseif selected=="Bandwidth Limit" then
+								flags={DFIntPhysicsSenderMaxBandwidthBps="1",DFIntPhysicsSenderMaxBandwidthBpsScaling="0"}
+							else
+								flags={DFIntGameNetPVHeaderTranslationZeroCutoffExponent="10"}
+							end
+							local success,result=Ext.FF.expSet(INVIS_FLAG_OWNER,flags)
+							invisState.flagSuccess=success
+							invisState.flagResult=result
+							if selected=="Bandwidth Limit" and success then
+								local report=Ext.FF.reports[INVIS_FLAG_OWNER]
+								if not report or report.partial or report.total~=2 or report.unverified>0 then
+									local restored,why=Ext.FF.expReset(INVIS_FLAG_OWNER)
+									invisState.flagSuccess=false
+									invisState.flagResult="Bandwidth Limit: conjunto incompleto, revertido ("..tostring(why)..")"
+									if not restored then warn("[Silly Hub / Invisibility] Restauracao de bandwidth pendente") end
+								end
+							end
+						end
+					end
+				end
+				local prefix=selected
+				note("pw_invisibility",invisState.pulseResult
+					or (prefix..": "..tostring(invisState.flagResult or "aguardando")),"warn")
+				return
+			end
 
-            if r.Anchored or h.Sit or h.PlatformStand then
-                note("pw_invisibility","Pausado: personagem ancorado, sentado ou imobilizado","busy")
-                return
-            end
-            if flight or (Active.mv_airmove or Active.mm2_airmove) or (Active.mv_spin or Active.mm2_mv_spin) then
-                note("pw_invisibility","Pausado durante movimento especial","busy")
-                return
-            end
+			if r.Anchored or h.Sit or h.PlatformStand then
+				note("pw_invisibility","Pausado: personagem ancorado, sentado ou imobilizado","busy")
+				return
+			end
+			if flight or (Active.mv_airmove or Active.mm2_airmove) or (Active.mv_spin or Active.mm2_mv_spin) then
+				note("pw_invisibility","Pausado durante movimento especial","busy")
+				return
+			end
 
-            -- GetNetworkOwner e apenas consulta. SetNetworkOwner exige o servidor;
-            -- nunca tentar alterar ownership de um LocalScript/executor.
-            local hasOwner,networkOwner=pcall(function() return r:GetNetworkOwner() end)
-            if hasOwner and networkOwner~=LocalPlayer then
-                note("pw_invisibility","Sem ownership local: alteracoes fisicas nao devem replicar","warn")
-                return
-            end
-            local dir=h.MoveDirection
-            local speed=h.WalkSpeed
-            local dirLength=dir.Magnitude
-            if dirLength~=dirLength or dirLength==math.huge
-                or dirLength<0.05 or speed<=0 or speed~=speed or speed==math.huge then
-                note("pw_invisibility","Aguardando movimento para testar replicacao fisica","busy")
-                return
-            end
-            local desired=dir.Unit*math.clamp(speed,0,100)
-            local frameTime=math.clamp(dt,0,0.05)
-            if selected=="Position" then
-                -- Tentativa experimental via transform de uma assembly fisica. Essa
-                -- mudanca pode replicar como MOVIMENTO, nao como invisibilidade.
-                local cf=r.CFrame
-                local last=invisState.desyncCFrame
-                if not last or (last.Position-cf.Position).Magnitude>6 then last=cf end
-                local step=desired*frameTime
-                local pos=last.Position+step
-                pos=Vector3.new(pos.X,cf.Position.Y,pos.Z)
-                if (pos-cf.Position).Magnitude>2 then
-                    pos=cf.Position+(pos-cf.Position).Unit*2
-                end
-                local nextCF=CFrame.new(pos)*(cf-cf.Position)
-                local ok=pcall(function() r.CFrame=nextCF end)
-                if not ok then
-                    note("pw_invisibility","Position: falha ao escrever CFrame","warn")
-                    return
-                end
-                invisState.desyncCFrame=nextCF
-                note("pw_invisibility","Position: transform local aplicado; efeito remoto nao confirmado","warn")
-            elseif selected=="Physics" then
-                -- Mantem Y para nao cortar salto/queda e limita mudancas bruscas.
-                local now=r.AssemblyLinearVelocity
-                if now.X~=now.X or now.Y~=now.Y or now.Z~=now.Z
-                    or now.Magnitude==math.huge then
-                    note("pw_invisibility","Physics: velocidade invalida; operacao ignorada","warn")
-                    return
-                end
-                local current=Vector3.new(now.X,0,now.Z)
-                local delta=Vector3.new(desired.X,0,desired.Z)-current
-                local limit=math.max(5,math.min(45,math.abs(speed)*1.5))*frameTime
-                local adjustment=delta.Magnitude>limit and delta.Unit*limit or delta
-                local nextVelocity=current+adjustment
-                local ok=pcall(function()
-                    r.AssemblyLinearVelocity=Vector3.new(nextVelocity.X,now.Y,nextVelocity.Z)
-                end)
-                if not ok then
-                    note("pw_invisibility","Physics: falha ao escrever velocidade","warn")
-                    return
-                end
-                note("pw_invisibility","Physics: velocidade local aplicada; efeito remoto nao confirmado","warn")
-            else
-                note("pw_invisibility","Modo removido: nao oferecia invisibilidade remota","warn")
-            end
-        end)
-        -- Poderes não disputam propriedades controladas pelo voo, Fling ou proxies.
-        local blocked=flight or specialMotion()
-        if blocked then
-            -- Um teleporte ou voo invalida o último ponto de retorno.
-            safePosition=nil;safeSince=nil;safeSurface=nil;lastVelocity=nil
-            for _,id in ipairs({"pw_ragdoll","pw_trip"}) do
-                if stateSaved[id] then release(id) end
-            end
-            for _,id in ipairs({"pw_ragdoll","pw_trip","pw_stun","pw_freeze","pw_fall","pw_knock","pw_void"}) do
-                if enabled[id] then note(id,"Pausado por controle de movimento","busy") end
-            end
-            lastVelocity=nil
-            return
-        end
+			local hasOwner,networkOwner=pcall(function() return r:GetNetworkOwner() end)
+			if hasOwner and networkOwner~=LocalPlayer then
+				note("pw_invisibility","Sem ownership local: alteracoes fisicas nao devem replicar","warn")
+				return
+			end
+			local dir=h.MoveDirection
+			local speed=h.WalkSpeed
+			local dirLength=dir.Magnitude
+			if dirLength~=dirLength or dirLength==math.huge
+				or dirLength<0.05 or speed<=0 or speed~=speed or speed==math.huge then
+				note("pw_invisibility","Aguardando movimento para testar replicacao fisica","busy")
+				return
+			end
+			local desired=dir.Unit*math.clamp(speed,0,100)
+			local frameTime=math.clamp(dt,0,0.05)
+			if selected=="Position" then
+				local cf=r.CFrame
+				local last=invisState.desyncCFrame
+				if not last or (last.Position-cf.Position).Magnitude>6 then last=cf end
+				local step=desired*frameTime
+				local pos=last.Position+step
+				pos=Vector3.new(pos.X,cf.Position.Y,pos.Z)
+				if (pos-cf.Position).Magnitude>2 then
+					pos=cf.Position+(pos-cf.Position).Unit*2
+				end
+				local nextCF=CFrame.new(pos)*(cf-cf.Position)
+				local ok=pcall(function() r.CFrame=nextCF end)
+				if not ok then
+					note("pw_invisibility","Position: falha ao escrever CFrame","warn")
+					return
+				end
+				invisState.desyncCFrame=nextCF
+				note("pw_invisibility","Position: transform local aplicado; efeito remoto nao confirmado","warn")
+			elseif selected=="Physics" then
+				local now=r.AssemblyLinearVelocity
+				if now.X~=now.X or now.Y~=now.Y or now.Z~=now.Z
+					or now.Magnitude==math.huge then
+					note("pw_invisibility","Physics: velocidade invalida; operacao ignorada","warn")
+					return
+				end
+				local current=Vector3.new(now.X,0,now.Z)
+				local delta=Vector3.new(desired.X,0,desired.Z)-current
+				local limit=math.max(5,math.min(45,math.abs(speed)*1.5))*frameTime
+				local adjustment=delta.Magnitude>limit and delta.Unit*limit or delta
+				local nextVelocity=current+adjustment
+				local ok=pcall(function()
+					r.AssemblyLinearVelocity=Vector3.new(nextVelocity.X,now.Y,nextVelocity.Z)
+				end)
+				if not ok then
+					note("pw_invisibility","Physics: falha ao escrever velocidade","warn")
+					return
+				end
+				note("pw_invisibility","Physics: velocidade local aplicada; efeito remoto nao confirmado","warn")
+			else
+				note("pw_invisibility","Modo removido: nao oferecia invisibilidade remota","warn")
+			end
+		end)
+		local blocked=flight or specialMotion()
+		if blocked then
+			safePosition=nil;safeSince=nil;safeSurface=nil;lastVelocity=nil
+			for _,id in ipairs({"pw_ragdoll","pw_trip"}) do
+				if stateSaved[id] then release(id) end
+			end
+			for _,id in ipairs({"pw_ragdoll","pw_trip","pw_stun","pw_freeze","pw_fall","pw_knock","pw_void"}) do
+				if enabled[id] then note(id,"Pausado por controle de movimento","busy") end
+			end
+			lastVelocity=nil
+			return
+		end
 
-        local function isRecoverable()
-            return not h.Sit and not h.PlatformStand and (not r or not r.Anchored)
-        end
-        local function takeStructuralBaseline()
-            if structuralBaseline or not r then return end
-            local state=h:GetState()
-            local stable=(state==Enum.HumanoidStateType.Running or state==Enum.HumanoidStateType.RunningNoPhysics
-                or state==Enum.HumanoidStateType.Landed)
-                and h.FloorMaterial~=Enum.Material.Air and isRecoverable()
-            if not stable then structuralSince=nil;return end
-            if not structuralSince then structuralSince=os.clock();return end
-            if os.clock()-structuralSince<0.35 then return end
-            local baseline=setmetatable({},{__mode="k"})
-            for _,joint in ipairs(c:GetDescendants()) do
-                if joint:IsA("Motor6D") or joint:IsA("AnimationConstraint") then
-                    local ok,value=pcall(function() return joint.Enabled end)
-                    if ok then baseline[joint]=value end
-                end
-            end
-            structuralBaseline=baseline
-        end
-        local function restoreStructural()
-            if not structuralBaseline then return false end
-            local restored=false
-            for joint,wasEnabled in pairs(structuralBaseline) do
-                if wasEnabled and joint:IsDescendantOf(c) then
-                    local ok,current=pcall(function() return joint.Enabled end)
-                    if ok and not current then
-                        local applied=pcall(function() joint.Enabled=true end)
-                        restored=restored or applied
-                    end
-                end
-            end
-            return restored
-        end
-        local function recoverState(id,stateType)
-            if not enabled[id] then return end
-            local selected=mode(id)
-            local current=h:GetState()
-            local affected=current==stateType
-            if selected~="Recover" and selected~="Stability" then
-                disableState(id,h,stateType,false)
-            end
-            if selected=="Structural" and (affected or current==Enum.HumanoidStateType.Physics) then
-                restoreStructural()
-            end
-            if selected~="State" and (affected or (selected=="Structural" and current==Enum.HumanoidStateType.Physics))
-                and isRecoverable() then
-                h:ChangeState(Enum.HumanoidStateType.GettingUp)
-            end
-            note(id,affected and "Recuperando estado local" or (selected.." · monitorando"),affected and "busy" or "on")
-        end
-        if stateHumanoid~=h then
-            if stateConnection then stateConnection:Disconnect() end
-            stateHumanoid=h
-            -- O callback só trabalha sobre a geração atual do personagem.
-            stateConnection=h.StateChanged:Connect(function(_,newState)
-                if Destroyed or LocalPlayer.Character~=c or char~=c or specialMotion()
-                    or (Active.mv_fly or Active.mm2_mv_fly or Active.mv_cfly or Active.mm2_mv_cfly) then return end
-                if newState==Enum.HumanoidStateType.Ragdoll and enabled.pw_ragdoll then
-                    local m=mode("pw_ragdoll")
-                    if m~="State" and not h.Sit and not h.PlatformStand then
-                        if m=="Structural" then pcall(restoreStructural) end
-                        pcall(h.ChangeState,h,Enum.HumanoidStateType.GettingUp)
-                    end
-                elseif newState==Enum.HumanoidStateType.FallingDown and enabled.pw_trip
-                    and mode("pw_trip")~="State" and not h.Sit then
-                    pcall(h.ChangeState,h,Enum.HumanoidStateType.GettingUp)
-                elseif newState==Enum.HumanoidStateType.PlatformStanding and enabled.pw_stun
-                    and mode("pw_stun")~="PlatformStand" and not h.Sit then
-                    pcall(h.ChangeState,h,Enum.HumanoidStateType.GettingUp)
-                end
-            end)
-        end
-        if enabled.pw_ragdoll and mode("pw_ragdoll")=="Structural" then
-            takeStructuralBaseline()
-        end
-        attempt("pw_ragdoll",function() recoverState("pw_ragdoll",Enum.HumanoidStateType.Ragdoll) end)
-        attempt("pw_trip",function() recoverState("pw_trip",Enum.HumanoidStateType.FallingDown) end)
-        attempt("pw_stun",function()
-            local selected=mode("pw_stun")
-            local platform=h.PlatformStand
-            if selected~="State" and selected~="Mobility" and platform then
-                -- Intervenção reativa: nunca guardar 'true' para restaurar no desligamento.
-                h.PlatformStand=false
-            end
-            if selected~="PlatformStand" and selected~="Mobility"
-                and (platform or h:GetState()==Enum.HumanoidStateType.PlatformStanding) and not h.Sit then
-                h:ChangeState(Enum.HumanoidStateType.GettingUp)
-            end
-            if selected=="Mobility" then
-                if h.Sit or (r and r.Anchored) then
-                    note("pw_stun","Mobility · aguardando personagem livre","busy")
-                    return
-                end
-                local walk=h.WalkSpeed
-                if finiteNumber(walk) and walk>0 then
-                    mobilityBase=mobilityBase or {}
-                    mobilityBase.walk=walk
-                elseif walk==0 and mobilityBase and mobilityBase.walk
-                    and not (Active.mv_speed or Active.mm2_mv_speed) then
-                    h.WalkSpeed=mobilityBase.walk
-                end
-                local jumpKey=h.UseJumpPower and "JumpPower" or "JumpHeight"
-                local jump=h[jumpKey]
-                if finiteNumber(jump) and jump>0 then
-                    mobilityBase=mobilityBase or {}
-                    mobilityBase[jumpKey]=jump
-                elseif jump==0 and mobilityBase and mobilityBase[jumpKey]
-                    and not (Active.mv_jumppower or Active.mm2_mv_jumppower) then
-                    h[jumpKey]=mobilityBase[jumpKey]
-                end
-                note("pw_stun",mobilityBase and "Mobility · monitorando bloqueio" or "Mobility · aguardando valores base",
-                    mobilityBase and "on" or "busy")
-                return
-            end
-            note("pw_stun",h.PlatformStand and "PlatformStand ainda presente" or (selected.." · monitorando"),
-                h.PlatformStand and "warn" or "on")
-        end)
-        if not r then return end
+		local function isRecoverable()
+			return not h.Sit and not h.PlatformStand and (not r or not r.Anchored)
+		end
+		local function takeStructuralBaseline()
+			if structuralBaseline or not r then return end
+			local state=h:GetState()
+			local stable=(state==Enum.HumanoidStateType.Running or state==Enum.HumanoidStateType.RunningNoPhysics
+				or state==Enum.HumanoidStateType.Landed)
+				and h.FloorMaterial~=Enum.Material.Air and isRecoverable()
+			if not stable then structuralSince=nil;return end
+			if not structuralSince then structuralSince=os.clock();return end
+			if os.clock()-structuralSince<0.35 then return end
+			local baseline=setmetatable({},{__mode="k"})
+			for _,joint in ipairs(c:GetDescendants()) do
+				if joint:IsA("Motor6D") or joint:IsA("AnimationConstraint") then
+					local ok,value=pcall(function() return joint.Enabled end)
+					if ok then baseline[joint]=value end
+				end
+			end
+			structuralBaseline=baseline
+		end
+		local function restoreStructural()
+			if not structuralBaseline then return false end
+			local restored=false
+			for joint,wasEnabled in pairs(structuralBaseline) do
+				if wasEnabled and joint:IsDescendantOf(c) then
+					local ok,current=pcall(function() return joint.Enabled end)
+					if ok and not current then
+						local applied=pcall(function() joint.Enabled=true end)
+						restored=restored or applied
+					end
+				end
+			end
+			return restored
+		end
+		local function recoverState(id,stateType)
+			if not enabled[id] then return end
+			local selected=mode(id)
+			local current=h:GetState()
+			local affected=current==stateType
+			if selected~="Recover" and selected~="Stability" then
+				disableState(id,h,stateType,false)
+			end
+			if selected=="Structural" and (affected or current==Enum.HumanoidStateType.Physics) then
+				restoreStructural()
+			end
+			if selected~="State" and (affected or (selected=="Structural" and current==Enum.HumanoidStateType.Physics))
+				and isRecoverable() then
+				h:ChangeState(Enum.HumanoidStateType.GettingUp)
+			end
+			note(id,affected and "Recuperando estado local" or (selected.." · monitorando"),affected and "busy" or "on")
+		end
+		if stateHumanoid~=h then
+			if stateConnection then stateConnection:Disconnect() end
+			stateHumanoid=h
+			stateConnection=h.StateChanged:Connect(function(_,newState)
+				if Destroyed or LocalPlayer.Character~=c or char~=c or specialMotion()
+					or (Active.mv_fly or Active.mm2_mv_fly or Active.mv_cfly or Active.mm2_mv_cfly) then return end
+				if newState==Enum.HumanoidStateType.Ragdoll and enabled.pw_ragdoll then
+					local m=mode("pw_ragdoll")
+					if m~="State" and not h.Sit and not h.PlatformStand then
+						if m=="Structural" then pcall(restoreStructural) end
+						pcall(h.ChangeState,h,Enum.HumanoidStateType.GettingUp)
+					end
+				elseif newState==Enum.HumanoidStateType.FallingDown and enabled.pw_trip
+					and mode("pw_trip")~="State" and not h.Sit then
+					pcall(h.ChangeState,h,Enum.HumanoidStateType.GettingUp)
+				elseif newState==Enum.HumanoidStateType.PlatformStanding and enabled.pw_stun
+					and mode("pw_stun")~="PlatformStand" and not h.Sit then
+					pcall(h.ChangeState,h,Enum.HumanoidStateType.GettingUp)
+				end
+			end)
+		end
+		if enabled.pw_ragdoll and mode("pw_ragdoll")=="Structural" then
+			takeStructuralBaseline()
+		end
+		attempt("pw_ragdoll",function() recoverState("pw_ragdoll",Enum.HumanoidStateType.Ragdoll) end)
+		attempt("pw_trip",function() recoverState("pw_trip",Enum.HumanoidStateType.FallingDown) end)
+		attempt("pw_stun",function()
+			local selected=mode("pw_stun")
+			local platform=h.PlatformStand
+			if selected~="State" and selected~="Mobility" and platform then
+				h.PlatformStand=false
+			end
+			if selected~="PlatformStand" and selected~="Mobility"
+				and (platform or h:GetState()==Enum.HumanoidStateType.PlatformStanding) and not h.Sit then
+				h:ChangeState(Enum.HumanoidStateType.GettingUp)
+			end
+			if selected=="Mobility" then
+				if h.Sit or (r and r.Anchored) then
+					note("pw_stun","Mobility · aguardando personagem livre","busy")
+					return
+				end
+				local walk=h.WalkSpeed
+				if finiteNumber(walk) and walk>0 then
+					mobilityBase=mobilityBase or {}
+					mobilityBase.walk=walk
+				elseif walk==0 and mobilityBase and mobilityBase.walk
+					and not (Active.mv_speed or Active.mm2_mv_speed) then
+					h.WalkSpeed=mobilityBase.walk
+				end
+				local jumpKey=h.UseJumpPower and "JumpPower" or "JumpHeight"
+				local jump=h[jumpKey]
+				if finiteNumber(jump) and jump>0 then
+					mobilityBase=mobilityBase or {}
+					mobilityBase[jumpKey]=jump
+				elseif jump==0 and mobilityBase and mobilityBase[jumpKey]
+					and not (Active.mv_jumppower or Active.mm2_mv_jumppower) then
+					h[jumpKey]=mobilityBase[jumpKey]
+				end
+				note("pw_stun",mobilityBase and "Mobility · monitorando bloqueio" or "Mobility · aguardando valores base",
+					mobilityBase and "on" or "busy")
+				return
+			end
+			note("pw_stun",h.PlatformStand and "PlatformStand ainda presente" or (selected.." · monitorando"),
+				h.PlatformStand and "warn" or "on")
+		end)
+		if not r then return end
 
-        attempt("pw_freeze",function()
-            local selected=mode("pw_freeze")
-            local now=os.clock()
-            if now-freezeScanTime<0.12 then return end
-            freezeScanTime=now
-            local count=0
-            if selected=="Root" or selected=="Hybrid" then
-                if r.Anchored then r.Anchored=false;count+=1 end
-            end
-            if selected=="Character" or selected=="Hybrid" then
-                for _,part in ipairs(c:GetDescendants()) do
-                    if part:IsA("BasePart") and part.Anchored and not part:FindFirstAncestorOfClass("Tool") then
-                        part.Anchored=false;count+=1
-                    end
-                end
-            end
-            if selected=="Mobility" or selected=="Hybrid" then
-                if not h.Sit and not r.Anchored then
-                    local walk=h.WalkSpeed
-                    if finiteNumber(walk) and walk>0 then
-                        mobilityBase=mobilityBase or {};mobilityBase.walk=walk
-                    elseif walk==0 and mobilityBase and mobilityBase.walk
-                        and not (Active.mv_speed or Active.mm2_mv_speed) then
-                        h.WalkSpeed=mobilityBase.walk;count+=1
-                    end
-                end
-            end
-            note("pw_freeze",r.Anchored and "Raiz ainda ancorada" or (selected.." · "..count.." liberações"),
-                r.Anchored and "warn" or "on")
-        end)
-        if r.Anchored then
-            for _,id in ipairs({"pw_fall","pw_knock","pw_void"}) do
-                if enabled[id] then note(id,"Raiz ancorada","busy") end
-            end
-            return
-        end
-        local v=r.AssemblyLinearVelocity
-        local av=r.AssemblyAngularVelocity
-        if not finiteVector(v) or not finiteVector(av) then
-            for _,id in ipairs({"pw_fall","pw_knock","pw_void","pw_trip"}) do
-                if enabled[id] then note(id,"Velocidade não finita; correção ignorada","warn") end
-            end
-            lastVelocity=nil
-            return
-        end
-        local nextVelocity, nextAngular=v,av
-        local velocityChanged, angularChanged=false,false
-        local now=os.clock()
-        local moveDirection=h.MoveDirection
-        local airMoving=h.FloorMaterial==Enum.Material.Air
-            and (Active.mv_airmove or Active.mm2_airmove) and moveDirection.Magnitude>0.05
-        local spinMoving=Active.mv_spin or Active.mm2_mv_spin
-        local cameraMotion=proxyMotion()
+		attempt("pw_freeze",function()
+			local selected=mode("pw_freeze")
+			local now=os.clock()
+			if now-freezeScanTime<0.12 then return end
+			freezeScanTime=now
+			local count=0
+			if selected=="Root" or selected=="Hybrid" then
+				if r.Anchored then r.Anchored=false;count+=1 end
+			end
+			if selected=="Character" or selected=="Hybrid" then
+				for _,part in ipairs(c:GetDescendants()) do
+					if part:IsA("BasePart") and part.Anchored and not part:FindFirstAncestorOfClass("Tool") then
+						part.Anchored=false;count+=1
+					end
+				end
+			end
+			if selected=="Mobility" or selected=="Hybrid" then
+				if not h.Sit and not r.Anchored then
+					local walk=h.WalkSpeed
+					if finiteNumber(walk) and walk>0 then
+						mobilityBase=mobilityBase or {};mobilityBase.walk=walk
+					elseif walk==0 and mobilityBase and mobilityBase.walk
+						and not (Active.mv_speed or Active.mm2_mv_speed) then
+						h.WalkSpeed=mobilityBase.walk;count+=1
+					end
+				end
+			end
+			note("pw_freeze",r.Anchored and "Raiz ainda ancorada" or (selected.." · "..count.." liberações"),
+				r.Anchored and "warn" or "on")
+		end)
+		if r.Anchored then
+			for _,id in ipairs({"pw_fall","pw_knock","pw_void"}) do
+				if enabled[id] then note(id,"Raiz ancorada","busy") end
+			end
+			return
+		end
+		local v=r.AssemblyLinearVelocity
+		local av=r.AssemblyAngularVelocity
+		if not finiteVector(v) or not finiteVector(av) then
+			for _,id in ipairs({"pw_fall","pw_knock","pw_void","pw_trip"}) do
+				if enabled[id] then note(id,"Velocidade não finita; correção ignorada","warn") end
+			end
+			lastVelocity=nil
+			return
+		end
+		local nextVelocity, nextAngular=v,av
+		local velocityChanged, angularChanged=false,false
+		local now=os.clock()
+		local moveDirection=h.MoveDirection
+		local airMoving=h.FloorMaterial==Enum.Material.Air
+			and (Active.mv_airmove or Active.mm2_airmove) and moveDirection.Magnitude>0.05
+		local spinMoving=Active.mv_spin or Active.mm2_mv_spin
+		local cameraMotion=proxyMotion()
 
-        -- Anti Void: checkpoint precisa de piso real e um intervalo de estabilidade.
-        local rescued=false
-        attempt("pw_void",function()
-            if cameraMotion then note("pw_void","Pausado durante invisibilidade","busy");return end
-            local floor=Workspace.FallenPartsDestroyHeight
-            if not finiteNumber(floor) then note("pw_void","Limite do void inválido","warn");return end
-            local ground=nil
-            if h.FloorMaterial~=Enum.Material.Air and math.abs(v.Y)<12
-                and r.Position.Y>floor+45 and not h.Sit then
-                local params=RaycastParams.new()
-                params.FilterType=Enum.RaycastFilterType.Exclude
-                params.FilterDescendantsInstances={c}
-                local depth=math.clamp(h.HipHeight+r.Size.Y/2+5,5,16)
-                local hit=Workspace:Raycast(r.Position,Vector3.new(0,-depth,0),params)
-                if hit and hit.Instance and hit.Instance.CanCollide and hit.Normal.Y>0.65 then ground=hit.Instance end
-            end
-            if ground~=safeSurface then safeSurface=ground;safeSince=ground and now or nil end
-            if ground and safeSince and now-safeSince>=0.4 then
-                safePosition={part=ground,relative=ground.CFrame:ToObjectSpace(r.CFrame)}
-            end
-            local selected=mode("pw_void")
-            local predictedY=r.Position.Y+math.min(v.Y,0)*0.20-0.5*Workspace.Gravity*0.20^2
-            local danger=r.Position.Y<floor+20 or
-                ((selected=="Predictive" or selected=="Emergency") and
-                    v.Y< -15 and predictedY<floor+17)
-            if danger and now-lastRescue>=0.8 then
-                local target=nil
-                if safePosition and safePosition.part and safePosition.part:IsDescendantOf(Workspace)
-                    and safePosition.part.CanCollide then
-                    local candidate=safePosition.part.CFrame*safePosition.relative
-                    local support=Workspace:Raycast(candidate.Position,Vector3.new(0,-14,0),
-                        (function()
-                            local params=RaycastParams.new()
-                            params.FilterType=Enum.RaycastFilterType.Exclude
-                            params.FilterDescendantsInstances={c}
-                            return params
-                        end)())
-                    if support and support.Instance and support.Instance.CanCollide and support.Normal.Y>0.6
-                        and candidate.Position.Y>floor+30 then
-                        local overlap=OverlapParams.new()
-                        overlap.FilterType=Enum.RaycastFilterType.Exclude
-                        overlap.FilterDescendantsInstances={c,safePosition.part}
-                        overlap.MaxParts=12
-                        local blockedAtTarget=false
-                        for _,obstacle in ipairs(Workspace:GetPartBoundsInBox(candidate,
-                            Vector3.new(math.max(2,r.Size.X),math.max(4,r.Size.Y+1),math.max(2,r.Size.Z)),overlap)) do
-                            if obstacle.CanCollide then blockedAtTarget=true;break end
-                        end
-                        if not blockedAtTarget then target=candidate end
-                    end
-                end
-                if not target and selected=="Emergency" then
-                    releaseEmergency()
-                    local pos=Vector3.new(r.Position.X,math.max(floor+32,r.Position.Y+4),r.Position.Z)
-                    local pad=Instance.new("Part")
-                    pad.Name="SillyAntiVoidEmergency"
-                    pad.Size=Vector3.new(16,1,16)
-                    pad.Anchored=true;pad.CanCollide=true;pad.Transparency=1
-                    pad.CFrame=CFrame.new(pos-Vector3.new(0,4,0))
-                    pad.Parent=Workspace
-                    emergencyPad=pad
-                    local generation=emergencyGeneration
-                    G.delay(2,function()
-                        if emergencyGeneration==generation then releaseEmergency() end
-                    end)
-                    target=CFrame.new(pos)*(r.CFrame-r.Position)
-                end
-                if target then
-                    c:PivotTo(target)
-                    r.AssemblyLinearVelocity=Vector3.zero
-                    r.AssemblyAngularVelocity=Vector3.zero
-                    lastRescue=now
-                    rescued=true
-                    lastVelocity=nil
-                    note("pw_void","Resgate local realizado · servidor não confirmado","busy")
-                    return
-                else
-                    note("pw_void","Sem checkpoint seguro; aguardando recuperação","warn")
-                    return
-                end
-            end
-            note("pw_void",safePosition and (selected.." · checkpoint validado") or "Aguardando piso estável",
-                safePosition and "on" or "busy")
-        end)
-        if rescued then return end
+		local rescued=false
+		attempt("pw_void",function()
+			if cameraMotion then note("pw_void","Pausado durante invisibilidade","busy");return end
+			local floor=Workspace.FallenPartsDestroyHeight
+			if not finiteNumber(floor) then note("pw_void","Limite do void inválido","warn");return end
+			local ground=nil
+			if h.FloorMaterial~=Enum.Material.Air and math.abs(v.Y)<12
+				and r.Position.Y>floor+45 and not h.Sit then
+				local params=RaycastParams.new()
+				params.FilterType=Enum.RaycastFilterType.Exclude
+				params.FilterDescendantsInstances={c}
+				local depth=math.clamp(h.HipHeight+r.Size.Y/2+5,5,16)
+				local hit=Workspace:Raycast(r.Position,Vector3.new(0,-depth,0),params)
+				if hit and hit.Instance and hit.Instance.CanCollide and hit.Normal.Y>0.65 then ground=hit.Instance end
+			end
+			if ground~=safeSurface then safeSurface=ground;safeSince=ground and now or nil end
+			if ground and safeSince and now-safeSince>=0.4 then
+				safePosition={part=ground,relative=ground.CFrame:ToObjectSpace(r.CFrame)}
+			end
+			local selected=mode("pw_void")
+			local predictedY=r.Position.Y+math.min(v.Y,0)*0.20-0.5*Workspace.Gravity*0.20^2
+			local danger=r.Position.Y<floor+20 or
+				((selected=="Predictive" or selected=="Emergency") and
+					v.Y< -15 and predictedY<floor+17)
+			if danger and now-lastRescue>=0.8 then
+				local target=nil
+				if safePosition and safePosition.part and safePosition.part:IsDescendantOf(Workspace)
+					and safePosition.part.CanCollide then
+					local candidate=safePosition.part.CFrame*safePosition.relative
+					local support=Workspace:Raycast(candidate.Position,Vector3.new(0,-14,0),
+						(function()
+							local params=RaycastParams.new()
+							params.FilterType=Enum.RaycastFilterType.Exclude
+							params.FilterDescendantsInstances={c}
+							return params
+						end)())
+					if support and support.Instance and support.Instance.CanCollide and support.Normal.Y>0.6
+						and candidate.Position.Y>floor+30 then
+						local overlap=OverlapParams.new()
+						overlap.FilterType=Enum.RaycastFilterType.Exclude
+						overlap.FilterDescendantsInstances={c,safePosition.part}
+						overlap.MaxParts=12
+						local blockedAtTarget=false
+						for _,obstacle in ipairs(Workspace:GetPartBoundsInBox(candidate,
+							Vector3.new(math.max(2,r.Size.X),math.max(4,r.Size.Y+1),math.max(2,r.Size.Z)),overlap)) do
+							if obstacle.CanCollide then blockedAtTarget=true;break end
+						end
+						if not blockedAtTarget then target=candidate end
+					end
+				end
+				if not target and selected=="Emergency" then
+					releaseEmergency()
+					local pos=Vector3.new(r.Position.X,math.max(floor+32,r.Position.Y+4),r.Position.Z)
+					local pad=Instance.new("Part")
+					pad.Name="SillyAntiVoidEmergency"
+					pad.Size=Vector3.new(16,1,16)
+					pad.Anchored=true;pad.CanCollide=true;pad.Transparency=1
+					pad.CFrame=CFrame.new(pos-Vector3.new(0,4,0))
+					pad.Parent=Workspace
+					emergencyPad=pad
+					local generation=emergencyGeneration
+					G.delay(2,function()
+						if emergencyGeneration==generation then releaseEmergency() end
+					end)
+					target=CFrame.new(pos)*(r.CFrame-r.Position)
+				end
+				if target then
+					c:PivotTo(target)
+					r.AssemblyLinearVelocity=Vector3.zero
+					r.AssemblyAngularVelocity=Vector3.zero
+					lastRescue=now
+					rescued=true
+					lastVelocity=nil
+					note("pw_void","Resgate local realizado · servidor não confirmado","busy")
+					return
+				else
+					note("pw_void","Sem checkpoint seguro; aguardando recuperação","warn")
+					return
+				end
+			end
+			note("pw_void",safePosition and (selected.." · checkpoint validado") or "Aguardando piso estável",
+				safePosition and "on" or "busy")
+		end)
+		if rescued then return end
 
-        attempt("pw_fall",function()
-            if airMoving or cameraMotion then note("pw_fall","Pausado durante movimento aéreo","busy");return end
-            local selected=mode("pw_fall")
-            local y=nextVelocity.Y
-            if h.FloorMaterial~=Enum.Material.Air or h.Sit or y>=-24 then
-                note("pw_fall",selected.." · monitorando queda")
-                return
-            end
-            if selected=="Predictive" then
-                local params=RaycastParams.new()
-                params.FilterType=Enum.RaycastFilterType.Exclude
-                params.FilterDescendantsInstances={c}
-                local distance=math.clamp(y*y/(2*math.max(1,Workspace.Gravity))+8,8,140)
-                local hit=Workspace:Raycast(r.Position,Vector3.new(0,-distance,0),params)
-                if hit and hit.Instance and hit.Instance.CanCollide and hit.Normal.Y>0.65
-                    and hit.Distance/math.max(1,-y)<0.55 then
-                    y=math.max(y,-30)
-                elseif y< -75 then
-                    y=-75 -- limite conservador se nenhuma superfície foi confirmada
-                end
-            elseif selected=="Soft" then
-                y=math.max(-45,y+(-30-y)*(1-math.exp(-9*math.clamp(dt,0,0.1))))
-            else
-                y=math.max(-45,y)
-            end
-            if y~=nextVelocity.Y then
-                nextVelocity=Vector3.new(nextVelocity.X,y,nextVelocity.Z)
-                velocityChanged=true
-                note("pw_fall",selected.." · velocidade vertical ajustada")
-            else note("pw_fall",selected.." · monitorando queda") end
-        end)
+		attempt("pw_fall",function()
+			if airMoving or cameraMotion then note("pw_fall","Pausado durante movimento aéreo","busy");return end
+			local selected=mode("pw_fall")
+			local y=nextVelocity.Y
+			if h.FloorMaterial~=Enum.Material.Air or h.Sit or y>=-24 then
+				note("pw_fall",selected.." · monitorando queda")
+				return
+			end
+			if selected=="Predictive" then
+				local params=RaycastParams.new()
+				params.FilterType=Enum.RaycastFilterType.Exclude
+				params.FilterDescendantsInstances={c}
+				local distance=math.clamp(y*y/(2*math.max(1,Workspace.Gravity))+8,8,140)
+				local hit=Workspace:Raycast(r.Position,Vector3.new(0,-distance,0),params)
+				if hit and hit.Instance and hit.Instance.CanCollide and hit.Normal.Y>0.65
+					and hit.Distance/math.max(1,-y)<0.55 then
+					y=math.max(y,-30)
+				elseif y< -75 then
+					y=-75
+				end
+			elseif selected=="Soft" then
+				y=math.max(-45,y+(-30-y)*(1-math.exp(-9*math.clamp(dt,0,0.1))))
+			else
+				y=math.max(-45,y)
+			end
+			if y~=nextVelocity.Y then
+				nextVelocity=Vector3.new(nextVelocity.X,y,nextVelocity.Z)
+				velocityChanged=true
+				note("pw_fall",selected.." · velocidade vertical ajustada")
+			else note("pw_fall",selected.." · monitorando queda") end
+		end)
 
-        attempt("pw_trip",function()
-            if mode("pw_trip")~="Stability" or spinMoving or airMoving or h.Sit then return end
-            if h.FloorMaterial==Enum.Material.Air then return end
-            local inclination=r.CFrame.UpVector:Dot(Vector3.yAxis)
-            if inclination<0.65 and av.Magnitude>4 then
-                nextAngular=av*math.max(0.2,1-5*math.clamp(dt,0,0.1))
-                angularChanged=true
-                note("pw_trip","Stability · rotação amortecida")
-            end
-        end)
+		attempt("pw_trip",function()
+			if mode("pw_trip")~="Stability" or spinMoving or airMoving or h.Sit then return end
+			if h.FloorMaterial==Enum.Material.Air then return end
+			local inclination=r.CFrame.UpVector:Dot(Vector3.yAxis)
+			if inclination<0.65 and av.Magnitude>4 then
+				nextAngular=av*math.max(0.2,1-5*math.clamp(dt,0,0.1))
+				angularChanged=true
+				note("pw_trip","Stability · rotação amortecida")
+			end
+		end)
 
-        attempt("pw_knock",function()
-            if cameraMotion or airMoving or h.Sit
-                or Active.mv_cfly or Active.mm2_mv_cfly then
-                note("pw_knock","Pausado por outro controlador","busy")
-                return
-            end
-            local selected=mode("pw_knock")
-            local flat=Vector3.new(nextVelocity.X,0,nextVelocity.Z)
-            local desired=math.clamp(finiteNumber(h.WalkSpeed) and h.WalkSpeed or 16,8,80)
-            local limit=math.clamp(desired*1.8,30,95)
-            if selected=="Resistance" or selected=="Adaptive" then
-                if lastVelocity and lastVelocityTime and now-lastVelocityTime<0.2 then
-                    local previous=Vector3.new(lastVelocity.X,0,lastVelocity.Z)
-                    local acceleration=flat-previous
-                    local threshold=math.max(22,desired*0.7)
-                    if acceleration.Magnitude>threshold and flat.Magnitude>30 then
-                        flat=previous+acceleration*(selected=="Resistance" and 0.4 or 0.55)
-                    end
-                end
-            end
-            if selected=="Linear" or selected=="Hybrid" or selected=="Adaptive" then
-                if flat.Magnitude>limit then flat=flat*(limit/flat.Magnitude) end
-            end
-            if flat.X~=nextVelocity.X or flat.Z~=nextVelocity.Z then
-                nextVelocity=Vector3.new(flat.X,nextVelocity.Y,flat.Z)
-                velocityChanged=true
-            end
-            if selected=="Angular" or selected=="Hybrid" or selected=="Adaptive" then
-                if not spinMoving and nextAngular.Magnitude>10 then
-                    nextAngular=nextAngular*(10/nextAngular.Magnitude)
-                    angularChanged=true
-                end
-            end
-            local corrected=velocityChanged or angularChanged
-            note("pw_knock",selected..(corrected and " · correção local" or " · monitorando"))
-        end)
-        if velocityChanged then r.AssemblyLinearVelocity=nextVelocity end
-        if angularChanged then r.AssemblyAngularVelocity=nextAngular end
-        lastVelocity=nextVelocity
-        lastVelocityTime=now
-    end
-    Ext._instantInteractController = (function()
-    -- Instant Interact: event-driven, no repeated full-map scans on Heartbeat.
-    -- Reuse setProp/restoreObject/release for symmetric property restoration.
-    local PromptService=game:GetService("ProximityPromptService")
-    local promptGeneration=0
-    local promptSignals={}
-    local promptWatched={}
-    local promptWatchCount=0
-    local promptSeen=setmetatable({}, {__mode="k"})
-    local promptPrepared=0
-    local promptFailures=0
+		attempt("pw_knock",function()
+			if cameraMotion or airMoving or h.Sit
+				or Active.mv_cfly or Active.mm2_mv_cfly then
+				note("pw_knock","Pausado por outro controlador","busy")
+				return
+			end
+			local selected=mode("pw_knock")
+			local flat=Vector3.new(nextVelocity.X,0,nextVelocity.Z)
+			local desired=math.clamp(finiteNumber(h.WalkSpeed) and h.WalkSpeed or 16,8,80)
+			local limit=math.clamp(desired*1.8,30,95)
+			if selected=="Resistance" or selected=="Adaptive" then
+				if lastVelocity and lastVelocityTime and now-lastVelocityTime<0.2 then
+					local previous=Vector3.new(lastVelocity.X,0,lastVelocity.Z)
+					local acceleration=flat-previous
+					local threshold=math.max(22,desired*0.7)
+					if acceleration.Magnitude>threshold and flat.Magnitude>30 then
+						flat=previous+acceleration*(selected=="Resistance" and 0.4 or 0.55)
+					end
+				end
+			end
+			if selected=="Linear" or selected=="Hybrid" or selected=="Adaptive" then
+				if flat.Magnitude>limit then flat=flat*(limit/flat.Magnitude) end
+			end
+			if flat.X~=nextVelocity.X or flat.Z~=nextVelocity.Z then
+				nextVelocity=Vector3.new(flat.X,nextVelocity.Y,flat.Z)
+				velocityChanged=true
+			end
+			if selected=="Angular" or selected=="Hybrid" or selected=="Adaptive" then
+				if not spinMoving and nextAngular.Magnitude>10 then
+					nextAngular=nextAngular*(10/nextAngular.Magnitude)
+					angularChanged=true
+				end
+			end
+			local corrected=velocityChanged or angularChanged
+			note("pw_knock",selected..(corrected and " · correção local" or " · monitorando"))
+		end)
+		if velocityChanged then r.AssemblyLinearVelocity=nextVelocity end
+		if angularChanged then r.AssemblyAngularVelocity=nextAngular end
+		lastVelocity=nextVelocity
+		lastVelocityTime=now
+	end
+	Ext._instantInteractController = (function()
+	local PromptService=game:GetService("ProximityPromptService")
+	local promptGeneration=0
+	local promptSignals={}
+	local promptWatched={}
+	local promptWatchCount=0
+	local promptSeen=setmetatable({}, {__mode="k"})
+	local promptPrepared=0
+	local promptFailures=0
 
-    local function unwatchPrompt(prompt)
-        local conn=promptWatched[prompt]
-        if conn then
-            promptWatched[prompt]=nil
-            promptWatchCount=math.max(0,promptWatchCount-1)
-            conn:Disconnect()
-        end
-    end
+	local function unwatchPrompt(prompt)
+		local conn=promptWatched[prompt]
+		if conn then
+			promptWatched[prompt]=nil
+			promptWatchCount=math.max(0,promptWatchCount-1)
+			conn:Disconnect()
+		end
+	end
 
-    local applyPrompt
-    local function watchPrompt(prompt)
-        if promptWatched[prompt] then return end
-        -- Only nearby, newly created or shown prompts need live listeners.
-        -- Bound listener memory even on games generating many prompts.
-        if promptWatchCount>=160 then
-            for previous in pairs(promptWatched) do
-                unwatchPrompt(previous)
-                break
-            end
-        end
-        local watchGeneration=promptGeneration
-        promptWatched[prompt]=prompt:GetPropertyChangedSignal("HoldDuration"):Connect(function()
-            if promptGeneration==watchGeneration and enabled.pw_interact and not Destroyed then
-                applyPrompt(prompt,false)
-            end
-        end)
-        promptWatchCount+=1
-    end
+	local applyPrompt
+	local function watchPrompt(prompt)
+		if promptWatched[prompt] then return end
+		if promptWatchCount>=160 then
+			for previous in pairs(promptWatched) do
+				unwatchPrompt(previous)
+				break
+			end
+		end
+		local watchGeneration=promptGeneration
+		promptWatched[prompt]=prompt:GetPropertyChangedSignal("HoldDuration"):Connect(function()
+			if promptGeneration==watchGeneration and enabled.pw_interact and not Destroyed then
+				applyPrompt(prompt,false)
+			end
+		end)
+		promptWatchCount+=1
+	end
 
-    applyPrompt=function(prompt,watch)
-        if Destroyed or not enabled.pw_interact or not prompt
-            or not prompt:IsA("ProximityPrompt") or not prompt:IsDescendantOf(Workspace) then return end
-        local ok,current=pcall(function() return prompt.HoldDuration end)
-        if not ok then
-            promptFailures+=1
-            return
-        end
-        if current>0 then
-            -- The game may change the duration after the first application.
-            -- Remember its most recent value instead of restoring a stale one.
-            local props=saved.pw_interact and saved.pw_interact[prompt]
-            local record=props and props.HoldDuration
-            if record and record.last==0 then record.original=current end
-            if setProp("pw_interact",prompt,"HoldDuration",0) then
-                if not promptSeen[prompt] then
-                    promptSeen[prompt]=true
-                    promptPrepared+=1
-                end
-            else
-                promptFailures+=1
-            end
-        end
-        if watch then watchPrompt(prompt) end
-    end
+	applyPrompt=function(prompt,watch)
+		if Destroyed or not enabled.pw_interact or not prompt
+			or not prompt:IsA("ProximityPrompt") or not prompt:IsDescendantOf(Workspace) then return end
+		local ok,current=pcall(function() return prompt.HoldDuration end)
+		if not ok then
+			promptFailures+=1
+			return
+		end
+		if current>0 then
+			local props=saved.pw_interact and saved.pw_interact[prompt]
+			local record=props and props.HoldDuration
+			if record and record.last==0 then record.original=current end
+			if setProp("pw_interact",prompt,"HoldDuration",0) then
+				if not promptSeen[prompt] then
+					promptSeen[prompt]=true
+					promptPrepared+=1
+				end
+			else
+				promptFailures+=1
+			end
+		end
+		if watch then watchPrompt(prompt) end
+	end
 
-    local function stopInstantInteract()
-        promptGeneration+=1
-        for _,conn in pairs(promptSignals) do conn:Disconnect() end
-        table.clear(promptSignals)
-        for prompt in pairs(promptWatched) do unwatchPrompt(prompt) end
-        promptWatchCount=0
-        promptSeen=setmetatable({}, {__mode="k"})
-        promptPrepared=0
-        promptFailures=0
-    end
+	local function stopInstantInteract()
+		promptGeneration+=1
+		for _,conn in pairs(promptSignals) do conn:Disconnect() end
+		table.clear(promptSignals)
+		for prompt in pairs(promptWatched) do unwatchPrompt(prompt) end
+		promptWatchCount=0
+		promptSeen=setmetatable({}, {__mode="k"})
+		promptPrepared=0
+		promptFailures=0
+	end
 
-    local function startInstantInteract()
-        promptGeneration+=1
-        local sessionId=promptGeneration
-        promptSeen=setmetatable({}, {__mode="k"})
-        promptPrepared=0
-        promptFailures=0
+	local function startInstantInteract()
+		promptGeneration+=1
+		local sessionId=promptGeneration
+		promptSeen=setmetatable({}, {__mode="k"})
+		promptPrepared=0
+		promptFailures=0
 
-        -- Register first: shown/new prompts receive immediate priority.
-        promptSignals.shown=PromptService.PromptShown:Connect(function(prompt)
-            if promptGeneration==sessionId then applyPrompt(prompt,true) end
-        end)
-        promptSignals.hidden=PromptService.PromptHidden:Connect(function(prompt)
-            if promptGeneration==sessionId then unwatchPrompt(prompt) end
-        end)
-        promptSignals.added=Workspace.DescendantAdded:Connect(function(obj)
-            if promptGeneration==sessionId and obj:IsA("ProximityPrompt") then
-                applyPrompt(obj,true)
-            end
-        end)
-        promptSignals.removing=Workspace.DescendantRemoving:Connect(function(obj)
-            if promptGeneration==sessionId and obj:IsA("ProximityPrompt") then
-                unwatchPrompt(obj)
-                restoreObject("pw_interact",obj)
-            end
-        end)
+		promptSignals.shown=PromptService.PromptShown:Connect(function(prompt)
+			if promptGeneration==sessionId then applyPrompt(prompt,true) end
+		end)
+		promptSignals.hidden=PromptService.PromptHidden:Connect(function(prompt)
+			if promptGeneration==sessionId then unwatchPrompt(prompt) end
+		end)
+		promptSignals.added=Workspace.DescendantAdded:Connect(function(obj)
+			if promptGeneration==sessionId and obj:IsA("ProximityPrompt") then
+				applyPrompt(obj,true)
+			end
+		end)
+		promptSignals.removing=Workspace.DescendantRemoving:Connect(function(obj)
+			if promptGeneration==sessionId and obj:IsA("ProximityPrompt") then
+				unwatchPrompt(obj)
+				restoreObject("pw_interact",obj)
+			end
+		end)
 
-        -- Prime prompts already on screen, without enumerating the whole map.
-        G.defer(function()
-            if promptGeneration~=sessionId or not enabled.pw_interact then return end
-            local character=LocalPlayer.Character
-            local root=character and character:FindFirstChild("HumanoidRootPart")
-            if root and root:IsA("BasePart") then
-                local ok,parts=pcall(function()
-                    local params=OverlapParams.new()
-                    params.FilterType=Enum.RaycastFilterType.Exclude
-                    params.FilterDescendantsInstances={character}
-                    params.MaxParts=128
-                    return Workspace:GetPartBoundsInRadius(root.Position,38,params)
-                end)
-                if ok then
-                    for i,part in ipairs(parts) do
-                        if promptGeneration~=sessionId then return end
-                        for _,child in ipairs(part:GetChildren()) do
-                            if child:IsA("ProximityPrompt") then
-                                applyPrompt(child,true)
-                            elseif child:IsA("Attachment") then
-                                for _,item in ipairs(child:GetChildren()) do
-                                    if item:IsA("ProximityPrompt") then applyPrompt(item,true) end
-                                end
-                            end
-                        end
-                        if i%32==0 then task.wait() end
-                    end
-                end
-            end
-        end)
+		G.defer(function()
+			if promptGeneration~=sessionId or not enabled.pw_interact then return end
+			local character=LocalPlayer.Character
+			local root=character and character:FindFirstChild("HumanoidRootPart")
+			if root and root:IsA("BasePart") then
+				local ok,parts=pcall(function()
+					local params=OverlapParams.new()
+					params.FilterType=Enum.RaycastFilterType.Exclude
+					params.FilterDescendantsInstances={character}
+					params.MaxParts=128
+					return Workspace:GetPartBoundsInRadius(root.Position,38,params)
+				end)
+				if ok then
+					for i,part in ipairs(parts) do
+						if promptGeneration~=sessionId then return end
+						for _,child in ipairs(part:GetChildren()) do
+							if child:IsA("ProximityPrompt") then
+								applyPrompt(child,true)
+							elseif child:IsA("Attachment") then
+								for _,item in ipairs(child:GetChildren()) do
+									if item:IsA("ProximityPrompt") then applyPrompt(item,true) end
+								end
+							end
+						end
+						if i%32==0 then task.wait() end
+					end
+				end
+			end
+		end)
 
-        -- One incremental pass only. Ext.visualWalk budgets work over frames
-        -- and cancels its visit predicate on disable/rapid re-enable.
-        Ext.visualWalk(Workspace,function()
-            return not Destroyed and enabled.pw_interact and promptGeneration==sessionId
-        end,function(obj)
-            if obj:IsA("ProximityPrompt") then applyPrompt(obj,false) end
-        end)
-    end
+		Ext.visualWalk(Workspace,function()
+			return not Destroyed and enabled.pw_interact and promptGeneration==sessionId
+		end,function(obj)
+			if obj:IsA("ProximityPrompt") then applyPrompt(obj,false) end
+		end)
+	end
 
-    return {
-        start=startInstantInteract,
-        stop=stopInstantInteract,
-        status=function()
-            if promptFailures>0 then
-                return string.format("%d ajustados · %d falhas",promptPrepared,promptFailures)
-            end
-            return string.format("%d prompts ajustados",promptPrepared)
-        end
-    }
-    end)()
+	return {
+		start=startInstantInteract,
+		stop=stopInstantInteract,
+		status=function()
+			if promptFailures>0 then
+				return string.format("%d ajustados · %d falhas",promptPrepared,promptFailures)
+			end
+			return string.format("%d prompts ajustados",promptPrepared)
+		end
+	}
+	end)()
 
-    local function tick(dt)
-        if Destroyed then return end
-        local c,h,r=alive()
-        local ok,err=pcall(characterStep,c,h,r,dt)
-        if not ok and powerStats.lastError~=err then powerStats.lastError=err;warn("[Silly Hub / Powers] "..tostring(err)) end
-        elapsed=elapsed+dt
-        if elapsed>=.25 then
-            elapsed=0
-            local worked,why=pcall(visibilityStep)
-            if not worked and powerStats.visibilityError~=why then powerStats.visibilityError=why;warn("[Silly Hub / Powers / Visibility] "..tostring(why)) end
-        end
-    end
-    local function sync()
-        -- Instant Interact is event-driven and does not need a Heartbeat loop.
-        local needsHeartbeat=false
-        for id in pairs(enabled) do
-            if id~="pw_interact" then needsHeartbeat=true;break end
-        end
-        if needsHeartbeat and not Destroyed then
-            if not connection then connection=RunService.Heartbeat:Connect(tick) end
-        else Ext.releasePowerEvents() end
-    end
-    local function toggle(id,on)
-        if on then
-            if enabled[id] then return true end
-            enabled[id]=true
-            powerStats[id]=nil
-            if id=="pw_interact" then
-                local ok,why=pcall(Ext._instantInteractController.start)
-                if not ok then
-                    Ext._instantInteractController.stop()
-                    enabled[id]=nil
-                    release(id)
-                    warn("[Silly Hub / Instant Interact] "..tostring(why))
-                    return false
-                end
-            end
-            if id=="pw_void" then
-                safePosition=nil;safeSince=nil;safeSurface=nil;lastRescue=0
-                releaseEmergency()
-            end
-            if id=="pw_reveal" or id=="pw_anti_invis" then
-                local ok,err=pcall(visibilityStep)
-                if not ok then warn("[Silly Hub / Powers / Visibility] "..tostring(err)) end
-            end
-            sync();return true
-        end
-        enabled[id]=nil
-        powerStats[id]=nil
-        if id=="pw_god" then releaseGod() end
-        if id=="pw_reveal" or id=="pw_anti_invis" then
-            clearHighlights()
-        end
-        if id=="pw_void" then
-            safePosition=nil;safeSince=nil;safeSurface=nil;lastRescue=0
-            releaseEmergency()
-        end
-        if id=="pw_invisibility" then cleanupInvisibility();invisState.activeMethod=nil end
-        if id=="pw_interact" then Ext._instantInteractController.stop() end
-        release(id)
-        if (id=="pw_reveal" or id=="pw_anti_invis")
-            and (enabled.pw_reveal or enabled.pw_anti_invis) then
-            local ok,err=pcall(visibilityStep)
-            if not ok then warn("[Silly Hub / Powers / Visibility] "..tostring(err)) end
-        end
-        sync();return true
-    end
-    local function power(id,title,desc,icon,cat,status)
-        local opt={id=id,title=title,desc=desc,icon=icon,cat=cat,manualOnly=true,custom={on=function() return toggle(id,true) end,off=function() return toggle(id,false) end},statusText=status}
-        if modes[id] then
-            opt.choices=modes[id]
-            opt.choiceIndex=(id=="pw_god" or id=="pw_ragdoll" or id=="pw_trip" or id=="pw_stun") and 3 or 1
-            if id=="pw_knock" then opt.choiceIndex=1 end
-            if id=="pw_freeze" then opt.choiceIndex=1 end
-            opt.statusText=function() return liveStatus(id) end
-            opt.onChoice=function()
-                if enabled[id] then
-                    if id=="pw_god" then releaseGod() else release(id) end
-                    powerStats[id]=nil
-                    if id=="pw_invisibility" then cleanupInvisibility();invisState.activeMethod=nil end
-                    if id=="pw_void" then
-                        safePosition=nil;safeSince=nil;safeSurface=nil;lastRescue=0
-                        releaseEmergency()
-                    end
-                end
-            end
-        end
-        G.POWERS_OPTIONS[#G.POWERS_OPTIONS+1]=opt
-        G.MOVEMENT_OPTIONS[#G.MOVEMENT_OPTIONS+1]=opt;register(opt)
-    end
-    local function localStatus() return "Local · servidor não confirmado" end
-    G.POWERS_OPTIONS={}
-    power("pw_god","God Mode","9 modos locais. Hybrid combina ForceField, recuperação, vida elevada, estado Dead, juntas, Touch Guard e proteção física; efeito no servidor não garantido.","power_god","PODERES",localStatus)
-    power("pw_invisibility","Invisibility","Void Proxy, Far Proxy e Seat Weld primeiro; Position/Physics e 5 experimentos de rede depois. O corpo real pode ser deslocado; efeitos remotos dependem do servidor.","power_invisible","PODERES")
-    power("pw_anti_invis","Anti Invisibility","Exibe o corpo oculto em 3D através de paredes, sem alterar as transparências do jogo.","power_anti_invis","PODERES",function() return (powerStats.hidden or 0).." detectado(s)" end)
-    power("pw_reveal","Reveal Invisible","Destaque, contorno e marcador AlwaysOnTop, inclusive através de paredes.","power_reveal","PODERES",function() return (powerStats.hidden or 0).." detectado(s)" end)
-    local clip=G.ById.mv_noclip;clip.cat="PODERES";clip.icon="power_clip";G.POWERS_OPTIONS[#G.POWERS_OPTIONS+1]=clip
-    power("pw_ragdoll","Anti Ragdoll","State, Recover, Hybrid e Structural (juntas capturadas em estado estável; R6/R15).","power_ragdoll","PROTEÇÕES",localStatus)
-    power("pw_fall","Anti Fall","Clamp, Soft e Predictive com raycast; não anula dano calculado no servidor.","power_fall","PROTEÇÕES",localStatus)
-    power("pw_void","Anti Void","Checkpoint validado, resgate preditivo ou plataforma local experimental.","power_void","PROTEÇÕES",function() return liveStatus("pw_void") end)
-    power("pw_knock","Anti Knockback","Linear, Angular, Hybrid, Resistance e Adaptive; pausas para movimento especial.","power_knock","PROTEÇÕES",localStatus)
-    power("pw_stun","Anti Stun","Remove PlatformStand, recupera estado ou mobilidade sem reaplicar stun antigo.","power_stun","PROTEÇÕES",localStatus)
-    power("pw_freeze","Anti Freeze","Root, Character, Mobility e Hybrid; sem reancorar no desligamento.","power_freeze","PROTEÇÕES",localStatus)
-    power("pw_trip","Anti Trip","State, Recover, Hybrid e Stability para quedas e rotação excessiva.","power_trip","PROTEÇÕES",localStatus)
-    power("pw_interact","Instant Interact","Aplica interação imediata aos ProximityPrompts exibidos e novos; o servidor pode exigir a duração original.","power_interact","UTILIDADES",function()
-        return Ext._instantInteractController.status()
-    end)
+	local function tick(dt)
+		if Destroyed then return end
+		local c,h,r=alive()
+		local ok,err=pcall(characterStep,c,h,r,dt)
+		if not ok and powerStats.lastError~=err then powerStats.lastError=err;warn("[Silly Hub / Powers] "..tostring(err)) end
+		elapsed=elapsed+dt
+		if elapsed>=.25 then
+			elapsed=0
+			local worked,why=pcall(visibilityStep)
+			if not worked and powerStats.visibilityError~=why then powerStats.visibilityError=why;warn("[Silly Hub / Powers / Visibility] "..tostring(why)) end
+		end
+	end
+	local function sync()
+		local needsHeartbeat=false
+		for id in pairs(enabled) do
+			if id~="pw_interact" then needsHeartbeat=true;break end
+		end
+		if needsHeartbeat and not Destroyed then
+			if not connection then connection=RunService.Heartbeat:Connect(tick) end
+		else Ext.releasePowerEvents() end
+	end
+	local function toggle(id,on)
+		if on then
+			if enabled[id] then return true end
+			enabled[id]=true
+			powerStats[id]=nil
+			if id=="pw_interact" then
+				local ok,why=pcall(Ext._instantInteractController.start)
+				if not ok then
+					Ext._instantInteractController.stop()
+					enabled[id]=nil
+					release(id)
+					warn("[Silly Hub / Instant Interact] "..tostring(why))
+					return false
+				end
+			end
+			if id=="pw_void" then
+				safePosition=nil;safeSince=nil;safeSurface=nil;lastRescue=0
+				releaseEmergency()
+			end
+			if id=="pw_reveal" or id=="pw_anti_invis" then
+				local ok,err=pcall(visibilityStep)
+				if not ok then warn("[Silly Hub / Powers / Visibility] "..tostring(err)) end
+			end
+			sync();return true
+		end
+		enabled[id]=nil
+		powerStats[id]=nil
+		if id=="pw_god" then releaseGod() end
+		if id=="pw_reveal" or id=="pw_anti_invis" then
+			clearHighlights()
+		end
+		if id=="pw_void" then
+			safePosition=nil;safeSince=nil;safeSurface=nil;lastRescue=0
+			releaseEmergency()
+		end
+		if id=="pw_invisibility" then cleanupInvisibility();invisState.activeMethod=nil end
+		if id=="pw_interact" then Ext._instantInteractController.stop() end
+		release(id)
+		if (id=="pw_reveal" or id=="pw_anti_invis")
+			and (enabled.pw_reveal or enabled.pw_anti_invis) then
+			local ok,err=pcall(visibilityStep)
+			if not ok then warn("[Silly Hub / Powers / Visibility] "..tostring(err)) end
+		end
+		sync();return true
+	end
+	local function power(id,title,desc,icon,cat,status)
+		local opt={id=id,title=title,desc=desc,icon=icon,cat=cat,manualOnly=true,custom={on=function() return toggle(id,true) end,off=function() return toggle(id,false) end},statusText=status}
+		if modes[id] then
+			opt.choices=modes[id]
+			opt.choiceIndex=(id=="pw_god" or id=="pw_ragdoll" or id=="pw_trip" or id=="pw_stun") and 3 or 1
+			if id=="pw_knock" then opt.choiceIndex=1 end
+			if id=="pw_freeze" then opt.choiceIndex=1 end
+			opt.statusText=function() return liveStatus(id) end
+			opt.onChoice=function()
+				if enabled[id] then
+					if id=="pw_god" then releaseGod() else release(id) end
+					powerStats[id]=nil
+					if id=="pw_invisibility" then cleanupInvisibility();invisState.activeMethod=nil end
+					if id=="pw_void" then
+						safePosition=nil;safeSince=nil;safeSurface=nil;lastRescue=0
+						releaseEmergency()
+					end
+				end
+			end
+		end
+		G.POWERS_OPTIONS[#G.POWERS_OPTIONS+1]=opt
+		G.MOVEMENT_OPTIONS[#G.MOVEMENT_OPTIONS+1]=opt;register(opt)
+	end
+	local function localStatus() return "Local · servidor não confirmado" end
+	G.POWERS_OPTIONS={}
+	power("pw_god","God Mode","9 modos locais. Hybrid combina ForceField, recuperação, vida elevada, estado Dead, juntas, Touch Guard e proteção física; efeito no servidor não garantido.","power_god","PODERES",localStatus)
+	power("pw_invisibility","Invisibility","Void Proxy, Far Proxy e Seat Weld primeiro; Position/Physics e 5 experimentos de rede depois. O corpo real pode ser deslocado; efeitos remotos dependem do servidor.","power_invisible","PODERES")
+	power("pw_anti_invis","Anti Invisibility","Exibe o corpo oculto em 3D através de paredes, sem alterar as transparências do jogo.","power_anti_invis","PODERES",function() return (powerStats.hidden or 0).." detectado(s)" end)
+	power("pw_reveal","Reveal Invisible","Destaque, contorno e marcador AlwaysOnTop, inclusive através de paredes.","power_reveal","PODERES",function() return (powerStats.hidden or 0).." detectado(s)" end)
+	local clip=G.ById.mv_noclip;clip.cat="PODERES";clip.icon="power_clip";G.POWERS_OPTIONS[#G.POWERS_OPTIONS+1]=clip
+	power("pw_ragdoll","Anti Ragdoll","State, Recover, Hybrid e Structural (juntas capturadas em estado estável; R6/R15).","power_ragdoll","PROTEÇÕES",localStatus)
+	power("pw_fall","Anti Fall","Clamp, Soft e Predictive com raycast; não anula dano calculado no servidor.","power_fall","PROTEÇÕES",localStatus)
+	power("pw_void","Anti Void","Checkpoint validado, resgate preditivo ou plataforma local experimental.","power_void","PROTEÇÕES",function() return liveStatus("pw_void") end)
+	power("pw_knock","Anti Knockback","Linear, Angular, Hybrid, Resistance e Adaptive; pausas para movimento especial.","power_knock","PROTEÇÕES",localStatus)
+	power("pw_stun","Anti Stun","Remove PlatformStand, recupera estado ou mobilidade sem reaplicar stun antigo.","power_stun","PROTEÇÕES",localStatus)
+	power("pw_freeze","Anti Freeze","Root, Character, Mobility e Hybrid; sem reancorar no desligamento.","power_freeze","PROTEÇÕES",localStatus)
+	power("pw_trip","Anti Trip","State, Recover, Hybrid e Stability para quedas e rotação excessiva.","power_trip","PROTEÇÕES",localStatus)
+	power("pw_interact","Instant Interact","Aplica interação imediata aos ProximityPrompts exibidos e novos; o servidor pode exigir a duração original.","power_interact","UTILIDADES",function()
+		return Ext._instantInteractController.status()
+	end)
 end
 initPowers()
 end
 
--- Cada mapa mantém sua própria lista. Um mapa vazio não ocupa espaço no arquivo.
 do
-    local maps={}
-    local function key(id)
-        if type(id)=="number" and id>=0 and id<1e18 and id%1==0 then
-            return "p"..string.format("%.0f",id)
-        end
-        return nil
-    end
-    local function valid(n)
-        return type(n)=="number" and math.abs(n)<1e7
-    end
-    function Ext.waypointName(name)
-        local value=string.sub(name,1,32)
-        local _,bad=utf8.len(value)
-        return bad and value:sub(1,bad-1) or value
-    end
-    local function import(id,items)
-        if not id or type(items)~="table" then return end
-        local points={}
-        for _,v in ipairs(items) do
-            if #points>=32 then break end
-            if type(v)=="table" and type(v.name)=="string" and valid(v.x) and valid(v.y) and valid(v.z) then
-                local name=Ext.waypointName(v.name)
-                if name~="" then points[#points+1]={name=name,x=v.x,y=v.y,z=v.z} end
-            end
-        end
-        if #points>0 then maps[id]=points end
-    end
-    local data=G.SaveData and G.SaveData.powerWaypoints
-    if type(data)=="table" then
-        if type(data.byPlace)=="table" then
-            for id,items in pairs(data.byPlace) do
-                if type(id)=="string" and #id<=19 and id:match("^p%d+$") then import(id,items) end
-            end
-        else
-            import(key(data.place),data.items)
-        end
-    end
-    local current=key(game.PlaceId)
-    Ext.waypoints=maps[current] or {}
-    function Ext.saveWaypoints()
-        if current then maps[current]=#Ext.waypoints>0 and Ext.waypoints or nil end
-        return {version=2,byPlace=maps}
-    end
+	local maps={}
+	local function key(id)
+		if type(id)=="number" and id>=0 and id<1e18 and id%1==0 then
+			return "p"..string.format("%.0f",id)
+		end
+		return nil
+	end
+	local function valid(n)
+		return type(n)=="number" and math.abs(n)<1e7
+	end
+	function Ext.waypointName(name)
+		local value=string.sub(name,1,32)
+		local _,bad=utf8.len(value)
+		return bad and value:sub(1,bad-1) or value
+	end
+	local function import(id,items)
+		if not id or type(items)~="table" then return end
+		local points={}
+		for _,v in ipairs(items) do
+			if #points>=32 then break end
+			if type(v)=="table" and type(v.name)=="string" and valid(v.x) and valid(v.y) and valid(v.z) then
+				local name=Ext.waypointName(v.name)
+				if name~="" then points[#points+1]={name=name,x=v.x,y=v.y,z=v.z} end
+			end
+		end
+		if #points>0 then maps[id]=points end
+	end
+	local data=G.SaveData and G.SaveData.powerWaypoints
+	if type(data)=="table" then
+		if type(data.byPlace)=="table" then
+			for id,items in pairs(data.byPlace) do
+				if type(id)=="string" and #id<=19 and id:match("^p%d+$") then import(id,items) end
+			end
+		else
+			import(key(data.place),data.items)
+		end
+	end
+	local current=key(game.PlaceId)
+	Ext.waypoints=maps[current] or {}
+	function Ext.saveWaypoints()
+		if current then maps[current]=#Ext.waypoints>0 and Ext.waypoints or nil end
+		return {version=2,byPlace=maps}
+	end
 end
 
 G.fpsValue, G.frameMs = 60, 16.7
@@ -14597,34 +14472,34 @@ local function fpsColor(fps)
 end
 
 do
-    local recent={items={}}
-    local loss,lossAt=nil,-math.huge
-    local function readLoss()
-        local ok,v=pcall(function()
-            local group=Stats.Network.ServerStatsItem
-            local item=group:FindFirstChild("Packet Loss") or group:FindFirstChild("PacketLoss")
-            return item and item:GetValueString()
-        end)
-        if ok and type(v)=="string" then
-            local number=v:match("([%d%.,]+)%s*%%")
-            local n=number and tonumber((number:gsub(",",".")))
-            if n and n>=0 and n<=100 then return n end
-        end
-        return nil
-    end
-    function Ext.performanceConnectionSnapshot()
-        local now=os.clock()
-        local ping=getPing()
-        if now-G.pingSampleAt>3 then ping=nil end
-        local average=Ext.performanceRecentSample(recent,G.pingSampleAt,ping,now,10,3)
-        if now-lossAt>=2 then loss=readLoss();lossAt=now end
-        local values={}
-        for _,item in ipairs(recent.items) do values[#values+1]=item.value end
-        local fps=G.performanceFPSAt and now-G.performanceFPSAt<2 and G.fpsValue or nil
-        local stability,lag,kind=Ext.performanceNetworkState(values,fps,loss)
-        local color=kind=="good" and C.Good or (kind=="warn" and C.Warn or C.Dim)
-        return {samples=values,ping=ping,average=average,loss=loss,stability=stability,lag=lag,color=color}
-    end
+	local recent={items={}}
+	local loss,lossAt=nil,-math.huge
+	local function readLoss()
+		local ok,v=pcall(function()
+			local group=Stats.Network.ServerStatsItem
+			local item=group:FindFirstChild("Packet Loss") or group:FindFirstChild("PacketLoss")
+			return item and item:GetValueString()
+		end)
+		if ok and type(v)=="string" then
+			local number=v:match("([%d%.,]+)%s*%%")
+			local n=number and tonumber((number:gsub(",",".")))
+			if n and n>=0 and n<=100 then return n end
+		end
+		return nil
+	end
+	function Ext.performanceConnectionSnapshot()
+		local now=os.clock()
+		local ping=getPing()
+		if now-G.pingSampleAt>3 then ping=nil end
+		local average=Ext.performanceRecentSample(recent,G.pingSampleAt,ping,now,10,3)
+		if now-lossAt>=2 then loss=readLoss();lossAt=now end
+		local values={}
+		for _,item in ipairs(recent.items) do values[#values+1]=item.value end
+		local fps=G.performanceFPSAt and now-G.performanceFPSAt<2 and G.fpsValue or nil
+		local stability,lag,kind=Ext.performanceNetworkState(values,fps,loss)
+		local color=kind=="good" and C.Good or (kind=="warn" and C.Warn or C.Dim)
+		return {samples=values,ping=ping,average=average,loss=loss,stability=stability,lag=lag,color=color}
+	end
 end
 
 Ext.GKEY = tostring(game.PlaceId)
@@ -14645,50 +14520,50 @@ G.onFirstVisit("presets", function()
 			return e
 		end
 
-        local compare=make("Frame",{LayoutOrder=1,Size=UDim2.new(1,0,0,224),BackgroundColor3=C.Surface,BorderSizePixel=0,Parent=body},{corner(18),stroke(C.Stroke,1,0.04)})
-        local tile=make("Frame",{Position=UDim2.fromOffset(12,10),Size=UDim2.fromOffset(34,34),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=compare},{corner(10)})
-        Ext.performanceReadable(compare)
-        Ext.icon(tile,"perf_gauge",25,A)
-        text({Text="DESEMPENHO AO VIVO",Font=F.Bold,TextSize=14,TextColor3=A,Position=UDim2.fromOffset(54,9),Size=UDim2.new(1,-66,0,21),Parent=compare})
-        local currentProfile=text({Text="Visual original",TextSize=11,TextColor3=C.Sub,Position=UDim2.fromOffset(54,30),Size=UDim2.new(1,-66,0,16),TextTruncate=Enum.TextTruncate.AtEnd,Parent=compare})
-        local restoreDefault=Button(compare,{text="Restaurar padrão",style="ghost",accent=A,size=UDim2.new(0.5,-16,0,32),position=UDim2.fromOffset(12,184),textSize=11,radius=9})
-        local gotoBenchmark=Button(compare,{text="Benchmark",style="tinted",accent=A,size=UDim2.new(0.5,-16,0,32),position=UDim2.new(0.5,4,0,184),textSize=11,radius=9})
-        gotoBenchmark.Activated:Connect(function()
-            if benchmarkCard and benchmarkCard.Parent then
-                local scale=math.max(.01,G.FitScale.Scale)
-                local delta=(benchmarkCard.AbsolutePosition.Y-body.AbsolutePosition.Y)/scale
-                body.CanvasPosition=Vector2.new(0,math.max(0,body.CanvasPosition.Y+delta-8))
-            end
-        end)
-        restoreDefault.Activated:Connect(function() if G.benchmarkActive then toast("Cancele o benchmark primeiro",C.Warn);return end;applyPreset(nil);toast("Ajustes padrão solicitados",C.Sub) end)
-        G.TabUI[G.TI.presets].restoreDefault=restoreDefault
-        local vals=Ext.performanceMetricTiles(compare,{"FPS atual","Média · 10 s","Mínimo · 10 s","Referência","Tempo por quadro","Vs. referência"},48,3,51)
-        text({Text="Referência: último benchmark · comparação não controlada",TextSize=10,TextColor3=C.Dim,TextWrapped=true,Position=UDim2.fromOffset(12,159),Size=UDim2.new(1,-24,0,22),Parent=compare})
-        local lastPaint=-math.huge
-        local lastProfile
-        refreshMetricLabels=function()
-            local profile=State.preset and ("Perfil: "..State.preset.name) or (countAvailableActive(OPTIONS)>0 and "Ajustes personalizados" or "Sem ajustes ativos")
-            if profile~=lastProfile then currentProfile.Text=profile;lastProfile=profile end
-            local now=os.clock()
-            if now-lastPaint<0.45 then return end
-            lastPaint=now
-            local valid=G.performanceFPSAt and now-G.performanceFPSAt<2 and type(G.fpsValue)=="number" and G.fpsValue>0
-            local fps=valid and G.fpsValue or nil
-            local avg=valid and G.visualMean or nil
-            local minimum=valid and G.visualLow or nil
-            local e=Ext.Games[GKEY];local baseline=e and type(e.fps)=="table" and tonumber(e.fps.base)
-            if not baseline or baseline<=0 or baseline~=baseline or baseline==math.huge then baseline=nil end
-            Ext.setVisualProp(vals[1], "Text", fps and string.format("%.0f",fps) or "—")
-            Ext.setVisualProp(vals[1], "TextColor3", fps and fpsColor(fps) or C.Dim)
-            Ext.setVisualProp(vals[2], "Text", avg and string.format("%.0f",avg) or "—")
-            Ext.setVisualProp(vals[3], "Text", minimum and string.format("%.0f",minimum) or "—")
-            Ext.setVisualProp(vals[4], "Text", baseline and string.format("%.0f FPS",baseline) or "—")
-            Ext.setVisualProp(vals[5], "Text", fps and string.format("%.1f ms",1000/fps) or "—")
-            local diff=avg and baseline and (avg/baseline-1)*100
-            Ext.setVisualProp(vals[6], "Text", diff and string.format("%+.0f%%",diff) or "—")
-            Ext.setVisualProp(vals[6], "TextColor3", diff and (diff>=0 and C.Good or C.Warn) or C.Dim)
-        end
-        G.addRefresh("presets",refreshMetricLabels);refreshMetricLabels()
+		local compare=make("Frame",{LayoutOrder=1,Size=UDim2.new(1,0,0,224),BackgroundColor3=C.Surface,BorderSizePixel=0,Parent=body},{corner(18),stroke(C.Stroke,1,0.04)})
+		local tile=make("Frame",{Position=UDim2.fromOffset(12,10),Size=UDim2.fromOffset(34,34),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=compare},{corner(10)})
+		Ext.performanceReadable(compare)
+		Ext.icon(tile,"perf_gauge",25,A)
+		text({Text="DESEMPENHO AO VIVO",Font=F.Bold,TextSize=14,TextColor3=A,Position=UDim2.fromOffset(54,9),Size=UDim2.new(1,-66,0,21),Parent=compare})
+		local currentProfile=text({Text="Visual original",TextSize=11,TextColor3=C.Sub,Position=UDim2.fromOffset(54,30),Size=UDim2.new(1,-66,0,16),TextTruncate=Enum.TextTruncate.AtEnd,Parent=compare})
+		local restoreDefault=Button(compare,{text="Restaurar padrão",style="ghost",accent=A,size=UDim2.new(0.5,-16,0,32),position=UDim2.fromOffset(12,184),textSize=11,radius=9})
+		local gotoBenchmark=Button(compare,{text="Benchmark",style="tinted",accent=A,size=UDim2.new(0.5,-16,0,32),position=UDim2.new(0.5,4,0,184),textSize=11,radius=9})
+		gotoBenchmark.Activated:Connect(function()
+			if benchmarkCard and benchmarkCard.Parent then
+				local scale=math.max(.01,G.FitScale.Scale)
+				local delta=(benchmarkCard.AbsolutePosition.Y-body.AbsolutePosition.Y)/scale
+				body.CanvasPosition=Vector2.new(0,math.max(0,body.CanvasPosition.Y+delta-8))
+			end
+		end)
+		restoreDefault.Activated:Connect(function() if G.benchmarkActive then toast("Cancele o benchmark primeiro",C.Warn);return end;applyPreset(nil);toast("Ajustes padrão solicitados",C.Sub) end)
+		G.TabUI[G.TI.presets].restoreDefault=restoreDefault
+		local vals=Ext.performanceMetricTiles(compare,{"FPS atual","Média · 10 s","Mínimo · 10 s","Referência","Tempo por quadro","Vs. referência"},48,3,51)
+		text({Text="Referência: último benchmark · comparação não controlada",TextSize=10,TextColor3=C.Dim,TextWrapped=true,Position=UDim2.fromOffset(12,159),Size=UDim2.new(1,-24,0,22),Parent=compare})
+		local lastPaint=-math.huge
+		local lastProfile
+		refreshMetricLabels=function()
+			local profile=State.preset and ("Perfil: "..State.preset.name) or (countAvailableActive(OPTIONS)>0 and "Ajustes personalizados" or "Sem ajustes ativos")
+			if profile~=lastProfile then currentProfile.Text=profile;lastProfile=profile end
+			local now=os.clock()
+			if now-lastPaint<0.45 then return end
+			lastPaint=now
+			local valid=G.performanceFPSAt and now-G.performanceFPSAt<2 and type(G.fpsValue)=="number" and G.fpsValue>0
+			local fps=valid and G.fpsValue or nil
+			local avg=valid and G.visualMean or nil
+			local minimum=valid and G.visualLow or nil
+			local e=Ext.Games[GKEY];local baseline=e and type(e.fps)=="table" and tonumber(e.fps.base)
+			if not baseline or baseline<=0 or baseline~=baseline or baseline==math.huge then baseline=nil end
+			Ext.setVisualProp(vals[1], "Text", fps and string.format("%.0f",fps) or "—")
+			Ext.setVisualProp(vals[1], "TextColor3", fps and fpsColor(fps) or C.Dim)
+			Ext.setVisualProp(vals[2], "Text", avg and string.format("%.0f",avg) or "—")
+			Ext.setVisualProp(vals[3], "Text", minimum and string.format("%.0f",minimum) or "—")
+			Ext.setVisualProp(vals[4], "Text", baseline and string.format("%.0f FPS",baseline) or "—")
+			Ext.setVisualProp(vals[5], "Text", fps and string.format("%.1f ms",1000/fps) or "—")
+			local diff=avg and baseline and (avg/baseline-1)*100
+			Ext.setVisualProp(vals[6], "Text", diff and string.format("%+.0f%%",diff) or "—")
+			Ext.setVisualProp(vals[6], "TextColor3", diff and (diff>=0 and C.Good or C.Warn) or C.Dim)
+		end
+		G.addRefresh("presets",refreshMetricLabels);refreshMetricLabels()
 
 		local card = make("Frame", {
 			LayoutOrder = 7,
@@ -14698,8 +14573,8 @@ G.onFirstVisit("presets", function()
 			Parent = body,
 		}, { corner(18), stroke(C.Stroke, 1, 0.02) })
 		benchmarkCard=card
-        Ext.performanceReadable(card)
-        local mark = make("Frame", {
+		Ext.performanceReadable(card)
+		local mark = make("Frame", {
 			Position = UDim2.fromOffset(17, 12), Size = UDim2.fromOffset(26, 26),
 			BackgroundColor3 = C.Surface2, BorderSizePixel = 0, Parent = card,
 		}, { corner(9) })
@@ -14741,19 +14616,19 @@ G.onFirstVisit("presets", function()
 				Size = UDim2.new(1, -48, 0, 13), TextTruncate = Enum.TextTruncate.AtEnd, Parent = button })
 			profileButtons[spec.key] = { button = button, detail = detail, spec = spec }
 			button.Activated:Connect(function()
-                if G.benchmarkActive then toast("Cancele o benchmark primeiro",C.Warn);return end
+				if G.benchmarkActive then toast("Cancele o benchmark primeiro",C.Warn);return end
 				local e = Ext.Games[GKEY]
 				if not e or type(e[spec.key]) ~= "table" then
 					toast(e and e.fps and e.fps[spec.fpsKey] and "Sem ganho confirmado neste perfil" or "Rode o benchmark primeiro", C.Warn)
 					return
 				end
-                local chosen=e[spec.key]
-                local measured={}
-                for _,opt in ipairs(OPTIONS) do
-                    if opt.id~="fps_unlock" then measured[#measured+1]=opt end
-                end
-                State.preset=nil
-                Ext.applyList(measured,chosen)
+				local chosen=e[spec.key]
+				local measured={}
+				for _,opt in ipairs(OPTIONS) do
+					if opt.id~="fps_unlock" then measured[#measured+1]=opt end
+				end
+				State.preset=nil
+				Ext.applyList(measured,chosen)
 				burst(button, UDim2.new(0.5, 0, 0.5, 0), 6, 48)
 				toast(T("Preset") .. " " .. T(spec.title) .. " " .. T("aplicado"), spec.color)
 			end)
@@ -14813,24 +14688,24 @@ G.onFirstVisit("presets", function()
 			end,
 		})
 
-        local resultsHeader=text({Text="RESULTADOS · toque para aplicar",Font=F.Bold,TextSize=11,TextColor3=A,Position=UDim2.fromOffset(17,154),Size=UDim2.new(1,-34,0,19),Parent=card})
-        local applySaved=Button(card,{text="Aplicar meus ajustes salvos",style="ghost",accent=A,size=UDim2.new(1,-34,0,34),position=UDim2.fromOffset(17,241)})
-        applySaved.Activated:Connect(function()
-            if G.benchmarkActive then toast("Cancele o benchmark primeiro",C.Warn);return end
-            local e=Ext.Games[GKEY]
-            if not e or type(e.custom)~="table" then toast("Salve seus ajustes primeiro",C.Warn);return end
-            Ext.applyTweaks(e.custom);toast("Ajustes salvos solicitados",A)
-        end)
-        local resultSummary=text({Text="Nenhum benchmark medido",TextSize=11,TextColor3=C.Sub,TextWrapped=true,Position=UDim2.fromOffset(17,282),Size=UDim2.new(1,-34,0,27),Parent=card})
+		local resultsHeader=text({Text="RESULTADOS · toque para aplicar",Font=F.Bold,TextSize=11,TextColor3=A,Position=UDim2.fromOffset(17,154),Size=UDim2.new(1,-34,0,19),Parent=card})
+		local applySaved=Button(card,{text="Aplicar meus ajustes salvos",style="ghost",accent=A,size=UDim2.new(1,-34,0,34),position=UDim2.fromOffset(17,241)})
+		applySaved.Activated:Connect(function()
+			if G.benchmarkActive then toast("Cancele o benchmark primeiro",C.Warn);return end
+			local e=Ext.Games[GKEY]
+			if not e or type(e.custom)~="table" then toast("Salve seus ajustes primeiro",C.Warn);return end
+			Ext.applyTweaks(e.custom);toast("Ajustes salvos solicitados",A)
+		end)
+		local resultSummary=text({Text="Nenhum benchmark medido",TextSize=11,TextColor3=C.Sub,TextWrapped=true,Position=UDim2.fromOffset(17,282),Size=UDim2.new(1,-34,0,27),Parent=card})
 		local function paint()
 			local e = Ext.Games[GKEY]
 			local fps = e and type(e.fps) == "table" and e.fps or {}
-            local base=tonumber(fps.base)
-            local best=math.max(
-                e and e.competitive and not fps.compKept and tonumber(fps.comp) or 0,
-                e and e.performance and not fps.perfKept and tonumber(fps.perf) or 0
-            )
-            if base and base>0 and best>0 then resultSummary.Text=string.format("%.0f → %.0f FPS · %+.1f%% medidos",base,best,100*(best/base-1));resultSummary.TextColor3=best>=base and C.Good or C.Warn elseif base and base>0 then resultSummary.Text="Sem ganho confirmado nos perfis";resultSummary.TextColor3=C.Warn else resultSummary.Text="Nenhum benchmark medido";resultSummary.TextColor3=C.Sub end
+			local base=tonumber(fps.base)
+			local best=math.max(
+				e and e.competitive and not fps.compKept and tonumber(fps.comp) or 0,
+				e and e.performance and not fps.perfKept and tonumber(fps.perf) or 0
+			)
+			if base and base>0 and best>0 then resultSummary.Text=string.format("%.0f → %.0f FPS · %+.1f%% medidos",base,best,100*(best/base-1));resultSummary.TextColor3=best>=base and C.Good or C.Warn elseif base and base>0 then resultSummary.Text="Sem ganho confirmado nos perfis";resultSummary.TextColor3=C.Warn else resultSummary.Text="Nenhum benchmark medido";resultSummary.TextColor3=C.Sub end
 			for _, profile in pairs(profileButtons) do
 				local cfg = e and e[profile.spec.key]
 				local measured = tonumber(fps[profile.spec.fpsKey])
@@ -14865,8 +14740,8 @@ G.onFirstVisit("presets", function()
 			toast("Preset salvo para este jogo", A)
 		end)
 
-        local benchMode=1
-        local modeControl=Segmented(card,{items={"Rápido","Completo"},accent=A,size=UDim2.new(1,-34,0,31),position=UDim2.fromOffset(17,70),onChange=function(i) if not G.benchmarkActive then benchMode=i end end})
+		local benchMode=1
+		local modeControl=Segmented(card,{items={"Rápido","Completo"},accent=A,size=UDim2.new(1,-34,0,31),position=UDim2.fromOffset(17,70),onChange=function(i) if not G.benchmarkActive then benchMode=i end end})
 
 		local GROUPS = {
 			{ name = "Sombras", ids = { "shadows", "part_shadows" } },
@@ -14875,9 +14750,9 @@ G.onFirstVisit("presets", function()
 			{ name = "Luzes e atmosfera", ids = { "lights", "atmosphere", "reflections" } },
 			{ name = "Água e grama", ids = { "water_waves", "water_reflect", "grass" } },
 			{ name = "Malhas e brilho", ids = { "mesh_fidelity", "reflectance" } },
-            {name="Partículas detalhadas",ids={"perf_particle_rate","perf_particle_life","perf_beam_segments","perf_trail_life"}},
-            {name="Iluminação leve",ids={"perf_light_shadow","perf_light_range","perf_clouds"}},
-            {name="Painéis e materiais",ids={"perf_surface_resolution","perf_material_variant"}},
+			{name="Partículas detalhadas",ids={"perf_particle_rate","perf_particle_life","perf_beam_segments","perf_trail_life"}},
+			{name="Iluminação leve",ids={"perf_light_shadow","perf_light_range","perf_clouds"}},
+			{name="Painéis e materiais",ids={"perf_surface_resolution","perf_material_variant"}},
 			{ name = "Qualidade gráfica", ids = { "quality" }, quality = 3 },
 		}
 
@@ -14893,23 +14768,23 @@ G.onFirstVisit("presets", function()
 			profileRow.Visible = not v
 			benchBtn.inst.Visible = not v
 			saveBtn.inst.Visible = not v
-            modeControl.frame.Visible=not v
-            applySaved.inst.Visible=not v
-            resultsHeader.Visible=not v
-            if v then resultSummary.Text="Teste em andamento…";resultSummary.TextColor3=C.Sub end
+			modeControl.frame.Visible=not v
+			applySaved.inst.Visible=not v
+			resultsHeader.Visible=not v
+			if v then resultSummary.Text="Teste em andamento…";resultSummary.TextColor3=C.Sub end
 		end
-        local function measure(sec)
-            local frames,elapsed=0,0;local samples={};local started=os.clock()
-            repeat
-                local dt=RunService.RenderStepped:Wait()
-                if type(dt)=="number" and dt>0 and dt<math.huge then elapsed+=dt;frames+=1;samples[frames]=dt end
-                if Destroyed or os.clock()-started>sec+15 then error("Medição interrompida") end
-            until elapsed>=sec
-            table.sort(samples)
-            local slow=0;local n=math.max(1,math.ceil(frames*0.01))
-            for i=frames-n+1,frames do slow+=samples[i] end
-            return frames/elapsed,slow>0 and n/slow or 0
-        end
+		local function measure(sec)
+			local frames,elapsed=0,0;local samples={};local started=os.clock()
+			repeat
+				local dt=RunService.RenderStepped:Wait()
+				if type(dt)=="number" and dt>0 and dt<math.huge then elapsed+=dt;frames+=1;samples[frames]=dt end
+				if Destroyed or os.clock()-started>sec+15 then error("Medição interrompida") end
+			until elapsed>=sec
+			table.sort(samples)
+			local slow=0;local n=math.max(1,math.ceil(frames*0.01))
+			for i=frames-n+1,frames do slow+=samples[i] end
+			return frames/elapsed,slow>0 and n/slow or 0
+		end
 		local function step(msg, p)
 			progText.Text = msg
 			tween(progFill, 0.4, { Size = UDim2.fromScale(p, 1) })
@@ -14931,39 +14806,39 @@ G.onFirstVisit("presets", function()
 			if opt.id ~= "fps_unlock" then table.insert(measuredOptions, opt) end
 		end
 		local function settleBenchmark(opts)
-            local last,progress=os.clock(),G.visualProgress
-            while not Destroyed do
-                local busy=Ext.hasVisualDrain()
-                for _,opt in ipairs(opts) do
-                    if G.Scanning[opt.id] or G.visualRestores[opt.id] then busy=true;break end
-                end
-                if not busy then return end
-                local now=os.clock()
-                if progress~=G.visualProgress then
-                    progress,last=G.visualProgress,now
-                elseif now-last>=15 then
-                    error("Varredura sem progresso por 15 s. Benchmark cancelado.")
-                end
-                task.wait(0.1)
-            end
-            error("Benchmark encerrado")
-        end
-        local function restoreBenchmarkOff(opts)
-            for _,opt in ipairs(opts) do
-                local id=opt.id
-                if not Active[id] and not opt.manualOnly and next(G.Saved[id]) and not G.visualRestores[id] then
-                    restore(opt,opt.targets~=nil)
-                end
-            end
-            settleBenchmark(opts)
-            for _,opt in ipairs(opts) do
-                local id=opt.id
-                if not Active[id] and not opt.manualOnly and (G.Stat[id].restoreFailed or 0)>0 then
-                    error("Restauração pendente: "..id)
-                end
-            end
-        end
-        local function finishBenchmark(restoreSession)
+			local last,progress=os.clock(),G.visualProgress
+			while not Destroyed do
+				local busy=Ext.hasVisualDrain()
+				for _,opt in ipairs(opts) do
+					if G.Scanning[opt.id] or G.visualRestores[opt.id] then busy=true;break end
+				end
+				if not busy then return end
+				local now=os.clock()
+				if progress~=G.visualProgress then
+					progress,last=G.visualProgress,now
+				elseif now-last>=15 then
+					error("Varredura sem progresso por 15 s. Benchmark cancelado.")
+				end
+				task.wait(0.1)
+			end
+			error("Benchmark encerrado")
+		end
+		local function restoreBenchmarkOff(opts)
+			for _,opt in ipairs(opts) do
+				local id=opt.id
+				if not Active[id] and not opt.manualOnly and next(G.Saved[id]) and not G.visualRestores[id] then
+					restore(opt,opt.targets~=nil)
+				end
+			end
+			settleBenchmark(opts)
+			for _,opt in ipairs(opts) do
+				local id=opt.id
+				if not Active[id] and not opt.manualOnly and (G.Stat[id].restoreFailed or 0)>0 then
+					error("Restauração pendente: "..id)
+				end
+			end
+		end
+		local function finishBenchmark(restoreSession)
 			local worker = bench.worker
 			if not worker then return end
 			bench.worker = nil
@@ -14973,12 +14848,12 @@ G.onFirstVisit("presets", function()
 				if not ok or result == false then warn("[Silly Hub] Falha ao restaurar o limite de FPS") end
 				bench.cap = nil
 			end
-            local snapshot=bench.snapshot;bench.snapshot=nil
-            if restoreSession and snapshot then
-                local ok,err=pcall(Ext.applyTweaks,snapshot,true)
-                if not ok then warn("[Silly Hub] Restauração do benchmark: "..tostring(err));toast("Restauração do benchmark incompleta; revise Ajustes",C.Warn) end
-            end
-            setRunning(false)
+			local snapshot=bench.snapshot;bench.snapshot=nil
+			if restoreSession and snapshot then
+				local ok,err=pcall(Ext.applyTweaks,snapshot,true)
+				if not ok then warn("[Silly Hub] Restauração do benchmark: "..tostring(err));toast("Restauração do benchmark incompleta; revise Ajustes",C.Warn) end
+			end
+			setRunning(false)
 		end
 		G.stopBenchmark = finishBenchmark
 		local function run()
@@ -14998,24 +14873,24 @@ G.onFirstVisit("presets", function()
 			end
 			State.preset = nil
 			setOptions(all)
-            if (G.Stat.perf_adaptive.restoreFailed or 0)>0 then error("Restauração adaptativa pendente") end
-            restoreBenchmarkOff(measuredOptions)
-            settleBenchmark(measuredOptions)
-            local plan=GROUPS
-            if benchMode==2 then
-                plan={}
-                for _,opt in ipairs(measuredOptions) do
-                    if not opt.manualOnly and not opt.experimental and not opt.locked and not NEVER[opt.id] and not opt.custom then
-                        plan[#plan+1]={name=opt.title,ids={opt.id},quality=opt.id=="quality" and 3 or nil}
-                    end
-                end
-            end
-            step(T("Medindo a referência"), 0.05)
+			if (G.Stat.perf_adaptive.restoreFailed or 0)>0 then error("Restauração adaptativa pendente") end
+			restoreBenchmarkOff(measuredOptions)
+			settleBenchmark(measuredOptions)
+			local plan=GROUPS
+			if benchMode==2 then
+				plan={}
+				for _,opt in ipairs(measuredOptions) do
+					if not opt.manualOnly and not opt.experimental and not opt.locked and not NEVER[opt.id] and not opt.custom then
+						plan[#plan+1]={name=opt.title,ids={opt.id},quality=opt.id=="quality" and 3 or nil}
+					end
+				end
+			end
+			step(T("Medindo a referência"), 0.05)
 			task.wait(1)
 			local base,baseLow = measure(3)
 			local results = {}
 			for gi, g in ipairs(plan) do
-                local localBase,localLow=measure(1.2)
+				local localBase,localLow=measure(1.2)
 				step(T("Testando") .. ": " .. T(g.name), 0.08 + gi / #plan * 0.62)
 				if g.quality then
 					setChoice(G.ById.quality, g.quality)
@@ -15025,16 +14900,16 @@ G.onFirstVisit("presets", function()
 					on[id] = true
 				end
 				setOptions(on)
-                settleBenchmark(measuredOptions)
+				settleBenchmark(measuredOptions)
 				task.wait(0.9)
 				local fps,low=measure(benchMode==2 and 2.5 or 1.6)
-                results[gi]={gain=fps-localBase,lowGain=low-localLow}
+				results[gi]={gain=fps-localBase,lowGain=low-localLow}
 				local off = {}
 				for _, id in ipairs(g.ids) do
 					off[id] = false
 				end
 				setOptions(off)
-                restoreBenchmarkOff(measuredOptions)
+				restoreBenchmarkOff(measuredOptions)
 				task.wait(0.3)
 			end
 
@@ -15047,15 +14922,15 @@ G.onFirstVisit("presets", function()
 			local comp = {}
 			local perf = {}
 			local qualityHeavy = false
-            local rejected={}
-            for gi,g in ipairs(plan) do
-                if results[gi].gain<0 then
-                    for _,id in ipairs(g.ids) do rejected[id]=true end
-                end
-            end
-            for _,id in ipairs(CLARITY) do
-                if not rejected[id] then comp[#comp+1]=id end
-            end
+			local rejected={}
+			for gi,g in ipairs(plan) do
+				if results[gi].gain<0 then
+					for _,id in ipairs(g.ids) do rejected[id]=true end
+				end
+			end
+			for _,id in ipairs(CLARITY) do
+				if not rejected[id] then comp[#comp+1]=id end
+			end
 			for gi, g in ipairs(plan) do
 				if g.quality then
 					qualityHeavy = heavy(gi)
@@ -15071,7 +14946,7 @@ G.onFirstVisit("presets", function()
 				end
 			end
 			if qualityHeavy then
-                table.insert(perf,"quality")
+				table.insert(perf,"quality")
 				table.insert(comp, "quality")
 			end
 			local compCap = capOf(comp, 5)
@@ -15079,62 +14954,61 @@ G.onFirstVisit("presets", function()
 
 			step(T("Medindo o preset Competitivo"), 0.8)
 			Ext.applyList(measuredOptions, compCap)
-            restoreBenchmarkOff(measuredOptions);settleBenchmark(measuredOptions)
+			restoreBenchmarkOff(measuredOptions);settleBenchmark(measuredOptions)
 			task.wait(1)
 			local compFps,compLow = measure(3)
 			step(T("Medindo o preset Desempenho"), 0.92)
 			Ext.applyList(measuredOptions, perfCap)
-            restoreBenchmarkOff(measuredOptions);settleBenchmark(measuredOptions)
+			restoreBenchmarkOff(measuredOptions);settleBenchmark(measuredOptions)
 				task.wait(1)
 			local perfFps,perfLow = measure(3)
 
 			finishBenchmark(true)
 			local e = entry()
-            local function confirmed(profile,avg,low)
-                if #profile.on==0 or avg<base or low<baseLow*0.95 then return nil end
-                if avg-base>=threshold or low-baseLow>=math.max(2,threshold) then return profile end
-            end
-            local previous=type(e.fps)=="table" and e.fps or {}
-            local latest={base=base,baseLow=baseLow}
-            local function saveResult(key,metric,profile,avg,low)
-                local accepted=confirmed(profile,avg,low)
-                if accepted then
-                    e[key]=accepted
-                elseif type(e[key])=="table" then
-                    -- Keep the saved profile and its own measurements together.
-                    latest[metric.."Kept"]=true
-                    latest[metric]=previous[metric]
-                    latest[metric.."Low"]=previous[metric.."Low"]
-                    return false
-                end
-                latest[metric]=avg
-                latest[metric.."Low"]=low
-                return accepted~=nil
-            end
-            local newComp=saveResult("competitive","comp",compCap,compFps,compLow)
-            local newPerf=saveResult("performance","perf",perfCap,perfFps,perfLow)
-            e.fps=latest
+			local function confirmed(profile,avg,low)
+				if #profile.on==0 or avg<base or low<baseLow*0.95 then return nil end
+				if avg-base>=threshold or low-baseLow>=math.max(2,threshold) then return profile end
+			end
+			local previous=type(e.fps)=="table" and e.fps or {}
+			local latest={base=base,baseLow=baseLow}
+			local function saveResult(key,metric,profile,avg,low)
+				local accepted=confirmed(profile,avg,low)
+				if accepted then
+					e[key]=accepted
+				elseif type(e[key])=="table" then
+					latest[metric.."Kept"]=true
+					latest[metric]=previous[metric]
+					latest[metric.."Low"]=previous[metric.."Low"]
+					return false
+				end
+				latest[metric]=avg
+				latest[metric.."Low"]=low
+				return accepted~=nil
+			end
+			local newComp=saveResult("competitive","comp",compCap,compFps,compLow)
+			local newPerf=saveResult("performance","perf",perfCap,perfFps,perfLow)
+			e.fps=latest
 			e.name = Ext.gameName
 			paint()
 			scheduleSave()
 			burst(card, UDim2.new(0.5, 0, 0, 128), 12, 120)
-            if newComp or newPerf then
-                toast("Benchmark pronto · toque num resultado para aplicar",A)
-            else
-                toast(capped and "FPS no limite · sem ganho confirmado" or "Sem ganho confirmado nos perfis",C.Sub)
-            end
+			if newComp or newPerf then
+				toast("Benchmark pronto · toque num resultado para aplicar",A)
+			else
+				toast(capped and "FPS no limite · sem ganho confirmado" or "Sem ganho confirmado nos perfis",C.Sub)
+			end
 		end
 
 		benchBtn.Activated:Connect(function()
 			if not bench.running then
-                bench.running=true
+				bench.running=true
 				G.spawn(function()
 					local ok, err = xpcall(run, debug.traceback)
 					if not ok then
 						finishBenchmark(true)
-                        setRunning(false)
-                        resultSummary.Text="Benchmark interrompido: revise os ajustes ou tente novamente";resultSummary.TextColor3=C.Warn
-                        toast("Benchmark interrompido · confira a restauração",C.Warn)
+						setRunning(false)
+						resultSummary.Text="Benchmark interrompido: revise os ajustes ou tente novamente";resultSummary.TextColor3=C.Warn
+						toast("Benchmark interrompido · confira a restauração",C.Warn)
 						warn("[Silly Hub] Benchmark: " .. tostring(err))
 					end
 				end)
@@ -15142,7 +15016,7 @@ G.onFirstVisit("presets", function()
 		end)
 		cancelBtn.Activated:Connect(function()
 			finishBenchmark(true)
-            resultSummary.Text="Teste cancelado · restauração solicitada";resultSummary.TextColor3=C.Sub
+			resultSummary.Text="Teste cancelado · restauração solicitada";resultSummary.TextColor3=C.Sub
 		end)
 
 		Ext.refreshGameCard = function()
@@ -15154,25 +15028,25 @@ G.onFirstVisit("presets", function()
 
 	local presetHeader = Section(body, 3, "PERFIS DE DESEMPENHO", A)
 
-    local profileGroups={}
-    for n,label in ipairs({"Clássicos","Gráficos","Especializados"}) do
-        local frame,content=Ext.performanceGroup(body,3+n,label,"perf_"..(n==1 and "layers" or n==2 and "monitor" or "cpu"))
-        profileGroups[n]={frame=frame,content=content,flow=Ext.performanceFlow(content),cards={}}
-    end
-    local cards={}
-    for i,p in ipairs(G.PRESETS) do
-        local group=profileGroups[i<=4 and 1 or i<=8 and 2 or 3]
-        local grid=group.content
+	local profileGroups={}
+	for n,label in ipairs({"Clássicos","Gráficos","Especializados"}) do
+		local frame,content=Ext.performanceGroup(body,3+n,label,"perf_"..(n==1 and "layers" or n==2 and "monitor" or "cpu"))
+		profileGroups[n]={frame=frame,content=content,flow=Ext.performanceFlow(content),cards={}}
+	end
+	local cards={}
+	for i,p in ipairs(G.PRESETS) do
+		local group=profileGroups[i<=4 and 1 or i<=8 and 2 or 3]
+		local grid=group.content
 		local card = make("Frame", {
 			LayoutOrder = i,
-            Size=UDim2.new(1,0,0,94),
+			Size=UDim2.new(1,0,0,94),
 			ClipsDescendants = true,
 			BackgroundColor3 = C.Surface2,
 			BorderSizePixel = 0,
 			Parent = grid,
 		}, { corner(13) })
 		Ext.performanceReadable(card,0.08)
-        local st = stroke(C.Stroke, 1, 0.05); st.Parent = card
+		local st = stroke(C.Stroke, 1, 0.05); st.Parent = card
 				local click = make("TextButton", {
 			Text = "", AutoButtonColor = false,
 			BackgroundTransparency = 1, BorderSizePixel = 0,
@@ -15215,7 +15089,7 @@ G.onFirstVisit("presets", function()
 		click.MouseEnter:Connect(function() st.Transparency=0 end)
 		click.MouseLeave:Connect(function() st.Transparency=0.05 end)
 		click.Activated:Connect(function()
-            if G.benchmarkActive then toast("Cancele o benchmark primeiro",C.Warn);return end
+			if G.benchmarkActive then toast("Cancele o benchmark primeiro",C.Warn);return end
 			if State.preset == p then
 				applyPreset(nil)
 				toast("Restauração do preset solicitada", C.Sub)
@@ -15226,25 +15100,25 @@ G.onFirstVisit("presets", function()
 			end
 		end)
 		card.Visible=not Prefs.hiddenPresets[p.id]
-        cards[i] = { preset = p, card = card, stroke = st, click = click, badge = badge, wasOn = false };group.cards[#group.cards+1]=card;group.flow.add(card)
-        local function fit()
-            local scale=math.max(.01,G.FitScale.Scale);local w=card.AbsoluteSize.X/scale
-            if w<80 then return end
-            local service=game:GetService("TextService")
-            local function measure(label,width,min)
-                local ok,bounds=pcall(service.GetTextSize,service,label.Text,label.TextSize,label.Font,Vector2.new(math.max(20,width),1000))
-                return math.max(min,ok and math.ceil(bounds.Y)+3 or min)
-            end
-            local th=measure(title,w-textLeft-30,36);title.Size=UDim2.new(1,-textLeft-30,0,th)
-            local dy=math.max(53,10+th+5);local dh=measure(desc,w-20,23)
-            desc.Position=UDim2.fromOffset(10,dy);desc.Size=UDim2.new(1,-20,0,dh)
-            local h=math.max(88,dy+dh+8);card:SetAttribute("PerformanceNaturalHeight",h)
-            if card.Size.Y.Offset<h then card.Size=UDim2.new(card.Size.X.Scale,card.Size.X.Offset,0,h) end
-        end
-        card:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit);fit()
+		cards[i] = { preset = p, card = card, stroke = st, click = click, badge = badge, wasOn = false };group.cards[#group.cards+1]=card;group.flow.add(card)
+		local function fit()
+			local scale=math.max(.01,G.FitScale.Scale);local w=card.AbsoluteSize.X/scale
+			if w<80 then return end
+			local service=game:GetService("TextService")
+			local function measure(label,width,min)
+				local ok,bounds=pcall(service.GetTextSize,service,label.Text,label.TextSize,label.Font,Vector2.new(math.max(20,width),1000))
+				return math.max(min,ok and math.ceil(bounds.Y)+3 or min)
+			end
+			local th=measure(title,w-textLeft-30,36);title.Size=UDim2.new(1,-textLeft-30,0,th)
+			local dy=math.max(53,10+th+5);local dh=measure(desc,w-20,23)
+			desc.Position=UDim2.fromOffset(10,dy);desc.Size=UDim2.new(1,-20,0,dh)
+			local h=math.max(88,dy+dh+8);card:SetAttribute("PerformanceNaturalHeight",h)
+			if card.Size.Y.Offset<h then card.Size=UDim2.new(card.Size.X.Scale,card.Size.X.Offset,0,h) end
+		end
+		card:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit);fit()
 	end
 
-    for _,g in ipairs(profileGroups) do local shown=false;for _,card in ipairs(g.cards) do if card.Visible then shown=true;break end end;g.frame.Visible=shown;g.flow.layout() end
+	for _,g in ipairs(profileGroups) do local shown=false;for _,card in ipairs(g.cards) do if card.Visible then shown=true;break end end;g.frame.Visible=shown;g.flow.layout() end
 
 	local quickSummary = make("Frame", {
 		LayoutOrder = 2,
@@ -15272,7 +15146,7 @@ G.onFirstVisit("presets", function()
 	end
 	local activeHeading=text({ Text = "OTIMIZAÇÕES ATIVAS", Font = F.Bold, TextSize = 9.5, TextScaled=true,TextColor3 = C.Dim,
 		Position = UDim2.fromOffset(49,9), Size = UDim2.new(1, -58, 0, 15), Parent = activeSummary })
-    make("UITextSizeConstraint",{MinTextSize=7,MaxTextSize=10,Parent=activeHeading})
+	make("UITextSizeConstraint",{MinTextSize=7,MaxTextSize=10,Parent=activeHeading})
 	local activeSummaryValue = text({ Text = "0 de " .. countAvailable(OPTIONS), Font = F.Heavy, TextSize = 18, TextColor3 = C.Text,
 		Position = UDim2.fromOffset(49,26), Size = UDim2.new(1, -58, 0, 23), Parent = activeSummary })
 	local activeSummaryMeta = text({ Text = "", Font = F.Reg, TextSize = 8.5, TextColor3 = C.Dim,
@@ -15306,12 +15180,12 @@ G.onFirstVisit("presets", function()
 		Position = UDim2.fromOffset(49,9), Size = UDim2.new(1, -58, 0, 13), Parent = networkSummary })
 	local networkSummaryValue = text({ Text = "—", Font = F.Heavy, TextSize = 17, TextColor3 = C.Text,
 		Position = UDim2.fromOffset(49,26), Size = UDim2.new(1, -58, 0, 24), Parent = networkSummary })
-    local networkSummaryMeta=text({Text="Medindo estabilidade",TextSize=10,TextColor3=C.Dim,TextTruncate=Enum.TextTruncate.AtEnd,Position=UDim2.fromOffset(9,50),Size=UDim2.new(1,-18,0,14),Parent=networkSummary})
-    Ext.performanceReadable(activeSummary);Ext.performanceReadable(networkSummary)
-    for _,label in ipairs({activeSummaryValue,networkSummaryValue}) do
-        label.TextScaled=true
-        make("UITextSizeConstraint",{MinTextSize=9,MaxTextSize=18,Parent=label})
-    end
+	local networkSummaryMeta=text({Text="Medindo estabilidade",TextSize=10,TextColor3=C.Dim,TextTruncate=Enum.TextTruncate.AtEnd,Position=UDim2.fromOffset(9,50),Size=UDim2.new(1,-18,0,14),Parent=networkSummary})
+	Ext.performanceReadable(activeSummary);Ext.performanceReadable(networkSummary)
+	for _,label in ipairs({activeSummaryValue,networkSummaryValue}) do
+		label.TextScaled=true
+		make("UITextSizeConstraint",{MinTextSize=9,MaxTextSize=18,Parent=label})
+	end
 	local viewNetwork = Button(networkSummary, {
 		text = "Ver ajustes de rede", style = "ghost", accent = C.Peach,
 		size = UDim2.new(1,-18,0,29),
@@ -15324,15 +15198,15 @@ G.onFirstVisit("presets", function()
 		local activeCount = countAvailableActive(OPTIONS)
 		local availableCount = countAvailable(OPTIONS)
 		local visibleCount=0
-        for _,opt in ipairs(OPTIONS) do if Ext.experimentalVisible(opt) then visibleCount=visibleCount+1 end end
-        local unavailableCount = visibleCount - availableCount
+		for _,opt in ipairs(OPTIONS) do if Ext.experimentalVisible(opt) then visibleCount=visibleCount+1 end end
+		local unavailableCount = visibleCount - availableCount
 		Ext.setVisualProp(activeSummaryValue, "Text", tostring(activeCount) .. " de " .. tostring(availableCount))
 		Ext.setVisualProp(activeSummaryMeta, "Text", unavailableCount > 0 and (tostring(unavailableCount) .. " sem suporte") or (tostring(availableCount) .. " ajustes disponíveis"))
-        local net=Ext.performanceConnectionSnapshot()
-        Ext.setVisualProp(networkSummaryValue, "Text", net.ping and string.format("%.0f ms",net.ping) or "—")
-        Ext.setVisualProp(networkSummaryValue, "TextColor3", net.ping and (net.ping<=80 and C.Good or (net.ping<=150 and C.Peach or C.Warn)) or C.Dim)
-        Ext.setVisualProp(networkSummaryMeta, "Text", net.stability.." · Lag: "..net.lag)
-        Ext.setVisualProp(networkSummaryMeta, "TextColor3", net.color)
+		local net=Ext.performanceConnectionSnapshot()
+		Ext.setVisualProp(networkSummaryValue, "Text", net.ping and string.format("%.0f ms",net.ping) or "—")
+		Ext.setVisualProp(networkSummaryValue, "TextColor3", net.ping and (net.ping<=80 and C.Good or (net.ping<=150 and C.Peach or C.Warn)) or C.Dim)
+		Ext.setVisualProp(networkSummaryMeta, "Text", net.stability.." · Lag: "..net.lag)
+		Ext.setVisualProp(networkSummaryMeta, "TextColor3", net.color)
 	end
 	G.addRefresh("presets", refreshQuickSummary)
 	G.TabTick[G.TI.presets] = function()
@@ -15352,7 +15226,7 @@ G.onFirstVisit("presets", function()
 				c.badge.Visible = on
 			end
 		end
-        for _,g in ipairs(profileGroups) do local visible=false;for _,c in ipairs(g.cards) do if c.Visible then visible=true;break end end;g.frame.Visible=visible;g.flow.layout() end
+		for _,g in ipairs(profileGroups) do local visible=false;for _,c in ipairs(g.cards) do if c.Visible then visible=true;break end end;g.frame.Visible=visible;g.flow.layout() end
 	end)
 
 	do
@@ -15483,22 +15357,22 @@ G.onFirstVisit("tweaks", function()
 	end)
 
 	local rows, headers = {}, {}
-    local categoryOrder=nextOrder()
-    local subpage="lighting"
-    local nav
-    local function pageOf(opt)
-        if not opt then return "system" end
-        if opt.experimental then return "experimental" end
-        if opt.exec then return "forced" end
-        local cat=opt.cat
-        if cat=="ILUMINAÇÃO" or cat=="CÉU E AMBIENTE" or cat=="ÁGUA E TERRENO" then return "lighting" end
-        if cat=="EFEITOS" or cat=="INTERFACES 3D" then return "effects" end
-        if cat=="OBJETOS" or cat=="TEXTURAS E MATERIAIS" or cat=="DISTÂNCIA" then return "objects" end
-        return "system"
-    end
-    local groupsRoot=make("Frame",{LayoutOrder=categoryOrder+1,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,Parent=body},{list(Enum.FillDirection.Vertical,8)})
-    order+=1
-    local parking=make("Folder",{Name="HiddenExperimentalTweaks",Parent=body})
+	local categoryOrder=nextOrder()
+	local subpage="lighting"
+	local nav
+	local function pageOf(opt)
+		if not opt then return "system" end
+		if opt.experimental then return "experimental" end
+		if opt.exec then return "forced" end
+		local cat=opt.cat
+		if cat=="ILUMINAÇÃO" or cat=="CÉU E AMBIENTE" or cat=="ÁGUA E TERRENO" then return "lighting" end
+		if cat=="EFEITOS" or cat=="INTERFACES 3D" then return "effects" end
+		if cat=="OBJETOS" or cat=="TEXTURAS E MATERIAIS" or cat=="DISTÂNCIA" then return "objects" end
+		return "system"
+	end
+	local groupsRoot=make("Frame",{LayoutOrder=categoryOrder+1,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,Parent=body},{list(Enum.FillDirection.Vertical,8)})
+	order+=1
+	local parking=make("Folder",{Name="HiddenExperimentalTweaks",Parent=body})
 	local filterMode = G.tabPrefs.tweaks
 	local emptyLabel
 	local seen, pendingFilter = {}, nil
@@ -15545,7 +15419,7 @@ G.onFirstVisit("tweaks", function()
 		for _, h in ipairs(headers) do
 			if h.experimental then h.frame.Parent=Ext.experimentalEnabled and groupsRoot or parking end
 			h.frame.Visible = seen[h.frame] == true
-            if h.flow and h.frame.Visible then h.flow.layout() end
+			if h.flow and h.frame.Visible then h.flow.layout() end
 		end
 		if emptyLabel then emptyLabel.Visible = not anyShown end
 		G.syncRows()
@@ -15565,39 +15439,39 @@ G.onFirstVisit("tweaks", function()
 		end,
 	})
 	search:GetPropertyChangedSignal("Text"):Connect(filter)
-    nav=Ext.performanceNav(body,categoryOrder-2,{{"lighting","Luz e ambiente"},{"effects","Efeitos e UI"},{"objects","Texturas e objetos"},{"system","Sistema"},{"forced","Forçados"},{"experimental","Experimental",true}},A,function(key) subpage=key;filter() end)
+	nav=Ext.performanceNav(body,categoryOrder-2,{{"lighting","Luz e ambiente"},{"effects","Efeitos e UI"},{"objects","Texturas e objetos"},{"system","Sistema"},{"forced","Forçados"},{"experimental","Experimental",true}},A,function(key) subpage=key;filter() end)
 
-    local groupMap,groupCount={},0
-    local ordered={}
-    for _,opt in ipairs(OPTIONS) do if not opt.experimental and not opt.exec then ordered[#ordered+1]=opt end end
-    for _,opt in ipairs(OPTIONS) do if not opt.experimental and opt.exec then ordered[#ordered+1]=opt end end
-    for _,opt in ipairs(OPTIONS) do if opt.experimental then ordered[#ordered+1]=opt end end
-    for _,opt in ipairs(ordered) do
-        local key=opt.cat..(opt.experimental and ":experimental" or ":normal")
-        local g=groupMap[key]
-        if not g then
-            groupCount+=1
-            local frame,content=Ext.performanceGroup(groupsRoot,groupCount,opt.cat,Ext.performanceCategoryIcon(opt.cat))
-            g={frame=frame,content=content,flow=Ext.performanceFlow(content),experimental=opt.experimental==true,n=0}
-            groupMap[key]=g; headers[#headers+1]=g
-        end
-        g.n+=1
-        rows[#rows+1] = {
-            option = opt, id = opt.id, group = g, header = g.frame, order = g.n,
-            search = string.lower(T(opt.title) .. " " .. T(opt.desc) .. " " .. opt.title),
-        }
-    end
-    for _,g in ipairs(headers) do
-        if g.content then
-            local action=make("Frame",{LayoutOrder=10000,Size=UDim2.new(1,0,0,32),BackgroundTransparency=1,Parent=g.frame})
-            g.content:GetPropertyChangedSignal("Visible"):Connect(function() action.Visible=g.content.Visible end)
-            Button(action,{text="Restaurar grupo",style="ghost",accent=A,size=UDim2.new(1,0,1,0),textSize=10}).Activated:Connect(function()
-                local m={};for _,r in ipairs(rows) do if r.header==g.frame and G.ById[r.id] then m[r.id]=false end end
-                if G.benchmarkActive then toast("Cancele o benchmark primeiro",C.Warn);return end
-                State.preset=nil;setOptions(m);filter()
-            end)
-        end
-    end
+	local groupMap,groupCount={},0
+	local ordered={}
+	for _,opt in ipairs(OPTIONS) do if not opt.experimental and not opt.exec then ordered[#ordered+1]=opt end end
+	for _,opt in ipairs(OPTIONS) do if not opt.experimental and opt.exec then ordered[#ordered+1]=opt end end
+	for _,opt in ipairs(OPTIONS) do if opt.experimental then ordered[#ordered+1]=opt end end
+	for _,opt in ipairs(ordered) do
+		local key=opt.cat..(opt.experimental and ":experimental" or ":normal")
+		local g=groupMap[key]
+		if not g then
+			groupCount+=1
+			local frame,content=Ext.performanceGroup(groupsRoot,groupCount,opt.cat,Ext.performanceCategoryIcon(opt.cat))
+			g={frame=frame,content=content,flow=Ext.performanceFlow(content),experimental=opt.experimental==true,n=0}
+			groupMap[key]=g; headers[#headers+1]=g
+		end
+		g.n+=1
+		rows[#rows+1] = {
+			option = opt, id = opt.id, group = g, header = g.frame, order = g.n,
+			search = string.lower(T(opt.title) .. " " .. T(opt.desc) .. " " .. opt.title),
+		}
+	end
+	for _,g in ipairs(headers) do
+		if g.content then
+			local action=make("Frame",{LayoutOrder=10000,Size=UDim2.new(1,0,0,32),BackgroundTransparency=1,Parent=g.frame})
+			g.content:GetPropertyChangedSignal("Visible"):Connect(function() action.Visible=g.content.Visible end)
+			Button(action,{text="Restaurar grupo",style="ghost",accent=A,size=UDim2.new(1,0,1,0),textSize=10}).Activated:Connect(function()
+				local m={};for _,r in ipairs(rows) do if r.header==g.frame and G.ById[r.id] then m[r.id]=false end end
+				if G.benchmarkActive then toast("Cancele o benchmark primeiro",C.Warn);return end
+				State.preset=nil;setOptions(m);filter()
+			end)
+		end
+	end
 	local unavailableNote = text({
 		LayoutOrder = nextOrder(),
 		Text = "", TextSize = 10.5, TextColor3 = C.Dim, TextWrapped = true,
@@ -15637,7 +15511,7 @@ G.onFirstVisit("tweaks", function()
 				end
 				local before = mem()
 
-                if Ext.clearPerformanceThumbCache then Ext.clearPerformanceThumbCache() end
+				if Ext.clearPerformanceThumbCache then Ext.clearPerformanceThumbCache() end
 
 				local after = mem()
 				busy = false
@@ -15660,7 +15534,7 @@ G.onFirstVisit("tweaks", function()
 	Ext.refreshExperimentalTweaks = function() nav.refresh() end
 	nav.refresh()
 	local function setAll(v)
-        if G.benchmarkActive then toast("Cancele o benchmark primeiro",C.Warn);return false end
+		if G.benchmarkActive then toast("Cancele o benchmark primeiro",C.Warn);return false end
 		local map = {}
 		for _, opt in ipairs(OPTIONS) do
 			if not v or (not opt.locked and not opt.experimental and not opt.ffFlags and not opt.manualOnly and not opt.exec and opt.id~="fps_unlock") then map[opt.id] = v end
@@ -15668,7 +15542,7 @@ G.onFirstVisit("tweaks", function()
 		State.preset = nil
 		setOptions(map)
 		if filterMode ~= 1 then filter() end
-        return true
+		return true
 	end
 	allOn.Activated:Connect(function()
 		if setAll(true) then toast("Aplicação dos ajustes normais solicitada", A) end
@@ -15827,7 +15701,6 @@ G.onFirstVisit("farm", function()
 	G.addRefresh("farm", G.TabTick[G.TI.farm])
 end)
 
--- HUD | The floating panel and editor share one set of readings.
 local Hud, applyHudPrefs, updateHud
 Ext.run(function()
 	local U,px=UDim2.new,UDim2.fromOffset
@@ -15845,7 +15718,6 @@ Ext.run(function()
 		Ext.fitCaption(node,10)
 		return node
 	end
-	-- Input is bound only for the lifetime of a gesture. Scale in screen pixels.
 	function Ext.studioScrub(hit,page,previewValue,commit,abort)
 		local cancel
 		local function stop(save)
@@ -15929,7 +15801,6 @@ Ext.run(function()
 		if type(flags)=="table" then
 			for _,m in ipairs(metrics) do on[m.id]=flags[m.id]==true end
 			if count()==0 then
-				-- Older saves may have only retired metrics enabled. Do not suddenly show a panel.
 				on.fps,on.ping=true,true
 				Prefs.hudVisible=false
 			end
@@ -16060,7 +15931,6 @@ Ext.run(function()
 		previewLayout()
 	end
 
-	-- A gesture owns its listeners only while the initiating pointer is down.
 	local function drag(panel)
 		local handle=panel.root
 		track(handle.InputBegan:Connect(function(input)
@@ -16301,7 +16171,6 @@ Ext.run(function()
 		local titleH=touch and 26 or 34
 		label(right,"Appearance",tr("Aparência","Appearance"),px(0,base),U(1,0,0,titleH),18,F.Bold,C.Text)
 		local function segments(name,title,labels,y,key)
-			-- Saved layouts use 1 for list, 2 for bar. Keep older profiles compatible.
 			local function map(i) return key=="hudLayout" and 3-i or i end
 			local h=touch and 44 or 43
 			local gutter=touch and 108 or 114
@@ -16404,16 +16273,16 @@ local function serverEstimate(ping)
 end
 
 function Ext.stability()
-    local snap=Ext.performanceConnectionSnapshot()
-    local values=snap.samples
-    local diff=0
-    for i=2,#values do diff+=math.abs(values[i]-values[i-1]) end
-    local jitter=diff/math.max(1,#values-1)
-    if snap.lag=="Rede" or snap.lag=="Local e rede" then
-        return T(snap.stability=="Oscilando" and "Oscilando" or "Com lag"),C.Warn,jitter
-    end
-    if #values<4 then return T("medindo…"),C.Dim,jitter end
-    return T("Estável"),C.Good,jitter
+	local snap=Ext.performanceConnectionSnapshot()
+	local values=snap.samples
+	local diff=0
+	for i=2,#values do diff+=math.abs(values[i]-values[i-1]) end
+	local jitter=diff/math.max(1,#values-1)
+	if snap.lag=="Rede" or snap.lag=="Local e rede" then
+		return T(snap.stability=="Oscilando" and "Oscilando" or "Com lag"),C.Warn,jitter
+	end
+	if #values<4 then return T("medindo…"),C.Dim,jitter end
+	return T("Estável"),C.Good,jitter
 end
 
 
@@ -16934,7 +16803,6 @@ G.onFirstVisit("home", function()
 	local hero=box(root,"Profile",px(0,0),U(1,0,.43,0),C.Surface,14)
 	stroke(C.Stroke,1,.3).Parent=hero
 	local banner=box(hero,"Banner",px(0,0),U(1,0,1,-46),C.White,14)
-	-- Use the active palette directly. UIGradient multiplies the base color.
 	make("UIGradient",{Rotation=13,Color=ColorSequence.new({
 		CSK(0,C.Surface),CSK(.52,C.Surface2),CSK(.82,C.Surface2:Lerp(accent,Prefs.theme=="charcoal" and .055 or .13)),
 		CSK(1,C.Surface:Lerp(accent,.04))}),Parent=banner})
@@ -17371,205 +17239,203 @@ track(Players.PlayerRemoving:Connect(function(player)
 	if Ext.playersRemoving then Ext.playersRemoving(player) end
 end))
 function Ext.playerVoice(onUpdate)
-    local VoiceChatService=game:GetService("VoiceChatService")
-    local states, selected, disposed = {}, nil, false
-    local api={}
-    local function availabilityText()
-        local ok, rollout=pcall(function() return VoiceChatService.UseAudioApi end)
-        if ok and rollout==Enum.AudioApiRollout.Disabled then
-            return "Voice legado: sem controle por jogador pela API deste jogo"
-        end
-        if ok and rollout==Enum.AudioApiRollout.Automatic then
-            return "Áudio automático: ainda não há dispositivo de voz ajustável"
-        end
-        return "Aguardando áudio do jogador (AudioDeviceInput)"
-    end
-    local function restore(device,record)
-        if record.written==nil then return end
-        pcall(function()
-            if device.Volume==record.written then device.Volume=record.base end
-        end)
-        record.written=nil
-    end
-    local function apply(state,device,record)
-        local ok,result=pcall(function()
-            if not device.Parent or device.Player~=state.player then return false end
-            local readyOk,ready=pcall(function() return device.IsReady end)
-            if readyOk and ready==false then return false end
-            local current=device.Volume
-            if type(current)~="number" or current~=current then return false end
-            if record.written==nil or math.abs(current-record.written)>0.00001 then
-                record.base=current
-                record.written=nil
-            end
-            local goal=state.muted and 0 or math.clamp(record.base*state.percent/100,0,3)
-            if math.abs(goal-current)>0.00001 then
-                record.writing=true
-                local written=pcall(function() device.Volume=goal end)
-                record.writing=false
-                if not written then return false end
-                current=device.Volume
-                if math.abs(current-goal)>0.00001 then return false end
-                record.written=current
-            end
-            if not state.muted and state.percent==100 then record.written=nil end
-            return true
-        end)
-        record.writing=false
-        return ok and result==true
-    end
-    local function notify(state,force)
-        if disposed or state~=selected then return end
-        local available=false
-        for _,record in pairs(state.devices) do
-            if record.ready then available=true;break end
-        end
-        local status=available and "" or availabilityText()
-        local signature=tostring(available)..":"..tostring(state.muted)..":"..tostring(state.percent)..":"..status
-        if force or state.lastNotice~=signature then
-            state.lastNotice=signature
-            onUpdate(available,state.muted,state.percent,status)
-        end
-    end
-    local function detach(state,device)
-        local record=state.devices[device]
-        if not record then return end
-        state.devices[device]=nil
-        for _,conn in ipairs(record.connections) do conn:Disconnect() end
-        restore(device,record)
-        notify(state)
-    end
-    local function attach(state,device)
-        if not device:IsA("AudioDeviceInput") or state.devices[device] then return end
-        local record={connections={},ready=false,writing=false}
-        state.devices[device]=record
-        local function sync()
-            if disposed or states[state.player]~=state or state.devices[device]~=record then return end
-            local ok,belongs=pcall(function() return device.Parent~=nil and device.Player==state.player end)
-            if not ok or not belongs then
-                restore(device,record)
-                record.ready=false
-            else
-                record.ready=apply(state,device,record)
-            end
-            notify(state)
-        end
-        record.sync=sync
-        record.connections[#record.connections+1]=device:GetPropertyChangedSignal("Player"):Connect(sync)
-        record.connections[#record.connections+1]=device:GetPropertyChangedSignal("Volume"):Connect(function()
-            if not record.writing then sync() end
-        end)
-        local ok,signal=pcall(function() return device:GetPropertyChangedSignal("IsReady") end)
-        if ok and signal then
-            record.connections[#record.connections+1]=signal:Connect(sync)
-        end
-        sync()
-    end
-    local function watch(state,root)
-        local connections={}
-        connections[1]=root.DescendantAdded:Connect(function(device)
-            if not disposed and states[state.player]==state and device:IsA("AudioDeviceInput") then
-                attach(state,device)
-            end
-        end)
-        connections[2]=root.DescendantRemoving:Connect(function(device)
-            if state.devices[device] then detach(state,device) end
-        end)
-        for _,device in ipairs(root:GetDescendants()) do
-            if device:IsA("AudioDeviceInput") then attach(state,device) end
-        end
-        return function()
-            for _,conn in ipairs(connections) do conn:Disconnect() end
-            for device in pairs(state.devices) do
-                if device:IsDescendantOf(root) then detach(state,device) end
-            end
-        end
-    end
-    function api.Remove(player)
-        local state=states[player]
-        if not state then return end
-        if selected==state then selected=nil end
-        states[player]=nil
-        state.added:Disconnect()
-        state.removing:Disconnect()
-        state.stopPlayer()
-        if state.stopCharacter then state.stopCharacter() end
-        for device in pairs(state.devices) do detach(state,device) end
-    end
-    function api.Select(player)
-        if selected and selected.player==player then notify(selected,true);return end
-        local previous=selected
-        selected=nil
-        if previous and not previous.muted and previous.percent==100 then api.Remove(previous.player) end
-        if not player or player==LocalPlayer or player.Parent~=Players then
-            onUpdate(false,false,100,availabilityText())
-            return
-        end
-        local state=states[player]
-        if not state then
-            state={player=player,percent=100,muted=false,devices={}}
-            states[player]=state
-            state.stopPlayer=watch(state,player)
-            local function bindCharacter(character)
-                if disposed or states[player]~=state or state.character==character then return end
-                if state.stopCharacter then state.stopCharacter() end
-                state.character=character
-                state.stopCharacter=character and watch(state,character) or nil
-            end
-            state.added=player.CharacterAdded:Connect(bindCharacter)
-            state.removing=player.CharacterRemoving:Connect(function(character)
-                if state.character==character then bindCharacter(nil) end
-            end)
-            bindCharacter(player.Character)
-        end
-        selected=state
-        for _,record in pairs(state.devices) do record.sync() end
-        notify(state,true)
-    end
-    function api.Set(player,muted,percent)
-        local state=selected
-        if disposed or not state or state.player~=player or player.Parent~=Players
-            or type(percent)~="number" or percent~=percent then return false end
-        local beforeMute,beforePercent=state.muted,state.percent
-        state.muted=muted==true
-        state.percent=math.clamp(percent,100,300)
-        local applied,failed=false,false
-        for device,record in pairs(state.devices) do
-            if record.ready then
-                if apply(state,device,record) then applied=true else failed=true;record.ready=false end
-            end
-        end
-        if failed or not applied then
-            state.muted,state.percent=beforeMute,beforePercent
-            for device,record in pairs(state.devices) do record.sync() end
-            notify(state,true)
-            return false
-        end
-        notify(state)
-        return true
-    end
-    -- A interface pode ser aberta antes de a engine criar/autorizar o áudio.
-    -- Retry é limitado ao jogador selecionado; não percorre o mundo a cada frame.
-    local function retry()
-        if disposed or Destroyed then return end
-        if selected then
-            for _,record in pairs(selected.devices) do
-                if not record.ready then record.sync() end
-            end
-            notify(selected)
-        end
-        G.delay(1.5,retry)
-    end
-    G.delay(1.5,retry)
-    function api.Destroy()
-        if disposed then return end
-        disposed=true
-        selected=nil
-        local players={}
-        for player in pairs(states) do players[#players+1]=player end
-        for _,player in ipairs(players) do api.Remove(player) end
-    end
-    return api
+	local VoiceChatService=game:GetService("VoiceChatService")
+	local states, selected, disposed = {}, nil, false
+	local api={}
+	local function availabilityText()
+		local ok, rollout=pcall(function() return VoiceChatService.UseAudioApi end)
+		if ok and rollout==Enum.AudioApiRollout.Disabled then
+			return "Voice legado: sem controle por jogador pela API deste jogo"
+		end
+		if ok and rollout==Enum.AudioApiRollout.Automatic then
+			return "Áudio automático: ainda não há dispositivo de voz ajustável"
+		end
+		return "Aguardando áudio do jogador (AudioDeviceInput)"
+	end
+	local function restore(device,record)
+		if record.written==nil then return end
+		pcall(function()
+			if device.Volume==record.written then device.Volume=record.base end
+		end)
+		record.written=nil
+	end
+	local function apply(state,device,record)
+		local ok,result=pcall(function()
+			if not device.Parent or device.Player~=state.player then return false end
+			local readyOk,ready=pcall(function() return device.IsReady end)
+			if readyOk and ready==false then return false end
+			local current=device.Volume
+			if type(current)~="number" or current~=current then return false end
+			if record.written==nil or math.abs(current-record.written)>0.00001 then
+				record.base=current
+				record.written=nil
+			end
+			local goal=state.muted and 0 or math.clamp(record.base*state.percent/100,0,3)
+			if math.abs(goal-current)>0.00001 then
+				record.writing=true
+				local written=pcall(function() device.Volume=goal end)
+				record.writing=false
+				if not written then return false end
+				current=device.Volume
+				if math.abs(current-goal)>0.00001 then return false end
+				record.written=current
+			end
+			if not state.muted and state.percent==100 then record.written=nil end
+			return true
+		end)
+		record.writing=false
+		return ok and result==true
+	end
+	local function notify(state,force)
+		if disposed or state~=selected then return end
+		local available=false
+		for _,record in pairs(state.devices) do
+			if record.ready then available=true;break end
+		end
+		local status=available and "" or availabilityText()
+		local signature=tostring(available)..":"..tostring(state.muted)..":"..tostring(state.percent)..":"..status
+		if force or state.lastNotice~=signature then
+			state.lastNotice=signature
+			onUpdate(available,state.muted,state.percent,status)
+		end
+	end
+	local function detach(state,device)
+		local record=state.devices[device]
+		if not record then return end
+		state.devices[device]=nil
+		for _,conn in ipairs(record.connections) do conn:Disconnect() end
+		restore(device,record)
+		notify(state)
+	end
+	local function attach(state,device)
+		if not device:IsA("AudioDeviceInput") or state.devices[device] then return end
+		local record={connections={},ready=false,writing=false}
+		state.devices[device]=record
+		local function sync()
+			if disposed or states[state.player]~=state or state.devices[device]~=record then return end
+			local ok,belongs=pcall(function() return device.Parent~=nil and device.Player==state.player end)
+			if not ok or not belongs then
+				restore(device,record)
+				record.ready=false
+			else
+				record.ready=apply(state,device,record)
+			end
+			notify(state)
+		end
+		record.sync=sync
+		record.connections[#record.connections+1]=device:GetPropertyChangedSignal("Player"):Connect(sync)
+		record.connections[#record.connections+1]=device:GetPropertyChangedSignal("Volume"):Connect(function()
+			if not record.writing then sync() end
+		end)
+		local ok,signal=pcall(function() return device:GetPropertyChangedSignal("IsReady") end)
+		if ok and signal then
+			record.connections[#record.connections+1]=signal:Connect(sync)
+		end
+		sync()
+	end
+	local function watch(state,root)
+		local connections={}
+		connections[1]=root.DescendantAdded:Connect(function(device)
+			if not disposed and states[state.player]==state and device:IsA("AudioDeviceInput") then
+				attach(state,device)
+			end
+		end)
+		connections[2]=root.DescendantRemoving:Connect(function(device)
+			if state.devices[device] then detach(state,device) end
+		end)
+		for _,device in ipairs(root:GetDescendants()) do
+			if device:IsA("AudioDeviceInput") then attach(state,device) end
+		end
+		return function()
+			for _,conn in ipairs(connections) do conn:Disconnect() end
+			for device in pairs(state.devices) do
+				if device:IsDescendantOf(root) then detach(state,device) end
+			end
+		end
+	end
+	function api.Remove(player)
+		local state=states[player]
+		if not state then return end
+		if selected==state then selected=nil end
+		states[player]=nil
+		state.added:Disconnect()
+		state.removing:Disconnect()
+		state.stopPlayer()
+		if state.stopCharacter then state.stopCharacter() end
+		for device in pairs(state.devices) do detach(state,device) end
+	end
+	function api.Select(player)
+		if selected and selected.player==player then notify(selected,true);return end
+		local previous=selected
+		selected=nil
+		if previous and not previous.muted and previous.percent==100 then api.Remove(previous.player) end
+		if not player or player==LocalPlayer or player.Parent~=Players then
+			onUpdate(false,false,100,availabilityText())
+			return
+		end
+		local state=states[player]
+		if not state then
+			state={player=player,percent=100,muted=false,devices={}}
+			states[player]=state
+			state.stopPlayer=watch(state,player)
+			local function bindCharacter(character)
+				if disposed or states[player]~=state or state.character==character then return end
+				if state.stopCharacter then state.stopCharacter() end
+				state.character=character
+				state.stopCharacter=character and watch(state,character) or nil
+			end
+			state.added=player.CharacterAdded:Connect(bindCharacter)
+			state.removing=player.CharacterRemoving:Connect(function(character)
+				if state.character==character then bindCharacter(nil) end
+			end)
+			bindCharacter(player.Character)
+		end
+		selected=state
+		for _,record in pairs(state.devices) do record.sync() end
+		notify(state,true)
+	end
+	function api.Set(player,muted,percent)
+		local state=selected
+		if disposed or not state or state.player~=player or player.Parent~=Players
+			or type(percent)~="number" or percent~=percent then return false end
+		local beforeMute,beforePercent=state.muted,state.percent
+		state.muted=muted==true
+		state.percent=math.clamp(percent,100,300)
+		local applied,failed=false,false
+		for device,record in pairs(state.devices) do
+			if record.ready then
+				if apply(state,device,record) then applied=true else failed=true;record.ready=false end
+			end
+		end
+		if failed or not applied then
+			state.muted,state.percent=beforeMute,beforePercent
+			for device,record in pairs(state.devices) do record.sync() end
+			notify(state,true)
+			return false
+		end
+		notify(state)
+		return true
+	end
+	local function retry()
+		if disposed or Destroyed then return end
+		if selected then
+			for _,record in pairs(selected.devices) do
+				if not record.ready then record.sync() end
+			end
+			notify(selected)
+		end
+		G.delay(1.5,retry)
+	end
+	G.delay(1.5,retry)
+	function api.Destroy()
+		if disposed then return end
+		disposed=true
+		selected=nil
+		local players={}
+		for player in pairs(states) do players[#players+1]=player end
+		for _,player in ipairs(players) do api.Remove(player) end
+	end
+	return api
 end
 
 G.onFirstVisit("players", function()
@@ -17891,8 +17757,8 @@ G.onFirstVisit("players", function()
 
 	local function setClipboard(value)
 		if not Env.setclipboard then toast("Clipboard indisponível neste executor", C.Warn); return end
-        local ok, result = pcall(Env.setclipboard, tostring(value))
-        local copied = ok and result ~= false
+		local ok, result = pcall(Env.setclipboard, tostring(value))
+		local copied = ok and result ~= false
 		toast(copied and "Copiado para a área de transferência" or "Não foi possível copiar", copied and C.Good or C.Warn)
 	end
 
@@ -18485,7 +18351,6 @@ G.onFirstVisit("players", function()
 	end
 end)
 
--- Friends | share a short-lived presence snapshot with the sidebar counter.
 Ext.run(function()
 	local inFlight, snapshot, stamp = nil, nil, -math.huge
 	local function method(obj,key)
@@ -18559,7 +18424,6 @@ Ext.run(function()
 		if not alive() then return end
 		local byId=collect(raw or {})
 		local partial=not raw or #raw>=200
-		-- Only supplement the online list when the presence source failed or hit its cap.
 		if partial then
 			pcall(function()
 				local pages=Players:GetFriendsAsync(LocalPlayer.UserId)
@@ -18738,7 +18602,6 @@ G.onFirstVisit("friends", function()
 			end
 		end)
 	end
-	-- Keep the toolbar stationary. Only the virtualized list below it scrolls.
 	local root=box(body,"Friends",px(0,0),U(1,0,1,0))
 	local buttonH=typed and 46 or 40
 	local topH=buttonH+9
@@ -19165,90 +19028,90 @@ G.onFirstVisit("network", function()
 		return order
 	end
 
-    local live=Ext.card(body,nextOrder(),192)
-    Ext.performanceReadable(live)
-    local ico=make("Frame",{Position=UDim2.fromOffset(12,10),Size=UDim2.fromOffset(34,34),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=live},{corner(10)})
-    Ext.icon(ico,"perf_wifi",25,A)
-    text({Text="QUALIDADE DA CONEXÃO",Font=F.Bold,TextSize=14,TextColor3=A,Position=UDim2.fromOffset(54,9),Size=UDim2.new(1,-66,0,19),Parent=live})
-    local stabL=text({Text="Medindo…",Font=F.Semi,TextSize=12,TextColor3=C.Sub,Position=UDim2.fromOffset(54,29),Size=UDim2.new(1,-66,0,16),Parent=live})
-    local stats=Ext.performanceMetricTiles(live,{"Ping atual","Ping médio · 10 s","Perda de pacotes","Estabilidade","Lag detectado","Jogadores"},50,3,51)
-    Ext.fitCaption(text({Text="Região não informada · estabilidade estimada pelo ping/perda · — = indisponível",TextSize=10,TextColor3=C.Dim,TextWrapped=true,Position=UDim2.fromOffset(12,160),Size=UDim2.new(1,-24,0,29),Parent=live}),10)
-    local subpage="connection"
-    local groupRoot=make("Frame",{LayoutOrder=nextOrder()+1,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,Parent=body},{list(Enum.FillDirection.Vertical,8)})
-    local navOrder=order;order+=1
-    local parking=make("Folder",{Name="HiddenExperimentalNetwork",Parent=body})
-    local groups,byKey={},{}
-    local function refresh()
-        for _,g in ipairs(groups) do
-            if g.experimental then g.frame.Parent=Ext.experimentalEnabled and groupRoot or parking end
-            g.frame.Visible=g.page==subpage and (not g.experimental or Ext.experimentalEnabled==true)
-            if g.frame.Visible then g.flow.layout() end
-        end
-        G.syncRows()
-    end
-    local nav=Ext.performanceNav(body,navOrder,{{"connection","Conexão"},{"distance","Distância"},{"experimental","Experimental",true}},A,function(key) subpage=key;refresh() end)
-    local function getGroup(cat,page,experimental)
-        local key=cat..":"..page
-        if byKey[key] then return byKey[key] end
-        local n=#groups+1
-        local frame,content=Ext.performanceGroup(groupRoot,n,cat,Ext.performanceCategoryIcon(cat))
-        local g={frame=frame,content=content,flow=Ext.performanceFlow(content),page=page,experimental=experimental,n=0,ids={}}
-        groups[n]=g;byKey[key]=g;return g
-    end
-    local function addButton(g,label,style,callback)
-        g.n+=1
-        local f=make("Frame",{LayoutOrder=g.n,Size=UDim2.new(1,0,0,42),BackgroundTransparency=1,Parent=g.content})
-        Button(f,{text=label,style=style,accent=A,size=UDim2.new(1,0,1,0)}).Activated:Connect(callback)
-        g.flow.add(f)
-    end
-    local function addOption(opt)
-        local cat,page
-        if opt.experimental then cat="FFLAGS DE REDE";page="experimental"
-        elseif opt.id=="auto_server" then cat="TROCA AUTOMÁTICA";page="connection"
-        elseif opt.id=="lag_alert" or opt.id=="perf_net_cache" then cat="ESTABILIDADE";page="connection"
-        else cat=opt.cat;page="distance" end
-        local g=getGroup(cat,page,opt.experimental==true);g.n+=1;g.ids[#g.ids+1]=opt.id
-        local row=optionRow(g.content,g.n,opt,A,function(v) setOptions({[opt.id]=v}) end)
-        g.flow.add(row.frame)
-    end
-    for _,opt in ipairs(G.NETWORK_OPTIONS) do if not opt.experimental then addOption(opt) end end
-    for _,opt in ipairs(G.NETWORK_OPTIONS) do if opt.experimental then addOption(opt) end end
-    local profileGroup=getGroup("PERFIS DE REDE","connection",false)
-    local profiles={{"Leve · aliviar aparelho",{far_fx=true,far_anim=true}},{"Estável · alertas e cache",{lag_alert=true,perf_net_cache=true}},{"Personalizar distância",nil}}
-    for _,spec in ipairs(profiles) do
-        addButton(profileGroup,spec[1],"tinted",function()
-            if not spec[2] then nav.select("distance");return end
-            local m={far_fx=false,far_anim=false,lag_alert=false,perf_net_cache=false}
-            for id,v in pairs(spec[2]) do m[id]=v end;setOptions(m);toast("Perfil local solicitado: "..spec[1],A)
-        end)
-    end
-    for _,g in ipairs(groups) do
-        if #g.ids>0 then
-            local f=make("Frame",{LayoutOrder=3,Size=UDim2.new(1,0,0,32),BackgroundTransparency=1,Parent=g.frame})
-            Button(f,{text="Restaurar categoria",style="ghost",accent=A,size=UDim2.new(1,0,1,0)}).Activated:Connect(function() local m={};for _,id in ipairs(g.ids) do m[id]=false end;setOptions(m) end)
-            g.content:GetPropertyChangedSignal("Visible"):Connect(function() f.Visible=g.content.Visible end)
-        end
-    end
-    local restore=Button(body,{text="Restaurar ajustes de rede",style="tinted",accent=A,order=nextOrder(),size=UDim2.new(1,0,0,36)})
-    restore.Activated:Connect(function() local m={};for _,opt in ipairs(G.NETWORK_OPTIONS) do m[opt.id]=false end;setOptions(m) end)
-    text({LayoutOrder=nextOrder(),Text="Perda: — se não houver contador confiável. Distância reduz a carga local, não o ping da rota.",TextSize=11,TextColor3=C.Dim,TextWrapped=true,Size=UDim2.new(1,0,0,34),Parent=body})
-    Ext.refreshExperimentalNetwork=function() nav.refresh() end
-    nav.refresh()
-    local last=-math.huge
-    G.TabTick[G.TI.network]=function()
-        local now=os.clock();if now-last<0.9 then return end;last=now
-        local net=Ext.performanceConnectionSnapshot()
-        stats[1].Text=net.ping and string.format("%.0f ms",net.ping) or "—"
-        stats[1].TextColor3=net.ping and (net.ping<=80 and C.Good or (net.ping<=150 and C.Peach or C.Warn)) or C.Dim
-        stats[2].Text=net.average and string.format("%.0f ms",net.average) or "—"
-        stats[3].Text=net.loss and string.format("%.1f%%",net.loss) or "—"
-        stats[3].TextColor3=net.loss and (net.loss>2 and C.Warn or C.Good) or C.Dim
-        stats[4].Text=net.stability;stats[4].TextColor3=net.stability=="Estável" and C.Good or ((net.stability=="Oscilando" or net.stability=="Instável") and C.Warn or C.Dim)
-        stats[5].Text=net.lag;stats[5].TextColor3=net.color
-        stats[6].Text=tostring(#Players:GetPlayers()).."/"..tostring(Players.MaxPlayers)
-        stabL.Text=net.stability=="Estável" and ((net.lag=="Rede" or net.lag=="Local e rede") and "Estável · ping alto" or "Conexão estável") or ("Conexão: "..net.stability)
-        stabL.TextColor3=net.color
-    end
+	local live=Ext.card(body,nextOrder(),192)
+	Ext.performanceReadable(live)
+	local ico=make("Frame",{Position=UDim2.fromOffset(12,10),Size=UDim2.fromOffset(34,34),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=live},{corner(10)})
+	Ext.icon(ico,"perf_wifi",25,A)
+	text({Text="QUALIDADE DA CONEXÃO",Font=F.Bold,TextSize=14,TextColor3=A,Position=UDim2.fromOffset(54,9),Size=UDim2.new(1,-66,0,19),Parent=live})
+	local stabL=text({Text="Medindo…",Font=F.Semi,TextSize=12,TextColor3=C.Sub,Position=UDim2.fromOffset(54,29),Size=UDim2.new(1,-66,0,16),Parent=live})
+	local stats=Ext.performanceMetricTiles(live,{"Ping atual","Ping médio · 10 s","Perda de pacotes","Estabilidade","Lag detectado","Jogadores"},50,3,51)
+	Ext.fitCaption(text({Text="Região não informada · estabilidade estimada pelo ping/perda · — = indisponível",TextSize=10,TextColor3=C.Dim,TextWrapped=true,Position=UDim2.fromOffset(12,160),Size=UDim2.new(1,-24,0,29),Parent=live}),10)
+	local subpage="connection"
+	local groupRoot=make("Frame",{LayoutOrder=nextOrder()+1,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,Parent=body},{list(Enum.FillDirection.Vertical,8)})
+	local navOrder=order;order+=1
+	local parking=make("Folder",{Name="HiddenExperimentalNetwork",Parent=body})
+	local groups,byKey={},{}
+	local function refresh()
+		for _,g in ipairs(groups) do
+			if g.experimental then g.frame.Parent=Ext.experimentalEnabled and groupRoot or parking end
+			g.frame.Visible=g.page==subpage and (not g.experimental or Ext.experimentalEnabled==true)
+			if g.frame.Visible then g.flow.layout() end
+		end
+		G.syncRows()
+	end
+	local nav=Ext.performanceNav(body,navOrder,{{"connection","Conexão"},{"distance","Distância"},{"experimental","Experimental",true}},A,function(key) subpage=key;refresh() end)
+	local function getGroup(cat,page,experimental)
+		local key=cat..":"..page
+		if byKey[key] then return byKey[key] end
+		local n=#groups+1
+		local frame,content=Ext.performanceGroup(groupRoot,n,cat,Ext.performanceCategoryIcon(cat))
+		local g={frame=frame,content=content,flow=Ext.performanceFlow(content),page=page,experimental=experimental,n=0,ids={}}
+		groups[n]=g;byKey[key]=g;return g
+	end
+	local function addButton(g,label,style,callback)
+		g.n+=1
+		local f=make("Frame",{LayoutOrder=g.n,Size=UDim2.new(1,0,0,42),BackgroundTransparency=1,Parent=g.content})
+		Button(f,{text=label,style=style,accent=A,size=UDim2.new(1,0,1,0)}).Activated:Connect(callback)
+		g.flow.add(f)
+	end
+	local function addOption(opt)
+		local cat,page
+		if opt.experimental then cat="FFLAGS DE REDE";page="experimental"
+		elseif opt.id=="auto_server" then cat="TROCA AUTOMÁTICA";page="connection"
+		elseif opt.id=="lag_alert" or opt.id=="perf_net_cache" then cat="ESTABILIDADE";page="connection"
+		else cat=opt.cat;page="distance" end
+		local g=getGroup(cat,page,opt.experimental==true);g.n+=1;g.ids[#g.ids+1]=opt.id
+		local row=optionRow(g.content,g.n,opt,A,function(v) setOptions({[opt.id]=v}) end)
+		g.flow.add(row.frame)
+	end
+	for _,opt in ipairs(G.NETWORK_OPTIONS) do if not opt.experimental then addOption(opt) end end
+	for _,opt in ipairs(G.NETWORK_OPTIONS) do if opt.experimental then addOption(opt) end end
+	local profileGroup=getGroup("PERFIS DE REDE","connection",false)
+	local profiles={{"Leve · aliviar aparelho",{far_fx=true,far_anim=true}},{"Estável · alertas e cache",{lag_alert=true,perf_net_cache=true}},{"Personalizar distância",nil}}
+	for _,spec in ipairs(profiles) do
+		addButton(profileGroup,spec[1],"tinted",function()
+			if not spec[2] then nav.select("distance");return end
+			local m={far_fx=false,far_anim=false,lag_alert=false,perf_net_cache=false}
+			for id,v in pairs(spec[2]) do m[id]=v end;setOptions(m);toast("Perfil local solicitado: "..spec[1],A)
+		end)
+	end
+	for _,g in ipairs(groups) do
+		if #g.ids>0 then
+			local f=make("Frame",{LayoutOrder=3,Size=UDim2.new(1,0,0,32),BackgroundTransparency=1,Parent=g.frame})
+			Button(f,{text="Restaurar categoria",style="ghost",accent=A,size=UDim2.new(1,0,1,0)}).Activated:Connect(function() local m={};for _,id in ipairs(g.ids) do m[id]=false end;setOptions(m) end)
+			g.content:GetPropertyChangedSignal("Visible"):Connect(function() f.Visible=g.content.Visible end)
+		end
+	end
+	local restore=Button(body,{text="Restaurar ajustes de rede",style="tinted",accent=A,order=nextOrder(),size=UDim2.new(1,0,0,36)})
+	restore.Activated:Connect(function() local m={};for _,opt in ipairs(G.NETWORK_OPTIONS) do m[opt.id]=false end;setOptions(m) end)
+	text({LayoutOrder=nextOrder(),Text="Perda: — se não houver contador confiável. Distância reduz a carga local, não o ping da rota.",TextSize=11,TextColor3=C.Dim,TextWrapped=true,Size=UDim2.new(1,0,0,34),Parent=body})
+	Ext.refreshExperimentalNetwork=function() nav.refresh() end
+	nav.refresh()
+	local last=-math.huge
+	G.TabTick[G.TI.network]=function()
+		local now=os.clock();if now-last<0.9 then return end;last=now
+		local net=Ext.performanceConnectionSnapshot()
+		stats[1].Text=net.ping and string.format("%.0f ms",net.ping) or "—"
+		stats[1].TextColor3=net.ping and (net.ping<=80 and C.Good or (net.ping<=150 and C.Peach or C.Warn)) or C.Dim
+		stats[2].Text=net.average and string.format("%.0f ms",net.average) or "—"
+		stats[3].Text=net.loss and string.format("%.1f%%",net.loss) or "—"
+		stats[3].TextColor3=net.loss and (net.loss>2 and C.Warn or C.Good) or C.Dim
+		stats[4].Text=net.stability;stats[4].TextColor3=net.stability=="Estável" and C.Good or ((net.stability=="Oscilando" or net.stability=="Instável") and C.Warn or C.Dim)
+		stats[5].Text=net.lag;stats[5].TextColor3=net.color
+		stats[6].Text=tostring(#Players:GetPlayers()).."/"..tostring(Players.MaxPlayers)
+		stabL.Text=net.stability=="Estável" and ((net.lag=="Rede" or net.lag=="Local e rede") and "Estável · ping alto" or "Conexão estável") or ("Conexão: "..net.stability)
+		stabL.TextColor3=net.color
+	end
 
 end)
 
@@ -19257,67 +19120,66 @@ Ext.run(function()
 	local A = tab.accent
 
 	local REQ = asFn(request, "request") or asFn(http_request, "http_request")
-    local HTTP_GET
-    -- Preserve request's existing precedence. Other UNC variants are fallbacks.
+	local HTTP_GET
 	pcall(function()
-        local synNamespace = type(syn) == "table" and syn or rawget(GENV, "syn")
-        local fluxusNamespace = type(fluxus) == "table" and fluxus or rawget(GENV, "fluxus")
-        REQ = REQ or (type(synNamespace) == "table" and asFn(synNamespace.request))
-            or (type(fluxusNamespace) == "table" and asFn(fluxusNamespace.request))
-        if not REQ then
-            local httpNamespace = rawget(GENV, "http")
-            if type(httpNamespace) ~= "table" then httpNamespace = http end
-            if type(httpNamespace) == "table" then
-                REQ = asFn(httpNamespace.request)
-                HTTP_GET = asFn(httpNamespace.get)
-            end
-        end
+		local synNamespace = type(syn) == "table" and syn or rawget(GENV, "syn")
+		local fluxusNamespace = type(fluxus) == "table" and fluxus or rawget(GENV, "fluxus")
+		REQ = REQ or (type(synNamespace) == "table" and asFn(synNamespace.request))
+			or (type(fluxusNamespace) == "table" and asFn(fluxusNamespace.request))
+		if not REQ then
+			local httpNamespace = rawget(GENV, "http")
+			if type(httpNamespace) ~= "table" then httpNamespace = http end
+			if type(httpNamespace) == "table" then
+				REQ = asFn(httpNamespace.request)
+				HTTP_GET = asFn(httpNamespace.get)
+			end
+		end
 	end)
 	local function httpGet(url)
 		local lastErr = "sem resposta"
-        local function decodeResponse(res)
-            if type(res) == "string" and res ~= "" then return res end
-            if type(res) ~= "table" then return nil end
-            local code = tonumber(res.StatusCode or res.status_code or res.Status or res.status)
-            if code == 429 then
-                lastErr = "muitas buscas, espere alguns segundos"
-                return nil
-            end
-            if code and (code < 200 or code >= 300) then
-                lastErr = "HTTP " .. tostring(code)
-                return nil
-            end
-            if res.Success == false or res.success == false then
-                lastErr = "requisição recusada"
-                return nil
-            end
-            local body = res.Body or res.body or res.Data or res.data
-            return type(body) == "string" and body ~= "" and body or nil
-        end
-		if REQ then
-            local attempts = {
-                {Url = url, Method = "GET", Headers = { ["Accept"] = "application/json" }},
-                {url = url, method = "GET", headers = { ["Accept"] = "application/json" }},
-            }
-            for _, args in ipairs(attempts) do
-                local ok, res = pcall(REQ, args)
-                if ok then
-                    local body = decodeResponse(res)
-                    if body then return body end
-                else
-                    lastErr = tostring(res)
-                end
-            end
+		local function decodeResponse(res)
+			if type(res) == "string" and res ~= "" then return res end
+			if type(res) ~= "table" then return nil end
+			local code = tonumber(res.StatusCode or res.status_code or res.Status or res.status)
+			if code == 429 then
+				lastErr = "muitas buscas, espere alguns segundos"
+				return nil
+			end
+			if code and (code < 200 or code >= 300) then
+				lastErr = "HTTP " .. tostring(code)
+				return nil
+			end
+			if res.Success == false or res.success == false then
+				lastErr = "requisição recusada"
+				return nil
+			end
+			local body = res.Body or res.body or res.Data or res.data
+			return type(body) == "string" and body ~= "" and body or nil
 		end
-        if HTTP_GET then
-            local ok, res = pcall(HTTP_GET, url)
-            if ok then
-                local body = decodeResponse(res)
-                if body then return body end
-            else
-                lastErr = tostring(res)
-            end
-        end
+		if REQ then
+			local attempts = {
+				{Url = url, Method = "GET", Headers = { ["Accept"] = "application/json" }},
+				{url = url, method = "GET", headers = { ["Accept"] = "application/json" }},
+			}
+			for _, args in ipairs(attempts) do
+				local ok, res = pcall(REQ, args)
+				if ok then
+					local body = decodeResponse(res)
+					if body then return body end
+				else
+					lastErr = tostring(res)
+				end
+			end
+		end
+		if HTTP_GET then
+			local ok, res = pcall(HTTP_GET, url)
+			if ok then
+				local body = decodeResponse(res)
+				if body then return body end
+			else
+				lastErr = tostring(res)
+			end
+		end
 		for _, m in ipairs({ "HttpGet", "HttpGetAsync" }) do
 			local ok, res = pcall(function()
 				return game[m](game, url)
@@ -19348,20 +19210,16 @@ Ext.run(function()
 			end
 		end
 
-        -- Prefer the existing HttpGet on full-UNC executors, then the shared
-        -- request bridge when that member is missing or blocked.
 		local ok, body = pcall(function() return game:HttpGet(G.UPDATE_URL) end)
-        if ok and type(body) == "string" then
-            local found = body:match(pattern)
-            if found then return found end
-        end
-        local fallback = httpGet(G.UPDATE_URL)
-        return type(fallback) == "string" and fallback:match(pattern) or nil
+		if ok and type(body) == "string" then
+			local found = body:match(pattern)
+			if found then return found end
+		end
+		local fallback = httpGet(G.UPDATE_URL)
+		return type(fallback) == "string" and fallback:match(pattern) or nil
 	end
 
-	-- Shared exact-destination attempts
 	local pendingJoin
-	-- Session-local comparison only. No credentials, files or external telemetry.
 	local AS=G.serverAuto
 	local function tr(pt,en) return Prefs.lang=="en" and en or pt end
 	local function finite(v) return type(v)=="number" and v>0 and v<math.huge end
@@ -19410,7 +19268,6 @@ Ext.run(function()
 		if not finite(target.at) or now-target.at>150 or target.at>now or target.id~=game.JobId
 			or not finite(target.estimate) then writeHistory(nil) return end
 		arrival=target
-		-- Collect 20 fresh samples after settling, even with the UI closed.
 		G.delay(6,function()
 			local samples={}
 			for i=1,30 do
@@ -19433,16 +19290,14 @@ Ext.run(function()
 
 	local function teleport(placeId,jobId)
 		if type(placeId)~="number" or placeId<=0 or type(jobId)~="string" or not jobId:find("%S") then return false end
-        pcall(function()
-            local synNamespace = type(syn) == "table" and syn or rawget(GENV, "syn")
-            local fluxusNamespace = type(fluxus) == "table" and fluxus or rawget(GENV, "fluxus")
-            local q = asFn(queue_on_teleport, "queue_on_teleport")
-                or asFn(queueonteleport, "queueonteleport")
-                or (type(synNamespace) == "table" and (asFn(synNamespace.queue_on_teleport) or asFn(synNamespace.queueonteleport)))
-                or (type(fluxusNamespace) == "table" and asFn(fluxusNamespace.queue_on_teleport))
-            if q then
-                -- Queued scripts run in a fresh VM after joining the next server.
-                -- The bootstrap must therefore contain its own HTTP fallback.
+		pcall(function()
+			local synNamespace = type(syn) == "table" and syn or rawget(GENV, "syn")
+			local fluxusNamespace = type(fluxus) == "table" and fluxus or rawget(GENV, "fluxus")
+			local q = asFn(queue_on_teleport, "queue_on_teleport")
+				or asFn(queueonteleport, "queueonteleport")
+				or (type(synNamespace) == "table" and (asFn(synNamespace.queue_on_teleport) or asFn(synNamespace.queueonteleport)))
+				or (type(fluxusNamespace) == "table" and asFn(fluxusNamespace.queue_on_teleport))
+			if q then
                 local bootstrap = string.format([[
 local url = %q
 local source
@@ -19477,9 +19332,9 @@ if type(source) == "string" and type(loadstring) == "function" then
     if type(f) == "function" then f() end
 end
 ]], G.UPDATE_URL)
-                q(bootstrap)
-            end
-        end)
+				q(bootstrap)
+			end
+		end)
 		local ok,err=pcall(function()
 			TeleportService:TeleportToPlaceInstance(placeId,jobId,LocalPlayer)
 		end)
@@ -19515,7 +19370,6 @@ end
 			if placeId and placeId~=0 and placeId~=req.place then return end
 			local ok,id=pcall(function() return options.ServerInstanceId end)
 			if ok and type(id)=="string" and id~="" and id~=req.id then return end
-			-- Only a known destination failure may invalidate a row. Unknown errors are retryable.
 			local permanent=name=="GameFull" or name=="GameEnded" or name=="GameNotFound"
 			finishAttempt(req,permanent)
 		end
@@ -19555,7 +19409,6 @@ end
 	end
 
 	G.onFirstVisit("server", function()
-		-- Server | Session and public directory. One tintable sheet, 4 x 4 cells.
 		local atlas = Ext.iconId("server_ui_v1")
 		local slots = { signal=0, clock=1, rejoin=2, link=3, more=4, refresh=5, check=6, info=7,
 			enter=8, close=9, location=10, warning=11, server=12, users=13, loading=14, empty=15 }
@@ -19782,7 +19635,6 @@ end
 			join({id=game.JobId},nil,true,false)
 		end)
 
-		-- The catalogue is a sample, not a player-specific measurement.
 		local debounceUntil=0
 		local retryAt=0
 		local function requestPage(url)
@@ -19817,7 +19669,6 @@ end
 				(Active.auto_server and request.rev==AS.revision and request.limit==AS.limit
 				and AS.baseline()~=nil))
 		end
-		-- One page per action. Never consume subsequent cursors in the background.
 		local function fetchServers(request,cursor,consumed)
 			local all,seen={},{}
 			local started=os.clock()
@@ -20154,7 +20005,6 @@ end
 			loading=true
 			automatic=autoJoin==true
 			debounceUntil=now+1.2
-			-- Do not clear rows or change the selected filter while a request is pending.
 			if not autoJoin then
 				if not current or #current==0 then
 					notice.Visible=false
@@ -20175,7 +20025,6 @@ end
 				if not autoJoin then refresh.set("refresh") end
 				local nowDone=os.clock()
 				if reason=="limited" and retryAt<=nowDone then retryAt=nowDone+10 end
-				-- Automatic checks use their own fresh data. Never replace an existing manual list.
 				local background=autoJoin and current~=nil
 				if not background then
 					local keep=current and #current>0
@@ -20321,7 +20170,6 @@ G.onFirstVisit("visual", function()
 	local function hex(n)
 		return rgb(math.floor(n/65536)%256, math.floor(n/256)%256, n%256)
 	end
-	-- Color stops in local game minutes: sky, horizon, disc, stars.
 	local tones={
 		{0,0x161934,0x504A80,0xE4F0FF,1},
 		{275,0x222346,0x655089,0xE7F1FF,.94},
@@ -20354,7 +20202,6 @@ G.onFirstVisit("visual", function()
 		end
 		return Color3.new(channel(color.R,tint.R),channel(color.G,tint.G),channel(color.B,tint.B))
 	end
-	-- Grade one fixed scene per preset. Previewing a card never changes Lighting.
 	local palettes={}
 	local function palette(id)
 		if palettes[id] then return palettes[id] end
@@ -20408,7 +20255,6 @@ G.onFirstVisit("visual", function()
 			last=id
 		end
 	end
-	-- Four native-resolution tiles per sheet. The 4 px inset guards against texture bleed.
 	local function photo(panel,group)
 		local art=make("ImageLabel",{Name="Artwork",BackgroundTransparency=1,BorderSizePixel=0,
 			Size=U(1,0,1,0),ScaleType=Enum.ScaleType.Stretch,ImageRectSize=Vector2.new(272,272),Parent=panel},{corner(8)})
@@ -20476,7 +20322,6 @@ G.onFirstVisit("visual", function()
 					stamp.Text=m and string.format("%02d:%02d",math.floor(m/60),m%60) or tr("Jogo","Game")
 				end
 				local style=id and Ext.SKIES[id]
-				-- The preview is a real cube face. Do not substitute artwork if it fails.
 				local uri
 				if style then uri=Ext.skyFace(style,"SkyboxFt") else uri=Ext.originalSkyFace() end
 				local custom=style and style.pack
@@ -20534,7 +20379,6 @@ G.onFirstVisit("visual", function()
 		set("shadow_soft",soft)
 		BUILTIN[#BUILTIN+1]={name=name,cap=cap}
 	end
-	-- The first five time choices are legacy slots; the others start at 00:00 on slot 6.
 	local function at(h,m) return 6+h*60+m end
 	look(tr("Entardecer coral","Coral sunset"),at(17,32),2,1,-.1,2,.60,.45)
 	look(tr("Noite neon","Neon night"),at(21,20),15,4,.1,1.5,.55,.35)
@@ -20567,7 +20411,6 @@ G.onFirstVisit("visual", function()
 		if not opt or not opt.choices or type(value)~="number" then return nil end
 		local i=table.find(opt.choices,value)
 		if i or not opt.studioSlider or value~=value then return i end
-		-- Tolerate round-off from JSON without accepting an out-of-range slider value.
 		for j,v in ipairs(opt.choices) do
 			if math.abs(value-v)<.00001 then return j end
 		end
@@ -20583,7 +20426,6 @@ G.onFirstVisit("visual", function()
 	end
 	local function galleryCap(source)
 		local cap={on=table.clone(source.on),choices=table.clone(source.choices),fine={}}
-		-- Keep the v14 fields for thumbnails, old readers and sharing. Persist each switch with its value.
 		for _,opt in ipairs(LOOK) do
 			local id=opt.id
 			if id=="vis_fullbright" or id:sub(1,7)=="studio_" then
@@ -20643,7 +20485,6 @@ G.onFirstVisit("visual", function()
 	local current="home"
 	local busy=false
 	local function stageSnapshot(cap,force)
-		-- Resolve all choices first. Cached widgets can be hidden or not yet built.
 		local enabled,indices,off,wanted={},{},{},{}
 		for _,id in ipairs(cap.on) do enabled[id]=true end
 		for _,opt in ipairs(LOOK) do
@@ -20662,7 +20503,6 @@ G.onFirstVisit("visual", function()
 				opt.choiceIndex=i
 			end
 		end
-		-- Only now rebuild the effects. An individual callback cannot abort the remaining settings.
 		for _,opt in ipairs(LOOK) do
 			local id=opt.id
 			local st=G.Stat[id]
@@ -20687,7 +20527,6 @@ G.onFirstVisit("visual", function()
 		Ext.studioBatch=nil
 		if ok and Ext.flushStudio then ok,why=pcall(Ext.flushStudio,batch) end
 		if not ok then
-			-- An unsupported effect must not strand unrelated groups half-applied.
 			local recovered,reason=pcall(stageSnapshot,previous,true)
 			if not recovered then warn("[Visual] "..tostring(reason)) end
 			error(why,0)
@@ -20844,7 +20683,6 @@ G.onFirstVisit("visual", function()
 	stroke(C.Stroke,1,.35).Parent=right
 	local heroH=touch and 264 or 347
 	local hero=frame(left,"Time",px(0,0),U(1,0,0,heroH),C.Surface,13)
-	-- Time illustration. Minutes are mapped to a daylight arc, not a camera or game location.
 	local function buildDial()
 		local horizon=heroH-111
 		local lift=horizon-(touch and 82 or 98)
@@ -20859,7 +20697,6 @@ G.onFirstVisit("visual", function()
 			node.BackgroundTransparency=alpha or 0
 			return node
 		end
-		-- The fixed hour marks and both discs share the same path.
 		local function arc(t)
 			return .105+.79*t,horizon-lift*math.sin(math.pi*t)
 		end
@@ -22395,7 +22232,6 @@ function Ext.applyMotion(char,pack)
 				local prior=node.AnimationId
 				local record=old and old.nodes[node]
 				nextState.nodes[node]={original=record and record.written==prior and record.original or prior,written=written}
-				-- Let Animate complete the active cycle without forcing a stop.
 				if prior~=written then undo[node]=prior; node.AnimationId=written end
 			end
 		end
@@ -22850,12 +22686,12 @@ function Ext.buildMotionPage(row, surface, stage, accent, isVisible)
 end
 
 function Ext.buildMovement(body, A, nextOrder, tabIndex)
-    local scope = tabIndex == G.TI.murder and "murder" or "universal"
-    local mv = scope == "murder" and Ext.mm2mv or Ext.mv
-    local function idOf(key) return movementId(scope, key) end
+	local scope = tabIndex == G.TI.murder and "murder" or "universal"
+	local mv = scope == "murder" and Ext.mm2mv or Ext.mv
+	local function idOf(key) return movementId(scope, key) end
 	local rows = {}
 	local function moveCard(parent, id, icon, slider, height, headHeight, inline, joined)
-        id = idOf(id)
+		id = idOf(id)
 		local opt = G.ById[id]
 		local card = Ext.toggleCard(parent, 0, {
 			height = height, headHeight = headHeight, inlineSlider = inline, scroller = body, joined = joined,
@@ -22891,7 +22727,7 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
 		return card
 	end
 	local function sliderCfg(id, label, key, min, max, step)
-        id = idOf(id)
+		id = idOf(id)
 		return {
 			label = label,
 			min = min,
@@ -22902,7 +22738,7 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
 			onChange = function(v)
 				if mv[key] == v then return end
 				mv[key] = v
-                local opt=G.ById[id];if opt.onValueChanged then opt.onValueChanged(v) end
+				local opt=G.ById[id];if opt.onValueChanged then opt.onValueChanged(v) end
 				if scheduleSave then scheduleSave() end
 				local t, kind = statusOf(id)
 				rows[id].SetStatus(t, kindColor(kind, A))
@@ -22943,45 +22779,45 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
 			section.height=section.y+bottom
 			return card
 		end
-        local function modes(card,id,y)
-            id = idOf(id)
-            local opt=G.ById[id]
-            local holder=make("Frame",{Position=UDim2.fromOffset(8,y+5),Size=UDim2.new(1,-16,0,modeH),BackgroundTransparency=1,Parent=card.frame})
-            local buttons={}
-            local function paint(index)
-                for i,b in ipairs(buttons) do
-                    local selected=i==index
-                    Ext.avatarFeedbackState(b,selected and A or C.Surface2,selected and A or C.Stroke,selected and .12 or .32)
-                    b.TextColor3=selected and C.Black or C.Text
-                end
-            end
-            if not opt.stepper then
-                local listeners={}
-                opt.stepper={listeners=listeners,Set=function(index) for _,f in ipairs(listeners) do f(index) end end}
-            end
-            local n=#opt.choices
-            for i,label in ipairs(opt.choices) do
-                local b=make("TextButton",{Text=label,Font=F.Bold,TextSize=touch and 13 or 12,TextColor3=C.Text,TextScaled=true,AutoButtonColor=false,BackgroundColor3=C.Surface2,BorderSizePixel=0,Position=UDim2.new((i-1)/n,2,0,0),Size=UDim2.new(1/n,-4,1,0),Parent=holder},{corner(8),stroke(C.Stroke,1,.32),make("UITextSizeConstraint",{MinTextSize=9,MaxTextSize=13})})
-                Ext.avatarFeedback(b,A,true);buttons[i]=b
-                b.Activated:Connect(function() setChoice(opt,label);if scheduleSave then scheduleSave() end end)
-            end
-            table.insert(opt.stepper.listeners,paint);paint(opt.choiceIndex)
-        end
-        local speed=group("VELOCIDADE","zap")
-        modes(add(speed,"mv_speed","zap",sliderCfg("mv_speed","WalkSpeed","speed",16,1000),sliderHeight+modeH+10),"mv_speed",sliderHeight)
-        local flight=group("VOO","plane")
-        add(flight,"mv_fly","plane",sliderCfg("mv_fly","Fly speed","flySpeed",10,1000),sliderHeight)
-        add(flight,"mv_cfly","move",sliderCfg("mv_cfly","CFly speed","cflySpeed",10,1000),sliderHeight)
-        local air=group("MOVIMENTO AÉREO","move")
-        modes(add(air,"mv_bhop","arrowup",nil,jumpHeight),"mv_bhop",head)
-        modes(add(air,"mv_airmove","move",sliderCfg("mv_airmove","Air speed","airSpeed",10,1000),sliderHeight+modeH+10),"mv_airmove",sliderHeight)
-        local physics=group("FÍSICA","layers")
-        add(physics,"mv_jumppower","arrowup",sliderCfg("mv_jumppower","Força do pulo","jumpPower",0,1000),sliderHeight)
-        add(physics,"mv_gravity","arrowup",sliderCfg("mv_gravity","Gravidade","gravity",0,1000,0.1),sliderHeight)
-        add(physics,"mv_hipheight","move",sliderCfg("mv_hipheight","Altura do personagem","hipHeight",0,1000,0.1),sliderHeight)
-        local others=group("OUTROS","layers")
-        modes(add(others,"mv_jump","arrowup",nil,jumpHeight),"mv_jump",head)
-        add(others,"mv_spin","power_spin",sliderCfg("mv_spin","Rotação (°/s)","spinSpeed",0,1000),sliderHeight)
+		local function modes(card,id,y)
+			id = idOf(id)
+			local opt=G.ById[id]
+			local holder=make("Frame",{Position=UDim2.fromOffset(8,y+5),Size=UDim2.new(1,-16,0,modeH),BackgroundTransparency=1,Parent=card.frame})
+			local buttons={}
+			local function paint(index)
+				for i,b in ipairs(buttons) do
+					local selected=i==index
+					Ext.avatarFeedbackState(b,selected and A or C.Surface2,selected and A or C.Stroke,selected and .12 or .32)
+					b.TextColor3=selected and C.Black or C.Text
+				end
+			end
+			if not opt.stepper then
+				local listeners={}
+				opt.stepper={listeners=listeners,Set=function(index) for _,f in ipairs(listeners) do f(index) end end}
+			end
+			local n=#opt.choices
+			for i,label in ipairs(opt.choices) do
+				local b=make("TextButton",{Text=label,Font=F.Bold,TextSize=touch and 13 or 12,TextColor3=C.Text,TextScaled=true,AutoButtonColor=false,BackgroundColor3=C.Surface2,BorderSizePixel=0,Position=UDim2.new((i-1)/n,2,0,0),Size=UDim2.new(1/n,-4,1,0),Parent=holder},{corner(8),stroke(C.Stroke,1,.32),make("UITextSizeConstraint",{MinTextSize=9,MaxTextSize=13})})
+				Ext.avatarFeedback(b,A,true);buttons[i]=b
+				b.Activated:Connect(function() setChoice(opt,label);if scheduleSave then scheduleSave() end end)
+			end
+			table.insert(opt.stepper.listeners,paint);paint(opt.choiceIndex)
+		end
+		local speed=group("VELOCIDADE","zap")
+		modes(add(speed,"mv_speed","zap",sliderCfg("mv_speed","WalkSpeed","speed",16,1000),sliderHeight+modeH+10),"mv_speed",sliderHeight)
+		local flight=group("VOO","plane")
+		add(flight,"mv_fly","plane",sliderCfg("mv_fly","Fly speed","flySpeed",10,1000),sliderHeight)
+		add(flight,"mv_cfly","move",sliderCfg("mv_cfly","CFly speed","cflySpeed",10,1000),sliderHeight)
+		local air=group("MOVIMENTO AÉREO","move")
+		modes(add(air,"mv_bhop","arrowup",nil,jumpHeight),"mv_bhop",head)
+		modes(add(air,"mv_airmove","move",sliderCfg("mv_airmove","Air speed","airSpeed",10,1000),sliderHeight+modeH+10),"mv_airmove",sliderHeight)
+		local physics=group("FÍSICA","layers")
+		add(physics,"mv_jumppower","arrowup",sliderCfg("mv_jumppower","Força do pulo","jumpPower",0,1000),sliderHeight)
+		add(physics,"mv_gravity","arrowup",sliderCfg("mv_gravity","Gravidade","gravity",0,1000,0.1),sliderHeight)
+		add(physics,"mv_hipheight","move",sliderCfg("mv_hipheight","Altura do personagem","hipHeight",0,1000,0.1),sliderHeight)
+		local others=group("OUTROS","layers")
+		modes(add(others,"mv_jump","arrowup",nil,jumpHeight),"mv_jump",head)
+		add(others,"mv_spin","power_spin",sliderCfg("mv_spin","Rotação (°/s)","spinSpeed",0,1000),sliderHeight)
 
 		local function layout(width,physical)
 			local columns=width>=(touch and 760 or 640) and physical>=600 and 2 or 1
@@ -23007,1066 +22843,1047 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
 end
 
 function Ext.buildPowers(body,A,nextOrder)
-    -- Seletor compacto. A seleção de modo não altera o interruptor.
-    local touch=Env.touch
-    -- C ja corresponde a Prefs.theme; A e o acento da propria aba Universal.
-    -- O reinicio do tema reconstrói esta aba com a paleta selecionada.
-    local accent=A
-    local dark=C.Bg
-    local surface=C.Surface
-    local surface2=C.Surface2
-    local line=C.Stroke
-    local muted=C.Sub
-    local white=C.Text
-    local inactive=C.Off
-    local faint=C.Dim
-    -- A superficie de cada card utiliza um token da paleta, nao um preto fixo.
-    -- O painel usa C.Bg e os cards C.Surface2, mantendo contraste em todos os temas.
-    local cardSurface=surface2
-    local cardAlpha=Prefs.theme=="glass" and .12 or 0
+	local touch=Env.touch
+	local accent=A
+	local dark=C.Bg
+	local surface=C.Surface
+	local surface2=C.Surface2
+	local line=C.Stroke
+	local muted=C.Sub
+	local white=C.Text
+	local inactive=C.Off
+	local faint=C.Dim
+	local cardSurface=surface2
+	local cardAlpha=Prefs.theme=="glass" and .12 or 0
 
-    local function animate(inst,seconds,props,instant)
-        return tween(inst,(instant or not G.isOpen or not Gui.Enabled) and 0 or seconds,props,EASE.Quart,DIR.Out)
-    end
-    local itemH=touch and 60 or 57
-    local catH=touch and 56 or 54
-    local gap=touch and 12 or 10
+	local function animate(inst,seconds,props,instant)
+		return tween(inst,(instant or not G.isOpen or not Gui.Enabled) and 0 or seconds,props,EASE.Quart,DIR.Out)
+	end
+	local itemH=touch and 60 or 57
+	local catH=touch and 56 or 54
+	local gap=touch and 12 or 10
 
-    local function frame(parent,name,position,size,color,radius,z)
-        local f=make("Frame",{Name=name or "",Position=position or UDim2.new(),Size=size or UDim2.new(),BackgroundColor3=color or surface,BorderSizePixel=0,ZIndex=z or 1,Parent=parent})
-        if radius then corner(radius).Parent=f end
-        return f
-    end
-    local function label(parent,value,position,size,font,sz,color,z)
-        return text({Text=value,Font=font or F.Reg,TextSize=sz or 14,TextColor3=color or white,TextTruncate=Enum.TextTruncate.AtEnd,Position=position,Size=size,ZIndex=z or 2,Parent=parent})
-    end
-    local function click(parent,value,position,size,background,radius,z)
-        local btn=make("TextButton",{Text=value or "",Font=F.Semi,TextSize=14,TextColor3=white,BackgroundColor3=background or surface2,BackgroundTransparency=background and 0 or 1,BorderSizePixel=0,AutoButtonColor=false,Position=position,Size=size,ZIndex=z or 3,Parent=parent})
-        if radius then corner(radius).Parent=btn end
-        return btn
-    end
-    local function divider(parent,y,z)
-        return frame(parent,"Separator",UDim2.fromOffset(15,y),UDim2.new(1,-30,0,1),line,nil,z)
-    end
-    local function pictogram(parent,name,size,color)
-        local holder=frame(parent,"Icon",UDim2.fromOffset(0,0),UDim2.fromOffset(size+2,size+2),surface2,nil,3)
-        holder.BackgroundTransparency=1
-        local image=Ext.icon(holder,name,size,color or muted)
-        return holder,image
-    end
-    local function hoverTint(button,base)
-        -- A conexao pertence ao proprio botao e desaparece quando ele e destruido.
-        button.MouseEnter:Connect(function()
-            if not Destroyed then animate(button,.14,{BackgroundColor3=base:Lerp(base==accent and white or accent,.13)}) end
-        end)
-        button.MouseLeave:Connect(function()
-            if not Destroyed then animate(button,.15,{BackgroundColor3=base}) end
-        end)
-    end
+	local function frame(parent,name,position,size,color,radius,z)
+		local f=make("Frame",{Name=name or "",Position=position or UDim2.new(),Size=size or UDim2.new(),BackgroundColor3=color or surface,BorderSizePixel=0,ZIndex=z or 1,Parent=parent})
+		if radius then corner(radius).Parent=f end
+		return f
+	end
+	local function label(parent,value,position,size,font,sz,color,z)
+		return text({Text=value,Font=font or F.Reg,TextSize=sz or 14,TextColor3=color or white,TextTruncate=Enum.TextTruncate.AtEnd,Position=position,Size=size,ZIndex=z or 2,Parent=parent})
+	end
+	local function click(parent,value,position,size,background,radius,z)
+		local btn=make("TextButton",{Text=value or "",Font=F.Semi,TextSize=14,TextColor3=white,BackgroundColor3=background or surface2,BackgroundTransparency=background and 0 or 1,BorderSizePixel=0,AutoButtonColor=false,Position=position,Size=size,ZIndex=z or 3,Parent=parent})
+		if radius then corner(radius).Parent=btn end
+		return btn
+	end
+	local function divider(parent,y,z)
+		return frame(parent,"Separator",UDim2.fromOffset(15,y),UDim2.new(1,-30,0,1),line,nil,z)
+	end
+	local function pictogram(parent,name,size,color)
+		local holder=frame(parent,"Icon",UDim2.fromOffset(0,0),UDim2.fromOffset(size+2,size+2),surface2,nil,3)
+		holder.BackgroundTransparency=1
+		local image=Ext.icon(holder,name,size,color or muted)
+		return holder,image
+	end
+	local function hoverTint(button,base)
+		button.MouseEnter:Connect(function()
+			if not Destroyed then animate(button,.14,{BackgroundColor3=base:Lerp(base==accent and white or accent,.13)}) end
+		end)
+		button.MouseLeave:Connect(function()
+			if not Destroyed then animate(button,.15,{BackgroundColor3=base}) end
+		end)
+	end
 
-    -- A aba fica dentro de um ScrollingFrame com UIPadding. Size.X.Scale=1
-    -- ignorava as margens na geometria das colunas e fazia o card direito vazar.
-    -- A largura do painel é calculada da área de conteúdo real do body.
-    local host=frame(body,"PowersHost",UDim2.new(),UDim2.fromOffset(1,1),dark)
-    host.BackgroundTransparency=1
-    host.LayoutOrder=nextOrder()
-    local root=frame(host,"PowersPreviewLayout",UDim2.new(),UDim2.fromOffset(1,1),dark,19)
-    local zoom=make("UIScale",{Name="PowerScale",Scale=1,Parent=root})
-    local rootEdge=stroke(line,1,.27)
-    rootEdge.Parent=root
-    local head=frame(root,"Header",UDim2.new(),UDim2.new(1,0,0,77),dark,nil,2)
-    head.BackgroundTransparency=1
-    label(head,"Powers",UDim2.fromOffset(19,14),UDim2.fromOffset(180,34),F.Bold,touch and 26 or 29,white)
-    local statusDot=frame(head,"ActiveDot",UDim2.fromOffset(21,56),UDim2.fromOffset(8,8),faint,"full",3)
-    local activeText=label(head,"0 ativos",UDim2.fromOffset(35,50),UDim2.fromOffset(150,21),F.Semi,12,muted)
-    divider(root,77,2)
+	local host=frame(body,"PowersHost",UDim2.new(),UDim2.fromOffset(1,1),dark)
+	host.BackgroundTransparency=1
+	host.LayoutOrder=nextOrder()
+	local root=frame(host,"PowersPreviewLayout",UDim2.new(),UDim2.fromOffset(1,1),dark,19)
+	local zoom=make("UIScale",{Name="PowerScale",Scale=1,Parent=root})
+	local rootEdge=stroke(line,1,.27)
+	rootEdge.Parent=root
+	local head=frame(root,"Header",UDim2.new(),UDim2.new(1,0,0,77),dark,nil,2)
+	head.BackgroundTransparency=1
+	label(head,"Powers",UDim2.fromOffset(19,14),UDim2.fromOffset(180,34),F.Bold,touch and 26 or 29,white)
+	local statusDot=frame(head,"ActiveDot",UDim2.fromOffset(21,56),UDim2.fromOffset(8,8),faint,"full",3)
+	local activeText=label(head,"0 ativos",UDim2.fromOffset(35,50),UDim2.fromOffset(150,21),F.Semi,12,muted)
+	divider(root,77,2)
 
-    local categories={
-        {title="Personagem",id="PODERES",open=true},
-        {title="Proteções",id="PROTEÇÕES",open=false},
-        {title="Utilidades",id="UTILIDADES",open=false},
-    }
-    local sections={}
-    local entries={}
-    local updateLayout,updateSummary,openModes
-    local function tr(pt,en)
-        return Prefs.lang=="en" and en or pt
-    end
-    -- Os traços evitam glifos ausentes nas fontes de alguns aparelhos.
-    local function glyph(parent,kind,position,color,z)
-        local g=frame(parent,kind,position,UDim2.fromOffset(16,16),color,nil,z)
-        g.AnchorPoint=Vector2.new(.5,.5)
-        g.BackgroundTransparency=1
-        local function bar(x,y,w,angle)
-            local f=frame(g,"Line",UDim2.fromOffset(x,y),UDim2.fromOffset(w,2),color,"full",z)
-            f.AnchorPoint=Vector2.new(.5,.5)
-            f.Rotation=angle
-        end
-        if kind=="Check" then bar(4.5,10,7,44);bar(10.5,8,12,-47)
-        else bar(5.5,8,8,43);bar(10.5,8,8,-43) end
-        return g
-    end
-    local function modeChip(button,title,opt,api)
-        local normal=surface2:Lerp(white,.075)
-        local chip=frame(button,"CurrentMode",UDim2.new(),UDim2.fromOffset(116,33),normal,7,6)
-        local edge=stroke(line:Lerp(white,.15),1,.25)
-        edge.Parent=chip
-        local caption=label(chip,"",UDim2.fromOffset(9,1),UDim2.new(1,-34,1,-2),F.Semi,12,white,7)
-        caption.TextWrapped=true
-        caption.TextTruncate=Enum.TextTruncate.None
-        Ext.fitCaption(caption,10)
-        local arrow=glyph(chip,"Chevron",UDim2.new(1,-14,.5,0),accent,7)
-        local hovering,opened=false,false
-        local function tint()
-            if Destroyed then return end
-            local weight=opened and .2 or (hovering and .1 or 0)
-            animate(chip,.12,{BackgroundColor3=normal:Lerp(accent,weight)})
-            animate(edge,.12,{Color=(opened or hovering) and accent or line:Lerp(white,.15)})
-        end
-        if not touch then
-            button.MouseEnter:Connect(function() hovering=true;tint() end)
-            button.MouseLeave:Connect(function() hovering=false;tint() end)
-        end
-        api.chip=chip
-        function api.Opened(on)
-            opened=on
-            hovering=false
-            animate(arrow,.14,{Rotation=on and 180 or 0})
-            tint()
-        end
-        function api.Fit(width)
-            local stacked=width<(touch and 372 or 337)
-            local w=math.clamp(math.floor(width*.315),108,144)
-            title.Size=stacked and UDim2.new(1,-3,0,23) or UDim2.new(1,-w-10,1,0)
-            chip.Position=stacked and UDim2.fromOffset(0,23) or UDim2.new(1,-w-3,.5,-17)
-            chip.Size=stacked and UDim2.new(1,-4,0,29) or UDim2.fromOffset(w,34)
-        end
-        function api.SetMode(i)
-            if not opt.choices[i] or api.modeIndex==i then return end
-            api.modeIndex=i
-            caption.Text=tostring(opt.choices[i])
-        end
-        api.SetMode(opt.choiceIndex or 1)
-        api.Fit(370)
-        Ext.fitCaption(title,11)
-        local old=opt.stepper
-        if old and old.listeners then
-            table.insert(old.listeners,api.SetMode)
-        else
-            opt.stepper={Set=function(i,silent)
-                api.SetMode(i)
-                if old and old.Set then old.Set(i,silent) end
-            end}
-        end
-    end
+	local categories={
+		{title="Personagem",id="PODERES",open=true},
+		{title="Proteções",id="PROTEÇÕES",open=false},
+		{title="Utilidades",id="UTILIDADES",open=false},
+	}
+	local sections={}
+	local entries={}
+	local updateLayout,updateSummary,openModes
+	local function tr(pt,en)
+		return Prefs.lang=="en" and en or pt
+	end
+	local function glyph(parent,kind,position,color,z)
+		local g=frame(parent,kind,position,UDim2.fromOffset(16,16),color,nil,z)
+		g.AnchorPoint=Vector2.new(.5,.5)
+		g.BackgroundTransparency=1
+		local function bar(x,y,w,angle)
+			local f=frame(g,"Line",UDim2.fromOffset(x,y),UDim2.fromOffset(w,2),color,"full",z)
+			f.AnchorPoint=Vector2.new(.5,.5)
+			f.Rotation=angle
+		end
+		if kind=="Check" then bar(4.5,10,7,44);bar(10.5,8,12,-47)
+		else bar(5.5,8,8,43);bar(10.5,8,8,-43) end
+		return g
+	end
+	local function modeChip(button,title,opt,api)
+		local normal=surface2:Lerp(white,.075)
+		local chip=frame(button,"CurrentMode",UDim2.new(),UDim2.fromOffset(116,33),normal,7,6)
+		local edge=stroke(line:Lerp(white,.15),1,.25)
+		edge.Parent=chip
+		local caption=label(chip,"",UDim2.fromOffset(9,1),UDim2.new(1,-34,1,-2),F.Semi,12,white,7)
+		caption.TextWrapped=true
+		caption.TextTruncate=Enum.TextTruncate.None
+		Ext.fitCaption(caption,10)
+		local arrow=glyph(chip,"Chevron",UDim2.new(1,-14,.5,0),accent,7)
+		local hovering,opened=false,false
+		local function tint()
+			if Destroyed then return end
+			local weight=opened and .2 or (hovering and .1 or 0)
+			animate(chip,.12,{BackgroundColor3=normal:Lerp(accent,weight)})
+			animate(edge,.12,{Color=(opened or hovering) and accent or line:Lerp(white,.15)})
+		end
+		if not touch then
+			button.MouseEnter:Connect(function() hovering=true;tint() end)
+			button.MouseLeave:Connect(function() hovering=false;tint() end)
+		end
+		api.chip=chip
+		function api.Opened(on)
+			opened=on
+			hovering=false
+			animate(arrow,.14,{Rotation=on and 180 or 0})
+			tint()
+		end
+		function api.Fit(width)
+			local stacked=width<(touch and 372 or 337)
+			local w=math.clamp(math.floor(width*.315),108,144)
+			title.Size=stacked and UDim2.new(1,-3,0,23) or UDim2.new(1,-w-10,1,0)
+			chip.Position=stacked and UDim2.fromOffset(0,23) or UDim2.new(1,-w-3,.5,-17)
+			chip.Size=stacked and UDim2.new(1,-4,0,29) or UDim2.fromOffset(w,34)
+		end
+		function api.SetMode(i)
+			if not opt.choices[i] or api.modeIndex==i then return end
+			api.modeIndex=i
+			caption.Text=tostring(opt.choices[i])
+		end
+		api.SetMode(opt.choiceIndex or 1)
+		api.Fit(370)
+		Ext.fitCaption(title,11)
+		local old=opt.stepper
+		if old and old.listeners then
+			table.insert(old.listeners,api.SetMode)
+		else
+			opt.stepper={Set=function(i,silent)
+				api.SetMode(i)
+				if old and old.Set then old.Set(i,silent) end
+			end}
+		end
+	end
 
-    for index,category in ipairs(categories) do
-        local section=frame(root,"PowersGroup"..index,UDim2.new(),UDim2.fromOffset(1,1),cardSurface,16,2)
-        -- A moldura é uma superfície única da paleta, sem sobreposição de gradientes.
-        section.ClipsDescendants=false
-        local sectionEdge=stroke(line,1,.24)
-        sectionEdge.Parent=section
-        local bar=click(section,"",UDim2.new(),UDim2.new(1,0,0,catH),nil,nil,3)
-        local title=label(bar,T(category.title),UDim2.fromOffset(16,0),UDim2.new(1,-150,1,0),F.Bold,touch and 17 or 19,white,4)
-        local mini=label(bar,"",UDim2.new(1,-133,0,0),UDim2.fromOffset(100,catH),F.Semi,11,muted,4)
-        mini.TextXAlignment=Enum.TextXAlignment.Right
-        local arrow=label(bar,"⌄",UDim2.new(1,-27,0,0),UDim2.fromOffset(18,catH),F.Bold,19,muted,4)
-        arrow.TextXAlignment=Enum.TextXAlignment.Center
-        local group=frame(section,"Rows",UDim2.fromOffset(1,catH),UDim2.new(1,-2,0,1),cardSurface,16,2)
-        group.BackgroundTransparency=1
-        -- No desktop este frame desenha o card; no celular a seção é o card.
-        -- O recorte só é necessário durante a expansão das seções no celular.
-        group.ClipsDescendants=false
-        local groupEdge=stroke(line,1,.24)
-        groupEdge.Parent=group
-        groupEdge.Enabled=false
-        local sec={frame=section,category=category,group=group,mini=mini,arrow=arrow,rows={},sectionEdge=sectionEdge,groupEdge=groupEdge}
-        sections[index]=sec
-        bar.Activated:Connect(function()
-            if not updateLayout or not sec.mobile then return end
-            category.open=not category.open
-            updateLayout(true)
-            if G.syncRows then G.syncRows() end
-        end)
-        for _,opt in ipairs(G.POWERS_OPTIONS) do
-            if opt.cat==category.id then
-                local position=#sec.rows*itemH
-                local row=frame(group,"Power_"..opt.id,UDim2.fromOffset(0,position),UDim2.new(1,0,0,itemH),surface2,nil,3)
-                row.BackgroundTransparency=1
-                if #sec.rows>0 then divider(row,0,4) end
-                local activeTint=frame(row,"ActiveTint",UDim2.fromOffset(7,4),UDim2.new(1,-14,1,-8),surface2:Lerp(accent,.22),9,3)
-                activeTint.BackgroundTransparency=1
-                local activeMark=frame(row,"ActiveMark",UDim2.new(0,3,.5,0),UDim2.fromOffset(3,0),accent,2,4)
-                activeMark.AnchorPoint=Vector2.new(0,.5)
-                activeMark.BackgroundTransparency=1
-                local iconHolder,iconImage=pictogram(row,opt.icon,22,muted)
-                iconHolder.Position=UDim2.fromOffset(14,math.floor((itemH-24)/2))
-                iconHolder.ZIndex=4
-                local titleButton=click(row,"",UDim2.fromOffset(48,0),UDim2.new(1,-111,1,0),nil,nil,4)
-                local name=label(titleButton,opt.title,UDim2.new(),UDim2.new(1,-4,1,0),F.Semi,touch and 14 or 15,white,5)
-                Ext.fitCaption(name,11)
-                local switchHit=click(row,"",UDim2.new(1,-62,0,0),UDim2.fromOffset(62,itemH),nil,nil,5)
-                local trackSwitch=frame(switchHit,"Track",UDim2.new(.5,-22, .5,-13),UDim2.fromOffset(45,26),inactive,"full",6)
-                local knob=frame(trackSwitch,"Knob",UDim2.fromOffset(3,3),UDim2.fromOffset(20,20),white,"full",7)
-                local rowAPI={frame=row,accent=accent,locked=opt.locked==true}
-                local value=nil
-                local function paint(v,instant)
-                    local enabled=v==true
-                    if value==enabled then return end
-                    value=enabled
-                    local duration=instant and 0 or .20
-                    animate(trackSwitch,duration,{BackgroundColor3=enabled and accent or inactive},instant)
-                    animate(knob,duration,{Position=UDim2.fromOffset(enabled and 22 or 3,3)},instant)
-                    animate(activeTint,duration,{BackgroundTransparency=enabled and .71 or 1},instant)
-                    animate(activeMark,duration,{
-                        Size=UDim2.fromOffset(3,enabled and 27 or 0),
-                        BackgroundTransparency=enabled and 0 or 1,
-                    },instant)
-                    animate(iconHolder,duration,{
-                        BackgroundTransparency=enabled and .86 or 1,
-                        BackgroundColor3=accent,
-                    },instant)
-                    if typeof(iconImage)=="Instance" and iconImage:IsA("ImageLabel") then
-                        animate(iconImage,duration,{ImageColor3=enabled and accent or muted},instant)
-                    end
-                end
-                function rowAPI.Set(v)
-                    if value~=(v==true) then paint(v) end
-                    if rowAPI.SetMode then rowAPI.SetMode(opt.choiceIndex) end
-                    if updateSummary then updateSummary() end
-                end
-                function rowAPI.SetLocked(v)
-                    rowAPI.locked=v==true
-                    name.TextColor3=rowAPI.locked and muted or white
-                    trackSwitch.BackgroundTransparency=rowAPI.locked and 0.5 or 0
-                    knob.BackgroundTransparency=rowAPI.locked and 0.5 or 0
-                end
-                function rowAPI.SetStatus(t,color)
-                    rowAPI.status=t
-                    rowAPI.statusColor=color
-                end
-                function rowAPI.Toggle()
-                    if rowAPI.locked then return end
-                    local nextValue=not value
-                    paint(nextValue)
-                    setOptions({[opt.id]=nextValue})
-                    local state=G.Stat[opt.id]
-                    if nextValue and state and state.ok==false and not Active[opt.id] then
-                        toast(state.err or "Alteração não confirmada",C.Warn)
-                    end
-                    if updateSummary then updateSummary() end
-                end
-                rowAPI.SetLocked(opt.locked)
-                paint(Active[opt.id] and not rowAPI.locked,true)
-                switchHit.Activated:Connect(rowAPI.Toggle)
-                titleButton.Activated:Connect(function()
-                    if opt.choices then openModes(opt,rowAPI) else rowAPI.Toggle() end
-                end)
-                if opt.choices then modeChip(titleButton,name,opt,rowAPI) end
-                sec.rows[#sec.rows+1]=rowAPI
-                entries[#entries+1]={opt=opt,api=rowAPI,section=sec}
-                G.registerRow(opt.id,rowAPI)
-            end
-        end
-        group.Size=UDim2.new(1,-2,0,#sec.rows*itemH)
-    end
+	for index,category in ipairs(categories) do
+		local section=frame(root,"PowersGroup"..index,UDim2.new(),UDim2.fromOffset(1,1),cardSurface,16,2)
+		section.ClipsDescendants=false
+		local sectionEdge=stroke(line,1,.24)
+		sectionEdge.Parent=section
+		local bar=click(section,"",UDim2.new(),UDim2.new(1,0,0,catH),nil,nil,3)
+		local title=label(bar,T(category.title),UDim2.fromOffset(16,0),UDim2.new(1,-150,1,0),F.Bold,touch and 17 or 19,white,4)
+		local mini=label(bar,"",UDim2.new(1,-133,0,0),UDim2.fromOffset(100,catH),F.Semi,11,muted,4)
+		mini.TextXAlignment=Enum.TextXAlignment.Right
+		local arrow=label(bar,"⌄",UDim2.new(1,-27,0,0),UDim2.fromOffset(18,catH),F.Bold,19,muted,4)
+		arrow.TextXAlignment=Enum.TextXAlignment.Center
+		local group=frame(section,"Rows",UDim2.fromOffset(1,catH),UDim2.new(1,-2,0,1),cardSurface,16,2)
+		group.BackgroundTransparency=1
+		group.ClipsDescendants=false
+		local groupEdge=stroke(line,1,.24)
+		groupEdge.Parent=group
+		groupEdge.Enabled=false
+		local sec={frame=section,category=category,group=group,mini=mini,arrow=arrow,rows={},sectionEdge=sectionEdge,groupEdge=groupEdge}
+		sections[index]=sec
+		bar.Activated:Connect(function()
+			if not updateLayout or not sec.mobile then return end
+			category.open=not category.open
+			updateLayout(true)
+			if G.syncRows then G.syncRows() end
+		end)
+		for _,opt in ipairs(G.POWERS_OPTIONS) do
+			if opt.cat==category.id then
+				local position=#sec.rows*itemH
+				local row=frame(group,"Power_"..opt.id,UDim2.fromOffset(0,position),UDim2.new(1,0,0,itemH),surface2,nil,3)
+				row.BackgroundTransparency=1
+				if #sec.rows>0 then divider(row,0,4) end
+				local activeTint=frame(row,"ActiveTint",UDim2.fromOffset(7,4),UDim2.new(1,-14,1,-8),surface2:Lerp(accent,.22),9,3)
+				activeTint.BackgroundTransparency=1
+				local activeMark=frame(row,"ActiveMark",UDim2.new(0,3,.5,0),UDim2.fromOffset(3,0),accent,2,4)
+				activeMark.AnchorPoint=Vector2.new(0,.5)
+				activeMark.BackgroundTransparency=1
+				local iconHolder,iconImage=pictogram(row,opt.icon,22,muted)
+				iconHolder.Position=UDim2.fromOffset(14,math.floor((itemH-24)/2))
+				iconHolder.ZIndex=4
+				local titleButton=click(row,"",UDim2.fromOffset(48,0),UDim2.new(1,-111,1,0),nil,nil,4)
+				local name=label(titleButton,opt.title,UDim2.new(),UDim2.new(1,-4,1,0),F.Semi,touch and 14 or 15,white,5)
+				Ext.fitCaption(name,11)
+				local switchHit=click(row,"",UDim2.new(1,-62,0,0),UDim2.fromOffset(62,itemH),nil,nil,5)
+				local trackSwitch=frame(switchHit,"Track",UDim2.new(.5,-22, .5,-13),UDim2.fromOffset(45,26),inactive,"full",6)
+				local knob=frame(trackSwitch,"Knob",UDim2.fromOffset(3,3),UDim2.fromOffset(20,20),white,"full",7)
+				local rowAPI={frame=row,accent=accent,locked=opt.locked==true}
+				local value=nil
+				local function paint(v,instant)
+					local enabled=v==true
+					if value==enabled then return end
+					value=enabled
+					local duration=instant and 0 or .20
+					animate(trackSwitch,duration,{BackgroundColor3=enabled and accent or inactive},instant)
+					animate(knob,duration,{Position=UDim2.fromOffset(enabled and 22 or 3,3)},instant)
+					animate(activeTint,duration,{BackgroundTransparency=enabled and .71 or 1},instant)
+					animate(activeMark,duration,{
+						Size=UDim2.fromOffset(3,enabled and 27 or 0),
+						BackgroundTransparency=enabled and 0 or 1,
+					},instant)
+					animate(iconHolder,duration,{
+						BackgroundTransparency=enabled and .86 or 1,
+						BackgroundColor3=accent,
+					},instant)
+					if typeof(iconImage)=="Instance" and iconImage:IsA("ImageLabel") then
+						animate(iconImage,duration,{ImageColor3=enabled and accent or muted},instant)
+					end
+				end
+				function rowAPI.Set(v)
+					if value~=(v==true) then paint(v) end
+					if rowAPI.SetMode then rowAPI.SetMode(opt.choiceIndex) end
+					if updateSummary then updateSummary() end
+				end
+				function rowAPI.SetLocked(v)
+					rowAPI.locked=v==true
+					name.TextColor3=rowAPI.locked and muted or white
+					trackSwitch.BackgroundTransparency=rowAPI.locked and 0.5 or 0
+					knob.BackgroundTransparency=rowAPI.locked and 0.5 or 0
+				end
+				function rowAPI.SetStatus(t,color)
+					rowAPI.status=t
+					rowAPI.statusColor=color
+				end
+				function rowAPI.Toggle()
+					if rowAPI.locked then return end
+					local nextValue=not value
+					paint(nextValue)
+					setOptions({[opt.id]=nextValue})
+					local state=G.Stat[opt.id]
+					if nextValue and state and state.ok==false and not Active[opt.id] then
+						toast(state.err or "Alteração não confirmada",C.Warn)
+					end
+					if updateSummary then updateSummary() end
+				end
+				rowAPI.SetLocked(opt.locked)
+				paint(Active[opt.id] and not rowAPI.locked,true)
+				switchHit.Activated:Connect(rowAPI.Toggle)
+				titleButton.Activated:Connect(function()
+					if opt.choices then openModes(opt,rowAPI) else rowAPI.Toggle() end
+				end)
+				if opt.choices then modeChip(titleButton,name,opt,rowAPI) end
+				sec.rows[#sec.rows+1]=rowAPI
+				entries[#entries+1]={opt=opt,api=rowAPI,section=sec}
+				G.registerRow(opt.id,rowAPI)
+			end
+		end
+		group.Size=UDim2.new(1,-2,0,#sec.rows*itemH)
+	end
 
-    updateSummary=function()
-        local total=0
-        local counts={0,0,0}
-        for _,entry in ipairs(entries) do
-            if Active[entry.opt.id] and not entry.opt.locked then
-                total+=1
-                for n,sec in ipairs(sections) do
-                    if entry.section==sec then counts[n]+=1;break end
-                end
-            end
-        end
-        activeText.Text=tostring(total)..tr(total==1 and " ativo" or " ativos"," active")
-        if statusDot.BackgroundColor3~=(total>0 and accent or faint) then
-            animate(statusDot,.17,{BackgroundColor3=total>0 and accent or faint})
-        end
-        for n,sec in ipairs(sections) do
-            sec.mini.Text=counts[n]>0 and (counts[n]..tr(counts[n]==1 and " ativo" or " ativos"," active")) or ""
-        end
-    end
+	updateSummary=function()
+		local total=0
+		local counts={0,0,0}
+		for _,entry in ipairs(entries) do
+			if Active[entry.opt.id] and not entry.opt.locked then
+				total+=1
+				for n,sec in ipairs(sections) do
+					if entry.section==sec then counts[n]+=1;break end
+				end
+			end
+		end
+		activeText.Text=tostring(total)..tr(total==1 and " ativo" or " ativos"," active")
+		if statusDot.BackgroundColor3~=(total>0 and accent or faint) then
+			animate(statusDot,.17,{BackgroundColor3=total>0 and accent or faint})
+		end
+		for n,sec in ipairs(sections) do
+			sec.mini.Text=counts[n]>0 and (counts[n]..tr(counts[n]==1 and " ativo" or " ativos"," active")) or ""
+		end
+	end
 
-    local bodyPadding=body:FindFirstChildOfClass("UIPadding")
+	local bodyPadding=body:FindFirstChildOfClass("UIPadding")
 
-    local layoutVersion=0
-    updateLayout=function(transition)
-        layoutVersion+=1
-        local version=layoutVersion
-        local width,_,factor,physical=Ext.panelMetrics(body,bodyPadding)
-        if not width then return end
-        zoom.Scale=factor
-        local two=width>=700 and physical>=630
-        local inset=touch and 10 or 14
-        local y=88
-        local smooth=transition==true and not Prefs.reduceMotion and not G.performanceReduceMotion
-        local duration=smooth and .24 or 0
-        for _,sec in ipairs(sections) do
-            sec.mobile=not two
-            sec.arrow.Visible=not two
-            sec.mini.Visible=not two
-            local expanded=two or sec.category.open
-            sec.frame.BackgroundColor3=cardSurface
-            sec.group.BackgroundColor3=cardSurface
-            sec.frame.BackgroundTransparency=two and 1 or cardAlpha
-            sec.sectionEdge.Enabled=not two
-            sec.group.BackgroundTransparency=two and cardAlpha or 1
-            sec.groupEdge.Enabled=two
-            sec.group.ClipsDescendants=not two
-            local rowsH=expanded and #sec.rows*itemH or 0
-            sec.targetHeight=catH+rowsH
-            if expanded then sec.group.Visible=true end
-            -- UDim2 relativo impede que as colunas ultrapassem a borda do root.
-            local colScale=two and .5 or 1
-            local colOffset=two and -(inset+gap/2) or -2*inset
-            local rowWidth=colScale*width+colOffset-2
-            for _,api in ipairs(sec.rows) do
-                if api.Fit then api.Fit(rowWidth) end
-            end
-            animate(sec.frame,duration,{Size=UDim2.new(colScale,colOffset,0,sec.targetHeight)},not smooth)
-            local groupTween=animate(sec.group,duration,{Size=UDim2.new(1,-2,0,rowsH)},not smooth)
-            animate(sec.arrow,.19,{Rotation=sec.category.open and 180 or 0},not smooth)
-            if not expanded then
-                if groupTween then
-                    groupTween.Completed:Once(function(state)
-                        if version==layoutVersion and state==Enum.PlaybackState.Completed and not sec.category.open and not two then
-                            sec.group.Visible=false
-                        end
-                    end)
-                else
-                    sec.group.Visible=false
-                end
-            end
-        end
-        if two then
-            animate(sections[1].frame,duration,{Position=UDim2.fromOffset(inset,y)},not smooth)
-            animate(sections[2].frame,duration,{Position=UDim2.new(.5,gap/2,0,y)},not smooth)
-            animate(sections[3].frame,duration,{Position=UDim2.fromOffset(inset,y+sections[1].targetHeight+gap)},not smooth)
-            y+=math.max(sections[1].targetHeight+gap+sections[3].targetHeight,sections[2].targetHeight)
-        else
-            for _,sec in ipairs(sections) do
-                animate(sec.frame,duration,{Position=UDim2.fromOffset(inset,y)},not smooth)
-                y+=sec.targetHeight+gap
-            end
-            y-=gap
-        end
-        animate(root,duration,{Size=UDim2.fromOffset(width,y+18)},not smooth)
-        animate(host,duration,{Size=UDim2.fromOffset(math.floor(width*factor),math.ceil((y+18)*factor))},not smooth)
-    end
-    track(body:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() updateLayout(false) end))
-    if bodyPadding then
-        track(bodyPadding:GetPropertyChangedSignal("PaddingLeft"):Connect(function() updateLayout(false) end))
-        track(bodyPadding:GetPropertyChangedSignal("PaddingRight"):Connect(function() updateLayout(false) end))
-    end
-    track(G.FitScale:GetPropertyChangedSignal("Scale"):Connect(function() updateLayout(false) end))
+	local layoutVersion=0
+	updateLayout=function(transition)
+		layoutVersion+=1
+		local version=layoutVersion
+		local width,_,factor,physical=Ext.panelMetrics(body,bodyPadding)
+		if not width then return end
+		zoom.Scale=factor
+		local two=width>=700 and physical>=630
+		local inset=touch and 10 or 14
+		local y=88
+		local smooth=transition==true and not Prefs.reduceMotion and not G.performanceReduceMotion
+		local duration=smooth and .24 or 0
+		for _,sec in ipairs(sections) do
+			sec.mobile=not two
+			sec.arrow.Visible=not two
+			sec.mini.Visible=not two
+			local expanded=two or sec.category.open
+			sec.frame.BackgroundColor3=cardSurface
+			sec.group.BackgroundColor3=cardSurface
+			sec.frame.BackgroundTransparency=two and 1 or cardAlpha
+			sec.sectionEdge.Enabled=not two
+			sec.group.BackgroundTransparency=two and cardAlpha or 1
+			sec.groupEdge.Enabled=two
+			sec.group.ClipsDescendants=not two
+			local rowsH=expanded and #sec.rows*itemH or 0
+			sec.targetHeight=catH+rowsH
+			if expanded then sec.group.Visible=true end
+			local colScale=two and .5 or 1
+			local colOffset=two and -(inset+gap/2) or -2*inset
+			local rowWidth=colScale*width+colOffset-2
+			for _,api in ipairs(sec.rows) do
+				if api.Fit then api.Fit(rowWidth) end
+			end
+			animate(sec.frame,duration,{Size=UDim2.new(colScale,colOffset,0,sec.targetHeight)},not smooth)
+			local groupTween=animate(sec.group,duration,{Size=UDim2.new(1,-2,0,rowsH)},not smooth)
+			animate(sec.arrow,.19,{Rotation=sec.category.open and 180 or 0},not smooth)
+			if not expanded then
+				if groupTween then
+					groupTween.Completed:Once(function(state)
+						if version==layoutVersion and state==Enum.PlaybackState.Completed and not sec.category.open and not two then
+							sec.group.Visible=false
+						end
+					end)
+				else
+					sec.group.Visible=false
+				end
+			end
+		end
+		if two then
+			animate(sections[1].frame,duration,{Position=UDim2.fromOffset(inset,y)},not smooth)
+			animate(sections[2].frame,duration,{Position=UDim2.new(.5,gap/2,0,y)},not smooth)
+			animate(sections[3].frame,duration,{Position=UDim2.fromOffset(inset,y+sections[1].targetHeight+gap)},not smooth)
+			y+=math.max(sections[1].targetHeight+gap+sections[3].targetHeight,sections[2].targetHeight)
+		else
+			for _,sec in ipairs(sections) do
+				animate(sec.frame,duration,{Position=UDim2.fromOffset(inset,y)},not smooth)
+				y+=sec.targetHeight+gap
+			end
+			y-=gap
+		end
+		animate(root,duration,{Size=UDim2.fromOffset(width,y+18)},not smooth)
+		animate(host,duration,{Size=UDim2.fromOffset(math.floor(width*factor),math.ceil((y+18)*factor))},not smooth)
+	end
+	track(body:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() updateLayout(false) end))
+	if bodyPadding then
+		track(bodyPadding:GetPropertyChangedSignal("PaddingLeft"):Connect(function() updateLayout(false) end))
+		track(bodyPadding:GetPropertyChangedSignal("PaddingRight"):Connect(function() updateLayout(false) end))
+	end
+	track(G.FitScale:GetPropertyChangedSignal("Scale"):Connect(function() updateLayout(false) end))
 
-    -- A camada de seleção fica por cima da rolagem e usa coordenadas locais da página.
-    local page=G.Pages[G.TI.universal]
-    local shade=frame(page,"PowersModalBackdrop",UDim2.new(),UDim2.fromScale(1,1),dark:Lerp(C.Black,.6),nil,70)
-    shade.Visible=false
-    shade.Active=true
-    local dismiss=click(shade,"",UDim2.new(),UDim2.fromScale(1,1),nil,nil,71)
-    local layer=frame(shade,"ModeLayer",UDim2.new(),UDim2.fromScale(1,1),surface,nil,72)
-    layer.BackgroundTransparency=1
-    local layerScale=make("UIScale",{Scale=1,Parent=layer})
-    local popup=make("CanvasGroup",{Name="PowersModal",BackgroundColor3=surface,Active=true,
-        BorderSizePixel=0,GroupTransparency=0,ZIndex=72,Parent=layer},{corner(12),stroke(line:Lerp(white,.12),1,.2)})
-    local popupScale=make("UIScale",{Scale=1,Parent=popup})
-    local canFade=popup:IsA("CanvasGroup")
-    local header=label(popup,"",UDim2.fromOffset(15,0),UDim2.new(1,-145,0,48),F.Bold,15,white,74)
-    Ext.fitCaption(header,11)
-    local countLabel=label(popup,"",UDim2.new(1,-123,0,0),UDim2.fromOffset(75,48),F.Semi,11,muted,74)
-    countLabel.TextXAlignment=Enum.TextXAlignment.Right
-    local closeButton=click(popup,"×",UDim2.new(1,-45,0,1),UDim2.fromOffset(44,44),nil,nil,76)
-    closeButton.TextSize=23
-    closeButton.TextColor3=muted
-    divider(popup,47,74)
-    local modePane=make("ScrollingFrame",{Name="ModeOptions",Position=UDim2.fromOffset(7,54),
-        Size=UDim2.new(1,-14,1,-61),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,
-        ScrollBarImageColor3=accent,ScrollingDirection=Enum.ScrollingDirection.Y,CanvasSize=UDim2.new(),
-        ClipsDescendants=true,ZIndex=73,Visible=false,Parent=popup})
-    local owner,updatePanel
-    local generation=0
-    local function closeModal(instant)
-        if not owner then return end
-        generation+=1
-        local ticket=generation
-        if owner then owner.Opened(false);owner=nil end
-        updatePanel=nil
-        local function finish()
-            if not Destroyed and generation==ticket then
-                shade.Visible=false
-                modePane.Visible=false
-                modePane:ClearAllChildren()
-            end
-        end
-        if instant or Prefs.reduceMotion or G.performanceReduceMotion or not G.isOpen or not Gui.Enabled then
-            finish()
-        else
-            animate(shade,.11,{BackgroundTransparency=1})
-            if canFade then animate(popup,.11,{GroupTransparency=1}) end
-            animate(popupScale,.11,{Scale=.975})
-            G.delay(.12,finish)
-        end
-    end
-    local function metrics()
-        local scale=math.max(.01,G.FitScale.Scale)
-        local w,h=page.AbsoluteSize.X/scale,page.AbsoluteSize.Y/scale
-        local factor=touch and math.max(1,math.min(.88/scale,w/306,h/218)) or 1
-        layerScale.Scale=factor
-        w,h=math.floor(w/factor),math.floor(h/factor)
-        layer.Size=UDim2.fromOffset(w,h)
-        return w,h,scale*factor
-    end
-    local function present(layout,anchor)
-        if owner then closeModal(true) end
-        generation+=1
-        owner,updatePanel=anchor,layout
-        modePane.Visible=true
-        if owner then owner.Opened(true) end
-        local smooth=G.isOpen and Gui.Enabled and not (Prefs.reduceMotion or G.performanceReduceMotion)
-        local opacity=.84
-        popupScale.Scale=smooth and .975 or 1
-        if canFade then popup.GroupTransparency=smooth and 1 or 0 end
-        shade.BackgroundTransparency=smooth and 1 or opacity
-        shade.Visible=true
-        layout(metrics())
-        animate(shade,.15,{BackgroundTransparency=opacity},not smooth)
-        if canFade then animate(popup,.15,{GroupTransparency=0},not smooth) end
-        animate(popupScale,.15,{Scale=1},not smooth)
-    end
-    local function resizePanel()
-        if updatePanel and not Destroyed then updatePanel(metrics()) end
-    end
-    dismiss.Activated:Connect(function() closeModal() end)
-    closeButton.Activated:Connect(function() closeModal() end)
-    for _,object in ipairs({host,page,Root}) do
-        track(object:GetPropertyChangedSignal("Visible"):Connect(function()
-            if not object.Visible then closeModal(true) end
-        end))
-    end
-    track(Gui:GetPropertyChangedSignal("Enabled"):Connect(function() if not Gui.Enabled then closeModal(true) end end))
-    track(page:GetPropertyChangedSignal("AbsoluteSize"):Connect(resizePanel))
-    track(G.FitScale:GetPropertyChangedSignal("Scale"):Connect(resizePanel))
-    track(body:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
-        if owner then closeModal(true) end
-    end))
-    track(UserInputService.InputBegan:Connect(function(input)
-        if owner and input.KeyCode==Enum.KeyCode.Escape and not UserInputService:GetFocusedTextBox() then closeModal() end
-    end))
+	local page=G.Pages[G.TI.universal]
+	local shade=frame(page,"PowersModalBackdrop",UDim2.new(),UDim2.fromScale(1,1),dark:Lerp(C.Black,.6),nil,70)
+	shade.Visible=false
+	shade.Active=true
+	local dismiss=click(shade,"",UDim2.new(),UDim2.fromScale(1,1),nil,nil,71)
+	local layer=frame(shade,"ModeLayer",UDim2.new(),UDim2.fromScale(1,1),surface,nil,72)
+	layer.BackgroundTransparency=1
+	local layerScale=make("UIScale",{Scale=1,Parent=layer})
+	local popup=make("CanvasGroup",{Name="PowersModal",BackgroundColor3=surface,Active=true,
+		BorderSizePixel=0,GroupTransparency=0,ZIndex=72,Parent=layer},{corner(12),stroke(line:Lerp(white,.12),1,.2)})
+	local popupScale=make("UIScale",{Scale=1,Parent=popup})
+	local canFade=popup:IsA("CanvasGroup")
+	local header=label(popup,"",UDim2.fromOffset(15,0),UDim2.new(1,-145,0,48),F.Bold,15,white,74)
+	Ext.fitCaption(header,11)
+	local countLabel=label(popup,"",UDim2.new(1,-123,0,0),UDim2.fromOffset(75,48),F.Semi,11,muted,74)
+	countLabel.TextXAlignment=Enum.TextXAlignment.Right
+	local closeButton=click(popup,"×",UDim2.new(1,-45,0,1),UDim2.fromOffset(44,44),nil,nil,76)
+	closeButton.TextSize=23
+	closeButton.TextColor3=muted
+	divider(popup,47,74)
+	local modePane=make("ScrollingFrame",{Name="ModeOptions",Position=UDim2.fromOffset(7,54),
+		Size=UDim2.new(1,-14,1,-61),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,
+		ScrollBarImageColor3=accent,ScrollingDirection=Enum.ScrollingDirection.Y,CanvasSize=UDim2.new(),
+		ClipsDescendants=true,ZIndex=73,Visible=false,Parent=popup})
+	local owner,updatePanel
+	local generation=0
+	local function closeModal(instant)
+		if not owner then return end
+		generation+=1
+		local ticket=generation
+		if owner then owner.Opened(false);owner=nil end
+		updatePanel=nil
+		local function finish()
+			if not Destroyed and generation==ticket then
+				shade.Visible=false
+				modePane.Visible=false
+				modePane:ClearAllChildren()
+			end
+		end
+		if instant or Prefs.reduceMotion or G.performanceReduceMotion or not G.isOpen or not Gui.Enabled then
+			finish()
+		else
+			animate(shade,.11,{BackgroundTransparency=1})
+			if canFade then animate(popup,.11,{GroupTransparency=1}) end
+			animate(popupScale,.11,{Scale=.975})
+			G.delay(.12,finish)
+		end
+	end
+	local function metrics()
+		local scale=math.max(.01,G.FitScale.Scale)
+		local w,h=page.AbsoluteSize.X/scale,page.AbsoluteSize.Y/scale
+		local factor=touch and math.max(1,math.min(.88/scale,w/306,h/218)) or 1
+		layerScale.Scale=factor
+		w,h=math.floor(w/factor),math.floor(h/factor)
+		layer.Size=UDim2.fromOffset(w,h)
+		return w,h,scale*factor
+	end
+	local function present(layout,anchor)
+		if owner then closeModal(true) end
+		generation+=1
+		owner,updatePanel=anchor,layout
+		modePane.Visible=true
+		if owner then owner.Opened(true) end
+		local smooth=G.isOpen and Gui.Enabled and not (Prefs.reduceMotion or G.performanceReduceMotion)
+		local opacity=.84
+		popupScale.Scale=smooth and .975 or 1
+		if canFade then popup.GroupTransparency=smooth and 1 or 0 end
+		shade.BackgroundTransparency=smooth and 1 or opacity
+		shade.Visible=true
+		layout(metrics())
+		animate(shade,.15,{BackgroundTransparency=opacity},not smooth)
+		if canFade then animate(popup,.15,{GroupTransparency=0},not smooth) end
+		animate(popupScale,.15,{Scale=1},not smooth)
+	end
+	local function resizePanel()
+		if updatePanel and not Destroyed then updatePanel(metrics()) end
+	end
+	dismiss.Activated:Connect(function() closeModal() end)
+	closeButton.Activated:Connect(function() closeModal() end)
+	for _,object in ipairs({host,page,Root}) do
+		track(object:GetPropertyChangedSignal("Visible"):Connect(function()
+			if not object.Visible then closeModal(true) end
+		end))
+	end
+	track(Gui:GetPropertyChangedSignal("Enabled"):Connect(function() if not Gui.Enabled then closeModal(true) end end))
+	track(page:GetPropertyChangedSignal("AbsoluteSize"):Connect(resizePanel))
+	track(G.FitScale:GetPropertyChangedSignal("Scale"):Connect(resizePanel))
+	track(body:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+		if owner then closeModal(true) end
+	end))
+	track(UserInputService.InputBegan:Connect(function(input)
+		if owner and input.KeyCode==Enum.KeyCode.Escape and not UserInputService:GetFocusedTextBox() then closeModal() end
+	end))
 
-    local describe
-    do
-        local hints={
-            pw_god={ForceField="Campo de força local", Health="Recupera vida", Hybrid="Combina as proteções",
-                ["Infinite Health"]="Eleva a vida máxima", ["HealthChanged Recovery"]="Reage à perda de vida",
-                ["Disable Dead State"]="Desativa o estado de morte", ["Joint Protection"]="Preserva articulações",
-                ["Physics Protection"]="Limita a velocidade", ["Touch Guard"]="Contato entre peças"},
-            pw_invisibility={["Void Proxy"]="Cópia local e deslocamento", ["Far Proxy"]="Cópia local distante",
-                ["Seat Weld"]="Vínculo com assento", Position="Ajuste de posição", Physics="Movimento físico",
-                ["Sleep Desync"]="Repouso experimental", ["Sender Rate"]="Taxa de envio experimental",
-                ["Bandwidth Limit"]="Limite de banda experimental", ["Origin Lock"]="Origem experimental",
-                ["WorldStep Pulse"]="Pulso de simulação"},
-            pw_ragdoll={Structural="Verifica as articulações"},
-            pw_trip={Stability="Amortece a rotação"},
-            pw_fall={Clamp="Limita a queda",Soft="Desacelera aos poucos",Predictive="Estima a distância do chão"},
-            pw_void={Checkpoint="Último piso estável",Predictive="Antecipa a queda",Emergency="Plataforma temporária"},
-            pw_knock={Linear="Movimento horizontal",Angular="Rotação",Hybrid="Movimento e rotação",
-                Resistance="Suaviza impulsos",Adaptive="Combina limites e suavização"},
-            pw_stun={PlatformStand="Libera a postura",State="Recupera o estado",Hybrid="Postura e estado",Mobility="Caminhada e salto"},
-            pw_freeze={Root="Peça central",Character="Partes do personagem",Mobility="Velocidade de caminhada",Hybrid="Corpo e mobilidade"},
-            mv_noclip={Physics="A cada simulação",Events="Quando a colisão muda",Hybrid="Simulação e eventos"}
-        }
-        local shared={State="Bloqueia o estado",Recover="Recupera a postura",Hybrid="Bloqueia e recupera"}
-        describe=function(id,key) return (hints[id] and hints[id][key]) or shared[key] end
-    end
-    openModes=function(opt,api)
-        if Destroyed or api.locked or not api.chip or not opt.choices or #opt.choices==0 then return end
-        if owner then closeModal(true) end
-        modePane:ClearAllChildren()
-        local choices=opt.choices
-        local total=#choices
-        header.Text=opt.title
-        countLabel.Text=tostring(total)..tr(" modos"," modes")
-        local options={}
-        local cell=touch and 59 or 53
-        local function place(w,h,scale)
-            local columns=total>5 and w>=456 and 2 or 1
-            local rows=math.ceil(total/columns)
-            local ww=math.min(math.max(1,w-16),columns==2 and 500 or (touch and 318 or 274))
-            local hh=math.min(math.max(1,h-16),61+rows*cell)
-            local pos=api.chip.AbsolutePosition-page.AbsolutePosition
-            local x=(pos.X+api.chip.AbsoluteSize.X)/scale-ww
-            local y=(pos.Y+api.chip.AbsoluteSize.Y)/scale+6
-            local above=pos.Y/scale-6-hh
-            if y+hh>h-8 then y=above>=8 and above or (h-hh)/2 end
-            if touch and w<456 then x=(w-ww)/2;y=h-hh-8 end
-            popup.AnchorPoint=Vector2.zero
-            popup.Position=UDim2.fromOffset(math.clamp(x,8,math.max(8,w-ww-8)),math.clamp(y,8,math.max(8,h-hh-8)))
-            popup.Size=UDim2.fromOffset(ww,hh)
-            local colW=math.floor((ww-18)/columns)
-            for i,b in ipairs(options) do
-                b.Position=UDim2.fromOffset(((i-1)%columns)*colW+2,math.floor((i-1)/columns)*cell+2)
-                b.Size=UDim2.fromOffset(colW-4,cell-4)
-            end
-            modePane.CanvasSize=UDim2.fromOffset(0,rows*cell)
-            local focus=math.floor(((opt.choiceIndex or 1)-1)/columns)*cell
-            local room=math.max(1,hh-61)
-            modePane.CanvasPosition=Vector2.new(0,math.clamp(focus-math.floor((room-cell)/2),0,math.max(0,rows*cell-room)))
-        end
-        for i,choice in ipairs(choices) do
-            local chosen=opt.choiceIndex==i
-            local fill=chosen and surface2:Lerp(accent,.18) or surface
-            local button=click(modePane,"",nil,nil,fill,7,74)
-            button.Name="Choice_"..i
-            options[i]=button
-            local hint=Prefs.lang~="en" and describe(opt.id,choice)
-            local title=label(button,tostring(choice),UDim2.fromOffset(11,hint and 3 or 0),
-                UDim2.new(1,-40,hint and 0 or 1,hint and 23 or 0),F.Semi,14,chosen and accent or white,75)
-            Ext.fitCaption(title,10)
-            if hint then
-                local help=label(button,hint,UDim2.fromOffset(11,25),UDim2.new(1,-22,1,-29),F.Reg,11,muted,75)
-                Ext.fitCaption(help,10)
-            end
-            if chosen then
-                stroke(accent,1,.5).Parent=button
-                glyph(button,"Check",UDim2.new(1,-18,.5,0),accent,76)
-            elseif not touch then hoverTint(button,fill) end
-            button.Activated:Connect(function()
-                if owner~=api or options[i]~=button or api.locked or not button.Parent then return end
-                closeModal()
-                if opt.choiceIndex~=i and setChoice(opt,choice) and scheduleSave then scheduleSave() end
-            end)
-        end
-        present(place,api)
-    end
+	local describe
+	do
+		local hints={
+			pw_god={ForceField="Campo de força local", Health="Recupera vida", Hybrid="Combina as proteções",
+				["Infinite Health"]="Eleva a vida máxima", ["HealthChanged Recovery"]="Reage à perda de vida",
+				["Disable Dead State"]="Desativa o estado de morte", ["Joint Protection"]="Preserva articulações",
+				["Physics Protection"]="Limita a velocidade", ["Touch Guard"]="Contato entre peças"},
+			pw_invisibility={["Void Proxy"]="Cópia local e deslocamento", ["Far Proxy"]="Cópia local distante",
+				["Seat Weld"]="Vínculo com assento", Position="Ajuste de posição", Physics="Movimento físico",
+				["Sleep Desync"]="Repouso experimental", ["Sender Rate"]="Taxa de envio experimental",
+				["Bandwidth Limit"]="Limite de banda experimental", ["Origin Lock"]="Origem experimental",
+				["WorldStep Pulse"]="Pulso de simulação"},
+			pw_ragdoll={Structural="Verifica as articulações"},
+			pw_trip={Stability="Amortece a rotação"},
+			pw_fall={Clamp="Limita a queda",Soft="Desacelera aos poucos",Predictive="Estima a distância do chão"},
+			pw_void={Checkpoint="Último piso estável",Predictive="Antecipa a queda",Emergency="Plataforma temporária"},
+			pw_knock={Linear="Movimento horizontal",Angular="Rotação",Hybrid="Movimento e rotação",
+				Resistance="Suaviza impulsos",Adaptive="Combina limites e suavização"},
+			pw_stun={PlatformStand="Libera a postura",State="Recupera o estado",Hybrid="Postura e estado",Mobility="Caminhada e salto"},
+			pw_freeze={Root="Peça central",Character="Partes do personagem",Mobility="Velocidade de caminhada",Hybrid="Corpo e mobilidade"},
+			mv_noclip={Physics="A cada simulação",Events="Quando a colisão muda",Hybrid="Simulação e eventos"}
+		}
+		local shared={State="Bloqueia o estado",Recover="Recupera a postura",Hybrid="Bloqueia e recupera"}
+		describe=function(id,key) return (hints[id] and hints[id][key]) or shared[key] end
+	end
+	openModes=function(opt,api)
+		if Destroyed or api.locked or not api.chip or not opt.choices or #opt.choices==0 then return end
+		if owner then closeModal(true) end
+		modePane:ClearAllChildren()
+		local choices=opt.choices
+		local total=#choices
+		header.Text=opt.title
+		countLabel.Text=tostring(total)..tr(" modos"," modes")
+		local options={}
+		local cell=touch and 59 or 53
+		local function place(w,h,scale)
+			local columns=total>5 and w>=456 and 2 or 1
+			local rows=math.ceil(total/columns)
+			local ww=math.min(math.max(1,w-16),columns==2 and 500 or (touch and 318 or 274))
+			local hh=math.min(math.max(1,h-16),61+rows*cell)
+			local pos=api.chip.AbsolutePosition-page.AbsolutePosition
+			local x=(pos.X+api.chip.AbsoluteSize.X)/scale-ww
+			local y=(pos.Y+api.chip.AbsoluteSize.Y)/scale+6
+			local above=pos.Y/scale-6-hh
+			if y+hh>h-8 then y=above>=8 and above or (h-hh)/2 end
+			if touch and w<456 then x=(w-ww)/2;y=h-hh-8 end
+			popup.AnchorPoint=Vector2.zero
+			popup.Position=UDim2.fromOffset(math.clamp(x,8,math.max(8,w-ww-8)),math.clamp(y,8,math.max(8,h-hh-8)))
+			popup.Size=UDim2.fromOffset(ww,hh)
+			local colW=math.floor((ww-18)/columns)
+			for i,b in ipairs(options) do
+				b.Position=UDim2.fromOffset(((i-1)%columns)*colW+2,math.floor((i-1)/columns)*cell+2)
+				b.Size=UDim2.fromOffset(colW-4,cell-4)
+			end
+			modePane.CanvasSize=UDim2.fromOffset(0,rows*cell)
+			local focus=math.floor(((opt.choiceIndex or 1)-1)/columns)*cell
+			local room=math.max(1,hh-61)
+			modePane.CanvasPosition=Vector2.new(0,math.clamp(focus-math.floor((room-cell)/2),0,math.max(0,rows*cell-room)))
+		end
+		for i,choice in ipairs(choices) do
+			local chosen=opt.choiceIndex==i
+			local fill=chosen and surface2:Lerp(accent,.18) or surface
+			local button=click(modePane,"",nil,nil,fill,7,74)
+			button.Name="Choice_"..i
+			options[i]=button
+			local hint=Prefs.lang~="en" and describe(opt.id,choice)
+			local title=label(button,tostring(choice),UDim2.fromOffset(11,hint and 3 or 0),
+				UDim2.new(1,-40,hint and 0 or 1,hint and 23 or 0),F.Semi,14,chosen and accent or white,75)
+			Ext.fitCaption(title,10)
+			if hint then
+				local help=label(button,hint,UDim2.fromOffset(11,25),UDim2.new(1,-22,1,-29),F.Reg,11,muted,75)
+				Ext.fitCaption(help,10)
+			end
+			if chosen then
+				stroke(accent,1,.5).Parent=button
+				glyph(button,"Check",UDim2.new(1,-18,.5,0),accent,76)
+			elseif not touch then hoverTint(button,fill) end
+			button.Activated:Connect(function()
+				if owner~=api or options[i]~=button or api.locked or not button.Parent then return end
+				closeModal()
+				if opt.choiceIndex~=i and setChoice(opt,choice) and scheduleSave then scheduleSave() end
+			end)
+		end
+		present(place,api)
+	end
 
-    updateSummary()
-    updateLayout()
+	updateSummary()
+	updateLayout()
 end
 
--- Tamanho útil em unidades de layout e largura final em pixels.
 function Ext.panelMetrics(body,padding)
-    local scale=math.max(.01,G.FitScale.Scale)
-    local w,h=body.AbsoluteSize.X/scale,body.AbsoluteSize.Y/scale
-    if padding then
-        local l,r,t,b=padding.PaddingLeft,padding.PaddingRight,padding.PaddingTop,padding.PaddingBottom
-        w=w*(1-l.Scale-r.Scale)-l.Offset-r.Offset
-        h=h*(1-t.Scale-b.Scale)-t.Offset-b.Offset
-    end
-    w=math.floor(w)-body.ScrollBarThickness-6
-    h=math.floor(h)-4
-    if w<10 or h<10 then return nil end
-    local factor=Env.touch and math.max(1,math.min(.88/scale,w/348)) or 1
-    return math.floor(w/factor),math.floor(h/factor),factor,w*scale
+	local scale=math.max(.01,G.FitScale.Scale)
+	local w,h=body.AbsoluteSize.X/scale,body.AbsoluteSize.Y/scale
+	if padding then
+		local l,r,t,b=padding.PaddingLeft,padding.PaddingRight,padding.PaddingTop,padding.PaddingBottom
+		w=w*(1-l.Scale-r.Scale)-l.Offset-r.Offset
+		h=h*(1-t.Scale-b.Scale)-t.Offset-b.Offset
+	end
+	w=math.floor(w)-body.ScrollBarThickness-6
+	h=math.floor(h)-4
+	if w<10 or h<10 then return nil end
+	local factor=Env.touch and math.max(1,math.min(.88/scale,w/348)) or 1
+	return math.floor(w/factor),math.floor(h/factor),factor,w*scale
 end
--- O contêiner reserva a altura em pixels da página e esconde seus controles juntos.
 function Ext.scaledPanel(body,name,order)
-    local host=make("Frame",{Name=name.."Host",LayoutOrder=order,Size=UDim2.fromOffset(1,1),
-        BackgroundTransparency=1,Parent=body})
-    local panel=make("Frame",{Name=name,Size=UDim2.fromOffset(1,1),BackgroundTransparency=1,Parent=host})
-    local zoom=make("UIScale",{Scale=1,Parent=panel})
-    local padding=body:FindFirstChildOfClass("UIPadding")
-    local function bind(arrange)
-        local lastWidth,lastFactor,lastPixels
-        local function layout()
-            if Destroyed or not host.Visible then return end
-            local width,_,factor,physical=Ext.panelMetrics(body,padding)
-            if not width or (width==lastWidth and factor==lastFactor and physical==lastPixels) then return end
-            zoom.Scale=factor
-            local height=arrange(width,physical)
-            panel.Size=UDim2.fromOffset(width,height)
-            host.Size=UDim2.fromOffset(math.floor(width*factor),math.ceil(height*factor))
-            lastWidth,lastFactor,lastPixels=width,factor,physical
-        end
-        track(host:GetPropertyChangedSignal("Visible"):Connect(layout))
-        track(body:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout))
-        track(G.FitScale:GetPropertyChangedSignal("Scale"):Connect(layout))
-        layout()
-    end
-    return host,panel,zoom,bind
+	local host=make("Frame",{Name=name.."Host",LayoutOrder=order,Size=UDim2.fromOffset(1,1),
+		BackgroundTransparency=1,Parent=body})
+	local panel=make("Frame",{Name=name,Size=UDim2.fromOffset(1,1),BackgroundTransparency=1,Parent=host})
+	local zoom=make("UIScale",{Scale=1,Parent=panel})
+	local padding=body:FindFirstChildOfClass("UIPadding")
+	local function bind(arrange)
+		local lastWidth,lastFactor,lastPixels
+		local function layout()
+			if Destroyed or not host.Visible then return end
+			local width,_,factor,physical=Ext.panelMetrics(body,padding)
+			if not width or (width==lastWidth and factor==lastFactor and physical==lastPixels) then return end
+			zoom.Scale=factor
+			local height=arrange(width,physical)
+			panel.Size=UDim2.fromOffset(width,height)
+			host.Size=UDim2.fromOffset(math.floor(width*factor),math.ceil(height*factor))
+			lastWidth,lastFactor,lastPixels=width,factor,physical
+		end
+		track(host:GetPropertyChangedSignal("Visible"):Connect(layout))
+		track(body:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout))
+		track(G.FitScale:GetPropertyChangedSignal("Scale"):Connect(layout))
+		layout()
+	end
+	return host,panel,zoom,bind
 end
--- Waypoints fica montada uma vez, sob demanda, como as outras páginas de Universal.
 function Ext.buildWaypoints(body,A,nextOrder)
-    local U,px=UDim2.new,UDim2.fromOffset
-    local touch=Env.touch
-    local page=G.Pages[G.TI.universal]
-    local points=Ext.waypoints
-    local cards={}
-    local selected,armed,marker,marked=points[1],nil,nil,nil
-    local render,layout
-    local function tr(pt,en)
-        return Prefs.lang=="en" and en or pt
-    end
-    local function box(parent,id,bg,radius)
-        local f=make("Frame",{Name=id,BackgroundTransparency=bg and 0 or 1,
-            BackgroundColor3=bg or C.Surface,BorderSizePixel=0,Parent=parent})
-        if radius then corner(radius).Parent=f end
-        return f
-    end
-    local function place(obj,x,y,w,h)
-        obj.Position=px(math.floor(x),math.floor(y))
-        obj.Size=px(math.max(1,math.floor(w)),math.max(1,math.floor(h)))
-    end
-    local function caption(parent,id,value,sz,font,color)
-        local t=text({Name=id,Text=value,Font=font,TextColor3=color,TextSize=sz,TextTruncate=Enum.TextTruncate.AtEnd,Parent=parent})
-        Ext.fitCaption(t,10)
-        return t
-    end
-    local function button(parent,id,value,bg,color)
-        local b=make("TextButton",{Name=id,Text=value,AutoButtonColor=false,Font=F.Bold,TextSize=14,
-            TextColor3=color,BorderSizePixel=0,BackgroundColor3=bg or C.Surface,BackgroundTransparency=bg and 0 or 1,
-            Parent=parent},{corner(9)})
-        if value~="" then Ext.fitCaption(b,11) end
-        if not touch then
-            local function shade(inside)
-                if Destroyed or not b.Parent then return end
-                local base=bg or C.Surface2
-                tween(b,.13,{BackgroundColor3=inside and base:Lerp(color,.09) or base,
-                    BackgroundTransparency=(bg or inside) and 0 or 1})
-            end
-            b.MouseEnter:Connect(function() shade(true) end)
-            b.MouseLeave:Connect(function() shade(false) end)
-        end
-        return b
-    end
-    local function field(parent,id,placeholder,left,right)
-        return make("TextBox",{Name=id,Text="",PlaceholderText=placeholder,PlaceholderColor3=C.Sub,TextColor3=C.Text,
-            Font=F.Reg,TextSize=14,TextXAlignment=Enum.TextXAlignment.Left,ClearTextOnFocus=false,
-            BackgroundColor3=C.Bg,BorderSizePixel=0,ClipsDescendants=true,Parent=parent},
-            {corner(9),stroke(C.Stroke,1,.1),pad(left,0,right,0)})
-    end
-    local function symbol(parent,key,size,tint,fallback)
-        local img=Ext.icon(parent,key,size,tint)
-        if img then return img end
-        local alt=caption(parent,"Symbol",fallback,16,F.Bold,tint)
-        alt.Size=UDim2.fromScale(1,1)
-        alt.TextXAlignment=Enum.TextXAlignment.Center
-        return alt
-    end
-    local panel=box(body,"WaypointsPage")
-    panel.LayoutOrder=nextOrder()
-    panel.Size=px(1,1)
-    local canvas=box(panel,"Content")
-    local zoom=make("UIScale",{Scale=1,Parent=canvas})
-    local banner=box(canvas,"CurrentPosition",C.Surface,14)
-    stroke(C.Stroke,1,.2).Parent=banner
-    local locator=box(banner,"LocationIcon",C.Surface2:Lerp(A,.08),10)
-    symbol(locator,"power_waypoint",touch and 29 or 25,A,"+")
-    local here=caption(banner,"Here",tr("Posição atual","Current position"),16,F.Bold,C.Text)
-    local hereXYZ=caption(banner,"CurrentXYZ","—",13,F.Semi,C.Sub)
-    local titleField=field(banner,"PointName",tr("Nome do ponto","Point name"),13,10)
-    local save=button(banner,"SavePoint","",A,C.Ink)
-    local saveLabel=caption(save,"SaveLabel","",14,F.Bold,C.Ink)
-    saveLabel.Position=px(6,0)
-    saveLabel.Size=U(1,-12,1,0)
-    saveLabel.TextXAlignment=Enum.TextXAlignment.Center
-    local heading=caption(canvas,"SavedTitle",tr("Pontos salvos","Saved points"),16,F.Bold,C.Text)
-    local counter=box(canvas,"CountBadge",C.Surface2,10)
-    local count=caption(counter,"Count","",12,F.Semi,A)
-    count.TextXAlignment=Enum.TextXAlignment.Center
-    count.Position=px(4,0)
-    count.Size=U(1,-8,1,0)
-    local search=box(canvas,"Search")
-    local query=field(search,"Query",tr("Buscar ponto","Search points"),38,36)
-    query.Size=UDim2.fromScale(1,1)
-    local glass=box(search,"SearchIcon")
-    glass.Position=U(0,9,.5,-11)
-    glass.Size=px(22,22)
-    glass.ZIndex=2
-    symbol(glass,"fling_search",17,C.Sub,"⌕")
-    local reset=button(search,"ClearQuery","×",nil,C.Sub)
-    reset.Size=U(0,40,1,0)
-    reset.Position=U(1,-40,0,0)
-    reset.ZIndex=3
-    reset.Visible=false
-    local grid=make("ScrollingFrame",{Name="WaypointList",BackgroundTransparency=1,BorderSizePixel=0,
-        CanvasSize=UDim2.new(),ScrollBarThickness=4,ScrollBarImageColor3=A,ScrollBarImageTransparency=.4,
-        ScrollingDirection=Enum.ScrollingDirection.Y,Active=true,ClipsDescendants=true,Parent=canvas})
-    local empty=box(canvas,"EmptyState",C.Surface,14)
-    stroke(C.Stroke,1,.24).Parent=empty
-    local emptyPin=box(empty,"EmptyIcon",C.Surface2,12)
-    symbol(emptyPin,"power_waypoint",26,A,"+")
-    local emptyTitle=caption(empty,"Title","",17,F.Bold,C.Text)
-    local emptySub=caption(empty,"Tip","",13,F.Reg,C.Sub)
-    emptyTitle.TextXAlignment=Enum.TextXAlignment.Center
-    emptySub.TextXAlignment=Enum.TextXAlignment.Center
+	local U,px=UDim2.new,UDim2.fromOffset
+	local touch=Env.touch
+	local page=G.Pages[G.TI.universal]
+	local points=Ext.waypoints
+	local cards={}
+	local selected,armed,marker,marked=points[1],nil,nil,nil
+	local render,layout
+	local function tr(pt,en)
+		return Prefs.lang=="en" and en or pt
+	end
+	local function box(parent,id,bg,radius)
+		local f=make("Frame",{Name=id,BackgroundTransparency=bg and 0 or 1,
+			BackgroundColor3=bg or C.Surface,BorderSizePixel=0,Parent=parent})
+		if radius then corner(radius).Parent=f end
+		return f
+	end
+	local function place(obj,x,y,w,h)
+		obj.Position=px(math.floor(x),math.floor(y))
+		obj.Size=px(math.max(1,math.floor(w)),math.max(1,math.floor(h)))
+	end
+	local function caption(parent,id,value,sz,font,color)
+		local t=text({Name=id,Text=value,Font=font,TextColor3=color,TextSize=sz,TextTruncate=Enum.TextTruncate.AtEnd,Parent=parent})
+		Ext.fitCaption(t,10)
+		return t
+	end
+	local function button(parent,id,value,bg,color)
+		local b=make("TextButton",{Name=id,Text=value,AutoButtonColor=false,Font=F.Bold,TextSize=14,
+			TextColor3=color,BorderSizePixel=0,BackgroundColor3=bg or C.Surface,BackgroundTransparency=bg and 0 or 1,
+			Parent=parent},{corner(9)})
+		if value~="" then Ext.fitCaption(b,11) end
+		if not touch then
+			local function shade(inside)
+				if Destroyed or not b.Parent then return end
+				local base=bg or C.Surface2
+				tween(b,.13,{BackgroundColor3=inside and base:Lerp(color,.09) or base,
+					BackgroundTransparency=(bg or inside) and 0 or 1})
+			end
+			b.MouseEnter:Connect(function() shade(true) end)
+			b.MouseLeave:Connect(function() shade(false) end)
+		end
+		return b
+	end
+	local function field(parent,id,placeholder,left,right)
+		return make("TextBox",{Name=id,Text="",PlaceholderText=placeholder,PlaceholderColor3=C.Sub,TextColor3=C.Text,
+			Font=F.Reg,TextSize=14,TextXAlignment=Enum.TextXAlignment.Left,ClearTextOnFocus=false,
+			BackgroundColor3=C.Bg,BorderSizePixel=0,ClipsDescendants=true,Parent=parent},
+			{corner(9),stroke(C.Stroke,1,.1),pad(left,0,right,0)})
+	end
+	local function symbol(parent,key,size,tint,fallback)
+		local img=Ext.icon(parent,key,size,tint)
+		if img then return img end
+		local alt=caption(parent,"Symbol",fallback,16,F.Bold,tint)
+		alt.Size=UDim2.fromScale(1,1)
+		alt.TextXAlignment=Enum.TextXAlignment.Center
+		return alt
+	end
+	local panel=box(body,"WaypointsPage")
+	panel.LayoutOrder=nextOrder()
+	panel.Size=px(1,1)
+	local canvas=box(panel,"Content")
+	local zoom=make("UIScale",{Scale=1,Parent=canvas})
+	local banner=box(canvas,"CurrentPosition",C.Surface,14)
+	stroke(C.Stroke,1,.2).Parent=banner
+	local locator=box(banner,"LocationIcon",C.Surface2:Lerp(A,.08),10)
+	symbol(locator,"power_waypoint",touch and 29 or 25,A,"+")
+	local here=caption(banner,"Here",tr("Posição atual","Current position"),16,F.Bold,C.Text)
+	local hereXYZ=caption(banner,"CurrentXYZ","—",13,F.Semi,C.Sub)
+	local titleField=field(banner,"PointName",tr("Nome do ponto","Point name"),13,10)
+	local save=button(banner,"SavePoint","",A,C.Ink)
+	local saveLabel=caption(save,"SaveLabel","",14,F.Bold,C.Ink)
+	saveLabel.Position=px(6,0)
+	saveLabel.Size=U(1,-12,1,0)
+	saveLabel.TextXAlignment=Enum.TextXAlignment.Center
+	local heading=caption(canvas,"SavedTitle",tr("Pontos salvos","Saved points"),16,F.Bold,C.Text)
+	local counter=box(canvas,"CountBadge",C.Surface2,10)
+	local count=caption(counter,"Count","",12,F.Semi,A)
+	count.TextXAlignment=Enum.TextXAlignment.Center
+	count.Position=px(4,0)
+	count.Size=U(1,-8,1,0)
+	local search=box(canvas,"Search")
+	local query=field(search,"Query",tr("Buscar ponto","Search points"),38,36)
+	query.Size=UDim2.fromScale(1,1)
+	local glass=box(search,"SearchIcon")
+	glass.Position=U(0,9,.5,-11)
+	glass.Size=px(22,22)
+	glass.ZIndex=2
+	symbol(glass,"fling_search",17,C.Sub,"⌕")
+	local reset=button(search,"ClearQuery","×",nil,C.Sub)
+	reset.Size=U(0,40,1,0)
+	reset.Position=U(1,-40,0,0)
+	reset.ZIndex=3
+	reset.Visible=false
+	local grid=make("ScrollingFrame",{Name="WaypointList",BackgroundTransparency=1,BorderSizePixel=0,
+		CanvasSize=UDim2.new(),ScrollBarThickness=4,ScrollBarImageColor3=A,ScrollBarImageTransparency=.4,
+		ScrollingDirection=Enum.ScrollingDirection.Y,Active=true,ClipsDescendants=true,Parent=canvas})
+	local empty=box(canvas,"EmptyState",C.Surface,14)
+	stroke(C.Stroke,1,.24).Parent=empty
+	local emptyPin=box(empty,"EmptyIcon",C.Surface2,12)
+	symbol(emptyPin,"power_waypoint",26,A,"+")
+	local emptyTitle=caption(empty,"Title","",17,F.Bold,C.Text)
+	local emptySub=caption(empty,"Tip","",13,F.Reg,C.Sub)
+	emptyTitle.TextXAlignment=Enum.TextXAlignment.Center
+	emptySub.TextXAlignment=Enum.TextXAlignment.Center
 
-    local function clearMarker()
-        if marker then marker:Destroy() end
-        marker,marked=nil,nil
-    end
-    Ext.clearWaypointMarker=clearMarker
-    local function syncMarker()
-        local v=selected
-        if marked==v and marker and marker.Parent then return end
-        clearMarker()
-        if not v then return end
-        marker=Instance.new("Attachment")
-        marker.Name="SillyWaypoint"
-        marker.Parent=Workspace.Terrain
-        marker.WorldPosition=Vector3.new(v.x,v.y+2,v.z)
-        local tag=Instance.new("BillboardGui")
-        tag.Name="SillyWaypointLabel";tag.Size=px(160,30)
-        tag.AlwaysOnTop=false;tag.MaxDistance=1000;tag.Adornee=marker;tag.Parent=marker
-        local caption=Instance.new("TextLabel")
-        caption.BackgroundTransparency=1;caption.Text=v.name;caption.Size=UDim2.fromScale(1,1)
-        caption.TextSize=15;caption.TextColor3=A;caption.TextStrokeTransparency=.25;caption.Parent=tag
-        marked=v
-    end
-    local function currentRoot()
-        local c=LocalPlayer.Character
-        local r=c and c:FindFirstChild("HumanoidRootPart")
-        if not r or not r:IsA("BasePart") then return nil end
-        local p=r.Position
-        if math.abs(p.X)<1e7 and math.abs(p.Y)<1e7 and math.abs(p.Z)<1e7 then return r end
-    end
-    local function coords(x,y,z)
-        return string.format("X  %.0f    Y  %.0f    Z  %.0f",x,y,z)
-    end
-    local previousPosition,previousReady
-    local function refreshDistances(force)
-        local r=currentRoot()
-        local pos=r and r.Position
-        if not force and previousReady and previousPosition==pos then return end
-        previousPosition,previousReady=pos,true
-        local current=pos and coords(pos.X,pos.Y,pos.Z) or tr("Aguardando personagem","Waiting for character")
-        if hereXYZ.Text~=current then hereXYZ.Text=current end
-        for _,card in ipairs(cards) do
-            if card.frame.Visible and card.point then
-                local d=pos and math.floor((pos-card.position).Magnitude+.5) or -1
-                if d~=card.last then
-                    card.last=d
-                    card.distance.Text=d<0 and "—" or (tostring(d).." studs")
-                end
-            end
-        end
-    end
-    local function active()
-        return not Destroyed and G.isOpen and Gui.Enabled and Root.Visible and page.Visible and panel.Visible and panel.Parent~=nil
-    end
-    local function visit(p)
-        if not active() or not p then return end
-        local r=currentRoot()
-        if not r or r.Anchored then toast(tr("Personagem indisponível","Character unavailable"),C.Warn);return end
-        local ok=pcall(function()
-            r.CFrame=CFrame.new(p.x,p.y,p.z)*r.CFrame.Rotation
-            r.AssemblyLinearVelocity=Vector3.zero
-        end)
-        if ok then
-            armed=nil
-            selected=p
-            syncMarker()
-            render()
-        end
-        toast(ok and tr("Posição solicitada localmente","Local move requested") or tr("Falha ao mover personagem","Could not move character"),ok and A or C.Warn)
-    end
-    local function newCard(index)
-        local f=box(grid,"Waypoint_"..index,C.Surface,13)
-        local edge=stroke(C.Stroke,1,.25)
-        edge.Parent=f
-        local focus=button(f,"SelectPoint","",nil,A)
-        local pin=box(focus,"Pin",C.Surface2,9)
-        symbol(pin,"power_waypoint",touch and 24 or 21,A,"•")
-        local title=caption(focus,"PointTitle","",16,F.Bold,C.Text)
-        local distance=caption(focus,"Distance","",13,F.Semi,A)
-        local xyz=caption(focus,"Coordinates","",12,F.Reg,C.Sub)
-        local go=button(f,"Go","",A,C.Ink)
-        local goLabel=caption(go,"GoLabel",tr("Ir","Go"),15,F.Bold,C.Ink)
-        goLabel.TextXAlignment=Enum.TextXAlignment.Center
-        goLabel.Position=px(2,0)
-        goLabel.Size=U(1,-22,1,0)
-        local function arrowPart(x,y,w,rotation)
-            local part=box(go,"Arrow",C.Ink,"full")
-            part.AnchorPoint=Vector2.new(.5,.5)
-            part.Position=U(1,x,.5,y)
-            part.Size=px(w,2)
-            part.Rotation=rotation
-        end
-        arrowPart(-20,0,13,0)
-        arrowPart(-16,-2.6,8,45)
-        arrowPart(-16,2.6,8,-45)
-        local trash=button(f,"DeletePoint","",nil,C.Warn)
-        symbol(trash,"settings_trash",touch and 21 or 18,C.Sub,"×")
-        local ask=caption(f,"Question","",14,F.Semi,C.Warn)
-        local confirm=button(f,"ConfirmDelete",tr("Excluir","Delete"),C.Warn,C.Ink)
-        local cancel=button(f,"CancelDelete",tr("Cancelar","Cancel"),C.Surface2,C.Text)
-        local card={frame=f,edge=edge,focus=focus,pin=pin,title=title,distance=distance,xyz=xyz,go=go,
-            trash=trash,ask=ask,confirm=confirm,cancel=cancel}
-        local function valid()
-            return active() and f.Visible and card.point and points[index]==card.point
-        end
-        focus.Activated:Connect(function()
-            if not valid() then return end
-            selected=card.point
-            armed=nil
-            syncMarker()
-            render()
-        end)
-        go.Activated:Connect(function()
-            if valid() and armed~=card.point then visit(card.point) end
-        end)
-        trash.Activated:Connect(function()
-            if valid() then armed=card.point;render() end
-        end)
-        cancel.Activated:Connect(function()
-            if valid() and armed==card.point then armed=nil;render() end
-        end)
-        confirm.Activated:Connect(function()
-            if not valid() or armed~=card.point then return end
-            armed=nil
-            local removed=table.remove(points,index)
-            if selected==removed then selected=points[math.min(index,#points)];syncMarker() end
-            scheduleSave()
-            render()
-        end)
-        return card
-    end
-    local columns,cardW,rowH,gap,listH=1,400,86,10,200
-    local function fitCard(card,w,h)
-        local small=w<380
-        local padX=small and 9 or 14
-        local pinSize=touch and 44 or 39
-        local trashW=touch and 54 or 44
-        local goW=small and 56 or (touch and 88 or 69)
-        local goH=touch and math.min(60,h-16) or 44
-        local goX=w-trashW-goW-9
-        local left=small and padX or (padX+pinSize+12)
-        local right=goX-11
-        place(card.focus,0,0,goX-5,h)
-        card.pin.Visible=not small
-        place(card.pin,padX,(h-pinSize)/2,pinSize,pinSize)
-        local compact=right-left<218
-        local textW=right-left
-        if compact then
-            place(card.title,left,h/2-32,textW,23)
-            place(card.distance,left,h/2-8,textW,18)
-            place(card.xyz,left,h/2+12,textW,19)
-        else
-            local distW=touch and 116 or 90
-            place(card.title,left,h/2-25,textW-distW-6,26)
-            place(card.distance,right-distW,h/2-24,distW,24)
-            place(card.xyz,left,h/2+4,textW,22)
-        end
-        card.distance.TextXAlignment=compact and Enum.TextXAlignment.Left or Enum.TextXAlignment.Right
-        place(card.go,goX,(h-goH)/2,goW,goH)
-        place(card.trash,w-trashW-3,(h-goH)/2,trashW,goH)
-        if w<430 then
-            place(card.ask,12,3,w-24,23)
-            place(card.confirm,10,29,(w-28)/2,h-36)
-            place(card.cancel,18+math.floor((w-28)/2),29,(w-28)/2,h-36)
-        else
-            local b=touch and 114 or 92
-            place(card.ask,14,0,w-2*b-44,h)
-            place(card.confirm,w-2*b-20,(h-goH)/2,b,goH)
-            place(card.cancel,w-b-12,(h-goH)/2,b,goH)
-        end
-    end
-    local folds={}
-    for plain,letters in pairs({a="ÀÁÂÃÄàáâãä",e="ÉÊÈËéêèë",i="ÍÌÎÏíìîï",o="ÓÔÕÒÖóôõòö",u="ÚÙÛÜúùûü",c="Çç"}) do
-        for ch in letters:gmatch(utf8.charpattern) do folds[ch]=plain end
-    end
-    local function normalize(s)
-        return (s:lower():gsub(utf8.charpattern,folds))
-    end
-    local function trimmed(s)
-        return s:match("^%s*(.-)%s*$")
-    end
-    render=function(reveal)
-        if Destroyed then return end
-        local n=#points
-        local term=normalize(trimmed(query.Text))
-        reset.Visible=query.Text~=""
-        saveLabel.Text=n>=32 and tr("Limite 32","Full 32") or
-            (save.Size.X.Offset<143 and tr("+  Salvar","+  Save") or tr("+  Salvar posição","+  Save position"))
-        saveLabel.TextTransparency=n>=32 and .32 or 0
-        local shown=0
-        local targetY
-        for i,p in ipairs(points) do
-            local c=cards[i]
-            if not c then c=newCard(i);cards[i]=c end
-            if c.point~=p then
-                c.point=p
-                c.title.Text=p.name
-                c.xyz.Text=coords(p.x,p.y,p.z)
-                c.position=Vector3.new(p.x,p.y,p.z)
-                c.key=normalize(p.name)
-                c.last=nil
-            end
-            c.frame.Visible=term=="" or c.key:find(term,1,true)~=nil
-            if c.frame.Visible then
-                local y=2+math.floor(shown/columns)*(rowH+gap)
-                local x=2+(shown%columns)*(cardW+gap)
-                if p==reveal then targetY=y end
-                shown+=1
-                place(c.frame,x,y,cardW,rowH)
-                if c.width~=cardW or c.height~=rowH then
-                    c.width,c.height=cardW,rowH
-                    fitCard(c,cardW,rowH)
-                end
-                local chosen=selected==p
-                local ask=armed==p
-                c.edge.Color=ask and C.Warn or (chosen and A or C.Stroke)
-                c.edge.Transparency=ask and .2 or (chosen and .38 or .25)
-                c.frame.BackgroundColor3=chosen and C.Surface:Lerp(A,.065) or C.Surface
-                c.pin.BackgroundColor3=chosen and C.Surface2:Lerp(A,.15) or C.Surface2
-                c.title.TextColor3=chosen and A or C.Text
-                c.focus.Visible=not ask
-                c.go.Visible=not ask
-                c.trash.Visible=not ask
-                c.confirm.Visible=ask
-                c.cancel.Visible=ask
-                c.ask.Visible=ask
-                if ask then c.ask.Text=tr("Excluir “","Delete “")..p.name.."”?" end
-            end
-        end
-        for i=n+1,#cards do
-            cards[i].frame.Visible=false
-            cards[i].point=nil
-        end
-        count.Text=tostring(n).." / 32"
-        local content=math.max(0,math.ceil(shown/columns)*(rowH+gap)-gap+4)
-        grid.CanvasSize=px(0,content)
-        local scroll=grid.CanvasPosition.Y
-        if targetY and (targetY<scroll or targetY+rowH>scroll+listH) then
-            scroll=math.min(targetY-2,math.max(0,targetY+rowH+2-listH))
-        end
-        grid.CanvasPosition=Vector2.new(0,math.clamp(scroll,0,math.max(0,content-listH)))
-        grid.Visible=shown>0
-        empty.Visible=shown==0
-        if shown==0 then
-            emptyTitle.Text=n==0 and tr("Seu primeiro ponto","Your first point") or tr("Nenhum ponto encontrado","No matches")
-            emptySub.Text=n==0 and tr("Salve sua posição atual para voltar com um toque.","Save your position to return with one tap.")
-                or tr("Tente outro nome ou limpe a busca.","Try another name or clear the search.")
-        end
-        refreshDistances(true)
-    end
+	local function clearMarker()
+		if marker then marker:Destroy() end
+		marker,marked=nil,nil
+	end
+	Ext.clearWaypointMarker=clearMarker
+	local function syncMarker()
+		local v=selected
+		if marked==v and marker and marker.Parent then return end
+		clearMarker()
+		if not v then return end
+		marker=Instance.new("Attachment")
+		marker.Name="SillyWaypoint"
+		marker.Parent=Workspace.Terrain
+		marker.WorldPosition=Vector3.new(v.x,v.y+2,v.z)
+		local tag=Instance.new("BillboardGui")
+		tag.Name="SillyWaypointLabel";tag.Size=px(160,30)
+		tag.AlwaysOnTop=false;tag.MaxDistance=1000;tag.Adornee=marker;tag.Parent=marker
+		local caption=Instance.new("TextLabel")
+		caption.BackgroundTransparency=1;caption.Text=v.name;caption.Size=UDim2.fromScale(1,1)
+		caption.TextSize=15;caption.TextColor3=A;caption.TextStrokeTransparency=.25;caption.Parent=tag
+		marked=v
+	end
+	local function currentRoot()
+		local c=LocalPlayer.Character
+		local r=c and c:FindFirstChild("HumanoidRootPart")
+		if not r or not r:IsA("BasePart") then return nil end
+		local p=r.Position
+		if math.abs(p.X)<1e7 and math.abs(p.Y)<1e7 and math.abs(p.Z)<1e7 then return r end
+	end
+	local function coords(x,y,z)
+		return string.format("X  %.0f    Y  %.0f    Z  %.0f",x,y,z)
+	end
+	local previousPosition,previousReady
+	local function refreshDistances(force)
+		local r=currentRoot()
+		local pos=r and r.Position
+		if not force and previousReady and previousPosition==pos then return end
+		previousPosition,previousReady=pos,true
+		local current=pos and coords(pos.X,pos.Y,pos.Z) or tr("Aguardando personagem","Waiting for character")
+		if hereXYZ.Text~=current then hereXYZ.Text=current end
+		for _,card in ipairs(cards) do
+			if card.frame.Visible and card.point then
+				local d=pos and math.floor((pos-card.position).Magnitude+.5) or -1
+				if d~=card.last then
+					card.last=d
+					card.distance.Text=d<0 and "—" or (tostring(d).." studs")
+				end
+			end
+		end
+	end
+	local function active()
+		return not Destroyed and G.isOpen and Gui.Enabled and Root.Visible and page.Visible and panel.Visible and panel.Parent~=nil
+	end
+	local function visit(p)
+		if not active() or not p then return end
+		local r=currentRoot()
+		if not r or r.Anchored then toast(tr("Personagem indisponível","Character unavailable"),C.Warn);return end
+		local ok=pcall(function()
+			r.CFrame=CFrame.new(p.x,p.y,p.z)*r.CFrame.Rotation
+			r.AssemblyLinearVelocity=Vector3.zero
+		end)
+		if ok then
+			armed=nil
+			selected=p
+			syncMarker()
+			render()
+		end
+		toast(ok and tr("Posição solicitada localmente","Local move requested") or tr("Falha ao mover personagem","Could not move character"),ok and A or C.Warn)
+	end
+	local function newCard(index)
+		local f=box(grid,"Waypoint_"..index,C.Surface,13)
+		local edge=stroke(C.Stroke,1,.25)
+		edge.Parent=f
+		local focus=button(f,"SelectPoint","",nil,A)
+		local pin=box(focus,"Pin",C.Surface2,9)
+		symbol(pin,"power_waypoint",touch and 24 or 21,A,"•")
+		local title=caption(focus,"PointTitle","",16,F.Bold,C.Text)
+		local distance=caption(focus,"Distance","",13,F.Semi,A)
+		local xyz=caption(focus,"Coordinates","",12,F.Reg,C.Sub)
+		local go=button(f,"Go","",A,C.Ink)
+		local goLabel=caption(go,"GoLabel",tr("Ir","Go"),15,F.Bold,C.Ink)
+		goLabel.TextXAlignment=Enum.TextXAlignment.Center
+		goLabel.Position=px(2,0)
+		goLabel.Size=U(1,-22,1,0)
+		local function arrowPart(x,y,w,rotation)
+			local part=box(go,"Arrow",C.Ink,"full")
+			part.AnchorPoint=Vector2.new(.5,.5)
+			part.Position=U(1,x,.5,y)
+			part.Size=px(w,2)
+			part.Rotation=rotation
+		end
+		arrowPart(-20,0,13,0)
+		arrowPart(-16,-2.6,8,45)
+		arrowPart(-16,2.6,8,-45)
+		local trash=button(f,"DeletePoint","",nil,C.Warn)
+		symbol(trash,"settings_trash",touch and 21 or 18,C.Sub,"×")
+		local ask=caption(f,"Question","",14,F.Semi,C.Warn)
+		local confirm=button(f,"ConfirmDelete",tr("Excluir","Delete"),C.Warn,C.Ink)
+		local cancel=button(f,"CancelDelete",tr("Cancelar","Cancel"),C.Surface2,C.Text)
+		local card={frame=f,edge=edge,focus=focus,pin=pin,title=title,distance=distance,xyz=xyz,go=go,
+			trash=trash,ask=ask,confirm=confirm,cancel=cancel}
+		local function valid()
+			return active() and f.Visible and card.point and points[index]==card.point
+		end
+		focus.Activated:Connect(function()
+			if not valid() then return end
+			selected=card.point
+			armed=nil
+			syncMarker()
+			render()
+		end)
+		go.Activated:Connect(function()
+			if valid() and armed~=card.point then visit(card.point) end
+		end)
+		trash.Activated:Connect(function()
+			if valid() then armed=card.point;render() end
+		end)
+		cancel.Activated:Connect(function()
+			if valid() and armed==card.point then armed=nil;render() end
+		end)
+		confirm.Activated:Connect(function()
+			if not valid() or armed~=card.point then return end
+			armed=nil
+			local removed=table.remove(points,index)
+			if selected==removed then selected=points[math.min(index,#points)];syncMarker() end
+			scheduleSave()
+			render()
+		end)
+		return card
+	end
+	local columns,cardW,rowH,gap,listH=1,400,86,10,200
+	local function fitCard(card,w,h)
+		local small=w<380
+		local padX=small and 9 or 14
+		local pinSize=touch and 44 or 39
+		local trashW=touch and 54 or 44
+		local goW=small and 56 or (touch and 88 or 69)
+		local goH=touch and math.min(60,h-16) or 44
+		local goX=w-trashW-goW-9
+		local left=small and padX or (padX+pinSize+12)
+		local right=goX-11
+		place(card.focus,0,0,goX-5,h)
+		card.pin.Visible=not small
+		place(card.pin,padX,(h-pinSize)/2,pinSize,pinSize)
+		local compact=right-left<218
+		local textW=right-left
+		if compact then
+			place(card.title,left,h/2-32,textW,23)
+			place(card.distance,left,h/2-8,textW,18)
+			place(card.xyz,left,h/2+12,textW,19)
+		else
+			local distW=touch and 116 or 90
+			place(card.title,left,h/2-25,textW-distW-6,26)
+			place(card.distance,right-distW,h/2-24,distW,24)
+			place(card.xyz,left,h/2+4,textW,22)
+		end
+		card.distance.TextXAlignment=compact and Enum.TextXAlignment.Left or Enum.TextXAlignment.Right
+		place(card.go,goX,(h-goH)/2,goW,goH)
+		place(card.trash,w-trashW-3,(h-goH)/2,trashW,goH)
+		if w<430 then
+			place(card.ask,12,3,w-24,23)
+			place(card.confirm,10,29,(w-28)/2,h-36)
+			place(card.cancel,18+math.floor((w-28)/2),29,(w-28)/2,h-36)
+		else
+			local b=touch and 114 or 92
+			place(card.ask,14,0,w-2*b-44,h)
+			place(card.confirm,w-2*b-20,(h-goH)/2,b,goH)
+			place(card.cancel,w-b-12,(h-goH)/2,b,goH)
+		end
+	end
+	local folds={}
+	for plain,letters in pairs({a="ÀÁÂÃÄàáâãä",e="ÉÊÈËéêèë",i="ÍÌÎÏíìîï",o="ÓÔÕÒÖóôõòö",u="ÚÙÛÜúùûü",c="Çç"}) do
+		for ch in letters:gmatch(utf8.charpattern) do folds[ch]=plain end
+	end
+	local function normalize(s)
+		return (s:lower():gsub(utf8.charpattern,folds))
+	end
+	local function trimmed(s)
+		return s:match("^%s*(.-)%s*$")
+	end
+	render=function(reveal)
+		if Destroyed then return end
+		local n=#points
+		local term=normalize(trimmed(query.Text))
+		reset.Visible=query.Text~=""
+		saveLabel.Text=n>=32 and tr("Limite 32","Full 32") or
+			(save.Size.X.Offset<143 and tr("+  Salvar","+  Save") or tr("+  Salvar posição","+  Save position"))
+		saveLabel.TextTransparency=n>=32 and .32 or 0
+		local shown=0
+		local targetY
+		for i,p in ipairs(points) do
+			local c=cards[i]
+			if not c then c=newCard(i);cards[i]=c end
+			if c.point~=p then
+				c.point=p
+				c.title.Text=p.name
+				c.xyz.Text=coords(p.x,p.y,p.z)
+				c.position=Vector3.new(p.x,p.y,p.z)
+				c.key=normalize(p.name)
+				c.last=nil
+			end
+			c.frame.Visible=term=="" or c.key:find(term,1,true)~=nil
+			if c.frame.Visible then
+				local y=2+math.floor(shown/columns)*(rowH+gap)
+				local x=2+(shown%columns)*(cardW+gap)
+				if p==reveal then targetY=y end
+				shown+=1
+				place(c.frame,x,y,cardW,rowH)
+				if c.width~=cardW or c.height~=rowH then
+					c.width,c.height=cardW,rowH
+					fitCard(c,cardW,rowH)
+				end
+				local chosen=selected==p
+				local ask=armed==p
+				c.edge.Color=ask and C.Warn or (chosen and A or C.Stroke)
+				c.edge.Transparency=ask and .2 or (chosen and .38 or .25)
+				c.frame.BackgroundColor3=chosen and C.Surface:Lerp(A,.065) or C.Surface
+				c.pin.BackgroundColor3=chosen and C.Surface2:Lerp(A,.15) or C.Surface2
+				c.title.TextColor3=chosen and A or C.Text
+				c.focus.Visible=not ask
+				c.go.Visible=not ask
+				c.trash.Visible=not ask
+				c.confirm.Visible=ask
+				c.cancel.Visible=ask
+				c.ask.Visible=ask
+				if ask then c.ask.Text=tr("Excluir “","Delete “")..p.name.."”?" end
+			end
+		end
+		for i=n+1,#cards do
+			cards[i].frame.Visible=false
+			cards[i].point=nil
+		end
+		count.Text=tostring(n).." / 32"
+		local content=math.max(0,math.ceil(shown/columns)*(rowH+gap)-gap+4)
+		grid.CanvasSize=px(0,content)
+		local scroll=grid.CanvasPosition.Y
+		if targetY and (targetY<scroll or targetY+rowH>scroll+listH) then
+			scroll=math.min(targetY-2,math.max(0,targetY+rowH+2-listH))
+		end
+		grid.CanvasPosition=Vector2.new(0,math.clamp(scroll,0,math.max(0,content-listH)))
+		grid.Visible=shown>0
+		empty.Visible=shown==0
+		if shown==0 then
+			emptyTitle.Text=n==0 and tr("Seu primeiro ponto","Your first point") or tr("Nenhum ponto encontrado","No matches")
+			emptySub.Text=n==0 and tr("Salve sua posição atual para voltar com um toque.","Save your position to return with one tap.")
+				or tr("Tente outro nome ou limpe a busca.","Try another name or clear the search.")
+		end
+		refreshDistances(true)
+	end
 
-    local padding=body:FindFirstChildOfClass("UIPadding")
-    layout=function()
-        if Destroyed or not panel.Visible then return end
-        local w,h,factor,physical=Ext.panelMetrics(body,padding)
-        if not w then return end
-        -- Telas baixas podem rolar a página externa sem esconder a lista.
-        h=math.max(230,h)
-        panel.Size=px(math.floor(w*factor),math.ceil(h*factor))
-        zoom.Scale=factor
-        canvas.Size=px(w,h)
-        local stacked=w<585 and h>=300
-        local compact=h<292
-        local fieldH=touch and (compact and 48 or 54) or 44
-        local padX=touch and 14 or 16
-        local inset=touch and 12 or 10
-        local bannerH=fieldH+inset*2+(stacked and 60 or 0)
-        local saveW=math.min(touch and 180 or 158,math.floor((w-2*padX)*.4))
-        local formX=stacked and padX or math.floor(math.min(w*.41,340))
-        local formY=bannerH-inset-fieldH
-        local showHere=stacked or w>=550
-        place(banner,2,2,w-4,bannerH)
-        local badge=touch and 48 or 42
-        local center=stacked and (formY+inset-6)/2 or bannerH/2
-        local infoWidth=(stacked and w-padX-4 or formX-10)-padX-badge-13
-        place(locator,padX,center-badge/2,badge,badge)
-        place(here,padX+badge+12,center-24,infoWidth,25)
-        place(hereXYZ,padX+badge+12,center+1,infoWidth,22)
-        locator.Visible=showHere;here.Visible=showHere;hereXYZ.Visible=showHere
-        if not showHere then formX=padX end
-        local saveX=w-padX-4-saveW
-        place(titleField,formX,formY,saveX-formX-10,fieldH)
-        place(save,saveX,formY,saveW,fieldH)
-        titleField.TextSize=touch and 17 or 14
-        local stripY=bannerH+2+(compact and 6 or 11)
-        local stripH=touch and 50 or 44
-        local headingW=touch and 132 or 126
-        local countW=touch and 70 or 66
-        local tiny=w<408
-        heading.Visible=not tiny
-        place(heading,6,stripY,headingW,stripH)
-        local countX=tiny and 3 or headingW+12
-        local badgeH=touch and 32 or 26
-        place(counter,countX,stripY+(stripH-badgeH)/2,countW,badgeH)
-        local searchW=math.min(w-countX-countW-15,touch and 318 or 275)
-        place(search,w-searchW-3,stripY,searchW,stripH)
-        query.TextSize=titleField.TextSize
-        local y=stripY+stripH+(compact and 6 or 10)
-        listH=math.max(1,h-y)
-        place(grid,0,y,w,listH)
-        place(empty,2,y+2,w-6,listH-4)
-        local showPin=listH>=130
-        emptyPin.Visible=showPin
-        place(emptyPin,w/2-27,listH/2-57,48,48)
-        local emptyY=showPin and listH/2+1 or listH/2-25
-        place(emptyTitle,12,emptyY,w-30,24)
-        place(emptySub,12,emptyY+26,w-30,20)
-        gap=touch and 12 or 10
-        columns=(not touch and w>=740 and physical>=630) and 2 or 1
-        cardW=math.floor((w-10-gap*(columns-1))/columns)
-        rowH=touch and (compact and 82 or 94) or 84
-        render(selected)
-    end
+	local padding=body:FindFirstChildOfClass("UIPadding")
+	layout=function()
+		if Destroyed or not panel.Visible then return end
+		local w,h,factor,physical=Ext.panelMetrics(body,padding)
+		if not w then return end
+		h=math.max(230,h)
+		panel.Size=px(math.floor(w*factor),math.ceil(h*factor))
+		zoom.Scale=factor
+		canvas.Size=px(w,h)
+		local stacked=w<585 and h>=300
+		local compact=h<292
+		local fieldH=touch and (compact and 48 or 54) or 44
+		local padX=touch and 14 or 16
+		local inset=touch and 12 or 10
+		local bannerH=fieldH+inset*2+(stacked and 60 or 0)
+		local saveW=math.min(touch and 180 or 158,math.floor((w-2*padX)*.4))
+		local formX=stacked and padX or math.floor(math.min(w*.41,340))
+		local formY=bannerH-inset-fieldH
+		local showHere=stacked or w>=550
+		place(banner,2,2,w-4,bannerH)
+		local badge=touch and 48 or 42
+		local center=stacked and (formY+inset-6)/2 or bannerH/2
+		local infoWidth=(stacked and w-padX-4 or formX-10)-padX-badge-13
+		place(locator,padX,center-badge/2,badge,badge)
+		place(here,padX+badge+12,center-24,infoWidth,25)
+		place(hereXYZ,padX+badge+12,center+1,infoWidth,22)
+		locator.Visible=showHere;here.Visible=showHere;hereXYZ.Visible=showHere
+		if not showHere then formX=padX end
+		local saveX=w-padX-4-saveW
+		place(titleField,formX,formY,saveX-formX-10,fieldH)
+		place(save,saveX,formY,saveW,fieldH)
+		titleField.TextSize=touch and 17 or 14
+		local stripY=bannerH+2+(compact and 6 or 11)
+		local stripH=touch and 50 or 44
+		local headingW=touch and 132 or 126
+		local countW=touch and 70 or 66
+		local tiny=w<408
+		heading.Visible=not tiny
+		place(heading,6,stripY,headingW,stripH)
+		local countX=tiny and 3 or headingW+12
+		local badgeH=touch and 32 or 26
+		place(counter,countX,stripY+(stripH-badgeH)/2,countW,badgeH)
+		local searchW=math.min(w-countX-countW-15,touch and 318 or 275)
+		place(search,w-searchW-3,stripY,searchW,stripH)
+		query.TextSize=titleField.TextSize
+		local y=stripY+stripH+(compact and 6 or 10)
+		listH=math.max(1,h-y)
+		place(grid,0,y,w,listH)
+		place(empty,2,y+2,w-6,listH-4)
+		local showPin=listH>=130
+		emptyPin.Visible=showPin
+		place(emptyPin,w/2-27,listH/2-57,48,48)
+		local emptyY=showPin and listH/2+1 or listH/2-25
+		place(emptyTitle,12,emptyY,w-30,24)
+		place(emptySub,12,emptyY+26,w-30,20)
+		gap=touch and 12 or 10
+		columns=(not touch and w>=740 and physical>=630) and 2 or 1
+		cardW=math.floor((w-10-gap*(columns-1))/columns)
+		rowH=touch and (compact and 82 or 94) or 84
+		render(selected)
+	end
 
-    local function addPoint()
-        if not active() then return end
-        if #points>=32 then toast(tr("Limite de 32 pontos neste mapa","32 points per map"),C.Warn);return end
-        local r=currentRoot()
-        if not r then toast(tr("Posição indisponível","Position unavailable"),C.Warn);return end
-        local v=r.Position
-        local value=Ext.waypointName(trimmed(titleField.Text))
-        if value=="" then
-            local used={}
-            for _,p in ipairs(points) do used[p.name]=true end
-            local prefix=tr("Ponto ","Point ")
-            local i=1
-            while used[prefix..i] do i+=1 end
-            value=prefix..i
-        end
-        local p={name=value,x=v.X,y=v.Y,z=v.Z}
-        points[#points+1]=p
-        selected,armed=p,nil
-        titleField.Text=""
-        query.Text=""
-        scheduleSave()
-        syncMarker()
-        render(p)
-    end
-    save.Activated:Connect(addPoint)
-    reset.Activated:Connect(function() query.Text="" end)
-    query:GetPropertyChangedSignal("Text"):Connect(function()
-        armed=nil
-        grid.CanvasPosition=Vector2.zero
-        render(selected)
-    end)
-    local timer
-    local function tick()
-        timer=nil
-        if not active() then return end
-        refreshDistances()
-        timer=G.delay(G.performanceUIEconomy and 1 or .5,tick)
-    end
-    local function visibility()
-        if timer then G.cancel(timer);timer=nil end
-        if active() then
-            layout()
-            syncMarker()
-            timer=G.delay(.5,tick)
-        else
-            armed=nil
-            if titleField:IsFocused() then titleField:ReleaseFocus() end
-            if query:IsFocused() then query:ReleaseFocus() end
-        end
-    end
-    for _,obj in ipairs({panel,page,Root}) do
-        track(obj:GetPropertyChangedSignal("Visible"):Connect(visibility))
-    end
-    track(Gui:GetPropertyChangedSignal("Enabled"):Connect(visibility))
-    track(body:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout))
-    track(G.FitScale:GetPropertyChangedSignal("Scale"):Connect(layout))
-    G.addRefresh("universal",function() if active() and not timer then visibility() end end)
-    if active() then visibility() else layout() end
+	local function addPoint()
+		if not active() then return end
+		if #points>=32 then toast(tr("Limite de 32 pontos neste mapa","32 points per map"),C.Warn);return end
+		local r=currentRoot()
+		if not r then toast(tr("Posição indisponível","Position unavailable"),C.Warn);return end
+		local v=r.Position
+		local value=Ext.waypointName(trimmed(titleField.Text))
+		if value=="" then
+			local used={}
+			for _,p in ipairs(points) do used[p.name]=true end
+			local prefix=tr("Ponto ","Point ")
+			local i=1
+			while used[prefix..i] do i+=1 end
+			value=prefix..i
+		end
+		local p={name=value,x=v.X,y=v.Y,z=v.Z}
+		points[#points+1]=p
+		selected,armed=p,nil
+		titleField.Text=""
+		query.Text=""
+		scheduleSave()
+		syncMarker()
+		render(p)
+	end
+	save.Activated:Connect(addPoint)
+	reset.Activated:Connect(function() query.Text="" end)
+	query:GetPropertyChangedSignal("Text"):Connect(function()
+		armed=nil
+		grid.CanvasPosition=Vector2.zero
+		render(selected)
+	end)
+	local timer
+	local function tick()
+		timer=nil
+		if not active() then return end
+		refreshDistances()
+		timer=G.delay(G.performanceUIEconomy and 1 or .5,tick)
+	end
+	local function visibility()
+		if timer then G.cancel(timer);timer=nil end
+		if active() then
+			layout()
+			syncMarker()
+			timer=G.delay(.5,tick)
+		else
+			armed=nil
+			if titleField:IsFocused() then titleField:ReleaseFocus() end
+			if query:IsFocused() then query:ReleaseFocus() end
+		end
+	end
+	for _,obj in ipairs({panel,page,Root}) do
+		track(obj:GetPropertyChangedSignal("Visible"):Connect(visibility))
+	end
+	track(Gui:GetPropertyChangedSignal("Enabled"):Connect(visibility))
+	track(body:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout))
+	track(G.FitScale:GetPropertyChangedSignal("Scale"):Connect(layout))
+	G.addRefresh("universal",function() if active() and not timer then visibility() end end)
+	if active() then visibility() else layout() end
 end
 
 function Ext.bindPageNav(index, onSelect)
@@ -24549,7 +24366,6 @@ Ext.run(function()
 
 	do
 		local touch,accent=Env.touch,A
-		-- Apenas os inputs efetivamente expostos pelo cliente entram na configuração.
 		local function validAimBind(name)
 			if type(name)~="string" or #name>40 then return false end
 			if name=="" then return true end
@@ -24716,12 +24532,10 @@ Ext.run(function()
 		end
 		local function manualHeld()
 			if not Env.touch then return UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) end
-			-- No mobile, segurar permanece exclusivo do Triggerbot manual.
 			local input=runtime.held
 			if input and (input.UserInputState==Enum.UserInputState.End or input.UserInputState==Enum.UserInputState.Cancel) then runtime.held=nil end
 			return runtime.held~=nil
 		end
-		-- AIM no PC tem bind própria; Triggerbot continua independente, com o hold original.
 		local function matchesAimBind(input)
 			local bind=state.aimBind
 			if bind=="" or not input then return false end
@@ -24767,7 +24581,6 @@ Ext.run(function()
 				runtime.pcAimHeld=false
 			end))
 		end
-		-- Usa as mesmas dimensões e superfície do botão flutuante principal.
 		local function mobileAimDiameter()
 			return (G.FAB_SIZES and G.FAB_SIZES[Prefs.fabSize]) or 56
 		end
@@ -24789,7 +24602,6 @@ Ext.run(function()
 			local enabled=runtime.mobileAimEnabled==true
 			local green=rgb(116,226,153)
 			local iconColor=enabled and accent or rgb(173,173,178)
-			-- ImageButton não possui propriedade Text: o controle nunca exibirá legenda.
 			b.BackgroundColor3=(G.FabBtn and G.FabBtn.BackgroundColor3) or (Prefs.theme=="glass" and C.Bg:Lerp(C.Surface,0.55) or C.Surface2)
 			b.BackgroundTransparency=(G.FabBtn and G.FabBtn.BackgroundTransparency) or 0.04
 			local edge=runtime.aimButtonEdge
@@ -24806,8 +24618,6 @@ Ext.run(function()
 				end
 			end
 		end
-		-- AIM manual mobile: posição relativa à tela, limitada ao espaço visível.
-		-- A posição só é salva ao terminar um arraste; toques curtos alternam o AIM.
 		local function moveMobileAimTo(x,y)
 			local overlay,b=runtime.overlay,runtime.aimButton
 			if not overlay or not b then return end
@@ -24862,7 +24672,6 @@ Ext.run(function()
 				end
 			end))
 		end
-		-- Remove apenas o antigo botão textual AIM que possa ter restado de outra sessão.
 		local function clearLegacyAimTextButtons()
 			local roots={}
 			local function addRoot(root)
@@ -24917,7 +24726,6 @@ Ext.run(function()
 				local edge=stroke(C.Stroke,1.7,0.28)
 				local rounded=make("UICorner",{CornerRadius=UDim.new(0,math.max(14,math.floor(diameter*0.30+0.5)))})
 				local b=make("ImageButton",{Name="MobileAimControl",Image="",ImageTransparency=1,BackgroundColor3=C.Surface2,BackgroundTransparency=0.04,AutoButtonColor=false,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.85,0.28),Size=UDim2.fromOffset(diameter,diameter),BorderSizePixel=0,ClipsDescendants=false,ZIndex=4,Parent=runtime.overlay},{rounded,edge})
-				-- Reaproveita o acabamento do botão flutuante do próprio hub.
 				local fabGradient=G.FabBtn and G.FabBtn:FindFirstChildOfClass("UIGradient")
 				if fabGradient then
 					local fill=fabGradient:Clone()
@@ -24958,7 +24766,6 @@ Ext.run(function()
 				paintMobileAimButton()
 				runtime.aimButton.Visible=canPlay()
 			end
-			-- O Triggerbot manual conserva o comportamento de segurar, em botão separado.
 			if triggerManual and not runtime.button then
 				local b=make("TextButton",{Name="HoldAim",Text=T("Segure para AIM"),Font=F.Bold,TextSize=14,TextColor3=C.Text,BackgroundColor3=C.Surface2,BackgroundTransparency=0.15,AutoButtonColor=false,AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-18,0.28,0),Size=UDim2.fromOffset(126,48),ZIndex=4,Parent=runtime.overlay},{corner(12),stroke(accent,1,0.3)})
 				runtime.button=b
@@ -25268,7 +25075,6 @@ Ext.run(function()
 			end
 			local function choice(g,key,caption,values,pic,fallback)
 				if key=="activation" and not touch then
-					-- Ordem visual: título | bind compacta | modo. Empilhar somente se a largura exigir.
 					local row=g.add(40,nil,"aimActivation")
 					local iconFrame=iconBubble(row,pic,fallback,24,28,4)
 					local captionText=Ext.fitCaption(text({Text=caption,TextSize=13,Font=F.Semi,TextColor3=C.Text,Position=UDim2.fromOffset(40,0),Size=UDim2.new(1,-276,1,0),TextWrapped=true,Parent=row}),10)
@@ -26613,7 +26419,6 @@ G.onFirstVisit("outfit", function()
 		for _,saved in ipairs(state.hidden or {}) do
 			if saved.inst.Parent then attempt(function() saved.inst.Transparency=saved.transparency end) end
 		end
-		-- Leave active tracks running until Animate transitions to the restored IDs.
 		for node,record in pairs(state.animationChanges or {}) do
 			if node.Parent and node.AnimationId==record.written then
 				attempt(function() node.AnimationId=record.original end)
@@ -26700,7 +26505,6 @@ G.onFirstVisit("outfit", function()
 					if not pending then break end
 					task.wait(0.1)
 				end
-				-- Update only the definitions. Stopping a playing walk here leaves a gap until the next state change.
 				for _,entry in ipairs(planned) do
 					local test=tests[entry.id]
 					if not Destroyed and hum==localHum() and original==state and not G.motionApplied and not G.motionWanted and entry.node.Parent and entry.node.AnimationId==entry.original and test.clip and test.clip.Length>0 then
@@ -26739,7 +26543,6 @@ G.onFirstVisit("outfit", function()
 			if not Destroyed and not busy then paint() end
 		end
 	end
-	-- The cosmetic model has its own skeleton. Never connect it to the playable assembly.
 	local classicParts = {"Torso","Head","Left Arm","Right Arm","Left Leg","Right Leg"}
 	local modernParts = {"LowerTorso","UpperTorso","Head","LeftUpperArm","RightUpperArm","LeftLowerArm","RightLowerArm",
 		"LeftHand","RightHand","LeftUpperLeg","RightUpperLeg","LeftLowerLeg","RightLowerLeg","LeftFoot","RightFoot"}
@@ -26811,7 +26614,6 @@ G.onFirstVisit("outfit", function()
 		return false
 	end
 
-	-- Only the display copy is moved. All links in it are disabled before it enters Workspace.
 	local function freezeDisplay(inst)
 		if inst:IsA("BasePart") then
 			inst.Anchored=true
@@ -26829,7 +26631,6 @@ G.onFirstVisit("outfit", function()
 		end
 	end
 
-	-- Record offsets once. No live part is ever inserted into the render list.
 	local function displayOffsets(rig,visual)
 		local graph,queue,seen,offsets={},{},{},{}
 		local function seed(part)
@@ -27042,7 +26843,6 @@ G.onFirstVisit("outfit", function()
 		end
 		original=state
 		bindDisplay(state)
-		-- Confirm that the detached body survived the first actual render.
 		for _=1,2 do
 			RunService.Heartbeat:Wait()
 			if state.rendered or state.failure or Destroyed or original~=state then break end
@@ -27568,7 +27368,6 @@ G.onFirstVisit("protect", function()
 			end
 			if next(reset) then setOptions(reset) end
 			setOptions(changes)
-			-- A rejected custom callback can leave the saved preference on.
 			local undo={}
 			for id,on in pairs(changes) do
 				if on and not enabled(id) and not locked(id) then
@@ -27831,8 +27630,8 @@ local function writeSave(forceRuntimeSnapshot, runtimeOnly)
 		homeShortcuts = table.clone(Ext.homeShortcuts),
 		aimPreview = Ext.aimPreview or (G.SaveData and G.SaveData.aimPreview),
 		movementValues = table.clone(Ext.mv),
-        mm2MovementValues = table.clone(Ext.mm2mv),
-        powerWaypoints = Ext.saveWaypoints(),
+		mm2MovementValues = table.clone(Ext.mm2mv),
+		powerWaypoints = Ext.saveWaypoints(),
 		motionPreference = G.motionPreference,
 		skinPreferences = table.clone(G.skinPreferences),
 		mm2Visual = Ext.mm2Visual,
@@ -27890,10 +27689,10 @@ local function writeSave(forceRuntimeSnapshot, runtimeOnly)
 		for _, opt in ipairs(G.MOVEMENT_OPTIONS or {}) do
 			data.movement[opt.id] = Active[opt.id] == true
 		end
-        data.murderMovement = {}
-        for _, opt in ipairs(G.MURDER_MOVEMENT_OPTIONS or {}) do
-            data.murderMovement[opt.id] = Active[opt.id] == true
-        end
+		data.murderMovement = {}
+		for _, opt in ipairs(G.MURDER_MOVEMENT_OPTIONS or {}) do
+			data.murderMovement[opt.id] = Active[opt.id] == true
+		end
 		data.choices=G.preferenceSnapshot()
 		data.tabPrefs=table.clone(G.tabPrefs)
 		G.hudSave(data)
@@ -28024,16 +27823,16 @@ local function loadSave()
 		setOptions(map)
 	end
 	if restoreRuntime and (type(data.movement) == "table" or type(data.murderMovement) == "table") then
-        local map = {}
-        for _, opt in ipairs(G.MOVEMENT_OPTIONS or {}) do
-            map[opt.id] = type(data.movement) == "table" and data.movement[opt.id] == true
-        end
-        for _, opt in ipairs(G.MURDER_MOVEMENT_OPTIONS or {}) do
-            local wasActive = type(data.murderMovement) == "table" and data.murderMovement[opt.id]
-            if wasActive == nil and type(data.movement) == "table" then wasActive = data.movement[opt.id] end
-            map[opt.id] = wasActive == true
-        end
-        setOptions(map)
+		local map = {}
+		for _, opt in ipairs(G.MOVEMENT_OPTIONS or {}) do
+			map[opt.id] = type(data.movement) == "table" and data.movement[opt.id] == true
+		end
+		for _, opt in ipairs(G.MURDER_MOVEMENT_OPTIONS or {}) do
+			local wasActive = type(data.murderMovement) == "table" and data.murderMovement[opt.id]
+			if wasActive == nil and type(data.movement) == "table" then wasActive = data.movement[opt.id] end
+			map[opt.id] = wasActive == true
+		end
+		setOptions(map)
 	end
 	if restoreRuntime and type(data.visual)=="table" then Ext.applyList(G.VISUAL_OPTIONS,data.visual,true) end	if restoreRuntime and type(data.protect)=="table" then Ext.applyList(G.PROTECT_LIST,data.protect,true) end	if restoreRuntime and type(data.network)=="table" then Ext.applyList(G.NETWORK_OPTIONS,data.network,true) end	G.Loading = false
 	G.RestartHydrate = false
@@ -28050,7 +27849,6 @@ local function fitWindow()
 	local availableW: number,availableH: number = math.max(1,vp.X-margin),math.max(1,vp.Y-margin)
 	local side=G.Side
 	if G.MM2Only then
-		-- Preserve a usable design width for the horizontal navigation and cards.
 		w=math.clamp(math.floor(availableW), 800, base.X)
 		h=math.clamp(math.floor(availableH), 520, base.Y)
 	else
@@ -28141,7 +27939,6 @@ if not FabUI.glow then
 end
 FabUI.press = make("UIScale", { Parent = G.FabBtn })
 
--- One reusable wave outside the button. Independent of the hold-to-capture layer.
 do
 	local wave=make("Frame",{Name="FabPulse",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),
 		Size=UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=0,Parent=Fab},
@@ -28472,7 +28269,6 @@ setOpen = function(v,fromFab)
 	end
 end
 G.SetOpen = setOpen
--- Hide synchronously. A closing tween would cover native confirmation dialogs.
 function G.minimizeNative()
 	if Destroyed or not G.Boot.ready then return false end
 	local wasOpen=G.isOpen
@@ -29004,7 +28800,7 @@ G.onFirstVisit("config", function()
 	G.ConfigRows.experimental = SwitchRow(group,nextOrder(),{
 		title="Exibir FFlags experimentais", desc="Testes de FPS e Rede · somente nesta sessão", accent=A, initial=Ext.experimentalEnabled,
 		onToggle=function(v)
-            Ext.setExperimentalEnabled(v)
+			Ext.setExperimentalEnabled(v)
 		end,
 	})
 	group = Ext.settingsGroup(body,nextOrder(),"Controles","settings_monitor")
@@ -29078,19 +28874,19 @@ G.onFirstVisit("compat", function()
 			fns[#fns + 1] = k .. "=" .. (Env[k] and "sim" or "não")
 		end
 		lines[#lines + 1] = table.concat(fns, " ")
-        local apiFunctions = {
-            hookmetamethod = hookmetamethod, getnamecallmethod = getnamecallmethod,
-            newcclosure = newcclosure, request = request, http_request = http_request,
-            firetouchinterest = firetouchinterest, queue_on_teleport = queue_on_teleport,
-            queueonteleport = queueonteleport,
-        }
-        local apiNames = {"hookmetamethod", "getnamecallmethod", "newcclosure", "request", "http_request", "firetouchinterest", "queue_on_teleport", "queueonteleport"}
-        local apiResults={}
-        for _,apiName in ipairs(apiNames) do
-            apiResults[#apiResults+1]=apiName .. "=" .. (asFn(apiFunctions[apiName],apiName) and "sim" or "não")
-        end
-        lines[#lines+1]="APIs complementares: " .. table.concat(apiResults, " ")
-        lines[#lines+1]="Observação: detecção de funções não garante sua execução neste cliente."
+		local apiFunctions = {
+			hookmetamethod = hookmetamethod, getnamecallmethod = getnamecallmethod,
+			newcclosure = newcclosure, request = request, http_request = http_request,
+			firetouchinterest = firetouchinterest, queue_on_teleport = queue_on_teleport,
+			queueonteleport = queueonteleport,
+		}
+		local apiNames = {"hookmetamethod", "getnamecallmethod", "newcclosure", "request", "http_request", "firetouchinterest", "queue_on_teleport", "queueonteleport"}
+		local apiResults={}
+		for _,apiName in ipairs(apiNames) do
+			apiResults[#apiResults+1]=apiName .. "=" .. (asFn(apiFunctions[apiName],apiName) and "sim" or "não")
+		end
+		lines[#lines+1]="APIs complementares: " .. table.concat(apiResults, " ")
+		lines[#lines+1]="Observação: detecção de funções não garante sua execução neste cliente."
 		local okId, idn = pcall(function()
 			local f = asFn(getthreadidentity, "getthreadidentity") or asFn(getidentity, "getidentity")
 			return f and f()
@@ -29142,7 +28938,7 @@ G.onFirstVisit("system", function()
 	local versionRow = Row(group, nextOrder(), {
 		title="Versão atual", desc="Silly Hub", accent=A, rightWidth=150, pressable=false,
 	})
-	Pill(versionRow.frame, "v" .. VERSION, C.Dim, 16)
+	Pill(versionRow.frame, RELEASE, C.Dim, 16)
 	local logRow = Row(group, nextOrder(), {
 		title = "Novidades da versão",
 		desc = "Veja o que mudou na versão atual",
@@ -29218,7 +29014,7 @@ G.onFirstVisit("system", function()
 		if factoryTimer then G.cancel(factoryTimer); factoryTimer = nil end
 		factoryBtn.SetStyle("danger", "Resetar")
 		Ext.restoreEverything()
-        Ext.setExperimentalEnabled(false)
+		Ext.setExperimentalEnabled(false)
 		table.clear(Ext.Profiles)
 		table.clear(Ext.Games)
 		table.clear(Ext.Gallery)
@@ -29288,7 +29084,7 @@ G.onFirstVisit("system", function()
 
 	text({
 		LayoutOrder = nextOrder(),
-		Text = "Silly Hub v" .. VERSION .. " · " .. T("Leve no celular e no PC"),
+		Text="Silly Hub · " .. RELEASE .. " · " .. T("Leve no celular e no PC"),
 		TextSize = 11,
 		TextColor3 = C.Dim,
 		TextXAlignment = Enum.TextXAlignment.Center,
@@ -29352,7 +29148,7 @@ local function refreshBadges()
 		end
 	end
 	nExp += countActive(G.MOVEMENT_OPTIONS)
-    nExp += countActive(G.MURDER_MOVEMENT_OPTIONS or {})
+	nExp += countActive(G.MURDER_MOVEMENT_OPTIONS or {})
 	local nPro = countActive(G.PROTECT_LIST)
 	local nNet = countActive(G.NETWORK_OPTIONS)
 
@@ -29411,10 +29207,10 @@ local function Tick()
 	local needsPing = Active.auto_server or Active.lag_alert or page == G.TI.home or page == G.TI.presets or page == G.TI.server or page == G.TI.network or (Gui.Enabled and (Hud.Visible or page==G.TI.hud) and G.OverlayOn.ping)
 	if not Gui.Enabled and not needsPing then return end
 	local ping = needsPing and getPing(true)
-    if needsPing and (not ping or os.clock()-(G.visualPingTime or -math.huge)>3) then
-        table.clear(Ext.pings)
-    end
-    if ping then G.visualPingTime=os.clock() end
+	if needsPing and (not ping or os.clock()-(G.visualPingTime or -math.huge)>3) then
+		table.clear(Ext.pings)
+	end
+	if ping then G.visualPingTime=os.clock() end
 	if ping then
 		Ext.sessionPingSum = (Ext.sessionPingSum or 0) + ping
 		Ext.sessionPingN = (Ext.sessionPingN or 0) + 1
@@ -29423,16 +29219,16 @@ local function Tick()
 			table.remove(Ext.pings, 1)
 		end
 	end
-    if not Gui.Enabled then return end
-    if G.performanceUIEconomy then
-        local now=os.clock()
-        if now-(G.performanceLastUI or -math.huge)<1 then return end
-        G.performanceLastUI=now
-    end
-    if Hud.Visible or page==G.TI.hud then
-        updateHud()
-    end
-    if G.isOpen and not G.Boot.intro then
+	if not Gui.Enabled then return end
+	if G.performanceUIEconomy then
+		local now=os.clock()
+		if now-(G.performanceLastUI or -math.huge)<1 then return end
+		G.performanceLastUI=now
+	end
+	if Hud.Visible or page==G.TI.hud then
+		updateHud()
+	end
+	if G.isOpen and not G.Boot.intro then
 		G.syncRows(true)
 		if G.TabTick[G.CurrentTab] then
 			G.uiCall(G.TabTick[G.CurrentTab])
@@ -29449,23 +29245,23 @@ Ext.run(function()
 		Tick()
 		if mode == "hud" then timer = G.delay(0.5, slowTick) end
 	end
-    local worst=0
-    local recent,lows={items={}},{items={}}
+	local worst=0
+	local recent,lows={items={}},{items={}}
 	local function frame(dt)
-        if type(dt)~="number" or dt~=dt or dt<=0 or dt==math.huge then return end
-        if dt>5 then acc,frames,worst=0,0,0;G.performanceFPSAt=nil;return end
-        worst=math.max(worst,dt)
+		if type(dt)~="number" or dt~=dt or dt<=0 or dt==math.huge then return end
+		if dt>5 then acc,frames,worst=0,0,0;G.performanceFPSAt=nil;return end
+		worst=math.max(worst,dt)
 		acc += dt
 		frames += 1
 		if acc >= 0.5 then
 			G.fpsValue = frames / acc
-            G.performanceFPSAt=os.clock()
+			G.performanceFPSAt=os.clock()
 			G.frameMs = acc / frames * 1000
-            local stamp=G.performanceFPSAt
-            G.visualMean=Ext.performanceRecentSample(recent,stamp,G.fpsValue,stamp,10,2)
-            local _,low=Ext.performanceRecentSample(lows,stamp,1/worst,stamp,10,2)
-            G.visualLow=low
-            worst=0
+			local stamp=G.performanceFPSAt
+			G.visualMean=Ext.performanceRecentSample(recent,stamp,G.fpsValue,stamp,10,2)
+			local _,low=Ext.performanceRecentSample(lows,stamp,1/worst,stamp,10,2)
+			G.visualLow=low
+			worst=0
 			acc, frames = 0, 0
 			Tick()
 		end
@@ -29592,6 +29388,13 @@ end
 function Ext.openChangelog()
 	local o = 0
 	local CHANGELOG = {
+		{ v = RELEASE, items = {
+			"Acesso e abertura: nova tela de acesso com chave mascarada, validação visual e entrada animada.",
+			"Carregamento: logo Silly Hub animada, progresso visual e transição de abertura integrada à interface principal.",
+			"Aparência: contorno luminoso com cores do tema; Clássico, Carvão, Liquid Glass e Rosa Pastel preservados.",
+			"Botão e navegação: botão flutuante com brilho e transições; seleção lateral e subabas com movimento animado.",
+			"Histórico: série 1.0 definitiva identificada como lançamento estável; versões anteriores preservadas no arquivo.",
+		} },
 		{ v = "1.2", items = {
 			"Temas: galeria de paletas com miniaturas, destaque do tema ativo, cores adaptadas por página e transição de troca de tema.",
 			"Scripts — Universal: seis subabas com cabeçalhos compactos, ícones próprios, cartões reorganizados e layout para PC e celular.",
@@ -29891,7 +29694,7 @@ function Ext.openChangelog()
 	local tile = brandTile(m.card, 44, 13, 24)
 	tile.Position = UDim2.fromOffset(22, 22)
 	text({ Text = "Novidades", Font = F.Heavy, TextSize = 22, Position = UDim2.fromOffset(78, 22), Size = UDim2.new(1, -140, 0, 26), Parent = m.card })
-	text({ Text = "Silly Hub v" .. VERSION, TextSize = 12, TextColor3 = C.Sub, Position = UDim2.fromOffset(78, 48), Size = UDim2.new(1, -140, 0, 16), Parent = m.card })
+	text({ Text = "Silly Hub · " .. RELEASE, TextSize = 12, TextColor3 = C.Sub, Position = UDim2.fromOffset(78, 48), Size = UDim2.new(1, -140, 0, 16), Parent = m.card })
 	local scroll = make("ScrollingFrame", {
 		Position = UDim2.fromOffset(0, 84),
 		Size = UDim2.new(1, 0, 1, -146),
@@ -29913,7 +29716,7 @@ function Ext.openChangelog()
 			if index == 1 then
 				o += 1
 				local h = make("Frame", {LayoutOrder=o, Size=UDim2.new(1,0,0,26), BackgroundTransparency=1, Parent=scroll})
-				Ext.chip(h, 1, "v" .. group.v .. (gi == 1 and ("  ·  " .. T("ATUAL")) or ""), gi == 1 and C.Coral or C.Dim)
+				Ext.chip(h, 1, (gi == 1 and "1.0 DEFINITIVA" or "v" .. group.v) .. (gi == 1 and ("  ·  " .. T("ATUAL")) or ""), gi == 1 and C.Coral or C.Dim)
 			end
 			o += 1
 			local row = make("Frame", { LayoutOrder=o, Size=UDim2.new(1,0,0,0), AutomaticSize=Enum.AutomaticSize.Y, BackgroundTransparency=1, Parent=scroll })
@@ -29985,9 +29788,9 @@ G.onFirstVisit("profiles", function()
 		{ id = "tweaks", name = "Ajustes" }, { id = "farm", name = "Farm" }, { id = "visual", name = "Visual" },
 		{ id = "protect", name = "Proteção" }, { id = "hud", name = "HUD" },
 		{ id = "network", name = "Rede" },
-        { id = "universal", name = "Movimento Universal" },
+		{ id = "universal", name = "Movimento Universal" },
 	}
-    if G.IsMM2 then PARTS[#PARTS+1] = { id = "murder", name = "Movimento Murder" } end
+	if G.IsMM2 then PARTS[#PARTS+1] = { id = "murder", name = "Movimento Murder" } end
 	local function capturePart(id)
 		if id == "tweaks" then
 			return Ext.captureTweaks()
@@ -30001,10 +29804,10 @@ G.onFirstVisit("profiles", function()
 			return Ext.captureList(G.PROTECT_LIST)
 		elseif id == "network" then
 			return Ext.captureList(G.NETWORK_OPTIONS)
-        elseif id == "universal" then
-            return {values=table.clone(Ext.mv), options=Ext.captureList(G.MOVEMENT_OPTIONS or {})}
-        elseif id == "murder" then
-            return {values=table.clone(Ext.mm2mv), options=Ext.captureList(G.MURDER_MOVEMENT_OPTIONS or {})}
+		elseif id == "universal" then
+			return {values=table.clone(Ext.mv), options=Ext.captureList(G.MOVEMENT_OPTIONS or {})}
+		elseif id == "murder" then
+			return {values=table.clone(Ext.mm2mv), options=Ext.captureList(G.MURDER_MOVEMENT_OPTIONS or {})}
 		elseif id == "hud" then
 			return G.hudCapture()
 		end
@@ -30036,14 +29839,14 @@ G.onFirstVisit("profiles", function()
 			Ext.applyList(G.PROTECT_LIST, cap)
 		elseif id == "network" then
 			Ext.applyList(G.NETWORK_OPTIONS, cap)
-        elseif id == "universal" then
-            Ext.applyMovementValues(Ext.mv, cap.values, G.MOVEMENT_OPTIONS)
-            Ext.applyList(G.MOVEMENT_OPTIONS or {}, cap.options)
-            G.syncRows()
-        elseif id == "murder" and G.IsMM2 then
-            Ext.applyMovementValues(Ext.mm2mv, cap.values, G.MURDER_MOVEMENT_OPTIONS)
-            Ext.applyList(G.MURDER_MOVEMENT_OPTIONS or {}, cap.options)
-            G.syncRows()
+		elseif id == "universal" then
+			Ext.applyMovementValues(Ext.mv, cap.values, G.MOVEMENT_OPTIONS)
+			Ext.applyList(G.MOVEMENT_OPTIONS or {}, cap.options)
+			G.syncRows()
+		elseif id == "murder" and G.IsMM2 then
+			Ext.applyMovementValues(Ext.mm2mv, cap.values, G.MURDER_MOVEMENT_OPTIONS)
+			Ext.applyList(G.MURDER_MOVEMENT_OPTIONS or {}, cap.options)
+			G.syncRows()
 		elseif id == "hud" then
 			G.hudLoad(cap,true)
 		end
@@ -30086,8 +29889,8 @@ G.onFirstVisit("profiles", function()
 	end
 	local refreshProfiles
 	local renderedProfiles, emptyProfileLabel
-    local virtualProfiles=Ext.virtualUiCatalog(profList,G.TI.profiles,Env.touch and listParent or body,1,62,0,function(parent,index,item)
-        local k,p=item.k,item.p
+	local virtualProfiles=Ext.virtualUiCatalog(profList,G.TI.profiles,Env.touch and listParent or body,1,62,0,function(parent,index,item)
+		local k,p=item.k,item.p
 				local row = make("Frame", { LayoutOrder=k, Size=UDim2.new(1,0,0,62), BackgroundTransparency=1, Parent=parent })
 				if k > 1 then
 					Ext.settingsRule(row)
@@ -30123,23 +29926,23 @@ G.onFirstVisit("profiles", function()
 					scheduleSave()
 					toast("Perfil apagado", C.Sub)
 				end)
-    end,58)
+	end,58)
 	refreshProfiles = function()
-        local unchanged = renderedProfiles and #renderedProfiles == #Ext.Profiles
-        if unchanged then
-            for i,p in ipairs(Ext.Profiles) do if renderedProfiles[i]~=p then unchanged=false;break end end
-        end
-        if unchanged then virtualProfiles.Refresh();return end
-        if Env.touch then listParent.Size=UDim2.new(1,0,0,math.clamp(#Ext.Profiles,1,5)*62) end
-        if emptyProfileLabel then emptyProfileLabel:Destroy();emptyProfileLabel=nil end
-        local items={}
-        for k,p in ipairs(Ext.Profiles) do if type(p)=="table" then items[#items+1]={k=k,p=p} end end
-        virtualProfiles.Set(items)
-        if #Ext.Profiles==0 then
-            emptyProfileLabel=text({ LayoutOrder = 1, Text = "Nenhum perfil salvo ainda. Configure as abas e salve abaixo.", TextSize = 14, TextColor3 = C.Sub, TextXAlignment = Enum.TextXAlignment.Center, TextWrapped = true, Size = UDim2.new(1, 0, 0, 58), Parent = profList })
-        end
-        renderedProfiles=table.clone(Ext.Profiles)
-    end
+		local unchanged = renderedProfiles and #renderedProfiles == #Ext.Profiles
+		if unchanged then
+			for i,p in ipairs(Ext.Profiles) do if renderedProfiles[i]~=p then unchanged=false;break end end
+		end
+		if unchanged then virtualProfiles.Refresh();return end
+		if Env.touch then listParent.Size=UDim2.new(1,0,0,math.clamp(#Ext.Profiles,1,5)*62) end
+		if emptyProfileLabel then emptyProfileLabel:Destroy();emptyProfileLabel=nil end
+		local items={}
+		for k,p in ipairs(Ext.Profiles) do if type(p)=="table" then items[#items+1]={k=k,p=p} end end
+		virtualProfiles.Set(items)
+		if #Ext.Profiles==0 then
+			emptyProfileLabel=text({ LayoutOrder = 1, Text = "Nenhum perfil salvo ainda. Configure as abas e salve abaixo.", TextSize = 14, TextColor3 = C.Sub, TextXAlignment = Enum.TextXAlignment.Center, TextWrapped = true, Size = UDim2.new(1, 0, 0, 58), Parent = profList })
+		end
+		renderedProfiles=table.clone(Ext.Profiles)
+	end
 
 	local saveCard = profileGroup("Salvar configuração atual","bookmark")
 	text({ LayoutOrder=1,Text="Nome do perfil",Font=F.Semi,TextSize=13,Size=UDim2.new(1,0,0,26),Parent=saveCard })
@@ -30282,7 +30085,6 @@ Ext.mm2Sheriff = G.IsThemeRestart and G.RestartEnvelope and G.RestartEnvelope.da
 	or G.mm2SheriffPreferences(G.SaveData and G.SaveData.mm2Sheriff)
 
 do
--- Dados locais, modelos, renderização e controles compartilham apenas o estado desta página.
 local v=Vector3.new
 local function createSkinCatalog(S)
 	local allowed={["AmericaSword"]=true,["Amerilaser"]=true,["AuroraGun"]=true,["AuroraKnife"]=true,["BattleAxe"]=true,["BattleAxe2"]=true,["Bauble"]=true,["BaubleChroma"]=true,["BaubleKnife"]=true,["BaubleKnifeChroma"]=true,["Bioblade"]=true,["Blaster"]=true,["BlizzardChroma"]=true,["Bloom"]=true,["Blossom_G"]=true,["BlueSeer"]=true,["Boneblade"]=true,["BonebladeChroma"]=true,["Candleflame"]=true,["CandleflameChroma"]=true,["Candy"]=true,["Celestial"]=true,["Chill"]=true,["ChromaDarkbringer"]=true,["ChromaLightbringer"]=true,["Clockwork"]=true,["Constellation"]=true,["ConstellationChroma"]=true,["Cookieblade"]=true,["Darkbringer"]=true,["Darksword"]=true,["Deathshard"]=true,["DeathshardChroma"]=true,["Eggblade"]=true,["ElderwoodGun"]=true,["ElderwoodKnife"]=true,["ElderwoodKnifeChroma"]=true,["ElderwoodScythe"]=true,["Eternal"]=true,["Eternal2"]=true,["Eternal3"]=true,["Eternal4"]=true,["EternalCane"]=true,["Fang"]=true,["FangChroma"]=true,["Flames"]=true,["Flora"]=true,["FlowerwoodGun"]=true,["FlowerwoodKnife"]=true,["Frostbite"]=true,["Frostsaber"]=true,["Gemstone"]=true,["GemstoneChroma"]=true,["Ghostblade"]=true,["GingerLuger"]=true,["Gingerblade"]=true,["GingerbladeChroma"]=true,["Gingermint_G"]=true,["Gingerscope"]=true,["GreenLuger"]=true,["Hallow"]=true,["Hallowgun"]=true,["HallowsBlade"]=true,["Hallowscythe"]=true,["Harvester"]=true,["HeartWand"]=true,["HeartWandChroma"]=true,["Heartblade"]=true,["Heat"]=true,["HeatChroma"]=true,["IceDragon"]=true,["IceShard"]=true,["Icebeam"]=true,["Iceblaster"]=true,["Icebreaker"]=true,["Iceflake"]=true,["Icepiercer"]=true,["Icewing"]=true,["Jinglegun"]=true,["Laser"]=true,["LaserChroma"]=true,["Lightbringer"]=true,["Logchopper"]=true,["Luger"]=true,["LugerChroma"]=true,["Lugercane"]=true,["Makeshift"]=true,["Minty"]=true,["Nebula"]=true,["Nightblade"]=true,["NikKnife"]=true,["Ocean_G"]=true,["OrangeSeer"]=true,["Pearl_G"]=true,["Pearl_K"]=true,["Peppermint"]=true,["Pixel"]=true,["Plasmabeam"]=true,["Plasmablade"]=true,["Prismatic"]=true,["Pumpking"]=true,["PurpleSeer"]=true,["Rainbow_G"]=true,["Rainbow_K"]=true,["Raygun"]=true,["RaygunChroma"]=true,["RedLuger"]=true,["RedSeer"]=true,["Sakura_K"]=true,["Saw"]=true,["SawChroma"]=true,["Scythe"]=true,["SeerChroma"]=true,["Shark"]=true,["SharkChroma"]=true,["Slasher"]=true,["SlasherChroma"]=true,["SnowDagger"]=true,["SnowDaggerChroma"]=true,["Snowcannon"]=true,["SnowcannonChroma"]=true,["Snowflake"]=true,["SnowstormChroma"]=true,["Spectre2022"]=true,["Spider"]=true,["Sugar"]=true,["SunsetGun"]=true,["SunsetGunChroma"]=true,["SunsetKnife"]=true,["SunsetKnifeChroma"]=true,["SweetChroma"]=true,["SwirlyAxe"]=true,["SwirlyBlade"]=true,["SwirlyGun"]=true,["SwirlyGunChroma"]=true,["TheSeer"]=true,["Tides"]=true,["TidesChroma"]=true,["TravelerAxe"]=true,["TravelerGun"]=true,["TravelerGunChroma"]=true,["TreatChroma"]=true,["TreeGun2023"]=true,["TreeGun2023Chroma"]=true,["TreeKnife2023"]=true,["TreeKnife2023Chroma"]=true,["Turkey2023"]=true,["UFOKnife"]=true,["UFOKnifeChroma"]=true,["VampireAxe"]=true,["VampireGun"]=true,["VampireGunChroma"]=true,["VampiresEdge"]=true,["Virtual"]=true,["Watergun"]=true,["WatergunChroma"]=true,["Waves_K"]=true,["WintersEdge"]=true,["WraithGun"]=true,["WraithKnife"]=true,["XenoGun"]=true,["XenoKnife"]=true,["Xmas"]=true,["YellowSeer"]=true,["ZombieBat"]=true}
@@ -31606,15 +31408,13 @@ local function createSkinRenderer(S,catalog,templates)
 			if not hasVisible then error("no visible mesh geometry") end
 			for _,entry in ipairs(target.template.parts) do
 				local p=entry.obj:Clone(); if not p then error("clone unavailable") end
-                -- Somente geometria/efeitos da arma: nunca transportar scripts,
-                -- Humanoids ou juntas físicas de um asset para o avatar.
-                for _,child in ipairs(p:GetDescendants()) do
-                    if child:IsA("BaseScript") or child:IsA("Humanoid")
-                        or child:IsA("AnimationController") or child:IsA("JointInstance")
-                        or child:IsA("WeldConstraint") then
-                        child:Destroy()
-                    end
-                end
+				for _,child in ipairs(p:GetDescendants()) do
+					if child:IsA("BaseScript") or child:IsA("Humanoid")
+						or child:IsA("AnimationController") or child:IsA("JointInstance")
+						or child:IsA("WeldConstraint") then
+						child:Destroy()
+					end
+				end
 				snap.parts[#snap.parts+1]={obj=p,rel=entry.rel,name=entry.name}
 				configurePart(p); p.LocalTransparencyModifier=0; p.Name="SillyWeaponCosmetic"
 				p.CFrame=replicaFrame(anchor,target)*entry.rel
@@ -31795,7 +31595,7 @@ local function createSkinRenderer(S,catalog,templates)
 		local char=LocalPlayer.Character
 		local camera=Workspace.CurrentCamera or Workspace
 		for anchor,snap in pairs(S.original) do
-            if snap.owner~=char or not anchor.Parent or (snap.tool and (snap.tool.Parent~=char or snap.tool:FindFirstChild("Handle")~=anchor)) then restoreReplica(snap); S.original[anchor]=nil
+			if snap.owner~=char or not anchor.Parent or (snap.tool and (snap.tool.Parent~=char or snap.tool:FindFirstChild("Handle")~=anchor)) then restoreReplica(snap); S.original[anchor]=nil
 			else
 				for obj in pairs(snap.hidden) do
 					if not obj.Parent then snap.hidden[obj]=nil
@@ -31833,16 +31633,14 @@ local function createSkinRenderer(S,catalog,templates)
 	end
 	local function renderSafely()
 		if S.closed or not S.enabled or (not next(S.selected) and not next(S.original)) then return end
-        -- A sincronização de ferramentas não precisa rodar 60+ vezes/segundo.
-        -- O render continua em cada frame para acompanhar a arma equipada.
 		local ok,err=pcall(function()
-            local now=os.clock()
-            if now>=(S.nextHeldSyncAt or 0) then
-                S.nextHeldSyncAt=now+.15
-                S.syncHeld()
-            end
-            renderCosmetics()
-        end)
+			local now=os.clock()
+			if now>=(S.nextHeldSyncAt or 0) then
+				S.nextHeldSyncAt=now+.15
+				S.syncHeld()
+			end
+			renderCosmetics()
+		end)
 		if not ok then local msg=tostring(err); if S.renderError~=msg then S.renderError=msg; warn("[SillyHub / Atelier] Render: "..msg) end end
 	end
 	local renderName="SillyAtelier_"..tostring(S)
@@ -32471,13 +32269,13 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 	end
 	setEnabled=function(on)
 		S.enabled=on
-        if on then
-            local char=LocalPlayer.Character
-            local hum=char and char:FindFirstChildOfClass("Humanoid")
-            if hum and hum.PlatformStand and not G.MurderMotion.fling and not (Active.mv_fly or Active.mm2_mv_fly) and not (Active.mv_cfly or Active.mm2_mv_cfly) then
-                warn("[SillyHub / Murder Skin] PlatformStand já ativo antes da troca; Skin Changer não altera Humanoid.")
-            end
-        end
+		if on then
+			local char=LocalPlayer.Character
+			local hum=char and char:FindFirstChildOfClass("Humanoid")
+			if hum and hum.PlatformStand and not G.MurderMotion.fling and not (Active.mv_fly or Active.mm2_mv_fly) and not (Active.mv_cfly or Active.mm2_mv_cfly) then
+				warn("[SillyHub / Murder Skin] PlatformStand já ativo antes da troca; Skin Changer não altera Humanoid.")
+			end
+		end
 		S.setRenderActive(on)
 		if not on then table.clear(S.requested); table.clear(S.failures); restoreAll(); S.applied={}; S.lastCount=0 end
 		refreshSelection(); runUpdate(); refreshTiles(true); pruneTemplates()
@@ -32705,14 +32503,13 @@ end
 
 G.onFirstVisit("murder", function()
 	local tab, body = TABS[G.TI.murder], G.Bodies[G.TI.murder]
-    -- Build no MM2 gameplay controls or background listeners outside this universe.
-    if not G.IsMM2 then
-        G.MM2Subtab = 1
-        text({Text="As funções desta aba são exclusivas de Murder Mystery 2.",
-            Font=F.Bold,TextSize=15,TextColor3=C.Sub,TextWrapped=true,
-            Size=UDim2.new(1,-32,0,70),LayoutOrder=1,Parent=body})
-        return
-    end
+	if not G.IsMM2 then
+		G.MM2Subtab = 1
+		text({Text="As funções desta aba são exclusivas de Murder Mystery 2.",
+			Font=F.Bold,TextSize=15,TextColor3=C.Sub,TextWrapped=true,
+			Size=UDim2.new(1,-32,0,70),LayoutOrder=1,Parent=body})
+		return
+	end
 	local page = G.Pages[G.TI.murder]
 	local A, touch = tab.accent, Env.touch
 	local palette = Ext.MM2_COLORS
@@ -33528,8 +33325,6 @@ G.onFirstVisit("murder", function()
 	silentHook.owner=session
 	silentHook.enabled=false
 	silentHook.knifeEnabled=false
-	-- A previous direct-input fallback has no global hook to reuse on reload.
-	-- Xeno is routed through direct input even if an older script cached a hook.
 	local isXenoEnvironment=(type(Env.executor)=="string" and Env.executor:lower():find("xeno",1,true)~=nil)
 		or type(rawget(GENV,"Xeno"))=="table" or type(Xeno)=="table"
 	if silentHook.method=="direct-input" or isXenoEnvironment then silentHook.installed=false end
@@ -33636,9 +33431,6 @@ G.onFirstVisit("murder", function()
 			return args
 		end
 	end
-	-- Xeno and limited-UNC executors may not support outgoing remote hooks.
-	-- This fallback uses ordinary input + the already-known MM2 remotes, only on PC.
-	-- The original namecall path is unchanged for Delta/Vortex and other full-hook executors.
 	local direct={originals=setmetatable({},{__mode="k"}),nextGun=0,nextKnife=0,connection=nil,warned=false}
 	local function restoreDirectTool(tool)
 		local saved=direct.originals[tool]
@@ -33777,7 +33569,6 @@ G.onFirstVisit("murder", function()
 			end
 			warn("[SillyHub / Silent Aim] hookmetamethod falhou: "..tostring(previous))
 		end
-		-- No hook API is required for the desktop direct-input path.
 		return enableDirectInput()
 	end
 	do
@@ -34092,9 +33883,9 @@ G.onFirstVisit("murder", function()
 				if part.Parent then pcall(function() part.CanCollide=original end) end
 			end
 			table.clear(farm.collision)
-            G.MM2FarmNoClip=false
-            G.MM2FarmCollision=nil
-            if G.syncNoClipOwnership then G.syncNoClipOwnership() end
+			G.MM2FarmNoClip=false
+			G.MM2FarmCollision=nil
+			if G.syncNoClipOwnership then G.syncNoClipOwnership() end
 		end
 		function farm.stopMotion()
 			local motion=farm.motion
@@ -34112,9 +33903,9 @@ G.onFirstVisit("murder", function()
 		end
 		function farm.enableNoclip(char)
 			if farm.noclip then return end
-            G.MM2FarmNoClip=true
-            G.MM2FarmCollision=farm.collision
-            if G.syncNoClipOwnership then G.syncNoClipOwnership() end
+			G.MM2FarmNoClip=true
+			G.MM2FarmCollision=farm.collision
+			if G.syncNoClipOwnership then G.syncNoClipOwnership() end
 			farm.noclip=true
 			local parts={}; farm.clipParts=parts
 			local function added(part) if part:IsA("BasePart") then parts[part]=true end end
@@ -34715,24 +34506,22 @@ G.onFirstVisit("murder", function()
 				warn("[SillyHub / Fling / "..tostring(fling.active or "idle").."] "..tostring(message))
 				if notify and not Destroyed then pcall(toast,"Fling: "..tostring(message),C.Warn) end
 			end
-            -- Evita escrever NaN em FallenPartsDestroyHeight: valor inválido
-            -- poderia deixar a física global em estado inconsistente.
-            local function voidGuard(on)
-                if not on and fling.fpdh~=nil then
-                    pcall(function() Workspace.FallenPartsDestroyHeight=fling.fpdh end)
-                    fling.fpdh=nil
-                end
-            end
-            function fling.finishMotionGate()
-                if fling.active or fling.flinging then return end
-                G.MurderMotion.fling=false
-                G.MurderMotion.recovering=false
-                if G.syncNoClipOwnership then G.syncNoClipOwnership() end
-                if G.MurderMotion.resumeAnti then
-                    local ok,err=pcall(G.MurderMotion.resumeAnti)
-                    if not ok then warn("[SillyHub / Fling / AntiFling] "..tostring(err)) end
-                end
-            end
+			local function voidGuard(on)
+				if not on and fling.fpdh~=nil then
+					pcall(function() Workspace.FallenPartsDestroyHeight=fling.fpdh end)
+					fling.fpdh=nil
+				end
+			end
+			function fling.finishMotionGate()
+				if fling.active or fling.flinging then return end
+				G.MurderMotion.fling=false
+				G.MurderMotion.recovering=false
+				if G.syncNoClipOwnership then G.syncNoClipOwnership() end
+				if G.MurderMotion.resumeAnti then
+					local ok,err=pcall(G.MurderMotion.resumeAnti)
+					if not ok then warn("[SillyHub / Fling / AntiFling] "..tostring(err)) end
+				end
+			end
 
 			local function settle(snap)
 				if not snap or LocalPlayer.Character~=snap.char or not snap.root.Parent then return end
@@ -34759,7 +34548,7 @@ G.onFirstVisit("murder", function()
 					restore(origin)
 				end
 				if not fling.flinging then voidGuard(false); fling.finishMotionGate()
-                else G.MurderMotion.recovering=true end
+				else G.MurderMotion.recovering=true end
 				if key then
 					if fling.buttons[key] then fling.buttons[key](false) else sheriffState[key]=false end
 					if not Destroyed and scheduleSave then scheduleSave() end
@@ -34875,10 +34664,10 @@ G.onFirstVisit("murder", function()
 						local vel=root.AssemblyLinearVelocity
 						root.AssemblyLinearVelocity=vel*10000+Vector3.new(0,10000,0)
 						RunService.RenderStepped:Wait()
-                        if not current(serial) then break end
+						if not current(serial) then break end
 						if root.Parent then root.AssemblyLinearVelocity=vel end
 						RunService.Stepped:Wait()
-                        if not current(serial) then break end
+						if not current(serial) then break end
 						if root.Parent then root.AssemblyLinearVelocity=vel+Vector3.new(0,movel,0); movel=-movel end
 					end
 				else
@@ -34926,14 +34715,14 @@ G.onFirstVisit("murder", function()
 			local function toggleFling(key,v)
 				if not v then if fling.active==key then stopFling() end; return true end
 				if fling.active or fling.flinging then pcall(toast,"Desligue o Fling ativo ou aguarde a restauração.",C.Warn); return false end
-                if (Active.mv_fly or Active.mm2_mv_fly) or (Active.mv_cfly or Active.mm2_mv_cfly) then
-                    pcall(toast,"Desligue Fly/CFly antes de iniciar Fling.",C.Warn)
-                    return false
-                end
-                if G.MurderMotion.gunPickup then
-                    pcall(toast,"Aguarde a conclusão do Get Gun.",C.Warn)
-                    return false
-                end
+				if (Active.mv_fly or Active.mm2_mv_fly) or (Active.mv_cfly or Active.mm2_mv_cfly) then
+					pcall(toast,"Desligue Fly/CFly antes de iniciar Fling.",C.Warn)
+					return false
+				end
+				if G.MurderMotion.gunPickup then
+					pcall(toast,"Aguarde a conclusão do Get Gun.",C.Warn)
+					return false
+				end
 				if sheriffState.autoFarm==true or farm.busy then pcall(toast,"Desligue o Auto Farm primeiro.",C.Warn); return false end
 				if key=="flingTarget" then
 					local player=fling.selected and Players:GetPlayerByUserId(fling.selected)
@@ -34944,12 +34733,12 @@ G.onFirstVisit("murder", function()
 				if not origin then report("personagem vivo indisponível; aguarde respawn",true); return false end
 				if root.Anchored then report("personagem local ancorado",true); return false end
 				fling.serial+=1; fling.active=key; fling.origin=origin; fling.lastReport=-math.huge
-                G.MurderMotion.fling=true; G.MurderMotion.recovering=false
-                if G.syncNoClipOwnership then G.syncNoClipOwnership() end
-                if G.MurderMotion.pauseAnti then
-                    local ok,err=pcall(G.MurderMotion.pauseAnti)
-                    if not ok then warn("[SillyHub / Fling / AntiFling] "..tostring(err)) end
-                end
+				G.MurderMotion.fling=true; G.MurderMotion.recovering=false
+				if G.syncNoClipOwnership then G.syncNoClipOwnership() end
+				if G.MurderMotion.pauseAnti then
+					local ok,err=pcall(G.MurderMotion.pauseAnti)
+					if not ok then warn("[SillyHub / Fling / AntiFling] "..tostring(err)) end
+				end
 				local serial=fling.serial
 				G.defer(function()
 					local ok,err=pcall(runFling,key,serial)
@@ -34959,7 +34748,7 @@ G.onFirstVisit("murder", function()
 						fling.flinging=false
 						if fling.serial==serial then stopFling() end
 						voidGuard(false); fling.finishMotionGate()
-                        warn("[SillyHub / Fling] "..tostring(err))
+						warn("[SillyHub / Fling] "..tostring(err))
 					end
 				end)
 				return true
@@ -35385,7 +35174,7 @@ G.onFirstVisit("murder", function()
 				local drop,part=choose(root,drops,not manual)
 				if not part then if manual then toast("Nenhuma Gun derrubada disponível.",C.Warn) end; return end
 				pickup.busy=true
-                G.MurderMotion.gunPickup=true
+				G.MurderMotion.gunPickup=true
 				G.spawn(function()
 					local origin=root.CFrame
 					local function restoreOrigin()
@@ -35421,14 +35210,14 @@ G.onFirstVisit("murder", function()
 					end)
 					restoreOrigin()
 					pickup.busy=false
-                    G.MurderMotion.gunPickup=false
+					G.MurderMotion.gunPickup=false
 					if Destroyed then return end
 					if got then toast("Gun recebida.",C.Good)
 					elseif manual then toast("Não consegui pegar a Gun; veja se ela ainda está no mapa.",C.Warn) end
-                    if pickup.active and not got then
-                        pickup.tries[drop]=(pickup.tries[drop] or 0)+1
-                        scheduleAuto(1.5)
-                    end
+					if pickup.active and not got then
+						pickup.tries[drop]=(pickup.tries[drop] or 0)+1
+						scheduleAuto(1.5)
+					end
 				end)
 			end
 			scheduleAuto=function(delay)
@@ -35475,7 +35264,7 @@ G.onFirstVisit("murder", function()
 				pickup.manualScan=nil;stopAuto()
 				if pickup.restoreOrigin then pickup.restoreOrigin() end
 				pickup.busy=false
-                G.MurderMotion.gunPickup=false
+				G.MurderMotion.gunPickup=false
 				Ext.mm2GunPickupDestroy=nil
 			end
 			local card=Ext.card(sheriffPanel,4,cardH)
@@ -36315,7 +36104,7 @@ requestThemeReload = function(themeId)
 		if Destroyed then layer:Destroy(); return end
 		if G.stopBenchmark then G.stopBenchmark(true) end
 		Prefs.theme = themeId
-		Prefs.lastVersion = VERSION
+		Prefs.lastVersion = RELEASE
 		envelope = { data = writeSave(true,true), ui = {currentTab = "themes", wasOpen = wasOpen}, transition = transition }
 		if Destroyed then layer:Destroy(); return end
 		if Ext.takeSkinState then envelope.skinOriginal=Ext.takeSkinState() end
@@ -36386,84 +36175,374 @@ if not G.IsThemeRestart then Splash.finish() end
 table.clear(Splash)
 
 Ext.run(function()
-	local KEY = "buu"
+	local KEY = "shinobunii"
 	if Destroyed or Prefs.keyOk == KEY then
 		return
 	end
-	local done = false
-	G.keyAccepted = make("BindableEvent", {Parent = Gui})
-	local overlay = make("Frame", { Name = "KeyGate", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.Black, BackgroundTransparency = 0.35, BorderSizePixel = 0, Active = true, ZIndex = 60, Parent = Gui })
-	local card = make("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(300, 236),
-		BackgroundColor3 = C.Bg, BorderSizePixel = 0, Parent = overlay,
-	}, { corner(26), stroke(C.Stroke, 1, 0) })
-	local sc = make("UIScale", { Scale = 0.9, Parent = card })
-	make("Frame", { Size = UDim2.new(1, 0, 0, 120), BackgroundColor3 = C.Salmon, BorderSizePixel = 0, Parent = card },
-		{ corner(26), make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(0.82, 1) }) })
-	local ic = Ext.icon(card, "key", 30, C.Salmon)
-	if ic then
-		ic.AnchorPoint = Vector2.new(0.5, 0)
-		ic.Position = UDim2.new(0.5, 0, 0, 24)
-	end
-	text({ Text = "Digite a key", Font = F.Heavy, TextSize = 20, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(20, 62), Size = UDim2.new(1, -40, 0, 24), Parent = card })
-	local msg = text({ Text = "Para liberar o Silly Hub", TextSize = 12, TextColor3 = C.Sub, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(20, 88), Size = UDim2.new(1, -40, 0, 16), Parent = card })
-	local box = make("TextBox", {
-		Text = "", PlaceholderText = T("Key"), PlaceholderColor3 = C.Dim, Font = F.Semi, TextSize = 15, TextColor3 = C.Text,
-		ClearTextOnFocus = false, TextXAlignment = Enum.TextXAlignment.Center,
-		Position = UDim2.fromOffset(24, 120), Size = UDim2.new(1, -48, 0, 42),
-		BackgroundColor3 = C.Surface2, BorderSizePixel = 0, Parent = card,
-	}, { corner(12), pad(12, 0, 12, 0) })
-	local boxStroke = stroke(C.Stroke, 1, 0)
-	boxStroke.Parent = box
-	local enter = Button(card, { text = "Entrar", style = "filled", accent = C.Salmon, size = UDim2.new(1, -48, 0, 42), anchor = Vector2.new(0.5, 0), position = UDim2.new(0.5, 0, 0, 174) })
-	G.createTween(sc, TweenInfo.new(0.45, EASE.Back), { Scale = 1 }):Play()
 
-	local function shake()
-		local x = card.Position
-		for _, dx in ipairs({ -10, 9, -7, 5, -3, 0 }) do
-			card.Position = x + UDim2.fromOffset(dx, 0)
-			task.wait(0.035)
-		end
-		card.Position = x
+	local cancelled = false
+	local phase = "ready"
+	local revision = 0
+	local amount = 0
+	local editing = false
+	local bullets = {}
+	local dots = {}
+
+	G.keyAccepted = make("BindableEvent", {Parent = Gui})
+	local overlay = make("Frame", {
+		Name = "KeyGate", Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = C.Black, BackgroundTransparency = 0.20,
+		BorderSizePixel = 0, Active = true, ZIndex = 60, Parent = Gui,
+	})
+	local card = make("Frame", {
+		Name = "AccessCard", AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(580, 390),
+		BackgroundColor3 = C.Bg, BorderSizePixel = 0, Active = true, ZIndex = 61, Parent = overlay,
+	}, {corner(24), stroke(C.Stroke, 1.1, 0.12)})
+	local fit = make("UIScale", {Scale = 0.92, Parent = card})
+	local halo = stroke(C.Peach, 7, 0.84)
+	halo.Parent = card
+	make("UIGradient", {Rotation = 35, Color = G.BRAND, Parent = halo})
+	local rim = stroke(C.White, 1.5, 0.08)
+	rim.Parent = card
+	make("UIGradient", {Rotation = 132, Color = G.BRAND, Parent = rim})
+	make("UIGradient", {
+		Rotation = 24,
+		Color = ColorSequence.new({
+			CSK(0, C.Surface2:Lerp(C.Peach, 0.16)),
+			CSK(0.48, C.Bg),
+			CSK(1, C.Surface:Lerp(C.Pink, 0.08)),
+		}),
+		Parent = card,
+	})
+
+	local function fitAccess()
+		local vp = viewportSize()
+		fit.Scale = math.max(0.48, math.min(1, (vp.X - 24) / 580, (vp.Y - 24) / 390))
 	end
-	local function try()
-		if Destroyed or done then
-			return
+	fitAccess()
+	track(Gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitAccess))
+
+	local identity = make("Frame", {
+		Name = "Identity", Position = UDim2.fromOffset(1, 1), Size = UDim2.fromOffset(205, 388),
+		BackgroundColor3 = C.Surface, BorderSizePixel = 0, ZIndex = 62, Parent = card,
+	}, {corner(23)})
+	make("Frame", {Name = "Seam", Position = UDim2.new(1, -28, 0, 1), Size = UDim2.fromOffset(28, 386),
+		BackgroundColor3 = C.Surface, BorderSizePixel = 0, ZIndex = 63, Parent = identity})
+	local brandTileFrame = make("Frame", {
+		Name = "LogoTile", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(102, 125),
+		Size = UDim2.fromOffset(104, 104), BackgroundColor3 = C.Surface2,
+		BorderSizePixel = 0, ZIndex = 64, Parent = identity,
+	}, {corner(27), stroke(C.Peach, 1.25, 0.30)})
+	local logoEdge = brandTileFrame:FindFirstChildOfClass("UIStroke")
+	if logoEdge then make("UIGradient", {Color = G.BRAND, Rotation = 35, Parent = logoEdge}) end
+	local logo, logoReady = Ext.icon(brandTileFrame, "sidebar_galaxy", 82, C.White)
+	if not logo then
+		logo = sparkleShape(brandTileFrame, 48, C.Peach)
+		logo.AnchorPoint = Vector2.new(0.5, 0.5)
+		logo.Position = UDim2.fromScale(0.5, 0.5)
+	end
+	local logoPulse = make("UIScale", {Parent = brandTileFrame})
+	local logoPulseTween, logoSweepTween
+	if not Prefs.reduceMotion then
+		logoPulseTween = G.createTween(logoPulse, TweenInfo.new(1.1, EASE.Sine, DIR.InOut, -1, true), {Scale = 1.075})
+		logoPulseTween:Play()
+		local logoSweep = make("UIGradient", {Rotation = 0, Color = G.BRAND, Parent = brandTileFrame})
+		logoSweepTween = G.createTween(logoSweep, TweenInfo.new(7, EASE.Linear, DIR.InOut, -1), {Rotation = 360})
+		logoSweepTween:Play()
+	end
+	text({Text = "Silly Hub", Font = F.Heavy, TextSize = 26, TextColor3 = C.Text,
+		TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(10, 202),
+		Size = UDim2.fromOffset(185, 38), ZIndex = 65, Parent = identity})
+	text({Text = "1.0 DEFINITIVA", Font = F.Bold, TextSize = 11, TextColor3 = C.Peach,
+		TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(10, 243),
+		Size = UDim2.fromOffset(185, 22), ZIndex = 65, Parent = identity})
+	text({Text = "Interface estável", Font = F.Reg, TextSize = 13, TextColor3 = C.Sub,
+		TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(10, 270),
+		Size = UDim2.fromOffset(185, 24), ZIndex = 65, Parent = identity})
+	for i, p in ipairs({{78,326,8},{101,326,12},{127,326,8}}) do
+		local glint = sparkleShape(identity, p[3], i == 2 and C.Peach or C.Pink)
+		glint.Position = UDim2.fromOffset(p[1], p[2])
+		glint.ZIndex = 65
+	end
+
+	local form = make("Frame", {
+		Name = "AccessForm", Position = UDim2.fromOffset(232, 37), Size = UDim2.fromOffset(316, 316),
+		BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 64, Parent = card,
+	})
+	local title = text({Text = "Ative seu acesso", Font = F.Heavy, TextSize = 27, TextColor3 = C.Text,
+		Position = UDim2.fromOffset(0, 0), Size = UDim2.fromOffset(316, 38), ZIndex = 65, Parent = form})
+	local caption = text({Text = "Digite a chave para continuar.", Font = F.Reg, TextSize = 14, TextColor3 = C.Sub,
+		Position = UDim2.fromOffset(1, 42), Size = UDim2.fromOffset(315, 26), ZIndex = 65, Parent = form})
+	local field = make("Frame", {
+		Name = "KeyField", Position = UDim2.fromOffset(0, 86), Size = UDim2.fromOffset(316, 58),
+		BackgroundColor3 = C.Surface2, BorderSizePixel = 0, ZIndex = 65, Parent = form,
+	}, {corner(15), stroke(C.Stroke, 1.1, 0.08)})
+	local fieldStroke = field:FindFirstChildOfClass("UIStroke")
+	local keyIcon = Ext.icon(field, "key", 22, C.Peach)
+	if keyIcon then
+		keyIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+		keyIcon.Position = UDim2.fromOffset(28, 29)
+		keyIcon.ZIndex = 68
+	else
+		text({Text = "◇", Font = F.Bold, TextSize = 23, TextColor3 = C.Peach,
+			TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(14, 10),
+			Size = UDim2.fromOffset(28, 38), ZIndex = 68, Parent = field})
+	end
+	local mask = make("Frame", {
+		Name = "Mask", Position = UDim2.fromOffset(52, 1), Size = UDim2.new(1, -104, 1, -2),
+		BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 67, Parent = field,
+	})
+	local placeholder = text({Text = "Chave de acesso", Font = F.Reg, TextSize = 15, TextColor3 = C.Dim,
+		Position = UDim2.fromOffset(4, 0), Size = UDim2.new(1, -8, 1, 0), ZIndex = 68, Parent = mask})
+	local caret = make("Frame", {Name = "Caret", Position = UDim2.fromOffset(5, 18),
+		Size = UDim2.fromOffset(2, 22), BackgroundColor3 = C.Peach, BorderSizePixel = 0,
+		Visible = false, ZIndex = 70, Parent = mask}, {corner("full")})
+	local entry = make("TextBox", {
+		Name = "Key", Text = "", PlaceholderText = "", ClearTextOnFocus = false,
+		TextColor3 = C.Text, TextTransparency = 1, TextStrokeTransparency = 1,
+		CursorColor3 = C.Peach, Font = F.Semi, TextSize = 16,
+		TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Center,
+		BackgroundTransparency = 1, BorderSizePixel = 0,
+		Position = UDim2.fromOffset(52, 1), Size = UDim2.new(1, -104, 1, -2),
+		ZIndex = 69, Parent = field,
+	})
+	pcall(function() entry.ShowNativeInput = false end)
+	local clear = make("TextButton", {
+		Name = "Clear", Text = "×", Font = F.Bold, TextSize = 22, TextColor3 = C.Sub,
+		BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false,
+		Position = UDim2.new(1, -43, 0, 4), Size = UDim2.fromOffset(39, 50),
+		Visible = false, ZIndex = 71, Parent = field,
+	})
+	local note = text({Text = "", Font = F.Reg, TextSize = 13, TextColor3 = C.Warn,
+		Position = UDim2.fromOffset(1, 150), Size = UDim2.fromOffset(314, 32),
+		TextWrapped = true, ZIndex = 65, Parent = form})
+	local submit = Button(form, {text = "Ativar acesso   →", style = "filled", accent = C.Salmon,
+		size = UDim2.fromOffset(316, 48), position = UDim2.fromOffset(0, 191), textSize = 14, radius = 14})
+	submit.inst.ZIndex = 66
+	local cancel = Button(form, {text = "Cancelar", style = "ghost", accent = C.Peach,
+		size = UDim2.fromOffset(316, 40), position = UDim2.fromOffset(0, 250), textSize = 13, radius = 13})
+	cancel.inst.ZIndex = 66
+	text({Text = "A chave diferencia o acesso a esta interface.", Font = F.Reg, TextSize = 11,
+		TextColor3 = C.Dim, TextXAlignment = Enum.TextXAlignment.Center,
+		Position = UDim2.fromOffset(0, 300), Size = UDim2.fromOffset(316, 20), ZIndex = 65, Parent = form})
+
+	local function updateCursor()
+		caret.Visible = entry:IsFocused() and (phase == "ready" or phase == "error")
+		local pos = entry.CursorPosition
+		if pos <= 0 then pos = amount + 1 end
+		local at = math.clamp(pos - 1, 0, 17)
+		caret.Position = UDim2.fromOffset(5 + at * 14, 18)
+	end
+	local function updateMask()
+		if editing or phase == "closed" then return end
+		local n = #entry.Text
+		if n > 64 then
+			editing = true
+			entry.Text = entry.Text:sub(1, 64)
+			editing = false
+			n = 64
 		end
-		local k = string.lower((box.Text:gsub("%s", "")))
-		if k == KEY then
-			done = true
-			Prefs.keyOk = KEY
-			scheduleSave()
-			boxStroke.Color = C.Good
-			msg.Text = T("Key correta")
-			msg.TextColor3 = C.Good
-			burst(card, UDim2.fromOffset(150, 40), 10, 60)
-			G.delay(0.35, function()
-				G.createTween(sc, TweenInfo.new(0.3, EASE.Quint), { Scale = 1.06 }):Play()
-				G.createTween(overlay, TweenInfo.new(0.3), { BackgroundTransparency = 1 }):Play()
-				G.delay(0.3, function()
-					overlay:Destroy()
-					if G.keyAccepted then G.keyAccepted:Fire() end
-				end)
+		if phase == "error" then
+			phase = "ready"
+			note.Text = ""
+			if fieldStroke then fieldStroke.Color = C.Stroke end
+			submit.inst.Text = "Ativar acesso   →"
+		end
+		placeholder.Visible = n == 0 and not entry:IsFocused()
+		clear.Visible = n > 0 and phase == "ready"
+		local visibleCount = math.min(n, 18)
+		local oldCount = amount
+		for i = oldCount, visibleCount + 1, -1 do
+			local dot = dots[i]
+			if dot then
+				dots[i] = nil
+				tween(dot, 0.10, {Size = UDim2.fromOffset(0, 0), BackgroundTransparency = 1}, EASE.Quad)
+				G.delay(0.12, function() if dot.Parent then dot:Destroy() end end)
+			end
+		end
+		for i = oldCount + 1, visibleCount do
+			local dot = make("Frame", {Name = "Bullet", Position = UDim2.fromOffset(8 + (i-1)*14, 28),
+				Size = UDim2.fromOffset(0, 0), BackgroundColor3 = C.Text, BorderSizePixel = 0,
+				ZIndex = 70, Parent = mask}, {corner("full")})
+			dots[i] = dot
+			tween(dot, 0.14, {Position = UDim2.fromOffset(8 + (i-1)*14, 24),
+				Size = UDim2.fromOffset(9, 9)}, EASE.Back)
+		end
+		if n ~= amount then
+			local shift = n > amount and 10 or -10
+			logo.Position = logo.Position + UDim2.fromOffset(shift, 0)
+			tween(logo, 0.18, {Position = UDim2.fromScale(0.5, 0.5)}, EASE.Sine)
+		end
+		amount = visibleCount
+		updateCursor()
+	end
+	local function wipe()
+		editing = true
+		entry.Text = ""
+		editing = false
+		for _, dot in pairs(dots) do if dot and dot.Parent then dot:Destroy() end end
+		table.clear(dots)
+		amount = 0
+		clear.Visible = false
+		caret.Visible = false
+		placeholder.Visible = true
+	end
+	local function reject(empty)
+		phase = "error"
+		note.Text = empty and "Digite sua chave de acesso." or "Chave inválida. Tente novamente."
+		note.TextColor3 = C.Warn
+		submit.inst.Text = "Tentar novamente"
+		if fieldStroke then fieldStroke.Color = C.Warn end
+		entry.TextEditable = true
+		clear.Visible = amount > 0
+		if not Prefs.reduceMotion then
+			local original = card.Position
+			G.spawn(function()
+				for _, dx in ipairs({-6, 5, -3, 2, 0}) do
+					if phase ~= "error" or Destroyed then break end
+					tween(card, 0.05, {Position = original + UDim2.fromOffset(dx, 0)}, EASE.Sine)
+					task.wait(0.052)
+				end
+				if card.Parent then card.Position = original end
 			end)
-		else
-			boxStroke.Color = C.Warn
-			msg.Text = T("Key incorreta")
-			msg.TextColor3 = C.Warn
-			G.spawn(shake)
 		end
+		entry:CaptureFocus()
+		updateCursor()
 	end
-	enter.Activated:Connect(try)
-	box.FocusLost:Connect(function(enterPressed)
-		if enterPressed then
-			try()
+	local function completeAccess()
+		phase = "success"
+		wipe()
+		entry:ReleaseFocus()
+		form.Visible = false
+		identity.BackgroundTransparency = 1
+		for _, child in ipairs(identity:GetChildren()) do
+			if child:IsA("GuiObject") then child.Visible = false end
+		end
+		local done = text({Text = "✓   Acesso liberado", Font = F.Heavy, TextSize = 27,
+			TextColor3 = C.Good, TextXAlignment = Enum.TextXAlignment.Center,
+			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromOffset(430, 60), ZIndex = 75, Parent = card})
+		if not Prefs.reduceMotion then
+			done.TextTransparency = 1
+			tween(done, 0.22, {TextTransparency = 0}, EASE.Sine)
+		end
+		Prefs.keyOk = KEY
+		scheduleSave()
+		G.delay(0.72, function()
+			if Destroyed or not overlay.Parent then return end
+			tween(fit, 0.20, {Scale = math.max(0.48, fit.Scale * 0.97)}, EASE.Quint, DIR.In)
+			tween(overlay, 0.24, {BackgroundTransparency = 1}, EASE.Sine)
+			G.delay(0.25, function()
+				if overlay.Parent then overlay:Destroy() end
+				if G.keyAccepted then G.keyAccepted:Fire() end
+			end)
+		end)
+	end
+	local function validate()
+		if phase ~= "ready" and phase ~= "error" then return end
+		revision += 1
+		local token = revision
+		if entry.Text == "" then reject(true); return end
+		local candidate = string.lower((entry.Text:gsub("%s+", "")))
+		phase = "pending"
+		entry.TextEditable = false
+		entry:ReleaseFocus()
+		note.Text = "Validando chave..."
+		note.TextColor3 = C.Sub
+		clear.Visible = false
+		if fieldStroke then fieldStroke.Color = C.Peach end
+		submit.inst.Text = "Validando..."
+		G.delay(0.42, function()
+			if Destroyed or revision ~= token or phase ~= "pending" then return end
+			if candidate == KEY then
+				completeAccess()
+			else
+				entry.TextEditable = true
+				reject(false)
+			end
+		end)
+	end
+	local function dismiss()
+		if phase == "closed" or phase == "success" then return end
+		phase = "closed"
+		cancelled = true
+		revision += 1
+		entry:ReleaseFocus()
+		form.Visible = false
+		identity.Visible = false
+		local done = text({Text = "Execução cancelada", Font = F.Heavy, TextSize = 25,
+			TextColor3 = C.Text, TextXAlignment = Enum.TextXAlignment.Center,
+			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromOffset(430, 60), ZIndex = 75, Parent = card})
+		if not Prefs.reduceMotion then
+			done.TextTransparency = 1
+			tween(done, 0.18, {TextTransparency = 0}, EASE.Sine)
+		end
+		G.delay(0.45, function()
+			if overlay.Parent then tween(overlay, 0.22, {BackgroundTransparency = 1}, EASE.Sine) end
+			G.delay(0.23, function()
+				if overlay.Parent then overlay:Destroy() end
+				if G.keyAccepted then G.keyAccepted:Fire() end
+			end)
+		end)
+	end
+
+	entry:GetPropertyChangedSignal("Text"):Connect(updateMask)
+	entry:GetPropertyChangedSignal("CursorPosition"):Connect(updateCursor)
+	entry.Focused:Connect(function()
+		if phase == "ready" then
+			placeholder.Visible = false
+			if fieldStroke then fieldStroke.Color = C.Peach end
+		end
+		updateCursor()
+	end)
+	entry.FocusLost:Connect(function(enterPressed)
+		if phase == "ready" or phase == "error" then
+			if fieldStroke then fieldStroke.Color = C.Stroke end
+		end
+		caret.Visible = false
+		placeholder.Visible = entry.Text == ""
+		if enterPressed then validate() end
+	end)
+	clear.Activated:Connect(function()
+		if phase == "ready" or phase == "error" then
+			entry.Text = ""
+			entry:CaptureFocus()
 		end
 	end)
+	submit.Activated:Connect(validate)
+	cancel.Activated:Connect(dismiss)
+	local escapeConnection = track(UserInputService.InputBegan:Connect(function(input, processed)
+		if not processed and input.KeyCode == Enum.KeyCode.Escape and phase ~= "success" then dismiss() end
+	end))
+	overlay.Destroying:Connect(function()
+		if escapeConnection then escapeConnection:Disconnect() end
+		if logoPulseTween then logoPulseTween:Cancel() end
+		if logoSweepTween then logoSweepTween:Cancel() end
+	end)
+	
+	for i, object in ipairs({card, identity, title, caption, field, submit.inst, cancel.inst}) do
+		if object:IsA("GuiObject") then
+			local goal = object.BackgroundTransparency
+			if goal < 1 then object.BackgroundTransparency = 1; tween(object, 0.24 + i*0.025, {BackgroundTransparency = goal}, EASE.Quint) end
+		end
+	end
+	fit.Scale = fit.Scale * 0.94
+	tween(fit, 0.42, {Scale = math.min(1, fit.Scale / 0.94)}, EASE.Back)
+	if logo and logo:IsA("ImageLabel") and not Prefs.reduceMotion then
+		logo.Rotation = -8
+		tween(logo, 0.48, {Rotation = 0}, EASE.Back)
+	end
+	
 	if G.IsThemeRestart then Ext.finishThemeTransition() end
 	G.keyAccepted.Event:Wait()
 	G.keyAccepted:Destroy()
 	G.keyAccepted = nil
+	if cancelled then
+		destroyAll()
+		return
+	end
 end)
 
 if not Destroyed then
@@ -36522,8 +36601,8 @@ if not Destroyed then
 		else checkUpdate() end
 	end)
 
-	if Prefs.lastVersion ~= VERSION then
-		Prefs.lastVersion = VERSION
+	if Prefs.lastVersion ~= RELEASE then
+		Prefs.lastVersion = RELEASE
 		scheduleSave()
 		G.delay(Prefs.openOnStart and 1.2 or 0.6, function()
 			local function show()
@@ -36541,7 +36620,6 @@ end
 
 session.bootThread = nil
 G.markInteractive()
--- Keep only the late page's disk preferences. Discard the active session snapshot.
 G.SaveData=G.SaveData and {aimPreview=G.SaveData.aimPreview} or nil
 G.RestartUiState, G.RestartEnvelope = nil, nil
 end
