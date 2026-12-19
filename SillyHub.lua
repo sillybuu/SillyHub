@@ -28030,41 +28030,78 @@ Ext.run(function()
 
 	local brandMotionSerial = 0
 	local brandMover
+	local brandLayer
+	local brandClip
 	local brandConnection
+
 	local function objectCenter(obj)
 		if not obj or not obj.Parent then return nil end
 		return obj.AbsolutePosition + obj.AbsoluteSize * 0.5
 	end
+
 	local function cubicBezier(x, x1, y1, x2, y2)
 		local function curve(t, a, b)
 			local inv = 1 - t
 			return 3 * inv * inv * t * a + 3 * inv * t * t * b + t * t * t
 		end
 		local lo, hi = 0, 1
-		for _ = 1, 12 do
+		for _ = 1, 16 do
 			local mid = (lo + hi) * 0.5
 			if curve(mid, x1, x2) < x then lo = mid else hi = mid end
 		end
 		return curve((lo + hi) * 0.5, y1, y2)
 	end
+
+	local function clearBrandFlight()
+		if brandMover then pcall(function() brandMover:Destroy() end); brandMover = nil end
+		if brandClip then pcall(function() brandClip:Destroy() end); brandClip = nil end
+		if brandLayer then pcall(function() brandLayer:Destroy() end); brandLayer = nil end
+	end
+
 	local function transferBrand(opening, first)
-		-- A marca só faz a transferência especial na abertura inicial. As aberturas
-		-- normais pelo botão flutuante continuam usando a animação original.
+		-- Transferência exclusiva da primeira abertura após o carregamento.
+		-- O botão flutuante continua usando integralmente a animação original.
 		if not first or not opening or Destroyed or Prefs.reduceMotion or G.performanceReduceMotion then return end
-		local logo = G.Side and G.Side.logoMark
-		local fabButton = G.FabBtn
-		if not (logo and logo.Parent and fabButton and fabButton.Parent) then return end
+
+		local side = G.Side
+		local targetMark = side and side.logoMark
+		local targetSlot = side and (side.logo or (targetMark and targetMark.Parent))
 		local splashLogo = G.Boot.splashLogo
+		local fabButton = G.FabBtn
 		local source = splashLogo and splashLogo.Parent and splashLogo or fabButton
-		-- Aguarda o primeiro ciclo de layout depois de tornar a janela visível;
-		-- assim o destino vem da posição final real, não de coordenadas antigas.
-		RunService.RenderStepped:Wait()
-		if Destroyed or not source.Parent or not logo.Parent then return end
-		local from = objectCenter(source)
-		local to = objectCenter(logo)
-		if not from or not to then return end
+		if not (targetMark and targetMark.Parent and targetSlot and targetSlot.Parent
+			and source and source.Parent and Window and Window.Parent and Gui and Gui.Parent) then return end
 		local image = Ext.iconId("sidebar_galaxy")
 		if not image then return end
+
+		-- Aguarda o layout final da janela e da marca lateral. Não inicia o voo
+		-- enquanto AbsolutePosition/AbsoluteSize ainda estiverem mudando.
+		local previous
+		local stableFrames = 0
+		for _ = 1, 10 do
+			RunService.RenderStepped:Wait()
+			if Destroyed or not targetMark.Parent or not targetSlot.Parent or not source.Parent then return end
+			local signature = {
+				Window.AbsolutePosition.X, Window.AbsolutePosition.Y,
+				Window.AbsoluteSize.X, Window.AbsoluteSize.Y,
+				targetSlot.AbsolutePosition.X, targetSlot.AbsolutePosition.Y,
+				targetSlot.AbsoluteSize.X, targetSlot.AbsoluteSize.Y,
+				source.AbsolutePosition.X, source.AbsolutePosition.Y,
+				source.AbsoluteSize.X, source.AbsoluteSize.Y,
+			}
+			if previous then
+				local unchanged = true
+				for i, value in ipairs(signature) do
+					if math.abs(value - previous[i]) > 0.35 then unchanged = false; break end
+				end
+				if unchanged then stableFrames += 1 else stableFrames = 0 end
+			end
+			previous = signature
+			if stableFrames >= 2 then break end
+		end
+
+		local windowSize = Window.AbsoluteSize
+		if windowSize.X <= 0 or windowSize.Y <= 0 or targetMark.AbsoluteSize.X <= 0 then return end
 
 		brandMotionSerial += 1
 		local serial = brandMotionSerial
@@ -28073,44 +28110,120 @@ Ext.run(function()
 			Connections[brandConnection] = nil
 			brandConnection = nil
 		end
-		if brandMover then brandMover:Destroy(); brandMover = nil end
+		clearBrandFlight()
 
-		local sourceBounds = source.AbsoluteSize
-		local targetBounds = logo.AbsoluteSize
-		local sourceSize = math.max(1, math.min(sourceBounds.X, sourceBounds.Y))
-		local destSize = math.max(1, math.min(targetBounds.X, targetBounds.Y))
+		-- A camada de voo usa um Frame real como origem de coordenadas. Isso evita
+		-- misturar AbsolutePosition (tela) com Position (ScreenGui/área segura).
+		brandLayer = make("Frame", {
+			Name = "SillyBrandFlightLayer", Position = UDim2.fromScale(0, 0),
+			Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
+			BorderSizePixel = 0, Active = false, Selectable = false,
+			ClipsDescendants = false, ZIndex = 90, Parent = Gui,
+		})
+		RunService.RenderStepped:Wait()
+		if Destroyed or not brandLayer.Parent or not targetMark.Parent or not source.Parent then
+			clearBrandFlight()
+			return
+		end
+
+		local layerOrigin = brandLayer.AbsolutePosition
+		local windowPos = Window.AbsolutePosition
+		windowSize = Window.AbsoluteSize
+		brandClip = make("Frame", {
+			Name = "SillyBrandFlightClip",
+			Position = UDim2.fromOffset(windowPos.X - layerOrigin.X, windowPos.Y - layerOrigin.Y),
+			Size = UDim2.fromOffset(windowSize.X, windowSize.Y),
+			BackgroundTransparency = 1, BorderSizePixel = 0,
+			Active = false, Selectable = false, ClipsDescendants = true,
+			ZIndex = 91, Parent = brandLayer,
+		})
+		RunService.RenderStepped:Wait()
+		if Destroyed or not brandClip.Parent or not targetMark.Parent or not source.Parent then
+			clearBrandFlight()
+			return
+		end
+
+		-- Confirma que o recorte coincidiu com a janela. Se o Roblox aplicar uma
+		-- origem/inset diferente ao ScreenGui, corrige-a antes de medir a trajetória.
+		local expected = Window.AbsolutePosition
+		local actual = brandClip.AbsolutePosition
+		local correction = expected - actual
+		if correction.Magnitude > 0.35 then
+			brandClip.Position = brandClip.Position + UDim2.fromOffset(correction.X, correction.Y)
+			RunService.RenderStepped:Wait()
+		end
+		local clipOrigin = brandClip.AbsolutePosition
+		local clipSize = brandClip.AbsoluteSize
+		if (clipOrigin - Window.AbsolutePosition).Magnitude > 1.5
+			or (clipSize - Window.AbsoluteSize).Magnitude > 1.5 then
+			clearBrandFlight()
+			warn("[Silly Hub] Transferência da logo cancelada: origem do recorte não coincidiu com a janela.")
+			return
+		end
+
+		local sourceCenter = objectCenter(source)
+		local destinationCenter = objectCenter(targetSlot)
+		if not sourceCenter or not destinationCenter then clearBrandFlight(); return end
+		local from = sourceCenter - clipOrigin
+		local to = destinationCenter - clipOrigin
+		local sourceSize = math.max(1, math.min(source.AbsoluteSize.X, source.AbsoluteSize.Y))
+		local destSize = math.max(1, math.min(targetMark.AbsoluteSize.X, targetMark.AbsoluteSize.Y))
+
+		-- O ponto inicial e o destino precisam estar dentro da janela real; se o
+		-- layout não estiver pronto, não exibe uma trajetória estimada incorreta.
+		local function inClip(point)
+			return point.X >= 0 and point.Y >= 0 and point.X <= clipSize.X and point.Y <= clipSize.Y
+		end
+		if not inClip(from) or not inClip(to) then
+			clearBrandFlight()
+			warn("[Silly Hub] Transferência da logo cancelada: origem ou destino fora da janela.")
+			return
+		end
+
+		local logoWasVisible = targetMark.Visible
+		local sourceIsSplash = source == splashLogo
+		local oldFabMarkScale = FabUI.markScale and FabUI.markScale.Scale
+		local oldFabGlowScale = FabUI.glowScale and FabUI.glowScale.Scale
 		local mover = make("ImageLabel", {
 			Name = "SillyBrandTransfer", AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromOffset(from.X, from.Y),
 			Size = UDim2.fromOffset(sourceSize, sourceSize),
 			BackgroundTransparency = 1, Image = image, ImageColor3 = C.White,
-			ScaleType = Enum.ScaleType.Fit, ZIndex = 95, Parent = Gui,
+			ScaleType = Enum.ScaleType.Fit, ZIndex = 92, Parent = brandClip,
 		})
 		make("UIGradient", {Rotation = 55, Color = G.BRAND, Parent = mover})
 		brandMover = mover
 
-		-- Esconde a marca de destino durante todo o percurso. Assim não há duas
-		-- logos simultâneas nem um ícone estático que pareça surgir por salto.
-		logo.Visible = false
-		if source == splashLogo then splashLogo.Visible = false end
-		if source == fabButton then
+		-- Mantém o espaço/placa da logo na lateral, mas oculta a imagem estática
+		-- até o frame exato do pouso para nunca haver salto nem duas marcas.
+		targetMark.Visible = false
+		if sourceIsSplash then
+			splashLogo.Visible = false
+		else
 			if FabUI.markScale then FabUI.markScale.Scale = 0.08 end
 			if FabUI.glowScale then FabUI.glowScale.Scale = 0.18 end
 		end
 
-		local duration = 0.78 -- 3.230–4.010 s da abertura definida no guia
+		local duration = 0.78 -- intervalo exato 3.230–4.010 s do HTML aprovado
 		local started = os.clock()
 		local connection
 		connection = RunService.RenderStepped:Connect(function()
-			if Destroyed or serial ~= brandMotionSerial or not mover.Parent then
+			if Destroyed or serial ~= brandMotionSerial or not mover.Parent or not targetMark.Parent then
 				if connection then connection:Disconnect(); Connections[connection] = nil end
 				if brandConnection == connection then brandConnection = nil end
+				if targetMark.Parent then targetMark.Visible = logoWasVisible end
+				if not sourceIsSplash then
+					if FabUI.markScale and oldFabMarkScale then FabUI.markScale.Scale = oldFabMarkScale end
+					if FabUI.glowScale and oldFabGlowScale then FabUI.glowScale.Scale = oldFabGlowScale end
+				end
+				clearBrandFlight()
 				return
 			end
+
 			local time = math.clamp((os.clock() - started) / duration, 0, 1)
 			local p = cubicBezier(time, 0.58, 0.025, 0.21, 1)
 			local arc = 4 * p * (1 - p)
-			local verticalProgress = math.clamp(p + 0.135 * arc, 0, 1)
+			local verticalProgress = p + 0.135 * arc
 			local x = from.X + (to.X - from.X) * p
 			local y = from.Y + (to.Y - from.Y) * verticalProgress
 			local size = sourceSize + (destSize - sourceSize) * p
@@ -28119,21 +28232,22 @@ Ext.run(function()
 			mover.Rotation = -5 * arc
 
 			if time >= 1 then
-				-- Alinha exatamente com o ícone real antes da troca, no mesmo frame.
+				-- A cópia chega ao centro medido do espaço reservado da barra lateral.
 				mover.Position = UDim2.fromOffset(to.X, to.Y)
 				mover.Size = UDim2.fromOffset(destSize, destSize)
 				mover.Rotation = 0
+				if targetMark.Parent then targetMark.Visible = logoWasVisible end
+				if sourceIsSplash and splashLogo.Parent then splashLogo.Visible = false end
+				if not sourceIsSplash then
+					if FabUI.markScale and oldFabMarkScale then FabUI.markScale.Scale = oldFabMarkScale end
+					if FabUI.glowScale and oldFabGlowScale then FabUI.glowScale.Scale = oldFabGlowScale end
+				end
 				connection:Disconnect()
 				Connections[connection] = nil
 				if brandConnection == connection then brandConnection = nil end
 				mover:Destroy()
 				if brandMover == mover then brandMover = nil end
-				if logo.Parent then logo.Visible = true end
-				if source == splashLogo and splashLogo.Parent then splashLogo.Visible = false end
-				if source == fabButton then
-					if FabUI.markScale then FabUI.markScale.Scale = 1 end
-					if FabUI.glowScale then FabUI.glowScale.Scale = 1 end
-				end
+				clearBrandFlight()
 			end
 		end)
 		brandConnection = connection
