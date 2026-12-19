@@ -10117,6 +10117,7 @@ local Window = make("Frame", {
 	BackgroundColor3 = C.Bg,
 	Active = true,
 	BorderSizePixel = 0,
+	ClipsDescendants = true,
 	Parent = G.Holder,
 }, { corner(22), stroke(C.Stroke, 1.1, 0.42) })
 local windowGlow = stroke(G.UI_VISUAL.Glow, 8, 0.84)
@@ -10243,8 +10244,6 @@ Ext.run(function()
 	local side=G.Side
 	local center=Enum.TextXAlignment.Center
 	local U,px=UDim2.new,UDim2.fromOffset
-	local danger=C.Warn:Lerp(rgb(255,86,103),.52)
-	local function tr(pt,en) return Prefs.lang=="en" and en or pt end
 	local brand=text({Name="BrandName",Text="Silly Hub",Font=F.Heavy,TextSize=24,
 		Position=px(77,8),Size=U(1,-84,0,32),Parent=G.Brand})
 	local edition=text({Name="Edition",Text="",Font=F.Semi,TextSize=12,TextColor3=C.Sub,
@@ -10254,14 +10253,6 @@ Ext.run(function()
 	local platform=Ext.fitCaption(text({Name="Platform",Text=Env.touch and "Mobile" or "PC",
 		Font=F.Bold,TextSize=12,TextColor3=C.Sub,TextXAlignment=center,
 		AnchorPoint=Vector2.new(.5,1),Position=U(.5,0,1,-13),Size=px(58,22),Parent=G.Sidebar}),10)
-	local b=make("TextButton",{Name="ExitHub",Text="",AnchorPoint=Vector2.new(1,.5),AutoButtonColor=false,
-		Position=U(1,-14,0,G.SUBBAR_TOP+G.SUBBAR_H/2),Size=px(42,42),BackgroundColor3=C.Surface2,
-		BorderSizePixel=0,ZIndex=6,Parent=G.Content},{corner(10)})
-	b.Visible=false
-	side.exit=b
-	local mark=text({Name="Mark",Text="×",TextXAlignment=center,Font=F.Semi,TextSize=24,
-		TextColor3=danger:Lerp(C.Text,.29),Position=px(0,-1),Size=U(1,0,1,0),Parent=b})
-	local deadline,token=0,0
 	local function update()
 		local compact=side.mode
 		local show=not compact and side.labelsVisible~=false
@@ -10272,33 +10263,11 @@ Ext.run(function()
 		side.toggle.Size=px(52,42)
 		side.toggle.Position=U(.5,0,1,-39)
 		platform.Text=Env.touch and "Mobile" or "PC"
-		local armed=deadline>os.clock()
-		mark.Text=armed and "✓" or "×"
-		b.BackgroundColor3=armed and C.Surface:Lerp(danger,.48) or C.Surface2
-		mark.TextColor3=armed and C.White or danger:Lerp(C.Text,.29)
 	end
 	refreshKeyCap=update
 	update()
-	b.Activated:Connect(function()
-		if Destroyed or not G.Boot.ready then return end
-		if os.clock()<deadline then
-			deadline=0
-			token+=1
-			destroyAll()
-			return
-		end
-		token+=1
-		local id=token
-		deadline=os.clock()+3
-		update()
-		toast(tr("Toque de novo para encerrar o Silly Hub","Tap again to exit Silly Hub"),C.Warn)
-		G.delay(3.05,function()
-			if not Destroyed and id==token and b.Parent then deadline=0 update() end
-		end)
-	end)
-	function side.cancelExit()
-		if deadline>0 then token+=1 deadline=0 update() end
-	end
+	-- The main window is controlled only by its floating button; no exit control is added here.
+	function side.cancelExit() end
 end)
 
 G.TabUI, G.Pages, G.Bodies = {}, {}, {}
@@ -10914,19 +10883,13 @@ for i, tab in ipairs(TABS) do
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		GroupTransparency = tab.id~="murder" and 1 or nil,
-		ClipsDescendants = tab.id=="murder" and true or nil,
+		ClipsDescendants = true,
 		Visible = false,
 		Parent = G.Content,
 	})
 
 	if tab.id == "home" then
-		G.Side.exit.Parent=page
-		G.Side.exit.Visible=true
-		local minimize=make("TextButton",{Name="MinimizeHub",Text="−",TextSize=25,Font=F.Bold,
-			AutoButtonColor=false,TextColor3=C.Text,BackgroundColor3=C.Surface2,BorderSizePixel=0,
-			AnchorPoint=Vector2.new(1,.5),Position=UDim2.new(1,-64,0,G.SUBBAR_TOP+G.SUBBAR_H/2),
-			Size=UDim2.fromOffset(42,42),ZIndex=6,Parent=page},{corner(11)})
-		minimize.Activated:Connect(function() if setOpen then setOpen(false) end end)
+		-- The main panel has no separate minimize/exit buttons; the floating button controls it.
 		local bodyY = Env.touch and 84 or 82
 		local body = make("ScrollingFrame", {
 			Position = UDim2.fromOffset(0, bodyY),
