@@ -28521,6 +28521,14 @@ local Fab = make("Frame", {
 })
 G.FabPop = make("UIScale", { Scale = 0, Parent = Fab })
 local FabUI = {}
+-- Mesma superfície para fundo, contorno, halo e sparkles:
+-- o press escala o conjunto, sem alterar o tamanho/posição de Fab usado no arraste.
+FabUI.visual = make("Frame", {
+	Name = "FabVisual", AnchorPoint = Vector2.new(.5, .5),
+	Position = UDim2.fromScale(.5, .5), Size = UDim2.fromScale(1, 1),
+	BackgroundTransparency = 1, BorderSizePixel = 0,
+	ClipsDescendants = false, ZIndex = 2, Parent = Fab,
+})
 
 local function fabThemeColors()
 	return G.UI_VISUAL.A, G.UI_VISUAL.Glow, C.Surface2, G.UI_VISUAL.B
@@ -28535,7 +28543,7 @@ G.FabBtn = make("TextButton", {
 	BackgroundTransparency = 0.04,
 	BorderSizePixel = 0,
 	ClipsDescendants = false,
-	Parent = Fab,
+	Parent = FabUI.visual,
 })
 -- Botao da versao independente: solido "raised", canto 22/68, borda edge(35)
 -- e halo em 9-slice, em vez de stroke espesso ou gradiente sobre o fundo.
@@ -28566,7 +28574,7 @@ if FabUI.haloAsset then
 		ScaleType = Enum.ScaleType.Slice,
 		SliceCenter = Rect.new(240, 240, 272, 272),
 		SliceScale = 0.25, -- 512 px texture / 128 px original; evita cantos esticados
-		ZIndex = 1, Parent = Fab,
+		ZIndex = 1, Parent = FabUI.visual,
 	})
 	FabUI.haloGradient = make("UIGradient", {
 		Color = ColorSequence.new(G.UI_VISUAL.A, G.UI_VISUAL.B),
@@ -28601,7 +28609,7 @@ else
 		FabUI.glow.ZIndex = 1
 	end
 end
-FabUI.press = make("UIScale", { Parent = G.FabBtn })
+FabUI.press = make("UIScale", { Scale = 1, Parent = FabUI.visual })
 FabUI.markScale = make("UIScale", {Parent = FabUI.mark})
 FabUI.glowScale = make("UIScale", {Parent = FabUI.glow})
 
