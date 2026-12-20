@@ -35117,7 +35117,7 @@ G.onFirstVisit("murder", function()
 		sheriffState.farmHumanize=sheriffState.farmHumanize~=false
 		local farm={visited=setmetatable({},{__mode="k"}),bagFull=false,container=nil,lastSearch=-math.huge,lastContainer=nil,
 			tween=nil,busy=false,noclip=false,origin=nil,originChar=nil,collision=setmetatable({},{__mode="k"}),
-			serial=0,connections={},stats={coins=0,confirmed=0,seconds=0,lastPaint=-math.huge,estimated=false},bag={capacity=40,progress=0,confirmed=0,estimated=0}}
+			serial=0,connections={},stats={coins=0,confirmed=0,seconds=0,lastPaint=-math.huge,estimated=false},bag={capacity=40,capacityKnown=false,progress=0,confirmed=0,estimated=0}}
 		function farm.disconnect(conn)
 			if conn then conn:Disconnect(); Connections[conn]=nil; farm.connections[conn]=nil end
 		end
@@ -35136,11 +35136,22 @@ G.onFirstVisit("murder", function()
 			return part:IsA("BasePart") and part.Transparency<0.99 and part.LocalTransparencyModifier<0.99
 		end
 		function farm.coinPart(coin)
-			if not coin or not coin.Parent then return nil end
-			if farm.visiblePart(coin) then return coin end
-			for _,part in ipairs(coin:GetDescendants()) do
-				if farm.visiblePart(part) then return coin:IsA("BasePart") and coin or part end
+			if not coin or not coin.Parent or coin:GetAttribute("Collected")==true or coin:GetAttribute("Delete")==true then return nil end
+			-- MM2 usa Coin_Server com CoinVisual/TouchTransmitter. Nao tratar outros objetos da pasta como moedas.
+			local eligible=coin.Name=="Coin_Server" or coin.Name=="Coin" or coin:FindFirstChild("CoinVisual")~=nil
+			if not eligible then return nil end
+			local visual=coin:FindFirstChild("CoinVisual")
+			if visual then
+				if visual:IsA("BasePart") and farm.visiblePart(visual) then return coin:IsA("BasePart") and coin or visual end
+				for _,part in ipairs(visual:GetDescendants()) do
+					if part:IsA("BasePart") and farm.visiblePart(part) then return coin:IsA("BasePart") and coin or part end
+				end
+				-- Em algumas builds CoinVisual e um efeito/mesh filho do BasePart raiz.
+				if coin:IsA("BasePart") and farm.visiblePart(coin) and not visual:IsA("BasePart") then return coin end
+				return nil -- A moeda existe, mas o visual foi ocultado/consumido.
 			end
+			if coin:IsA("BasePart") and farm.visiblePart(coin) then return coin end
+			return nil
 		end
 		function farm.hasVisibleCoins(container)
 			if not container or not container:IsDescendantOf(Workspace) then return false end
@@ -35150,7 +35161,7 @@ G.onFirstVisit("murder", function()
 		function farm.getContainer(now)
 			local container=farm.container
 			if container and container~=farm.blockedContainer and container:IsDescendantOf(Workspace) and farm.hasVisibleCoins(container) then return container end
-			if now-farm.lastSearch<1.5 then return container and container:IsDescendantOf(Workspace) and container or nil end
+			if now-farm.lastSearch<0.65 then return nil end
 			farm.lastSearch=now
 			local containers=farm.containers
 			if not containers then
@@ -35179,9 +35190,8 @@ G.onFirstVisit("murder", function()
 			for node in pairs(containers) do
 				if node.Name~="CoinContainer" or not node:IsDescendantOf(Workspace) then
 					containers[node]=nil
-				else
-					found=found or node
-					if node~=farm.blockedContainer and farm.hasVisibleCoins(node) then found=node;break end
+				elseif node~=farm.blockedContainer and farm.hasVisibleCoins(node) then
+					found=node; break
 				end
 			end
 			farm.container=found
@@ -35245,9 +35255,11 @@ G.onFirstVisit("murder", function()
 			farm.physicsConn=farm.connect(RunService.Stepped,apply)
 		end
 		function farm.resetBag()
+			local old=farm.bag
 			farm.suppressFull=farm.bagFull or farm.suppressFull
-			farm.bag={capacity=40,progress=0,confirmed=0,estimated=0,count=0,baseline=0}
+			farm.bag={capacity=old.capacity or 40,capacityKnown=old.capacityKnown==true,progress=0,confirmed=0,estimated=0,count=nil,baseline=0}
 			farm.bagFull=false; farm.blockedContainer=nil; farm.blockedEmpty=false; farm.resetAt=nil; farm.resetWarned=nil
+			farm.nextAt=nil; farm.pickCount=0; farm.breakAt=nil
 			table.clear(farm.visited)
 		end
 		function farm.clock(now)
@@ -35323,6 +35335,9 @@ G.onFirstVisit("murder", function()
 			if human and (not farm.profile or farm.profile.mode~=mode) then farm.newProfile() end
 			local profile=human and farm.profile or nil
 			local base=clampSpeed(sheriffState.farmSpeed)
+			-- 16 studs/s e a velocidade padrao do Humanoid, nao um limite de anti-kick do MM2.
+			-- Quando a variacao de ritmo esta ativa, evitar exceder esse valor nos modos de movimento continuo.
+			if human and mode~="Instant TP" and mode~="Void TP" then base=math.min(base,16) end
 			local from=root.Position
 			local dest=pos.Position
 			local points={}
@@ -35331,8 +35346,8 @@ G.onFirstVisit("murder", function()
 				local hum=char:FindFirstChildOfClass("Humanoid")
 				if not hum then return false end
 				local m={mode=mode,char=char,root=root,hum=hum,coin=coin,dest=dest,started=now,
-					deadline=now+math.min(8,math.max(1,(dest-from).Magnitude/speed+1.5)),confirmedAtStart=farm.bag.confirmed,
-					oldSpeed=hum.WalkSpeed,appliedSpeed=speed}
+					deadline=now+math.min(45,math.max(6,(dest-from).Magnitude/math.max(speed,1)+5)),confirmedAtStart=farm.bag.confirmed,
+					oldSpeed=hum.WalkSpeed,appliedSpeed=speed,lastMoveTo=now,lastProgress=now,lastDist=(dest-from).Magnitude}
 				farm.motion=m; farm.busy=true
 				hum.WalkSpeed=speed; hum:MoveTo(dest)
 				return true
@@ -35341,7 +35356,7 @@ G.onFirstVisit("murder", function()
 				local floor=Workspace.FallenPartsDestroyHeight
 				local low=math.max(floor+30,math.min(from.Y,dest.Y)-12)
 				local m={mode=mode,char=char,root=root,coin=coin,dest=dest,started=now,deadline=now+2,
-					confirmedAtStart=farm.bag.confirmed,pace=math.min(5,(dest-from).Magnitude/speed),target=pos}
+					confirmedAtStart=farm.bag.confirmed,pace=math.clamp((dest-from).Magnitude/math.max(speed,1),0.25,2),target=pos}
 				farm.motion=m; farm.busy=true
 				farm.enableNoclip(char)
 				root.AssemblyLinearVelocity=Vector3.zero; root.AssemblyAngularVelocity=Vector3.zero
@@ -35399,36 +35414,47 @@ G.onFirstVisit("murder", function()
 			end
 		end
 		function farm.credit()
+			-- Uma moeda que desaparece pode ter sido coletada por outro jogador ou descarregada por streaming.
+			-- Estatistica e metas somente com contagem confirmada pela interface/remoto.
 			local bag=farm.bag
-			local progress=math.max(bag.confirmed,bag.estimated)
-			if progress>bag.progress then
-				farm.stats.coins=farm.stats.coins+progress-bag.progress
-				if bag.estimated>bag.confirmed then farm.stats.estimated=true end
-				bag.progress=progress
+			if bag.confirmed>bag.progress then
+				farm.stats.coins=farm.stats.coins+bag.confirmed-bag.progress
+				bag.progress=bag.confirmed
 			end
-
 		end
 		function farm.observe(current,capacity,fromEvent)
 			if not sheriffState.autoFarm or type(current)~="number" or current~=current or current%1~=0 or current<0 or current>1000 then return end
 			local bag=farm.bag
-			if type(capacity)=="number" and capacity%1==0 and capacity>0 and capacity<=1000 then bag.capacity=capacity end
-			if current>bag.capacity then return end
-			if farm.bagFull and current<bag.capacity then return end
+			if type(capacity)=="number" and capacity%1==0 and capacity>=current and capacity>=1 and capacity<=1000 then
+				bag.capacity=capacity; bag.capacityKnown=true
+			end
+			if current>bag.capacity then
+				if not bag.capacityKnown and current<=50 then bag.capacity=50 else return end
+			end
 			local previous=bag.count
+			if previous and current<previous then
+				-- O contador diminuiu: provavelmente uma nova rodada, nao uma coleta negativa.
+				-- Nao reiniciar com pequenas regressões temporarias do GUI durante a rodada.
+				if current<=3 and (farm.bagFull or farm.respawning or previous>=10 or (bag.lastSignal and os.clock()-bag.lastSignal>1.5)) then
+					farm.stopMotion(); farm.resetBag(); bag=farm.bag; previous=nil
+				else return end
+			end
+			if farm.bagFull and current<bag.capacity then return end
 			local beforeConfirmed=bag.confirmed
-			if previous and current<previous then return end
 			if previous==nil then
 				local baseline=math.max(0,current-(fromEvent and 1 or 0))
 				bag.baseline=baseline
 				bag.confirmed=math.max(bag.confirmed,current-baseline)
-			else bag.confirmed=bag.confirmed+current-previous end
+			else
+				bag.confirmed=bag.confirmed+current-previous
+			end
 			farm.stats.confirmed=farm.stats.confirmed+math.max(0,bag.confirmed-beforeConfirmed)
 			bag.count=current
 			if previous~=current then bag.lastSignal=os.clock() end
 			if fromEvent then bag.lastRemote=os.clock(); bag.lastSignal=bag.lastRemote end
 			farm.credit()
 			if farm.checkLimits() then return end
-			if current>=bag.capacity then farm.onBagFull(false) end
+			if bag.capacityKnown and current>=bag.capacity then farm.onBagFull(false) end
 		end
 		function farm.bindRemote(now)
 			if farm.remote and farm.remote.Parent and farm.remoteConn then return end
@@ -35459,13 +35485,14 @@ G.onFirstVisit("murder", function()
 			if not pg then return end
 			if pg~=farm.gui or now-(farm.lastGuiSearch or -math.huge)>=1.5 then
 				farm.gui=pg; farm.lastGuiSearch=now
+				farm.guiRoot=pg:FindFirstChild("CoinBags",true) or pg:FindFirstChild("CoinBag",true)
 				farm.fullIcon=pg:FindFirstChild("FullBagIcon",true)
-				farm.guiRoot=pg:FindFirstChild("CoinBag",true)
 				if not farm.guiRoot and farm.fullIcon then farm.guiRoot=farm.fullIcon.Parent end
 				farm.guiLabels={}
 				if farm.guiRoot then
-					for _,label in ipairs(farm.guiRoot:GetDescendants()) do
-						if label:IsA("TextLabel") or label:IsA("TextButton") then table.insert(farm.guiLabels,label) end
+					for _,item in ipairs(farm.guiRoot:GetDescendants()) do
+						if item:IsA("TextLabel") or item:IsA("TextButton") then table.insert(farm.guiLabels,item) end
+						if not farm.fullIcon and (item.Name=="Full" or item.Name=="FullBagIcon") and item:IsA("GuiObject") then farm.fullIcon=item end
 					end
 				end
 			end
@@ -35479,10 +35506,11 @@ G.onFirstVisit("murder", function()
 					if a and b and b>0 and b<=1000 and a<=b then count,capacity=a,b; break end
 
 					local name=label.Name:lower():gsub("[^%w]","")
-					if count==nil and (name=="coincount" or name=="coinamount" or name=="bagcount" or name=="currentcoins") then
+					if count==nil and (name=="coincount" or name=="coinamount" or name=="bagcount" or name=="currentcoins" or name=="coins") then
 						local n=tonumber(label.Text:match("^%s*(%d+)%s*$"))
-						if n and n<=farm.bag.capacity then count,capacity=n,farm.bag.capacity end
+						if n and n<=50 then count=n end -- 40/50 dependem do Elite; nao inventar capacidade.
 					end
+					if name=="coins" and label.Text:lower():find("full",1,true) then full=true end
 				end
 			end
 			if farm.suppressFull then
@@ -35493,8 +35521,7 @@ G.onFirstVisit("murder", function()
 			if farm.blockedEmpty and count==0 and not full and farm.container and farm.hasVisibleCoins(farm.container) then farm.resetBag(); farm.suppressFull=false end
 			if count and now-(farm.bag.lastRemote or -math.huge)>=0.75 then farm.observe(count,capacity,false) end
 			if sheriffState.autoFarm and full and not farm.bagFull then
-
-				farm.observe(capacity or farm.bag.capacity,capacity or farm.bag.capacity,false)
+				if count and capacity and count>=capacity then farm.observe(count,capacity,false) end
 				if sheriffState.autoFarm and not farm.bagFull then farm.onBagFull(false) end
 			end
 		end
@@ -35550,10 +35577,9 @@ G.onFirstVisit("murder", function()
 			farm.breakAt=farm.breakAt or math.random(7,14)
 			if farm.pickCount>=farm.breakAt then
 				farm.pickCount=0; farm.breakAt=math.random(7,14)
-				farm.nextAt=now+pace+(math.random(60,200)/100)*scale
+				farm.nextAt=now+pace+(math.random(25,65)/100)*scale
 			else
-
-				farm.nextAt=now+pace+(0.05+(math.random()^2)*0.5)*scale
+				farm.nextAt=now+pace+(0.03+(math.random()^2)*0.19)*scale
 			end
 		end
 		function farm.updateMotion(now)
@@ -35565,7 +35591,19 @@ G.onFirstVisit("murder", function()
 				return true
 			end
 			local visible=farm.coinPart(m.coin)
-			if m.mode=="Walk" and (m.root.Position-m.dest).Magnitude<=3 then m.finished=true; m.reached=true end
+			if m.mode=="Walk" and m.hum and m.hum.Parent then
+				local dist=(m.root.Position-m.dest).Magnitude
+				if dist<=3 then m.finished=true; m.reached=true
+				else
+					if dist<m.lastDist-1 then m.lastDist=dist; m.lastProgress=now end
+					-- Humanoid:MoveTo expira em 8s; reemitir em movimento longo.
+					if now-m.lastMoveTo>=4 then m.hum:MoveTo(m.dest); m.lastMoveTo=now end
+					if now-m.lastProgress>4 then
+						farm.visited[m.coin]=now+3
+						farm.stopMotion(); farm.nextAt=now+0.15; return false
+					end
+				end
+			end
 			if m.mode=="Void TP" and m.phase and visible and now>=m.phaseAt then
 				if m.phase==1 then
 					m.root.CFrame=farm.faceCFrame(m.root.Position,Vector3.new(m.dest.X,m.low,m.dest.Z))
@@ -35576,16 +35614,7 @@ G.onFirstVisit("murder", function()
 				end
 			end
 			if not visible then
-
-				local bag=farm.bag
-				local near=(m.root.Position-m.dest).Magnitude<=6
-				if near and farm.container and farm.container:IsDescendantOf(Workspace) and not farm.bagFull and not m.counted then
-					m.counted=true
-					if bag.confirmed==m.confirmedAtStart then
-						bag.estimated=math.max(bag.estimated,bag.progress)+1; farm.credit()
-						if sheriffState.farmGoal==0 and (bag.baseline or 0)+bag.progress>=bag.capacity and bag.estimated>bag.confirmed then farm.onBagFull(true) end
-					end
-				end
+				-- Despawn/streaming nao comprova coleta: somente RemoteEvent/GUI atualiza o total.
 				farm.visited[m.coin]=now+2
 				farm.humanPause(now)
 				if farm.motion==m then farm.stopMotion() end
@@ -35593,9 +35622,10 @@ G.onFirstVisit("murder", function()
 				return false
 			end
 			if m.finished or now>=m.deadline then
-
-				if m.reached and now<(m.settleUntil or (now+0.25)) then m.settleUntil=m.settleUntil or now+0.25; return true end
-				farm.visited[m.coin]=now+2
+				-- Esperar contato/replicacao antes de abandonar o alvo.
+				if m.reached and now<(m.settleUntil or (now+0.45)) then m.settleUntil=m.settleUntil or now+0.45; return true end
+				local confirmed=farm.bag.confirmed>m.confirmedAtStart
+				farm.visited[m.coin]=now+(confirmed and 8 or 1.5)
 				farm.humanPause(now)
 				farm.stopMotion(); return false
 			end
@@ -35613,9 +35643,12 @@ G.onFirstVisit("murder", function()
 				if farm.lastContainer or farm.blockedContainer then farm.stopMotion(); farm.resetBag() end
 				farm.lastContainer=container
 			end
-			if farm.blockedContainer and container==farm.blockedContainer then
-				if not farm.hasVisibleCoins(container) then farm.blockedEmpty=true
-				elseif farm.blockedEmpty and (not farm.bagFull or not (farm.fullIcon and farm.fullIcon.Parent and farm.guiVisible(farm.fullIcon))) then farm.resetBag() end
+			if farm.blockedContainer then
+				if not farm.hasVisibleCoins(farm.blockedContainer) then farm.blockedEmpty=true
+				elseif farm.blockedEmpty and (not farm.fullIcon or not farm.fullIcon.Parent or not farm.guiVisible(farm.fullIcon)) then
+					farm.resetBag()
+					farm.lastSearch=-math.huge
+				end
 			end
 			if now-(farm.lastGuiPoll or -math.huge)>=0.2 then
 				farm.lastGuiPoll=now; farm.readGui(now)
@@ -35660,11 +35693,11 @@ G.onFirstVisit("murder", function()
 			farm.serial=farm.serial+1
 			local serial=farm.serial
 			farm.runCoins=farm.stats.confirmed; farm.runStarted=os.clock(); farm.stats.lastClock=farm.runStarted
-			farm.nextAt=os.clock()+(sheriffState.farmHumanize and math.random(30,120)/100 or 0); farm.pickCount=0; farm.breakAt=nil; farm.newProfile()
+			farm.nextAt=os.clock()+(sheriffState.farmHumanize and math.random(5,25)/100 or 0); farm.pickCount=0; farm.breakAt=nil; farm.newProfile()
 			farm.lastSearch=-math.huge; farm.lastGuiSearch=-math.huge; farm.lastGuiPoll=-math.huge; farm.lastRemoteSearch=-math.huge
 			farm.deadChar=nil; farm.removing=nil; farm.resetWarned=nil; farm.anchoredWarned=false; farm.resetting=false
 
-			farm.bag={capacity=farm.bag.capacity,progress=0,confirmed=0,estimated=0}
+			farm.bag={capacity=farm.bag.capacity,capacityKnown=farm.bag.capacityKnown==true,progress=0,confirmed=0,estimated=0}
 			if not farm.bagFull and not farm.blockedContainer then table.clear(farm.visited) end
 			farm.worker=G.defer(function()
 				if Destroyed or not sheriffState.autoFarm or farm.serial~=serial then return end
@@ -35675,6 +35708,7 @@ G.onFirstVisit("murder", function()
 				end)
 				farm.connect(LocalPlayer.CharacterAdded,function(char)
 					farm.stopMotion(); farm.origin,farm.originChar=nil,nil
+					farm.resetBag(); farm.lastSearch=-math.huge; farm.lastGuiSearch=-math.huge
 					farm.removing=nil; farm.deadChar=nil; farm.respawning=true; farm.resumeAt=nil; farm.resetting=false
 					farm.bindDeath(char)
 				end)
