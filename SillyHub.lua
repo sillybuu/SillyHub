@@ -28526,6 +28526,7 @@ local function fabThemeColors()
 	return G.UI_VISUAL.A, G.UI_VISUAL.Glow, C.Surface2, G.UI_VISUAL.B
 end
 
+function FabUI.configureNative()
 -- FAB: rasterizador nativo, portado de texture()/runs() da interface independente.
 -- Os dados de shape 6, 7 e 8 abaixo sao literais do arquivo de referencia.
 local fabSourceShapes = {
@@ -28826,6 +28827,10 @@ do
 		FabUI.setSparkles()
 	end
 end
+
+end
+FabUI.configureNative()
+FabUI.configureNative = nil
 
 do
 	local wave=make("Frame",{Name="FabPulse",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),
