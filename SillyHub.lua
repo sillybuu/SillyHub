@@ -28526,6 +28526,66 @@ local function fabThemeColors()
 	return G.UI_VISUAL.A, G.UI_VISUAL.Glow, C.Surface2, G.UI_VISUAL.B
 end
 
+-- FAB: rasterizador nativo, portado de texture()/runs() da interface independente.
+-- Os dados de shape 6, 7 e 8 abaixo sao literais do arquivo de referencia.
+local fabSourceShapes = {
+	[6]={0.77175,0.22309,0.29250,0.29519,51,"02788602738b02708e026e90026c92026a9302699502679702659902639a02619c025f9f025da1025aa40257a70253ab024eaf0248b40241bc0237c6022bd2021ce2020df00204fa0201fe0200ff0201fe0203fb0209f50214e90225d70234c8023fbe0247b6024db00252ac0257a8025aa5025da2025f9f02629d02639b026599026798026896026a94026b93026d91026f8f02728c027787"},
+	[7]={0.48481,0.49687,0.56125,0.54837,95,"02798602758902738c02728d02718e02708f026f90026e91026e92026d92026d93026c93026c94026b95026b95026a9602699702689802679902669b02659c02649d02629e0261a0025fa1025da3025ca5025aa70257a90255ab0253ad0250b0024eb3024bb60248b90244bd0240c0023cc50237ca0232d0022bd7021ee20211ee0209f60204fa0202fd0200ff0200ff0200ff0201fe0202fd0204fb0207f7020df0021ae20228d60230cf0236c9023bc4023fc00243bc0247b8024ab5024db20250af0253ac0255aa0257a80259a6025ba4025da2025fa002609f02629d02639c02649b02669a026799026897026997026a96026a95026b94026c94026c93026d92026d92026e91026f90026f9002708f02728d02738c027589027986"},
+	[8]={0.22834,0.77706,0.29231,0.29400,51,"02788802738d027190026e92026c94026b9502699702679802669a02649b02629d02609f025da2025aa50257a80253ac024eb10248b80241c00237ca0229d80219e8020bf40204fb0201fe0200ff0201fe0204fc020bf40219e6022ad50238c80242be0249b7024fb10253ac0257a8025aa5025da20260a002629e02649c02669a026898026997026b95026d93026f9102718f02748c027887"},
+}
+local fabOriginalAssetService = game:GetService("AssetService")
+local fabEditableTextures = {}
+local fabNativeUnavailable = false
+local function fabOriginalRuns(index,visit)
+	local shape=fabSourceShapes[index]
+	local data,at=shape[6],1
+	local function byte()
+		local n=tonumber(data:sub(at,at+1),16)
+		at+=2
+		return n
+	end
+	for row=0,shape[5]-1 do
+		for _=1,byte()/2 do
+			local a,b=byte(),byte()
+			visit(row,a,b)
+		end
+	end
+end
+local function fabOriginalTexture(index)
+	if fabEditableTextures[index] then return fabEditableTextures[index] end
+	if fabNativeUnavailable then return nil end
+	local im
+	local ok=pcall(function()
+		local width,height=128,128
+		if index~=0 then width=256;height=fabSourceShapes[index][5] end
+		im=assert(fabOriginalAssetService:CreateEditableImage({Size=Vector2.new(width,height)}))
+		local pixels=buffer.create(width*height*4)
+		local function paint(x,y,alpha)
+			buffer.writeu32(pixels,(x+y*width)*4,16777215+16777216*math.clamp(math.floor(alpha+.5),0,255))
+		end
+		if index==0 then
+			for y=0,height-1 do for x=0,width-1 do
+				local dx,dy=math.max(0,math.abs(x-63.5)-15),math.max(0,math.abs(y-63.5)-15)
+				local dist=math.sqrt(dx*dx+dy*dy)-25
+				paint(x,y,dist<0 and 0 or 170*math.exp(-dist*dist/102))
+			end end
+		else
+			fabOriginalRuns(index,function(y,a,b) for x=a,b do paint(x,y,255) end end)
+		end
+		im:WritePixelsBuffer(Vector2.zero,Vector2.new(width,height),pixels)
+		local _=Content.fromObject(im)
+	end)
+	if ok then
+		fabEditableTextures[index]=im
+		session.transients[im]=true
+		return im
+	end
+	if im then pcall(function()im:Destroy()end) end
+	fabNativeUnavailable=true
+	return nil
+end
+
+
 G.FabBtn = make("TextButton", {
 	Name = "FabButton", AnchorPoint=Vector2.new(.5,.5), Position=UDim2.fromScale(.5,.5),
 	Text = "",
@@ -28555,18 +28615,30 @@ local function fabIndependentEdge()
 	})
 end
 FabUI.grad = make("UIGradient", { Rotation = 35, Color = fabIndependentEdge(), Parent = FabUI.stroke })
-FabUI.haloAsset = G.FabHaloAsset
+-- A halo nativa abaixo corresponde a halo() / texture(0) da interface independente.
+FabUI.haloAsset = G.FabHaloAsset -- reserva apenas se AssetService nao permitir EditableImage
 G.FabHaloAsset = nil
-if FabUI.haloAsset then
+local nativeHalo=fabOriginalTexture(0)
+if nativeHalo or FabUI.haloAsset then
 	FabUI.halo = make("ImageLabel", {
 		Name = "FabIndependentHalo", BackgroundTransparency = 1,
-		Image = FabUI.haloAsset, ImageColor3 = C.White, ImageTransparency = 0.33,
+		ImageColor3 = C.White, ImageTransparency = 0.33,
 		Position = UDim2.fromOffset(-24, -24), Size = UDim2.new(1, 48, 1, 48),
 		ScaleType = Enum.ScaleType.Slice,
-		SliceCenter = Rect.new(240, 240, 272, 272),
-		SliceScale = 0.25, -- 512 px texture / 128 px original; evita cantos esticados
+		SliceCenter = nativeHalo and Rect.new(60, 60, 68, 68) or Rect.new(240,240,272,272),
 		ZIndex = 1, Parent = Fab,
 	})
+	if nativeHalo then
+		local ok=pcall(function() FabUI.halo.ImageContent=Content.fromObject(nativeHalo) end)
+		if not ok and FabUI.haloAsset then
+			FabUI.halo.Image=FabUI.haloAsset
+			FabUI.halo.SliceCenter=Rect.new(240,240,272,272)
+			FabUI.halo.SliceScale=.25
+		end
+	else
+		FabUI.halo.Image = FabUI.haloAsset
+		FabUI.halo.SliceScale=.25
+	end
 	FabUI.haloGradient = make("UIGradient", {
 		Color = ColorSequence.new(G.UI_VISUAL.A, G.UI_VISUAL.B),
 		Rotation = 35, Parent = FabUI.halo,
@@ -28575,8 +28647,15 @@ end
 
 -- A arte original e usada sozinha quando seus tres componentes foram carregados.
 -- O icone legado permanece apenas como fallback de ambientes sem customasset.
-local hasFabArtwork = G.FabSparkleArt and G.FabSparkleArt.big
-	and G.FabSparkleArt.top and G.FabSparkleArt.low
+local fabNativeArt = {
+	big = fabOriginalTexture(7),
+	top = fabOriginalTexture(6),
+	low = fabOriginalTexture(8),
+}
+local hasFabNativeArt = fabNativeArt.big and fabNativeArt.top and fabNativeArt.low
+local hasFabArtwork = hasFabNativeArt or (G.FabSparkleArt and G.FabSparkleArt.big
+	and G.FabSparkleArt.top and G.FabSparkleArt.low)
+
 if hasFabArtwork then
 	FabUI.mark = make("Frame", { Name="FabMarkInactive", Visible=false,
 		BackgroundTransparency=1, BorderSizePixel=0, Parent=G.FabBtn })
@@ -28608,7 +28687,8 @@ FabUI.glowScale = make("UIScale", {Parent = FabUI.glow})
 -- shapes {7,6,8}; fold .145; play Back com .38/.54 e atrasos 0/.13/.16.
 -- O painel continua utilizando Ext.playWindowMotion, sem animar a logo.
 do
-	local art = G.FabSparkleArt
+	local art = hasFabNativeArt and fabNativeArt or G.FabSparkleArt
+	G.FabSparkleFallback = G.FabSparkleArt
 	G.FabSparkleArt = nil
 	if art and art.big and art.top and art.low then
 		-- emblem(fabBtn,34,34,51,true) na referencia: 51/68 do botao.
@@ -28635,10 +28715,22 @@ do
 				Position=UDim2.fromScale(data[1],data[2]),
 				Size=UDim2.fromScale(data[3],data[4]),
 				BackgroundTransparency=1, BorderSizePixel=0,
-				Image=path[k], ImageColor3=C.White,
+				ImageColor3=C.White,
 				ScaleType=Enum.ScaleType.Stretch,
 				ZIndex=8+k, Parent=group,
 			})
+			-- Mesmo ImageContent nativo que plane() usa na interface independente.
+			-- Se ImageContent nao estiver disponivel neste ambiente, usa
+			-- o cache PNG dos proprios shapes, sem criar um simbolo diferente.
+			if hasFabNativeArt then
+				local ok=pcall(function()part.ImageContent=Content.fromObject(path[k])end)
+				if not ok then
+					local cached=G.FabSparkleFallback and G.FabSparkleFallback[({"big","top","low"})[k]]
+					if cached then part.Image=cached end
+				end
+			else
+				part.Image=path[k]
+			end
 			parts[k]={part=part,position=part.Position,size=part.Size}
 		end
 		FabUI.sparkParts={big=parts[1].part,top=parts[2].part,low=parts[3].part}
