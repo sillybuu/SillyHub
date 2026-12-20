@@ -2723,6 +2723,26 @@ local function loadWindowHaloAsset()
     return nil
 end
 local WINDOW_HALO_ASSET = loadWindowHaloAsset()
+-- Halo do acesso/abertura: um unico PNG RGBA antialias, preservando os cantos com 9-slice.
+-- Nao reutiliza o halo antigo esticado; o centro do asset e transparente.
+local ACCESS_OUTER_HALO = loadStartupAsset("access_nineslice_clean_20261220_v2", [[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]])
+local function makeAccessOuterHalo(parent, name, zIndex)
+    if not ACCESS_OUTER_HALO then return nil, nil end
+    local light = make("ImageLabel", {
+        Name=name, AnchorPoint=Vector2.new(0.5,0.5), Position=UDim2.fromScale(0.5,0.5),
+        Size=UDim2.new(1,80,1,80), BackgroundTransparency=1, BorderSizePixel=0,
+        Image=ACCESS_OUTER_HALO, ImageColor3=C.White, ImageTransparency=0.07,
+        ScaleType=Enum.ScaleType.Slice, SliceCenter=Rect.new(120,120,136,136),
+        Active=false, Selectable=false, ZIndex=zIndex, Parent=parent,
+    })
+    local grad=make("UIGradient", {
+        Rotation=128, Color=ColorSequence.new({
+            CSK(0,G.UI_VISUAL.Glow),CSK(.5,G.UI_VISUAL.A),CSK(1,G.UI_VISUAL.Glow2),
+        }),Parent=light,
+    })
+    return light,grad
+end
+
 local function makeSoftHalo(parent, name, transparency, zIndex)
     if not WINDOW_HALO_ASSET then return nil, nil end
     local image = make("ImageLabel", {
@@ -2776,8 +2796,19 @@ Ext.run(function()
 		BorderSizePixel = 0, ZIndex = 51, Parent = overlay,
 	}, {corner(34)})
 	local cardScale = make("UIScale", {Scale = 0.94, Parent = card})
-	-- Uma única aura difusa, sem strokes concêntricos nem filete duro.
-	local cardGlow, cardGlowGradient = makeSoftHalo(card, "StartupCardSoftGlow", 0.30, 52)
+	-- A imagem e fatiada para que o raio da luz nao seja esticado com o tamanho do cartao.
+	local cardGlow, cardGlowGradient = makeAccessOuterHalo(card, "StartupCardExteriorHalo", 52)
+	local startupOutline = stroke(G.UI_VISUAL.B, 1.45, .16)
+	startupOutline.Parent = card
+	local startupOutlineGradient = make("UIGradient", {
+		Rotation=128, Color=ColorSequence.new({
+			CSK(0,C.Stroke:Lerp(G.UI_VISUAL.B,.60)),
+			CSK(.15,G.UI_VISUAL.B:Lerp(C.White,.40)),
+			CSK(.44,C.Stroke:Lerp(G.UI_VISUAL.A,.12)),
+			CSK(.86,G.UI_VISUAL.A:Lerp(C.White,.35)),
+			CSK(1,C.Stroke:Lerp(G.UI_VISUAL.B,.60)),
+		}),Parent=startupOutline,
+	})
 	make("UIGradient", {
 		Rotation = 140,
 		Color = ColorSequence.new({
@@ -2787,16 +2818,7 @@ Ext.run(function()
 		}),
 		Parent = card,
 	})
-	local topReflection = make("Frame", {
-		Position = UDim2.fromOffset(1, 1), Size = UDim2.new(1, -2, 0, 105),
-		BackgroundColor3 = C.White, BackgroundTransparency = 0.96,
-		BorderSizePixel = 0, ZIndex = 52, Parent = card,
-	}, {corner(32)})
-	make("UIGradient", {
-		Rotation = 90,
-		Transparency = NumberSequence.new({NSK(0, 0.34), NSK(0.55, 0.91), NSK(1, 1)}),
-		Parent = topReflection,
-	})
+	-- O preenchimento do painel ja possui seu proprio gradiente, sem faixa extra.
 
 	local metrics = {}
 	local logo = make("Frame", {
@@ -2902,7 +2924,6 @@ Ext.run(function()
 		if cardGlow then cardGlow.Size = UDim2.new(1, 64, 1, 64) end
 		local cardCorner = card:FindFirstChildOfClass("UICorner")
 		if cardCorner then cardCorner.CornerRadius = UDim.new(0, math.min(76, vp.Y * 0.07)) end
-		topReflection.Size = UDim2.new(1, -2, 0, cardHeight * 0.56)
 		logo.Size = UDim2.fromOffset(iconSize, iconSize)
 		logo.Position = UDim2.fromOffset(cx, cy)
 		titleMask.Position = UDim2.fromOffset(titleLeft, cy)
@@ -2921,6 +2942,9 @@ Ext.run(function()
 	track(overlay:GetPropertyChangedSignal("AbsoluteSize"):Connect(setMetrics))
 
 	local bootProgress = 0
+	-- Se a chave ainda nao foi validada, a intro precisa terminar no nome visivel,
+	-- nao no quadro de dissolucao que se destinava ao painel principal.
+	local accessWillFollow = Prefs.keyOk ~= ACCESS_KEY
 	local startedAt = 0
 	local started = false
 	local connection
@@ -2993,6 +3017,7 @@ Ext.run(function()
 		railFill.Size = UDim2.fromScale(math.clamp(p, 0, 1), 1)
 		local edgeAngle = 128 + 202 * soft(1200, 3410)
 		if cardGlowGradient then cardGlowGradient.Rotation = edgeAngle end
+		startupOutlineGradient.Rotation = edgeAngle
 	end
 
 	function Splash.start()
@@ -3024,12 +3049,8 @@ Ext.run(function()
             end
         end
         queueImage(logoFallback)
-        local builtGui = Gui
-        if builtGui and builtGui.Parent then
-            for _, obj in ipairs(builtGui:GetDescendants()) do
-                if obj:IsA("ImageLabel") or obj:IsA("ImageButton") then queueImage(obj) end
-            end
-        end
+        -- Preload apenas as cinco camadas da introducao e a marca de reserva.
+        -- Carregar toda a GUI neste ponto poderia bloquear a primeira aparicao do nome.
 
         -- Torna o splash renderizável durante a pré-carga, mas 100% transparente.
         -- Isso permite que Roblox finalize IsLoaded sem mostrar um único frame da animação.
@@ -3138,9 +3159,26 @@ Ext.run(function()
 				connection = nil
 				return
 			end
-			paint((os.clock() - startedAt) * 1000)
+			local elapsed = (os.clock() - startedAt) * 1000
+			paint(accessWillFollow and math.min(elapsed, 3020) or elapsed)
 		end)
 		track(connection)
+	end
+	function Ext.finishIntroForAccess()
+		if not accessWillFollow or Destroyed or not overlay.Parent then return end
+		-- Permite ver estrela, bracos, nome e barra antes de revelar o formulario.
+		local minElapsed = Prefs.reduceMotion and .22 or 3.02
+		while not Destroyed and overlay.Parent and os.clock() - startedAt < minElapsed do
+			RunService.RenderStepped:Wait()
+		end
+		if Destroyed or not overlay.Parent then return end
+		if connection then connection:Disconnect(); Connections[connection]=nil; connection=nil end
+		paint(3020)
+		G.Boot.splash=nil;G.Boot.splashCard=nil;G.Boot.splashLogo=nil
+		G.Boot.splashStartedAt=nil
+		-- Troca atomica: a proxima instrucao torna o acesso visivel, no mesmo tick.
+		-- Nenhum contorno ou sombra da intro permanece atras da tela de key.
+		overlay:Destroy()
 	end
 	function Splash.useLogo() end
 	function Splash.step(_, progress)
@@ -3153,6 +3191,15 @@ Ext.run(function()
 		bootProgress = 1
 		if not started then Splash.start() end
 		if Destroyed or not overlay.Parent or not started then return end
+		if accessWillFollow then
+			-- A tela de chave cuida do crossfade so depois que sua arte estiver carregada.
+			-- Nao deixar a intro congelada no frame 3470 (nome ja dissolvido).
+			G.Boot.splash = overlay
+			G.Boot.splashCard = card
+			G.Boot.splashLogo = logo
+			G.Boot.splashStartedAt = startedAt
+			return
+		end
 		if Prefs.openOnStart and not Prefs.reduceMotion then
 			local minimum = 3.47
 			while not Destroyed and overlay.Parent and os.clock() - startedAt < minimum do
@@ -37349,11 +37396,10 @@ Ext.run(function()
 	-- A composicao do HTML permanece horizontal. Sem minimo artificial que corte em telas menores.
 	local targetScale = math.max(.05,math.min(1,(viewport.X*.92)/784,(viewport.Y*.90)/394))
 	scale.Scale=.93*targetScale
-	local keyHalo = makeSoftHalo(card,"AccessCardSoftGlow",0.46,61)
-	if keyHalo then keyHalo.ImageTransparency=.48 end
+	local keyHalo,keyHaloGradient = makeAccessOuterHalo(card,"AccessExteriorHalo",61)
 	local edge=stroke(G.UI_VISUAL.B,1.65,.05)
 	edge.Parent=card
-	make("UIGradient",{Rotation=132,Color=ColorSequence.new({
+	local keyBorderGradient=make("UIGradient",{Rotation=132,Color=ColorSequence.new({
 		CSK(0,C.Stroke:Lerp(G.UI_VISUAL.B,.60)),
 		CSK(.15,G.UI_VISUAL.B:Lerp(C.White,.40)),
 		CSK(.33,C.Stroke:Lerp(G.UI_VISUAL.A,.16)),
@@ -37367,7 +37413,8 @@ Ext.run(function()
 		BackgroundColor3=C.Side,BorderSizePixel=0,ZIndex=62,ClipsDescendants=true,Parent=card,
 	},{corner(30)})
 	make("Frame",{Position=UDim2.new(1,-34,0,1),Size=UDim2.fromOffset(34,390),BackgroundColor3=C.Side,BorderSizePixel=0,ZIndex=62,Parent=left})
-	make("UIGradient",{Rotation=28,Color=ColorSequence.new(C.Surface2:Lerp(G.UI_VISUAL.A,.15),C.Side:Lerp(C.Bg,.45)),Parent=left})
+	-- A faixa de ajuste do canto tem exatamente a mesma cor do painel da marca.
+	-- Evita a coluna retangular visivel na juncao que aparecia na captura.
 	local leftShine=make("Frame",{Position=UDim2.fromOffset(1,1),Size=UDim2.fromOffset(307,390),BackgroundColor3=G.UI_VISUAL.B,BackgroundTransparency=.97,BorderSizePixel=0,ZIndex=63,Parent=left},{corner(29)})
 	make("UIGradient",{Rotation=0,Transparency=NumberSequence.new({NSK(0,.30),NSK(.55,.90),NSK(1,1)}),Parent=leftShine})
 	local divider=make("Frame",{Position=UDim2.fromOffset(310,28),Size=UDim2.new(0,1,1,-56),BackgroundColor3=G.UI_VISUAL.B,BackgroundTransparency=.39,BorderSizePixel=0,ZIndex=64,Parent=card})
@@ -37623,70 +37670,19 @@ Ext.run(function()
 			if match then accept() else reject(false) end
 		end)
 	end
-	local cancelMessage
-	local restartButton
-	local function restartAccess()
-		if phase~="cancelled" then return end
-		spinPending(false)
-		phase="ready";revision+=1
-		if cancelMessage then cancelMessage:Destroy();cancelMessage=nil end
-		if restartButton then restartButton:Destroy();restartButton=nil end
-		form.Visible=true;divider.Visible=true;left.Visible=true
-		left.BackgroundTransparency=0
-		logoWrap.Parent=left;logoWrap.AnchorPoint=Vector2.new(.5,.5)
-		logoWrap.Position=UDim2.fromOffset(154,152);logoWrap.Size=UDim2.fromOffset(160,160);logoWrap.Rotation=0
-		logoScale.Scale=1
-		for _,obj in ipairs(logoParts) do
-			if obj.Parent then obj.Rotation=0;obj.ImageTransparency=0;obj.Size=UDim2.fromScale(1,1) end
-		end
-		for _,obj in ipairs(left:GetChildren()) do
-			if obj:IsA("TextLabel") then obj.TextTransparency=0 end
-			if obj:IsA("ImageLabel") then obj.ImageTransparency=0 end
-		end
-		divider.Size=UDim2.new(0,1,1,-56);divider.Position=UDim2.fromOffset(310,28);divider.BackgroundTransparency=.39
-		form.Position=UDim2.fromOffset(348,49);form.BackgroundTransparency=1
-		card.Position=UDim2.fromScale(.5,.5)
-		for _,obj in ipairs(form:GetDescendants()) do
-			if obj:IsA("TextLabel") or obj:IsA("TextButton") then obj.TextTransparency=0 end
-			if obj:IsA("GuiObject") then obj.BackgroundTransparency=(obj==field and 0 or obj.BackgroundTransparency) end
-		end
-		note.Text="";note.TextTransparency=0;note.Position=UDim2.fromOffset(1,172)
-		field.Position=UDim2.fromOffset(0,106);fieldRim.Color=C.Stroke;fieldHalo.Transparency=1
-		entry.TextEditable=true;wipe();placeholder.Visible=true;submit.Text="Ativar acesso    →"
-		local target=targetScale
-		scale.Scale=.93*target
-		tween(scale,.585,{Scale=target},EASE.Quint,DIR.Out)
-		tween(overlay,.24,{BackgroundTransparency=.26},EASE.Sine)
-		tween(logoScale,.87,{Scale=1.03},EASE.Sine)
-		G.delay(.40,function()if brandName.Parent then tween(brandName,.37,{TextTransparency=0,Position=UDim2.fromOffset(12,250)},EASE.Quint,DIR.Out)end end)
-		G.delay(.255,function()if title.Parent then tween(title,.37,{TextTransparency=0,Position=UDim2.fromOffset(0,0)},EASE.Quint,DIR.Out)end end)
-		entry:CaptureFocus()
-	end
 	local function cancelAccess()
-		if phase=="cancelled" or phase=="success" then return end
+		if phase=="closed" or phase=="success" then return end
+		-- Cancelar encerra a sessao; nao mostra outra tela e nao reinicia o acesso.
+		revision+=1
+		phase="closed"
 		spinPending(false)
-		revision+=1;phase="cancelled";wipe();entry:ReleaseFocus()
-		form.Visible=true
+		entry:ReleaseFocus()
 		entry.TextEditable=false
-		tween(form,.24,{Position=UDim2.fromOffset(339,49)},EASE.Quint,DIR.In)
-		G.delay(.245,function()if phase=="cancelled" and form.Parent then form.Visible=false end end)
-		tween(divider,.35,{Size=UDim2.new(0,1,0,0),Position=UDim2.fromOffset(310,197)},EASE.Quint,DIR.In)
-		for _,obj in ipairs(logoParts) do
-			if obj.Parent then tween(obj,.35,{Rotation=-64,ImageTransparency=.35},EASE.Quint,DIR.In)end
-		end
-		tween(logoScale,.35,{Scale=.40},EASE.Quint,DIR.In)
-		tween(scale,.418,{Scale=.81*targetScale},EASE.Quint,DIR.In)
-		tween(card,.418,{Position=UDim2.fromScale(.5,.5)+UDim2.fromOffset(0,10)},EASE.Quint,DIR.In)
-		cancelMessage=text({Text="Execução cancelada",Font=F.Heavy,TextSize=25,TextColor3=C.Text,TextXAlignment=Enum.TextXAlignment.Center,TextTransparency=1,Position=UDim2.fromOffset(0,156),Size=UDim2.new(1,0,0,48),ZIndex=80,Parent=card})
-		restartButton=make("TextButton",{Name="RestartAccess",Text="Recomeçar",Font=F.Semi,TextSize=14,TextColor3=C.Ink,BackgroundColor3=G.UI_VISUAL.B,BackgroundTransparency=1,Position=UDim2.fromOffset(292,216),Size=UDim2.fromOffset(200,46),BorderSizePixel=0,AutoButtonColor=false,ZIndex=81,Parent=card},{corner(13),stroke(G.UI_VISUAL.Glow,1,.35)})
-		G.delay(.400,function()
-			if phase~="cancelled" then return end
-			tween(cancelMessage,.20,{TextTransparency=0,Position=UDim2.fromOffset(0,151)},EASE.Quint,DIR.Out)
-			tween(restartButton,.20,{BackgroundTransparency=0},EASE.Quint,DIR.Out)
-		end)
-		restartButton.Activated:Connect(restartAccess)
+		wipe()
+		G.keyGranted=false
+		if G.keyAccepted then G.keyAccepted:Fire() end
+		if not Destroyed then destroyAll() end
 	end
-
 
 	entry:GetPropertyChangedSignal("Text"):Connect(updateMask)
 	entry:GetPropertyChangedSignal("CursorPosition"):Connect(updateCaret)
@@ -37731,7 +37727,16 @@ Ext.run(function()
 			RunService.RenderStepped:Wait()
 		end
 	end
+	if Ext.finishIntroForAccess then Ext.finishIntroForAccess() end
 	overlay.Visible = true
+	-- A luz percorre o unico contorno real como na entrada do concept.
+	if Prefs.reduceMotion then
+		keyBorderGradient.Rotation=335
+		if keyHaloGradient then keyHaloGradient.Rotation=335 end
+	else
+		tween(keyBorderGradient,.90,{Rotation=335},EASE.Sine,DIR.Out)
+		if keyHaloGradient then tween(keyHaloGradient,.90,{Rotation=335},EASE.Sine,DIR.Out) end
+	end
 	if not Prefs.reduceMotion then
 		local baseCardPos=card.Position
 		card.Position=baseCardPos+UDim2.fromOffset(0,14)
