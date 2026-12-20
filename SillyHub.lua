@@ -11540,129 +11540,57 @@ function Ext.cancelNavContent()
 		if motion.fade then motion.target.GroupTransparency = 0 end
 	end
 end
--- Animações da navegação: entram no eixo da aba existente, sem trocar o conteúdo
--- nem o controle de estado das páginas. O fade é do CanvasGroup real.
 function Ext.slideNavContent(target, dx, dy, fade, instant)
-    Ext.cancelNavContent()
-    fade = fade and target:IsA("CanvasGroup")
-    if instant or Prefs.reduceMotion or G.performanceReduceMotion or Destroyed or not G.isOpen or not target.Visible then
-        if fade then target.GroupTransparency = 0 end
-        return
-    end
-    local origin = target.Position
-    local motion = {target=target, origin=origin, fade=fade}
-    G.navContentMotion = motion
-    local vertical = dy ~= 0
-    local distance = vertical and 34 or 48
-    target.Position = origin + UDim2.fromOffset(dx * distance, dy * distance)
-    if fade then target.GroupTransparency = 1 end
-    local goal = {Position = origin}
-    if fade then goal.GroupTransparency = 0 end
-    local animation = tween(target, vertical and 0.316 or 0.285, goal, EASE.Quint, DIR.Out)
-    motion.animation = animation
-    if animation then
-        animation.Completed:Once(function(status)
-            if G.navContentMotion ~= motion then return end
-            if status == Enum.PlaybackState.Completed and target.Parent then
-                target.Position = origin
-                if fade then target.GroupTransparency = 0 end
-            end
-            G.navContentMotion = nil
-        end)
-    else
-        target.Position = origin
-        if fade then target.GroupTransparency = 0 end
-        G.navContentMotion = nil
-    end
+	Ext.cancelNavContent()
+	fade = fade and target:IsA("CanvasGroup")
+	if instant or Prefs.reduceMotion or G.performanceReduceMotion or Destroyed or not G.isOpen or not target.Visible then
+		if fade then target.GroupTransparency = 0 end
+		return
+	end
+	local origin = target.Position
+	local motion = {target=target,origin=origin,fade=fade}
+	G.navContentMotion = motion
+	target.Position = origin + UDim2.fromOffset(dx*10,dy*10)
+	local goal = {Position=origin-UDim2.fromOffset(dx*2,dy*2)}
+	if fade then target.GroupTransparency=0 end
+	local function settle()
+		if Destroyed or G.navContentMotion~=motion or not target.Parent then return end
+		local animation = tween(target,0.13,{Position=origin},EASE.Sine,DIR.Out)
+		motion.animation=animation
+		if animation then animation.Completed:Once(function(state)
+			if state==Enum.PlaybackState.Completed and G.navContentMotion==motion then G.navContentMotion=nil end
+		end) else G.navContentMotion=nil end
+	end
+	local animation=tween(target,0.19,goal,EASE.Cubic,DIR.Out)
+	motion.animation=animation
+	if animation then animation.Completed:Once(function(state)
+		if state==Enum.PlaybackState.Completed then settle() end
+	end) else settle() end
 end
 
--- O marcador acompanha a direção da navegação, alongando no percurso e
--- assentando sem elasticidade, como nas prévias. Não interfere na seleção.
-function Ext.navPill(pill, state, position, size, duration, direction, extra, vertical)
-    local previous = state.animation
-    state.animation = nil
-    if previous then previous:Cancel() end
-    local initial = pill.Position
-    local finalSize = size or pill.Size
-    local parentSize = pill.Parent and pill.Parent.AbsoluteSize or Vector2.zero
-    local dx = (position.X.Scale - initial.X.Scale) * parentSize.X
-        + position.X.Offset - initial.X.Offset
-    local dy = (position.Y.Scale - initial.Y.Scale) * parentSize.Y
-        + position.Y.Offset - initial.Y.Offset
-    local travel = vertical and dy or dx
-    local delta = math.abs(travel)
-    local target = table.clone(extra or {})
-    target.Position = position
-    target.Size = finalSize
-    if not pill.Parent or Destroyed or Prefs.reduceMotion or G.performanceReduceMotion
-        or duration <= 0 or delta < 0.5 then
-        for key,value in pairs(target) do pill[key] = value end
-        return
-    end
-    local axis = vertical
-        and (finalSize.Y.Scale * parentSize.Y + finalSize.Y.Offset)
-        or (finalSize.X.Scale * parentSize.X + finalSize.X.Offset)
-    axis = math.max(12, axis)
-    local stretch = math.min(delta * 0.22, axis * (vertical and 0.46 or 0.29))
-    local overshoot = math.min(delta * 0.035, axis * 0.067)
-    local sign = travel < 0 and -1 or 1
-    local middle = table.clone(extra or {})
-    local midXScale = initial.X.Scale + (position.X.Scale - initial.X.Scale) * 0.57
-    local midYScale = initial.Y.Scale + (position.Y.Scale - initial.Y.Scale) * 0.57
-    local midXOffset = initial.X.Offset + (position.X.Offset - initial.X.Offset) * 0.57
-    local midYOffset = initial.Y.Offset + (position.Y.Offset - initial.Y.Offset) * 0.57
-    if vertical then
-        middle.Position = UDim2.new(position.X.Scale, position.X.Offset,
-            midYScale, midYOffset - stretch * 0.5)
-        middle.Size = UDim2.new(finalSize.X.Scale, finalSize.X.Offset,
-            finalSize.Y.Scale, finalSize.Y.Offset + stretch)
-    else
-        middle.Position = UDim2.new(midXScale, midXOffset - stretch * 0.5,
-            position.Y.Scale, position.Y.Offset)
-        middle.Size = UDim2.new(finalSize.X.Scale, finalSize.X.Offset + stretch,
-            finalSize.Y.Scale, finalSize.Y.Offset)
-    end
-    local near = table.clone(target)
-    near.Position = position + UDim2.fromOffset(vertical and 0 or sign * overshoot,
-        vertical and sign * overshoot or 0)
-    local total = math.min(duration, vertical and 0.325 or 0.285)
-    local first = tween(pill, total * 0.42, middle, EASE.Quad, DIR.In)
-    state.animation = first
-    if not first then
-        for key,value in pairs(target) do pill[key] = value end
-        return
-    end
-    first.Completed:Once(function(status)
-        if state.animation ~= first then return end
-        if status ~= Enum.PlaybackState.Completed or Destroyed or not pill.Parent then
-            state.animation = nil
-            return
-        end
-        local second = tween(pill, total * 0.37, near, EASE.Quint, DIR.Out)
-        state.animation = second
-        if not second then
-            for key,value in pairs(target) do pill[key] = value end
-            state.animation = nil
-            return
-        end
-        second.Completed:Once(function(done)
-            if state.animation ~= second then return end
-            if done ~= Enum.PlaybackState.Completed or Destroyed or not pill.Parent then
-                state.animation = nil
-                return
-            end
-            local final = tween(pill, total * 0.21, target, EASE.Sine, DIR.Out)
-            state.animation = final
-            if final then
-                final.Completed:Once(function()
-                    if state.animation == final then state.animation = nil end
-                end)
-            else
-                for key,value in pairs(target) do pill[key] = value end
-                state.animation = nil
-            end
-        end)
-    end)
+function Ext.navPill(pill,state,position,size,duration,direction,extra,vertical)
+	local previous=state.animation
+	state.animation=nil
+	if previous then previous:Cancel() end
+	if size then pill.Size=size end
+	local goal=table.clone(extra or {})
+	local distance=direction~=0 and duration>0 and 2 or 0
+	if Prefs.reduceMotion or G.performanceReduceMotion then distance=0 end
+	local shift=distance*direction
+	goal.Position=position+UDim2.fromOffset(vertical and 0 or shift,vertical and shift or 0)
+	local first=tween(pill,math.min(.19,duration),goal,EASE.Cubic,DIR.Out)
+	state.animation=first
+	if not first then pill.Position=position return end
+	first.Completed:Once(function(status)
+		if state.animation~=first then return end
+		state.animation=nil
+		if status~=Enum.PlaybackState.Completed or Destroyed or not pill.Parent or shift==0 then return end
+		local settle=tween(pill,.14,{Position=position},EASE.Sine,DIR.Out)
+		state.animation=settle
+		if settle then settle.Completed:Once(function()
+			if state.animation==settle then state.animation=nil end
+		end) end
+	end)
 end
 G.sideMotion={}
 
@@ -29091,26 +29019,6 @@ Ext.run(function()
 			end
 		end
 
-		-- Recorte da janela real a partir do FAB. As fontes e as dimensões dos
-		-- controles permanecem constantes; apenas a região visível se expande.
-		local function paintPortal(reveal)
-			local scale = math.max(0.001, G.FitScale.Scale)
-			local rootOrigin = Root.AbsolutePosition
-			local fabCenter = Fab.AbsolutePosition + Fab.AbsoluteSize * 0.5
-			local sourceX = (fabCenter.X - rootOrigin.X) / scale
-			local sourceY = (fabCenter.Y - rootOrigin.Y) / scale
-			local compact = math.max(10, math.min(58, Fab.AbsoluteSize.X / scale * 0.82))
-			local progress = startupEase(math.clamp(reveal, 0, 1), 0.21, 0.78, 0.22, 1)
-			local width = compact + (G.WIN_W - compact) * progress
-			local height = compact + (G.WIN_H - compact) * progress
-			local x = sourceX * (1 - progress) + (G.WIN_W * 0.5) * progress - width * 0.5
-			local y = sourceY * (1 - progress) + (G.WIN_H * 0.5) * progress - height * 0.5
-			G.WindowClip.ClipsDescendants = true
-			G.WindowClip.Position = UDim2.fromOffset(x, y)
-			G.WindowClip.Size = UDim2.fromOffset(width, height)
-			-- Compensação geométrica: Window fica imóvel no espaço de tela.
-			G.Holder.Position = UDim2.fromOffset(-x, -y)
-		end
 		local lastFade
 		local function paint()
 			local reveal = intro.progress
@@ -29118,7 +29026,6 @@ Ext.run(function()
 				fadeStep(reveal*revealEnd)
 				lastFade = reveal
 			end
-			paintPortal(reveal)
 			for _, shadow in ipairs(G.Shadows) do
 				local target = 1-(1-shadow.shown)*smooth(reveal)
 				if math.abs(shadow.frame.BackgroundTransparency-target)>0.0001 then
@@ -29141,9 +29048,7 @@ Ext.run(function()
 			local ok,err=pcall(function()
 				if Destroyed or not Root.Parent or Prefs.reduceMotion or not Gui.Enabled then restoreIntro(); return end
 				local direction = intro.opening and 1 or -1
-				-- Primeira chegada segue a abertura de 4,77 s do conceito; as
-				-- interações posteriores seguem 820/640 ms, inclusive ao reverter.
-				local duration = intro.opening and (first and 0.46 or 0.82) or 0.64
+				local duration = intro.opening and 0.46 or 0.26
 				intro.progress = math.clamp(intro.progress+direction*dt/duration, 0, 1)
 				paint()
 				if (intro.opening and intro.progress>=1) or (not intro.opening and intro.progress<=0) then restoreIntro() end
