@@ -3238,6 +3238,17 @@ Ext.run(function()
 		-- Nenhum contorno ou sombra da intro permanece atras da tela de key.
 		overlay:Destroy()
 	end
+	-- A montagem terminou: preserva apenas a marca enquanto o destino da sidebar
+	-- é medido. Nada da caixa de carregamento acompanha o voo.
+	local function isolateLogoForArrival()
+		overlay.BackgroundTransparency = 1
+		card.BackgroundTransparency = 1
+		if startupGlass then startupGlass.Visible = false end
+		if startupRim then startupRim.Visible = false end
+		titleMask.Visible = false
+		rail.Visible = false
+	end
+
 	function Splash.useLogo() end
 	function Splash.step(_, progress)
 		if Destroyed or not overlay.Parent then return end
@@ -3265,6 +3276,7 @@ Ext.run(function()
 			end
 			paint(minimum * 1000)
 			if connection then connection:Disconnect(); Connections[connection] = nil; connection = nil end
+			isolateLogoForArrival()
 			G.Boot.splash = overlay
 			G.Boot.splashCard = card
 			G.Boot.splashLogo = logo
@@ -28760,27 +28772,10 @@ Ext.run(function()
 		splashLogo.Position = UDim2.fromOffset(from.X, from.Y)
 		splashLogo.Size = UDim2.fromOffset(sourceSize, sourceSize)
 		setStartupZ(splashLogo, 92)
+		-- Agora a marca pertence à camada de voo: ocultar o splash inteiro
+		-- garante que nenhum halo, barra ou painel reapareça durante a trajetória.
+		splash.Visible = false
 
-		local overlayOrigin = splash.AbsolutePosition
-		local cardStartCenter = objectCenter(splashCard)
-		local cardStartSize = splashCard.AbsoluteSize
-		local cardEndCenter = objectCenter(Window)
-		local cardEndSize = Window.AbsoluteSize
-		if not cardStartCenter or not cardEndCenter then
-			targetMark.Visible = oldVisible
-			splashLogo.Parent = splashCard
-			layer:Destroy()
-			return false
-		end
-		local cardCorner
-		for _, child in ipairs(splashCard:GetChildren()) do
-			if child:IsA("UICorner") then cardCorner = child; break end
-		end
-		local windowCorner = Window:FindFirstChildOfClass("UICorner")
-		local startRadius = cardCorner and cardCorner.CornerRadius.Offset or 34
-		local endRadius = windowCorner and windowCorner.CornerRadius.Offset or 26
-		local startCardPos = cardStartCenter - overlayOrigin
-		local endCardPos = cardEndCenter - overlayOrigin
 		local startTime = os.clock()
 		local duration = 0.78
 		local ok, err = pcall(function()
@@ -28796,26 +28791,6 @@ Ext.run(function()
 				splashLogo.Size = UDim2.fromOffset(size, size)
 				splashLogo.Rotation = -5 * arc
 
-				local cardX = startCardPos.X + (endCardPos.X - startCardPos.X) * p
-				local cardY = startCardPos.Y + (endCardPos.Y - startCardPos.Y) * vertical
-				local cardW = cardStartSize.X + (cardEndSize.X - cardStartSize.X) * p
-				local cardH = cardStartSize.Y + (cardEndSize.Y - cardStartSize.Y) * p
-				splashCard.Position = UDim2.fromOffset(cardX, cardY)
-				splashCard.Size = UDim2.fromOffset(cardW, cardH)
-				if cardCorner then
-					cardCorner.CornerRadius = UDim.new(0, startRadius + (endRadius - startRadius) * p)
-				end
-				local fade = smooth(math.clamp((p - 0.70) / 0.30, 0, 1))
-				splashCard.BackgroundTransparency = 0.035 + 0.965 * fade
-				for _, child in ipairs(splashCard:GetDescendants()) do
-					if child:IsA("UIStroke") then
-						child.Transparency = math.max(child.Transparency, fade)
-					elseif child:IsA("GuiObject") and child ~= splashLogo then
-						if child:IsA("TextLabel") then child.TextTransparency = math.max(child.TextTransparency, fade) end
-						if child:IsA("ImageLabel") then child.ImageTransparency = math.max(child.ImageTransparency, fade) end
-					end
-				end
-				splash.BackgroundTransparency = 0.08 + 0.92 * fade
 				if elapsed >= 1 then break end
 				RunService.RenderStepped:Wait()
 			end
