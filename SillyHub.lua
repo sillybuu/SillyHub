@@ -3004,72 +3004,111 @@ Ext.run(function()
 		BackgroundColor3 = C.Peach, BorderSizePixel = 0, ZIndex = 56, Parent = rail,
 	}, {corner("full"), make("UIGradient", {Color = G.BRAND, Rotation = 0})})
 
+	-- A moldura da introducao deve terminar EXATAMENTE no retangulo real da
+	-- janela, ja escalado por FitScale e posicionado dentro do mesmo ScreenGui.
+	-- A referencia HTML expandia com base no viewport, mas isso criava uma
+	-- tela maior que o SillyHub em resolucoes de jogo diferentes.
 	local function setMetrics()
 		if not card.Parent then return end
 		local vp = viewportSize()
-		local cardWidth = math.min(vp.Y * 1.16, math.max(280, vp.X - 32))
-		local cardHeight = cardWidth / (1.16 / 0.56)
-		local unit = math.min(vp.X * 0.0655, vp.Y * 0.1165, cardWidth / 5.7)
+		local windowClip = G.WindowClip
+		local overlayOrigin = overlay.AbsolutePosition
+		local windowSize = windowClip and windowClip.AbsoluteSize
+		local windowOrigin = windowClip and windowClip.AbsolutePosition
+		local fallbackScale = G.FitScale and G.FitScale.Scale or 1
+		local targetWidth = windowSize and windowSize.X > 32 and windowSize.X or (G.WIN_W or 1040) * fallbackScale
+		local targetHeight = windowSize and windowSize.Y > 32 and windowSize.Y or (G.WIN_H or 640) * fallbackScale
+		local targetCenterX = windowOrigin and windowSize and windowSize.X > 32
+			and windowOrigin.X + windowSize.X * .5 - overlayOrigin.X or vp.X * .5
+		local targetCenterY = windowOrigin and windowSize and windowSize.Y > 32
+			and windowOrigin.Y + windowSize.Y * .5 - overlayOrigin.Y or vp.Y * .5
+		-- A primeira moldura e menor que a janela nos DOIS eixos. Nenhum fator
+		-- proporcional a altura da tela pode ultrapassar o tamanho real.
+		local cardWidth = math.min(targetWidth, math.max(160, targetWidth * .74))
+		local cardHeight = math.min(targetHeight, math.max(128, targetHeight * .66))
+		local unit = math.min(vp.X * .0655, vp.Y * .1165, cardWidth / 5.7)
 		local iconSize = unit * 1.34
 		local lineHeight = unit * 1.35
-		local fontSize = math.max(18, math.floor(unit + 0.5))
-		local service = game:GetService("TextService")
-		local titleMeasure = service:GetTextSize("Silly Hub", fontSize, F.Semi, Vector2.new(1000, fontSize * 2))
-		local titleWidth = titleMeasure.X + 8
-		local firstWordWidth = service:GetTextSize("Silly ", fontSize, F.Semi, Vector2.new(1000, fontSize * 2)).X
-		local gap = unit * 0.29
-		local groupWidth = iconSize + gap + titleWidth
-		if groupWidth > cardWidth * 0.86 then
-			local ratio = (cardWidth * 0.86) / groupWidth
-			unit *= ratio
-			iconSize = unit * 1.34
-			lineHeight = unit * 1.35
-			fontSize = math.max(16, math.floor(unit + 0.5))
-			titleMeasure = service:GetTextSize("Silly Hub", fontSize, F.Semi, Vector2.new(1000, fontSize * 2))
-			titleWidth = titleMeasure.X + 8
-			firstWordWidth = service:GetTextSize("Silly ", fontSize, F.Semi, Vector2.new(1000, fontSize * 2)).X
-			gap = unit * 0.29
-			groupWidth = iconSize + gap + titleWidth
+		local fontSize = math.max(16, math.floor(unit + .5))
+		local textService = game:GetService("TextService")
+		local function textMetrics(size)
+			local maxSize = Vector2.new(1000,size*2)
+			local sillyWidth = textService:GetTextSize("Silly",size,F.Semi,maxSize).X
+			local hubWidth = textService:GetTextSize("Hub",size,F.Semi,maxSize).X
+			-- A largura de um unico espaco, sem duplicar a margem no primeiro span.
+			local joined = textService:GetTextSize("Silly Hub",size,F.Semi,maxSize).X
+			local compact = textService:GetTextSize("SillyHub",size,F.Semi,maxSize).X
+			local spaceWidth = math.clamp(joined-compact,2,math.max(3,size*.29))
+			return sillyWidth,hubWidth,spaceWidth,sillyWidth+hubWidth+spaceWidth+4
 		end
-		local cx, cy = cardWidth * 0.5, cardHeight * 0.5 - unit * 0.18
-		local lineTop = cy - lineHeight * 0.5
-		local shift = (groupWidth - iconSize) * 0.5
-		local finalX = cx - shift
-		local titleLeft = finalX + iconSize * 0.5 + gap
-		local railY = lineTop + lineHeight + unit * 0.64
-		card.Size = UDim2.fromOffset(cardWidth, cardHeight)
-		local cornerPx = math.min(76, vp.Y * .07)
-		for _, surface in ipairs({card, startupGlass, startupRim}) do
-			local itemCorner = surface:FindFirstChildOfClass("UICorner")
-			if itemCorner then itemCorner.CornerRadius = UDim.new(0, cornerPx) end
+		local firstWordWidth,hubWidth,wordGap,titleWidth = textMetrics(fontSize)
+		local gap = unit*.29
+		local groupWidth = iconSize+gap+titleWidth
+		if groupWidth > cardWidth*.86 then
+			local ratio = (cardWidth*.86)/groupWidth
+			unit *= ratio
+			iconSize = unit*1.34
+			lineHeight = unit*1.35
+			fontSize = math.max(16,math.floor(unit+.5))
+			firstWordWidth,hubWidth,wordGap,titleWidth = textMetrics(fontSize)
+			gap = unit*.29
+			groupWidth = iconSize+gap+titleWidth
+		end
+		local cx,cy = cardWidth*.5,cardHeight*.5 - unit*.18
+		local lineTop=cy-lineHeight*.5
+		local shift=(groupWidth-iconSize)*.5
+		local finalX=cx-shift
+		local titleLeft=finalX+iconSize*.5+gap
+		local railY=lineTop+lineHeight+unit*.64
+		card.Position = UDim2.fromOffset(targetCenterX,targetCenterY)
+		card.Size = UDim2.fromOffset(cardWidth,cardHeight)
+		local baseRadius=math.min(34,cardHeight*.105)
+		local targetRadius=math.min(targetWidth*.05,targetHeight*.06,22*fallbackScale)
+		for _,surface in ipairs({card,startupGlass,startupRim}) do
+			local itemCorner=surface:FindFirstChildOfClass("UICorner")
+			if itemCorner then itemCorner.CornerRadius=UDim.new(0,baseRadius) end
 		end
 		if startupHDGlow then
-			local factor = cornerPx / 96
-			local margin = math.floor(160 * factor + .5)
-			startupHDGlow.SliceScale = factor
-			startupHDGlow.Size = UDim2.new(1, margin * 2, 1, margin * 2)
+			local slice=baseRadius/96
+			local margin=math.floor(160*slice+.5)
+			startupHDGlow.SliceScale=slice
+			startupHDGlow.Size=UDim2.new(1,margin*2,1,margin*2)
 		end
-		logo.Size = UDim2.fromOffset(iconSize, iconSize)
-		logo.Position = UDim2.fromOffset(cx, cy)
-		titleMask.Position = UDim2.fromOffset(titleLeft, cy)
-		titleMask.Size = UDim2.fromOffset(titleWidth, lineHeight)
-		titleText.TextSize = fontSize
-		hubWord.TextSize = fontSize
-		titleText.Size = UDim2.fromOffset(firstWordWidth, lineHeight)
-		hubWord.Size = UDim2.fromOffset(titleWidth - firstWordWidth, lineHeight)
-		titleText.Position = UDim2.fromOffset(-titleWidth, 0)
-		hubWord.Position = UDim2.fromOffset(-titleWidth + firstWordWidth, 0)
-		rail.Position = UDim2.fromOffset(cx, railY)
-		rail.Size = UDim2.fromOffset(unit * 3, math.clamp(unit * 0.051, 1.5, 3))
-		metrics = {width = cardWidth, height = cardHeight, unit = unit, iconSize = iconSize,
-			lastGrow = nil, expandX = 0, expandY = 0,
-			lineHeight = lineHeight, centerX = cx, centerY = cy, shift = shift,
-			finalX = finalX, titleWidth = titleWidth, firstWordWidth = firstWordWidth, gap = gap,
-			railWidth = unit * 3, railY = railY, viewportHeight = vp.Y,
-			baseWidth = cardWidth, baseHeight = cardHeight}
+		logo.Size=UDim2.fromOffset(iconSize,iconSize)
+		logo.Position=UDim2.fromOffset(cx,cy)
+		titleMask.Position=UDim2.fromOffset(titleLeft,cy)
+		titleMask.Size=UDim2.fromOffset(titleWidth,lineHeight)
+		titleText.TextSize=fontSize
+		hubWord.TextSize=fontSize
+		titleText.Size=UDim2.fromOffset(firstWordWidth+2,lineHeight)
+		hubWord.Size=UDim2.fromOffset(hubWidth+2,lineHeight)
+		titleText.Position=UDim2.fromOffset(-titleWidth,0)
+		hubWord.Position=UDim2.fromOffset(-titleWidth+firstWordWidth+wordGap,0)
+		rail.Position=UDim2.fromOffset(cx,railY)
+		rail.Size=UDim2.fromOffset(unit*3,math.clamp(unit*.051,1.5,3))
+		metrics={width=cardWidth,height=cardHeight,unit=unit,iconSize=iconSize,
+			lastGrow=nil,expandX=0,expandY=0,lineHeight=lineHeight,
+			centerX=cx,centerY=cy,shift=shift,finalX=finalX,
+			titleWidth=titleWidth,firstWordWidth=firstWordWidth,wordGap=wordGap,
+			gap=gap,railWidth=unit*3,railY=railY,
+			baseWidth=cardWidth,baseHeight=cardHeight,
+			targetWidth=targetWidth,targetHeight=targetHeight,
+			baseRadius=baseRadius,targetRadius=targetRadius}
 	end
 	setMetrics()
-	track(overlay:GetPropertyChangedSignal("AbsoluteSize"):Connect(setMetrics))
+	local geometryConnections = {}
+	local function watchGeometry(object, property)
+		local conn=track(object:GetPropertyChangedSignal(property):Connect(setMetrics))
+		geometryConnections[#geometryConnections+1]=conn
+	end
+	watchGeometry(overlay,"AbsoluteSize")
+	overlay.Destroying:Connect(function()
+		for _,conn in ipairs(geometryConnections) do
+			conn:Disconnect()
+			Connections[conn]=nil
+		end
+		table.clear(geometryConnections)
+	end)
 
 	local bootProgress = 0
 	local glassCorner = startupGlass:FindFirstChildOfClass("UICorner")
@@ -3102,15 +3141,15 @@ Ext.run(function()
 		local dissolve = soft(3090, 3410)
 		local finish = soft(3050, 3360)
 		local unit = metrics.unit or 42
-		-- Tempo, curva e dimensões copiados da função paint(ms) da prévia HTML:
-		-- grow = ease(q(3160,3950), .53,.015,.23,1); 116 -> 150.71875% H.
+		-- Curva e marcos preservados da prévia (3160–3950 ms).
+		-- A geometria é interpolada ate as dimensoes da JANELA REAL,
+		-- nunca ate porcentagens arbitrarias do viewport.
 		local grow = startupEase(q(3160, 3950), .53, .015, .23, 1)
-		if metrics.lastGrow == nil or math.abs(metrics.lastGrow - grow) > .00005 then
-			local vpHeight = metrics.viewportHeight or 640
-			local w = metrics.baseWidth + 0.3471875 * vpHeight * grow
-			local h = metrics.baseHeight + 0.35 * vpHeight * grow
-			card.Size = UDim2.fromOffset(w, h)
-			local rad = vpHeight * (0.07 - 0.0309 * grow)
+		if metrics.lastGrow == nil or math.abs(metrics.lastGrow-grow)>.00005 then
+			local w=metrics.baseWidth+(metrics.targetWidth-metrics.baseWidth)*grow
+			local h=metrics.baseHeight+(metrics.targetHeight-metrics.baseHeight)*grow
+			card.Size=UDim2.fromOffset(w,h)
+			local rad=metrics.baseRadius+(metrics.targetRadius-metrics.baseRadius)*grow
 			local radius = UDim.new(0, rad)
 			if cardCorner then cardCorner.CornerRadius = radius end
 			if glassCorner then glassCorner.CornerRadius = radius end
@@ -3167,7 +3206,7 @@ Ext.run(function()
 		titleText.Position = UDim2.fromOffset(textTravel, 0)
 		-- settle(1410,2050) para a palavra Hub é a translação .35em do original.
 		local hubEase = settle(1410, 2050)
-		hubWord.Position = UDim2.fromOffset(textTravel + metrics.firstWordWidth + (1 - hubEase) * .35 * unit, 0)
+		hubWord.Position = UDim2.fromOffset(textTravel + metrics.firstWordWidth + metrics.wordGap + (1-hubEase)*.35*unit,0)
 		titleText.TextTransparency = 1 - titleAlpha
 		hubWord.TextTransparency = 1 - titleAlpha
 		if logoFallback then logoFallback.Rotation = -72 * (1 - turn) end
@@ -3177,7 +3216,11 @@ Ext.run(function()
 		local railAlpha = soft(1520, 1820) * (1 - soft(3080, 3400))
 		rail.Size = UDim2.fromOffset(metrics.railWidth * railWidthFactor, math.clamp(unit * 0.051, 1.5, 3))
 		rail.Position = UDim2.fromOffset(cx, metrics.railY + unit * 0.18 * finish)
-		rail.BackgroundTransparency = 1 - railAlpha
+		rail.BackgroundTransparency = 1-railAlpha
+		-- Transparencia do Frame nao afeta seus filhos: a linha antiga era
+		-- o preenchimento ainda opaco, que permanecia sobre a janela aberta.
+		railFill.BackgroundTransparency = 1-railAlpha
+		rail.Visible = elapsed < 3420
 		local p = 0.12 * soft(1500, 1820) + 0.18 * soft(1720, 2120) + 0.42 * move(1970, 2510)
 			+ 0.16 * soft(2400, 2770) + 0.12 * soft(2700, 3010)
 		-- Na referência a barra depende exclusivamente de ms; bootProgress
@@ -3324,8 +3367,14 @@ Ext.run(function()
             end
         end
 
-		-- Nada da interface de introdução fica visível durante a montagem principal.
-		-- O cronômetro só começa depois da interface estar pronta e dos assets estarem carregados.
+		-- O destino passa a existir apos a montagem de Root/WindowClip.
+		-- Recalcula a partir de seu tamanho e posicao reais antes do primeiro frame.
+		setMetrics()
+		if G.WindowClip then
+			watchGeometry(G.WindowClip,"AbsoluteSize")
+			watchGeometry(G.WindowClip,"AbsolutePosition")
+		end
+		-- O cronometro so comeca com o tamanho final da janela disponivel.
 		started = true
 		overlay.Visible = true
 		startedAt = os.clock()
