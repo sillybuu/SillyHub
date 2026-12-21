@@ -2645,7 +2645,8 @@ local function startupUpdateSector(index, progress)
     local frame = math.clamp(math.floor(progress * (STARTUP_FRAME_COUNT - 1) + 0.5), 0, STARTUP_FRAME_COUNT - 1)
     local x = (frame % STARTUP_FRAME_COLUMNS) * STARTUP_FRAME_SIZE
     local y = math.floor(frame / STARTUP_FRAME_COLUMNS) * STARTUP_FRAME_SIZE
-    image.ImageRectOffset = Vector2.new(x, y)
+    local nextOffset = Vector2.new(x, y)
+    if image.ImageRectOffset ~= nextOffset then image.ImageRectOffset = nextOffset end
     return true
 end
 
@@ -2693,7 +2694,8 @@ end
 local function setStartupLayerAlpha(layer, alpha)
     local image = STARTUP_LAYER_IMAGES[layer]
     if image and image.Parent then
-        image.ImageTransparency = 1 - math.clamp(alpha, 0, 1)
+        local value = 1 - math.clamp(alpha, 0, 1)
+        if image.ImageTransparency ~= value then image.ImageTransparency = value end
     end
 end
 
@@ -2983,6 +2985,13 @@ Ext.run(function()
 		Position = UDim2.fromOffset(-280, 0), Size = UDim2.fromOffset(300, 76),
 		ZIndex = 56, Parent = titleMask,
 	})
+	-- Duas palavras, como os dois <span> do SVG/HTML original da prévia.
+	-- A segunda tem a acomodação independente de 1410 a 2050 ms.
+	titleText.Text = "Silly"
+	local hubWord = titleText:Clone()
+	hubWord.Name = "StartupTitleHubWord"
+	hubWord.Text = "Hub"
+	hubWord.Parent = titleMask
 	local rail = make("Frame", {
 		Name = "StartupProgress", AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.fromOffset(320, 220), Size = UDim2.fromOffset(1, 2),
@@ -3007,6 +3016,7 @@ Ext.run(function()
 		local service = game:GetService("TextService")
 		local titleMeasure = service:GetTextSize("Silly Hub", fontSize, F.Semi, Vector2.new(1000, fontSize * 2))
 		local titleWidth = titleMeasure.X + 8
+		local firstWordWidth = service:GetTextSize("Silly ", fontSize, F.Semi, Vector2.new(1000, fontSize * 2)).X
 		local gap = unit * 0.29
 		local groupWidth = iconSize + gap + titleWidth
 		if groupWidth > cardWidth * 0.86 then
@@ -3017,6 +3027,7 @@ Ext.run(function()
 			fontSize = math.max(16, math.floor(unit + 0.5))
 			titleMeasure = service:GetTextSize("Silly Hub", fontSize, F.Semi, Vector2.new(1000, fontSize * 2))
 			titleWidth = titleMeasure.X + 8
+			firstWordWidth = service:GetTextSize("Silly ", fontSize, F.Semi, Vector2.new(1000, fontSize * 2)).X
 			gap = unit * 0.29
 			groupWidth = iconSize + gap + titleWidth
 		end
@@ -3043,19 +3054,27 @@ Ext.run(function()
 		titleMask.Position = UDim2.fromOffset(titleLeft, cy)
 		titleMask.Size = UDim2.fromOffset(titleWidth, lineHeight)
 		titleText.TextSize = fontSize
-		titleText.Size = UDim2.fromOffset(titleWidth, lineHeight)
+		hubWord.TextSize = fontSize
+		titleText.Size = UDim2.fromOffset(firstWordWidth, lineHeight)
+		hubWord.Size = UDim2.fromOffset(titleWidth - firstWordWidth, lineHeight)
 		titleText.Position = UDim2.fromOffset(-titleWidth, 0)
+		hubWord.Position = UDim2.fromOffset(-titleWidth + firstWordWidth, 0)
 		rail.Position = UDim2.fromOffset(cx, railY)
 		rail.Size = UDim2.fromOffset(unit * 3, math.clamp(unit * 0.051, 1.5, 3))
 		metrics = {width = cardWidth, height = cardHeight, unit = unit, iconSize = iconSize,
+			lastGrow = nil, expandX = 0, expandY = 0,
 			lineHeight = lineHeight, centerX = cx, centerY = cy, shift = shift,
-			finalX = finalX, titleWidth = titleWidth, gap = gap,
-			railWidth = unit * 3, railY = railY}
+			finalX = finalX, titleWidth = titleWidth, firstWordWidth = firstWordWidth, gap = gap,
+			railWidth = unit * 3, railY = railY, viewportHeight = vp.Y,
+			baseWidth = cardWidth, baseHeight = cardHeight}
 	end
 	setMetrics()
 	track(overlay:GetPropertyChangedSignal("AbsoluteSize"):Connect(setMetrics))
 
 	local bootProgress = 0
+	local glassCorner = startupGlass:FindFirstChildOfClass("UICorner")
+	local rimCorner = startupRim:FindFirstChildOfClass("UICorner")
+	local cardCorner = card:FindFirstChildOfClass("UICorner")
 	-- Se a chave ainda nao foi validada, a intro precisa terminar no nome visivel,
 	-- nao no quadro de dissolucao que se destinava ao painel principal.
 	local accessWillFollow = Prefs.keyOk ~= ACCESS_KEY
@@ -3083,11 +3102,41 @@ Ext.run(function()
 		local dissolve = soft(3090, 3410)
 		local finish = soft(3050, 3360)
 		local unit = metrics.unit or 42
-		local cx, cy = metrics.centerX or 0, metrics.centerY or 0
+		-- Tempo, curva e dimensões copiados da função paint(ms) da prévia HTML:
+		-- grow = ease(q(3160,3950), .53,.015,.23,1); 116 -> 150.71875% H.
+		local grow = startupEase(q(3160, 3950), .53, .015, .23, 1)
+		if metrics.lastGrow == nil or math.abs(metrics.lastGrow - grow) > .00005 then
+			local vpHeight = metrics.viewportHeight or 640
+			local w = metrics.baseWidth + 0.3471875 * vpHeight * grow
+			local h = metrics.baseHeight + 0.35 * vpHeight * grow
+			card.Size = UDim2.fromOffset(w, h)
+			local rad = vpHeight * (0.07 - 0.0309 * grow)
+			local radius = UDim.new(0, rad)
+			if cardCorner then cardCorner.CornerRadius = radius end
+			if glassCorner then glassCorner.CornerRadius = radius end
+			if rimCorner then rimCorner.CornerRadius = radius end
+			if startupHDGlow then
+				local slice = rad / 96
+				local margin = math.floor(160 * slice + .5)
+				startupHDGlow.SliceScale = slice
+				startupHDGlow.Size = UDim2.new(1, margin * 2, 1, margin * 2)
+			end
+			metrics.expandX = (w - metrics.baseWidth) * .5
+			metrics.expandY = (h - metrics.baseHeight) * .5
+			metrics.lastGrow = grow
+		end
+		-- A composição da marca permanece em coordenadas do centro da tela,
+		-- não em coordenadas do topo esquerdo do vidro que está crescendo.
+		local expandX = metrics.expandX or 0
+		local expandY = metrics.expandY or 0
+		local cx = (metrics.centerX or 0) + expandX
+		local cy = (metrics.centerY or 0) + expandY
 		local stackY = cy + unit * 0.18 * finish
 		local shift = metrics.shift or 0
-		logo.Position = UDim2.fromOffset(metrics.finalX + shift * (1 - glide + 0.028 * recoil - 0.016 * drift + 0.047 * tuck), stackY)
-		logo.Size = UDim2.fromOffset(metrics.iconSize * scale * (1 - 0.035 * tuck), metrics.iconSize * scale * (1 - 0.035 * tuck))
+		if logo.Parent == card then
+			logo.Position = UDim2.fromOffset(metrics.finalX + expandX + shift * (1 - glide + 0.028 * recoil - 0.016 * drift + 0.047 * tuck), stackY)
+			logo.Size = UDim2.fromOffset(metrics.iconSize * scale * (1 - 0.035 * tuck), metrics.iconSize * scale * (1 - 0.035 * tuck))
+		end
 		armRotor.Rotation = -72 * (1 - turn) + 3 * bump
 		local armOpacity = soft(245, 350)
 		local topSector = startupUpdateSector(2, draw)
@@ -3113,10 +3162,14 @@ Ext.run(function()
 		local titleAlpha = soft(1240, 1540) * (1 - dissolve)
 		local titleOffset = -0.31 * unit * dissolve
 		local titleLeft = metrics.finalX + metrics.iconSize * 0.5 + metrics.gap
-		titleMask.Position = UDim2.fromOffset(titleLeft + shift * (1 - glide) + titleOffset, stackY)
+		titleMask.Position = UDim2.fromOffset(titleLeft + expandX + shift * (1 - glide) + titleOffset, stackY)
 		local textTravel = -metrics.titleWidth * (1 - enter)
 		titleText.Position = UDim2.fromOffset(textTravel, 0)
+		-- settle(1410,2050) para a palavra Hub é a translação .35em do original.
+		local hubEase = settle(1410, 2050)
+		hubWord.Position = UDim2.fromOffset(textTravel + metrics.firstWordWidth + (1 - hubEase) * .35 * unit, 0)
 		titleText.TextTransparency = 1 - titleAlpha
+		hubWord.TextTransparency = 1 - titleAlpha
 		if logoFallback then logoFallback.Rotation = -72 * (1 - turn) end
 
 		local lead = move(1510, 2000)
@@ -3127,11 +3180,20 @@ Ext.run(function()
 		rail.BackgroundTransparency = 1 - railAlpha
 		local p = 0.12 * soft(1500, 1820) + 0.18 * soft(1720, 2120) + 0.42 * move(1970, 2510)
 			+ 0.16 * soft(2400, 2770) + 0.12 * soft(2700, 3010)
-		p = math.min(p, bootProgress)
+		-- Na referência a barra depende exclusivamente de ms; bootProgress
+		-- vinha de outros checkpoints e podia congelar seu movimento.
 		railFill.Size = UDim2.fromScale(math.clamp(p, 0, 1), 1)
-		-- O reflexo desliza na MESMA silhueta, sem mudar o raio do glow.
+		-- Reflexo e saída do vidro continuam dentro da mesma timeline (4080–4420).
+		-- Não esconder a moldura ao iniciar o voo: ambas coexistem no preview.
 		if startupRimGradient then
-			startupRimGradient.Rotation=128+202*soft(1200,3410)
+			startupRimGradient.Rotation = 128 + 202 * soft(1200, 3410)
+		end
+		if elapsed >= 3950 then
+			local fade = soft(4080, 4420)
+			startupGlass.BackgroundTransparency = .025 + .975 * fade
+			startupOutline.Transparency = .11 + .89 * fade
+			if startupHDGlow then startupHDGlow.ImageTransparency = .18 + .82 * fade end
+			overlay.BackgroundTransparency = .08 + .92 * fade
 		end
 	end
 
@@ -3335,18 +3397,28 @@ Ext.run(function()
 			return
 		end
 		if Prefs.openOnStart and not Prefs.reduceMotion then
-			local minimum = 3.47
+			-- Referência HTML: expansão começa 3160 ms, voo em 3230 ms,
+			-- a UI surge 3980–4440 ms; as três etapas são concorrentes.
+			-- Inicia a preparação da janela antes do voo: evita montar centenas
+			-- de GuiObjects no meio dos 3230–4010 ms da trajetória.
+			local minimum = 2.62
 			while not Destroyed and overlay.Parent and os.clock() - startedAt < minimum do
 				RunService.RenderStepped:Wait()
 			end
-			paint(minimum * 1000)
-			if connection then connection:Disconnect(); Connections[connection] = nil; connection = nil end
-			isolateLogoForArrival()
+			paint(math.max((os.clock()-startedAt)*1000, minimum * 1000))
+			-- O RenderStepped do splash continua até terminar a saída da moldura.
 			G.Boot.splash = overlay
 			G.Boot.splashCard = card
 			G.Boot.splashLogo = logo
 			G.Boot.splashStartedAt = startedAt
 			return
+		end
+		if not Prefs.reduceMotion then
+			-- Sem abertura automática: mostrar por inteiro a formação do SVG,
+			-- nome e barra antes do fade para o FAB.
+			while not Destroyed and overlay.Parent and os.clock()-startedAt < 3.47 do
+				RunService.RenderStepped:Wait()
+			end
 		end
 		if connection then connection:Disconnect(); Connections[connection] = nil; connection = nil end
 		tween(cardScale, 0.20, {Scale = 0.96}, EASE.Sine, DIR.In)
@@ -28889,31 +28961,20 @@ Ext.run(function()
 
 	local function playArrivalOutline()
 		if not Window or not Window.Parent or not WindowOutline or not windowOutlineGradient then return end
+		-- Na prévia, a luz do painel acompanha o aparecimento (3980 ms)
+		-- e encerra sua rotação em 4530 ms, sem o sweep adicional de 1.7s.
 		windowOutlineGradient.Rotation = 128
-		windowOutlineGradient.Transparency = NumberSequence.new({
-			NSK(0, .66), NSK(.34, .52), NSK(.44, .12),
-			NSK(.50, 0), NSK(.56, .12), NSK(.68, .52), NSK(1, .66),
-		})
-		WindowOutline.Transparency = 0.10
+		windowOutlineGradient.Transparency = NumberSequence.new(.16)
+		WindowOutline.Transparency = .28
 		if WindowHalo and WindowHalo.Parent then
-			WindowHalo.ImageTransparency = 0.68
-			tween(WindowHalo, 0.24, {ImageTransparency = 0.36}, EASE.Quint, DIR.Out)
+			WindowHalo.ImageTransparency = .68
+			tween(WindowHalo, .55, {ImageTransparency = .48}, EASE.Sine, DIR.Out)
 		end
-		local sweep = G.createTween(windowOutlineGradient, TweenInfo.new(0.74, EASE.Sine, DIR.Out), {Rotation = 330})
-		sweep:Play()
+		tween(windowOutlineGradient, .55, {Rotation = 330}, EASE.Sine, DIR.Out)
 		if windowGlowGradient then
 			windowGlowGradient.Rotation = 128
-			local auraSweep = G.createTween(windowGlowGradient, TweenInfo.new(0.74, EASE.Sine, DIR.Out), {Rotation = 330})
-			auraSweep:Play()
+			tween(windowGlowGradient, .55, {Rotation = 330}, EASE.Sine, DIR.Out)
 		end
-		G.delay(0.76, function()
-			if Destroyed or not Window.Parent or not WindowOutline.Parent then return end
-			windowOutlineGradient.Transparency = NumberSequence.new(0.16)
-			tween(WindowOutline, 0.42, {Transparency = 0.28}, EASE.Sine, DIR.Out)
-			if WindowHalo and WindowHalo.Parent then
-				tween(WindowHalo, 0.58, {ImageTransparency = 0.48}, EASE.Sine, DIR.Out)
-			end
-		end)
 	end
 
 	local function transferBrand(opening, first)
@@ -28961,6 +29022,13 @@ Ext.run(function()
 			if stable >= 2 then break end
 		end
 
+		local startRef = G.Boot.splashStartedAt or os.clock()
+		-- A marca começa o voo exatamente em 3230 ms (não após o sumiço
+		-- do vidro). Enquanto isso, o RenderStepped da abertura continua.
+		while not Destroyed and splashLogo.Parent and os.clock()-startRef < 3.23 do
+			RunService.RenderStepped:Wait()
+		end
+		if Destroyed or not splashLogo.Parent then return false end
 		local sourceCenter = objectCenter(splashLogo)
 		local destinationCenter = objectCenter(targetMark)
 		local destinationSize = targetMark.AbsoluteSize
@@ -28968,10 +29036,9 @@ Ext.run(function()
 		local windowPos, windowSize = Window.AbsolutePosition, Window.AbsoluteSize
 		if not sourceCenter or not destinationCenter or not slotCenter or windowSize.X <= 0 or windowSize.Y <= 0
 			or destinationSize.X <= 0 or destinationSize.Y <= 0 then return false end
-		if (destinationCenter - slotCenter).Magnitude > 1.5 then
-			warn("[Silly Hub] Slot da marca e imagem de destino não estão alinhados.")
-			return false
-		end
+		-- O centro do slot é a referência estável para o pouso: a imagem
+		-- pode possuir margem interna/subpixel sem invalidar o voo inteiro.
+		destinationCenter = slotCenter
 
 		-- A camada usa coordenadas absolutas do mesmo ScreenGui. O recorte coincide
 		-- com o retângulo medido da janela; a trajetória nunca pode escapar dela.
@@ -29026,18 +29093,25 @@ Ext.run(function()
 		splashLogo.Position = UDim2.fromOffset(from.X, from.Y)
 		splashLogo.Size = UDim2.fromOffset(sourceSize, sourceSize)
 		setStartupZ(splashLogo, 92)
-		-- Agora a marca pertence à camada de voo: ocultar o splash inteiro
-		-- garante que nenhum halo, barra ou painel reapareça durante a trajetória.
-		splash.Visible = false
-
-		local startTime = os.clock()
+		-- Não ocultar o vidro: na prévia ele cresce até 3950 ms e somente
+		-- começa a dissolver 4080 ms, em paralelo ao voo e à entrada da UI.
 		local duration = 0.78
+		local arrivalLit = false
 		local ok, err = pcall(function()
 			while not Destroyed do
-				local elapsed = math.clamp((os.clock() - startTime) / duration, 0, 1)
+				-- Acender a moldura aos 3980 ms, antes de completar o voo.
+				if not arrivalLit and os.clock()-startRef >= 3.98 then
+					arrivalLit = true
+					playArrivalOutline()
+				end
+				local elapsed = math.clamp((os.clock() - startRef - 3.23) / duration, 0, 1)
 				local p = startupEase(elapsed, 0.58, 0.025, 0.21, 1)
 				local arc = 4 * p * (1 - p)
 				local vertical = p + 0.135 * arc
+				-- O slot também sobe com o conteúdo: atualizar o destino evita
+				-- desvio entre a marca em voo e o ícone real da lateral.
+				local liveCenter = objectCenter(targetSlot)
+				if liveCenter then to = liveCenter - clipOrigin end
 				local x = from.X + (to.X - from.X) * p
 				local y = from.Y + (to.Y - from.Y) * vertical
 				local size = sourceSize + (destinationDiameter - sourceSize) * p
@@ -29063,6 +29137,15 @@ Ext.run(function()
 			return false
 		end
 
+		-- Original: chegada do voo em 4010 ms; cruzamento das marcas
+		-- 4000–4160 ms. Não trocar o pai antes da etapa de alinhamento.
+		while not Destroyed and splashLogo.Parent and os.clock()-startRef < 4.16 do
+			RunService.RenderStepped:Wait()
+		end
+		if Destroyed or not splashLogo.Parent then
+			if layer and layer.Parent then layer:Destroy() end
+			return false
+		end
 		-- Pouso exato: a própria marca animada passa a ocupar o slot da sidebar.
 		splashLogo.Position = UDim2.fromScale(0.5, 0.5)
 		splashLogo.Size = UDim2.fromScale(0.96, 0.96)
@@ -29076,9 +29159,13 @@ Ext.run(function()
 		G.Boot.splash = nil
 		G.Boot.splashCard = nil
 		G.Boot.splashLogo = nil
+		-- A borda do vidro termina seu fade em 4420 ms; não cortá-la
+		-- em 4160. O quadro 4450–4770 permanece estável, como na prévia.
+		while not Destroyed and splash.Parent and os.clock()-startRef < 4.42 do
+			RunService.RenderStepped:Wait()
+		end
 		if splash.Parent then splash:Destroy() end
 		layer:Destroy()
-		playArrivalOutline()
 		return true
 	end
 
@@ -29151,6 +29238,11 @@ Ext.run(function()
 		if first == true and WindowHalo then
 			WindowHalo.ImageTransparency = 1
 		end
+		-- A referência desloca o conteúdo em 1.9% da altura durante
+		-- a entrada (3980–4440 ms). Só o conteúdo sobe; a moldura fica fixa.
+		local firstRise = first == true and opening == true
+		local riseDistance = firstRise and (viewportSize().Y * .019) or 0
+		if firstRise then G.Holder.Position = UDim2.fromOffset(0, riseDistance) end
 		intro.shield = make("TextButton", {Name="WindowMotionShield", Text="", Size=UDim2.fromScale(1,1),
 			BackgroundTransparency=1, AutoButtonColor=false, Active=true, Modal=false,
 			Selectable=false, ZIndex=49, Parent=G.WindowClip})
@@ -29255,6 +29347,10 @@ Ext.run(function()
 				fadeStep(reveal*revealEnd)
 				lastFade = reveal
 			end
+			if firstRise and G.Holder and G.Holder.Parent then
+				local lifted = startupEase(math.clamp(reveal,0,1), .21,.78,.22,1)
+				G.Holder.Position = UDim2.fromOffset(0, riseDistance * (1-lifted))
+			end
 			for _, shadow in ipairs(G.Shadows) do
 				local target = 1-(1-shadow.shown)*smooth(reveal)
 				if math.abs(shadow.frame.BackgroundTransparency-target)>0.0001 then
@@ -29263,22 +29359,42 @@ Ext.run(function()
 			end
 		end
 		paint()
-		if first == true and opening == true then
-			local transferred = transferBrand(opening, true)
-			if not transferred then
-				releaseSplash()
-				-- Falha de medição nunca deve bloquear a janela: exibe a marca original.
-				if G.Side and G.Side.logoMark then G.Side.logoMark.Visible = true end
-			end
+		local firstFlight = first == true and opening == true
+		local flightStart = firstFlight and G.Boot.splashStartedAt or nil
+		if firstFlight then
+			-- Não bloquear a revelação do painel à espera de 780 ms de voo.
+			-- Na referência, voo e conteúdo são animados simultaneamente.
+			task.spawn(function()
+				local ok, transferred = pcall(transferBrand, opening, true)
+				if not ok or not transferred then
+					if G.Side and G.Side.logoMark then G.Side.logoMark.Visible = true end
+					if not ok then warn("[Silly Hub] Voo da marca: " .. tostring(transferred)) end
+					-- Falha de medição não deve cortar a abertura em 3230 ms.
+					-- Manter o quadro original até a dissolução prevista 4420 ms.
+					local splashAt = G.Boot.splashStartedAt
+					while not Destroyed and splashAt and G.Boot.splash and G.Boot.splash.Parent
+						and os.clock()-splashAt < 4.42 do
+						RunService.RenderStepped:Wait()
+					end
+					releaseSplash()
+				end
+			end)
 		else
 			releaseSplash()
 		end
 		intro.connection=RunService.RenderStepped:Connect(function(dt)
 			local ok,err=pcall(function()
 				if Destroyed or not Root.Parent or Prefs.reduceMotion or not Gui.Enabled then restoreIntro(); return end
-				local direction = intro.opening and 1 or -1
-				local duration = intro.opening and 0.46 or 0.26
-				intro.progress = math.clamp(intro.progress+direction*dt/duration, 0, 1)
+				if firstFlight and flightStart then
+					-- Referência: conteúdo 3980–4440 ms; o primeiro frame
+					-- da janela é independente do cronômetro do voo da marca.
+					local t = math.clamp((os.clock()-flightStart-3.98)/.46,0,1)
+					intro.progress = t
+				else
+					local direction = intro.opening and 1 or -1
+					local duration = intro.opening and 0.46 or 0.26
+					intro.progress = math.clamp(intro.progress+direction*dt/duration, 0, 1)
+				end
 				paint()
 				if (intro.opening and intro.progress>=1) or (not intro.opening and intro.progress<=0) then restoreIntro() end
 			end)
@@ -38240,7 +38356,18 @@ if not Destroyed then
 	G.Boot.ready = true
 	G.Boot.pendingIntro = not G.IsThemeRestart and not G.RestartUiState and Prefs.openOnStart == true
 	fitWindow()
-	tween(G.FabPop, 0.30, { Scale = 1 }, EASE.Sine)
+	-- A prévia revela o botão em 4080–4510 ms, não quando a tela
+	-- começa a preparar sua primeira página (~2620 ms).
+	local splashClock = G.Boot.pendingIntro and G.Boot.splashStartedAt
+	if splashClock and not Prefs.reduceMotion then
+		G.delay(math.max(0, splashClock + 4.08 - os.clock()), function()
+			if not Destroyed and G.FabPop and G.FabPop.Parent then
+				tween(G.FabPop, .43, {Scale = 1}, EASE.Sine, DIR.Out)
+			end
+		end)
+	else
+		tween(G.FabPop, .30, {Scale = 1}, EASE.Sine)
+	end
 	if G.syncMonitor then G.syncMonitor() end
 	if G.RestartUiState then
 		setOpen(G.RestartUiState.wasOpen ~= false)
@@ -38255,7 +38382,14 @@ if not Destroyed then
 	if Ext.aimMenuChanged then Ext.aimMenuChanged() end
 	if not G.IsThemeRestart then
 		local hint = Env.touch and T("toque no botão flutuante para abrir") or (T(G.KEY_NAMES[Prefs.keybind] or Prefs.keybind) .. " " .. T("abre o menu"))
-		toast(T("Silly Hub pronto") .. " · " .. hint, C.Salmon)
+		if splashClock then
+			-- Não cobrir os 320 ms estáveis do último quadro da prévia.
+			G.delay(math.max(0, splashClock + 4.83 - os.clock()), function()
+				if not Destroyed then toast(T("Silly Hub pronto") .. " · " .. hint, C.Salmon) end
+			end)
+		else
+			toast(T("Silly Hub pronto") .. " · " .. hint, C.Salmon)
+		end
 	end
 
 	G.delay(3, function()
