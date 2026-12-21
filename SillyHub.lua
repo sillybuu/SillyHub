@@ -3026,40 +3026,52 @@ Ext.run(function()
 		-- proporcional a altura da tela pode ultrapassar o tamanho real.
 		local cardWidth = math.min(targetWidth, math.max(160, targetWidth * .74))
 		local cardHeight = math.min(targetHeight, math.max(128, targetHeight * .66))
-		local unit = math.min(vp.X * .0655, vp.Y * .1165, cardWidth / 5.7)
+		-- Composicao compacta e centrada como um bloco (marca, nome e barra).
+		-- O limite anterior de 6.55% do viewport deixava fonte e logo enormes
+		-- quando a janela ocupa apenas parte da tela do jogador.
+		local unit = math.clamp(math.min(
+			cardWidth / 12, cardHeight / 7.7, vp.X * .053, vp.Y * .088
+		), 18, 54)
 		local iconSize = unit * 1.34
 		local lineHeight = unit * 1.35
-		local fontSize = math.max(16, math.floor(unit + .5))
+		local fontSize = math.max(18, math.floor(unit + .5))
 		local textService = game:GetService("TextService")
 		local function textMetrics(size)
-			local maxSize = Vector2.new(1000,size*2)
-			local sillyWidth = textService:GetTextSize("Silly",size,F.Semi,maxSize).X
-			local hubWidth = textService:GetTextSize("Hub",size,F.Semi,maxSize).X
-			-- A largura de um unico espaco, sem duplicar a margem no primeiro span.
-			local joined = textService:GetTextSize("Silly Hub",size,F.Semi,maxSize).X
-			local compact = textService:GetTextSize("SillyHub",size,F.Semi,maxSize).X
-			local spaceWidth = math.clamp(joined-compact,2,math.max(3,size*.29))
-			return sillyWidth,hubWidth,spaceWidth,sillyWidth+hubWidth+spaceWidth+4
+			local maxSize = Vector2.new(2048, math.ceil(size * 2.5))
+			local sillyWidth = textService:GetTextSize("Silly", size, F.Semi, maxSize).X
+			local hubWidth = textService:GetTextSize("Hub", size, F.Semi, maxSize).X
+			local combinedWidth = textService:GetTextSize("Silly Hub", size, F.Semi, maxSize).X
+			-- Para os spans durante a animacao; o estado final usa um unico
+			-- TextLabel, preservando o espacamento real da fonte do Roblox.
+			local spaceWidth = math.clamp(combinedWidth - sillyWidth - hubWidth,
+				math.max(2, size * .075), math.max(4, size * .25))
+			return sillyWidth, hubWidth, spaceWidth, combinedWidth + 4
 		end
-		local firstWordWidth,hubWidth,wordGap,titleWidth = textMetrics(fontSize)
-		local gap = unit*.29
-		local groupWidth = iconSize+gap+titleWidth
-		if groupWidth > cardWidth*.86 then
-			local ratio = (cardWidth*.86)/groupWidth
+		local firstWordWidth, hubWidth, wordGap, titleWidth = textMetrics(fontSize)
+		local gap = unit * .22
+		local groupWidth = iconSize + gap + titleWidth
+		if groupWidth > cardWidth * .84 then
+			local ratio = (cardWidth * .84) / groupWidth
 			unit *= ratio
-			iconSize = unit*1.34
-			lineHeight = unit*1.35
-			fontSize = math.max(16,math.floor(unit+.5))
-			firstWordWidth,hubWidth,wordGap,titleWidth = textMetrics(fontSize)
-			gap = unit*.29
-			groupWidth = iconSize+gap+titleWidth
+			iconSize = unit * 1.34
+			lineHeight = unit * 1.35
+			fontSize = math.max(15, math.floor(unit + .5))
+			firstWordWidth, hubWidth, wordGap, titleWidth = textMetrics(fontSize)
+			gap = unit * .22
+			groupWidth = iconSize + gap + titleWidth
 		end
-		local cx,cy = cardWidth*.5,cardHeight*.5 - unit*.18
-		local lineTop=cy-lineHeight*.5
-		local shift=(groupWidth-iconSize)*.5
-		local finalX=cx-shift
-		local titleLeft=finalX+iconSize*.5+gap
-		local railY=lineTop+lineHeight+unit*.64
+		local railHeight = math.clamp(unit * .051, 1.5, 3)
+		local railGap = math.max(12, unit * .64)
+		local lineBlockHeight = math.max(iconSize, lineHeight)
+		-- O centro vertical considera a barra: nao centralizar apenas as letras.
+		local cx = cardWidth * .5
+		local cy = cardHeight * .5 - (railGap + railHeight) * .5
+		local groupLeft = (cardWidth - groupWidth) * .5
+		local finalX = groupLeft + iconSize * .5
+		local shift = cx - finalX
+		local titleLeft = groupLeft + iconSize + gap
+		local railY = cy + lineBlockHeight * .5 + railGap
+		local railWidth = math.min(cardWidth * .34, unit * 4.9)
 		card.Position = UDim2.fromOffset(targetCenterX,targetCenterY)
 		card.Size = UDim2.fromOffset(cardWidth,cardHeight)
 		local baseRadius=math.min(34,cardHeight*.105)
@@ -3080,17 +3092,17 @@ Ext.run(function()
 		titleMask.Size=UDim2.fromOffset(titleWidth,lineHeight)
 		titleText.TextSize=fontSize
 		hubWord.TextSize=fontSize
-		titleText.Size=UDim2.fromOffset(firstWordWidth+2,lineHeight)
+		titleText.Size=UDim2.fromOffset(titleWidth+2,lineHeight)
 		hubWord.Size=UDim2.fromOffset(hubWidth+2,lineHeight)
 		titleText.Position=UDim2.fromOffset(-titleWidth,0)
 		hubWord.Position=UDim2.fromOffset(-titleWidth+firstWordWidth+wordGap,0)
 		rail.Position=UDim2.fromOffset(cx,railY)
-		rail.Size=UDim2.fromOffset(unit*3,math.clamp(unit*.051,1.5,3))
+		rail.Size=UDim2.fromOffset(railWidth,railHeight)
 		metrics={width=cardWidth,height=cardHeight,unit=unit,iconSize=iconSize,
 			lastGrow=nil,expandX=0,expandY=0,lineHeight=lineHeight,
 			centerX=cx,centerY=cy,shift=shift,finalX=finalX,
 			titleWidth=titleWidth,firstWordWidth=firstWordWidth,wordGap=wordGap,
-			gap=gap,railWidth=unit*3,railY=railY,
+			gap=gap,railWidth=railWidth,railY=railY,
 			baseWidth=cardWidth,baseHeight=cardHeight,
 			targetWidth=targetWidth,targetHeight=targetHeight,
 			baseRadius=baseRadius,targetRadius=targetRadius}
@@ -3204,9 +3216,17 @@ Ext.run(function()
 		titleMask.Position = UDim2.fromOffset(titleLeft + expandX + shift * (1 - glide) + titleOffset, stackY)
 		local textTravel = -metrics.titleWidth * (1 - enter)
 		titleText.Position = UDim2.fromOffset(textTravel, 0)
-		-- settle(1410,2050) para a palavra Hub é a translação .35em do original.
-		local hubEase = settle(1410, 2050)
-		hubWord.Position = UDim2.fromOffset(textTravel + metrics.firstWordWidth + metrics.wordGap + (1-hubEase)*.35*unit,0)
+		-- Os spans ainda entram separadamente como na referencia. Ao terminar
+		-- o settle, mostramos uma so string para usar o kerning real da fonte;
+		-- isso elimina o vao entre Silly e Hub no estado de repouso.
+		local joined = elapsed >= 2050
+		local finalTitle = joined and "Silly Hub" or "Silly"
+		if titleText.Text ~= finalTitle then titleText.Text = finalTitle end
+		if hubWord.Visible == joined then hubWord.Visible = not joined end
+		if not joined then
+			local hubEase = settle(1410, 2050)
+			hubWord.Position = UDim2.fromOffset(textTravel + metrics.firstWordWidth + metrics.wordGap + (1-hubEase)*.35*unit, 0)
+		end
 		titleText.TextTransparency = 1 - titleAlpha
 		hubWord.TextTransparency = 1 - titleAlpha
 		if logoFallback then logoFallback.Rotation = -72 * (1 - turn) end
