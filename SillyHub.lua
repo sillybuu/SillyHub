@@ -35333,6 +35333,8 @@ G.onFirstVisit("murder", function()
 			farm.suppressFull=farm.bagFull or farm.suppressFull
 			farm.bag={capacity=old.capacity or 40,capacityKnown=old.capacityKnown==true,progress=0,confirmed=0,estimated=0,count=nil,baseline=0}
 			farm.bagFull=false; farm.blockedContainer=nil; farm.blockedEmpty=false; farm.resetAt=nil; farm.resetWarned=nil
+			farm.requestReset=nil; farm.resetAttempts=nil; farm.nextResetRetry=nil
+			farm.lobbyReturnTarget=nil; farm.returnAttempts=nil; farm.nextReturnCheck=nil
 			farm.nextAt=nil; farm.pickCount=0; farm.breakAt=nil
 			table.clear(farm.visited)
 		end
@@ -35352,6 +35354,8 @@ G.onFirstVisit("murder", function()
 			farm.remote,farm.remoteConn,farm.deathConn,farm.humConn=nil,nil,nil,nil
 			farm.origin,farm.originChar=nil,nil
 			farm.respawning,farm.resumeAt,farm.removing,farm.resetting=nil,nil,nil,nil
+			farm.requestReset=nil; farm.resetAttempts=nil; farm.nextResetRetry=nil
+			farm.lobbyReturnTarget=nil; farm.returnAttempts=nil; farm.nextReturnCheck=nil
 			farm.gui,farm.guiRoot,farm.guiLabels,farm.fullIcon=nil,nil,nil,nil
 			farm.deadChar=nil; farm.container=nil;farm.containers=nil; sheriffState.farmShotRequested=nil
 			if not Destroyed then
@@ -35364,8 +35368,11 @@ G.onFirstVisit("murder", function()
 		function farm.checkLimits()
 			if not sheriffState.autoFarm or not sheriffState.farmAutoStop then return false end
 			local st=farm.stats
-			if sheriffState.farmGoal>0 and st.confirmed-(farm.runCoins or st.confirmed)>=sheriffState.farmGoal then
-				farm.stop("Farm Goal: meta confirmada atingida."); return true
+			local confirmed=st.confirmed-(farm.runCoins or st.confirmed)
+			local bagCounterFresh=farm.bag.count~=nil and os.clock()-(farm.bag.lastSignal or -math.huge)<2.5
+			local localEstimate=bagCounterFresh and 0 or math.max(0,(farm.localCredits or 0)-(farm.runLocalCredits or 0))
+			if sheriffState.farmGoal>0 and math.max(confirmed,localEstimate)>=sheriffState.farmGoal then
+				farm.stop("Farm Goal: meta de moedas atingida."); return true
 			end
 			if sheriffState.farmTime>0 and farm.runStarted and os.clock()-farm.runStarted>=sheriffState.farmTime*60 then
 				farm.stop("Farm Time: tempo encerrado."); return true
@@ -35438,6 +35445,17 @@ G.onFirstVisit("murder", function()
 			end)
 			return true
 		end
+		function farm.lobbyCFrame()
+			local lobby=Workspace:FindFirstChild("Lobby",true)
+			if not lobby then return nil end
+			local candidate
+			for _,node in ipairs(lobby:GetDescendants()) do
+				if node:IsA("SpawnLocation") or (node:IsA("BasePart") and node.Name:lower():find("spawn",1,true)) then
+					candidate=node; break
+				end
+			end
+			if candidate then return candidate.CFrame*CFrame.new(0,4,0) end
+		end
 		function farm.onBagFull(estimated)
 			if Destroyed or farm.bagFull or not sheriffState.autoFarm then return end
 			farm.bagFull=true; farm.blockedContainer=farm.container or farm.lastContainer; farm.blockedEmpty=false
@@ -35452,15 +35470,31 @@ G.onFirstVisit("murder", function()
 			end
 			if sheriffState.farmReset then
 				farm.resetAt=os.clock(); farm.resetWarned=false; farm.resetting=true
-				if estimated then pcall(toast,"Farm: bolsa cheia estimada; Reset solicitado.",C.Warn) end
+				farm.resetAttempts=0; farm.nextResetRetry=nil
+				if estimated then pcall(toast,"Farm: bolsa possivelmente cheia; tentando Reset.",C.Warn) end
 				local function reset()
 					if Destroyed or not sheriffState.autoFarm or LocalPlayer.Character~=char or not farm.bagFull then return end
+					farm.resetAttempts=farm.resetAttempts+1
+					farm.nextResetRetry=os.clock()+2.8
 					pcall(function() hum.Health=0 end)
+					pcall(function() hum:ChangeState(Enum.HumanoidStateType.Dead) end)
 					pcall(function() char:BreakJoints() end)
 				end
+				farm.requestReset=reset
 				if shooting then G.delay(1.6,reset) else reset() end
-			elseif farm.origin and farm.originChar==char then
-				farm.beginMotion(char,root,farm.origin,nil,os.clock(),true)
+			else
+				local lobby=farm.lobbyCFrame()
+				if lobby then
+					-- Um lobby identificado recebe retorno direto. O servidor pode corrigir
+					-- o CFrame; verificar no proximo step em vez de fingir sucesso.
+					farm.lobbyReturnTarget=lobby; farm.returnAttempts=1
+					farm.nextReturnCheck=os.clock()+1
+					pcall(function() root.CFrame=lobby; root.AssemblyLinearVelocity=Vector3.zero end)
+				elseif farm.origin and farm.originChar==char then
+					farm.beginMotion(char,root,farm.origin,nil,os.clock(),true)
+				else
+					pcall(toast,"Farm: spawn do lobby não encontrado.",C.Warn)
+				end
 			end
 		end
 		function farm.credit()
@@ -35500,11 +35534,27 @@ G.onFirstVisit("murder", function()
 			end
 			farm.stats.confirmed=farm.stats.confirmed+math.max(0,bag.confirmed-beforeConfirmed)
 			bag.count=current
+			bag.estimated=math.max(bag.estimated or 0,current)
 			if previous~=current then bag.lastSignal=os.clock() end
 			if fromEvent then bag.lastRemote=os.clock(); bag.lastSignal=bag.lastRemote end
 			farm.credit()
 			if farm.checkLimits() then return end
 			if bag.capacityKnown and current>=bag.capacity then farm.onBagFull(false) end
+		end
+		function farm.creditLocalContact(m,now)
+			-- Estimativa de contingencia: somente uma moeda que desapareceu
+			-- depois de o avatar aproximar-se de fato do alvo.
+			-- Nao soma ao total confirmado ou as metas do usuario.
+			if m.kind=="gun" or m.returning or m.contactCredited then return end
+			if not m.root or not m.root.Parent or (m.root.Position-m.dest).Magnitude>5 then return end
+			m.contactCredited=true
+			farm.localCredits=(farm.localCredits or 0)+1
+			local bag=farm.bag
+			bag.estimated=math.max(bag.estimated or 0,bag.count or 0)+1
+			local knownRecently=bag.count~=nil and now-(bag.lastSignal or -math.huge)<2.5
+			if not knownRecently and bag.estimated>=bag.capacity then
+				farm.onBagFull(true)
+			end
 		end
 		function farm.bindRemote(now)
 			if farm.remote and farm.remote.Parent and farm.remoteConn then return end
@@ -35577,11 +35627,12 @@ G.onFirstVisit("murder", function()
 		end
 		function farm.onDeath(char)
 			if not sheriffState.autoFarm or farm.deadChar==char then return end
-			farm.deadChar=char; farm.respawning=true; farm.resumeAt=nil; farm.resetAt=nil
+			farm.deadChar=char; farm.respawning=true; farm.resumeAt=nil
+			if not farm.resetting then farm.resetAt=nil end
 			farm.blockedContainer=farm.container or farm.lastContainer or farm.blockedContainer
 			farm.blockedEmpty=false
 			farm.stopMotion()
-			if sheriffState.farmStopDeath and not farm.resetting then farm.stop("Farm: personagem morreu.") end
+			if sheriffState.farmStopDeath then farm.stop("Farm: personagem morreu; Stop on Death aplicado.") end
 		end
 		function farm.bindDeath(char)
 			farm.disconnect(farm.deathConn); farm.deathConn=nil
@@ -35627,6 +35678,7 @@ G.onFirstVisit("murder", function()
 			end
 			local visible=m.kind=="gun" and farm.gunPart(m.coin) or farm.coinPart(m.coin)
 			if not visible then
+				farm.creditLocalContact(m,now)
 				farm.visited[m.coin]=now+1.0
 				farm.humanPause(now)
 				farm.stopMotion()
@@ -35638,9 +35690,10 @@ G.onFirstVisit("murder", function()
 				return false
 			end
 			if m.finished then
-				if m.kind=="gun" and not m.touched then
+				if not m.touched then
 					m.touched=true
-					if type(firetouchinterest)=="function" and visible then
+					if visible and (visible.Position-m.root.Position).Magnitude<=5
+						and type(firetouchinterest)=="function" then
 						pcall(function() firetouchinterest(m.root,visible,0); firetouchinterest(m.root,visible,1) end)
 					end
 				end
@@ -35656,14 +35709,24 @@ G.onFirstVisit("murder", function()
 		function farm.step()
 			local now=os.clock()
 			farm.clock(now)
+			local currentChar=LocalPlayer.Character
+			local currentHum=currentChar and currentChar:FindFirstChildOfClass("Humanoid")
+			if currentChar and currentHum and currentHum.Health<=0 then
+				farm.onDeath(currentChar)
+				if not sheriffState.autoFarm then return end
+			end
 			if farm.checkLimits() then return end
 			farm.bindRemote(now)
 
 			local container=farm.container
 			if not farm.motion or not container or not container:IsDescendantOf(Workspace) then container=farm.getContainer(now) end
 			if container and container~=farm.lastContainer then
-				if farm.lastContainer or farm.blockedContainer then farm.stopMotion(); farm.resetBag() end
-				farm.lastContainer=container
+				local previous=farm.lastContainer
+				local wasRetired=previous and not previous:IsDescendantOf(Workspace)
+				if not farm.bagFull or wasRetired or farm.blockedEmpty then
+					if previous or farm.blockedContainer then farm.stopMotion(); farm.resetBag() end
+					farm.lastContainer=container
+				end
 			end
 			if farm.blockedContainer then
 				if not farm.hasVisibleCoins(farm.blockedContainer) then farm.blockedEmpty=true
@@ -35677,11 +35740,34 @@ G.onFirstVisit("murder", function()
 			end
 			if not sheriffState.autoFarm then return end
 
-			if farm.resetAt and not farm.resetWarned and now-farm.resetAt>=3 and farm.live() then
-				farm.resetWarned=true; pcall(toast,"Farm: Reset não confirmado; coleta pausada até nova rodada.",C.Warn)
+			if farm.resetAt and farm.bagFull then
+				local liveChar=farm.live()
+				if now-farm.resetAt>12 then
+					farm.stop("Farm: o servidor não confirmou o Reset. Coleta desativada.")
+					return
+				end
+				if liveChar and farm.requestReset and (farm.resetAttempts or 0)<3
+					and farm.nextResetRetry and now>=farm.nextResetRetry then
+					farm.requestReset()
+				end
 			end
 			local char,hum,root=farm.ready(now)
 			if not char then farm.stopMotion(); return end
+			if farm.bagFull and farm.lobbyReturnTarget and farm.nextReturnCheck and now>=farm.nextReturnCheck then
+				local target=farm.lobbyReturnTarget
+				if (root.Position-target.Position).Magnitude>10 then
+					if (farm.returnAttempts or 0)<3 then
+						farm.returnAttempts=farm.returnAttempts+1
+						pcall(function() root.CFrame=target; root.AssemblyLinearVelocity=Vector3.zero end)
+						farm.nextReturnCheck=now+1.2
+					else
+						farm.lobbyReturnTarget=nil
+						pcall(toast,"Farm: servidor impediu o retorno ao lobby.",C.Warn)
+					end
+				else
+					farm.lobbyReturnTarget=nil
+				end
+			end
 			if farm.updateMotion(now) or not sheriffState.autoFarm then return end
 			if farm.bagFull or (farm.blockedContainer and container==farm.blockedContainer) then return end
 			if not container or not container:IsDescendantOf(Workspace) then return end
@@ -35718,13 +35804,15 @@ G.onFirstVisit("murder", function()
 			sheriffState.farmSpeed=clampSpeed(sheriffState.farmSpeed)
 			farm.serial=farm.serial+1
 			local serial=farm.serial
-			farm.runCoins=farm.stats.confirmed; farm.runStarted=os.clock(); farm.stats.lastClock=farm.runStarted
+			farm.runCoins=farm.stats.confirmed; farm.runLocalCredits=farm.localCredits or 0
+			farm.runStarted=os.clock(); farm.stats.lastClock=farm.runStarted
 			farm.nextAt=os.clock()+0.02; farm.pickCount=0; farm.breakAt=nil; farm.newProfile()
 			farm.lastSearch=-math.huge; farm.lastGuiSearch=-math.huge; farm.lastGuiPoll=-math.huge; farm.lastRemoteSearch=-math.huge
 			farm.deadChar=nil; farm.removing=nil; farm.resetWarned=nil; farm.anchoredWarned=false; farm.resetting=false
 
-			farm.bag={capacity=farm.bag.capacity,capacityKnown=farm.bag.capacityKnown==true,progress=0,confirmed=0,estimated=0}
-			if not farm.bagFull and not farm.blockedContainer then table.clear(farm.visited) end
+			farm.resetBag()
+			farm.suppressFull=false
+			farm.lastContainer=nil; farm.container=nil
 			farm.worker=G.defer(function()
 				if Destroyed or not sheriffState.autoFarm or farm.serial~=serial then return end
 				farm.connect(LocalPlayer.CharacterRemoving,function(char)
@@ -35821,8 +35909,8 @@ G.onFirstVisit("murder", function()
 		finishCard.Position=UDim2.fromOffset(0,speedY)
 		farmIconAt(finishCard,"farmReset",24,A,UDim2.fromOffset(14,7))
 		text({Name="MM2GridTitle",Text="Auto-Respawn on full bag",Font=F.Bold,TextSize=touch and 15 or 16,Position=UDim2.fromOffset(44,7),Size=UDim2.new(1,-58,0,21),Parent=finishCard})
-		text({Name="MM2GridDescription",Text="Reset: reaparece ao encher a bolsa; Nada: volta ao início.",TextSize=11,TextColor3=C.Sub,Position=UDim2.fromOffset(44,30),Size=UDim2.new(1,-58,0,15),TextTruncate=Enum.TextTruncate.AtEnd,Parent=finishCard})
-		local finishSelector=Segmented(finishCard,{items={"Reset","Nada"},index=sheriffState.farmReset==true and 1 or 2,accent=A,
+		text({Name="MM2GridDescription",Text="Reset: tenta reaparecer; Voltar: lobby, se o spawn estiver disponível.",TextSize=11,TextColor3=C.Sub,Position=UDim2.fromOffset(44,30),Size=UDim2.new(1,-58,0,15),TextTruncate=Enum.TextTruncate.AtEnd,Parent=finishCard})
+		local finishSelector=Segmented(finishCard,{items={"Reset","Voltar"},index=sheriffState.farmReset==true and 1 or 2,accent=A,
 			size=UDim2.new(1,-28,0,touch and 34 or 30),position=UDim2.fromOffset(14,finishH-(touch and 42 or 38)),onChange=function(i)
 				sheriffState.farmReset=i==1
 				if scheduleSave then scheduleSave() end
@@ -36900,6 +36988,18 @@ G.onFirstVisit("murder", function()
 			local respawn=farmPanel.MM2SherifffarmPauseRespawn
 			local human=farmPanel.MM2SherifffarmHumanize
 			local modeCard=farmPanel.MM2FarmMode
+			local fastSpeedCard=farmPanel.MM2FarmfarmFastSpeed
+			local teleportSpeedCard=farmPanel.MM2FarmfarmTeleportSpeed
+			local extraFarmCards={
+				farmPanel.MM2SherifffarmSnowcoin,
+				farmPanel.MM2SherifffarmSnowOnly,
+				farmPanel.MM2SherifffarmGingerbread,
+				farmPanel.MM2SherifffarmGingerOnly,
+				farmPanel.MM2SherifffarmAvoidMurder,
+				farmPanel.MM2SherifffarmPickGun,
+				farmPanel.MM2SherifffarmShootFull,
+				farmPanel.MM2SherifffarmAutoRejoin,
+			}
 			local lastFarmWidth
 			local function sliderGeometry(c,w,y)
 				local holder=c.MM2GridSlider
@@ -36970,9 +37070,17 @@ G.onFirstVisit("murder", function()
 					local h=autoHeight(auto,w); place(auto,0,y,w,h); y+=h+gap
 					h=finishHeight(completion,w); finishAt(0,w,h); y+=h+gap
 				end
-				local mh=touch and 142 or 126
+				local mh=touch and 104 or 96
 				place(modeCard,0,y,w,mh); y+=mh+gap
+				-- As velocidades foram adicionadas depois do layout original e antes
+				-- ficavam na mesma posicao dos limites. Cada controle recebe sua linha.
 				local function limitHeight(c,cw) return sliderGeometry(c,cw,10) end
+				if w>=2*minimumSlider+gap then
+					y=equalRow({fastSpeedCard,teleportSpeedCard},y,w,limitHeight)
+				else
+					y=equalRow({fastSpeedCard},y,w,limitHeight)
+					y=equalRow({teleportSpeedCard},y,w,limitHeight)
+				end
 				local function mixedHeight(c,cw) if c==goal or c==time then return limitHeight(c,cw) end; return cardHeader(c,cw) end
 				local minCol=touch and 265 or 250
 				local cols=w>=3*minCol+2*gap and 3 or (w>=2*minCol+gap and 2 or 1)
@@ -36985,6 +37093,15 @@ G.onFirstVisit("murder", function()
 					y=equalRow({respawn,human},y,w,cardHeader)
 				else
 					for _,c in ipairs({goal,time,autoStop,death,respawn,human}) do y=equalRow({c},y,w,mixedHeight) end
+				end
+				-- Inclui as opcoes sazonais e utilitarias na altura rolavel.
+				-- Sem isto, os controles existiam, mas ficavam escondidos ou cobertos.
+				for i=1,#extraFarmCards,cols do
+					local row={}
+					for j=i,math.min(i+cols-1,#extraFarmCards) do
+						row[#row+1]=extraFarmCards[j]
+					end
+					y=equalRow(row,y,w,cardHeader)
 				end
 				y=math.max(0,y-gap)
 				panelHeight(farmPanel,y)
