@@ -3013,7 +3013,8 @@ Ext.run(function()
 		local vp = viewportSize()
 		local windowClip = G.WindowClip
 		local overlayOrigin = overlay.AbsolutePosition
-		local windowSize = windowClip and windowClip.AbsoluteSize
+		local surface = G.Boot.window or windowClip
+		local windowSize = surface and surface.AbsoluteSize
 		local windowOrigin = windowClip and windowClip.AbsolutePosition
 		local fallbackScale = G.FitScale and G.FitScale.Scale or 1
 		local targetWidth = windowSize and windowSize.X > 32 and windowSize.X or (G.WIN_W or 1040) * fallbackScale
@@ -3074,8 +3075,15 @@ Ext.run(function()
 		local railWidth = math.min(cardWidth * .34, unit * 4.9)
 		card.Position = UDim2.fromOffset(targetCenterX,targetCenterY)
 		card.Size = UDim2.fromOffset(cardWidth,cardHeight)
-		local baseRadius=math.min(34,cardHeight*.105)
-		local targetRadius=math.min(targetWidth*.05,targetHeight*.06,22*fallbackScale)
+		local baseRadius = cardHeight * (7 / 56)
+		local window = G.Boot.window
+		local corner = window and window:FindFirstChildOfClass("UICorner")
+		local targetRadius = baseRadius
+		if corner then
+			local radius = corner.CornerRadius
+			local shortSide = math.min(targetWidth, targetHeight)
+			targetRadius = math.clamp(radius.Scale * shortSide + radius.Offset * fallbackScale, 0, shortSide * .5)
+		end
 		for _,surface in ipairs({card,startupGlass,startupRim}) do
 			local itemCorner=surface:FindFirstChildOfClass("UICorner")
 			if itemCorner then itemCorner.CornerRadius=UDim.new(0,baseRadius) end
@@ -3086,8 +3094,10 @@ Ext.run(function()
 			startupHDGlow.SliceScale=slice
 			startupHDGlow.Size=UDim2.new(1,margin*2,1,margin*2)
 		end
-		logo.Size=UDim2.fromOffset(iconSize,iconSize)
-		logo.Position=UDim2.fromOffset(cx,cy)
+		if logo.Parent == card then
+			logo.Size=UDim2.fromOffset(iconSize,iconSize)
+			logo.Position=UDim2.fromOffset(cx,cy)
+		end
 		titleMask.Position=UDim2.fromOffset(titleLeft,cy)
 		titleMask.Size=UDim2.fromOffset(titleWidth,lineHeight)
 		titleText.TextSize=fontSize
@@ -3103,7 +3113,7 @@ Ext.run(function()
 			centerX=cx,centerY=cy,shift=shift,finalX=finalX,
 			titleWidth=titleWidth,firstWordWidth=firstWordWidth,wordGap=wordGap,
 			gap=gap,railWidth=railWidth,railY=railY,
-			baseWidth=cardWidth,baseHeight=cardHeight,
+			baseWidth=cardWidth,baseHeight=cardHeight,origin=Vector2.new(targetCenterX,targetCenterY),
 			targetWidth=targetWidth,targetHeight=targetHeight,
 			baseRadius=baseRadius,targetRadius=targetRadius}
 	end
@@ -3132,7 +3142,7 @@ Ext.run(function()
 	local startedAt = 0
 	local started = false
 	local connection
-	local function paint(elapsed)
+	local function paint(elapsed, windowRoot)
 		if not card.Parent then return end
 		local function q(a, b) return math.clamp((elapsed - a) / (b - a), 0, 1) end
 		local function soft(a, b)
@@ -3157,12 +3167,20 @@ Ext.run(function()
 		-- A geometria é interpolada ate as dimensoes da JANELA REAL,
 		-- nunca ate porcentagens arbitrarias do viewport.
 		local grow = startupEase(q(3160, 3950), .53, .015, .23, 1)
-		if metrics.lastGrow == nil or math.abs(metrics.lastGrow-grow)>.00005 then
+		local window = G.Boot.window
+		local extent = overlay.AbsoluteSize
+		if extent.X < 1 or extent.Y < 1 then return end
+		if grow > 0 and window and windowRoot then
+			local center = window.AbsolutePosition + window.AbsoluteSize * .5 - overlay.AbsolutePosition
+			local pos = metrics.origin:Lerp(center, grow)
+			card.Position = UDim2.fromScale(pos.X / extent.X, pos.Y / extent.Y)
+		end
+		if metrics.lastGrow ~= grow then
 			local w=metrics.baseWidth+(metrics.targetWidth-metrics.baseWidth)*grow
 			local h=metrics.baseHeight+(metrics.targetHeight-metrics.baseHeight)*grow
-			card.Size=UDim2.fromOffset(w,h)
+			card.Size=UDim2.fromScale(w / extent.X, h / extent.Y)
 			local rad=metrics.baseRadius+(metrics.targetRadius-metrics.baseRadius)*grow
-			local radius = UDim.new(0, rad)
+			local radius = UDim.new(rad / math.max(1, math.min(w, h)), 0)
 			if cardCorner then cardCorner.CornerRadius = radius end
 			if glassCorner then glassCorner.CornerRadius = radius end
 			if rimCorner then rimCorner.CornerRadius = radius end
@@ -3184,12 +3202,41 @@ Ext.run(function()
 		local cy = (metrics.centerY or 0) + expandY
 		local stackY = cy + unit * 0.18 * finish
 		local shift = metrics.shift or 0
-		if logo.Parent == card then
-			logo.Position = UDim2.fromOffset(metrics.finalX + expandX + shift * (1 - glide + 0.028 * recoil - 0.016 * drift + 0.047 * tuck), stackY)
-			logo.Size = UDim2.fromOffset(metrics.iconSize * scale * (1 - 0.035 * tuck), metrics.iconSize * scale * (1 - 0.035 * tuck))
+		local startX = metrics.finalX + expandX + shift * (1 - glide + .028 * recoil - .016 * drift + .047 * tuck)
+		local diameter = metrics.iconSize * scale * (1 - .035 * tuck)
+		local target = windowRoot and G.Side and G.Side.logoMark
+		local landing = 0
+		if elapsed >= 3230 and target and target.Parent and G.Sidebar.Visible and target.Visible
+			and target.AbsoluteSize.X > 0 and target.AbsoluteSize.Y > 0 then
+			-- Source and destination are measured in the same ScreenGui coordinate space.
+			local origin = overlay.AbsolutePosition
+			local source = card.AbsolutePosition - origin + Vector2.new(startX, stackY)
+			local dest = target.AbsolutePosition - origin + target.AbsoluteSize * .5
+			local fly = startupEase(q(3230, 4010), .58, .025, .21, 1)
+			local arc = 4 * fly * (1 - fly)
+			local x = source.X + (dest.X - source.X) * fly
+			local y = source.Y + (dest.Y - source.Y) * (fly + .135 * arc)
+			local size = Vector2.new(diameter, diameter):Lerp(target.AbsoluteSize, fly)
+			if logo.Parent ~= Gui then logo.Parent = Gui end
+			logo.Position = UDim2.fromScale(x / extent.X, y / extent.Y)
+			logo.Size = UDim2.fromScale(size.X / extent.X, size.Y / extent.Y)
+			logo.Rotation = -5 * arc
+			landing = soft(4000, 4160) * (1 - target.ImageTransparency)
+		else
+			if logo.Parent ~= card then logo.Parent = card end
+			logo.Position = UDim2.fromOffset(startX, stackY)
+			logo.Size = UDim2.fromOffset(diameter, diameter)
+			logo.Rotation = 0
+			if windowRoot then landing = soft(4000, 4160) end
 		end
+		if windowRoot and elapsed >= 3980 then overlay.ZIndex = windowRoot.ZIndex - 1 end
+		local opacity = 1 - landing
+		setStartupLayerAlpha(core, opacity)
+		setStartupLayerAlpha(glintTop, opacity)
+		setStartupLayerAlpha(glintBottom, opacity)
+		if logoFallback and logoFallback.Visible then logoFallback.ImageTransparency = landing end
 		armRotor.Rotation = -72 * (1 - turn) + 3 * bump
-		local armOpacity = soft(245, 350)
+		local armOpacity = soft(245, 350) * opacity
 		local topSector = startupUpdateSector(2, draw)
 		local bottomSector = startupUpdateSector(4, draw)
 		setStartupLayerAlpha(armTop, armOpacity * (topSector and 1 or draw))
@@ -3235,7 +3282,7 @@ Ext.run(function()
 		local railWidthFactor = 0.55 + 0.45 * lead
 		local railAlpha = soft(1520, 1820) * (1 - soft(3080, 3400))
 		rail.Size = UDim2.fromOffset(metrics.railWidth * railWidthFactor, math.clamp(unit * 0.051, 1.5, 3))
-		rail.Position = UDim2.fromOffset(cx, metrics.railY + unit * 0.18 * finish)
+		rail.Position = UDim2.fromOffset(cx, metrics.railY + expandY + unit * 0.18 * finish)
 		rail.BackgroundTransparency = 1-railAlpha
 		-- Transparencia do Frame nao afeta seus filhos: a linha antiga era
 		-- o preenchimento ainda opaco, que permanecia sobre a janela aberta.
@@ -3413,7 +3460,9 @@ Ext.run(function()
 				return
 			end
 			local elapsed = (os.clock() - startedAt) * 1000
-			paint(accessWillFollow and math.min(elapsed, 3020) or elapsed)
+			if accessWillFollow then elapsed = math.min(elapsed, 3020)
+			elseif Prefs.openOnStart and not Prefs.reduceMotion then elapsed = math.min(elapsed, 3230) end
+			paint(elapsed)
 		end)
 		track(connection)
 	end
@@ -3474,12 +3523,18 @@ Ext.run(function()
 			while not Destroyed and overlay.Parent and os.clock() - startedAt < minimum do
 				RunService.RenderStepped:Wait()
 			end
-			paint(math.max((os.clock()-startedAt)*1000, minimum * 1000))
+			paint(math.clamp((os.clock()-startedAt)*1000, minimum * 1000, 3230))
 			-- O RenderStepped do splash continua até terminar a saída da moldura.
 			G.Boot.splash = overlay
 			G.Boot.splashCard = card
 			G.Boot.splashLogo = logo
 			G.Boot.splashStartedAt = startedAt
+			G.Boot.takeSplashPaint = function()
+				if connection then connection:Disconnect(); Connections[connection] = nil; connection = nil end
+				startedAt = math.max(startedAt, os.clock() - 3.23)
+				G.Boot.splashStartedAt = startedAt
+				return paint
+			end
 			return
 		end
 		if not Prefs.reduceMotion then
@@ -29005,6 +29060,9 @@ end
 Ext.run(function()
 	local function releaseSplash()
 		local splash = G.Boot.splash
+		local mark = G.Boot.splashLogo
+		if mark and mark.Parent == Gui then mark:Destroy() end
+		G.Boot.takeSplashPaint = nil
 		G.Boot.splash = nil
 		G.Boot.splashCard = nil
 		G.Boot.splashLogo = nil
@@ -29014,18 +29072,6 @@ Ext.run(function()
 	local function smooth(t)
 		t = math.clamp(t, 0, 1)
 		return t * t * (3 - 2 * t)
-	end
-
-	local function objectCenter(obj)
-		if not obj or not obj.Parent then return nil end
-		return obj.AbsolutePosition + obj.AbsoluteSize * 0.5
-	end
-
-	local function setStartupZ(root, base)
-		root.ZIndex = base
-		for _, child in ipairs(root:GetDescendants()) do
-			if child:IsA("GuiObject") then child.ZIndex = math.min(100, base + 1) end
-		end
 	end
 
 	local function playArrivalOutline()
@@ -29044,198 +29090,6 @@ Ext.run(function()
 			windowGlowGradient.Rotation = 128
 			tween(windowGlowGradient, .55, {Rotation = 330}, EASE.Sine, DIR.Out)
 		end
-	end
-
-	local function transferBrand(opening, first)
-		-- Só a primeira entrada usa esta coreografia. A abertura e o fechamento
-		-- normais do botão flutuante permanecem no ciclo original de 460/260 ms.
-		if not first or not opening or Destroyed or Prefs.reduceMotion or G.performanceReduceMotion then
-			return false
-		end
-
-		local side = G.Side
-		local targetMark = side and side.logoMark
-		local targetSlot = side and side.logo
-		local splash = G.Boot.splash
-		local splashCard = G.Boot.splashCard
-		local splashLogo = G.Boot.splashLogo
-		if not (side and targetMark and targetMark.Parent and targetSlot and targetSlot.Parent
-			and splash and splash.Parent and splashCard and splashCard.Parent
-			and splashLogo and splashLogo.Parent and Window and Window.Parent and Gui and Gui.Parent) then
-			return false
-		end
-
-		-- Layout precisa estar estável antes de ler qualquer AbsolutePosition.
-		local previous, stable = nil, 0
-		for _ = 1, 12 do
-			RunService.RenderStepped:Wait()
-			if Destroyed or not targetMark.Parent or not targetSlot.Parent or not splashLogo.Parent then return false end
-			local sig = {
-				Window.AbsolutePosition.X, Window.AbsolutePosition.Y,
-				Window.AbsoluteSize.X, Window.AbsoluteSize.Y,
-				targetSlot.AbsolutePosition.X, targetSlot.AbsolutePosition.Y,
-				targetSlot.AbsoluteSize.X, targetSlot.AbsoluteSize.Y,
-				targetMark.AbsolutePosition.X, targetMark.AbsolutePosition.Y,
-				targetMark.AbsoluteSize.X, targetMark.AbsoluteSize.Y,
-				splashLogo.AbsolutePosition.X, splashLogo.AbsolutePosition.Y,
-				splashLogo.AbsoluteSize.X, splashLogo.AbsoluteSize.Y,
-			}
-			if previous then
-				local same = true
-				for i, value in ipairs(sig) do
-					if math.abs(value - previous[i]) > 0.35 then same = false; break end
-				end
-				if same then stable += 1 else stable = 0 end
-			end
-			previous = sig
-			if stable >= 2 then break end
-		end
-
-		local startRef = G.Boot.splashStartedAt or os.clock()
-		-- A marca começa o voo exatamente em 3230 ms (não após o sumiço
-		-- do vidro). Enquanto isso, o RenderStepped da abertura continua.
-		while not Destroyed and splashLogo.Parent and os.clock()-startRef < 3.23 do
-			RunService.RenderStepped:Wait()
-		end
-		if Destroyed or not splashLogo.Parent then return false end
-		local sourceCenter = objectCenter(splashLogo)
-		local destinationCenter = objectCenter(targetMark)
-		local destinationSize = targetMark.AbsoluteSize
-		local slotCenter = objectCenter(targetSlot)
-		local windowPos, windowSize = Window.AbsolutePosition, Window.AbsoluteSize
-		if not sourceCenter or not destinationCenter or not slotCenter or windowSize.X <= 0 or windowSize.Y <= 0
-			or destinationSize.X <= 0 or destinationSize.Y <= 0 then return false end
-		-- O centro do slot é a referência estável para o pouso: a imagem
-		-- pode possuir margem interna/subpixel sem invalidar o voo inteiro.
-		destinationCenter = slotCenter
-
-		-- A camada usa coordenadas absolutas do mesmo ScreenGui. O recorte coincide
-		-- com o retângulo medido da janela; a trajetória nunca pode escapar dela.
-		local layer = make("Frame", {
-			Name = "SillyBrandFlightLayer", Position = UDim2.fromScale(0, 0), Size = UDim2.fromScale(1, 1),
-			BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = false,
-			ZIndex = 90, Parent = Gui,
-		})
-		RunService.RenderStepped:Wait()
-		if Destroyed or not layer.Parent then layer:Destroy(); return false end
-		local layerOrigin = layer.AbsolutePosition
-		local clip = make("Frame", {
-			Name = "SillyBrandFlightClip",
-			Position = UDim2.fromOffset(windowPos.X - layerOrigin.X, windowPos.Y - layerOrigin.Y),
-			Size = UDim2.fromOffset(windowSize.X, windowSize.Y),
-			BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = true,
-			ZIndex = 91, Parent = layer,
-		})
-		RunService.RenderStepped:Wait()
-		if Destroyed or not clip.Parent then layer:Destroy(); return false end
-		local offset = Window.AbsolutePosition - clip.AbsolutePosition
-		if offset.Magnitude > 0.35 then
-			clip.Position = clip.Position + UDim2.fromOffset(offset.X, offset.Y)
-			RunService.RenderStepped:Wait()
-		end
-		if (clip.AbsolutePosition - Window.AbsolutePosition).Magnitude > 1.5
-			or (clip.AbsoluteSize - Window.AbsoluteSize).Magnitude > 1.5 then
-			layer:Destroy()
-			warn("[Silly Hub] Transferência da marca cancelada: recorte não alinhado à janela.")
-			return false
-		end
-
-		local clipOrigin = clip.AbsolutePosition
-		local from = sourceCenter - clipOrigin
-		local to = destinationCenter - clipOrigin
-		local clipSize = clip.AbsoluteSize
-		local function inClip(point)
-			return point.X >= 0 and point.Y >= 0 and point.X <= clipSize.X and point.Y <= clipSize.Y
-		end
-		if not inClip(from) or not inClip(to) then
-			layer:Destroy()
-			warn("[Silly Hub] Transferência da marca cancelada: origem/destino fora do painel.")
-			return false
-		end
-
-		local sourceSize = splashLogo.AbsoluteSize.X
-		local destinationDiameter = math.min(destinationSize.X, destinationSize.Y)
-		local oldVisible = targetMark.Visible
-		targetMark.Visible = false
-		splashLogo.Parent = clip
-		splashLogo.AnchorPoint = Vector2.new(0.5, 0.5)
-		splashLogo.Position = UDim2.fromOffset(from.X, from.Y)
-		splashLogo.Size = UDim2.fromOffset(sourceSize, sourceSize)
-		setStartupZ(splashLogo, 92)
-		-- Não ocultar o vidro: na prévia ele cresce até 3950 ms e somente
-		-- começa a dissolver 4080 ms, em paralelo ao voo e à entrada da UI.
-		local duration = 0.78
-		local arrivalLit = false
-		local ok, err = pcall(function()
-			while not Destroyed do
-				-- Acender a moldura aos 3980 ms, antes de completar o voo.
-				if not arrivalLit and os.clock()-startRef >= 3.98 then
-					arrivalLit = true
-					playArrivalOutline()
-				end
-				local elapsed = math.clamp((os.clock() - startRef - 3.23) / duration, 0, 1)
-				local p = startupEase(elapsed, 0.58, 0.025, 0.21, 1)
-				local arc = 4 * p * (1 - p)
-				local vertical = p + 0.135 * arc
-				-- O slot também sobe com o conteúdo: atualizar o destino evita
-				-- desvio entre a marca em voo e o ícone real da lateral.
-				local liveCenter = objectCenter(targetSlot)
-				if liveCenter then to = liveCenter - clipOrigin end
-				local x = from.X + (to.X - from.X) * p
-				local y = from.Y + (to.Y - from.Y) * vertical
-				local size = sourceSize + (destinationDiameter - sourceSize) * p
-				splashLogo.Position = UDim2.fromOffset(x, y)
-				splashLogo.Size = UDim2.fromOffset(size, size)
-				splashLogo.Rotation = -5 * arc
-
-				if elapsed >= 1 then break end
-				RunService.RenderStepped:Wait()
-			end
-		end)
-		if not ok then
-			warn("[Silly Hub] Falha na coreografia de chegada: " .. tostring(err))
-			targetMark.Visible = oldVisible
-			if splashLogo and splashLogo.Parent then splashLogo:Destroy() end
-			if layer and layer.Parent then layer:Destroy() end
-			releaseSplash()
-			return false
-		end
-		if Destroyed then
-			targetMark.Visible = oldVisible
-			layer:Destroy()
-			return false
-		end
-
-		-- Original: chegada do voo em 4010 ms; cruzamento das marcas
-		-- 4000–4160 ms. Não trocar o pai antes da etapa de alinhamento.
-		while not Destroyed and splashLogo.Parent and os.clock()-startRef < 4.16 do
-			RunService.RenderStepped:Wait()
-		end
-		if Destroyed or not splashLogo.Parent then
-			if layer and layer.Parent then layer:Destroy() end
-			return false
-		end
-		-- Pouso exato: a própria marca animada passa a ocupar o slot da sidebar.
-		splashLogo.Position = UDim2.fromScale(0.5, 0.5)
-		splashLogo.Size = UDim2.fromScale(0.96, 0.96)
-		splashLogo.Rotation = 0
-		splashLogo.Parent = targetSlot
-		splashLogo.AnchorPoint = Vector2.new(0.5, 0.5)
-		splashLogo.Position = UDim2.fromScale(0.5, 0.5)
-		splashLogo.Size = UDim2.fromScale(0.96, 0.96)
-		setStartupZ(splashLogo, 4)
-		targetMark.Visible = false
-		G.Boot.splash = nil
-		G.Boot.splashCard = nil
-		G.Boot.splashLogo = nil
-		-- A borda do vidro termina seu fade em 4420 ms; não cortá-la
-		-- em 4160. O quadro 4450–4770 permanece estável, como na prévia.
-		while not Destroyed and splash.Parent and os.clock()-startRef < 4.42 do
-			RunService.RenderStepped:Wait()
-		end
-		if splash.Parent then splash:Destroy() end
-		layer:Destroy()
-		return true
 	end
 
 	local function fullLayout()
@@ -29295,7 +29149,6 @@ Ext.run(function()
 		end
 
 		if boot.intro then
-			transferBrand(opening, first == true)
 			boot.intro.opening = opening
 			return true
 		end
@@ -29428,33 +29281,16 @@ Ext.run(function()
 			end
 		end
 		paint()
-		local firstFlight = first == true and opening == true
-		local flightStart = firstFlight and G.Boot.splashStartedAt or nil
-		if firstFlight then
-			-- Não bloquear a revelação do painel à espera de 780 ms de voo.
-			-- Na referência, voo e conteúdo são animados simultaneamente.
-			task.spawn(function()
-				local ok, transferred = pcall(transferBrand, opening, true)
-				if not ok or not transferred then
-					if G.Side and G.Side.logoMark then G.Side.logoMark.Visible = true end
-					if not ok then warn("[Silly Hub] Voo da marca: " .. tostring(transferred)) end
-					-- Falha de medição não deve cortar a abertura em 3230 ms.
-					-- Manter o quadro original até a dissolução prevista 4420 ms.
-					local splashAt = G.Boot.splashStartedAt
-					while not Destroyed and splashAt and G.Boot.splash and G.Boot.splash.Parent
-						and os.clock()-splashAt < 4.42 do
-						RunService.RenderStepped:Wait()
-					end
-					releaseSplash()
-				end
-			end)
-		else
-			releaseSplash()
-		end
+		local takePaint = firstRise and G.Boot.takeSplashPaint
+		local paintSplash = takePaint and takePaint()
+		G.Boot.takeSplashPaint = nil
+		local flightStart = firstRise and G.Boot.splashStartedAt
+		local arrivalLit = false
+		if not paintSplash then releaseSplash() end
 		intro.connection=RunService.RenderStepped:Connect(function(dt)
 			local ok,err=pcall(function()
 				if Destroyed or not Root.Parent or Prefs.reduceMotion or not Gui.Enabled then restoreIntro(); return end
-				if firstFlight and flightStart then
+				if flightStart and intro.opening then
 					-- Referência: conteúdo 3980–4440 ms; o primeiro frame
 					-- da janela é independente do cronômetro do voo da marca.
 					local t = math.clamp((os.clock()-flightStart-3.98)/.46,0,1)
@@ -29465,6 +29301,18 @@ Ext.run(function()
 					intro.progress = math.clamp(intro.progress+direction*dt/duration, 0, 1)
 				end
 				paint()
+				if paintSplash and intro.opening then
+					local elapsed = (os.clock() - flightStart) * 1000
+					if not arrivalLit and elapsed >= 3980 then
+						arrivalLit = true
+						playArrivalOutline()
+					end
+					paintSplash(elapsed, Root)
+				elseif paintSplash then
+					releaseSplash()
+					paintSplash = nil
+					flightStart = nil
+				end
 				if (intro.opening and intro.progress>=1) or (not intro.opening and intro.progress<=0) then restoreIntro() end
 			end)
 			if not ok then restoreIntro(); warn("[Silly Hub] Transição da janela: "..tostring(err)) end
