@@ -11761,7 +11761,89 @@ function Ext.drawIcon(parent, kind, size)
 		part(-4, 6, 10, 7, "full")
 		part(6, -5, 6, 6, "full")
 		part(6, 6, 9, 7, "full")
-
+	elseif kind == "snowflake" then
+		for i=0,2 do part(0,0,2.2,19,"full",i*60) end
+		for i=0,5 do
+			local th=math.rad(i*60)
+			local px,py=math.sin(th)*6.2,-math.cos(th)*6.2
+			part(px,py,2,5,"full",i*60+34)
+			part(px,py,2,5,"full",i*60-34)
+		end
+	elseif kind == "snowcoin" then
+		part(0,0,20,20,"full")
+		part(0,0,15,15,"full",0,true)
+		for i=0,2 do part(0,0,1.7,11.5,"full",i*60,false,true) end
+		for i=0,5 do
+			local th=math.rad(i*60)
+			local px,py=math.sin(th)*3.8,-math.cos(th)*3.8
+			part(px,py,1.5,3,"full",i*60+34,false,true)
+			part(px,py,1.5,3,"full",i*60-34,false,true)
+		end
+	elseif kind == "gingerbread" then
+		part(0,-7.5,8,8,"full")
+		part(0,2.5,9,12,4)
+		part(0,-1.5,18,3.4,"full")
+		part(-3.2,10,3.6,7.5,"full",14)
+		part(3.2,10,3.6,7.5,"full",-14)
+		part(0,0.5,1.7,1.7,"full",0,true)
+		part(0,4,1.7,1.7,"full",0,true)
+	elseif kind == "gingerbreadcane" then
+		part(-2.5,-6.5,7,7,"full")
+		part(-2.5,2.5,8,10.5,3.5)
+		part(-2.5,-1,15,3,"full")
+		part(-4.9,9.5,3.2,6.5,"full",14)
+		part(-0.1,9.5,3.2,6.5,"full",-14)
+		part(-2.5,0.5,1.5,1.5,"full",0,true)
+		part(-2.5,3.5,1.5,1.5,"full",0,true)
+		part(8,3.5,3,12,1.5)
+		part(6.6,-3,5.6,3,1.5)
+		part(5.1,-0.9,3,4.2,1.5)
+		part(8,2,3,1.5,0,0,true)
+		part(8,6,3,1.5,0,0,true)
+	elseif kind == "shield" then
+		part(0,-4.5,16,12,5)
+		part(0,2.5,12,9,4)
+		part(0,7.5,5.5,7,2.5)
+		part(-2.4,0.6,5,2.4,1.2,45,true)
+		part(1.8,-1.8,8.4,2.4,1.2,-48,true)
+	elseif kind == "gunpick" then
+		part(-4.15,-5.7,10.1,3.45,1.3)
+		part(0.8,-4.95,2.85,2.85,"full")
+		part(-7.15,-2.4,4.35,4.1,1.35)
+		part(-7.15,-2.4,1.9,1.9,"full",0,true)
+		part(-4.15,0.15,8.6,3.15,1.3)
+		part(0.2,0.15,3.9,1.65,0.8)
+		part(-1.45,1.35,1.65,3.6,0.8)
+		part(-3.1,2.85,1.6,5.85,0.9,24)
+		part(-4.6,4.35,2.55,5.7,1.05,24)
+		part(0.43,-1.28,2.1,2.1,0.75,0,true)
+		part(8.2,0.5,2.8,12,1.3)
+		part(8.2,-4.5,6.8,2.8,1.3,45)
+		part(8.2,-4.5,6.8,2.8,1.3,-45)
+	elseif kind == "bagtarget" then
+		part(0,3.5,16,15,7)
+		part(0,-5.5,8,3.4,1.5)
+		part(-3.4,-7,3.3,3.3,1,28)
+		part(3.4,-7,3.3,3.3,1,-28)
+		part(0,4,9.5,9.5,"full",0,true)
+		part(0,4,6,6,"full",0,false,true)
+		part(0,4,2,2,"full",0,true)
+		part(0,4,1.3,12,"full",0,true)
+		part(0,4,12,1.3,"full",0,true)
+	elseif kind == "bagknife" then
+		part(0,3.5,16,15,7)
+		part(0,-5.5,8,3.4,1.5)
+		part(-3.4,-7,3.3,3.3,1,28)
+		part(3.4,-7,3.3,3.3,1,-28)
+		part(1.5,2.5,3.5,11,1.5,35,true)
+		part(-2,7,2.2,5,1,35,true)
+	elseif kind == "rejoindoor" then
+		part(-3,0,11,19,2)
+		part(-3,0,7.5,15,1,0,true)
+		part(0.5,1,1.6,1.6,"full",0,true)
+		part(7,0,9,2.8,1.3)
+		part(4,-3,5,2.8,1.3,-45)
+		part(4,3,5,2.8,1.3,45)
 	else
 		part(0, 0, 14, 14, "full")
 	end
@@ -35829,6 +35911,8 @@ G.onFirstVisit("murder", function()
 		sheriffState.farmSpeed=clampSpeed(sheriffState.farmSpeed)
 
 		local farmIconSpec={autoFarm={0,"battery"},farmSpeed={1,"gauge"},farmReset={2,"card"},farmGoal={3,"target"},farmTime={4,"gauge"},farmAutoStop={5,"target"},farmStopDeath={6,"pulse"},farmPauseRespawn={7,"move"},emergencyStop={8,"lock"},stats={9,"pulse"}}
+		-- Icones vetoriais proprios das opcoes da aba Farm (desenhados em Ext.drawIcon).
+		local farmOptionIcon={farmSnowcoin="snowcoin",farmSnowOnly="snowflake",farmGingerbread="gingerbreadcane",farmGingerOnly="gingerbread",farmAvoidMurder="shield",farmPickGun="gunpick",farmShootFull="bagtarget",farmKillAll="bagknife",farmAutoRejoin="rejoindoor"}
 		local function farmIcon(parent,key,size,color)
 			local spec=farmIconSpec[key]
 			if not spec then return nil end
@@ -35863,9 +35947,19 @@ G.onFirstVisit("murder", function()
 			Ext.avatarFeedback(header,A,true)
 			local iconSize=touch and 38 or 34
 			local tile=make("Frame",{Name="MM2GridIcon",Position=UDim2.fromOffset(10,math.floor((cardH-8-iconSize)/2)),Size=UDim2.fromOffset(iconSize,iconSize),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=header},{corner(10)})
-			local loaded=(parent==farmPanel and farmIcon(tile,key,touch and 27 or 25,A)) or (key=="silentKnife" and Ext.icon(tile,"mm2_silent_knife_approved",touch and 27 or 25,A)) or Ext.icon(tile,"target",touch and 27 or 25,A)
+			local isz=touch and 27 or 25
+			local okind=parent==farmPanel and farmOptionIcon[key]
+			local loaded
+			if okind then
+				local _,fg,holes=Ext.drawIcon(tile,okind,isz)
+				for _,p in ipairs(fg) do p.BackgroundColor3=A end
+				for _,p in ipairs(holes) do p.BackgroundColor3=C.Surface2 end
+				loaded=true
+			else
+				loaded=(parent==farmPanel and farmIcon(tile,key,isz,A)) or (key=="silentKnife" and Ext.icon(tile,"mm2_silent_knife_approved",isz,A)) or Ext.icon(tile,"target",isz,A)
+			end
 			if not loaded then
-				local _,fg=Ext.drawIcon(tile,"revolver",touch and 27 or 25)
+				local _,fg=Ext.drawIcon(tile,"revolver",isz)
 				for _,part in ipairs(fg) do part.BackgroundColor3=A end
 			end
 			local tx=iconSize+20
