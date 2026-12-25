@@ -204,6 +204,9 @@ local Env = {
 	getfflag = asFn(getfflag, "getfflag"),
 	sethiddenproperty = asFn(sethiddenproperty, "sethiddenproperty"),
 	gethiddenproperty = asFn(gethiddenproperty, "gethiddenproperty"),
+	getconnections = asFn(getconnections, "getconnections") or asFn(get_signal_cons, "get_signal_cons"),
+	mousemoverel = asFn(mousemoverel, "mousemoverel"),
+	isrbxactive = asFn(isrbxactive, "isrbxactive") or asFn(iswindowactive, "iswindowactive"),
 	setclipboard = asFn(setclipboard, "setclipboard") or asFn(toclipboard, "toclipboard"),
 	touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
 }
@@ -853,7 +856,12 @@ local function englishDictionary()
 	["PROTEÇÃO"] = "PROTECTION",
 	["Anti-AFK"] = "Anti-AFK",
 	["Evita o kick do Roblox depois de ~20 min parado"] = "Avoids Roblox's kick after ~20 min idle",
-	["Ativo · protegido contra kick por inatividade"] = "On · protected from idle kick",
+	["Ativo · aguardando você ficar parado"] = "On · waiting for you to go idle",
+	["Ativo · mantendo a sessão, verificando"] = "On · keeping the session, checking",
+	["Ativo · funcionando, Roblox não te vê parado"] = "On · working, Roblox doesn't see you idle",
+	["Ativo · trocando de método"] = "On · switching method",
+	["Nenhum método funcionou neste executor"] = "No method worked on this executor",
+	["ocultos agora"] = "hidden now",
 	["ATIVIDADE"] = "ACTIVITY",
 	["Pulinho periódico"] = "Periodic jump",
 	["Para jogos com AFK próprio"] = "For games with their own AFK check",
@@ -942,7 +950,7 @@ local function englishDictionary()
 	["Ninguém consegue te arremessar encostando em você"] = "Nobody can fling you by touching you",
 	["arremessos bloqueados"] = "flings blocked",
 	["Anti-lag de efeitos"] = "Effect anti-lag",
-	["Limita partículas e feixes exagerados (inclusive dos outros)"] = "Limits excessive particles and beams (including others')",
+	["Limita partículas, feixes e rastros exagerados (inclusive dos outros)"] = "Limits excessive particles, beams and trails (including others')",
 	["efeito limitado"] = "effect limited",
 	["efeitos limitados"] = "effects limited",
 	["PRIVACIDADE"] = "PRIVACY",
@@ -4767,26 +4775,163 @@ end)
 
 Ext.run(function()
 
-	local afkConn
-	local function afkOn()
-		local okVU, vu = pcall(function()
-			return game:GetService("VirtualUser")
-		end)
-		afkConn = LocalPlayer.Idled:Connect(function()
-			if okVU then
-				pcall(function()
-					vu:CaptureController()
-					vu:ClickButton2(Vector2.new())
-				end)
+	local afk = { token = 0, conns = {}, muted = {}, method = 1, failures = 0,
+		lastInput = 0, lastPulse = -math.huge, since = 0, ignoreUntil = 0 }
+	Ext.afk = afk
+	local AFK_PULSE_AFTER = 60
+	local AFK_REJECT_WINDOW = 100
+	local AFK_CONFIRM_AFTER = 160
+
+	local function afkHold(press, release, seconds)
+		afk.release = release
+		local ok, err = pcall(press)
+		if ok then task.wait(seconds) end
+		afk.release = nil
+		local released, releaseErr = pcall(release)
+		if not ok then error(err, 0) end
+		if not released then error(releaseErr, 0) end
+	end
+	local function afkMethods()
+		local list = {}
+		local okUser, user = pcall(game.GetService, game, "VirtualUser")
+		if okUser and user then
+			list[#list + 1] = function()
+				user:CaptureController()
+				user:ClickButton2(Vector2.zero)
 			end
+			list[#list + 1] = function()
+				local cam = Workspace.CurrentCamera
+				local view = cam and cam.CFrame or CFrame.identity
+				user:CaptureController()
+				afkHold(function() user:Button2Down(Vector2.zero, view) end,
+					function() user:Button2Up(Vector2.zero, view) end, 0.15)
+			end
+		end
+		local okInput, input = pcall(game.GetService, game, "VirtualInputManager")
+		if okInput and input then
+			list[#list + 1] = function()
+				afkHold(function() input:SendKeyEvent(true, Enum.KeyCode.F15, false, game) end,
+					function() input:SendKeyEvent(false, Enum.KeyCode.F15, false, game) end, 0.1)
+			end
+			list[#list + 1] = function()
+				local at = UserInputService:GetMouseLocation()
+				input:SendMouseMoveEvent(at.X + 1, at.Y, game)
+				task.wait(0.05)
+				input:SendMouseMoveEvent(at.X, at.Y, game)
+			end
+		end
+		if Env.mousemoverel and Env.isrbxactive then
+			list[#list + 1] = function()
+				assert(Env.isrbxactive(), "janela sem foco")
+				Env.mousemoverel(1, 0)
+				task.wait(0.05)
+				Env.mousemoverel(-1, 0)
+			end
+		end
+		return list
+	end
+	local function afkNextMethod()
+		afk.method = afk.method % #afk.methods + 1
+		afk.failures += 1
+		afk.since = os.clock()
+	end
+	local function afkPulse()
+		if afk.pulsing then return end
+		afk.pulsing = true
+		local token = afk.token
+		G.spawn(function()
+			for _ = 1, #afk.methods do
+				afk.ignoreUntil = os.clock() + 1
+				local ok = pcall(afk.methods[afk.method])
+				if token ~= afk.token then return end
+				if ok then break end
+				afkNextMethod()
+			end
+			afk.ignoreUntil = os.clock() + 0.5
+			afk.lastPulse = os.clock()
+			afk.pulsing = false
 		end)
-		return okVU
+	end
+	-- Scripts do jogo também usam Idled para expulsar; os do hub entram depois desta varredura.
+	local function afkMuteForeign()
+		if not Env.getconnections then return end
+		local ok, list = pcall(Env.getconnections, LocalPlayer.Idled)
+		if not ok or type(list) ~= "table" then return end
+		for _, connection in ipairs(list) do
+			local okState, enabled = pcall(function() return connection.Enabled end)
+			if not (okState and enabled == false) and pcall(function() connection:Disable() end) then
+				table.insert(afk.muted, connection)
+			end
+		end
 	end
 	local function afkOff()
-		if afkConn then
-			afkConn:Disconnect()
-			afkConn = nil
+		afk.token += 1
+		for _, c in ipairs(afk.conns) do
+			c:Disconnect()
 		end
+		table.clear(afk.conns)
+		if afk.release then
+			pcall(afk.release)
+			afk.release = nil
+		end
+		for _, connection in ipairs(afk.muted) do
+			pcall(function() connection:Enable() end)
+		end
+		table.clear(afk.muted)
+		afk.pulsing = false
+	end
+	local function afkOn()
+		afkOff()
+		afk.methods = afkMethods()
+		if #afk.methods == 0 then
+			return false, "sem API de entrada virtual"
+		end
+		local token = afk.token
+		local now = os.clock()
+		afk.method, afk.failures = 1, 0
+		afk.lastInput, afk.since, afk.lastPulse = now, now, -math.huge
+		afkMuteForeign()
+		local function touched()
+			local t = os.clock()
+			if t >= afk.ignoreUntil then
+				afk.lastInput = t
+			end
+		end
+		table.insert(afk.conns, UserInputService.InputBegan:Connect(touched))
+		table.insert(afk.conns, UserInputService.InputChanged:Connect(touched))
+		table.insert(afk.conns, LocalPlayer.Idled:Connect(function()
+			if afk.pulsing then return end
+			if os.clock() - afk.lastPulse < AFK_REJECT_WINDOW then
+				afkNextMethod()
+			end
+			afkPulse()
+		end))
+		G.spawn(function()
+			while afk.token == token and not Destroyed do
+				local t = os.clock()
+				if t - math.max(afk.lastInput, afk.lastPulse) >= AFK_PULSE_AFTER then
+					afkPulse()
+				end
+				if Ext.afkConfirmed() then
+					afk.failures = 0
+				end
+				task.wait(5)
+			end
+		end)
+		return true
+	end
+	function Ext.afkConfirmed()
+		return os.clock() - math.max(afk.lastInput, afk.since) >= AFK_CONFIRM_AFTER
+			and afk.lastPulse > afk.lastInput
+	end
+	function Ext.afkFailed()
+		return afk.methods ~= nil and afk.failures >= #afk.methods
+	end
+	local function afkStatus()
+		if Ext.afkFailed() then return T("Nenhum método funcionou neste executor") end
+		if Ext.afkConfirmed() then return T("Ativo · funcionando, Roblox não te vê parado") end
+		if afk.lastPulse <= afk.lastInput then return T("Ativo · aguardando você ficar parado") end
+		return T(afk.failures > 0 and "Ativo · trocando de método" or "Ativo · mantendo a sessão, verificando")
 	end
 
 	local jumpToken, nextJump = 0, 0
@@ -4853,6 +4998,17 @@ Ext.run(function()
 		end
 		if pcall(function()
 			table.insert(reconnConns, game:GetService("NetworkClient").ChildRemoved:Connect(tryRejoin))
+		end) then
+			linked += 1
+		end
+		-- Kick exibe o ErrorPrompt do CoreGui mesmo quando ErrorMessageChanged nao dispara no executor.
+		if pcall(function()
+			local promptGui = game:GetService("CoreGui"):FindFirstChild("RobloxPromptGui")
+			local overlay = promptGui and promptGui:FindFirstChild("promptOverlay")
+			if not overlay then error("promptOverlay indisponível") end
+			table.insert(reconnConns, overlay.ChildAdded:Connect(function(child)
+				if child.Name == "ErrorPrompt" then tryRejoin() end
+			end))
 		end) then
 			linked += 1
 		end
@@ -5107,9 +5263,7 @@ Ext.run(function()
 	G.FARM_OPTIONS = {
 		{ id = "antiafk", cat = "PROTEÇÃO", tab = "protect", title = "Anti-AFK",
 		  desc = "Evita o kick do Roblox depois de ~20 min parado",
-		  statusText = function()
-			  return T("Ativo · protegido contra kick por inatividade")
-		  end,
+		  statusText = afkStatus,
 		  custom = { on = afkOn, off = afkOff } },
 		{ id = "afk_jump", cat = "ATIVIDADE", title = "Pulinho periódico",
 		  desc = "Para jogos com AFK próprio",
@@ -7963,6 +8117,34 @@ Ext.run(function()
 		register(opt)
 	end
 
+	local antilagWatched = setmetatable({}, { __mode = "k" })
+	function Ext.antilagUnwatch(inst)
+		local conn = antilagWatched[inst]
+		if conn then
+			conn:Disconnect()
+			antilagWatched[inst] = nil
+		end
+	end
+	function Ext.antilagUnwatchAll()
+		for _, conn in pairs(antilagWatched) do
+			conn:Disconnect()
+		end
+		table.clear(antilagWatched)
+	end
+	function Ext.antilagRule(prop, limit)
+		return function(inst)
+			if not antilagWatched[inst] then
+				antilagWatched[inst] = inst:GetPropertyChangedSignal(prop):Connect(function()
+					Ext.antilagChanged(inst, prop, limit)
+				end)
+			end
+			local value = Ext.performanceOriginal(inst, prop) or inst[prop]
+			if value > limit then
+				return { [prop] = limit }
+			end
+		end
+	end
+
 	local FL = { conns = {}, safe = nil, saves = 0, coll = setmetatable({}, { __mode = "k" }), paused=false }
 	G.protectSession = { effects = 0, blocks = 0, flings = function() return FL.saves end }
 	local function flOn()
@@ -8100,24 +8282,20 @@ Ext.run(function()
 		  end,
 		  custom = { on = flOn, off = flOff } },
 		{ id = "antilag", cat = "PROTEÇÃO", tab = "protect", title = "Anti-lag de efeitos",
-		  desc = "Limita partículas e feixes exagerados (inclusive dos outros)",
+		  desc = "Limita partículas, feixes e rastros exagerados (inclusive dos outros)",
 		  unit = { "efeito limitado", "efeitos limitados" },
 		  classes = {
-			  { "ParticleEmitter", function(inst)
-				  if inst.Rate > 25 then
-					  return { Rate = 25 }
-				  end
-			  end },
-			  { "Beam", function(inst)
-				  if inst.Segments > 10 then
-					  return { Segments = 10 }
-				  end
-			  end },
+			  { "ParticleEmitter", Ext.antilagRule("Rate", 25) },
+			  { "Beam", Ext.antilagRule("Segments", 10) },
+			  { "Trail", Ext.antilagRule("Lifetime", 1) },
+			  { "Fire", Ext.antilagRule("Size", 10) },
+			  { "Smoke", Ext.antilagRule("Size", 10) },
 		  } },
 		{ id = "anticrash", cat = "PROTEÇÃO", tab = "protect", title = "Anti-crash",
 		  desc = "Bloqueia spam de efeitos, sons e explosões que travam o jogo",
 		  statusText = function()
-			  return T("Ativo") .. " · " .. Ext.ac.blocked .. " " .. T("bloqueados")
+			  local text = T("Ativo") .. " · " .. Ext.ac.blocked .. " " .. T("bloqueados")
+			  return Ext.ac.hidden > 0 and text .. " · " .. Ext.ac.hidden .. " " .. T("ocultos agora") or text
 		  end,
 		  custom = { on = function()
 			  return Ext.acOn()
@@ -8134,77 +8312,177 @@ Ext.run(function()
 	G.PROTECT_LIST = { G.ById.antifling, G.ById.antiafk, G.ById.reconnect, G.ById.antilag, G.ById.anticrash, G.ById.streamer }
 end)
 
-Ext.ac = { blocked = 0, conns = {}, st = { win = {}, hold = {} } }
+Ext.ac = { blocked = 0, hidden = 0, token = 0, conns = {}, st = { win = {}, hold = {} } }
 
 Ext.AC_LIMITS = {
-	ParticleEmitter = 80, Sound = 40, Explosion = 20, Fire = 80, Smoke = 80, Sparkles = 80,
+	ParticleEmitter = 80, Sound = 120, Explosion = 20, Fire = 80, Smoke = 80, Sparkles = 80,
 	Beam = 100, Trail = 100, PointLight = 150, SpotLight = 150, SurfaceLight = 150,
 	Decal = 1500, Texture = 1500, BillboardGui = 300, SurfaceGui = 300, ForceField = 60,
+	LoosePart = 400,
 }
 
-function Ext.acCheck(st, class, now, limits)
-	local limit = limits[class]
-	if not limit then
-		return false
-	end
-	local w = st.win[class]
+function Ext.acCheck(st, key, now, limit)
+	local w = st.win[key]
 	if not w or now - w.t0 >= 1 then
 		w = { t0 = now, n = 0 }
-		st.win[class] = w
+		st.win[key] = w
 	end
 	w.n += 1
 	if w.n > limit then
-		st.hold[class] = now + 3
+		st.hold[key] = now + 3
 	end
-	local h = st.hold[class]
+	local h = st.hold[key]
 	return h ~= nil and now < h
 end
 
+function Ext.acRestoreQuota(hiddenCount, limit)
+	if hiddenCount > limit * 5 then
+		return 0
+	end
+	return math.max(1, math.floor(limit / 4))
+end
+
 Ext.run(function()
-	local property = {Sound="Volume", Explosion="Visible", Decal="LocalTransparencyModifier",
-		Texture="LocalTransparencyModifier", ForceField="Visible"}
-	local suppressed = setmetatable({}, {__mode="k"})
-	local function onAdded(inst)
-		if not Ext.AC_LIMITS[inst.ClassName] or inst:GetAttribute("SillyFx") then
-			return
+	local OWN_CHARACTER_FACTOR = 3
+	local SUPPRESS = {
+		Sound = { Volume = 0 },
+		Explosion = { Visible = false, BlastPressure = 0, DestroyJointRadiusPercent = 0 },
+		Decal = { LocalTransparencyModifier = 1 },
+		Texture = { LocalTransparencyModifier = 1 },
+		ForceField = { Visible = false },
+		LoosePart = { LocalTransparencyModifier = 1 },
+	}
+	local DISABLE = { Enabled = false }
+	local suppressed = setmetatable({}, { __mode = "k" })
+
+	local function inCharacter(inst)
+		local model = inst:FindFirstAncestorWhichIsA("Model")
+		while model do
+			if model:FindFirstChildOfClass("Humanoid") then
+				return true
+			end
+			model = model:FindFirstAncestorWhichIsA("Model")
 		end
-		local ch = LocalPlayer.Character
-		if ch and inst:IsDescendantOf(ch) then
-			return
+		return false
+	end
+	local function classify(inst)
+		if Ext.AC_LIMITS[inst.ClassName] then
+			return inst.ClassName
 		end
-		if Ext.acCheck(Ext.ac.st, inst.ClassName, os.clock(), Ext.AC_LIMITS) then
-			local prop = property[inst.ClassName] or "Enabled"
-			local value = false
-			if prop == "Volume" then value = 0 elseif prop == "LocalTransparencyModifier" then value = 1 end
-			if suppressed[inst] then return end
+		if inst:IsA("BasePart") and not inst.Anchored and not inCharacter(inst) then
+			return "LoosePart"
+		end
+		return nil
+	end
+	local function handOver(inst, prop, original)
+		for _, opt in ipairs(G.ClassOptions) do
+			local rec = Active[opt.id] and G.Saved[opt.id][inst]
+			if rec and rec[prop] ~= nil then
+				rec[prop] = original
+				return true
+			end
+		end
+		local far = prop == "Enabled" and Ext.FF.farFXStore
+		if far and far[inst] ~= nil then
+			far[inst] = original
+			return true
+		end
+		return false
+	end
+	local function release(inst, rec)
+		suppressed[inst] = nil
+		for prop, original in pairs(rec.original) do
 			pcall(function()
-				local original = inst[prop]
-				if original == value then return end
-				inst[prop] = value
-				suppressed[inst] = {prop, original, value}
-				Ext.ac.blocked += 1
-			G.protectSession.blocks += 1
+				if inst[prop] == rec.applied[prop] and not handOver(inst, prop, original) then
+					inst[prop] = original
+				end
 			end)
 		end
 	end
+	local function onAdded(inst)
+		local class = classify(inst)
+		if not class or inst:GetAttribute("SillyFx") then
+			return
+		end
+		local limit, key = Ext.AC_LIMITS[class], class
+		local ch = LocalPlayer.Character
+		if ch and inst:IsDescendantOf(ch) then
+			limit, key = limit * OWN_CHARACTER_FACTOR, class .. "@self"
+		end
+		if not Ext.acCheck(Ext.ac.st, key, os.clock(), limit) or suppressed[inst] then
+			return
+		end
+		local rec = { key = key, limit = limit, original = {}, applied = SUPPRESS[class] or DISABLE }
+		for prop, value in pairs(rec.applied) do
+			pcall(function()
+				local original = inst[prop]
+				if original ~= value then
+					inst[prop] = value
+					rec.original[prop] = original
+				end
+			end)
+		end
+		if next(rec.original) then
+			suppressed[inst] = rec
+			Ext.ac.blocked += 1
+			G.protectSession.blocks += 1
+		end
+	end
+	local function sweep(now)
+		local alive, total = {}, 0
+		for inst, rec in pairs(suppressed) do
+			if inst:IsDescendantOf(game) then
+				alive[rec.key] = (alive[rec.key] or 0) + 1
+				total += 1
+			else
+				release(inst, rec)
+			end
+		end
+		local quota = {}
+		for inst, rec in pairs(suppressed) do
+			local key = rec.key
+			if (Ext.ac.st.hold[key] or 0) <= now then
+				quota[key] = quota[key] or Ext.acRestoreQuota(alive[key], rec.limit)
+				if quota[key] > 0 then
+					quota[key] -= 1
+					total -= 1
+					release(inst, rec)
+				end
+			end
+		end
+		Ext.ac.hidden = total
+	end
 	function Ext.acOn()
-		Ext.ac.blocked = 0
+		Ext.ac.blocked, Ext.ac.hidden = 0, 0
 		table.clear(Ext.ac.st.win)
 		table.clear(Ext.ac.st.hold)
-		for _, root in ipairs({ Workspace, game:GetService("SoundService"), game:GetService("Lighting") }) do
+		Ext.ac.token += 1
+		local token = Ext.ac.token
+		for _, root in ipairs({ Workspace, SoundService, Lighting }) do
 			table.insert(Ext.ac.conns, root.DescendantAdded:Connect(onAdded))
 		end
+		G.spawn(function()
+			while Ext.ac.token == token and not Destroyed do
+				if next(suppressed) then
+					sweep(os.clock())
+				else
+					Ext.ac.hidden = 0
+				end
+				task.wait(0.5)
+			end
+		end)
 		return true
 	end
 	function Ext.acOff()
+		Ext.ac.token += 1
 		for _, c in ipairs(Ext.ac.conns) do
 			c:Disconnect()
 		end
 		table.clear(Ext.ac.conns)
 		for inst, rec in pairs(suppressed) do
-			pcall(function() if inst[rec[1]] == rec[3] then inst[rec[1]] = rec[2] end end)
+			release(inst, rec)
 		end
-		table.clear(suppressed)
+		Ext.ac.hidden = 0
 	end
 end)
 
@@ -8625,6 +8903,7 @@ for _, opt in ipairs(OPTIONS) do
 end
 for _,opt in ipairs(Ext.studioSpecs or {}) do if opt.targets then Ext.FF.localRestore[opt.id]=true end end
 Ext.FF.localRestore.vis_time=true
+Ext.FF.localRestore.antilag=true
 Ext.FF.networkRestoreIds={anim_others=true,far_anim=true,far_chars=true,far_fx=true,perf_battery=true,perf_background_cap=true}
 for _,spec in ipairs(Ext.performanceDistanceSpecs or {}) do Ext.FF.networkRestoreIds[spec.controlId or spec.id]=true end
 function Ext.FF.readLocal(inst, prop)
@@ -8635,7 +8914,7 @@ function Ext.FF.readLocal(inst, prop)
 	return ok and value ~= nil, value
 end
 Ext.performanceLedger=setmetatable({}, {__mode="k"})
-Ext.performanceManaged={part_shadows=true,mesh_fidelity=true,perf_particle_rate=true,perf_trail_life=true,perf_beam_segments=true,perf_mesh_texture=true,perf_video=true,perf_light_shadow=true}
+Ext.performanceManaged={part_shadows=true,mesh_fidelity=true,perf_particle_rate=true,perf_trail_life=true,perf_beam_segments=true,perf_mesh_texture=true,perf_video=true,perf_light_shadow=true,antilag=true}
 function Ext.performanceOriginal(inst,prop)
 	local props=Ext.performanceLedger[inst];local rec=props and props[prop]
 	if rec then return rec.original end
@@ -8649,14 +8928,19 @@ function Ext.performanceValue(rec,omit)
 			elseif type(target)=="boolean" and type(value)=="boolean" then target=target and value end
 		end
 	end
-	if found then return target end
+	if found then
+		if type(target)=="number" and type(rec.original)=="number" then return math.min(target,rec.original) end
+		return target
+	end
 	return rec.original
 end
 function Ext.performanceWrite(inst,prop,value)
 	local ok,cur=Ext.FF.readLocal(inst,prop)
 	if ok and same(cur,value) then return true end
+	Ext.performanceWriting=true
 	local wrote=pcall(setProp,inst,prop,value)
 	if not wrote and Env.sethiddenproperty then pcall(Env.sethiddenproperty,inst,prop,value) end
+	Ext.performanceWriting=false
 	local readable,actual=Ext.FF.readLocal(inst,prop)
 	if readable and same(actual,value) then return true end
 	return false
@@ -8706,8 +8990,10 @@ local function applyProps(id, inst, props, verify)
 	if G.visualOutside[rec] then G.visualOutside[rec]=nil;stat.items+=1 end
 	for prop,value in pairs(props) do
 		if Ext.performanceManaged[id] then
+			local fresh=rec[prop]==nil
 			local ok,original=Ext.performanceClaim(id,inst,prop,value)
 			if original~=nil then rec[prop]=original end
+			if ok and fresh and id=="antilag" then G.protectSession.effects += 1 end
 			if not ok then stat.failed+=1;stat.why=tostring(inst.Name).."."..prop..": alteração não confirmada" end
 			continue
 		end
@@ -8748,7 +9034,6 @@ local function applyProps(id, inst, props, verify)
 				err = "não fixou (" .. tostring(now) .. ")"
 			end
 		end
-		if ok and id == "antilag" then G.protectSession.effects += 1 end
 		if not ok then
 			stat.failed += 1
 			stat.why = tostring(inst.Name) .. "." .. tostring(prop) .. ": " .. tostring(err):gsub("^.-:%d+: ", "")
@@ -8763,6 +9048,7 @@ local function applyProps(id, inst, props, verify)
 end
 
 local function clearWatchers(id)
+	if id=="antilag" then Ext.antilagUnwatchAll() end
 	for _, c in ipairs(G.Watchers[id]) do
 		c:Disconnect()
 	end
@@ -8918,6 +9204,23 @@ local function applyClassRules(inst, opt)
 	end
 end
 
+function Ext.antilagChanged(inst, prop, limit)
+	if not Active.antilag or Ext.performanceWriting then return end
+	local ok,cur=Ext.FF.readLocal(inst,prop)
+	if not ok then return end
+	local props=Ext.performanceLedger[inst]
+	local rec=props and props[prop]
+	if rec then
+		if same(cur,Ext.performanceValue(rec)) then return end
+		rec.original=cur
+	end
+	if cur>limit then
+		applyClassRules(inst,G.ById.antilag)
+	elseif rec then
+		Ext.performanceWrite(inst,prop,Ext.performanceValue(rec))
+	end
+end
+
 G.restoreRevision = {}
 local function restore(opt, sync)
 	local id = opt.id
@@ -9039,6 +9342,7 @@ local function handleNew(inst)
 	end
 end
 local function visualLeaving(inst)
+	Ext.antilagUnwatch(inst)
 	for _,opt in ipairs(G.classOptionsFor(inst,G.activeClassRules,G.classDispatch)) do
 		local rec=G.Saved[opt.id][inst]
 		if rec and not G.visualOutside[rec] then
@@ -28580,6 +28884,8 @@ G.onFirstVisit("protect", function()
 				msg=tr("Aplicando…","Applying…")
 			elseif on and r.rejoining then
 				msg=tr("Reconectando…","Reconnecting…")
+			elseif on and r.live then
+				msg,warning=r.live,id=="antiafk" and Ext.afkFailed()
 			elseif on and (s.failed or 0)>0 then
 				msg,warning=tr("Alguns efeitos não puderam ser limitados","Some effects could not be limited"),true
 			end
@@ -28607,6 +28913,9 @@ G.onFirstVisit("protect", function()
 			if id=="reconnect" then
 				local joining=r.on and t==T("Reconectando.")
 				if r.rejoining~=joining then r.rejoining=joining render() end
+			elseif id=="antiafk" or id=="anticrash" then
+				local live=r.on and t or nil
+				if r.live~=live then r.live=live render() end
 			end
 		end
 		if not touch then
@@ -28727,21 +29036,13 @@ function G.mm2PredictionValue(value,default,minimum,maximum)
 end
 
 function G.mm2SheriffPreferences(source)
-	local out={shootMurder=false,shootPrediction=false,shootPredictionAmount=100,shootPredictionExtra=35,shootPredictionOwn=0,shootPredictionPing=100,shootPredictionVertical=100,knifePrediction=false,knifePredictionAmount=100,knifePredictionExtra=35,knifePredictionOwn=0,knifePredictionPing=100,knifePredictionVertical=100,silentPrediction=false,silentPredictionAmount=100,silentPredictionExtra=35,silentPredictionOwn=0,silentPredictionPing=100,silentPredictionVertical=100,silentAim=false,silentKnife=false,autoGetGun=false,autoFarm=false,touchFling=false,farmSpeed=22,farmFastSpeed=24,farmTeleportSpeed=26,farmMode="Fast",farmSnowcoin=true,farmSnowOnly=false,farmGingerbread=true,farmGingerOnly=false,farmAvoidMurder=false,farmAutoRejoin=false,farmPickGun=false,farmShootFull=false,farmReset=false,farmGoal=0,farmTime=0,farmAutoStop=true,farmStopDeath=false,farmPauseRespawn=false,farmHumanize=true,buttonPos=nil}
+	local out={shootMurder=false,shootPrediction=false,shootPredictionAmount=100,shootPredictionExtra=35,shootPredictionOwn=0,shootPredictionPing=100,shootPredictionVertical=100,knifePrediction=false,knifePredictionAmount=100,knifePredictionExtra=35,knifePredictionOwn=0,knifePredictionPing=100,knifePredictionVertical=100,silentPrediction=false,silentPredictionAmount=100,silentPredictionExtra=35,silentPredictionOwn=0,silentPredictionPing=100,silentPredictionVertical=100,silentAim=false,silentKnife=false,autoGetGun=false,autoFarm=false,touchFling=false,farmSpeed=22,farmSnowcoin=true,farmSnowOnly=false,farmGingerbread=true,farmGingerOnly=false,farmAvoidMurder=false,farmAutoRejoin=false,farmPickGun=false,farmShootFull=false,farmKillAll=false,farmReset=false,buttonPos=nil}
 	if type(source)~="table" then return out end
-	if type(source.farmSpeed)=="number" and source.farmSpeed==source.farmSpeed then out.farmSpeed=math.clamp(math.floor(source.farmSpeed+0.5),10,60) end
-	if type(source.farmMode)=="string" and ({Fast=true,["Under Map"]=true})[source.farmMode] then out.farmMode=source.farmMode end
-	if type(source.farmFastSpeed)=="number" and source.farmFastSpeed==source.farmFastSpeed then out.farmFastSpeed=math.clamp(math.floor(source.farmFastSpeed+0.5),10,60) end
-	if type(source.farmTeleportSpeed)=="number" and source.farmTeleportSpeed==source.farmTeleportSpeed then out.farmTeleportSpeed=math.clamp(math.floor(source.farmTeleportSpeed+0.5),10,60) end
+	-- Velocidade unica do modo Fast: padrao 22, limite 24 studs/s.
+	if type(source.farmSpeed)=="number" and source.farmSpeed==source.farmSpeed then out.farmSpeed=math.clamp(math.floor(source.farmSpeed+0.5),10,24) end
 	for _,key in ipairs({"farmSnowcoin","farmGingerbread"}) do out[key]=source[key]~=false end
-	for _,key in ipairs({"farmSnowOnly","farmGingerOnly","farmAvoidMurder","farmAutoRejoin","farmPickGun","farmShootFull"}) do out[key]=source[key]==true end
+	for _,key in ipairs({"farmSnowOnly","farmGingerOnly","farmAvoidMurder","farmAutoRejoin","farmPickGun","farmShootFull","farmKillAll"}) do out[key]=source[key]==true end
 	out.farmReset=source.farmReset==true
-	if type(source.farmGoal)=="number" and source.farmGoal==source.farmGoal then out.farmGoal=math.clamp(math.floor(source.farmGoal+0.5),0,1000) end
-	if type(source.farmTime)=="number" and source.farmTime==source.farmTime then out.farmTime=math.clamp(math.floor(source.farmTime+0.5),0,1440) end
-	out.farmAutoStop=source.farmAutoStop~=false
-	out.farmStopDeath=source.farmStopDeath==true
-	out.farmPauseRespawn=source.farmPauseRespawn==true
-	out.farmHumanize=source.farmHumanize~=false
 	out.shootBind=G.mm2ShootBind(source.shootBind)
 	out.shootPrediction=source.shootPrediction==true
 	out.shootPredictionAmount=G.mm2PredictionValue(source.shootPredictionAmount,100,0,200)
@@ -28827,10 +29128,7 @@ local function writeSave(forceRuntimeSnapshot, runtimeOnly)
 			autoGetGun = Ext.mm2Sheriff.autoGetGun == true,
 			autoFarm = Ext.mm2Sheriff.autoFarm == true,
 			touchFling = Ext.mm2Sheriff.touchFling == true,
-			farmSpeed = math.clamp(tonumber(Ext.mm2Sheriff.farmSpeed) or 22,10,60),
-			farmFastSpeed = math.clamp(tonumber(Ext.mm2Sheriff.farmFastSpeed) or 24,10,60),
-			farmTeleportSpeed = math.clamp(tonumber(Ext.mm2Sheriff.farmTeleportSpeed) or 26,10,60),
-			farmMode = Ext.mm2Sheriff.farmMode or "Fast",
+			farmSpeed = math.clamp(tonumber(Ext.mm2Sheriff.farmSpeed) or 22,10,24),
 			farmSnowcoin = Ext.mm2Sheriff.farmSnowcoin~=false,
 			farmSnowOnly = Ext.mm2Sheriff.farmSnowOnly==true,
 			farmGingerbread = Ext.mm2Sheriff.farmGingerbread~=false,
@@ -28839,14 +29137,9 @@ local function writeSave(forceRuntimeSnapshot, runtimeOnly)
 			farmAutoRejoin = Ext.mm2Sheriff.farmAutoRejoin==true,
 			farmPickGun = Ext.mm2Sheriff.farmPickGun==true,
 			farmShootFull = Ext.mm2Sheriff.farmShootFull==true,
+			farmKillAll = Ext.mm2Sheriff.farmKillAll==true,
 			shootBind = G.mm2ShootBind(Ext.mm2Sheriff.shootBind),
 			farmReset = Ext.mm2Sheriff.farmReset == true,
-			farmGoal = Ext.mm2Sheriff.farmGoal,
-			farmTime = Ext.mm2Sheriff.farmTime,
-			farmAutoStop = Ext.mm2Sheriff.farmAutoStop == true,
-			farmStopDeath = Ext.mm2Sheriff.farmStopDeath == true,
-			farmPauseRespawn = Ext.mm2Sheriff.farmPauseRespawn == true,
-			farmHumanize = Ext.mm2Sheriff.farmHumanize ~= false,
 			buttonPos = type(Ext.mm2Sheriff.buttonPos)=="table" and {x=Ext.mm2Sheriff.buttonPos.x,y=Ext.mm2Sheriff.buttonPos.y} or nil,
 		} or nil,
 	}
@@ -34466,7 +34759,7 @@ G.onFirstVisit("murder", function()
 	local saved = Ext.mm2Visual
 	local state = {}
 	Ext.mm2Visual = state
-	local sheriffState = Ext.mm2Sheriff or {shootMurder=false,silentAim=false,silentKnife=false,autoFarm=false,touchFling=false,farmSpeed=16,farmReset=false,buttonPos=nil}
+	local sheriffState = Ext.mm2Sheriff or {shootMurder=false,silentAim=false,silentKnife=false,autoFarm=false,touchFling=false,farmSpeed=22,farmReset=false,buttonPos=nil}
 	sheriffState.shootBind=G.mm2ShootBind(sheriffState.shootBind)
 	sheriffState.shootPredictionAmount=G.mm2PredictionValue(sheriffState.shootPredictionAmount,100,0,200)
 	sheriffState.shootPredictionExtra=G.mm2PredictionValue(sheriffState.shootPredictionExtra,35,-100,250)
@@ -35597,7 +35890,7 @@ G.onFirstVisit("murder", function()
 		local sliderH=touch and 80 or 64
 		local farmH=cardH+sliderH+6
 		local order=3
-		local function clampSpeed(v) return math.clamp(math.floor((tonumber(v) or 16)+0.5),10,60) end
+		local function clampSpeed(v) return math.clamp(math.floor((tonumber(v) or 22)+0.5),10,24) end
 		sheriffState.farmSpeed=clampSpeed(sheriffState.farmSpeed)
 
 		local farmIconSpec={autoFarm={0,"battery"},farmSpeed={1,"gauge"},farmReset={2,"card"},farmGoal={3,"target"},farmTime={4,"gauge"},farmAutoStop={5,"target"},farmStopDeath={6,"pulse"},farmPauseRespawn={7,"move"},emergencyStop={8,"lock"},stats={9,"pulse"}}
@@ -35728,22 +36021,25 @@ G.onFirstVisit("murder", function()
 			prediction.Activated:Connect(function() sw.Toggle() end)
 		end
 
-		sheriffState.farmGoal=math.clamp(math.floor((tonumber(sheriffState.farmGoal) or 0)+0.5),0,1000)
-		local modes={"Fast","Under Map"}
-		if not table.find(modes,sheriffState.farmMode) then sheriffState.farmMode="Fast" end
-		sheriffState.farmFastSpeed=math.clamp(math.floor((tonumber(sheriffState.farmFastSpeed) or 24)+0.5),10,60)
-		sheriffState.farmTeleportSpeed=math.clamp(math.floor((tonumber(sheriffState.farmTeleportSpeed) or 26)+0.5),10,60)
+		sheriffState.farmSpeed=clampSpeed(sheriffState.farmSpeed)
 		sheriffState.farmSnowcoin=sheriffState.farmSnowcoin~=false
 		sheriffState.farmGingerbread=sheriffState.farmGingerbread~=false
-		sheriffState.farmTime=math.clamp(math.floor((tonumber(sheriffState.farmTime) or 0)+0.5),0,1440)
-		sheriffState.farmAutoStop=sheriffState.farmAutoStop~=false
-		sheriffState.farmStopDeath=sheriffState.farmStopDeath==true
-		sheriffState.farmPauseRespawn=sheriffState.farmPauseRespawn==true
-		sheriffState.farmHumanize=sheriffState.farmHumanize~=false
-		local farm={visited=setmetatable({},{__mode="k"}),bagFull=false,container=nil,lastSearch=-math.huge,lastContainer=nil,
-			awaitNextRound=false,roundDeadChar=nil,roundKnownContainers=nil,roundMapRemoved=false,roundPollAt=nil,
-			busy=false,noclip=false,origin=nil,originChar=nil,collision=setmetatable({},{__mode="k"}),
-			serial=0,connections={},stats={coins=0,confirmed=0,seconds=0,lastPaint=-math.huge,estimated=false},bag={capacity=40,capacityKnown=false,progress=0,confirmed=0,estimated=0}}
+		sheriffState.farmReset=sheriffState.farmReset==true
+		sheriffState.farmKillAll=sheriffState.farmKillAll==true
+		-- Opcoes retiradas do Farm; descartadas para nao voltarem ao salvamento.
+		for _,key in ipairs({"farmMode","farmFastSpeed","farmTeleportSpeed","farmGoal","farmTime","farmAutoStop","farmStopDeath","farmPauseRespawn","farmHumanize"}) do sheriffState[key]=nil end
+		-- Estruturas do MM2 usadas aqui, observadas em scripts publicos (nao medidas nesta build):
+		-- CoinContainer > Coin_Server (CoinVisual/TouchInterest), atributo CoinID na moeda,
+		-- Remotes.Gameplay.CoinCollected(tipo, atual, maximo) e MainGUI ... CoinBags.Container.<tipo>.Full.
+		local FARM_ARRIVE=0.6 -- studs: distancia considerada "na moeda"
+		local FARM_CORRECTION=7 -- studs: salto que indica reposicionamento pelo servidor
+		local FARM_ROUND_RADIUS=220 -- studs: avatar precisa estar no mapa, perto das moedas
+		local FARM_LOBBY_RADIUS=65
+		local FARM_IDENTIFY_GRACE=5 -- s sem papel identificado antes de coletar sem o Avoid Murderer
+		local farm={visited=setmetatable({},{__mode="k"}),busy=false,serial=0,connections={},
+			container=nil,containers=nil,lastSearch=-math.huge,lastContainer=nil,
+			awaitNextRound=false,roundDeadChar=nil,roundKnown=nil,roundMapRemoved=false,roundPollAt=nil,
+			bag={types={},full={}},bagFull=false,guiFull=false,collision=setmetatable({},{__mode="k"}),states=nil}
 		function farm.disconnect(conn)
 			if conn then conn:Disconnect(); Connections[conn]=nil; farm.connections[conn]=nil end
 		end
@@ -35779,37 +36075,53 @@ G.onFirstVisit("murder", function()
 			if coin:IsA("BasePart") and farm.visiblePart(coin) then return coin end
 			return nil
 		end
-		-- Classificacao por sinais observaveis. O codigo Luraph do Aryze nao permite confirmar seu classificador.
-		function farm.currency(coin,container)
-			local function kind(value)
-				if type(value)~="string" then return nil end
-				local x=value:lower()
-				if x:find("ginger",1,true) then return "ginger" end
-				if x:find("snow",1,true) or x:find("winter",1,true) or x:find("christmas",1,true) or x:find("xmas",1,true) then return "snow" end
-				return nil
-			end
+		-- Tipo informado pelo proprio jogo (mesmo nome que o CoinCollected envia), quando existir.
+		function farm.coinType(coin)
 			local visual=coin:FindFirstChild("CoinVisual")
-			local detected=kind(coin.Name) or (visual and kind(visual.Name))
 			for _,obj in ipairs({coin,visual}) do
-				if obj and not detected then
-					for _,key in ipairs({"Currency","CoinType","Type","Event","EventType"}) do
-						detected=kind(obj:GetAttribute(key))
-						if detected then break end
-					end
+				for _,key in ipairs({"CoinID","CoinType","Currency"}) do
+					local value=obj:GetAttribute(key)
+					if type(value)=="string" and value~="" then return value end
 				end
 			end
-			if detected then return detected end
-			local map=container and container.Parent
-			return kind(map and map.Name) or "normal"
+			return nil
 		end
-		function farm.coinAllowed(coin,container)
-			local k=farm.currency(coin,container)
-			local snow=sheriffState.farmSnowcoin or sheriffState.farmSnowOnly
-			local ginger=sheriffState.farmGingerbread or sheriffState.farmGingerOnly
+		local function currencyKind(value)
+			if type(value)~="string" then return nil end
+			local x=value:lower()
+			if x:find("ginger",1,true) then return "ginger" end
+			if x:find("snow",1,true) or x:find("winter",1,true) or x:find("christmas",1,true) or x:find("xmas",1,true) then return "snow" end
+			return nil
+		end
+		-- Sem fallback pelo nome do mapa: um mapa natalino tambem tem moedas comuns.
+		function farm.currency(coin)
+			local visual=coin:FindFirstChild("CoinVisual")
+			return currencyKind(farm.coinType(coin)) or currencyKind(coin.Name) or (visual and currencyKind(visual.Name)) or "normal"
+		end
+		function farm.kindAllowed(kind)
 			if sheriffState.farmSnowOnly or sheriffState.farmGingerOnly then
-				return (sheriffState.farmSnowOnly and k=="snow") or (sheriffState.farmGingerOnly and k=="ginger")
+				return (sheriffState.farmSnowOnly and kind=="snow") or (sheriffState.farmGingerOnly and kind=="ginger") or false
 			end
-			return k=="normal" or (k=="snow" and snow) or (k=="ginger" and ginger)
+			return kind=="normal" or (kind=="snow" and sheriffState.farmSnowcoin==true) or (kind=="ginger" and sheriffState.farmGingerbread==true)
+		end
+		-- Uma moeda de um tipo cuja bolsa ja encheu nao rende nada: nao ir ate ela.
+		function farm.typeFull(coin)
+			local bag=farm.bag
+			if not next(bag.full) then return false end
+			local t=farm.coinType(coin)
+			if t and bag.types[t] then return bag.full[t]==true end
+			-- O CoinID existe e coincide com algum tipo da rodada: este tipo ainda nao foi informado, entao nao esta cheio.
+			if t and farm.idsMatch then return false end
+			local only
+			for name in pairs(bag.types) do
+				if only then return false end
+				only=name
+			end
+			return only~=nil and bag.full[only]==true
+		end
+		function farm.coinAllowed(coin,ignoreFull)
+			if not farm.kindAllowed(farm.currency(coin)) then return false end
+			return ignoreFull or not farm.typeFull(coin)
 		end
 		function farm.gunPart(drop)
 			if not drop or not drop:IsDescendantOf(Workspace) then return nil end
@@ -35844,14 +36156,16 @@ G.onFirstVisit("murder", function()
 			farm.gunDrop=farm.gunPart(drop) and drop or nil
 			return farm.gunAvailable(farm.gunDrop,now)
 		end
-		function farm.hasVisibleCoins(container)
+		function farm.hasCoins(container,ignoreFull)
 			if not container or not container:IsDescendantOf(Workspace) then return false end
-			for _,coin in ipairs(container:GetChildren()) do if farm.coinAllowed(coin,container) and farm.coinPart(coin) then return true end end
+			for _,coin in ipairs(container:GetChildren()) do
+				if farm.coinPart(coin) and farm.coinAllowed(coin,ignoreFull) then return true end
+			end
 			return false
 		end
-		function farm.getContainer(now)
+		function farm.getContainer(now,ignoreFull)
 			local container=farm.container
-			if container and container~=farm.blockedContainer and container:IsDescendantOf(Workspace) and farm.hasVisibleCoins(container) then return container end
+			if container and container:IsDescendantOf(Workspace) and farm.hasCoins(container,ignoreFull) then return container end
 			if now-farm.lastSearch<0.65 then return nil end
 			farm.lastSearch=now
 			local containers=farm.containers
@@ -35881,7 +36195,7 @@ G.onFirstVisit("murder", function()
 			for node in pairs(containers) do
 				if node.Name~="CoinContainer" or not node:IsDescendantOf(Workspace) then
 					containers[node]=nil
-				elseif node~=farm.blockedContainer and farm.hasVisibleCoins(node) then
+				elseif farm.hasCoins(node,ignoreFull) then
 					found=node; break
 				end
 			end
@@ -35902,11 +36216,35 @@ G.onFirstVisit("murder", function()
 			G.MM2FarmCollision=nil
 			if G.syncNoClipOwnership then G.syncNoClipOwnership() end
 		end
+		-- Estados do Humanoid que, durante o trajeto, faziam o avatar escalar, tropecar ou sentar.
+		local GUARDED_STATES={Enum.HumanoidStateType.Climbing,Enum.HumanoidStateType.FallingDown,Enum.HumanoidStateType.Ragdoll,Enum.HumanoidStateType.Seated}
+		local function restoreStates()
+			local saved=farm.states
+			farm.states=nil
+			if not (saved and saved.hum.Parent) then return end
+			for state,was in pairs(saved.list) do
+				pcall(function() saved.hum:SetStateEnabled(state,was) end)
+			end
+		end
+		local function guardStates(hum)
+			if farm.states and farm.states.hum==hum then return end
+			restoreStates()
+			local list={}
+			for _,state in ipairs(GUARDED_STATES) do
+				local ok,was=pcall(function() return hum:GetStateEnabled(state) end)
+				if ok then
+					list[state]=was
+					pcall(function() hum:SetStateEnabled(state,false) end)
+				end
+			end
+			farm.states={hum=hum,list=list}
+		end
 		function farm.stopMotion()
 			local motion=farm.motion
 			farm.motion=nil; farm.busy=false
 			farm.disconnect(farm.moveConn); farm.moveConn=nil
 			stopNoclip()
+			restoreStates()
 			if motion and motion.root and motion.root.Parent and LocalPlayer.Character==motion.char then
 				pcall(function()
 					motion.root.AssemblyLinearVelocity=Vector3.zero
@@ -35926,7 +36264,7 @@ G.onFirstVisit("murder", function()
 			farm.clipRemoving=farm.connect(char.DescendantRemoving,function(part) parts[part]=nil end)
 			for _,part in ipairs(char:GetDescendants()) do added(part) end
 			local function apply()
-				if Destroyed or farm.awaitNextRound or not farm.noclip or not sheriffState.autoFarm or LocalPlayer.Character~=char then return end
+				if Destroyed or not farm.noclip or not sheriffState.autoFarm or LocalPlayer.Character~=char then return end
 				for part in pairs(parts) do
 					if part:IsDescendantOf(char) and part.CanCollide then
 						farm.collision[part]=true; part.CanCollide=false
@@ -35937,62 +36275,39 @@ G.onFirstVisit("murder", function()
 			farm.physicsConn=farm.connect(RunService.Stepped,apply)
 		end
 		function farm.resetBag()
-			local old=farm.bag
-			farm.suppressFull=farm.bagFull or farm.suppressFull
-			farm.bag={capacity=old.capacity or 40,capacityKnown=old.capacityKnown==true,progress=0,confirmed=0,estimated=0,count=nil,baseline=0}
-			farm.bagFull=false; farm.blockedContainer=nil; farm.blockedEmpty=false; farm.resetAt=nil; farm.resetWarned=nil
-			farm.requestReset=nil; farm.resetAttempts=nil; farm.nextResetRetry=nil
-			farm.lobbyReturnTarget=nil; farm.returnAttempts=nil; farm.nextReturnCheck=nil
-			farm.nextAt=nil; farm.pickCount=0; farm.breakAt=nil
+			farm.bag={types={},full={}}
+			farm.bagFull=false; farm.guiFull=false; farm.idsMatch=nil
+			farm.resetAt=nil; farm.resetAttempts=nil; farm.nextResetRetry=nil; farm.resetGiveUp=nil
+			farm.lobbyTarget=nil; farm.returnAttempts=nil; farm.nextReturnCheck=nil
+			farm.nextAt=nil
 			table.clear(farm.visited)
 		end
-		function farm.clock(now)
-			local st=farm.stats
-			if st.lastClock then st.seconds=st.seconds+math.max(0,now-st.lastClock) end
-			st.lastClock=now
-		end
-		function farm.stop(reason)
-			if farm.stats.lastClock then farm.clock(os.clock()) end
-			farm.stats.lastClock=nil
-			sheriffState.autoFarm=false; farm.serial=farm.serial+1
+		-- Desliga o worker sem mexer no estado salvo do toggle (usado ao descarregar o hub).
+		function farm.halt()
+			farm.serial=farm.serial+1
 			farm.awaitNextRound=false; farm.roundDeadChar=nil; farm.roundMapRemoved=false
-			farm.roundKnownContainers=nil; farm.roundPollAt=nil; farm.pausedAt=nil
+			farm.roundKnown=nil; farm.roundPollAt=nil
 			farm.threatCache=nil; farm.threatScanAt=nil; farm.threatIdentified=nil
 			farm.stopMotion()
 			local worker=farm.worker; farm.worker=nil
 			if worker then G.cancel(worker) end
 			for conn in pairs(farm.connections) do farm.disconnect(conn) end
 			farm.remote,farm.remoteConn,farm.deathConn,farm.humConn=nil,nil,nil,nil
-			farm.origin,farm.originChar=nil,nil
-			farm.respawning,farm.resumeAt,farm.removing,farm.resetting=nil,nil,nil,nil
-			farm.requestReset=nil; farm.resetAttempts=nil; farm.nextResetRetry=nil
-			farm.lobbyReturnTarget=nil; farm.returnAttempts=nil; farm.nextReturnCheck=nil
-			farm.gui,farm.guiRoot,farm.guiLabels,farm.fullIcon=nil,nil,nil,nil
-			farm.deadChar=nil; farm.container=nil;farm.containers=nil; sheriffState.farmShotRequested=nil
+			farm.removing,farm.killing=nil,nil
+			farm.guiRoot=nil; farm.container=nil; farm.containers=nil; farm.lastContainer=nil; farm.roundContainer=nil
+			sheriffState.farmShotRequested=nil
+			farm.resetBag()
+		end
+		-- So o jogador desliga o Auto Farm; morte, bolsa cheia e erros apenas pausam.
+		function farm.stop()
+			sheriffState.autoFarm=false
+			farm.halt()
 			if not Destroyed then
 				if farm.setToggle then farm.setToggle(false) end
-
 				if scheduleSave then scheduleSave() end
 			end
-			if reason and not Destroyed then pcall(toast,reason,C.Warn) end
 		end
-		function farm.checkLimits()
-			if not sheriffState.autoFarm or not sheriffState.farmAutoStop then return false end
-			local st=farm.stats
-			local confirmed=st.confirmed-(farm.runCoins or st.confirmed)
-			local bagCounterFresh=farm.bag.count~=nil and os.clock()-(farm.bag.lastSignal or -math.huge)<2.5
-			local localEstimate=bagCounterFresh and 0 or math.max(0,(farm.localCredits or 0)-(farm.runLocalCredits or 0))
-			if sheriffState.farmGoal>0 and math.max(confirmed,localEstimate)>=sheriffState.farmGoal then
-				farm.stop("Farm Goal: meta de moedas atingida."); return true
-			end
-			if sheriffState.farmTime>0 and not farm.awaitNextRound and farm.runStarted and os.clock()-farm.runStarted>=sheriffState.farmTime*60 then
-				farm.stop("Farm Time: tempo encerrado."); return true
-			end
-			return false
-		end
-		-- Movimento proprio baseado no que foi OBSERVADO do Aryze: ~24 studs/s fisicos
-		-- com WalkSpeed=16. Nao e copia do algoritmo interno ofuscado.
-		-- Evita escolher alvos e atravessar rotas no alcance horizontal do Murderer.
+		-- Desvio do Murderer: evita alvos e rotas no alcance horizontal dele.
 		-- A consulta de papeis e mantida pelo refreshShotData ja existente.
 		local MURDER_PATH_CLEARANCE=65
 		local MURDER_ESCAPE_DISTANCE=53
@@ -36023,13 +36338,12 @@ G.onFirstVisit("murder", function()
 					if plr~=LocalPlayer then
 						local info=shotUtil.data[plr.Name]
 						local murderer=info and info.Role=="Murderer"
-						if murderer then identified=true end
+						local armed=hasToolNamed(plr,"Knife")
+						if murderer or armed then identified=true end
 						local char=plr.Character
 						local hum=char and char:FindFirstChildOfClass("Humanoid")
 						local root=char and char:FindFirstChild("HumanoidRootPart")
 						local dead=info and (info.Dead==true or info.Killed==true)
-						local armed=hasToolNamed(plr,"Knife")
-						if armed then identified=true end
 						if (murderer or armed) and not dead and hum and hum.Health>0
 							and root and root:IsA("BasePart") and root:IsDescendantOf(Workspace) then
 							threats[#threats+1]=root
@@ -36037,6 +36351,8 @@ G.onFirstVisit("murder", function()
 					end
 				end
 			end
+			-- Sem papel identificado, espera alguns segundos antes de coletar sem o desvio.
+			if not identified and now-(farm.roundSince or now)>=FARM_IDENTIFY_GRACE then identified=true end
 			farm.threatCache=threats; farm.threatIdentified=identified
 			return threats,identified
 		end
@@ -36066,7 +36382,7 @@ G.onFirstVisit("murder", function()
 		function farm.murderRouteClear(from,to,now)
 			if not sheriffState.farmAvoidMurder then return true end
 			local threats,identified=farm.murderThreats(now)
-			if not identified then return false end -- Sem papel identificado: nao sair coletando as cegas.
+			if not identified then return false end
 			for _,root in ipairs(threats) do
 				if root and root:IsDescendantOf(Workspace) then
 					local at,ahead=murderPredicted(root)
@@ -36078,7 +36394,55 @@ G.onFirstVisit("murder", function()
 			end
 			return true
 		end
-		function farm.escapeMurder(char,root,enemyPos,now)
+		-- Movimento Fast: a cada Heartbeat o HumanoidRootPart avanca em linha reta ate o alvo,
+		-- no maximo farmSpeed*dt studs, com colisao desligada e escalada/queda bloqueadas.
+		-- Por CFrame, sem depender de atrito, gravidade ou do controlador do Humanoid.
+		function farm.beginMotion(char,hum,root,dest,target,kind,now)
+			if kind~="escape" and not farm.murderRouteClear(root.Position,dest,now) then return false end
+			if root.Anchored then
+				if not farm.anchoredWarned then farm.anchoredWarned=true; pcall(toast,"Farm: avatar ancorado; aguardando.",C.Warn) end
+				return false
+			end
+			farm.anchoredWarned=false
+			if dest.X~=dest.X or dest.Y~=dest.Y or dest.Z~=dest.Z or dest.Y<Workspace.FallenPartsDestroyHeight+5 then return false end
+			farm.stopMotion()
+			local speed=clampSpeed(sheriffState.farmSpeed)
+			local distance=(dest-root.Position).Magnitude
+			local motion={char=char,hum=hum,root=root,target=target,dest=dest,kind=kind,started=now,
+				deadline=now+math.clamp(distance/speed*1.6+3,3,60),expected=root.Position,corrections=0}
+			farm.motion=motion; farm.busy=true
+			farm.enableNoclip(char)
+			guardStates(hum)
+			farm.moveConn=farm.connect(RunService.Heartbeat,function(dt)
+				if Destroyed or farm.awaitNextRound or not sheriffState.autoFarm or farm.motion~=motion or not root.Parent or LocalPlayer.Character~=char then return end
+				local t=os.clock()
+				if motion.kind~="escape" and not motion.reached and not farm.murderRouteClear(root.Position,motion.dest,t) then
+					farm.stopMotion(); farm.nextAt=t+0.1; return
+				end
+				if t>=motion.deadline then motion.failed=true; return end
+				local pos=root.Position
+				if (pos-motion.expected).Magnitude>FARM_CORRECTION then
+					motion.corrections=motion.corrections+1
+					if motion.corrections>=3 then motion.failed=true; return end
+				end
+				local delta=motion.dest-pos
+				local remaining=delta.Magnitude
+				local step=clampSpeed(sheriffState.farmSpeed)*math.clamp(dt,0,0.1)
+				local nextPos=remaining<=step and motion.dest or pos+delta.Unit*step
+				local flat=Vector3.new(delta.X,0,delta.Z)
+				local cf=flat.Magnitude>0.05 and CFrame.lookAt(nextPos,nextPos+flat) or CFrame.new(nextPos)*root.CFrame.Rotation
+				local ok=pcall(function()
+					root.CFrame=cf
+					root.AssemblyLinearVelocity=Vector3.zero
+					root.AssemblyAngularVelocity=Vector3.zero
+				end)
+				if not ok then motion.failed=true; return end
+				motion.expected=nextPos
+				if (motion.dest-nextPos).Magnitude<=FARM_ARRIVE then motion.reached=true end
+			end)
+			return true
+		end
+		function farm.escapeMurder(char,hum,root,enemyPos,now)
 			if farm.motion and farm.motion.kind=="escape" then return true end
 			local away=Vector3.new(root.Position.X-enemyPos.X,0,root.Position.Z-enemyPos.Z)
 			if away.Magnitude<0.5 then
@@ -36090,7 +36454,7 @@ G.onFirstVisit("murder", function()
 			local destination=root.Position+direction*58
 			local container=farm.container or farm.lastContainer
 			local bestDist
-			-- Preferir uma posicao existente no mapa, em vez de fugir para fora dele.
+			-- Preferir uma posicao existente no mapa (uma moeda), em vez de fugir para fora dele.
 			if container and container:IsDescendantOf(Workspace) then
 				for _,coin in ipairs(container:GetChildren()) do
 					local part=farm.coinPart(coin)
@@ -36106,78 +36470,7 @@ G.onFirstVisit("murder", function()
 					end
 				end
 			end
-			return farm.beginMotion(char,root,CFrame.new(destination),nil,now,false,"escape")
-		end
-		function farm.motionSpeed(m)
-			if m.kind=="escape" then return math.max(45,clampSpeed(sheriffState.farmFastSpeed)) end
-			if m.returning then return clampSpeed(sheriffState.farmSpeed) end
-			if m.mode=="Under Map" then return clampSpeed(sheriffState.farmTeleportSpeed) end
-			return clampSpeed(sheriffState.farmFastSpeed)
-		end
-		function farm.beginMotion(char,root,pos,coin,now,returning,kind)
-			if kind~="escape" and not farm.murderRouteClear(root.Position,pos.Position,now) then return false end
-			if root.Anchored then
-				if not farm.anchoredWarned then farm.anchoredWarned=true; pcall(toast,"Farm: avatar ancorado; aguardando.",C.Warn) end
-				return false
-			end
-			farm.anchoredWarned=false
-			farm.stopMotion()
-			local from=root.Position
-			local dest=pos.Position
-			local mode=(returning or kind=="escape") and "Fast" or sheriffState.farmMode
-			local speed=kind=="escape" and math.max(45,clampSpeed(sheriffState.farmFastSpeed))
-				or (mode=="Under Map" and clampSpeed(sheriffState.farmTeleportSpeed) or (returning and clampSpeed(sheriffState.farmSpeed) or clampSpeed(sheriffState.farmFastSpeed)))
-			local motion={mode=mode,char=char,root=root,coin=coin,dest=dest,started=now,
-				deadline=now+math.clamp((dest-from).Magnitude/math.max(speed,1)*3+8,8,90),
-				returning=returning,kind=kind,confirmedAtStart=farm.bag.confirmed,lastPosition=from,lastProgress=now}
-			if mode=="Under Map" then
-				local floor=Workspace.FallenPartsDestroyHeight
-				local low=math.max(floor+35,math.min(from.Y,dest.Y)-14)
-				if low<math.min(from.Y,dest.Y)-3 then
-					motion.phase="descend"
-					motion.low=low
-					else
-						motion.mode="Fast" -- Evitar cair no FallenPartsDestroyHeight em mapas baixos.
-				end
-			end
-			farm.motion=motion; farm.busy=true
-			farm.enableNoclip(char)
-			local last=now
-			farm.moveConn=farm.connect(RunService.Heartbeat,function(dt)
-				if Destroyed or farm.awaitNextRound or not sheriffState.autoFarm or farm.motion~=motion or root.Parent==nil or LocalPlayer.Character~=char then return end
-				local t=os.clock()
-				-- Interromper no proprio Heartbeat se o Murderer entrar no trajeto.
-				if motion.kind~="escape" and not farm.murderRouteClear(root.Position,motion.dest,t) then
-					farm.stopMotion(); farm.nextAt=t+0.1; return
-				end
-				if t>=motion.deadline then motion.failed=true; return end
-				local goal=motion.dest
-				if motion.phase=="descend" then goal=Vector3.new(from.X,motion.low,from.Z)
-				elseif motion.phase=="cross" then goal=Vector3.new(motion.dest.X,motion.low,motion.dest.Z) end
-				local delta=goal-root.Position
-				local distance=delta.Magnitude
-				local s=farm.motionSpeed(motion)
-				if distance<=math.max(1.2,s*math.clamp(dt,0,0.08)*1.25) then
-					if motion.phase=="descend" then motion.phase="cross"; motion.lastPosition=root.Position; motion.lastProgress=t
-					elseif motion.phase=="cross" then motion.phase="ascend"; motion.lastPosition=root.Position; motion.lastProgress=t
-					else
-						root.AssemblyLinearVelocity=Vector3.zero
-						motion.finished=true; motion.reached=true
-					end
-					return
-				end
-				local elapsed=t-last; last=t
-				if (root.Position-motion.lastPosition).Magnitude>=0.85 then
-					motion.lastPosition=root.Position; motion.lastProgress=t
-				elseif t-motion.lastProgress>2.2 then
-					motion.failed=true; return
-				end
-				if elapsed>0.2 then motion.lastProgress=t end -- loading de frame: nao confundir com obstrucao
-				-- Atualiza continuamente a velocidade, sem aumentar o Humanoid.WalkSpeed.
-				local ok=pcall(function() root.AssemblyLinearVelocity=delta.Unit*s end)
-				if not ok then motion.failed=true end
-			end)
-			return true
+			return farm.beginMotion(char,hum,root,destination,nil,"escape",now)
 		end
 		function farm.lobbyCFrame()
 			local candidate=farm.lobbySpawn
@@ -36193,190 +36486,226 @@ G.onFirstVisit("murder", function()
 			end
 			if candidate then return candidate.CFrame*CFrame.new(0,4,0) end
 		end
-		function farm.snapshotRoundContainers()
-			local known={}
-			local function add(node)
-				if node and node.Name=="CoinContainer" and node:IsDescendantOf(Workspace) then known[node]=true end
-			end
-			add(farm.container); add(farm.lastContainer); add(farm.blockedContainer)
-			for node in pairs(farm.containers or {}) do add(node) end
-			add(Workspace:FindFirstChild("CoinContainer",true))
-			return known
+		function farm.inLobby(root)
+			local lobby=farm.lobbyCFrame()
+			return lobby~=nil and (root.Position-lobby.Position).Magnitude<FARM_LOBBY_RADIUS
 		end
 		function farm.nearRoundCoins(root,container)
 			for _,coin in ipairs(container:GetChildren()) do
 				local part=farm.coinPart(coin)
-				if part and (part.Position-root.Position).Magnitude<=220 then return true end
+				if part and (part.Position-root.Position).Magnitude<=FARM_ROUND_RADIUS then return true end
 			end
 			return false
 		end
+		-- So o mapa em que o avatar realmente coletou conta como "partida atual". Um mapa novo
+		-- carregado enquanto o avatar esta no lobby nao entra aqui e libera a retomada.
+		function farm.snapshotRoundContainers()
+			local known={}
+			local node=farm.roundContainer
+			if node and node.Name=="CoinContainer" and node:IsDescendantOf(Workspace) then known[node]=true end
+			return known
+		end
+		-- Bolsa cheia, morte ou reset: para tudo e espera no lobby ate a proxima partida.
 		function farm.pauseUntilNextRound(deadChar)
 			if farm.awaitNextRound then
 				if deadChar then farm.roundDeadChar=deadChar end
 				return
 			end
-			farm.roundKnownContainers=farm.snapshotRoundContainers()
+			farm.roundKnown=farm.snapshotRoundContainers()
 			farm.roundDeadChar=deadChar; farm.roundMapRemoved=false
 			farm.awaitNextRound=true; farm.roundPollAt=nil
-			farm.pausedAt=os.clock(); farm.stats.lastClock=nil
 			farm.stopMotion()
+		end
+		-- Confirma o retorno ao lobby feito pelo "Voltar"; o servidor pode corrigir o CFrame.
+		function farm.checkLobbyReturn(root,now)
+			local target=farm.lobbyTarget
+			if not (target and farm.nextReturnCheck and now>=farm.nextReturnCheck) then return end
+			if (root.Position-target.Position).Magnitude<=10 then farm.lobbyTarget=nil; return end
+			if (farm.returnAttempts or 0)<3 then
+				farm.returnAttempts=(farm.returnAttempts or 0)+1
+				pcall(function() root.CFrame=target; root.AssemblyLinearVelocity=Vector3.zero end)
+				farm.nextReturnCheck=now+1.2
+			else
+				farm.lobbyTarget=nil
+				pcall(toast,"Farm: servidor impediu o retorno ao lobby; aguardando a próxima partida.",C.Warn)
+			end
 		end
 		function farm.resumeOnNewRound(now)
 			if not farm.awaitNextRound then return true end
 			if now<(farm.roundPollAt or 0) then return false end
 			farm.roundPollAt=now+0.35
-			local char,hum,root=farm.live()
+			local char,_,root=farm.live()
 			if not char or char==farm.roundDeadChar then return false end
-			-- Um retorno ao lobby ja iniciado pode precisar de confirmacao do servidor.
-			if farm.bagFull and farm.lobbyReturnTarget and farm.nextReturnCheck and now>=farm.nextReturnCheck then
-				local target=farm.lobbyReturnTarget
-				if (root.Position-target.Position).Magnitude>10 then
-					if (farm.returnAttempts or 0)<3 then
-						farm.returnAttempts=(farm.returnAttempts or 0)+1
-						pcall(function() root.CFrame=target; root.AssemblyLinearVelocity=Vector3.zero end)
-						farm.nextReturnCheck=now+1.2
-					else
-						farm.lobbyReturnTarget=nil
-						pcall(toast,"Farm: servidor impediu o retorno ao lobby.",C.Warn)
-					end
-				else
-					farm.lobbyReturnTarget=nil
-				end
-			end
-
-			-- O respawn no lobby nao autoriza voltar a tocar nas moedas da rodada anterior.
-			local lobby=farm.lobbyCFrame()
-			local lobbyDistance=lobby and (root.Position-lobby.Position).Magnitude
-			if lobbyDistance and lobbyDistance<65 then return false end
-			local known=farm.roundKnownContainers or {}
-			if next(known) then
+			farm.checkLobbyReturn(root,now)
+			if farm.inLobby(root) then return false end
+			local known=farm.roundKnown or {}
+			if next(known) and not farm.roundMapRemoved then
 				local oldMapVisible=false
 				for node in pairs(known) do
 					if node:IsDescendantOf(Workspace) then oldMapVisible=true; break end
 				end
 				if not oldMapVisible then farm.roundMapRemoved=true end
 			end
-			local container=farm.getContainer(now)
-			if not container or not farm.hasVisibleCoins(container) then return false end
-			local differentMap=not known[container]
-			if not differentMap and not farm.roundMapRemoved then return false end
-			-- Mesmo com o novo mapa carregado, o avatar precisa estar no mapa, nao no lobby.
+			-- A bolsa da partida anterior nao vale para o mapa novo: procurar ignorando tipos cheios.
+			local container=farm.getContainer(now,true)
+			if not container then return false end
+			if known[container] and not farm.roundMapRemoved then return false end
 			if not farm.nearRoundCoins(root,container) then return false end
-
-			if farm.pausedAt and farm.runStarted then
-				farm.runStarted=farm.runStarted+math.max(0,now-farm.pausedAt)
-			end
-			farm.pausedAt=nil; farm.stats.lastClock=now
 			farm.awaitNextRound=false; farm.roundDeadChar=nil; farm.roundMapRemoved=false
-			farm.roundKnownContainers=nil; farm.roundPollAt=nil
+			farm.roundKnown=nil; farm.roundPollAt=nil
 			farm.stopMotion(); farm.resetBag()
-			farm.container=container; farm.lastContainer=container
-			farm.origin=nil; farm.originChar=nil; farm.lastSearch=-math.huge
-			farm.lastGuiSearch=-math.huge
-			farm.respawning=sheriffState.farmPauseRespawn==true
-			farm.resumeAt=farm.respawning and now+3 or nil
-			farm.nextAt=now+0.1
+			farm.container=container; farm.lastContainer=container; farm.roundContainer=nil
+			farm.lastSearch=-math.huge; farm.lastGuiSearch=-math.huge
+			farm.roundSince=now; farm.threatCache=nil
+			farm.nextAt=now+0.5
 			return true
 		end
-		function farm.onBagFull(estimated)
-			if Destroyed or farm.awaitNextRound or farm.bagFull or not sheriffState.autoFarm then return end
-			farm.bagFull=true; farm.blockedContainer=farm.container or farm.lastContainer; farm.blockedEmpty=false
-			farm.stopMotion()
+		function farm.doReset(char,hum)
+			farm.resetAttempts=(farm.resetAttempts or 0)+1
+			farm.nextResetRetry=os.clock()+2.8
+			pcall(function() hum.Health=0 end)
+			pcall(function() hum:ChangeState(Enum.HumanoidStateType.Dead) end)
+			pcall(function() char:BreakJoints() end)
+		end
+		function farm.goLobby(root)
+			local lobby=farm.lobbyCFrame()
+			if not lobby then
+				pcall(toast,"Farm: spawn do lobby não encontrado; aguardando a próxima partida.",C.Warn)
+				return
+			end
+			farm.lobbyTarget=lobby; farm.returnAttempts=1
+			farm.nextReturnCheck=os.clock()+1
+			pcall(function() root.CFrame=lobby; root.AssemblyLinearVelocity=Vector3.zero end)
+		end
+		-- Depois das acoes de combate: Reset (aguarda a morte no step) ou Voltar ao lobby.
+		function farm.finishRound(wait)
+			if Destroyed or not sheriffState.autoFarm or farm.awaitNextRound then return end
+			local char,_,root=farm.live()
+			if not char then farm.pauseUntilNextRound(nil); return end
+			if sheriffState.farmReset then
+				farm.resetAt=os.clock()+(wait or 0); farm.resetAttempts=0; farm.nextResetRetry=farm.resetAt
+				farm.resetChar=char
+			else
+				farm.goLobby(root)
+				farm.pauseUntilNextRound(nil)
+			end
+		end
+		-- Kill All (Murderer): equipa a Knife, encosta atras de cada jogador vivo e golpeia.
+		-- Golpe: Tool:Activate + toque do Handle; reserva: arremesso pelo Events.KnifeThrown,
+		-- o mesmo remote que o Silent Aim Knife usa. Nao medido nesta build.
+		function farm.killAll()
+			if farm.killing then return end
 			local char,hum,root=farm.live()
-			if not char then return end
-			local shooting=sheriffState.farmShootFull==true and hasToolNamed(LocalPlayer,"Gun")
-			if shooting then
+			if not char then farm.finishRound(0); return end
+			farm.killing=true
+			local serial=farm.serial
+			G.spawn(function()
+				local deadline=os.clock()+20
+				local function valid()
+					return not Destroyed and sheriffState.autoFarm==true and farm.serial==serial and not farm.awaitNextRound
+						and LocalPlayer.Character==char and hum.Parent~=nil and hum.Health>0 and root.Parent~=nil
+				end
+				local function knifeTool()
+					local tool=char:FindFirstChild("Knife")
+					if tool and tool:IsA("Tool") then return tool end
+					local backpack=LocalPlayer:FindFirstChildOfClass("Backpack")
+					tool=backpack and backpack:FindFirstChild("Knife")
+					if tool and tool:IsA("Tool") then
+						pcall(function() hum:EquipTool(tool) end)
+						return tool
+					end
+				end
+				local function targets()
+					local list={}
+					for _,plr in ipairs(Players:GetPlayers()) do
+						if plr~=LocalPlayer then
+							local c=plr.Character
+							local h=c and c:FindFirstChildOfClass("Humanoid")
+							local r=c and c:FindFirstChild("HumanoidRootPart")
+							local info=shotUtil.data[plr.Name]
+							local out=info and (info.Dead==true or info.Killed==true)
+							if h and h.Health>0 and r and r:IsA("BasePart") and r:IsDescendantOf(Workspace) and not out
+								and not farm.inLobby(r) then
+								list[#list+1]={hum=h,root=r}
+							end
+						end
+					end
+					return list
+				end
+				local ok,err=pcall(function()
+					while valid() and os.clock()<deadline do
+						local list=targets()
+						if #list==0 then break end
+						for _,t in ipairs(list) do
+							if not valid() or os.clock()>=deadline then break end
+							local tool=knifeTool()
+							if not tool then break end
+							local untilAt=os.clock()+1.2
+							while valid() and t.hum.Parent and t.hum.Health>0 and t.root.Parent and os.clock()<untilAt do
+								local behind=(t.root.CFrame*CFrame.new(0,0,2.5)).Position
+								pcall(function()
+									root.CFrame=CFrame.lookAt(behind,Vector3.new(t.root.Position.X,behind.Y,t.root.Position.Z))
+									root.AssemblyLinearVelocity=Vector3.zero
+								end)
+								if tool.Parent==char then
+									pcall(function() tool:Activate() end)
+									local handle=tool:FindFirstChild("Handle")
+									if handle and handle:IsA("BasePart") and type(firetouchinterest)=="function" then
+										for _,part in ipairs({t.root,t.root.Parent and t.root.Parent:FindFirstChild("Head")}) do
+											if part and part:IsA("BasePart") then
+												pcall(function() firetouchinterest(handle,part,0); firetouchinterest(handle,part,1) end)
+											end
+										end
+									end
+								end
+								task.wait(0.15)
+							end
+							if valid() and t.hum.Parent and t.hum.Health>0 and tool.Parent==char then
+								local events=tool:FindFirstChild("Events")
+								local remote=events and events:FindFirstChild("KnifeThrown")
+								if remote and remote:IsA("RemoteEvent") then
+									pcall(function() remote:FireServer(CFrame.new(root.Position),CFrame.new(t.root.Position)) end)
+									task.wait(0.6)
+								end
+							end
+						end
+						task.wait(0.1)
+					end
+				end)
+				if not ok then warn("[SillyHub / Farm] Kill All: "..tostring(err)) end
+				farm.killing=nil
+				if Destroyed or farm.serial~=serial or not sheriffState.autoFarm or farm.awaitNextRound then return end
+				-- Rodada nao terminou (jogadores restantes fora de alcance): segue para Reset/Voltar.
+				farm.finishRound(0)
+			end)
+		end
+		function farm.onBagFull()
+			if Destroyed or farm.awaitNextRound or farm.bagFull or not sheriffState.autoFarm then return end
+			farm.bagFull=true
+			farm.stopMotion()
+			if not farm.live() then farm.pauseUntilNextRound(nil); return end
+			local wait=0
+			if sheriffState.farmShootFull==true and hasToolNamed(LocalPlayer,"Gun") then
 				sheriffState.farmShotRequested=true
 				equipSheriffGun() -- Mesmo algoritmo do botao Shoot Murder do SillyHub.
 				G.delay(3,function() sheriffState.farmShotRequested=nil end)
+				wait=1.6
 			end
-			if sheriffState.farmReset then
-				farm.resetAt=os.clock(); farm.resetWarned=false; farm.resetting=true
-				farm.resetAttempts=0; farm.nextResetRetry=nil
-				if estimated then pcall(toast,"Farm: bolsa possivelmente cheia; tentando Reset.",C.Warn) end
-				local function reset()
-					if Destroyed or farm.awaitNextRound or not sheriffState.autoFarm or LocalPlayer.Character~=char or not farm.bagFull then return end
-					farm.resetAttempts=farm.resetAttempts+1
-					farm.nextResetRetry=os.clock()+2.8
-					pcall(function() hum.Health=0 end)
-					pcall(function() hum:ChangeState(Enum.HumanoidStateType.Dead) end)
-					pcall(function() char:BreakJoints() end)
-				end
-				farm.requestReset=reset
-				if shooting then G.delay(1.6,reset) else reset() end
-			else
-				local lobby=farm.lobbyCFrame()
-				if lobby then
-					-- Um lobby identificado recebe retorno direto. O servidor pode corrigir
-					-- o CFrame; verificar no proximo step em vez de fingir sucesso.
-					farm.lobbyReturnTarget=lobby; farm.returnAttempts=1
-					farm.nextReturnCheck=os.clock()+1
-					pcall(function() root.CFrame=lobby; root.AssemblyLinearVelocity=Vector3.zero end)
-				elseif farm.origin and farm.originChar==char then
-					farm.beginMotion(char,root,farm.origin,nil,os.clock(),true)
-				else
-					pcall(toast,"Farm: spawn do lobby não encontrado.",C.Warn)
-				end
+			if sheriffState.farmKillAll==true and hasToolNamed(LocalPlayer,"Knife") then
+				farm.killAll()
+				return
 			end
+			farm.finishRound(wait)
 		end
-		function farm.credit()
-			-- Uma moeda que desaparece pode ter sido coletada por outro jogador ou descarregada por streaming.
-			-- Estatistica e metas somente com contagem confirmada pela interface/remoto.
+		function farm.observeType(kind,current,capacity)
+			if farm.awaitNextRound or type(current)~="number" or current~=current or current<0 or current>1000 then return end
+			if type(kind)~="string" or kind=="" then kind="Coin" end
 			local bag=farm.bag
-			if bag.confirmed>bag.progress then
-				farm.stats.coins=farm.stats.coins+bag.confirmed-bag.progress
-				bag.progress=bag.confirmed
-			end
-		end
-		function farm.observe(current,capacity,fromEvent)
-			if not sheriffState.autoFarm or farm.awaitNextRound or type(current)~="number" or current~=current or current%1~=0 or current<0 or current>1000 then return end
-			local bag=farm.bag
-			if type(capacity)=="number" and capacity%1==0 and capacity>=current and capacity>=1 and capacity<=1000 then
-				bag.capacity=capacity; bag.capacityKnown=true
-			end
-			if current>bag.capacity then
-				if not bag.capacityKnown and current<=50 then bag.capacity=50 else return end
-			end
-			local previous=bag.count
-			if previous and current<previous then
-				-- O contador diminuiu: provavelmente uma nova rodada, nao uma coleta negativa.
-				-- Nao reiniciar com pequenas regressões temporarias do GUI durante a rodada.
-				if current<=3 and (farm.bagFull or farm.respawning or previous>=10 or (bag.lastSignal and os.clock()-bag.lastSignal>1.5)) then
-					farm.stopMotion(); farm.resetBag(); bag=farm.bag; previous=nil
-				else return end
-			end
-			if farm.bagFull and current<bag.capacity then return end
-			local beforeConfirmed=bag.confirmed
-			if previous==nil then
-				local baseline=math.max(0,current-(fromEvent and 1 or 0))
-				bag.baseline=baseline
-				bag.confirmed=math.max(bag.confirmed,current-baseline)
-			else
-				bag.confirmed=bag.confirmed+current-previous
-			end
-			farm.stats.confirmed=farm.stats.confirmed+math.max(0,bag.confirmed-beforeConfirmed)
-			bag.count=current
-			bag.estimated=math.max(bag.estimated or 0,current)
-			if previous~=current then bag.lastSignal=os.clock() end
-			if fromEvent then bag.lastRemote=os.clock(); bag.lastSignal=bag.lastRemote end
-			farm.credit()
-			if farm.checkLimits() then return end
-			if bag.capacityKnown and current>=bag.capacity then farm.onBagFull(false) end
-		end
-		function farm.creditLocalContact(m,now)
-			-- Estimativa de contingencia: somente uma moeda que desapareceu
-			-- depois de o avatar aproximar-se de fato do alvo.
-			-- Nao soma ao total confirmado ou as metas do usuario.
-			if m.kind=="gun" or m.returning or m.contactCredited then return end
-			if not m.root or not m.root.Parent or (m.root.Position-m.dest).Magnitude>5 then return end
-			m.contactCredited=true
-			farm.localCredits=(farm.localCredits or 0)+1
-			local bag=farm.bag
-			bag.estimated=math.max(bag.estimated or 0,bag.count or 0)+1
-			local knownRecently=bag.count~=nil and now-(bag.lastSignal or -math.huge)<2.5
-			if not knownRecently and bag.estimated>=bag.capacity then
-				farm.onBagFull(true)
-			end
+			local prev=bag.types[kind]
+			if type(capacity)~="number" or capacity~=capacity or capacity<1 or capacity>1000 then capacity=prev and prev.capacity or nil end
+			bag.types[kind]={current=current,capacity=capacity}
+			bag.full[kind]=(capacity~=nil and current>=capacity) or nil
+			farm.remoteSeen=os.clock()
 		end
 		function farm.bindRemote(now)
 			if farm.remote and farm.remote.Parent and farm.remoteConn then return end
@@ -36384,14 +36713,16 @@ G.onFirstVisit("murder", function()
 			farm.lastRemoteSearch=now
 			farm.disconnect(farm.remoteConn); farm.remoteConn=nil; farm.remote=nil
 			local rs=game:GetService("ReplicatedStorage")
-			local r=rs:FindFirstChild("CoinCollected",true)
+			local remotes=rs:FindFirstChild("Remotes")
+			local gameplay=remotes and remotes:FindFirstChild("Gameplay")
+			local r=(gameplay and gameplay:FindFirstChild("CoinCollected")) or rs:FindFirstChild("CoinCollected",true)
 			if not (r and r:IsA("RemoteEvent")) then return end
 			farm.remote=r
 			farm.remoteConn=farm.connect(r.OnClientEvent,function(a,b,c)
-
-				if type(b)=="number" and type(c)=="number" then farm.observe(b,c,true)
-				elseif type(a)=="number" and type(b)=="number" and c==nil then farm.observe(a,b,true)
-				elseif type(a)=="string" and type(b)=="number" and c==nil then farm.observe(b,nil,true) end
+				if Destroyed or not sheriffState.autoFarm then return end
+				if type(b)=="number" and type(c)=="number" then farm.observeType(a,b,c)
+				elseif type(a)=="number" and type(b)=="number" and c==nil then farm.observeType(nil,a,b)
+				elseif type(a)=="string" and type(b)=="number" and c==nil then farm.observeType(a,b,nil) end
 			end)
 		end
 		function farm.guiVisible(node)
@@ -36402,65 +36733,62 @@ G.onFirstVisit("murder", function()
 			end
 			return true
 		end
+		-- CoinBags.Container.<tipo>: o icone Full visivel marca aquele tipo como cheio.
 		function farm.readGui(now)
 			local pg=LocalPlayer:FindFirstChild("PlayerGui")
 			if not pg then return end
-			if pg~=farm.gui or now-(farm.lastGuiSearch or -math.huge)>=1.5 then
-				farm.gui=pg; farm.lastGuiSearch=now
+			if not (farm.guiRoot and farm.guiRoot:IsDescendantOf(pg)) then
+				if now-(farm.lastGuiSearch or -math.huge)<1.5 then return end
+				farm.lastGuiSearch=now
 				farm.guiRoot=pg:FindFirstChild("CoinBags",true) or pg:FindFirstChild("CoinBag",true)
-				farm.fullIcon=pg:FindFirstChild("FullBagIcon",true)
-				if not farm.guiRoot and farm.fullIcon then farm.guiRoot=farm.fullIcon.Parent end
-				farm.guiLabels={}
-				if farm.guiRoot then
-					for _,item in ipairs(farm.guiRoot:GetDescendants()) do
-						if item:IsA("TextLabel") or item:IsA("TextButton") then table.insert(farm.guiLabels,item) end
-						if not farm.fullIcon and (item.Name=="Full" or item.Name=="FullBagIcon") and item:IsA("GuiObject") then farm.fullIcon=item end
+				if not farm.guiRoot then return end
+			end
+			-- Logo apos a partida comecar o GUI ainda pode mostrar a bolsa anterior.
+			if now-(farm.roundSince or -math.huge)<3 then return end
+			local holder=farm.guiRoot:FindFirstChild("Container") or farm.guiRoot
+			local anyFull=false
+			for _,frame in ipairs(holder:GetChildren()) do
+				if frame:IsA("GuiObject") and farm.guiVisible(frame) then
+					local icon=frame:FindFirstChild("Full",true) or frame:FindFirstChild("FullBagIcon",true)
+					if icon and icon:IsA("GuiObject") and farm.guiVisible(icon) then
+						local label=frame:FindFirstChild("Coins",true)
+						local count=label and (label:IsA("TextLabel") or label:IsA("TextButton")) and tonumber(label.Text:match("%d+")) or nil
+						if count==nil or count>0 then
+							anyFull=true
+							local name=frame.Name
+							-- Sem CoinCollected nesta sessao, o GUI informa o tipo e a lotacao.
+							if not farm.bag.types[name] then farm.bag.types[name]={current=count,capacity=count} end
+							farm.bag.full[name]=true
+						end
 					end
 				end
 			end
-			local icon=farm.fullIcon
-			local full=icon and icon:IsDescendantOf(pg) and icon:IsA("GuiObject") and farm.guiVisible(icon)
-			local count,capacity
-			for _,label in ipairs(farm.guiLabels or {}) do
-				if label:IsDescendantOf(pg) and farm.guiVisible(label) then
-					local a,b=label.Text:match("^%s*(%d+)%s*/%s*(%d+)%s*$")
-					a,b=tonumber(a),tonumber(b)
-					if a and b and b>0 and b<=1000 and a<=b then count,capacity=a,b; break end
-
-					local name=label.Name:lower():gsub("[^%w]","")
-					if count==nil and (name=="coincount" or name=="coinamount" or name=="bagcount" or name=="currentcoins" or name=="coins") then
-						local n=tonumber(label.Text:match("^%s*(%d+)%s*$"))
-						if n and n<=50 then count=n end -- 40/50 dependem do Elite; nao inventar capacidade.
-					end
-					if name=="coins" and label.Text:lower():find("full",1,true) then full=true end
+			farm.guiFull=anyFull
+		end
+		-- Bolsa cheia quando algum tipo encheu e nao resta moeda permitida de tipo nao cheio.
+		function farm.checkFull(container)
+			if farm.bagFull then return true end
+			if not next(farm.bag.full) then return false end
+			-- Sem mapa da partida (fim de rodada) nao ha o que resetar.
+			if not (container and container:IsDescendantOf(Workspace)) then return false end
+			farm.idsMatch=nil
+			if container then
+				for _,coin in ipairs(container:GetChildren()) do
+					local t=farm.coinType(coin)
+					if t and farm.bag.types[t] then farm.idsMatch=true; break end
 				end
 			end
-			if farm.suppressFull then
-				if not full and (count==nil or count<(capacity or farm.bag.capacity)) then farm.suppressFull=false
-				elseif count and count<(capacity or farm.bag.capacity) then farm.suppressFull=false; full=false
-				else return end
-			end
-			if farm.blockedEmpty and count==0 and not full and farm.container and farm.hasVisibleCoins(farm.container) then farm.resetBag(); farm.suppressFull=false end
-			if count and now-(farm.bag.lastRemote or -math.huge)>=0.75 then farm.observe(count,capacity,false) end
-			if sheriffState.autoFarm and full and not farm.bagFull then
-				if count and capacity and count>=capacity then farm.observe(count,capacity,false) end
-				if sheriffState.autoFarm and not farm.bagFull then farm.onBagFull(false) end
-			end
+			if farm.hasCoins(container,false) then return false end
+			farm.onBagFull()
+			return true
 		end
 		function farm.onDeath(char)
 			if not sheriffState.autoFarm or farm.deadChar==char then return end
-			farm.deadChar=char; farm.respawning=true; farm.resumeAt=nil
-			farm.blockedContainer=farm.container or farm.lastContainer or farm.blockedContainer
-			farm.blockedEmpty=false
-			if sheriffState.farmStopDeath then
-				farm.stop("Farm: personagem morreu; Stop on Death aplicado.")
-				return
-			end
+			farm.deadChar=char
+			farm.killing=nil
+			farm.resetAt=nil; farm.resetAttempts=nil; farm.nextResetRetry=nil; farm.resetChar=nil
+			farm.lobbyTarget=nil; farm.nextReturnCheck=nil; farm.returnAttempts=nil
 			farm.pauseUntilNextRound(char)
-			-- Nao insistir em Reset nem retornar ao mapa enquanto o avatar esta morto.
-			farm.resetAt=nil; farm.resetting=false; farm.requestReset=nil
-			farm.resetAttempts=nil; farm.nextResetRetry=nil
-			farm.lobbyReturnTarget=nil; farm.nextReturnCheck=nil; farm.returnAttempts=nil
 		end
 		function farm.bindDeath(char)
 			farm.disconnect(farm.deathConn); farm.deathConn=nil
@@ -36476,195 +36804,131 @@ G.onFirstVisit("murder", function()
 			if hum then attach(hum)
 			else farm.humConn=farm.connect(char.ChildAdded,function(child) if child:IsA("Humanoid") then attach(child) end end) end
 		end
-		function farm.ready(now)
-			if farm.awaitNextRound then return nil end
-			local char,hum,root=farm.live()
-			if not char then return nil end
-			if farm.respawning then
-				if sheriffState.farmPauseRespawn then
-					farm.resumeAt=farm.resumeAt or now+3
-					if now<farm.resumeAt then return nil end
-				end
-				farm.respawning=false; farm.resumeAt=nil
-			end
-			return char,hum,root
-		end
-
-		function farm.newProfile()
-			farm.profile={mode=sheriffState.farmMode,speed=1,pause=1,detour=0,second=0}
-		end
-		function farm.humanPause(now)
-			-- Sem pausas longas: opcionalmente uma curta variacao, nunca um teto de velocidade.
-			farm.nextAt=now+(sheriffState.farmHumanize and math.random(2,7)/100 or 0.03)
-		end
 		function farm.updateMotion(now)
 			local m=farm.motion
 			if not m then return false end
 			if LocalPlayer.Character~=m.char or not m.root.Parent then farm.stopMotion(); return false end
 			if m.kind=="escape" then
-				if m.finished or m.failed or now>=m.deadline then farm.stopMotion(); return false end
-				return true -- Fuga nao tenta tocar nem contabilizar moedas.
-			end
-			if m.returning then
-				if m.finished or m.failed or now>=m.deadline then farm.stopMotion(); return false end
+				if m.reached or m.failed or now>=m.deadline then farm.stopMotion(); return false end
 				return true
 			end
-			local visible=m.kind=="gun" and farm.gunPart(m.coin) or farm.coinPart(m.coin)
+			local visible=m.kind=="gun" and farm.gunPart(m.target) or farm.coinPart(m.target)
 			if not visible then
-				farm.creditLocalContact(m,now)
-				farm.visited[m.coin]=now+1.0
-				farm.humanPause(now)
-				farm.stopMotion()
+				-- Coletada (por voce ou outro jogador) ou removida: proximo alvo.
+				farm.visited[m.target]=now+1
+				farm.stopMotion(); farm.nextAt=now+0.03
 				return false
 			end
 			if m.failed or now>=m.deadline then
-				farm.visited[m.coin]=now+1.4
-				farm.humanPause(now); farm.stopMotion()
+				farm.visited[m.target]=now+2.5
+				farm.stopMotion(); farm.nextAt=now+0.05
 				return false
 			end
-			if m.finished then
-				if not m.touched then
-					m.touched=true
-					if visible and (visible.Position-m.root.Position).Magnitude<=5
-						and type(firetouchinterest)=="function" then
+			if m.reached then
+				if not m.touchedAt then
+					m.touchedAt=now
+					if type(firetouchinterest)=="function" then
 						pcall(function() firetouchinterest(m.root,visible,0); firetouchinterest(m.root,visible,1) end)
 					end
 				end
-				-- Esperar replicacao do toque sem tratar desaparecimento como credito confirmado.
-				if now<(m.settleUntil or (now+0.3)) then m.settleUntil=m.settleUntil or now+0.3; return true end
-				local confirmed=farm.bag.confirmed>m.confirmedAtStart
-				farm.visited[m.coin]=now+(m.kind=="gun" and 6 or (confirmed and 4 or 0.8))
-				farm.humanPause(now); farm.stopMotion()
+				-- O Heartbeat mantem o avatar sobre a moeda enquanto o toque replica.
+				if now-m.touchedAt<0.25 then return true end
+				farm.visited[m.target]=now+(m.kind=="gun" and 6 or 3)
+				farm.stopMotion(); farm.nextAt=now+0.03
 				return false
 			end
 			return true
 		end
 		function farm.step()
 			local now=os.clock()
-			if farm.awaitNextRound then farm.stats.lastClock=nil else farm.clock(now) end
 			local currentChar=LocalPlayer.Character
 			local currentHum=currentChar and currentChar:FindFirstChildOfClass("Humanoid")
-			if currentChar and currentHum and currentHum.Health<=0 then
-				farm.onDeath(currentChar)
-				if not sheriffState.autoFarm then return end
-			end
-			if farm.checkLimits() then return end
-			-- Bolsa cheia com "Voltar": aguardar a rodada seguinte mesmo sem morrer.
-			if farm.bagFull and not sheriffState.farmReset and not farm.awaitNextRound
-				and (not farm.motion or not farm.motion.returning) then
-				farm.pauseUntilNextRound(nil)
-			end
+			if currentChar and currentHum and currentHum.Health<=0 then farm.onDeath(currentChar) end
 			if not farm.resumeOnNewRound(now) then return end
 			farm.bindRemote(now)
-
-			local container=farm.container
-			if not farm.motion or not container or not container:IsDescendantOf(Workspace) then container=farm.getContainer(now) end
-			if container and container~=farm.lastContainer then
-				local previous=farm.lastContainer
-				local wasRetired=previous and not previous:IsDescendantOf(Workspace)
-				if not farm.bagFull or wasRetired or farm.blockedEmpty then
-					if previous or farm.blockedContainer then farm.stopMotion(); farm.resetBag() end
-					farm.lastContainer=container
+			local char,hum,root=farm.live()
+			if not char then farm.stopMotion(); return end
+			-- Ao ligar no meio de uma partida estando morto/no lobby: esperar a proxima.
+			if farm.entryCheck then
+				farm.entryCheck=nil
+				local info=shotUtil.data[LocalPlayer.Name]
+				if farm.inLobby(root) or (info and (info.Dead==true or info.Killed==true)) then
+					farm.pauseUntilNextRound(nil); return
 				end
 			end
-			if farm.blockedContainer then
-				if not farm.hasVisibleCoins(farm.blockedContainer) then farm.blockedEmpty=true
-				elseif farm.blockedEmpty and (not farm.fullIcon or not farm.fullIcon.Parent or not farm.guiVisible(farm.fullIcon)) then
-					farm.resetBag()
-					farm.lastSearch=-math.huge
-				end
+
+			local container=farm.container
+			if not farm.motion or not container or not container:IsDescendantOf(Workspace) then container=farm.getContainer(now,true) end
+			if container and container~=farm.lastContainer then
+				-- Mapa novo sem passar pela pausa (fim de partida sem morte): bolsa nova.
+				if farm.lastContainer then farm.stopMotion(); farm.resetBag(); farm.roundSince=now end
+				farm.lastContainer=container
 			end
 			if now-(farm.lastGuiPoll or -math.huge)>=0.2 then
 				farm.lastGuiPoll=now; farm.readGui(now)
 			end
-			if not sheriffState.autoFarm then return end
-
-			if farm.resetAt and farm.bagFull then
-				local liveChar=farm.live()
-				if now-farm.resetAt>12 then
-					farm.stop("Farm: o servidor não confirmou o Reset. Coleta desativada.")
-					return
+			-- A ultima moeda some com o container vazio: avaliar a bolsa no mapa em que se coletava.
+			local fullContainer=container or (farm.roundContainer and farm.roundContainer:IsDescendantOf(Workspace) and farm.roundContainer) or nil
+			if farm.checkFull(fullContainer) then
+				-- Reset pedido: tenta ate 3 vezes; sem confirmacao, volta ao lobby e espera a proxima partida.
+				if farm.resetAt and now>=farm.resetAt and not farm.killing then
+					if farm.resetChar~=char then
+						farm.resetAt=nil; farm.pauseUntilNextRound(nil)
+					elseif (farm.resetAttempts or 0)<3 then
+						if now>=(farm.nextResetRetry or 0) then farm.doReset(char,hum) end
+					elseif now>=(farm.nextResetRetry or 0) then
+						farm.resetAt=nil
+						pcall(toast,"Farm: o servidor não confirmou o Reset; voltando ao lobby.",C.Warn)
+						farm.goLobby(root)
+						farm.pauseUntilNextRound(nil)
+					end
 				end
-				if liveChar and farm.requestReset and (farm.resetAttempts or 0)<3
-					and farm.nextResetRetry and now>=farm.nextResetRetry then
-					farm.requestReset()
-				end
+				return
 			end
-			local char,hum,root=farm.ready(now)
-			if not char then farm.stopMotion(); return end
+			if not container or farm.inLobby(root) or not farm.nearRoundCoins(root,container) then farm.stopMotion(); return end
+			farm.roundContainer=container
 			if sheriffState.farmAvoidMurder then
 				local enemyPos,distance,identified=farm.murderNearest(root.Position,now)
-				if not identified then
-					farm.stopMotion(); return -- Aguarda identificacao; nao arrisca coletar perto do desconhecido.
-				end
-				if enemyPos and distance<MURDER_ESCAPE_DISTANCE and not farm.bagFull then
-					-- Ao completar a fuga, limpar o movimento para poder fugir de novo.
+				if not identified then farm.stopMotion(); return end
+				if enemyPos and distance<MURDER_ESCAPE_DISTANCE then
 					if farm.motion and farm.motion.kind=="escape" and farm.updateMotion(now) then return end
 					farm.stopMotion()
-					farm.escapeMurder(char,root,enemyPos,now)
+					farm.escapeMurder(char,hum,root,enemyPos,now)
 					return
-				end
-				if farm.motion and farm.motion.kind~="escape" and not farm.murderRouteClear(root.Position,farm.motion.dest,now) then
-					farm.stopMotion(); farm.nextAt=now+0.1; return
-				end
-			end
-			if farm.bagFull and farm.lobbyReturnTarget and farm.nextReturnCheck and now>=farm.nextReturnCheck then
-				local target=farm.lobbyReturnTarget
-				if (root.Position-target.Position).Magnitude>10 then
-					if (farm.returnAttempts or 0)<3 then
-						farm.returnAttempts=farm.returnAttempts+1
-						pcall(function() root.CFrame=target; root.AssemblyLinearVelocity=Vector3.zero end)
-						farm.nextReturnCheck=now+1.2
-					else
-						farm.lobbyReturnTarget=nil
-						pcall(toast,"Farm: servidor impediu o retorno ao lobby.",C.Warn)
-					end
-				else
-					farm.lobbyReturnTarget=nil
 				end
 			end
 			if farm.updateMotion(now) or not sheriffState.autoFarm then return end
-			if farm.bagFull or (farm.blockedContainer and container==farm.blockedContainer) then return end
-			if not container or not container:IsDescendantOf(Workspace) then return end
 			if farm.nextAt and now<farm.nextAt then return end
-			if farm.originChar~=char then farm.originChar=char; farm.origin=root.CFrame end
 			local dropped=farm.findGun(now)
 			local gunPart=dropped and farm.gunPart(dropped)
-			if gunPart and farm.murderRouteClear(root.Position,gunPart.Position,now) then
-				farm.beginMotion(char,root,CFrame.new(gunPart.Position),dropped,now,false,"gun")
-				return
-			end
+			if gunPart and farm.beginMotion(char,hum,root,gunPart.Position,dropped,"gun",now) then return end
 			local nearest,part,dist
 			for _,coin in ipairs(container:GetChildren()) do
 				local visited=farm.visited[coin]
 				if type(visited)=="number" and now>=visited then farm.visited[coin]=nil; visited=nil end
-				if not visited and farm.coinAllowed(coin,container) then
+				if not visited then
 					local candidate=farm.coinPart(coin)
-					if candidate and farm.murderRouteClear(root.Position,candidate.Position,now) then
+					if candidate and farm.coinAllowed(coin,false) and farm.murderRouteClear(root.Position,candidate.Position,now) then
 						local d=(candidate.Position-root.Position).Magnitude
 						if not dist or d<dist then nearest,part,dist=coin,candidate,d end
 					end
 				end
 			end
-
-			if part then farm.beginMotion(char,root,CFrame.new(part.Position),nearest,now,false) end
+			if part then farm.beginMotion(char,hum,root,part.Position,nearest,"coin",now) end
 		end
 		function farm.start()
 			if farm.worker or Destroyed then return end
 			sheriffState.farmSpeed=clampSpeed(sheriffState.farmSpeed)
 			farm.serial=farm.serial+1
 			local serial=farm.serial
-			farm.runCoins=farm.stats.confirmed; farm.runLocalCredits=farm.localCredits or 0
-			farm.runStarted=os.clock(); farm.stats.lastClock=farm.runStarted
-			farm.nextAt=os.clock()+0.02; farm.pickCount=0; farm.breakAt=nil; farm.newProfile()
+			farm.nextAt=os.clock()+0.02
 			farm.lastSearch=-math.huge; farm.lastGuiSearch=-math.huge; farm.lastGuiPoll=-math.huge; farm.lastRemoteSearch=-math.huge
-			farm.deadChar=nil; farm.removing=nil; farm.resetWarned=nil; farm.anchoredWarned=false; farm.resetting=false
+			farm.deadChar=nil; farm.removing=nil; farm.anchoredWarned=false; farm.killing=nil
 			farm.awaitNextRound=false; farm.roundDeadChar=nil; farm.roundMapRemoved=false
-			farm.roundKnownContainers=nil; farm.roundPollAt=nil; farm.pausedAt=nil
+			farm.roundKnown=nil; farm.roundPollAt=nil
 			farm.threatCache=nil; farm.threatScanAt=nil; farm.threatIdentified=nil
-
+			farm.roundSince=os.clock(); farm.entryCheck=true
 			farm.resetBag()
-			farm.suppressFull=false
 			farm.lastContainer=nil; farm.container=nil
 			farm.worker=G.defer(function()
 				if Destroyed or not sheriffState.autoFarm or farm.serial~=serial then return end
@@ -36674,16 +36938,19 @@ G.onFirstVisit("murder", function()
 					farm.disconnect(farm.humConn); farm.humConn=nil
 				end)
 				farm.connect(LocalPlayer.CharacterAdded,function(char)
-					farm.stopMotion(); farm.origin,farm.originChar=nil,nil
-					farm.resetBag(); farm.lastSearch=-math.huge; farm.lastGuiSearch=-math.huge
-					farm.removing=nil; farm.deadChar=nil; farm.respawning=true; farm.resumeAt=nil; farm.resetting=false
+					farm.stopMotion()
+					farm.removing=nil; farm.deadChar=nil
 					farm.bindDeath(char)
 				end)
 				farm.bindDeath(LocalPlayer.Character)
+				local lastWarn=-math.huge
 				while not Destroyed and sheriffState.autoFarm and farm.serial==serial do
 					local ok,err=xpcall(farm.step,debug.traceback)
 					if not ok then
-						warn("[SillyHub / Farm] "..tostring(err)); farm.stop("Farm: erro de execução; consulte F9."); break
+						-- Um erro pontual nao desliga o Auto Farm: registra e tenta de novo.
+						pcall(farm.stopMotion)
+						if os.clock()-lastWarn>10 then lastWarn=os.clock(); warn("[SillyHub / Farm] "..tostring(err)) end
+						task.wait(1)
 					end
 					task.wait(0.06)
 				end
@@ -36691,78 +36958,30 @@ G.onFirstVisit("murder", function()
 			end)
 		end
 		Ext.mm2FarmDestroy=function()
-			farm.stop(); farm.container=nil; farm.lastContainer=nil; farm.blockedContainer=nil; table.clear(farm.visited); Ext.mm2FarmDestroy=nil
+			farm.halt(); table.clear(farm.visited); Ext.mm2FarmDestroy=nil
 		end
-		local farmCard,farmSetToggle=toggleCard(0,farmH,"Auto Farm","Coleta durante a partida; ao morrer, espera a proxima rodada.","autoFarm",function(v)
+		local farmCard,farmSetToggle=toggleCard(0,farmH,"Auto Farm","Modo Fast; após bolsa cheia, morte ou reset, espera a próxima partida.","autoFarm",function(v)
 			if v and (sheriffState.touchFling or sheriffState.flingMurder or sheriffState.flingSheriff or sheriffState.flingHero or sheriffState.flingAll or sheriffState.flingTarget) then
 				pcall(toast,"Desligue o Fling ativo primeiro.",C.Warn); return false
 			end
 			if v then sheriffState.autoFarm=true; farm.start() else farm.stop() end
-
 		end,farmPanel)
 		farm.setToggle=farmSetToggle
 		local sliderHolder=make("Frame",{Name="MM2GridSlider",Position=UDim2.fromOffset(12,cardH-2),Size=UDim2.new(1,-24,0,sliderH),BackgroundTransparency=1,Parent=farmCard})
-		Ext.slider(sliderHolder,{label="",min=10,max=60,step=1,value=sheriffState.farmSpeed,scroller=body,visibilityRoot=farmPanel,onChange=function(v)
+		Ext.slider(sliderHolder,{label="",min=10,max=24,step=1,value=sheriffState.farmSpeed,scroller=body,visibilityRoot=farmPanel,onChange=function(v)
+			-- O Heartbeat le o valor a cada quadro; o trajeto atual ja usa a nova velocidade.
 			sheriffState.farmSpeed=clampSpeed(v)
-			if sheriffState.autoFarm then
-				-- Replanejar o percurso com a velocidade atualizada, sem esperar a pausa anterior.
-				farm.nextAt=nil
-				if farm.motion and not farm.motion.returning then farm.stopMotion() end
-			end
 			if scheduleSave then scheduleSave() end
 		end},A)
-		farmSliderTitle(sliderHolder,"farmSpeed","Farm Speed (retorno)")
-		local speedY
-		do
-		local modeH=touch and 99 or 92
-		local modeY=farmH+gap
-		local modeCard=Ext.card(farmPanel,2,modeH)
-		modeCard.Name="MM2FarmMode"
-		modeCard.Position=UDim2.fromOffset(0,modeY)
-		text({Text="Farm Method",Font=F.Bold,TextSize=touch and 15 or 16,Position=UDim2.fromOffset(14,10),Size=UDim2.new(1,-28,0,22),Parent=modeCard})
-		local modeButtons={}
-		local function paintModes()
-			for name,button in pairs(modeButtons) do
-				local active=name==sheriffState.farmMode
-				button.BackgroundColor3=active and A or C.Surface2
-				button.TextColor3=active and C.Ink or C.Text
-			end
-		end
-		for i,name in ipairs(modes) do
-			local button=make("TextButton",{Text=name,TextSize=touch and 13 or 12,Font=F.Bold,AutoButtonColor=false,BorderSizePixel=0,
-				Position=UDim2.new((i-1)/2,14,0,42),Size=UDim2.new(0.5,-21,0,touch and 43 or 37),Parent=modeCard},{corner(10)})
-			modeButtons[name]=button
-			button.Activated:Connect(function()
-				if sheriffState.farmMode==name then return end
-				farm.stopMotion(); sheriffState.farmMode=name; farm.nextAt=nil
-				farm.newProfile(); paintModes(); if scheduleSave then scheduleSave() end
-			end)
-		end
-		paintModes()
-		speedY=modeY+modeH+gap
-		for i,spec in ipairs({{"farmFastSpeed","Fast Speed",24},{"farmTeleportSpeed","Teleport Speed (Under Map)",26}}) do
-			local key,label=spec[1],spec[2]
-			local h=sliderH+20
-			local card=Ext.card(farmPanel,order+1,h); order+=1
-			card.Name="MM2Farm"..key
-			card.Position=UDim2.fromOffset(0,speedY)
-			local holder=make("Frame",{Name="MM2GridSlider",Position=UDim2.fromOffset(14,10),Size=UDim2.new(1,-28,0,sliderH),BackgroundTransparency=1,Parent=card})
-			Ext.slider(holder,{label="",min=10,max=60,step=1,value=sheriffState[key],scroller=body,visibilityRoot=farmPanel,onChange=function(v)
-				-- Heartbeat consulta o valor em tempo real; sem reiniciar o movimento.
-				sheriffState[key]=clampSpeed(v)
-				if scheduleSave then scheduleSave() end
-			end},A)
-			farmSliderTitle(holder,"farmSpeed",label)
-			speedY=speedY+h+gap
-		end
-		end
+		farmSliderTitle(sliderHolder,"farmSpeed","Fast Speed (studs/s)")
 		local finishH=touch and 96 or 84
+		local finishY=farmH+gap
 		local finishCard=Ext.card(farmPanel,2,finishH)
 		finishCard.Name="MM2FarmCompletion"
-		finishCard.Position=UDim2.fromOffset(0,speedY)
+		finishCard.Position=UDim2.fromOffset(0,finishY)
 		farmIconAt(finishCard,"farmReset",24,A,UDim2.fromOffset(14,7))
 		text({Name="MM2GridTitle",Text="Auto-Respawn on full bag",Font=F.Bold,TextSize=touch and 15 or 16,Position=UDim2.fromOffset(44,7),Size=UDim2.new(1,-58,0,21),Parent=finishCard})
-		text({Name="MM2GridDescription",Text="Reset: tenta reaparecer; Voltar: lobby, se o spawn estiver disponível.",TextSize=11,TextColor3=C.Sub,Position=UDim2.fromOffset(44,30),Size=UDim2.new(1,-58,0,15),TextTruncate=Enum.TextTruncate.AtEnd,Parent=finishCard})
+		text({Name="MM2GridDescription",Text="Reset: reaparece no lobby; Voltar: teleporta ao lobby. Depois espera a próxima partida.",TextSize=11,TextColor3=C.Sub,Position=UDim2.fromOffset(44,30),Size=UDim2.new(1,-58,0,15),TextTruncate=Enum.TextTruncate.AtEnd,Parent=finishCard})
 		local finishSelector=Segmented(finishCard,{items={"Reset","Voltar"},index=sheriffState.farmReset==true and 1 or 2,accent=A,
 			size=UDim2.new(1,-28,0,touch and 34 or 30),position=UDim2.fromOffset(14,finishH-(touch and 42 or 38)),onChange=function(i)
 				sheriffState.farmReset=i==1
@@ -36770,56 +36989,45 @@ G.onFirstVisit("murder", function()
 			end})
 		finishSelector.frame.Name="MM2GridCompletionSelector"
 		do
-			local y=speedY+finishH+gap
-			local function addLimit(key,label,maxValue,step)
-				local h=sliderH+20
-				local card=Ext.card(farmPanel,order+1,h); order+=1
-				card.Name="MM2Farm"..key
-				card.Position=UDim2.fromOffset(0,y)
-				local holder=make("Frame",{Name="MM2GridSlider",Position=UDim2.fromOffset(14,10),Size=UDim2.new(1,-28,0,sliderH),BackgroundTransparency=1,Parent=card})
-				Ext.slider(holder,{label="",min=0,max=maxValue,step=step,value=sheriffState[key],scroller=body,visibilityRoot=farmPanel,onChange=function(v)
-					sheriffState[key]=v
-					if farm.stats.lastClock then farm.clock(os.clock()) end
-					if scheduleSave then scheduleSave() end
-					farm.checkLimits()
-				end},A)
-				farmSliderTitle(holder,key,label)
-				y=y+h+gap
-			end
-			addLimit("farmGoal","Farm Goal (moedas; 0 = sem limite)",1000,1)
-			addLimit("farmTime","Farm Time (min; 0 = sem limite)",1440,1)
-			toggleCard(y,cardH,"Auto Stop","Encerra ao atingir a meta ou o tempo.","farmAutoStop",function(v)
-				sheriffState.farmAutoStop=v; if v then farm.checkLimits() end
-			end,farmPanel); y=y+cardH+gap
-			toggleCard(y,cardH,"Stop on Death","Ligado: desliga ao morrer; desligado: pausa ate a proxima rodada.","farmStopDeath",function(v)
-				sheriffState.farmStopDeath=v
-				if v and sheriffState.autoFarm and farm.awaitNextRound then farm.stop("Farm: personagem morreu.") end
-			end,farmPanel); y=y+cardH+gap
-			toggleCard(y,cardH,"Pause on Respawn","Aguarda 3 s após o avatar estar pronto.","farmPauseRespawn",function(v)
-				sheriffState.farmPauseRespawn=v; farm.resumeAt=nil
-			end,farmPanel); y=y+cardH+gap
-			toggleCard(y,cardH,"Variação curta de ritmo","Pausa entre alvos: 0,02 a 0,07 s; sem limitar a velocidade.","farmHumanize",function(v)
-				sheriffState.farmHumanize=v; farm.nextAt=nil
-			end,farmPanel); y=y+cardH+gap
+			local y=finishY+finishH+gap
+			local rejoinSet
 			for _,spec in ipairs({
-				{"farmSnowcoin","Snowcoin Farm (evento)","Inclui moedas de mapas natalinos, quando identificáveis."},
-				{"farmSnowOnly","Snowcoins only","Prioriza exclusivamente moedas classificadas como Snowcoin."},
-				{"farmGingerbread","Gingerbread Farm (evento)","Inclui moedas do evento Gingerbread, quando identificáveis."},
-				{"farmGingerOnly","Gingerbread only","Prioriza exclusivamente Gingerbread identificado."},
-				{"farmAvoidMurder","Avoid Murderer","Evita moedas e caminhos a ate 65 studs do Murderer; foge quando ele chega perto."},
-				{"farmPickGun","Pick Up Gun","Busca GunDrop enquanto coleta; tentativa por contato."},
-				{"farmShootFull","Shoot Murderer on full bag","Se estiver com Gun, usa Shoot Murder ao completar bolsa."},
-				{"farmAutoRejoin","Auto Rejoin on Kick","Sincroniza com Reconectar sozinho na aba Proteção."},
+				{"farmSnowcoin","Snowcoin Farm (evento)","Inclui moedas natalinas (CoinID/nome com Snow), quando identificáveis."},
+				{"farmSnowOnly","Snowcoins only","Coleta somente moedas classificadas como Snowcoin."},
+				{"farmGingerbread","Gingerbread Farm (evento)","Inclui moedas Gingerbread (CoinID/nome com Ginger), quando identificáveis."},
+				{"farmGingerOnly","Gingerbread only","Coleta somente moedas classificadas como Gingerbread."},
+				{"farmAvoidMurder","Avoid Murderer","Evita moedas e rotas a até 65 studs do Murderer; foge quando ele chega perto."},
+				{"farmPickGun","Pick Up Gun","Busca a GunDrop durante a coleta; tentativa por contato."},
+				{"farmShootFull","Shoot Murderer on full bag","Sheriff: usa o Shoot Murder ao completar a bolsa, antes do Reset/Voltar."},
+				{"farmKillAll","Kill All on full bag","Murderer: elimina todos com a Knife ao completar a bolsa."},
+				{"farmAutoRejoin","Auto Rejoin on Kick","Mesmo controle do Reconectar sozinho da aba Proteção."},
 			}) do
 				local key,title,desc=spec[1],spec[2],spec[3]
-				toggleCard(y,cardH,title,desc,key,function(v)
-					if key=="farmAutoRejoin" then setOptions({reconnect=v}) end
+				local _,setter=toggleCard(y,cardH,title,desc,key,function(v)
+					if key=="farmAutoRejoin" then
+						setOptions({reconnect=v})
+						if v and Active.reconnect~=true then
+							pcall(toast,"Reconectar sozinho indisponível neste executor.",C.Warn); return false
+						end
+					end
 					if key=="farmAvoidMurder" then farm.threatCache=nil; farm.threatScanAt=nil end
 					farm.lastSearch=-math.huge; farm.nextAt=nil
-					if farm.motion and not farm.motion.returning then farm.stopMotion() end
+					if farm.motion and farm.motion.kind=="coin" then farm.stopMotion() end
 				end,farmPanel); y=y+cardH+gap
+				if key=="farmAutoRejoin" then rejoinSet=setter end
 			end
 			farmPanel.Size=UDim2.new(1,-2,0,y+10)
+			-- Mantem o toggle igual ao Reconectar sozinho quando ele e mudado na aba Proteção.
+			G.spawn(function()
+				while not Destroyed do
+					task.wait(1)
+					local on=Active.reconnect==true
+					if rejoinSet and (sheriffState.farmAutoRejoin==true)~=on then
+						rejoinSet(on)
+						if scheduleSave then scheduleSave() end
+					end
+				end
+			end)
 		end
 
 		do
@@ -37835,15 +38043,6 @@ G.onFirstVisit("murder", function()
 			end
 			local auto=farmPanel.MM2SheriffautoFarm
 			local completion=farmPanel.MM2FarmCompletion
-			local goal=farmPanel.MM2FarmfarmGoal
-			local time=farmPanel.MM2FarmfarmTime
-			local autoStop=farmPanel.MM2SherifffarmAutoStop
-			local death=farmPanel.MM2SherifffarmStopDeath
-			local respawn=farmPanel.MM2SherifffarmPauseRespawn
-			local human=farmPanel.MM2SherifffarmHumanize
-			local modeCard=farmPanel.MM2FarmMode
-			local fastSpeedCard=farmPanel.MM2FarmfarmFastSpeed
-			local teleportSpeedCard=farmPanel.MM2FarmfarmTeleportSpeed
 			local extraFarmCards={
 				farmPanel.MM2SherifffarmSnowcoin,
 				farmPanel.MM2SherifffarmSnowOnly,
@@ -37852,6 +38051,7 @@ G.onFirstVisit("murder", function()
 				farmPanel.MM2SherifffarmAvoidMurder,
 				farmPanel.MM2SherifffarmPickGun,
 				farmPanel.MM2SherifffarmShootFull,
+				farmPanel.MM2SherifffarmKillAll,
 				farmPanel.MM2SherifffarmAutoRejoin,
 			}
 			local lastFarmWidth
@@ -37924,30 +38124,8 @@ G.onFirstVisit("murder", function()
 					local h=autoHeight(auto,w); place(auto,0,y,w,h); y+=h+gap
 					h=finishHeight(completion,w); finishAt(0,w,h); y+=h+gap
 				end
-				local mh=touch and 104 or 96
-				place(modeCard,0,y,w,mh); y+=mh+gap
-				-- As velocidades foram adicionadas depois do layout original e antes
-				-- ficavam na mesma posicao dos limites. Cada controle recebe sua linha.
-				local function limitHeight(c,cw) return sliderGeometry(c,cw,10) end
-				if w>=2*minimumSlider+gap then
-					y=equalRow({fastSpeedCard,teleportSpeedCard},y,w,limitHeight)
-				else
-					y=equalRow({fastSpeedCard},y,w,limitHeight)
-					y=equalRow({teleportSpeedCard},y,w,limitHeight)
-				end
-				local function mixedHeight(c,cw) if c==goal or c==time then return limitHeight(c,cw) end; return cardHeader(c,cw) end
 				local minCol=touch and 265 or 250
 				local cols=w>=3*minCol+2*gap and 3 or (w>=2*minCol+gap and 2 or 1)
-				if cols==3 then
-					y=equalRow({goal,time,autoStop},y,w,mixedHeight)
-					y=equalRow({death,respawn,human},y,w,cardHeader)
-				elseif cols==2 then
-					y=equalRow({goal,time},y,w,limitHeight)
-					y=equalRow({autoStop,death},y,w,cardHeader)
-					y=equalRow({respawn,human},y,w,cardHeader)
-				else
-					for _,c in ipairs({goal,time,autoStop,death,respawn,human}) do y=equalRow({c},y,w,mixedHeight) end
-				end
 				-- Inclui as opcoes sazonais e utilitarias na altura rolavel.
 				-- Sem isto, os controles existiam, mas ficavam escondidos ou cobertos.
 				for i=1,#extraFarmCards,cols do
