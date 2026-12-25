@@ -36250,7 +36250,7 @@ G.onFirstVisit("murder", function()
 			if worker then G.cancel(worker) end
 			for conn in pairs(farm.connections) do farm.disconnect(conn) end
 			farm.remote,farm.remoteConn,farm.deathConn,farm.humConn=nil,nil,nil,nil
-			farm.removing,farm.killing=nil,nil
+			farm.removing,farm.killing,farm.shooting=nil,nil,nil
 			farm.guiRoot=nil; farm.container=nil; farm.containers=nil; farm.lastContainer=nil; farm.roundContainer=nil
 			sheriffState.farmShotRequested=nil
 			farm.resetBag()
@@ -36645,23 +36645,107 @@ G.onFirstVisit("murder", function()
 				farm.finishRound(0)
 			end)
 		end
+		-- Shoot Murderer on full bag: garante o abate ANTES do Reset, sem conflito. 1a tentativa com a
+		-- origem "colada" no Murderer (ignora parede se o servidor confiar na origem do cliente); se ele
+		-- sobreviver, teleporta para linha de visao real e atira ponto-blank. Prediction igual ao Silent
+		-- Aim para alvo em movimento/ping. So depois do abate (ou do limite de 6s) chama o Reset/Voltar.
+		function farm.shootMurdererFull(afterWait)
+			if farm.shooting then return end
+			local char,hum,root=farm.live()
+			if not char then farm.finishRound(afterWait or 0); return end
+			farm.shooting=true
+			local serial=farm.serial
+			G.spawn(function()
+				local function valid()
+					return not Destroyed and sheriffState.autoFarm==true and farm.serial==serial and not farm.awaitNextRound
+						and LocalPlayer.Character==char and hum.Parent~=nil and hum.Health>0 and root.Parent~=nil
+				end
+				local function gunTool()
+					local tool=char:FindFirstChild("Gun")
+					if not (tool and tool:IsA("Tool")) then
+						local bp=LocalPlayer:FindFirstChildOfClass("Backpack")
+						tool=bp and bp:FindFirstChild("Gun")
+					end
+					if tool and tool:IsA("Tool") then
+						if tool.Parent~=char then pcall(function() hum:EquipTool(tool) end) end
+						return tool
+					end
+				end
+				local ok,err=pcall(function()
+					local deadline=os.clock()+6
+					local attempt=0
+					while valid() and os.clock()<deadline do
+						local mroot,mchar=findMurderer()
+						if not mroot then pcall(refreshShotData); mroot,mchar=findMurderer() end
+						if not mroot then break end -- Murderer morto ou fora de jogo: sucesso.
+						local tool=gunTool()
+						if not tool then break end
+						local t0=os.clock()
+						while valid() and tool.Parent~=char and os.clock()-t0<1 do task.wait(0.05) end
+						local remote
+						t0=os.clock()
+						repeat remote=getGunRemote(tool); if not remote then task.wait(0.05) end until remote or os.clock()-t0>1 or not valid()
+						if not (remote and valid()) then break end
+						local isEvent=remote:IsA("RemoteEvent")
+						local mpos=mroot.Position
+						local flat=Vector3.new(root.Position.X-mpos.X,0,root.Position.Z-mpos.Z)
+						if flat.Magnitude<0.5 then local lv=mroot.CFrame.LookVector; flat=Vector3.new(lv.X,0,lv.Z) end
+						if flat.Magnitude<0.5 then flat=Vector3.new(1,0,0) end
+						local dir=flat.Unit
+						local origin
+						if isEvent and attempt==0 then
+							-- Sem teleporte: origem colada no alvo (raio curto, ignora parede se o servidor aceitar).
+							origin=CFrame.lookAt(mpos-dir*6,mpos)
+						else
+							-- Teleporta para linha de visao real e atira ponto-blank (garante o acerto).
+							local standAt=mpos+dir*8
+							pcall(function()
+								root.CFrame=CFrame.lookAt(standAt,Vector3.new(mpos.X,standAt.Y,mpos.Z))
+								root.AssemblyLinearVelocity=Vector3.zero
+								root.AssemblyAngularVelocity=Vector3.zero
+							end)
+							task.wait(0.08)
+							if not valid() then break end
+							local pr=char:FindFirstChild("HumanoidRootPart")
+							local att=pr and pr:FindFirstChild("GunRaycastAttachment")
+							origin=att and att:IsA("Attachment") and att.WorldCFrame or (pr and pr.CFrame) or CFrame.new(standAt)
+						end
+						mroot,mchar=findMurderer()
+						if not mroot then break end
+						local pos=mroot.Position
+						local predicted=shotUtil.predict(mroot,mchar,char,pos)
+						if predicted and (predicted-pos).Magnitude<200 then pos=predicted end
+						if tool.Enabled then
+							pcall(function()
+								if isEvent then
+									remote:FireServer(origin,CFrame.new(pos))
+								else
+									remote:InvokeServer(1,pos,SHOOT_TOKEN)
+								end
+							end)
+						end
+						attempt=attempt+1
+						task.wait(0.35)
+					end
+				end)
+				if not ok then warn("[SillyHub / Farm] Shoot Murderer: "..tostring(err)) end
+				farm.shooting=nil
+				if Destroyed or farm.serial~=serial or not sheriffState.autoFarm or farm.awaitNextRound then return end
+				farm.finishRound(afterWait or 0)
+			end)
+		end
 		function farm.onBagFull()
 			if Destroyed or farm.awaitNextRound or farm.bagFull or not sheriffState.autoFarm then return end
 			farm.bagFull=true
 			farm.stopMotion()
 			if not farm.live() then farm.pauseUntilNextRound(nil); return end
-			local wait=0
 			if sheriffState.farmShootFull==true and hasToolNamed(LocalPlayer,"Gun") then
-				sheriffState.farmShotRequested=true
-				equipSheriffGun() -- Mesmo algoritmo do botao Shoot Murder do SillyHub.
-				G.delay(3,function() sheriffState.farmShotRequested=nil end)
-				wait=1.6
+				farm.shootMurdererFull(0); return
 			end
 			if sheriffState.farmKillAll==true and hasToolNamed(LocalPlayer,"Knife") then
-				farm.killAll()
-				return
+				farm.killAll(); return
 			end
-			farm.finishRound(wait)
+			farm.finishRound(0)
 		end
 		function farm.observeType(kind,current,capacity)
 			if farm.awaitNextRound or type(current)~="number" or current~=current or current<0 or current>1000 then return end
@@ -36908,7 +36992,7 @@ G.onFirstVisit("murder", function()
 			local serial=farm.serial
 			farm.nextAt=os.clock()+0.02
 			farm.lastSearch=-math.huge; farm.lastGuiSearch=-math.huge; farm.lastGuiPoll=-math.huge; farm.lastRemoteSearch=-math.huge
-			farm.deadChar=nil; farm.removing=nil; farm.anchoredWarned=false; farm.killing=nil
+			farm.deadChar=nil; farm.removing=nil; farm.anchoredWarned=false; farm.killing=nil; farm.shooting=nil
 			farm.awaitNextRound=false; farm.roundDeadChar=nil; farm.roundMapRemoved=false
 			farm.roundKnown=nil; farm.roundPollAt=nil
 			farm.threatCache=nil; farm.threatScanAt=nil; farm.threatIdentified=nil
