@@ -1310,7 +1310,8 @@ local function englishDictionary()
 	["O idioma muda na próxima execução"] = "Language changes on the next run",
 	["Notificações"] = "Notifications",
 	["Avisos no topo da tela ao salvar e aplicar (erros sempre aparecem)"] = "Top-of-screen notices when saving and applying (errors always show)",
-	["Reduzir animações"] = "Reduce motion",
+	["Reduzir movimento"] = "Reduce motion",
+	["Simplifica as transições de entrada, navegação e fechamento"] = "Simplifies opening, navigation and closing transitions",
 	["Troca transições por mudanças instantâneas"] = "Swaps transitions for instant changes",
 	["Atalho do teclado"] = "Keyboard shortcut",
 	["No celular, use o botão flutuante"] = "On mobile, use the floating button",
@@ -11832,8 +11833,15 @@ function Ext.cancelNavContent()
 	for _,track in ipairs(motion.tracks) do
 		if track.node.Parent and track.node[track.key]==track.last then track.node[track.key]=track.goal end
 	end
+	for _,item in ipairs(motion.scales or {}) do
+		if item.Parent then item:Destroy() end
+	end
 end
 
+-- Coreografia da prévia "Troca de abas e subabas" (route):
+-- saída 143 ms com esmaecimento e 4,9% (horizontal) / 3,3% (vertical) da largura;
+-- cabeçalho 245 ms (atraso 34 ms); subabas 235 ms (atraso 27 ms) ao trocar de seção;
+-- cartões 285/316 ms, atraso 88 ms + posição, deslocamento 6,2%/4,3%, escala .987 → 1.
 function Ext.slideNavContent(target, dx, dy, fade, instant, still)
 	Ext.cancelNavContent()
 	local thread=coroutine.running()
@@ -11847,11 +11855,74 @@ function Ext.slideNavContent(target, dx, dy, fade, instant, still)
 		return
 	end
 	local origin=target.Position
-	local motion={target=target,origin=origin,last=origin,tracks={},still=still}
+	local motion={target=target,origin=origin,last=origin,tracks={},still=still,scales={}}
 	G.navContentMotion=motion
+	local vertical=dy~=0
+	local direction=vertical and (dy>0 and 1 or -1) or (dx>0 and 1 or -1)
+	local fitScale=math.max(.001,G.FitScale.Scale)
+	local panelWidth=math.max(240,(Window and Window.AbsoluteSize.X or target.AbsoluteSize.X)/fitScale)
+	local function along(v) return vertical and UDim2.fromOffset(0,v) or UDim2.fromOffset(v,0) end
 	local body=fade and G.Bodies[G.CurrentTab] or target
+	local navFrames={}
+	for _,bar in pairs(G.SubBars or {}) do if bar.frame then navFrames[bar.frame]=true end end
+	if G.HomeNav and G.HomeNav.frame then navFrames[G.HomeNav.frame]=true end
+	if G.SettingsNav and G.SettingsNav.frame then navFrames[G.SettingsNav.frame]=true end
+	local fadeKeys={"BackgroundTransparency","TextTransparency","ImageTransparency","ScrollBarImageTransparency"}
+	-- Cada grupo animado guarda as propriedades reais e parte da transparência total.
+	local groups={}
+	local function newGroup(delay,duration,distance,scaleFrom,overshoot)
+		local group={delay=delay,duration=duration,distance=distance,scaleFrom=scaleFrom,
+			overshoot=overshoot,fades={},moves={},scale=nil}
+		groups[#groups+1]=group
+		return group
+	end
+	local function addFade(group,node,key)
+		local ok,goal=pcall(function() return node[key] end)
+		if not ok or type(goal)~="number" or goal>=.999 then return end
+		node[key]=1
+		local track={node=node,key=key,goal=goal,last=node[key],from=1}
+		motion.tracks[#motion.tracks+1]=track
+		group.fades[#group.fades+1]=track
+	end
+	local function collectFades(group,root)
+		local function visit(node)
+			if node:IsA("UIStroke") then addFade(group,node,"Transparency"); return end
+			if not node:IsA("GuiObject") then return end
+			if not node.Visible then return end
+			for _,key in ipairs(fadeKeys) do
+				if key=="BackgroundTransparency"
+					or (key=="TextTransparency" and (node:IsA("TextLabel") or node:IsA("TextButton") or node:IsA("TextBox")))
+					or (key=="ImageTransparency" and (node:IsA("ImageLabel") or node:IsA("ImageButton") or node:IsA("ViewportFrame")))
+					or (key=="ScrollBarImageTransparency" and node:IsA("ScrollingFrame")) then
+					addFade(group,node,key)
+				end
+			end
+			for _,child in ipairs(node:GetChildren()) do visit(child) end
+		end
+		visit(root)
+	end
+	local function addMove(group,node)
+		local layoutBound=node.Parent and node.Parent:FindFirstChildWhichIsA("UIGridStyleLayout")~=nil
+		if layoutBound then
+			-- Posição controlada pelo layout: desloca os filhos do cartão.
+			for _,child in ipairs(node:GetChildren()) do
+				if child:IsA("GuiObject") and child.Visible then addMove(group,child) end
+			end
+			return
+		end
+		local goal=node.Position
+		local track={node=node,key="Position",goal=goal,from=goal,last=goal}
+		motion.tracks[#motion.tracks+1]=track
+		group.moves[#group.moves+1]=track
+	end
+	local function addScale(group,node)
+		if group.scaleFrom==1 or node:FindFirstChildOfClass("UIScale") then return end
+		local item=make("UIScale",{Name="NavEntryScale",Scale=group.scaleFrom,Parent=node})
+		motion.scales[#motion.scales+1]=item
+		group.scale=item
+	end
+	local top,bottom=body.AbsolutePosition.Y,body.AbsolutePosition.Y+body.AbsoluteSize.Y
 	local cards={}
-	local top, bottom=body.AbsolutePosition.Y,body.AbsolutePosition.Y+body.AbsoluteSize.Y
 	for _,node in ipairs(body:GetChildren()) do
 		if node:IsA("GuiObject") and node.Visible and node.AbsolutePosition.Y<bottom and node.AbsolutePosition.Y+node.AbsoluteSize.Y>top then
 			table.insert(cards,node)
@@ -11862,90 +11933,124 @@ function Ext.slideNavContent(target, dx, dy, fade, instant, still)
 		if a.AbsolutePosition.Y~=b.AbsolutePosition.Y then return a.AbsolutePosition.Y<b.AbsolutePosition.Y end
 		return a.AbsolutePosition.X<b.AbsolutePosition.X
 	end)
-	local offset=UDim2.fromOffset(dx*24,dy*24)
-	local function add(node,key,from,delay)
-		local goal=node[key]
-		if from~=goal then
-			node[key]=from
-			table.insert(motion.tracks,{node=node,key=key,from=from,goal=goal,last=node[key],delay=delay})
-		end
-	end
-	local function rise(node,layoutBound,delay)
-		if not layoutBound then
-			add(node,"Position",node.Position+offset,delay)
+	local cardDistance=panelWidth*(vertical and .043 or .062)
+	local count=#cards
+	for k,node in ipairs(cards) do
+		local index=k-1
+		local rank
+		if vertical then
+			rank=direction>0 and index or count-1-index
+		elseif index==0 then
+			rank=0
 		else
-			local layout=node:FindFirstChildWhichIsA("UIGridStyleLayout")
-			for _,child in ipairs(node:GetChildren()) do
-				if child:IsA("GuiObject") and child.Visible then rise(child,layout~=nil,delay) end
+			rank=1+(((index-1)%2)==(direction>0 and 0 or 1) and 0 or 1)+math.floor((index-1)/2)
+		end
+		local group=newGroup(.088+rank*(vertical and .011 or .016),vertical and .316 or .285,cardDistance,.987,true)
+		addMove(group,node)
+		collectFades(group,node)
+		addScale(group,node)
+	end
+	if fade and body~=target then
+		for _,node in ipairs(target:GetChildren()) do
+			if node:IsA("GuiObject") and node.Visible and node~=body and not body:IsDescendantOf(node) then
+				if navFrames[node] then
+					if vertical then
+						local group=newGroup(.027,.235,panelWidth*.018,1,false)
+						addMove(group,node); collectFades(group,node)
+					end
+				else
+					local group=newGroup(.034,.245,panelWidth*.019,1,false)
+					addMove(group,node); collectFades(group,node)
+				end
 			end
 		end
-		add(node,"BackgroundTransparency",1,delay)
-		if node:IsA("TextLabel") or node:IsA("TextButton") then add(node,"TextTransparency",1,delay) end
 	end
-	local bound=body:FindFirstChildWhichIsA("UIGridStyleLayout")~=nil
-	for k,node in ipairs(cards) do rise(node,bound,.05+(k-1)*.033) end
-	local entry=UDim2.fromOffset(dx*54,dy*35)
+	-- A cópia da página anterior fica acima, sem interação, e se dissolve em 143 ms.
+	local stillFades={}
 	local exitOrigin=still and still.Position
-	local viewport=target.AbsoluteSize/math.max(.001,G.FitScale.Scale)
-	local exitOffset=UDim2.fromOffset(-dx*(viewport.X+2),-dy*(viewport.Y+2))
+	local exitOffset=along(-direction*panelWidth*(vertical and .033 or .049))
 	if still then
-		-- A neutral surface travels underneath the incoming content and above the outgoing text.
-		local backdrop=Instance.new("Frame")
-		backdrop.Name="NavigationSurface"
-		backdrop.BorderSizePixel,backdrop.BackgroundColor3=0,C.Bg
-		backdrop.Position,backdrop.Size,backdrop.AnchorPoint=target.Position,target.Size,target.AnchorPoint
-		backdrop.Active,backdrop.Interactable=false,false
-		backdrop.ZIndex=target.ZIndex-1
-		still.ZIndex=backdrop.ZIndex-1
+		still.ZIndex=target.ZIndex+1
 		still.Parent=target.Parent
-		backdrop.Parent=target.Parent
-		motion.backdrop=backdrop
+		local function visit(node)
+			if node:IsA("UIStroke") then
+				if node.Transparency<.999 then stillFades[#stillFades+1]={node,"Transparency",node.Transparency} end
+				return
+			end
+			if not node:IsA("GuiObject") then return end
+			if node.BackgroundTransparency<.999 then stillFades[#stillFades+1]={node,"BackgroundTransparency",node.BackgroundTransparency} end
+			if node:IsA("TextLabel") and node.TextTransparency<.999 then stillFades[#stillFades+1]={node,"TextTransparency",node.TextTransparency} end
+			if node:IsA("ImageLabel") and node.ImageTransparency<.999 then stillFades[#stillFades+1]={node,"ImageTransparency",node.ImageTransparency} end
+			for _,child in ipairs(node:GetChildren()) do visit(child) end
+		end
+		for _,child in ipairs(still:GetChildren()) do visit(child) end
 	end
 	local started=os.clock()
+	local finishAt=.143
+	for _,group in ipairs(groups) do finishAt=math.max(finishAt,group.delay+group.duration) end
 	local function paint()
 		if G.navContentMotion~=motion then return end
 		if Destroyed or not target.Parent or not target.Visible or not G.isOpen or Prefs.reduceMotion or G.performanceReduceMotion then
 			Ext.cancelNavContent(); return
 		end
 		local t=os.clock()-started
-		if target.Position==motion.last then
-			local p=TweenService:GetValue(math.clamp(t/.29,0,1),EASE.Quint,DIR.Out)
-			target.Position=origin+entry:Lerp(UDim2.new(),p)
-			motion.last=target.Position
-		end
-		if motion.backdrop then
-			motion.backdrop.Position=target.Position
-			if t>=.29 then motion.backdrop:Destroy(); motion.backdrop=nil
-			elseif t>=.17 then motion.backdrop.BackgroundTransparency=math.clamp((t-.17)/.12,0,1) end
-		end
 		if motion.still then
-			if t>=.17 then motion.still:Destroy(); motion.still=nil
+			if t>=.143 then motion.still:Destroy(); motion.still=nil
 			else
-				local p=TweenService:GetValue(t/.17,EASE.Quad,DIR.In)
+				local p=startupEase(t/.143,.4,0,.7,.4)
 				motion.still.Position=exitOrigin+UDim2.new():Lerp(exitOffset,p)
-			end
-		end
-		for i=#motion.tracks,1,-1 do
-			local track=motion.tracks[i]
-			local node,key=track.node,track.key
-			if not node.Parent or node[key]~=track.last then
-				table.remove(motion.tracks,i)
-			elseif t>=track.delay then
-				local time=(t-track.delay)/.34
-				if time>=1 then node[key]=track.goal; table.remove(motion.tracks,i)
-				else
-					local p=TweenService:GetValue(time,EASE.Quint,DIR.Out)
-					node[key]=key=="Position" and track.from:Lerp(track.goal,p) or track.from+(track.goal-track.from)*p
-					track.last=node[key]
+				local opacity=.98*(1-p)
+				for _,item in ipairs(stillFades) do
+					if item[1].Parent then item[1][item[2]]=1-(1-item[3])*opacity end
 				end
 			end
 		end
-		if t>=.29 and #motion.tracks==0 then Ext.cancelNavContent() end
+		for _,group in ipairs(groups) do
+			local local01=math.clamp((t-group.delay)/group.duration,0,1)
+			local e=startupEase(local01,.21,.78,.22,1)
+			local opacity,offset,size
+			if group.overshoot then
+				if e<.86 then
+					local q=e/.86
+					opacity=q
+					offset=group.distance+(-group.distance*.012-group.distance)*q
+					size=group.scaleFrom+(1-group.scaleFrom)*q
+				else
+					opacity=1
+					offset=-group.distance*.012*(1-(e-.86)/.14)
+					size=1
+				end
+			else
+				opacity=e
+				offset=group.distance*(1-e)
+				size=1
+			end
+			for _,track in ipairs(group.fades) do
+				local node=track.node
+				if node.Parent and node[track.key]==track.last then
+					node[track.key]=1-(1-track.goal)*opacity
+					track.last=node[track.key]
+				end
+			end
+			local shift=along(direction*offset)
+			for _,track in ipairs(group.moves) do
+				local node=track.node
+				if node.Parent and node.Position==track.last then
+					node.Position=track.goal+shift
+					track.last=node.Position
+				end
+			end
+			if group.scale and group.scale.Parent then group.scale.Scale=size end
+		end
+		if t>=finishAt then Ext.cancelNavContent() end
 	end
 	motion.connection=RunService.RenderStepped:Connect(paint)
 	paint()
 end
 
+-- Indicador da prévia "Troca de abas e subabas": quatro quadros (0/.39/.79/1)
+-- com esticamento, cruzamento em 57%, leve ultrapassagem e pouso no alvo.
+-- Duração 285 ms (horizontal) / 325 ms (vertical) + até 68 ms pela distância.
 function Ext.navPill(pill,state,position,size,duration,direction,extra,vertical)
 	if state.timer then G.cancel(state.timer); state.timer=nil end
 	if state.animation then state.animation:Cancel(); state.animation=nil end
@@ -11956,24 +12061,78 @@ function Ext.navPill(pill,state,position,size,duration,direction,extra,vertical)
 	local parent=pill.Parent
 	local scale=math.max(.001,G.FitScale.Scale)
 	local axis=vertical and "Y" or "X"
+	local cross=vertical and "X" or "Y"
 	local span=parent.AbsoluteSize[axis]/scale
 	local delta=position[axis]-pill.Position[axis]
-	local distance=delta.Scale*span+delta.Offset
-	if duration<=0 or direction==0 or math.abs(distance)<1 or Prefs.reduceMotion or G.performanceReduceMotion then
+	local travel=delta.Scale*span+delta.Offset
+	if duration<=0 or direction==0 or math.abs(travel)<1 or Prefs.reduceMotion or G.performanceReduceMotion then
 		tween(pill,0,final); return
 	end
-	local sizeNow=pill.AbsoluteSize[axis]/scale
-	local stretch=math.min(sizeNow*.35,math.abs(distance)*.24)
-	local shift=vertical and UDim2.fromOffset(0,stretch) or UDim2.fromOffset(stretch,0)
-	local mid=pill.Position:Lerp(position,.53)-UDim2.new():Lerp(shift,.5)
-	local first=table.clone(extra or {})
-	first.Position,first.Size=mid,finalSize+shift
-	state.animation=tween(pill,.125,first,EASE.Quad,DIR.In)
-	if not state.animation then tween(pill,0,final); return end
-	state.timer=G.delay(.12,function()
-		state.timer=nil
-		if Destroyed or not pill.Parent then return end
-		state.animation=tween(pill,.24,final,EASE.Back,DIR.Out)
+	local length=math.max(1,pill.AbsoluteSize[axis]/scale)
+	local breadth=math.max(1,pill.AbsoluteSize[cross]/scale)
+	local sign=travel>0 and 1 or -1
+	local stretch=math.min(math.abs(travel)*.22,length*(vertical and .46 or .29))
+	local overshoot=math.min(math.abs(travel)*.035,length*.067)
+	local seconds=((vertical and 325 or 285)+math.min(68,math.abs(travel)/length*14))/1000
+	local function along(v) return vertical and UDim2.fromOffset(0,v) or UDim2.fromOffset(v,0) end
+	local function across(v) return vertical and UDim2.fromOffset(v,0) or UDim2.fromOffset(0,v) end
+	local startPos,startSize=pill.Position,pill.Size
+	local shrink=vertical and .93 or .91
+	local midPos=startPos:Lerp(position,.57)-along(stretch*.5)+across(breadth*(1-shrink)*.5)
+	local midSize=finalSize+along(stretch)-across(breadth*(1-shrink))
+	local endPos=position+along(sign*overshoot)
+	local frames={
+		{0,startPos,startSize,.44,.03,.73,.62},
+		{.39,midPos,midSize,.21,.62,.32,1},
+		{.79,endPos,finalSize,0,0,.58,1},
+		{1,position,finalSize},
+	}
+	if extra and next(extra) then tween(pill,seconds,extra,EASE.Quad,DIR.Out) end
+	local started,connection=os.clock(),nil
+	local animation={}
+	function animation:Cancel()
+		if connection then connection:Disconnect(); connection=nil end
+	end
+	state.animation=animation
+	connection=RunService.RenderStepped:Connect(function()
+		if Destroyed or not pill.Parent or state.animation~=animation then animation:Cancel(); return end
+		local t=math.clamp((os.clock()-started)/seconds,0,1)
+		for i=1,#frames-1 do
+			local a,b=frames[i],frames[i+1]
+			if t<=b[1] or i==#frames-1 then
+				local local01=math.clamp((t-a[1])/(b[1]-a[1]),0,1)
+				local p=startupEase(local01,a[4],a[5],a[6],a[7])
+				pill.Position=a[2]:Lerp(b[2],p)
+				pill.Size=a[3]:Lerp(b[3],p)
+				break
+			end
+		end
+		if t>=1 then
+			pill.Position,pill.Size=position,finalSize
+			animation:Cancel()
+			if state.animation==animation then state.animation=nil end
+		end
+	end)
+end
+-- Pulso do ícone pressionado (.9 → 1.15 → 1 em 240 ms), iniciado em 44% do indicador.
+function Ext.navIconPop(holder,vertical)
+	if not holder or not holder.Parent or Prefs.reduceMotion or G.performanceReduceMotion then return end
+	local pop=holder:FindFirstChild("NavIconPop")
+	if not pop then
+		-- Um GuiObject aceita um único UIScale; não disputar o de pressão existente.
+		if holder:FindFirstChildOfClass("UIScale") then return end
+		pop=make("UIScale",{Name="NavIconPop",Scale=1,Parent=holder})
+	end
+	local serial=(pop:GetAttribute("Serial") or 0)+1
+	pop:SetAttribute("Serial",serial)
+	G.delay((vertical and .325 or .285)*.44,function()
+		if Destroyed or not pop.Parent or pop:GetAttribute("Serial")~=serial then return end
+		pop.Scale=.9
+		local up=tween(pop,.113,{Scale=1.15},EASE.Quad,DIR.Out)
+		G.delay(.113,function()
+			if pop.Parent and pop:GetAttribute("Serial")==serial then tween(pop,.127,{Scale=1},EASE.Quad,DIR.InOut) end
+		end)
+		return up
 	end)
 end
 G.sideMotion={}
@@ -12126,6 +12285,7 @@ function Ext.subBar(cfg)
 				pillStroke.Color=activeAccent
 				pillGradient.Color=ColorSequence.new(activeAccent:Lerp(C.Surface2,0.34),C.Surface2:Lerp(activeAccent,0.26))
 				Ext.navPill(pill,pillMotion,itemPosition(k,3),itemSize(3),d,previous==0 and 0 or math.sign(i-previous),{BackgroundColor3=C.Surface2:Lerp(activeAccent,0.26)})
+				if d>0 and previous~=0 and previous~=i then Ext.navIconPop(it.iconHolder,false) end
 			end
 		end
 	end
@@ -12233,6 +12393,7 @@ Ext.run(function()
 		current = index
 		local target = buttons[index].button
 		Ext.navPill(indicator,pillMotion,target.Position,target.Size,duration,previous and math.sign(index-previous) or 0)
+		if duration>0 and previous and previous~=index then Ext.navIconPop(buttons[index].icon,false) end
 		for i, item in ipairs(buttons) do
 			local tint = i == index and accent:Lerp(C.Text, 0.45) or C.Sub
 			local property = item.icon:IsA("ImageLabel") and "ImageColor3" or "TextColor3"
@@ -12539,6 +12700,7 @@ selectTab = function(i, instant)
 	if not sameGroup or instant then
 		Ext.navPill(G.Indicator,G.sideMotion,UDim2.fromOffset(0,(g-1)*(G.TAB_H+G.TAB_GAP)),nil,d,
 			pg and math.sign(g-pg) or 0,{BackgroundColor3=indicatorAccent},true)
+		if d>0 and pg and pg~=g and G.MainUI[g] then Ext.navIconPop(G.MainUI[g].img or G.MainUI[g].tile,true) end
 	end
 tween(G.IndicatorBar, d, { BackgroundColor3 = indicatorAccent })
 	for gi, ui in ipairs(G.MainUI) do
@@ -29072,7 +29234,35 @@ do
 				part.Rotation=0
 			end
 		end
+		-- Prévia "Botão flutuante": as três estrelas se reúnem (gather), giram
+		-- (twist) e voltam com um pequeno estalo (snap) conforme o progresso 0–1.
+		local function phase(t,a,b)
+			local x=math.clamp((t-a)/(b-a),0,1)
+			return x*x*(3-2*x)
+		end
+		function FabUI.poseSparkles(t)
+			cancel()
+			local gather=phase(t,0,.18)-phase(t,.34,.81)
+			local snap=phase(t,.4,.63)-phase(t,.63,.86)
+			local twist=phase(t,0,.23)-phase(t,.23,.8)
+			local big=parts[1]
+			local central=math.max(0,1-.68*gather+.19*snap)
+			big.part.Position=big.position
+			big.part.Size=UDim2.new(big.size.X.Scale*central,0,big.size.Y.Scale*central,0)
+			big.part.Rotation=30*twist
+			local function spark(record,side,delay)
+				local k=phase(t,.01+delay,.19+delay)-phase(t,.42+delay,.78+delay)
+				local pop=phase(t,.57+delay,.73+delay)-phase(t,.73+delay,.91+delay)
+				local amount=math.max(0,1-k+.25*pop)
+				record.part.Position=record.position+UDim2.fromScale(-side*.2625*k,side*.2625*k)
+				record.part.Size=UDim2.new(record.size.X.Scale*amount,0,record.size.Y.Scale*amount,0)
+				record.part.Rotation=65*k
+			end
+			spark(parts[2],1,0)
+			spark(parts[3],-1,.065)
+		end
 		function FabUI.animateSparkles(opening)
+			if FabUI.motionDriven then return end
 			local token=cancel()
 			if Prefs.reduceMotion or G.performanceReduceMotion then
 				FabUI.setSparkles()
@@ -29390,6 +29580,119 @@ Ext.run(function()
 		return true
 	end
 
+	-- Prévia "Botão flutuante": a marca voa entre o botão e o espaço da logo na
+	-- barra lateral a cada abertura e fechamento, sobre um arco, girando -12° no
+	-- meio do caminho e redesenhando os braços, o núcleo e os brilhos.
+	local flight = nil
+	local function flightPhase(t, a, b)
+		local x = math.clamp((t - a) / (b - a), 0, 1)
+		return x * x * (3 - 2 * x)
+	end
+	local function setFlightSector(image, progress)
+		if not image or not image.Parent then return end
+		local frame = math.clamp(math.floor(math.clamp(progress, 0, 1) * (STARTUP_FRAME_COUNT - 1) + .5), 0, STARTUP_FRAME_COUNT - 1)
+		local offset = Vector2.new((frame % STARTUP_FRAME_COLUMNS) * STARTUP_FRAME_SIZE, math.floor(frame / STARTUP_FRAME_COLUMNS) * STARTUP_FRAME_SIZE)
+		if image.ImageRectOffset ~= offset then image.ImageRectOffset = offset end
+	end
+	local function endBrandFlight()
+		local active = flight
+		flight = nil
+		if active then
+			if active.layer and active.layer.Parent then active.layer:Destroy() end
+			if active.mark and active.mark.Parent then active.mark.Visible = active.markVisible end
+		end
+	end
+	local function beginBrandFlight()
+		if flight then return flight end
+		if Destroyed or not G.Sidebar.Visible or not Fab.Visible then return nil end
+		local slot = G.Side and G.Side.logo
+		if not slot or not slot.Parent or not slot.Visible then return nil end
+		local layer = make("Frame", {
+			Name = "SillyBrandToggleFlight", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
+			BorderSizePixel = 0, Active = false, ClipsDescendants = false, ZIndex = 88, Parent = Gui,
+		})
+		local holder = make("Frame", {
+			Name = "FlyingMark", AnchorPoint = Vector2.new(.5, .5), Size = UDim2.fromOffset(1, 1),
+			BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 89, Parent = layer,
+		})
+		local state = {layer = layer, holder = holder, layers = {}, mark = G.Side.logoMark}
+		if STARTUP_ARTWORK_READY then
+			local keepTop, keepBottom = STARTUP_SECTORS[2], STARTUP_SECTORS[4]
+			local rotor = make("Frame", {
+				Name = "Arms", AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5),
+				Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 90, Parent = holder,
+			})
+			local armTop = startupLayer(rotor, 2, C.White, 90)
+			local armBottom = startupLayer(rotor, 4, C.White, 91)
+			STARTUP_SECTORS[2], STARTUP_SECTORS[4] = keepTop, keepBottom
+			local core = startupLayer(holder, 3, G.UI_VISUAL.A:Lerp(G.UI_VISUAL.B, .5), 93)
+			local glintTop = startupLayer(holder, 1, G.UI_VISUAL.A, 95)
+			local glintBottom = startupLayer(holder, 5, G.UI_VISUAL.B, 97)
+			state.rotor = rotor
+			state.arms = {STARTUP_LAYER_IMAGES[armTop], STARTUP_LAYER_IMAGES[armBottom]}
+			state.core = make("UIScale", {Scale = 1, Parent = core})
+			state.glintTop = make("UIScale", {Scale = 1, Parent = glintTop})
+			state.glintBottom = make("UIScale", {Scale = 1, Parent = glintBottom})
+			state.layers = {STARTUP_LAYER_IMAGES[core], STARTUP_LAYER_IMAGES[glintTop], STARTUP_LAYER_IMAGES[glintBottom]}
+		elseif state.mark then
+			local copy = state.mark:Clone()
+			copy.AnchorPoint = Vector2.new(.5, .5)
+			copy.Position = UDim2.fromScale(.5, .5)
+			copy.Size = UDim2.fromScale(1, 1)
+			copy.Visible = true
+			copy.ZIndex = 90
+			copy.Parent = holder
+			state.layers = {copy}
+		else
+			layer:Destroy()
+			return nil
+		end
+		if state.mark then
+			state.markVisible = state.mark.Visible
+			state.mark.Visible = false
+		end
+		flight = state
+		return state
+	end
+	local function paintBrandFlight(t)
+		local state = flight or beginBrandFlight()
+		if not state then return end
+		local slot = G.Side.logo
+		if not slot or not slot.Parent or not state.layer.Parent then endBrandFlight(); return end
+		local origin = state.layer.AbsolutePosition
+		local fabCenter = G.FabBtn.AbsolutePosition + G.FabBtn.AbsoluteSize * .5 - origin
+		local slotCenter = slot.AbsolutePosition + slot.AbsoluteSize * .5 - origin
+		local fs = math.max(1, G.FabBtn.AbsoluteSize.X)
+		local bsize = math.max(1, slot.AbsoluteSize.X * .96)
+		local h = (G.WIN_H or 640) * G.FitScale.Scale / .895
+		local link = startupEase(math.clamp((t - .12) / .57, 0, 1), .57, .01, .2, 1)
+		local bend = 4 * link * (1 - link)
+		local yCurve = math.min(slotCenter.Y * .58, math.min(fabCenter.Y, slotCenter.Y) * .65)
+		local x = fabCenter.X + (slotCenter.X - fabCenter.X) * link
+		local y = fabCenter.Y + (slotCenter.Y - fabCenter.Y) * link - bend * yCurve
+		local size = fs * .58 + (bsize - fs * .58) * link + bend * .077 * h
+		local appear = flightPhase(t, .08, .26)
+		state.holder.Position = UDim2.fromOffset(x, y)
+		state.holder.Size = UDim2.fromOffset(size, size)
+		state.holder.Rotation = -12 * bend
+		local arc = flightPhase(t, .16, .57)
+		if state.rotor then
+			state.rotor.Rotation = -72 * (1 - arc)
+			local armAlpha = math.clamp(arc * 8, 0, 1) * appear
+			for _, image in ipairs(state.arms) do
+				setFlightSector(image, arc)
+				image.ImageTransparency = 1 - armAlpha
+			end
+			state.core.Scale = 1.3 - .3 * link
+			state.glintTop.Scale = flightPhase(t, .27, .61)
+			state.glintBottom.Scale = flightPhase(t, .32, .65)
+		end
+		for _, image in ipairs(state.layers) do
+			if image and image.Parent then image.ImageTransparency = 1 - appear end
+		end
+	end
+	G.endBrandFlight = endBrandFlight
+
 	local function fullLayout()
 		G.WindowClip.Size = UDim2.fromScale(1,1)
 		G.WindowClip.Position = UDim2.fromOffset(0,0)
@@ -29410,6 +29713,17 @@ Ext.run(function()
 		local intro = G.Boot.intro
 		G.Boot.intro = nil
 		releaseSplash()
+		endBrandFlight()
+		if FabUI.motionDriven then
+			FabUI.motionDriven = false
+			if FabUI.setSparkles then FabUI.setSparkles() end
+			if FabUI.grad then FabUI.grad.Rotation = G.isOpen and 330 or 30 end
+		end
+		if intro and intro.toggle then
+			if G.WindowMotionScale then G.WindowMotionScale.Scale = 1 end
+			if windowOutlineGradient then windowOutlineGradient.Rotation = 330 end
+			if WindowHalo and WindowHalo.Parent then WindowHalo.ImageTransparency = .48 end
+		end
 		if intro and intro.connection then intro.connection:Disconnect() end
 		if intro then
 			for _, e in ipairs(intro.props) do
@@ -29452,7 +29766,12 @@ Ext.run(function()
 			return true
 		end
 		local intro = {props={}, labels={}, viewport=viewportSize(), opening=opening, progress=opening and 0 or 1}
+		intro.toggle = first ~= true
 		boot.intro = intro
+		if intro.toggle then
+			FabUI.motionDriven = true
+			if FabUI.gradTween then FabUI.gradTween:Cancel(); FabUI.gradTween = nil end
+		end
 		fullLayout()
 		Root.Visible = true
 		if G.WindowMotionScale then G.WindowMotionScale.Scale = 1 end
@@ -29564,6 +29883,21 @@ Ext.run(function()
 		local lastFade
 		local function paint()
 			local reveal = intro.progress
+			if intro.toggle then
+				-- Prévia: painel surge em P(.46,.695), expande .94 → 1 e revela
+				-- o conteúdo em sequência a partir de 46,5% da transição.
+				local t = intro.progress
+				reveal = math.clamp((t - .465) / .535, 0, 1)
+				local unfold = startupEase(math.clamp((t - .45) / .46, 0, 1), .29, .8, .3, 1)
+				if G.WindowMotionScale then G.WindowMotionScale.Scale = .94 + .06 * unfold end
+				local bloom = smooth((t - .46) / .235)
+				if windowOutlineGradient then windowOutlineGradient.Rotation = 125 + 205 * smooth((t - .46) / .54) end
+				if WindowHalo and WindowHalo.Parent then WindowHalo.ImageTransparency = 1 - .52 * bloom end
+				if FabUI.grad then FabUI.grad.Rotation = 30 + 300 * smooth((t - .025) / .905) end
+				if FabUI.poseSparkles then FabUI.poseSparkles(t) end
+				local ok, err = pcall(paintBrandFlight, t)
+				if not ok then endBrandFlight(); warn("[Silly Hub] Voo da marca: " .. tostring(err)) end
+			end
 			if reveal ~= lastFade then
 				fadeStep(reveal*revealEnd)
 				lastFade = reveal
@@ -29573,7 +29907,8 @@ Ext.run(function()
 				G.Holder.Position = UDim2.fromOffset(0, riseDistance * (1-lifted))
 			end
 			for _, shadow in ipairs(G.Shadows) do
-				local target = 1-(1-shadow.shown)*smooth(reveal)
+				local shown = intro.toggle and smooth((intro.progress - .46) / .235) or smooth(reveal)
+				local target = 1-(1-shadow.shown)*shown
 				if math.abs(shadow.frame.BackgroundTransparency-target)>0.0001 then
 					shadow.frame.BackgroundTransparency = target
 				end
@@ -29612,8 +29947,10 @@ Ext.run(function()
 					local t = math.clamp((os.clock()-flightStart-3.98)/.46,0,1)
 					intro.progress = t
 				else
+					-- Prévia: 820 ms para abrir e 640 ms para recolher, com retorno
+					-- no ponto atual quando o botão é tocado durante a transição.
 					local direction = intro.opening and 1 or -1
-					local duration = intro.opening and 0.46 or 0.26
+					local duration = intro.toggle and (intro.opening and 0.82 or 0.64) or (intro.opening and 0.46 or 0.26)
 					intro.progress = math.clamp(intro.progress+direction*dt/duration, 0, 1)
 				end
 				paint()
@@ -29679,7 +30016,10 @@ setOpen = function(v,fromFab)
 			end
 		end
 	end
-	tween(FabUI.grad, 0.45, { Rotation = v and 330 or 32 }, EASE.Quint, DIR.Out)
+	if FabUI.gradTween then FabUI.gradTween:Cancel(); FabUI.gradTween = nil end
+	if not FabUI.motionDriven then
+		FabUI.gradTween = tween(FabUI.grad, 0.45, { Rotation = v and 330 or 32 }, EASE.Quint, DIR.Out)
+	end
 	if v and not reversing then
 		fitWindow()
 		clampInside(Root,nil,true)
@@ -30227,8 +30567,8 @@ G.onFirstVisit("config", function()
 		end,
 	})
 	G.ConfigRows.reduceMotion = SwitchRow(group, nextOrder(), {
-		title = "Reduzir animações",
-		desc = "Troca transições por mudanças instantâneas",
+		title = "Reduzir movimento",
+		desc = "Simplifica as transições de entrada, navegação e fechamento",
 		accent = A,
 		initial = Prefs.reduceMotion,
 		onToggle = function(v)
@@ -31124,39 +31464,35 @@ function Ext.openChangelog()
 			"HUD personalizável e aba Configurações",
 		} },
 	}
-	local currentNotes = {
-		"A tela de acesso utiliza a chave shinobunii, com caracteres mascarados desde o primeiro toque e validação visual.",
-		"O carregamento apresenta a logo do Silly Hub, o nome da versão e uma barra de progresso animada.",
-		"A logo se desloca entre a tela inicial, o botão flutuante e a barra lateral durante as transições.",
-		"O botão flutuante recolhe as três estrelas durante a transferência da marca e recupera o brilho ao fechar.",
-		"A janela recebeu contorno luminoso contínuo com gradiente sincronizado à paleta ativa.",
-		"Clássico, Carvão, Liquid Glass e Rosa Pastel permanecem disponíveis e acompanham as telas de acesso e novidades.",
-		"A navegação preserva as transições direcionais, com abertura progressiva e fechamento reversível.",
-		"O changelog foi reorganizado em Destaques, Todas, busca e histórico lateral de versões anteriores.",
-	}
-	table.insert(CHANGELOG, 1, {v = VERSION, items = currentNotes})
+	-- Conteúdo da versão independente 1.0: quatro assuntos; a aba Todas reúne
+	-- as doze notas na mesma ordem.
 	local highlights = {
 		{icon = "✦", title = "Acesso e abertura", desc = "Chave oculta, validação visual e entrada animada.", items = {
 			"A tela de acesso oculta os caracteres desde o primeiro toque. Cada ponto acompanha a digitação e a exclusão.",
-			"A validação local mostra quando o campo está vazio, quando a chave é inválida e quando o acesso foi liberado. Cancelar mostra a execução cancelada e permite recomeçar.",
-			"A logo aparece no carregamento e se desloca até a barra lateral antes da entrada progressiva do conteúdo.",
+			"A validação local mostra quando o campo está vazio, quando a chave é inválida e quando o acesso foi liberado. Cancelar encerra esta interface.",
+			"A galáxia se forma no centro, revela o nome Silly Hub e se encaixa na barra lateral antes da entrada do conteúdo.",
 		}},
 		{icon = "◈", title = "Aparência e temas", desc = "O contorno, a logo e os controles acompanham a paleta.", items = {
 			"Clássico, Carvão, Liquid Glass e Rosa Pastel aplicam suas cores ao painel, ao botão flutuante e às telas de acesso e novidades.",
 			"O painel ganhou uma borda de luz contínua e uma sombra suave para eliminar os degraus das antigas camadas.",
-			"A escala da composição se adapta ao espaço disponível sem substituir as páginas funcionais do script.",
+			"O computador e o celular em paisagem usam a mesma composição. O conteúdo se adapta ao espaço disponível.",
 		}},
 		{icon = "⇄", title = "Botão e navegação", desc = "As transições seguem a direção do toque.", items = {
-			"As três estrelas se recolhem e a marca se desloca entre o botão flutuante e a barra lateral. Arrastar o botão não abre o painel.",
-			"A abertura revela os elementos progressivamente; o fechamento percorre a transição no sentido inverso.",
-			"A seleção e as subabas mantêm os indicadores e as transições já existentes na navegação do Silly Hub.",
+			"As três estrelas se reúnem e a marca se desloca entre o botão flutuante e a barra lateral. Arrastar o botão não abre o painel.",
+			"A seleção acompanha o ícone na vertical e desliza entre as subabas na horizontal. Cada seção lembra a última subaba visitada.",
+			"A opção Reduzir movimento simplifica as transições de entrada, navegação e fechamento.",
 		}},
 		{icon = "≡", title = "Histórico de versões", desc = "Destaques por assunto, busca e arquivo de versões.", items = {
-			"A versão 1.0 definitiva inaugura a série estável. As versões anteriores continuam identificadas no arquivo.",
+			"A versão 1.0 definitiva inaugura a série estável. A versão 1.0 da série anterior continua identificada no arquivo.",
 			"As novidades da versão atual estão agrupadas por assunto. A aba Todas reúne a lista completa.",
-			"A busca percorre as notas da série atual e o histórico arquivado, incluindo versões anteriores à 1.0.",
+			"A busca percorre o histórico, incluindo as 220 notas das 37 versões anteriores, com ou sem acentos.",
 		}},
 	}
+	local currentNotes = {}
+	for _, topic in ipairs(highlights) do
+		for _, line in ipairs(topic.items) do table.insert(currentNotes, line) end
+	end
+	table.insert(CHANGELOG, 1, {v = VERSION, items = currentNotes})
 
 	if G.ChangelogOverlay and G.ChangelogOverlay.Parent then return end
 	local overlay = make("Frame", {
@@ -31213,7 +31549,7 @@ function Ext.openChangelog()
 			versionY += 28
 		end
 		local btn = make("TextButton", {
-			Name="Version_"..i,Text="  •  v"..release.v..(i==1 and "   Atual" or ""),
+			Name="Version_"..i,Text="  •  v"..release.v..(i==1 and "   Atual" or (release.v==VERSION and "   Anterior" or "")),
 			Font=F.Semi,TextSize=13,TextColor3=i==1 and C.Peach or C.Sub,
 			TextXAlignment=Enum.TextXAlignment.Left,Position=UDim2.fromOffset(2,versionY),
 			Size=UDim2.fromOffset(174,43),BackgroundTransparency=1,BorderSizePixel=0,
@@ -31255,9 +31591,9 @@ function Ext.openChangelog()
 	local navLine = make("Frame", {Position=UDim2.new(0,0,1,-1),Size=UDim2.new(1,0,0,1),BackgroundColor3=C.Stroke,BackgroundTransparency=.25,BorderSizePixel=0,ZIndex=75,Parent=nav})
 	local underline = make("Frame", {Position=UDim2.fromOffset(0,46),Size=UDim2.fromOffset(105,3),BackgroundColor3=C.Peach,BorderSizePixel=0,ZIndex=78,Parent=nav},{corner("full")})
 	local tabHighlights = make("TextButton", {Text="Destaques",Font=F.Bold,TextSize=14,TextColor3=C.Peach,Position=UDim2.fromOffset(0,0),Size=UDim2.fromOffset(108,46),BackgroundTransparency=1,AutoButtonColor=false,BorderSizePixel=0,ZIndex=77,Parent=nav})
-	local tabAll = make("TextButton", {Text="Todas",Font=F.Bold,TextSize=14,TextColor3=C.Sub,Position=UDim2.fromOffset(120,0),Size=UDim2.fromOffset(92,46),BackgroundTransparency=1,AutoButtonColor=false,BorderSizePixel=0,ZIndex=77,Parent=nav})
+	local tabAll = make("TextButton", {Text="Todas ("..#currentNotes..")",Font=F.Bold,TextSize=14,TextColor3=C.Sub,Position=UDim2.fromOffset(120,0),Size=UDim2.fromOffset(119,46),BackgroundTransparency=1,AutoButtonColor=false,BorderSizePixel=0,ZIndex=77,Parent=nav})
 	local searchToggle = make("TextButton", {Text="⌕  Buscar",Font=F.Semi,TextSize=13,TextColor3=C.Peach,AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,2),Size=UDim2.fromOffset(120,39),BackgroundColor3=C.Surface2,BorderSizePixel=0,AutoButtonColor=false,ZIndex=77,Parent=nav},{corner(12),stroke(C.Stroke,1,.24)})
-	local searchBox = make("TextBox", {Name="HistorySearch",Text="",PlaceholderText="Buscar nas versões",PlaceholderColor3=C.Dim,Font=F.Reg,TextSize=14,TextColor3=C.Text,TextXAlignment=Enum.TextXAlignment.Left,ClearTextOnFocus=false,Visible=false,Position=UDim2.new(0,0,0,2),Size=UDim2.new(1,-132,0,39),BackgroundColor3=C.Surface2,BorderSizePixel=0,ZIndex=78,Parent=nav},{corner(12),stroke(C.Stroke,1,.24),pad(12,0,12,0)})
+	local searchBox = make("TextBox", {Name="HistorySearch",Text="",PlaceholderText="Buscar nas "..#CHANGELOG.." versões",PlaceholderColor3=C.Dim,Font=F.Reg,TextSize=14,TextColor3=C.Text,TextXAlignment=Enum.TextXAlignment.Left,ClearTextOnFocus=false,Visible=false,Position=UDim2.new(0,0,0,2),Size=UDim2.new(1,-132,0,39),BackgroundColor3=C.Surface2,BorderSizePixel=0,ZIndex=78,Parent=nav},{corner(12),stroke(C.Stroke,1,.24),pad(12,0,12,0)})
 	local back = make("TextButton", {Text="‹   Voltar",Font=F.Bold,TextSize=14,TextColor3=C.Peach,Position=UDim2.fromOffset(0,0),Size=UDim2.fromOffset(240,46),BackgroundTransparency=1,Visible=false,AutoButtonColor=false,BorderSizePixel=0,ZIndex=78,Parent=nav})
 	local body = make("ScrollingFrame", {Name="ReleaseNotes",Position=UDim2.fromOffset(25,207),Size=UDim2.new(1,-50,1,-224),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,ScrollBarImageColor3=C.Peach,CanvasSize=UDim2.new(),ZIndex=74,Parent=page})
 
@@ -31335,7 +31671,7 @@ function Ext.openChangelog()
 		searchToggle.Text = searching and "Fechar busca" or "⌕  Buscar"
 		tabHighlights.TextColor3 = section==1 and C.Peach or C.Sub
 		tabAll.TextColor3 = section==2 and C.Peach or C.Sub
-		underline.Position = UDim2.fromOffset(section==1 and 0 or 120,46)
+		tween(underline,.26,{Position=UDim2.fromOffset(section==1 and 0 or 120,46),Size=UDim2.fromOffset(section==1 and 105 or 119,3)},EASE.Quint,DIR.Out)
 		if current and section==1 then
 			local y=0
 			for i,item in ipairs(highlights) do
@@ -31359,7 +31695,7 @@ function Ext.openChangelog()
 		if searching then
 			local query=normalize(searchBox.Text:sub(1,100))
 			if query=="" then
-				notes[1]="Digite uma palavra ou uma versão para pesquisar no histórico."
+				notes[1]="Digite uma palavra ou uma versão. A busca também inclui o arquivo anterior à 1.0 definitiva."
 			else
 				for i, release in ipairs(CHANGELOG) do
 					for _, line in ipairs(release.items) do
@@ -38689,7 +39025,9 @@ Ext.run(function()
 	end
 	local function cancelAccess()
 		if phase=="closed" or phase=="success" then return end
-		-- Cancelar encerra a sessao; nao mostra outra tela e nao reinicia o acesso.
+		-- Prévia "Tela de acesso" e versão independente: a coluna da chave sai,
+		-- os braços da logo se recolhem, o cartão encolhe e "Execução cancelada"
+		-- aparece antes de a sessão ser encerrada.
 		revision+=1
 		phase="closed"
 		spinPending(false)
@@ -38697,8 +39035,64 @@ Ext.run(function()
 		entry.TextEditable=false
 		wipe()
 		G.keyGranted=false
-		if G.keyAccepted then G.keyAccepted:Fire() end
-		if not Destroyed then destroyAll() end
+		local function finish()
+			if G.keyAccepted then G.keyAccepted:Fire() end
+			if not Destroyed then destroyAll() end
+		end
+		if Prefs.reduceMotion or not overlay.Parent then finish(); return end
+		local function fadeTree(root,duration)
+			for _,obj in ipairs(root:GetDescendants()) do
+				if obj:IsA("UIStroke") then tween(obj,duration,{Transparency=1},EASE.Sine)
+				elseif obj:IsA("GuiObject") then
+					local props={}
+					if obj.BackgroundTransparency<1 then props.BackgroundTransparency=1 end
+					if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then props.TextTransparency=1 end
+					if obj:IsA("ImageLabel") or obj:IsA("ImageButton") then props.ImageTransparency=1 end
+					if next(props) then tween(obj,duration,props,EASE.Sine) end
+				end
+			end
+		end
+		tween(form,.24,{Position=UDim2.fromOffset(339,49)},EASE.Quint,DIR.Out)
+		fadeTree(form,.24)
+		tween(logoWrap,.35,{Rotation=-64},EASE.Quint,DIR.InOut)
+		tween(logoScale,.35,{Scale=.4},EASE.Quint,DIR.InOut)
+		tween(scale,.155,{Scale=.97*targetScale},EASE.Quint,DIR.Out)
+		G.delay(.155,function()
+			if not card.Parent then return end
+			tween(scale,.263,{Scale=.81*targetScale},EASE.Quint,DIR.In)
+			tween(card,.263,{Position=UDim2.new(.5,0,.5,10)},EASE.Quint,DIR.In)
+			fadeTree(card,.263)
+		end)
+		G.delay(.40,function()
+			if Destroyed or not overlay.Parent then finish(); return end
+			card.Visible=false
+			local ended=make("Frame",{Name="AccessEnded",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(.5,0,.5,6),
+				Size=UDim2.fromOffset(330,62),BackgroundColor3=C.Bg,BackgroundTransparency=1,BorderSizePixel=0,ZIndex=80,Parent=overlay},
+				{corner(22)})
+			local endedRim=stroke(G.UI_VISUAL.B:Lerp(C.Stroke,.43),1,1);endedRim.Parent=ended
+			local endedScale=make("UIScale",{Scale=targetScale,Parent=ended})
+			local badge=make("Frame",{AnchorPoint=Vector2.new(0,.5),Position=UDim2.new(0,24,.5,0),Size=UDim2.fromOffset(22,22),
+				BackgroundTransparency=1,BorderSizePixel=0,ZIndex=81,Parent=ended},{corner("full")})
+			local badgeRing=stroke(C.Sub,1.8,1);badgeRing.Parent=badge
+			local bars={}
+			for _,rotation in ipairs({45,-45}) do
+				bars[#bars+1]=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromOffset(9,2),
+					Rotation=rotation,BackgroundColor3=C.Sub,BackgroundTransparency=1,BorderSizePixel=0,ZIndex=82,Parent=badge},{corner("full")})
+			end
+			local label=text({Text="Execução cancelada",Font=F.Bold,TextSize=17,TextColor3=C.Text,TextTransparency=1,
+				Position=UDim2.fromOffset(60,0),Size=UDim2.new(1,-80,1,0),ZIndex=81,Parent=ended})
+			tween(ended,.37,{Position=UDim2.fromScale(.5,.5),BackgroundTransparency=0},EASE.Quint,DIR.Out)
+			tween(endedRim,.37,{Transparency=0},EASE.Sine)
+			tween(badgeRing,.37,{Transparency=0},EASE.Sine)
+			for _,bar in ipairs(bars) do tween(bar,.37,{BackgroundTransparency=0},EASE.Sine) end
+			tween(label,.37,{TextTransparency=0},EASE.Sine)
+			G.delay(1.05,function()
+				if Destroyed or not ended.Parent then finish(); return end
+				tween(endedScale,.25,{Scale=.001},EASE.Quint,DIR.In)
+				tween(overlay,.25,{BackgroundTransparency=1},EASE.Sine)
+				G.delay(.27,finish)
+			end)
+		end)
 	end
 
 	entry:GetPropertyChangedSignal("Text"):Connect(updateMask)
