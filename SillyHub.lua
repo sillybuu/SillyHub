@@ -36440,8 +36440,8 @@ G.onFirstVisit("murder", function()
 			farm.anchoredWarned=false
 			if dest.X~=dest.X or dest.Y~=dest.Y or dest.Z~=dest.Z or dest.Y<Workspace.FallenPartsDestroyHeight+5 then return false end
 			local distance=(dest-root.Position).Magnitude
-			-- Nunca persegue um alvo absurdamente longe: so flutuaria pra fora do mapa e tomaria kick.
-			if kind~="escape" and distance>FARM_MAX_TARGET then return false end
+			-- Nunca persegue um alvo absurdamente longe (nem na fuga): so flutuaria pra fora do mapa e tomaria kick.
+			if distance>FARM_MAX_TARGET then return false end
 			farm.clearMotion()
 			farm.enableNoclip(char)
 			guardStates(hum)
@@ -36485,24 +36485,33 @@ G.onFirstVisit("murder", function()
 			end
 			if away.Magnitude<0.5 then away=Vector3.new(1,0,0) end
 			local direction=away.Unit
-			local destination=root.Position+direction*58
 			local container=farm.container or farm.lastContainer
-			local bestDist
-			-- Preferir uma posicao existente no mapa (uma moeda), em vez de fugir para fora dele.
+			local destination,bestScore
+			-- Foge SOMENTE para uma moeda real no mapa, longe do Murderer. NUNCA para um ponto no
+			-- espaco vazio (era isso que levava o avatar pra fora do mapa, pro void e ao kick).
 			if container and container:IsDescendantOf(Workspace) then
 				for _,coin in ipairs(container:GetChildren()) do
 					local part=farm.coinPart(coin)
 					if part then
-						local delta=part.Position-root.Position
-						local flat=Vector3.new(delta.X,0,delta.Z)
-						local dist=flat.Magnitude
-						if dist>=20 and dist<=85 and flat.Unit:Dot(direction)>0.6
-							and murderDistanceXZ(part.Position,enemyPos)>MURDER_PATH_CLEARANCE+10
-							and (not bestDist or dist<bestDist) then
-							destination=part.Position; bestDist=dist
+						local cp=part.Position
+						if cp.X==cp.X and cp.Y==cp.Y and cp.Z==cp.Z then
+							local delta=cp-root.Position
+							local flat=Vector3.new(delta.X,0,delta.Z)
+							local dist=flat.Magnitude
+							local safe=murderDistanceXZ(cp,enemyPos)
+							if dist>=12 and dist<=FARM_MAX_TARGET and safe>MURDER_PATH_CLEARANCE+10 then
+								-- Quanto mais longe do assassino, melhor; bonus na direcao de fuga; pune viagem longa.
+								local score=safe+flat.Unit:Dot(direction)*25-dist*0.15
+								if not bestScore or score>bestScore then destination=cp; bestScore=score end
+							end
 						end
 					end
 				end
+			end
+			if not destination then
+				-- Sem refugio seguro no mapa: fica parado no chao em vez de voar pra fora e cair no void.
+				farm.stopMotion()
+				return false
 			end
 			return farm.beginMotion(char,hum,root,destination,nil,"escape",now)
 		end
