@@ -1417,7 +1417,7 @@ local function englishDictionary()
 	["Ativar na prévia"] = "Enable in preview",
 	["Precisão (%)"] = "Precision (%)",
 	["Mostrar FOV"] = "Show FOV",
-	["AIM para NPCs · câmera e ferramentas locais."] = "NPC AIM · camera and local tools.",
+	["Mira para jogadores · trava no centro da tela."] = "Aim for players · locks to screen center.",
 	["Segure para AIM"] = "Hold to AIM",
 	["Ativar AIM"] = "Enable AIM",
 	["Desativar AIM"] = "Disable AIM",
@@ -11062,7 +11062,7 @@ Ext.powerIconIndex={power_god=0,power_invisible=1,power_anti_invis=2,power_revea
 Ext.universalNav = {
 	{ id = "visual", name = "ESP", glyph = "eye", pic = "eye" },
 	{ id = "movement", name = "Movement", glyph = "move", pic = "move" },
-	{ id = "aim", name = "AIM", glyph = "target", pic = "aim_reticle", sub = "AIM para NPCs · câmera e ferramentas locais." },
+	{ id = "aim", name = "AIM", glyph = "target", pic = "aim_reticle", sub = "Mira para jogadores · trava no centro da tela." },
 	{ id = "powers", pref = 5, name = "Powers", glyph = "zap", pic = "power_god", sub = "Poderes e proteção local do personagem." },
 	{ id = "waypoints", pref = 6, name = "Waypoints", glyph = "target", pic = "power_waypoint",
 	  sub = Prefs.lang=="en" and "Saved locations on this map" or "Locais salvos neste mapa" },
@@ -25842,9 +25842,9 @@ Ext.run(function()
 				and key~=Enum.KeyCode.Backspace and key~=Enum.KeyCode.Delete
 		end
 		local defaults={assist=false,smooth=40,fov=120,showFov=false,color=1,opacity=80,thickness=2,activation=1,aimBind="MouseButton2",mobileAimX=0,mobileAimY=0,
-			target=1,lockOn=1,visibleOnly=true,teamCheck=true,prediction=false,predictionAmount=100,trigger=false,delay=100,rangeMode=1,range=100,triggerMode=1,indicator=true,anchor=3,triggerColor=1}
+			target=1,lockOn=1,visibleOnly=true,teamCheck=true,prediction=false,predictionAmount=100,maxDistance=0,deadzone=0,trigger=false,delay=100,rangeMode=1,range=100,triggerMode=1,indicator=true}
 		local limits={predictionAmount={0,200},smooth={0,100},fov={30,300},color={1,5},opacity={0,100},thickness={1,6},activation={1,2},mobileAimX={0,10000},mobileAimY={0,10000},
-			target={1,2},lockOn={1,2},delay={0,500},rangeMode={1,2},range={10,500},triggerMode={1,2},anchor={1,3},triggerColor={1,27}}
+			target={1,3},lockOn={1,2},delay={0,500},rangeMode={1,2},range={10,500},triggerMode={1,2},maxDistance={0,5000},deadzone={0,50}}
 		local function validated(src)
 			local result=table.clone(defaults)
 			if type(src)~="table" then return result end
@@ -25890,30 +25890,12 @@ Ext.run(function()
 		end
 		local palette={accent,C.White,rgb(110,230,165),rgb(105,178,255),rgb(255,105,130)}
 
-		local triggerNames={T("Sem filtro"),T("Qualquer ESP")}
-		local triggerColors={}
-		for _,entry in ipairs(Ext.HL_COLORS) do table.insert(triggerNames,T("Pastel").." · "..T(entry[1])); triggerColors[#triggerNames]=entry[2] end
-		for _,entry in ipairs(Ext.HL_VIVID) do table.insert(triggerNames,T("Vivas").." · "..T(entry[1])); triggerColors[#triggerNames]=entry[2] end
-		for i,name in ipairs({"Vermelho","Laranja","Amarelo","Verde","Ciano","Azul","Roxo","Rosa","Branco"}) do table.insert(triggerNames,"MM2 · "..T(name)); triggerColors[#triggerNames]=Ext.MM2_COLORS[i] end
-		runtime={humanoids={},signals={},bound=false,scanTime=0,triggerTime=0,clock=0,mobileAimEnabled=false,pcAimHeld=false,capturingAimBind=false}
+		runtime={humanoids={},signals={},bound=false,scanTime=0,triggerTime=0,clock=0,mobileAimEnabled=false,pcAimHeld=false,capturingAimBind=false,aimLocked=false}
+		-- A mira trava sempre no centro da tela; nao ha mais referencia por cursor.
 		local function aimPoint(cam)
-			local vp=cam.ViewportSize
-			if not Env.touch and (state.anchor==2 or (state.anchor==3 and UserInputService.MouseBehavior==Enum.MouseBehavior.Default)) then
-				local p=UserInputService:GetMouseLocation()
-				return Vector2.new(math.clamp(p.X,0,vp.X),math.clamp(p.Y,0,vp.Y))
-			end
-			return vp*0.5
+			return cam.ViewportSize*0.5
 		end
-		local function colorMatches(model)
-			if state.triggerColor==1 then return true end
-			local wanted=triggerColors[state.triggerColor]
-			local function matches(h)
-				if not (h and h.Parent and h.Enabled and h.Adornee==model) then return false end
-				return (h.FillTransparency<1 and (not wanted or h.FillColor==wanted)) or (h.OutlineTransparency<1 and (not wanted or h.OutlineColor==wanted))
-			end
-			return matches(Ext.mm2Highlight and Ext.mm2Highlight(model)) or matches(Ext.universalHighlight and Ext.universalHighlight(model))
-		end
-		local renderName="SillyHubNpcAim"
+		local renderName="SillyHubPlayerAim"
 		local params=RaycastParams.new()
 		params.FilterType=Enum.RaycastFilterType.Exclude
 
@@ -25947,21 +25929,6 @@ Ext.run(function()
 			end)
 		end
 
-		local NPC_AIM_ENABLED = false
-
-		local function npcModel(hum)
-			if not NPC_AIM_ENABLED then return nil end
-			local model=hum and hum.Parent
-			if not hum or hum.Health<=0 or not Ext.isNpcModel(model) then return nil end
-			if state.teamCheck and LocalPlayer.Team then
-				local team=model:GetAttribute("Team")
-				if team==LocalPlayer.Team.Name then return nil end
-				local teamValue=model:FindFirstChild("Team")
-				if teamValue and teamValue:IsA("ObjectValue") and teamValue.Value==LocalPlayer.Team then return nil end
-			end
-			return model
-		end
-
 		local aimTeamSampleAt, aimSingleTeam
 
 		local function playerModel(hum, assistCheck)
@@ -25984,7 +25951,7 @@ Ext.run(function()
 		end
 
 		local function resolveTarget(hum, assistCheck)
-			return playerModel(hum, assistCheck) or npcModel(hum)
+			return playerModel(hum, assistCheck)
 		end
 		local function targetPart(hum,model)
 			local part
@@ -26257,6 +26224,7 @@ Ext.run(function()
 			local center=aimPoint(cam)
 			local root=localHum and localHum.RootPart
 			local pos=root and root.Position or cam.CFrame.Position
+			local maxDist=state.maxDistance>0 and state.maxDistance or nil
 			for hum in pairs(runtime.humanoids) do
 				local model=resolveTarget(hum, true)
 				local part=model and targetPart(hum,model)
@@ -26267,11 +26235,12 @@ Ext.run(function()
 						local targetRoot=hum.RootPart
 						local distance=((targetRoot and targetRoot.Position or part.Position)-pos).Magnitude
 						local score,secondary=pixels,distance
-						if state.target==2 then score,secondary=distance,pixels end
+						if state.target==2 then score,secondary=distance,pixels
+						elseif state.target==3 then score,secondary=hum.Health,pixels end
 						local owner=Players:GetPlayerFromCharacter(model)
 						local id=owner and owner.UserId or math.huge
 						local better=score<bestScore or (score==bestScore and (secondary<bestSecondary or (secondary==bestSecondary and id<bestId)))
-						if pixels<=state.fov and better and inSight(cam,part,model) then
+						if pixels<=state.fov and (not maxDist or distance<=maxDist) and better and inSight(cam,part,model) then
 							best,bestScore,bestSecondary,bestId=hum,score,secondary,id
 						end
 					end
@@ -26312,7 +26281,7 @@ Ext.run(function()
 			end
 			return motion.velocity
 		end
-		local function hitNpc(inst)
+		local function hitPlayer(inst)
 			while inst and inst~=Workspace do
 				if inst:IsA("Model") then
 					local hum=inst:FindFirstChildOfClass("Humanoid")
@@ -26365,7 +26334,13 @@ Ext.run(function()
 					runtime.indicator.Position=UDim2.fromOffset(indicatorPoint.X,indicatorPoint.Y+16)
 				end
 			end
-			if not (state.assist or state.trigger) then return end
+			-- Feedback: o anel do FOV fica com a cor inversa da escolhida quando ha alvo travado.
+			if runtime.edge then
+				local base=palette[state.color]
+				local col=(state.assist and runtime.aimLocked) and Color3.new(1-base.R,1-base.G,1-base.B) or base
+				if runtime.edge.Color~=col then runtime.edge.Color=col end
+			end
+			if not (state.assist or state.trigger) then runtime.aimLocked=false; return end
 			local char=LocalPlayer.Character
 			local hum=char and char:FindFirstChildOfClass("Humanoid")
 			if not usable or not cam or not hum or hum.Health<=0 or cam.CameraType~=Enum.CameraType.Custom or cam.CameraSubject~=hum then
@@ -26381,6 +26356,11 @@ Ext.run(function()
 				local point,onScreen=cam:WorldToViewportPoint(part.Position)
 				local pixels=(Vector2.new(point.X,point.Y)-center).Magnitude
 				if not onScreen or point.Z<=0 or pixels>state.fov then return nil end
+				if state.maxDistance>0 then
+					local lp=hum.RootPart and hum.RootPart.Position or cam.CFrame.Position
+					local tr=target.RootPart and target.RootPart.Position or part.Position
+					if (tr-lp).Magnitude>state.maxDistance then return nil end
+				end
 				if not inSight(cam,part,model) then return nil,nil,"occluded" end
 				return part,pixels
 			end
@@ -26405,6 +26385,7 @@ Ext.run(function()
 						end
 					end
 				else runtime.scanTime=0; runtime.aimOccludedAt=nil end
+				runtime.aimLocked=part~=nil
 				if part then
 					local p=part.Position
 					local offset=p-cam.CFrame.Position
@@ -26431,14 +26412,15 @@ Ext.run(function()
 							end
 						else runtime.aimMotion=nil end
 						local axis=from:Cross(to); local angle=math.acos(math.clamp(from:Dot(to),-1,1))
-						if axis.Magnitude>0.0000001 and angle>0.0000001 then
+						-- Deadzone: nao corrigir enquanto o alvo ja estiver a ate 'deadzone' pixels do centro.
+						if axis.Magnitude>0.0000001 and angle>0.0000001 and not (state.deadzone>0 and pixels and pixels<=state.deadzone) then
 							local alpha=assistAlpha(state.smooth,rate,elapsed)
 							local pose=cam.CFrame
 							cam.CFrame=CFrame.new(pose.Position)*CFrame.fromAxisAngle(axis.Unit,angle*alpha)*pose.Rotation
 						end
 					end
 				end
-			else runtime.target=nil; runtime.scanTime=0; clearAssistMotion() end
+			else runtime.target=nil; runtime.scanTime=0; clearAssistMotion(); runtime.aimLocked=false end
 			if not state.trigger or (state.triggerMode==2 and not held) then resetTrigger(); return end
 			if runtime.indicator and runtime.overlay then local point=center-runtime.overlay.AbsolutePosition; runtime.indicator.Position=UDim2.fromOffset(point.X,point.Y+16) end
 			runtime.triggerScan=(runtime.triggerScan or 0)+elapsed
@@ -26446,8 +26428,8 @@ Ext.run(function()
 			local range=state.rangeMode==2 and state.range or 15000
 			local ray=cam:ViewportPointToRay(center.X,center.Y)
 			local hit=Workspace:Raycast(ray.Origin,ray.Direction*range,params)
-			local target=hit and hitNpc(hit.Instance)
-			if not target or not colorMatches(target.Parent) then resetTrigger(); return end
+			local target=hit and hitPlayer(hit.Instance)
+			if not target then resetTrigger(); return end
 			if runtime.indicator then runtime.indicator.Visible=true end
 			if runtime.triggerTarget~=target then runtime.triggerTarget=target; runtime.triggerTime=runtime.clock end
 			local delay=math.max(0,state.delay)/1000
@@ -26473,7 +26455,7 @@ Ext.run(function()
 			if G.isOpen or not G.Boot.ready then pauseRuntime(); disconnectIndex(); if runtime.fov then runtime.fov.Position=UDim2.fromScale(0.5,0.5) end; return end
 			syncIndex()
 			runtime.scanTime=0; resetTrigger()
-			if not (state.assist or state.trigger or (state.showFov and not Env.touch and state.anchor~=1)) then pauseRuntime(); if runtime.fov then runtime.fov.Position=UDim2.fromScale(0.5,0.5) end; return end
+			if not (state.assist or state.trigger) then pauseRuntime(); if runtime.fov then runtime.fov.Position=UDim2.fromScale(0.5,0.5) end; return end
 			if not runtime.bound then
 				RunService:BindToRenderStep(renderName,Enum.RenderPriority.Camera.Value+3,step); runtime.bound=true
 			end
@@ -26591,59 +26573,13 @@ Ext.run(function()
 				local api=Stepper(row,{choices=indices,index=state[key],width=touch and 146 or 156,fmt=function(v) return T(values[v]) end,onChange=function(v) change(key,v) end},accent,0)
 				rows[key]=function() api.Set(state[key],true) end
 			end
-			local function colorPicker(g)
-				local head=g.add(touch and 44 or 34)
-				iconBubble(head,"brush","brush",24,28,touch and 8 or 3)
-				local selected=text({Text="",Font=F.Semi,TextSize=touch and 14 or 12,TextColor3=C.Sub,Position=UDim2.fromOffset(38,0),Size=UDim2.new(1,-38,1,0),TextTruncate=Enum.TextTruncate.AtEnd,Parent=head})
-				local modeRow=g.add(touch and 44 or 32)
-				local paletteRow=g.add(touch and 44 or 32)
-				local modeButtons, paletteButtons, dots={}, {}, {}
-				local selectedPalette=1
-				local starts={3,11,19}
-				local function makeChoice(row,i,n,caption,callback)
-					local b=make("TextButton",{Text=T(caption),Font=F.Semi,TextSize=touch and 13 or 12,TextColor3=C.Text,AutoButtonColor=false,BackgroundColor3=C.Surface2,BorderSizePixel=0,Position=UDim2.new((i-1)/n,2,0,0),Size=UDim2.new(1/n,-4,1,0),Parent=row},{corner(8),stroke(C.Stroke,1,0.36)})
-					Ext.avatarFeedback(b,accent,true); b.Activated:Connect(callback); return b
-				end
-				for i,name in ipairs({"Sem filtro","Qualquer ESP"}) do local index=i; modeButtons[i]=makeChoice(modeRow,i,2,name,function() change("triggerColor",index) end) end
-				for i,name in ipairs({"Pastel","Vivas","MM2"}) do
-					local index=i
-					paletteButtons[i]=makeChoice(paletteRow,i,3,name,function() selectedPalette=index; change("triggerColor",starts[index]) end)
-				end
-				local swatchRows={g.add(touch and 44 or 34),g.add(touch and 44 or 34)}
-				for i=1,9 do
-					local index=i; local col=(i-1)%5; local row=swatchRows[math.floor((i-1)/5)+1]
-					local hit=make("TextButton",{Text="",AutoButtonColor=false,BackgroundTransparency=1,Position=UDim2.new(col/5,0,0,0),Size=UDim2.new(1/5,0,1,0),Parent=row})
-					local dot=make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(touch and 32 or 25,touch and 32 or 25),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=hit},{corner("full")})
-					local edge=stroke(C.White,1,0.45); edge.Parent=dot
-					local mark=text({Text="✓",Font=F.Heavy,TextSize=touch and 15 or 13,TextColor3=C.Black,TextXAlignment=Enum.TextXAlignment.Center,Size=UDim2.fromScale(1,1),Visible=false,Parent=dot})
-					dots[i]={hit=hit,dot=dot,edge=edge,mark=mark}
-					hit.Activated:Connect(function() local value=starts[selectedPalette]+index-1; if index<9 or selectedPalette==3 then change("triggerColor",value) end end)
-				end
-				local lastColor
-				local function paint()
-					local current=state.triggerColor
-					if lastColor==current then return end; lastColor=current
-					if current>=3 then selectedPalette=current>=19 and 3 or (current>=11 and 2 or 1) end
-					selected.Text=T("Cor do ESP").." · "..triggerNames[current]
-					for i,b in ipairs(modeButtons) do local on=current==i; Ext.avatarFeedbackState(b,on and C.Surface2:Lerp(accent,0.35) or C.Surface2,on and accent or C.Stroke,on and 0.16 or 0.44) end
-					for i,b in ipairs(paletteButtons) do local on=current>=3 and selectedPalette==i; Ext.avatarFeedbackState(b,on and C.Surface2:Lerp(accent,0.35) or C.Surface2,on and accent or C.Stroke,on and 0.16 or 0.44) end
-					for i,item in ipairs(dots) do
-						local value=starts[selectedPalette]+i-1; local color=triggerColors[value]; local valid=i<9 or selectedPalette==3
-						item.hit.Visible=valid; item.hit.Active=valid
-						if valid and color then
-							local on=current==value; item.dot.BackgroundColor3=color; item.edge.Transparency=on and 0 or 0.45; item.edge.Thickness=on and 2 or 1; item.mark.Visible=on
-							item.mark.TextColor3=(0.2126*color.R+0.7152*color.G+0.0722*color.B)>0.53 and C.Black or C.White
-						end
-					end
-				end
-				rows.triggerColor=paint; updateTriggerSample=paint; paint()
-			end
 			local assist=group("Aim Assist","aim_bullseye",nil,"assist")
 			slider(assist,"smooth","Smooth (%)",0,100,1,"aim_smooth",nil)
 			choice(assist,"activation","Ativação",{"Automática","Manual"},"layout","layout")
-			choice(assist,"anchor","Referência da mira",{"Centro","Cursor (PC)","Automático"},"aim_target",nil)
-			choice(assist,"target","Target",{"Crosshair","Distance"},"aim_target",nil)
+			choice(assist,"target","Target",{"Crosshair","Distância","Menor vida"},"aim_target",nil)
 			choice(assist,"lockOn","Lock On",{"Cabeça","Peito"},"aim_lock","lock")
+			slider(assist,"maxDistance","Distância máx (studs; 0 = sem limite)",0,5000,10,"aim_range",nil)
+			slider(assist,"deadzone","Deadzone (px)",0,50,1,"aim_precision",nil)
 			toggle(assist,"visibleOnly","Visible Only","aim_visible","eye")
 			toggle(assist,"teamCheck","Team Check","aim_team","users")
 			local predictionDivider=assist.add(8)
@@ -26692,7 +26628,6 @@ Ext.run(function()
 			slider(fovCard,"opacity","Opacidade do FOV (%)",0,100,1,"aim_layers","layers")
 			fovCard.finish()
 			local trigger=group("Triggerbot","aim_bolt","zap","trigger")
-			colorPicker(trigger)
 			choice(trigger,"rangeMode","Alcance",{"Máximo","Personalizado"},"aim_range",nil)
 			slider(trigger,"range","Distância (studs)",10,500,1,"esp_distance_icon",nil)
 			slider(trigger,"delay","Atraso (ms)",0,500,1,"aim_delay",nil)
@@ -36031,8 +35966,6 @@ G.onFirstVisit("murder", function()
 		-- Estruturas do MM2 usadas aqui, observadas em scripts publicos (nao medidas nesta build):
 		-- CoinContainer > Coin_Server (CoinVisual/TouchInterest), atributo CoinID na moeda,
 		-- Remotes.Gameplay.CoinCollected(tipo, atual, maximo) e MainGUI ... CoinBags.Container.<tipo>.Full.
-		local FARM_ARRIVE=0.6 -- studs: distancia considerada "na moeda"
-		local FARM_CORRECTION=7 -- studs: salto que indica reposicionamento pelo servidor
 		local FARM_ROUND_RADIUS=220 -- studs: avatar precisa estar no mapa, perto das moedas
 		local FARM_LOBBY_RADIUS=65
 		local FARM_IDENTIFY_GRACE=5 -- s sem papel identificado antes de coletar sem o Avoid Murderer
@@ -36239,18 +36172,24 @@ G.onFirstVisit("murder", function()
 			end
 			farm.states={hum=hum,list=list}
 		end
-		function farm.stopMotion()
+		-- Encerra o trajeto atual (cancela o tween) sem desligar o noclip: usado entre moedas.
+		function farm.clearMotion()
 			local motion=farm.motion
+			if motion and motion.tween then pcall(function() motion.tween:Cancel() end) end
 			farm.motion=nil; farm.busy=false
 			farm.disconnect(farm.moveConn); farm.moveConn=nil
-			stopNoclip()
-			restoreStates()
 			if motion and motion.root and motion.root.Parent and LocalPlayer.Character==motion.char then
 				pcall(function()
 					motion.root.AssemblyLinearVelocity=Vector3.zero
 					motion.root.AssemblyAngularVelocity=Vector3.zero
 				end)
 			end
+		end
+		-- Parada completa: tambem restaura colisao e estados do Humanoid (idle, morte, fim de rodada).
+		function farm.stopMotion()
+			farm.clearMotion()
+			stopNoclip()
+			restoreStates()
 		end
 		function farm.enableNoclip(char)
 			if farm.noclip then return end
@@ -36394,9 +36333,9 @@ G.onFirstVisit("murder", function()
 			end
 			return true
 		end
-		-- Movimento Fast: a cada Heartbeat o HumanoidRootPart avanca em linha reta ate o alvo,
-		-- no maximo farmSpeed*dt studs, com colisao desligada e escalada/queda bloqueadas.
-		-- Por CFrame, sem depender de atrito, gravidade ou do controlador do Humanoid.
+		-- Movimento por TweenService linear: velocidade constante (studs/s = farmSpeed), em linha
+		-- reta com noclip ligado. O tween e a autoridade da posicao; so zeramos a velocidade a
+		-- cada quadro para a fisica nao brigar com ele (sem sobe-e-desce nem desaceleracao).
 		function farm.beginMotion(char,hum,root,dest,target,kind,now)
 			if kind~="escape" and not farm.murderRouteClear(root.Position,dest,now) then return false end
 			if root.Anchored then
@@ -36405,41 +36344,33 @@ G.onFirstVisit("murder", function()
 			end
 			farm.anchoredWarned=false
 			if dest.X~=dest.X or dest.Y~=dest.Y or dest.Z~=dest.Z or dest.Y<Workspace.FallenPartsDestroyHeight+5 then return false end
-			farm.stopMotion()
-			local speed=clampSpeed(sheriffState.farmSpeed)
-			local distance=(dest-root.Position).Magnitude
-			local motion={char=char,hum=hum,root=root,target=target,dest=dest,kind=kind,started=now,
-				deadline=now+math.clamp(distance/speed*1.6+3,3,60),expected=root.Position,corrections=0}
-			farm.motion=motion; farm.busy=true
+			farm.clearMotion()
 			farm.enableNoclip(char)
 			guardStates(hum)
-			farm.moveConn=farm.connect(RunService.Heartbeat,function(dt)
-				if Destroyed or farm.awaitNextRound or not sheriffState.autoFarm or farm.motion~=motion or not root.Parent or LocalPlayer.Character~=char then return end
-				local t=os.clock()
-				if motion.kind~="escape" and not motion.reached and not farm.murderRouteClear(root.Position,motion.dest,t) then
-					farm.stopMotion(); farm.nextAt=t+0.1; return
+			local speed=clampSpeed(sheriffState.farmSpeed)
+			local distance=(dest-root.Position).Magnitude
+			local duration=math.max(0.03,distance/speed)
+			local flat=Vector3.new(dest.X-root.Position.X,0,dest.Z-root.Position.Z)
+			local goal=flat.Magnitude>0.1 and CFrame.lookAt(dest,dest+flat) or CFrame.new(dest)*root.CFrame.Rotation
+			local tween=TweenService:Create(root,TweenInfo.new(duration,Enum.EasingStyle.Linear),{CFrame=goal})
+			local motion={char=char,hum=hum,root=root,target=target,dest=dest,kind=kind,started=now,
+				deadline=now+duration+1.5,tween=tween}
+			farm.motion=motion; farm.busy=true
+			farm.moveConn=farm.connect(RunService.Heartbeat,function()
+				if farm.motion~=motion or not root.Parent or LocalPlayer.Character~=char then return end
+				if motion.kind~="escape" and not motion.reached and sheriffState.farmAvoidMurder
+					and not farm.murderRouteClear(root.Position,motion.dest,os.clock()) then
+					motion.blocked=true
 				end
-				if t>=motion.deadline then motion.failed=true; return end
-				local pos=root.Position
-				if (pos-motion.expected).Magnitude>FARM_CORRECTION then
-					motion.corrections=motion.corrections+1
-					if motion.corrections>=3 then motion.failed=true; return end
-				end
-				local delta=motion.dest-pos
-				local remaining=delta.Magnitude
-				local step=clampSpeed(sheriffState.farmSpeed)*math.clamp(dt,0,0.1)
-				local nextPos=remaining<=step and motion.dest or pos+delta.Unit*step
-				local flat=Vector3.new(delta.X,0,delta.Z)
-				local cf=flat.Magnitude>0.05 and CFrame.lookAt(nextPos,nextPos+flat) or CFrame.new(nextPos)*root.CFrame.Rotation
-				local ok=pcall(function()
-					root.CFrame=cf
+				pcall(function()
 					root.AssemblyLinearVelocity=Vector3.zero
 					root.AssemblyAngularVelocity=Vector3.zero
 				end)
-				if not ok then motion.failed=true; return end
-				motion.expected=nextPos
-				if (motion.dest-nextPos).Magnitude<=FARM_ARRIVE then motion.reached=true end
 			end)
+			tween.Completed:Connect(function()
+				if farm.motion==motion then motion.reached=true end
+			end)
+			tween:Play()
 			return true
 		end
 		function farm.escapeMurder(char,hum,root,enemyPos,now)
@@ -36808,20 +36739,22 @@ G.onFirstVisit("murder", function()
 			local m=farm.motion
 			if not m then return false end
 			if LocalPlayer.Character~=m.char or not m.root.Parent then farm.stopMotion(); return false end
+			-- Murderer entrou na rota: interrompe e deixa o step replanejar.
+			if m.blocked then farm.clearMotion(); farm.nextAt=now+0.1; return false end
 			if m.kind=="escape" then
 				if m.reached or m.failed or now>=m.deadline then farm.stopMotion(); return false end
 				return true
 			end
 			local visible=m.kind=="gun" and farm.gunPart(m.target) or farm.coinPart(m.target)
 			if not visible then
-				-- Coletada (por voce ou outro jogador) ou removida: proximo alvo.
+				-- Coletada (por voce ou outro jogador) ou removida: segue direto para a proxima.
 				farm.visited[m.target]=now+1
-				farm.stopMotion(); farm.nextAt=now+0.03
+				farm.clearMotion(); farm.nextAt=now+0.02
 				return false
 			end
 			if m.failed or now>=m.deadline then
 				farm.visited[m.target]=now+2.5
-				farm.stopMotion(); farm.nextAt=now+0.05
+				farm.clearMotion(); farm.nextAt=now+0.05
 				return false
 			end
 			if m.reached then
@@ -36831,10 +36764,17 @@ G.onFirstVisit("murder", function()
 						pcall(function() firetouchinterest(m.root,visible,0); firetouchinterest(m.root,visible,1) end)
 					end
 				end
-				-- O Heartbeat mantem o avatar sobre a moeda enquanto o toque replica.
-				if now-m.touchedAt<0.25 then return true end
+				-- Pausa curtissima (~120 ms) so para confirmar a coleta, mantendo o avatar sobre a moeda.
+				if now-m.touchedAt<0.12 then
+					pcall(function()
+						m.root.CFrame=CFrame.new(m.dest)*m.root.CFrame.Rotation
+						m.root.AssemblyLinearVelocity=Vector3.zero
+						m.root.AssemblyAngularVelocity=Vector3.zero
+					end)
+					return true
+				end
 				farm.visited[m.target]=now+(m.kind=="gun" and 6 or 3)
-				farm.stopMotion(); farm.nextAt=now+0.03
+				farm.clearMotion(); farm.nextAt=now+0.02
 				return false
 			end
 			return true
