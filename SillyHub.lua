@@ -2788,7 +2788,6 @@ local function makeSoftHalo(parent, name, transparency, zIndex, radius)
 	return image, gradient
 end
 
-G.RadialAsset = loadStartupAsset("startup_radial_v1", [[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]])
 local setOpen
 local Splash = {}
 Ext.run(function()
@@ -2837,20 +2836,12 @@ Ext.run(function()
 		BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = true,
 		Active = false, Selectable = false, ZIndex = 52, Parent = card,
 	}, {corner(34)})
-	-- Vidro da prévia "Abertura": linear-gradient(140deg) em três tons com 89%
-	-- de opacidade e dois reflexos radiais (rosa no alto à esquerda, pêssego embaixo).
-	make("UIGradient", {Rotation = 50, Color = ColorSequence.new({
-		CSK(0, C.Surface:Lerp(G.UI_VISUAL.A, .06)), CSK(.54, C.Bg:Lerp(C.Black, .25)), CSK(1, C.Side:Lerp(G.UI_VISUAL.B, .08)),
-	}), Transparency = NumberSequence.new(.11), Parent = startupGlass})
-	local startupRadial = G.RadialAsset
-	if startupRadial then
-		make("ImageLabel", {Name = "PinkReflection", AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.14, -.16),
-			Size = UDim2.fromScale(1.24, 1.12), BackgroundTransparency = 1, Image = startupRadial,
-			ImageColor3 = G.UI_VISUAL.A:Lerp(C.White, .15), ImageTransparency = .78, ZIndex = 52, Parent = startupGlass})
-		make("ImageLabel", {Name = "PeachReflection", AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.91, 1.17),
-			Size = UDim2.fromScale(1.2, 1.16), BackgroundTransparency = 1, Image = startupRadial,
-			ImageColor3 = G.UI_VISUAL.B, ImageTransparency = .8, ZIndex = 52, Parent = startupGlass})
-	end
+	-- Cor só nos cantos e bem sutil. O degradê do próprio quadro acompanha o raio;
+	-- imagens filhas seriam cortadas em retângulo e sobrariam quinas no brilho.
+	make("UIGradient", {Rotation = 35, Color = ColorSequence.new({
+		CSK(0, C.Bg:Lerp(G.UI_VISUAL.A, .1)), CSK(.34, C.Bg:Lerp(C.Black, .2)),
+		CSK(.68, C.Bg:Lerp(C.Black, .2)), CSK(1, C.Bg:Lerp(G.UI_VISUAL.B, .08)),
+	}), Transparency = NumberSequence.new(.06), Parent = startupGlass})
 	local startupRim = make("Frame", {
 		Name = "StartupHDNativeOutline", Position = UDim2.fromScale(0,0),
 		Size = UDim2.fromScale(1,1), BackgroundTransparency = 1,
@@ -3052,6 +3043,16 @@ Ext.run(function()
 			if itemCorner then itemCorner.CornerRadius=UDim.new(0,baseRadius) end
 		end
 		for _,itemCorner in ipairs(replicaCorners) do itemCorner.CornerRadius=UDim.new(0,baseRadius) end
+		-- Brilho da réplica no mesmo raio final da janela (a janela é escalada no celular).
+		for _,glow in ipairs({{replicaHalo,47},{replicaPetal,11}}) do
+			if glow[1] then
+				local slice=targetRadius/32
+				local margin=glow[2]*slice
+				glow[1].SliceScale=slice
+				glow[1].Position=UDim2.fromOffset(-margin,-margin)
+				glow[1].Size=UDim2.new(1,margin*2,1,margin*2)
+			end
+		end
 		if startupHDGlow then
 			local slice=baseRadius/96
 			local margin=math.floor(160*slice+.5)
@@ -29390,12 +29391,12 @@ Ext.run(function()
 		end
 	end
 
-	local function playArrivalOutline()
+	local function playArrivalOutline(seamless)
 		if not Window or not Window.Parent or not WindowOutline or not windowOutlineGradient then return end
 		G.Boot.arrivalLit = true
 		-- Na prévia, a luz do painel acompanha o aparecimento (3980 ms)
 		-- e encerra sua rotação em 4530 ms, sem o sweep adicional de 1.7s.
-		windowOutlineGradient.Rotation = G.rimAngle(128)
+		windowOutlineGradient.Rotation = G.rimAngle(seamless and 330 or 128)
 		windowOutlineGradient.Transparency = NumberSequence.new(0)
 		WindowOutline.Transparency = 0
 		if WindowHalo and WindowHalo.Parent then
@@ -29538,7 +29539,7 @@ Ext.run(function()
 				-- Acender a moldura aos 3980 ms, antes de completar o voo.
 				if not arrivalLit and os.clock()-startRef >= 3.98 then
 					arrivalLit = true
-					playArrivalOutline()
+					playArrivalOutline(true)
 				end
 				local elapsed = math.clamp((os.clock() - startRef - 3.23) / duration, 0, 1)
 				local p = startupEase(elapsed, 0.58, 0.025, 0.21, 1)
@@ -29811,6 +29812,10 @@ Ext.run(function()
 			local t = intro.progress
 			if not intro.toggle then
 				-- Primeira abertura: o painel já está montado sob a casca; só a faixa anda.
+				-- Enquanto o cartão da intro cresce, nada da janela aparece por trás.
+				local ready = not intro.flightStart or os.clock() - intro.flightStart >= 3.95
+				set(G.Holder, "Visible", ready)
+				set(shell.frame, "Visible", ready)
 				set(shell.scale, "Scale", 1)
 				set(shell.body, "BackgroundTransparency", 0)
 				set(shell.stroke, "Transparency", 1)
@@ -29843,9 +29848,10 @@ Ext.run(function()
 			local ok, err = pcall(paintBrandFlight, t)
 			if not ok then endBrandFlight(); warn("[Silly Hub] Voo da marca: " .. tostring(err)) end
 		end
-		paint()
 		local firstFlight = first == true and opening == true
 		local flightStart = firstFlight and G.Boot.splashStartedAt or nil
+		intro.flightStart = flightStart
+		paint()
 		if firstFlight then
 			-- Não bloquear a revelação do painel à espera de 780 ms de voo.
 			-- Na referência, voo e conteúdo são animados simultaneamente.
@@ -31561,12 +31567,10 @@ function Ext.openChangelog()
 	make("UICorner", {CornerRadius = UDim.new(0, 32), Parent = hero})
 	make("Frame", {Name = "SquareCorner", Size = UDim2.fromOffset(32, 32), BackgroundColor3 = C.Surface, BorderSizePixel = 0,
 		ZIndex = 73, Parent = hero})
-	if G.RadialAsset then
-		make("ImageLabel", {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.73, .03), Size = UDim2.fromScale(.92, 2.76),
-			BackgroundTransparency = 1, Image = G.RadialAsset, ImageColor3 = SA, ImageTransparency = .74, ZIndex = 74, Parent = hero})
-		make("ImageLabel", {AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.93, .72), Size = UDim2.fromScale(.68, 1.7),
-			BackgroundTransparency = 1, Image = G.RadialAsset, ImageColor3 = SB, ImageTransparency = .86, ZIndex = 74, Parent = hero})
-	end
+	local tint = make("Frame", {Name = "Tint", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.White, BorderSizePixel = 0,
+		ZIndex = 74, Parent = hero}, {make("UICorner", {CornerRadius = UDim.new(0, 32)})})
+	make("UIGradient", {Rotation = 14, Color = ColorSequence.new(SA, SB),
+		Transparency = NumberSequence.new({NSK(0, 1), NSK(.5, 1), NSK(1, .9)}), Parent = tint})
 	local fade = make("Frame", {Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.Bg, BorderSizePixel = 0, ZIndex = 75, Parent = hero})
 	make("UIGradient", {Rotation = 90, Transparency = NumberSequence.new({NSK(0, 1), NSK(.72, 1), NSK(1, 0)}), Parent = fade})
 	local nameBlock = make("Frame", {Position = UDim2.fromOffset(PAD, 35), Size = UDim2.fromOffset(380, 74), BackgroundTransparency = 1,
@@ -38851,7 +38855,10 @@ Ext.bootPhase(nil)
 G.Boot.active, G.Boot.thread, G.Boot.window = false, nil, nil
 print(string.format("[Silly Hub] Inicialização: %.0f ms | %s | %d pausas cooperativas | maior intervalo entre checkpoints %.1f ms",
 	(os.clock()-G.Boot.start)*1000, table.concat(G.Boot.phases," · "), G.Boot.slices, G.Boot.peak*1000))
-if not G.IsThemeRestart then Splash.finish() end
+if not G.IsThemeRestart then
+	fitWindow() -- a intro mede a janela já na escala final (no celular ela encolhe)
+	Splash.finish()
+end
 table.clear(Splash)
 
 Ext.run(function()
