@@ -22,7 +22,7 @@ if type(restartEnvelope) == "table" then
 end
 local requestThemeReload
 
-local VERSION = "1.0"
+local VERSION = "1.1"
 local ACCESS_KEY = "shinobunii"
 
 local Players = game:GetService("Players")
@@ -31119,331 +31119,38 @@ function Ext.modal(w, h, accent)
 end
 
 function Ext.openChangelog()
-	local CHANGELOG = {
-		{ v = "1.2", items = {
-			"Temas: galeria de paletas com miniaturas, destaque do tema ativo, cores adaptadas por página e transição de troca de tema.",
-			"Scripts — Universal: seis subabas com cabeçalhos compactos, ícones próprios, cartões reorganizados e layout para PC e celular.",
-			"ESP: novo nome da antiga subaba Visual do Universal; cartões, controles de cor e opacidade reorganizados. A aba Visual da barra lateral mantém seu nome.",
-			"Movement: cartões de velocidade, voo e outros controles reorganizados, com seletores e ícones adaptados ao tema.",
-			"Skin Changer: catálogo de acessórios com miniaturas oficiais, seleção independente e preview 3D com rotação horizontal e zoom.",
-			"Skin Cloner: seleção de jogadores, captura cosmética, preview 3D e reaplicação após respawn, com restauração da aparência-base.",
-			"Animations: galeria de pacotes de animação, preview 3D e reaplicação do pacote selecionado após respawn.",
-			"Câmera: redesign com ícones próprios, seletores de FOV e zoom, Freecam, suavização, deslocamento, perspectiva e redução de tremores.",
-			"Freecam: controles de mouse e teclado, joystick analógico no celular, inércia ajustável e modo foto Cinema manual com restauração das configurações.",
-			"Janela real com recorte progressivo, fontes em tamanho fixo e transição reversível sem elasticidade.",
-			"Arraste da janela pela logo e pelas áreas livres dos cabeçalhos; câmera e controles do jogo livres fora do painel.",
-			"Inicialização em fatias cooperativas, diagnóstico de tempo no console e abertura única com expansão a partir da logo e revelação de textos.",
-			"Prévia das skins: poses ao vivo nos dois painéis, raiz centralizada e contato com a plataforma sem deslocamento acumulado.",
-			"Skin Changer e Skin Cloner: aparência-base e modificações independentes; cada reset atua somente na sua categoria.",
-			"Cabeçalhos compactos de Desempenho a Scripts, com mais espaço para o conteúdo no PC e celular; Home e Universal preservados.",
-			"Cabeçalhos: ícones da navegação reaproveitados e seis subabas Universal com altura compacta fixa no PC e celular.",
-			"Skin Changer: nove acessórios originais, miniaturas oficiais e carregamento sob demanda.",
-			"Skin Cloner: cabeças e rostos em malha, acessórios legados e captura completa; Headless reconhece acessórios que cobrem a cabeça.",
-			"Skins clonadas preservadas após respawn; previews com idle isolado e sem plataforma.",
-			"Skin Changer: miniatura oficial do Headless Horseman; preview com rotação, zoom e poses ao vivo no Skin Cloner.",
-			"Skin Changer e Skin Cloner: novo palco 3D, cartões e ícones aprovados.",
-			"Arte real do Headless Horseman e clonagem cosmética local com restauração de roupas e acessórios.",
-			"Catálogo com prévia 3D, seleção de Headless e Korblox e nova aba Skin Cloner.",
-			"Silly Hub com selo Premium na Home e controle da barra lateral no rodapé.",
-			"Barra lateral recolhível, com mais espaço para as páginas e preferência salva.",
-			"Configurações organizadas em Geral, Perfis, Interface, Compatibilidade e Sistema. A visibilidade dos presets fica em Desempenho → Presets → Personalizar.",
-			"Benchmark com cancelamento antes da troca de tema e restauração do limite de FPS conhecido. Gráfico com escala dinâmica, atualização das linhas visíveis e abertura sem contagem de objetos do mapa.",
-			"Troca de tema com transição própria na paleta de destino e retorno à aba Temas após a restauração da interface.",
-			"Temas recebeu uma grade 2×2 com as quatro paletas reais, destaque do tema ativo e miniatura da interface.",
-			"Presets volta a atualizar as métricas no ciclo do painel. O HUD e as abas compartilham a leitura de ping, e o gráfico e os controles evitam redesenhos repetidos.",
-			"Patch visual: página Players reorganizada com cartões mais espaçados, painéis internos com margens de segurança e contornos sem cortes; sete ações receberam ícones próprios e botões coloridos por função, adaptados às quatro paletas",
-			"Patch visual: Universal recebe o novo globo sólido arredondado e Murder recebe a faca aprovada, ambos no atlas compartilhado e adaptáveis aos temas",
-			"Sub-aba Servidor reutiliza exatamente o mesmo pictograma da categoria Servidor na barra lateral, sem duplicar o desenho",
-			"Patch visual: quatro ícones exclusivos para a barra de Desempenho — Presets com grade e Sparkle, Ajustes com sliders e Sparkle, Rede com Wi-Fi e Farm com broto; símbolos tintáveis pelo tema adicionados ao atlas compartilhado",
-			"Patch visual: botão flutuante redesenhado com três Sparkles arredondados em diagonal, tile quadrado com cantos suaves, glow interno e cores adaptadas aos quatro temas",
-			"Ícones de Desempenho, Visual, Servidor, Proteção e Scripts substituídos pelos pictogramas aprovados, em tiles quadrados arredondados e tintáveis pelos temas",
-			"Sub-abas horizontais agora reservam a altura real dos botões mais uma margem inferior, sem encobrir a faixa colorida dos títulos",
-			"Cabeçalhos e conteúdo das páginas com sub-abas começam alinhados abaixo da navegação, tanto no PC quanto no celular",
-			"Altura, posição e espaçamento das barras horizontais passaram a usar medidas compartilhadas para evitar divergência entre páginas",
-			"Tema Clássico ficou um pouco mais escuro: fundo, lateral, superfícies, cartões e contornos ajustados sem alterar Carvão ou Liquid Glass",
-			"Créditos dos ícones laterais: UIcons by Flaticon — https://www.flaticon.com/uicons",
-		} },
-		{ v = "1.1", items = {
-			"Cabeçalhos de todas as páginas, exceto Home, voltaram à faixa colorida original em largura total, sem cartão separado",
-			"Motivos decorativos originais restaurados; a aba Murder voltou a exibir a faca no título",
-			"Home nova preservada; Players, Temas e Configurações receberam cabeçalhos posicionados abaixo das barras de navegação",
-			"A ação Restaurar padrão continua disponível em Presets e o motivo decorativo da página não é mais ocultado",
-			"Cabeçalho compartilhado por uma única função e atribuição global acidental sem uso removida",
-			"Histórico de versões anterior à 1.0 restaurado neste changelog",
-		} },
-		{ v = "1.0", items = {
-			"Nova etapa do Silly Hub: versão 1.0",
-			"Métricas da página Presets voltaram ao formato de barras verticais inspirado na aba Rede",
-			"Família tipográfica Builder Sans restaurada, com fallback compatível",
-			"Tema Clássico ajustado para grafite neutro e melhor contraste",
-		} },
-		{ v = "9.5", items = {
-			"Presets gráficos, presets salvos por jogo e perfis gerados não alteram Esconder acessórios dos outros nem Pausar animações dos outros; os dois controles ficam sob decisão manual em Ajustes",
-			"Ajustes agora mostra todas as 32 opções cadastradas; recursos sem suporte aparecem desabilitados e identificados, em vez de desaparecerem",
-			"Contadores e barra de progresso usam apenas o total disponível neste executor e informam separadamente quantas opções estão sem suporte",
-			"Seletores de valor de opções incompatíveis também ficam bloqueados, evitando alterações em controles que não podem ser aplicados",
-		} },
-		{ v = "9.4", items = {
-			"Ícones dos cartões de Otimizações ativas e Rede agora ficam centralizados dentro das caixas e maiores",
-			"Selo ATIVO dos presets movido para o canto superior direito, sem cobrir a descrição; indicador redundante removido",
-			"Ação Restaurar padrão removida do rodapé e disponibilizada como botão compacto no canto superior direito do cabeçalho Presets",
-		} },
-		{ v = "9.2", items = {
-			"Gráfico de FPS separado do Tick geral: renderização da curva acompanha cada frame enquanto a página Presets está aberta",
-			"Amostras derivadas do frame-time real com suavização temporal, sem limitar leituras baixas ou fabricar FPS",
-			"Curva contínua com interpolação, segmentos sobrepostos e extremidade destacada para eliminar aparência pontilhada e cortes",
-			"Deslocamento horizontal contínuo entre amostras e escala vertical suavizada para evitar saltos visuais",
-		} },
-		{ v = "9.1", items = {
-			"Página Presets reorganizada em três blocos: comparação Antes/Agora, grade de presets 2x2 e benchmark do jogo",
-			"Métrica compara o FPS de referência do benchmark com o FPS atual; a curva contínua usa amostras reais feitas enquanto a aba está aberta",
-			"Removida a repetição de Competitivo e Desempenho do painel de métricas; os perfis para aplicar agora ficam dentro do benchmark",
-			"Soft, Medium, High e Extreme usam as ilustrações flat da referência aprovada, sem ícones 3D",
-			"Benchmark mantém iniciar, cancelar, salvar, aplicar perfis e definir automação ao entrar no jogo",
-			"Ajustes e Rede continuam com suas páginas e funcionalidades próprias",
-		} },
-		{ v = "9.0", items = {
-			"A página Presets recebeu um comparativo próprio de FPS: estado original, perfil Competitivo e perfil Desempenho, usando somente medições reais do benchmark deste jogo",
-			"Gráfico suave liga os três pontos medidos sem inventar histórico, ping ou valores estimados",
-			"Quatro cartões Soft, Medium, High e Extreme foram redesenhados em grade compacta com ícones PNG exclusivos em alta resolução e estado ativo destacado",
-			"Benchmark reorganizado sem duplicar as métricas; iniciar, cancelar, salvar ajustes e aplicar automaticamente continuam disponíveis",
-			"Ajustes e Rede mantêm suas páginas e funcionalidades próprias, sem receber o visual da página Presets",
-		} },
-		{ v = "8.9", items = {
-			"Players agora organiza os detalhes em fluxo vertical com altura automática; as ações não se sobrepõem nem ultrapassam o painel",
-			"Lista de jogadores compactada e canvas recalculado com base na escala real dos cartões, garantindo acesso ao último jogador",
-			"Rolagem do painel de detalhes só é habilitada quando o conteúdo realmente excede a área disponível",
-			"Texto explicativo de teleporte removido; ações locais de teleporte e espectador permanecem silenciosas",
-			"Troca de tema reconstrói a interface e restaura opções, Movimento, escolhas e preset sem reaplicar o automático por cima da sessão",
-		} },
-		{ v = "8.8", items = {
-			"A troca de tema agora reinicia a interface de forma controlada, aplicando a paleta desde a criação dos componentes e evitando sobras de cores/recortes",
-			"Snapshot temporário preserva opções ativas, escolhas, HUD, preferências, aba atual e estado da janela durante a reinicialização, inclusive sem salvamento persistente",
-			"A aba Players removeu o texto de aviso de teleporte, ampliou o espaçamento dos botões e usa margem rolável inferior maior na lista",
-			"Notificações de início/fim de espectador e de teleporte local foram removidas",
-		} },
-		{ v = "8.7", items = {
-			"Liquid Glass refinado como vidro fumê quase preto, com camadas mais escuras, reflexo quente mais visível e bordas neutras; sem dominante azul",
-			"Acentos decorativos concentrados em coral queimado e dourado fosco; cores semânticas de estado permanecem preservadas",
-			"Removido o BlurEffect global que desfocava também o cenário fora da janela; transparência e película escura agora ficam restritas ao painel",
-			"Painel de detalhes de Players usa rolagem interna com margem adicional para textos longos; cartões e painéis permanecem recortados dentro dos limites",
-			"Canvas da lista mantém margem inferior extra e sincroniza o limite de rolagem após mudanças de jogadores",
-		} },
-		{ v = "8.6", items = {
-			"Configurações voltou à quarta posição da navegação horizontal original da Home; o botão separado no canto superior direito foi removido",
-			"Liquid Glass redesenhado com painéis realmente translúcidos, contornos frios, reflexo superior e escurecimento suave do cenário",
-			"BlurEffect nativo recebe o atributo SillyFx e não é desligado pela opção interna de desativar pós-processamento",
-			"Blur e película de fundo aparecem apenas com Liquid Glass aberto e são removidos gradualmente ao fechar ou trocar de tema",
-			"Cores e transparências originais dos contornos são restauradas ao sair do Liquid Glass",
-		} },
-		{ v = "8.5", items = {
-			"Configurações agora têm um botão próprio no canto superior direito da navegação Home, separado de Home, Players e Temas",
-			"Botão X da janela removido; o botão flutuante continua sendo o controle principal para abrir e fechar o painel",
-			"Novo tema Liquid Glass escuro com superfícies translúcidas, contornos suaves e BlurEffect nativo ativado apenas enquanto a janela está aberta",
-			"Transparências do tema Liquid Glass são restauradas ao trocar para Clássico ou Carvão, sem acumular alterações entre temas",
-		} },
-		{ v = "8.4", items = {
-			"A aba Players usa um viewport fixo sem ScrollingFrame externo: somente a lista recebe gestos de rolagem",
-			"Canvas da lista recalculado a partir da borda real do último cartão, com margem inferior e sincronização após o layout do Roblox",
-			"Barra vertical reservada fora da área dos cartões, evitando que o indicador de scroll fique sobre os jogadores",
-			"Painel da lista recortado dentro dos limites para impedir conteúdo vazando ou ficando parcialmente fora da caixa",
-		} },
-		{ v = "8.3", items = {
-			"Lista Players reconstruída como lista incremental: cartões existentes são preservados, sem apagar e recriar tudo a cada entrada/saída",
-			"Rolagem da lista independente e responsiva à altura real do painel, com canvas calculado pelo total de cartões e acesso à última linha",
-			"Atualização suave de cartões com reposicionamento animado, preservação da posição de rolagem e remoção gradual de jogadores que saem",
-			"Amigos identificados por GetFriendsInServerAsync (com fallback IsFriendsWithAsync), priorizados no topo e destacados com contorno dourado e selo AMIGO",
-			"Ação local para ir até outro jogador, solicitando streaming da região antes do deslocamento; o servidor do jogo ainda pode bloquear ou corrigir a posição",
-			"Espectador reforçado com reaplicação do CameraSubject, acompanhamento de respawn e solicitações periódicas de streaming para regiões distantes",
-		} },
-		{ v = "8.2", items = {
-			"Ícone de Temas redesenhado como pincel de pintura real, com cabo, virola metálica e cerdas separadas; PNG e fallback usam o mesmo conceito",
-			"Cores semânticas de desempenho separadas da paleta decorativa: FPS, ping e estabilidade continuam verde/amarelo/vermelho no tema Carvão",
-			"Troca de tema otimizada com registro de elementos de UI, mapeamento de cores pré-calculado e atualização incremental em lotes menores",
-			"Cache do ícone de Temas atualizado para v5 e arquivos antigos removidos somente após o novo asset carregar",
-		} },
-		{ v = "8.1", items = {
-			"Troca de tema executada em lotes por frame, com cache de cores e sem varredura pesada no callback de toque",
-			"Ícone de Temas substituído por um pincel reconhecível em PNG vetorial limpo, com fallback manual equivalente",
-			"Barra lateral ampliada e reorganizada para evitar cortes na navegação",
-			"Selos de estado do menu lateral separados da linha do nome para evitar sobreposição de texto",
-			"Espectador ganhou uma proteção adicional para encerrar automaticamente se o jogador-alvo for removido da hierarquia",
-			"Navegação de Configurações reposicionada abaixo da barra Home para eliminar sobreposição em PC e celular",
-			"Cabeçalho e menu lateral receberam largura adicional e hierarquia de marca maior para evitar cortes em Desempenho e Silly Hub",
-			"Ícone de Temas redesenhado como pincel sólido e reconhecível, com nova chave de cache para substituir o desenho anterior",
-		} },
-		{ v = "8.0", items = {
-			"Mascote da faixa de boas-vindas substituída pelo emblema de coelho com textura de giz enviado como referência",
-			"Engrenagem restaurada em Configurações e pincel aplicado à navegação de Temas",
-			"Sub-abas horizontais ampliadas no PC e no celular, com expansão animada, seleção arredondada e rótulos legíveis",
-			"Selo de preset reposicionado abaixo do nome da categoria para eliminar sobreposição e corte de texto",
-			"Título e descrição do cabeçalho lateral ajustados para permanecer dentro da caixa",
-			"Ações de inspecionar avatar, amizade e bloqueio minimizam o painel antes de abrir a interface nativa do Roblox",
-			"Espectador agora minimiza o painel e mostra um controle compacto independente para encerrar a câmera observadora",
-			"Lista Players ganhou avatares e cartões maiores, largura melhor distribuída e canvas sincronizado ao conteúdo real da lista",
-			"Escudo modal transparente bloqueia entradas no jogo atrás do painel enquanto a interface está aberta, sem bind global de toque",
-			"Temas Clássico e Carvão agora aplicam a paleta imediatamente, incluindo superfícies, ícones laterais e sub-abas",
-			"Botão Encerrar foi adicionado ao status da Home com confirmação por segundo toque",
-			"Ícone de coelho incorporado em PNG transparente otimizado e cache antigo da mascote removido após substituição",
-		} },
-		{ v = "7.9", items = {
-			"Home voltou a manter perfil, status do sistema e avisos em uma coluna fixa à direita, inclusive no layout de toque",
-			"HomeNav ficou apenas com Home, Players, Temas e Configurações; Geral, Perfis e Botão passaram para a navegação interna de Configurações",
-			"Tema Clássico restaura a paleta salmão/rosa/dourado; tema Carvão mantém a opção monocromática e ambos podem ser aplicados em tempo real",
-			"Sub-abas horizontais ganharam áreas maiores, cantos arredondados e expansão/recolhimento animados",
-			"Players não lista mais o próprio usuário; ping/plataforma foram removidos e o painel de ações permanece à direita",
-			"Lista Players ganhou linhas maiores e canvas calculado; a própria ScrollingFrame recebe gestos sem bind global de toque que interfira na câmera",
-			"Aba Amigos recebeu cartões, avatares, estados e botões com melhor hierarquia visual",
-			"Removida a captura global de toque do ContextActionService; gestos de jogo fora da lista permanecem sem interceptação",
-		} },
-		{ v = "7.8", items = {
-			"Interface atualizada para tema carvão/cinza inspirado em painéis Discord, sem azul dominante",
-			"Gotham passou a ser a família tipográfica principal em toda a interface",
-			"Ícones de categorias, sub-abas e cabeçalhos redesenhados em traço linear monocromático, incluindo Rede",
-			"Sub-abas horizontais agora expandem o nome apenas da página selecionada e recolhem as demais em ícones",
-			"Home mantém o perfil e o status em uma coluna fixa à direita também no celular",
-			"Home ganhou a sub-aba Players com lista dinâmica, busca e painel de ações locais",
-			"Recomendação duplicada de preset e dicas genéricas removidas da Home; status de HUD redundante removido",
-			"Amizade e bloqueio usam prompts oficiais do Roblox; espectador altera somente a câmera local",
-			"Miniaturas de jogadores usam cache por usuário e resolução para evitar requisições repetidas ao pesquisar",
-			"Fallback do ícone de Rede também foi desenhado para ambientes sem assets locais",
-			"Ping e plataforma de outros jogadores são marcados como indisponíveis quando o cliente não recebe esses dados",
-		} },
-		{ v = "7.7", items = {
-			"Emblema abstrato original em textura de giz substitui a mascote anterior na Home",
-			"Imagem transparente otimizada para 160 px e cache atualizado para evitar carregar a arte antiga",
-		} },
-		{ v = "7.6", items = {
-			"Oito ícones laterais redesenhados manualmente em estilo minimalista, com traço uniforme e maior área de leitura",
-			"Desempenho voltou ao ícone de batimento cardíaco",
-			"Botão flutuante voltou a usar apenas Sparkles, sem letra ou monograma, mantendo as animações",
-		} },
-		{ v = "7.5", items = {
-			"Camada visual consolidada: fallback lateral alinhado aos pictogramas e escala tipográfica centralizada para toque",
-			"Oito ícones laterais substituídos por pictogramas ilustrados, coloridos e com proporções consistentes",
-			"Imagens da mascote e dos ícones redimensionadas e comprimidas para reduzir o tamanho do script",
-			"Fallback vetorial do menu lateral alinhado aos mesmos oito conceitos dos ícones ilustrados",
-			"Referências de ícones sem uso removidas e arquivos antigos laterais/mascote limpos quando há suporte a delfile",
-		} },
-		{ v = "7.2", items = {
-			"Home redesenhada com métricas de FPS, ping médio e estabilidade em destaque",
-			"Atalhos da Home agora levam a recursos internos: HUD, Farm, Amigos e Botão flutuante",
-			"Idade da conta Roblox restaurada no perfil, exibindo os dias de existência da conta",
-			"Nova mascote em estilo coelho abstrato com textura de giz preto e branco",
-			"Símbolo Sparkles reforçado com um segundo brilho ornamental, sem usar uma letra S simples",
-			"Tipografia, descrições, dicas e avisos da Home ampliados para melhorar a leitura",
-		} },
-		{ v = "7.0", items = {
-			"Nova opção Anti-crash na aba Proteção: bloqueia spam de efeitos, sons e explosões",
-			"Novo CFly (Fly por CFrame) no Movement, com slider de velocidade próprio",
-		} },
-		{ v = "6.9", items = {
-			"Nova sub-aba Movement em EXPLOITS › Universal: WalkSpeed, Fly, Infinite Jump e NoClip",
-			"Sub-abas do Universal reordenadas: Visual, Movement e Câmera",
-			"Novo controle deslizante preciso: arraste, ajuste fino puxando para longe da barra, botões - e + e campo numérico",
-			"Novos ícones de movimento, voo, pulo e NoClip",
-		} },
-		{ v = "6.8", items = {
-			"Universal ganhou sub-abas próprias: Câmera e Visual",
-			"Opções de câmera (FOV, câmera sem colisão e zoom) saíram da aba Visual e agora ficam em EXPLOITS › Universal › Câmera",
-			"Destaque de jogadores virou Wallhack (ESP) e agora fica em EXPLOITS › Universal › Visual",
-			"Aba Visual ficou só com o ambiente: horário, céu, shaders, fullbright e galeria",
-			"Novo ícone de câmera",
-		} },
-		{ v = "6.7", items = {
-			"Destaque de jogadores agora aparece através das paredes e de longe",
-			"Aba EXPLOITS ganhou sub-abas horizontais: Universal e Murder",
-			"Murder em sub-aba própria, com ícone de faca e o script do Murder Mystery 2",
-			"Nova sub-aba Universal: as opções entram nas próximas versões",
-		} },
-		{ v = "6.6", items = {
-			"Botão flutuante sempre dentro da tela e sem o X pequeno: o botão abre e fecha",
-			"Arrastar a câmera por cima do HUD ou do botão não puxa mais eles junto",
-			"FFlags que não existem na sua versão do Roblox não aparecem mais",
-			"Servidor: reentrar, mais vazio e menor ping com mais compatibilidade e motivo do erro",
-			"Amigos online em qualquer experiência e convite direto para um amigo",
-			"Home nova com informações do seu aparelho e preset recomendado",
-		} },
-		{ v = "6.5.1", items = {
-			"Opções que seu executor não suporta ficam escondidas (sem lista cheia de Indisponível)",
-			"Quando algo falha, mostra o motivo real e gera um relatório em Configurações",
-			"Procura as funções do executor também no getgenv",
-		} },
-		{ v = "6.5", items = {
-			"Nova aba Rede: ping ao vivo, gráfico, ajustes por FFlag e limites por distância",
-			"Desbloqueio de FPS por FFlag e opções avançadas de executor",
-			"Presets Soft, Medium, High e Extreme (Extreme substitui o Potato)",
-			"Céus reais com várias opções e modo print que esconde tudo",
-			"Ícones desenhados e áreas de toque separadas (sem desligar sem querer)",
-			"Sistema de key e aviso de atualização",
-		} },
-		{ v = "6.4", items = {
-			"Ícones refeitos: cheios, arredondados e fáceis de reconhecer",
-			"Ícones também nas sub-abas horizontais",
-			"Print: esconder a interface para tirar pelo próprio celular",
-		} },
-		{ v = "6.3", items = {
-			"Menu lateral com 6 abas, ícones e botões maiores",
-			"Sub-abas horizontais dentro de Otimização, Personalizar, Servidor e Configurações",
-			"Nova sub-aba Amigos: quem está online, entrar no servidor e convidar",
-			"Perfis e botão flutuante agora ficam em Configurações (sem engrenagem no botão)",
-			"Troca de abas sem páginas encavaladas",
-		} },
-		{ v = "6.2", items = {
-			"Corrigido o erro \"Out of local registers\" no Delta e em outros executores",
-		} },
-		{ v = "6.1", items = {
-			"Modo leve no celular: a interface não usa mais CanvasGroup no mobile",
-			"Se algo der errado ao abrir, aparece um aviso na tela com o motivo",
-		} },
-		{ v = "6.0", items = {
-			"Aba Home com sua conta, Premium, servidor, desempenho e amigos jogando",
-			"Benchmark que monta presets Competitivo e Desempenho para cada jogo",
-			"Preset salvo por jogo, aplicado sozinho quando você entra",
-			"Aba Server: reentrar, menor ping, mais vazio e copiar link",
-			"Aba Visual: horário, céu, shaders, fullbright, FOV, câmera e destaque de jogadores",
-			"Galeria de visuais e print limpa segurando o botão flutuante",
-			"Aba Proteção: anti-fling, anti-lag de efeitos e modo streamer",
-			"Engrenagem no botão flutuante: perfis, tamanho e opacidade",
-			"Distância de renderização, acessórios dos outros e FPS desbloqueado",
-			"Limpar memória, idioma Português/English e reset de fábrica",
-			"Correção para executores em que a interface não aparecia",
-		} },
-		{ v = "5.0", items = {
-			"Visual novo, tela de carregamento e animações",
-			"Ajustes com estado claro, busca e filtros",
-			"HUD personalizável e aba Configurações",
-		} },
-	}
-	-- Conteúdo da versão independente 1.0: quatro assuntos; a aba Todas reúne
-	-- as doze notas na mesma ordem.
+	-- Só a atualização atual. "Todas" reúne as notas dos quatro assuntos.
 	local highlights = {
-		{icon = "✦", title = "Acesso e abertura", desc = "Chave oculta, validação visual e entrada animada.", items = {
-			"A tela de acesso oculta os caracteres desde o primeiro toque. Cada ponto acompanha a digitação e a exclusão.",
-			"A validação local mostra quando o campo está vazio, quando a chave é inválida e quando o acesso foi liberado. Cancelar encerra esta interface.",
-			"A galáxia se forma no centro, revela o nome Silly Hub e se encaixa na barra lateral antes da entrada do conteúdo.",
+		{icon = "✦", title = "Visual renovado", desc = "Tela de acesso, carregamento e contorno do painel.", items = {
+			"A tela de acesso, o carregamento e o painel ganharam um visual novo, que acompanha as cores de cada tema.",
+			"No carregamento, a janela não aparece mais por trás e o cartão cresce até o tamanho exato dela.",
+			"O contorno fica na borda do painel, e as quinas quadradas em volta do brilho foram removidas.",
+			"O degradê ficou mais suave, com um toque de cor só nos cantos.",
 		}},
-		{icon = "◈", title = "Aparência e temas", desc = "O contorno, a logo e os controles acompanham a paleta.", items = {
-			"Clássico, Carvão, Liquid Glass e Rosa Pastel aplicam suas cores ao painel, ao botão flutuante e às telas de acesso e novidades.",
-			"O painel ganhou uma borda de luz contínua e uma sombra suave para eliminar os degraus das antigas camadas.",
-			"O computador e o celular em paisagem usam a mesma composição. O conteúdo se adapta ao espaço disponível.",
+		{icon = "◈", title = "Desempenho", desc = "Abrir, fechar e trocar de aba.", items = {
+			"Abrir e fechar agora anima apenas uma moldura leve, para reduzir as quedas de FPS.",
+			"As abas são preparadas aos poucos em segundo plano e abrem com menos espera.",
+			"As listas de Amigos e Perfis não são mais recriadas a cada abertura.",
+			"A troca de aba ficou mais leve, sem refazer os textos a cada quadro.",
 		}},
-		{icon = "⇄", title = "Botão e navegação", desc = "As transições seguem a direção do toque.", items = {
-			"As três estrelas se reúnem e a marca se desloca entre o botão flutuante e a barra lateral. Arrastar o botão não abre o painel.",
-			"A seleção acompanha o ícone na vertical e desliza entre as subabas na horizontal. Cada seção lembra a última subaba visitada.",
-			"A opção Reduzir movimento simplifica as transições de entrada, navegação e fechamento.",
+		{icon = "⇄", title = "Celular e PC", desc = "Tamanhos, textos e toque.", items = {
+			"No celular, a janela aproveita melhor a largura da tela.",
+			"Textos muito pequenos ficaram maiores, e botões pequenos ganharam uma área de toque maior.",
+			"Os nomes das abas não ficam mais cobertos pela barra superior.",
+			"No celular, o cartão de carregamento não encolhe mais no meio da animação.",
 		}},
-		{icon = "≡", title = "Histórico de versões", desc = "Destaques por assunto, busca e arquivo de versões.", items = {
-			"A versão 1.0 definitiva inaugura a série estável. A versão 1.0 da série anterior continua identificada no arquivo.",
-			"As novidades da versão atual estão agrupadas por assunto. A aba Todas reúne a lista completa.",
-			"A busca percorre o histórico, incluindo as 220 notas das 37 versões anteriores, com ou sem acentos.",
+		{icon = "≡", title = "Correções", desc = "Defeitos visuais e pequenos ajustes.", items = {
+			"O cabeçalho não sai mais pelo canto arredondado ao trocar de aba.",
+			"As chaves de liga e desliga não aparecem mais soltas antes dos cartões.",
+			"O brilho da janela acende também depois da tela de acesso.",
+			"Cancelar na tela de acesso apenas fecha o script, sem mensagem.",
 		}},
 	}
 	local currentNotes = {}
 	for _, topic in ipairs(highlights) do
 		for _, line in ipairs(topic.items) do table.insert(currentNotes, line) end
 	end
-	table.insert(CHANGELOG, 1, {v = VERSION, items = currentNotes})
+	local CHANGELOG = {{v = VERSION, items = currentNotes}}
 
 	if G.ChangelogOverlay and G.ChangelogOverlay.Parent then return end
 	-- Visual da prévia "Changelog" (HTML), medido a 1cqw = 9,6 px: cartão 897×546,
@@ -31509,7 +31216,7 @@ function Ext.openChangelog()
 	end
 	text({Text = "Silly Hub", Font = F.Bold, TextSize = 21, Position = UDim2.fromOffset(46, 0), Size = UDim2.fromOffset(124, 37),
 		ZIndex = 75, Parent = brand})
-	text({Text = "VERSÕES", Font = F.Bold, TextSize = 11, TextColor3 = C.Sub, Position = UDim2.fromOffset(28, 95),
+	text({Text = "VERSÃO", Font = F.Bold, TextSize = 11, TextColor3 = C.Sub, Position = UDim2.fromOffset(28, 95),
 		Size = UDim2.fromOffset(150, 18), ZIndex = 75, Parent = side})
 	local archive = make("ScrollingFrame", {Name = "Archive", Position = UDim2.fromOffset(0, 120), Size = UDim2.fromOffset(SIDE - 1, 334),
 		BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 0, CanvasSize = UDim2.new(),
@@ -31520,11 +31227,6 @@ function Ext.openChangelog()
 	local trackRim = stroke(SB, 1, .63); trackRim.Parent = versionTrack
 	local versionButtons, versionY, pickTops = {}, 0, {}
 	for i, release in ipairs(CHANGELOG) do
-		if i == 4 then
-			text({Text = "ANTERIORES", Font = F.Bold, TextSize = 10, TextColor3 = C.Sub, TextTransparency = .15,
-				Position = UDim2.fromOffset(18, versionY + 12), Size = UDim2.fromOffset(160, 17), ZIndex = 76, Parent = archive})
-			versionY += 36
-		end
 		local btn = round(make("TextButton", {Name = "Version_" .. i, Text = "", AutoButtonColor = false, BackgroundColor3 = C.Stroke,
 			BackgroundTransparency = 1, Position = UDim2.fromOffset(14, versionY), Size = UDim2.fromOffset(172, 52), BorderSizePixel = 0,
 			ZIndex = 76, Parent = archive}), 13)
@@ -31534,7 +31236,7 @@ function Ext.openChangelog()
 		local dotRing = stroke(C.Sub, 1.3, .48); dotRing.Parent = dot
 		local label = text({Text = "v" .. release.v, Font = F.Semi, TextSize = 16, TextColor3 = C.Sub, Position = UDim2.fromOffset(32.5, 0),
 			Size = UDim2.fromOffset(90, 52), ZIndex = 77, Parent = btn})
-		local tag = i == 1 and "Atual" or (release.v == VERSION and "Anterior" or nil)
+		local tag = i == 1 and "Atual" or nil
 		if tag then
 			text({Text = tag, Font = F.Semi, TextSize = 11, TextColor3 = SB, TextXAlignment = Enum.TextXAlignment.Right,
 				Position = UDim2.fromOffset(100, 0), Size = UDim2.fromOffset(56, 52), ZIndex = 77, Parent = btn})
@@ -31620,15 +31322,13 @@ function Ext.openChangelog()
 		BackgroundColor3 = C.White, BorderSizePixel = 0, ZIndex = 79, Parent = tabs}), 6)
 	make("UIGradient", {Color = ColorSequence.new(SA, SB), Parent = underline})
 	local tabSpans = {{0, highlightsWidth}, {highlightsWidth + 23, allWidth + 8 + badgeWidth}}
-	local countLabel = text({Text = "", Font = F.Bold, TextSize = 16, TextColor3 = SB, Size = UDim2.new(0, 300, 1, 0), Visible = false,
-		ZIndex = 78, Parent = nav})
 	local back = make("TextButton", {Name = "Back", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Visible = false,
 		Size = UDim2.new(1, -140, 1, 0), ZIndex = 78, Parent = nav})
 	local backLabel = text({Text = "", Font = F.Bold, TextSize = 16, TextColor3 = SB, Position = UDim2.fromOffset(0, 0),
 		Size = UDim2.new(1, 0, 1, 0), ZIndex = 79, Parent = back})
 	local find = make("Frame", {Name = "Find", Size = UDim2.new(1, -110, 1, 0), BackgroundTransparency = 1, Visible = false, ZIndex = 78, Parent = nav})
 	text({Text = "⌕", Font = F.Bold, TextSize = 20, TextColor3 = SB, Size = UDim2.fromOffset(20, NAVH), ZIndex = 79, Parent = find})
-	local searchBox = make("TextBox", {Name = "HistorySearch", Text = "", PlaceholderText = T("Buscar em todas as versões"),
+	local searchBox = make("TextBox", {Name = "HistorySearch", Text = "", PlaceholderText = T("Buscar nas mudanças"),
 		PlaceholderColor3 = C.Sub, Font = F.Reg, TextSize = 16, TextColor3 = C.Text, TextXAlignment = Enum.TextXAlignment.Left,
 		ClearTextOnFocus = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(29, 0), Size = UDim2.new(1, -29, 1, 0),
 		BorderSizePixel = 0, ZIndex = 79, Parent = find})
@@ -31719,6 +31419,12 @@ function Ext.openChangelog()
 			TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(18, 14), Size = UDim2.fromOffset(BODYW - 18, measured),
 			LineHeight = 1.2, ZIndex = 77, Parent = row})
 		label.Text = richText
+		-- No toque make() amplia o texto: a altura é medida com o tamanho aplicado.
+		if label.TextSize > 15 then
+			measured = math.max(20, textService:GetTextSize(value, label.TextSize, F.Reg, Vector2.new(BODYW - 18, 2000)).Y * 1.36)
+			row.Size = UDim2.fromOffset(BODYW, measured + 28)
+			label.Size = UDim2.fromOffset(BODYW - 18, measured)
+		end
 		make("Frame", {Position = UDim2.new(0, 0, 1, -1), Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = C.Stroke,
 			BackgroundTransparency = faintAlpha, BorderSizePixel = 0, ZIndex = 76, Parent = row})
 		return row, measured + 28
@@ -31771,7 +31477,7 @@ function Ext.openChangelog()
 		G.delay(.15, function() if versionTrack.Parent then tween(versionTrack, .2, {Position = UDim2.fromOffset(14, y), Size = UDim2.fromOffset(172, 52)}, EASE.Quint, DIR.Out) end end)
 	end
 	local function heading()
-		heroVersion.Text = T("Versão") .. " " .. (selected == 1 and VERSION or CHANGELOG[selected].v)
+		heroVersion.Text = T("Versão") .. " " .. CHANGELOG[selected].v
 		for k, item in ipairs(versionButtons) do
 			local chosen = k == selected
 			item.button:SetAttribute("Chosen", chosen)
@@ -31780,11 +31486,9 @@ function Ext.openChangelog()
 			item.dot.BackgroundColor3 = SB
 			item.ring.Transparency = chosen and 1 or .48
 		end
-		tabs.Visible = not searching and topic == nil and selected == 1
+		tabs.Visible = not searching and topic == nil
 		back.Visible = not searching and topic ~= nil
 		find.Visible = searching
-		countLabel.Visible = not searching and topic == nil and selected ~= 1
-		countLabel.Text = plural(#CHANGELOG[selected].items)
 		tabHighlights.TextColor3 = section == 1 and SB or C.Sub
 		tabAll.TextColor3 = section == 2 and SB or C.Sub
 		tabHighlights.Font = section == 1 and F.Bold or F.Semi
@@ -31826,7 +31530,7 @@ function Ext.openChangelog()
 			end
 			if count == 0 then
 				local message = term ~= "" and "Nenhuma mudança encontrada. Tente outro termo."
-					or ("Pesquise nas " .. #CHANGELOG .. " versões por tema, câmera ou outra palavra.")
+					or "Pesquise nas mudanças por tela, desempenho ou outra palavra."
 				text({Text = message, TextSize = 15, TextColor3 = C.Sub, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top,
 					Position = UDim2.fromOffset(0, 30), Size = UDim2.fromOffset(BODYW, 60), ZIndex = 77, Parent = body})
 				y = 90
