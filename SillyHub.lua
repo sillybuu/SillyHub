@@ -2890,7 +2890,7 @@ Ext.run(function()
 	make("UIGradient", {Rotation = 24, Color = ColorSequence.new({
 		CSK(0, C.Surface:Lerp(C.Salmon, 0.26)), CSK(0.42, C.Surface:Lerp(C.Peach, 0.16)), CSK(1, C.Bg),
 	}), Transparency = NumberSequence.new({NSK(0, 0.035), NSK(0.58, 0.12), NSK(1, 0.16)}), Parent = windowReplica})
-	local replicaRim = replicaCorner(make("Frame", {Name = "WindowReplicaRim", Position = UDim2.fromOffset(1.6, 1.6), Size = UDim2.new(1, -3.2, 1, -3.2), BackgroundTransparency = 1,
+	local replicaRim = replicaCorner(make("Frame", {Name = "WindowReplicaRim", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
 		BorderSizePixel = 0, Active = false, ZIndex = 54, Parent = card}))
 	local replicaStroke = stroke(C.White, 1.6, 1); replicaStroke.Parent = replicaRim
 	make("UIGradient", {Rotation = G.rimAngle(330), Color = G.rimSequence(G.PanelRimStops or {{0, G.UI_VISUAL.A}, {1, G.UI_VISUAL.B}}), Parent = replicaStroke})
@@ -10842,7 +10842,6 @@ G.FitScale = make("UIScale", { Parent = Root })
 G.WindowClip = make("Frame", { Name="WindowClip", Size=UDim2.fromScale(1,1),
 	BackgroundTransparency=1, BorderSizePixel=0, ClipsDescendants=false, Parent=Root })
 G.Holder = make("Frame", { Size = UDim2.fromOffset(G.WIN_W,G.WIN_H), BackgroundTransparency = 1, Parent = G.WindowClip })
-G.WindowMotionScale = make("UIScale", { Scale = 1, Parent = G.Holder })
 
 -- Uma aura externa difusa atrás da janela; o centro do PNG é transparente.
 -- Um único filete fino define a borda, sem sombras pretas ou contornos empilhados.
@@ -10862,11 +10861,11 @@ local Window = make("Frame", {
 	ClipsDescendants = true,
 	Parent = G.Holder,
 }, { corner(22) })
--- O contorno da prévia fica por dentro da borda do painel; UIStroke em
--- modo Border desenha para fora, então ele vive num quadro recuado 1.6 px.
-G.WindowRim = make("Frame", {Name = "SillyWindowRim", Position = UDim2.fromOffset(1.6, 1.6), Size = UDim2.new(1, -3.2, 1, -3.2),
-	BackgroundTransparency = 1, BorderSizePixel = 0, Active = false, ZIndex = 60, Parent = Window},
-	{make("UICorner", {CornerRadius = UDim.new(0, 25.4)})})
+-- O contorno usa exatamente o retângulo do painel (mesmo arredondamento de pixels)
+-- e fica acima dele, fora do recorte: nada do conteúdo aparece além da linha.
+G.WindowRim = make("Frame", {Name = "SillyWindowRim", Size = UDim2.fromScale(1, 1),
+	BackgroundTransparency = 1, BorderSizePixel = 0, Active = false, ZIndex = 2, Parent = G.Holder},
+	{make("UICorner", {CornerRadius = UDim.new(0, 27)})})
 WindowOutline = stroke(C.White, 1.6, 0)
 WindowOutline.Parent = G.WindowRim
 -- Paradas do conic-gradient da prévia: trace → text 9% → trace 21% → stroke 45%
@@ -10879,6 +10878,40 @@ windowOutlineGradient = make("UIGradient", {
 G.Boot.windowOutline = WindowOutline
 G.Boot.windowOutlineGradient = windowOutlineGradient
 G.Boot.window = Window
+
+-- Casca leve da janela: abrir e fechar animam só estes poucos objetos. O conteúdo
+-- real nunca muda de escala nem de opacidade, então não refaz layout nem texto.
+Ext.run(function()
+	local frame = make("Frame", {Name = "SillyWindowShell", AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5),
+		Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, Active = false, Visible = false,
+		ZIndex = 40, Parent = G.WindowClip})
+	local shell = {frame = frame, scale = make("UIScale", {Scale = 1, Parent = frame})}
+	shell.halo = makeSoftHalo(frame, "ShellHalo", .84, 1, 27)
+	shell.petal = G.glow(frame, 27, "tight", G.UI_VISUAL.A:Lerp(G.UI_VISUAL.B, .5), .28, 0, 0, 1, "ShellPetal")
+	shell.body = make("Frame", {Name = "Body", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.Bg, BorderSizePixel = 0,
+		Active = false, ZIndex = 2, Parent = frame}, {make("UICorner", {CornerRadius = UDim.new(0, 27)})})
+	shell.wipe = make("UIGradient", {Rotation = 24, Color = ColorSequence.new({
+		CSK(0, C.Surface:Lerp(C.Salmon, 0.26)), CSK(0.42, C.Surface:Lerp(C.Peach, 0.16)), CSK(1, C.Bg),
+	}), Parent = shell.body})
+	shell.stroke = stroke(C.White, 1.6, 0)
+	shell.stroke.Parent = shell.body
+	shell.rim = make("UIGradient", {Rotation = G.rimAngle(330), Color = G.rimSequence(G.PanelRimStops), Parent = shell.stroke})
+	-- Revela o conteúdo com uma faixa suave que atravessa a casca (p: 0 coberto → 1 livre).
+	function shell.reveal(p)
+		if p == shell.last then return end
+		shell.last = p
+		local feather = .34
+		local a = p * (1 + feather) - feather
+		local b = a + feather
+		local function at(x) return 1 - math.clamp((x - a) / feather, 0, 1) end
+		local keys = {NSK(0, at(0))}
+		if a > .001 and a < .999 then keys[#keys + 1] = NSK(a, 1) end
+		if b > .001 and b < .999 then keys[#keys + 1] = NSK(b, 0) end
+		keys[#keys + 1] = NSK(1, at(1))
+		shell.wipe.Transparency = NumberSequence.new(keys)
+	end
+	G.WindowShell = shell
+end)
 
 G.GlassDimmer.Parent = Window
 G.GlassDimmer.Position = UDim2.fromScale(0, 0)
@@ -10919,7 +10952,7 @@ make("UIGradient", {
 
 G.Content = make("Frame", {
 	Name = "Content", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0),
-	Size = UDim2.new(1, -G.Side.expanded, 1, 0), BackgroundTransparency = 1,
+	Size = UDim2.new(1, -G.Side.expanded, 1, -2), BackgroundTransparency = 1,
 	ClipsDescendants = true, Parent = Window,
 })
 G.Sidebar = make("Frame", {
@@ -11088,13 +11121,13 @@ local function buildPageHeader(page, tab, group, hasFooterSubbar)
 	end
 	make("Frame", {
 		Position=UDim2.fromOffset(0,0),Size=UDim2.new(1,0,0,bodyY+110),
-		BackgroundColor3=C.Surface,BorderSizePixel=0,Parent=page,
-	},{corner(20),make("UIGradient",{
+		BackgroundColor3=C.Surface,BorderSizePixel=0,Parent=page,Name="HeaderWash",
+	},{make("UICorner",{CornerRadius=UDim.new(0,27)}),make("UIGradient",{
 		Rotation=90,Color=ColorSequence.new({CSK(0,C.Surface:Lerp(headerAccent,0.46)),CSK(0.52,C.Surface:Lerp(headerAccent,0.14)),CSK(1,C.Bg)}),
 		Transparency=NumberSequence.new({NSK(0,0.04),NSK(0.58,0.28),NSK(1,1)}),
 	})})
 	if tab.id=="themes" and Ext.iconId("theme_waves") then
-		make("ImageLabel",{Image=Ext.iconId("theme_waves"),ImageColor3=headerAccent,BackgroundTransparency=1,Size=UDim2.new(1,0,0,bodyY),Parent=page})
+		make("ImageLabel",{Name="HeaderWash",Image=Ext.iconId("theme_waves"),ImageColor3=headerAccent,BackgroundTransparency=1,Size=UDim2.new(1,0,0,bodyY),Parent=page},{make("UICorner",{CornerRadius=UDim.new(0,27)})})
 	end
 	local motif,motifScale,showMotif=Ext.buildMotif(page,tab)
 
@@ -11584,7 +11617,7 @@ Ext.run(function()
 			if animation then table.insert(running, animation) end
 			return animation
 		end
-		move(G.Content, {Size=UDim2.new(1,-width,1,0)})
+		move(G.Content, {Size=UDim2.new(1,-width,1,-2)})
 		for _, ui in ipairs(G.MainUI) do
 			local x = compact and UDim2.new(0.5,-ui.tile.Size.X.Offset/2,0.5,0) or UDim2.new(0,10,0.5,0)
 			move(ui.tile,{Position=x})
@@ -11702,7 +11735,15 @@ function Ext.navStill(source)
 	if extent.X <= 0 or extent.Y <= 0 then return nil end
 	local still = Instance.new("Frame")
 	still.Name = "NavigationExit"
-	still.Position, still.Size, still.AnchorPoint = source.Position, source.Size, source.AnchorPoint
+	-- O recorte do Roblox é reto e ignora UICorner. Recuada 8 px, a quina da cópia fica
+	-- dentro do canto redondo (raio 27) enquanto ela desliza.
+	still.Position, still.Size, still.AnchorPoint = source.Position+UDim2.fromOffset(0,8), source.Size-UDim2.fromOffset(8,16), source.AnchorPoint
+	-- O recorte fica parado; só este quadro interno anda.
+	local moving = Instance.new("Frame")
+	moving.Name, moving.Size, moving.BackgroundTransparency, moving.BorderSizePixel = "Moving", UDim2.fromScale(1,1), 1, 0
+	moving.Active, moving.Interactable, moving.Parent = false, false, still
+	local low0=origin+Vector2.new(0,8*scale)
+	local high0=origin+extent-Vector2.new(8,8)*scale
 	still.BorderSizePixel, still.BackgroundTransparency = 0, 1
 	still.ClipsDescendants, still.Active, still.Interactable = true, false, false
 	still.ZIndex = source.ZIndex-1
@@ -11733,7 +11774,7 @@ function Ext.navStill(source)
 	local IMAGE_KEYS={"ImageColor3","ImageTransparency","ScaleType","ImageRectOffset","ImageRectSize","SliceCenter","SliceScale","TileSize","ResampleMode"}
 	local queue,head={},1
 	local function push(node,parent,base,low,high)
-		if not node:IsA("GuiObject") or not node.Visible then return end
+		if not node:IsA("GuiObject") or not node.Visible or node.Name=="HeaderWash" then return end
 		local pos,size=node.AbsolutePosition,node.AbsoluteSize
 		local finish=pos+size
 		if size.X<=0 or size.Y<=0 or finish.X<=low.X or finish.Y<=low.Y or pos.X>=high.X or pos.Y>=high.Y then return end
@@ -11776,7 +11817,7 @@ function Ext.navStill(source)
 		for _,child in ipairs(children) do push(child,parent,base,low,high) end
 	end
 	local ok = pcall(function()
-		for _,child in ipairs(source:GetChildren()) do push(child,still,origin,origin,origin+extent) end
+		for _,child in ipairs(source:GetChildren()) do push(child,moving,low0,low0,high0) end
 		while head<=#queue and budget>0 do copy(queue[head]); head+=1 end
 	end)
 	if not ok then still:Destroy(); return nil end
@@ -11796,15 +11837,12 @@ function Ext.cancelNavContent()
 	for _,track in ipairs(motion.tracks) do
 		if track.node.Parent and track.node[track.key]==track.last then track.node[track.key]=track.goal end
 	end
-	for _,item in ipairs(motion.scales or {}) do
-		if item.Parent then item:Destroy() end
-	end
 end
 
 -- Coreografia da prévia "Troca de abas e subabas" (route):
 -- saída 143 ms com esmaecimento e 4,9% (horizontal) / 3,3% (vertical) da largura;
 -- cabeçalho 245 ms (atraso 34 ms); subabas 235 ms (atraso 27 ms) ao trocar de seção;
--- cartões 285/316 ms, atraso 88 ms + posição, deslocamento 6,2%/4,3%, escala .987 → 1.
+-- cartões 285/316 ms, atraso 88 ms + posição, deslocamento 6,2%/4,3% (sem escala: ela refaria o texto a cada quadro).
 function Ext.slideNavContent(target, dx, dy, fade, instant, still)
 	Ext.cancelNavContent()
 	local thread=coroutine.running()
@@ -11818,7 +11856,7 @@ function Ext.slideNavContent(target, dx, dy, fade, instant, still)
 		return
 	end
 	local origin=target.Position
-	local motion={target=target,origin=origin,last=origin,tracks={},still=still,scales={}}
+	local motion={target=target,origin=origin,last=origin,tracks={},still=still}
 	G.navContentMotion=motion
 	local vertical=dy~=0
 	local direction=vertical and (dy>0 and 1 or -1) or (dx>0 and 1 or -1)
@@ -11832,9 +11870,9 @@ function Ext.slideNavContent(target, dx, dy, fade, instant, still)
 	if G.SettingsNav and G.SettingsNav.frame then navFrames[G.SettingsNav.frame]=true end
 	-- Cada grupo animado guarda as propriedades reais e parte da transparência total.
 	local groups={}
-	local function newGroup(delay,duration,distance,scaleFrom,overshoot)
-		local group={delay=delay,duration=duration,distance=distance,scaleFrom=scaleFrom,
-			overshoot=overshoot,fades={},moves={},scale=nil}
+	local function newGroup(delay,duration,distance,overshoot)
+		local group={delay=delay,duration=duration,distance=distance,
+			overshoot=overshoot,fades={},moves={}}
 		groups[#groups+1]=group
 		return group
 	end
@@ -11861,7 +11899,17 @@ function Ext.slideNavContent(target, dx, dy, fade, instant, still)
 		end
 		visit(root)
 	end
+	local cornerTop=Window and Window.AbsolutePosition.Y+Window.AbsoluteSize.Y-27*fitScale or math.huge
+	local cornerRight=Window and Window.AbsolutePosition.X+Window.AbsoluteSize.X-10*fitScale or math.huge
+	local cardReach=panelWidth*.043*fitScale
 	local function addMove(group,node)
+		-- O fundo do cabeçalho e quem toca a faixa do canto inferior só esmaecem:
+		-- deslizando, sairiam pela quina redonda da janela.
+		if node.Name=="HeaderWash" then return end
+		local low=node.AbsolutePosition.Y+node.AbsoluteSize.Y
+		if vertical then
+			if low>cornerTop-cardReach and node.AbsolutePosition.X+node.AbsoluteSize.X>cornerRight then return end
+		elseif low>cornerTop then return end
 		local layoutBound=node.Parent and node.Parent:FindFirstChildWhichIsA("UIGridStyleLayout")~=nil
 		if layoutBound then
 			-- Posição controlada pelo layout: desloca os filhos do cartão.
@@ -11874,12 +11922,6 @@ function Ext.slideNavContent(target, dx, dy, fade, instant, still)
 		local track={node=node,key="Position",goal=goal,from=goal,last=goal}
 		motion.tracks[#motion.tracks+1]=track
 		group.moves[#group.moves+1]=track
-	end
-	local function addScale(group,node)
-		if group.scaleFrom==1 or node:FindFirstChildOfClass("UIScale") then return end
-		local item=make("UIScale",{Name="NavEntryScale",Scale=group.scaleFrom,Parent=node})
-		motion.scales[#motion.scales+1]=item
-		group.scale=item
 	end
 	local top,bottom=body.AbsolutePosition.Y,body.AbsolutePosition.Y+body.AbsoluteSize.Y
 	local cards={}
@@ -11905,21 +11947,20 @@ function Ext.slideNavContent(target, dx, dy, fade, instant, still)
 		else
 			rank=1+(((index-1)%2)==(direction>0 and 0 or 1) and 0 or 1)+math.floor((index-1)/2)
 		end
-		local group=newGroup(.088+rank*(vertical and .011 or .016),vertical and .316 or .285,cardDistance,.987,true)
+		local group=newGroup(.088+rank*(vertical and .011 or .016),vertical and .316 or .285,cardDistance,true)
 		addMove(group,node)
 		collectFades(group,node)
-		addScale(group,node)
 	end
 	if fade and body~=target then
 		for _,node in ipairs(target:GetChildren()) do
 			if node:IsA("GuiObject") and node.Visible and node~=body and not body:IsDescendantOf(node) then
 				if navFrames[node] then
 					if vertical then
-						local group=newGroup(.027,.235,panelWidth*.018,1,false)
+						local group=newGroup(.027,.235,panelWidth*.018,false)
 						addMove(group,node); collectFades(group,node)
 					end
 				else
-					local group=newGroup(.034,.245,panelWidth*.019,1,false)
+					local group=newGroup(.034,.245,panelWidth*.019,false)
 					addMove(group,node); collectFades(group,node)
 				end
 			end
@@ -11927,7 +11968,7 @@ function Ext.slideNavContent(target, dx, dy, fade, instant, still)
 	end
 	-- A cópia da página anterior fica acima, sem interação, e se dissolve em 143 ms.
 	local stillFades={}
-	local exitOrigin=still and still.Position
+	local moving=still and still:FindFirstChild("Moving")
 	local exitOffset=along(-direction*panelWidth*(vertical and .033 or .049))
 	if still then
 		still.ZIndex=target.ZIndex+1
@@ -11958,7 +11999,7 @@ function Ext.slideNavContent(target, dx, dy, fade, instant, still)
 			if t>=.143 then motion.still:Destroy(); motion.still=nil
 			else
 				local p=startupEase(t/.143,.4,0,.7,.4)
-				motion.still.Position=exitOrigin+UDim2.new():Lerp(exitOffset,p)
+				moving.Position=UDim2.new():Lerp(exitOffset,p)
 				local opacity=.98*(1-p)
 				for _,item in ipairs(stillFades) do
 					if item[1].Parent then item[1][item[2]]=1-(1-item[3])*opacity end
@@ -11971,22 +12012,19 @@ function Ext.slideNavContent(target, dx, dy, fade, instant, still)
 			if local01==group.lastStep then continue end
 			group.lastStep=local01
 			local e=startupEase(local01,.21,.78,.22,1)
-			local opacity,offset,size
+			local opacity,offset
 			if group.overshoot then
 				if e<.86 then
 					local q=e/.86
 					opacity=q
 					offset=group.distance+(-group.distance*.012-group.distance)*q
-					size=group.scaleFrom+(1-group.scaleFrom)*q
 				else
 					opacity=1
 					offset=-group.distance*.012*(1-(e-.86)/.14)
-					size=1
 				end
 			else
 				opacity=e
 				offset=group.distance*(1-e)
-				size=1
 			end
 			for _,track in ipairs(group.fades) do
 				local node=track.node
@@ -12003,7 +12041,6 @@ function Ext.slideNavContent(target, dx, dy, fade, instant, still)
 					track.last=node.Position
 				end
 			end
-			if group.scale and group.scale.Parent then group.scale.Scale=size end
 		end
 		if t>=finishAt then Ext.cancelNavContent() end
 	end
@@ -12417,9 +12454,9 @@ function Ext.virtualUiCatalog(host, pageIndex, scroll, columns, height, gap, fac
 	end
 	local function refresh()
 		if disposed or Destroyed or not host.Parent then return end
-		if not G.isOpen or not Gui.Enabled or G.CurrentTab ~= pageIndex or not page.Visible then
-			clear(); return
-		end
+		if G.CurrentTab ~= pageIndex or not page.Visible then clear(); return end
+		-- Janela recolhida: mantém os cartões prontos em vez de recriá-los ao abrir.
+		if not G.isOpen or not Gui.Enabled then return end
 		if #items == 0 or host.AbsoluteSize.X <= 0 or scroll.AbsoluteSize.Y <= 0 then clear();return end
 		local scale = math.max(.01, G.FitScale.Scale)
 		local top = math.max(scroll.AbsolutePosition.Y, G.Bodies[pageIndex].AbsolutePosition.Y)
@@ -12652,7 +12689,6 @@ selectTab = function(i, instant)
 		if page.Position ~= position then page.Position = position end
 		if visible then
 			if page:IsA("CanvasGroup") and page.GroupTransparency ~= 0 then page.GroupTransparency=0 end
-			Ext.slideNavContent(page,dx,dy,true,instant or not prev,still)
 		end
 	end
 	for gi, seg in pairs(G.SubBars) do
@@ -12712,6 +12748,13 @@ tween(G.IndicatorBar, d, { BackgroundColor3 = indicatorAccent })
 	if G.syncMonitor then G.syncMonitor() end
 	if G.TabTick[i] then
 		G.uiCall(G.TabTick[i])
+	end
+	-- Só depois de atualizar as linhas: antes, a atualização reescrevia as chaves
+	-- já escondidas pela animação e elas apareciam soltas, sem os cartões.
+	if Destroyed or G.CurrentTab ~= i then
+		if still then still:Destroy() end
+	else
+		Ext.slideNavContent(G.Pages[i],dx,dy,true,instant or not prev,still)
 	end
 end
 
@@ -12842,7 +12885,7 @@ Ext.run(function()
 		local enabled=G.MM2Only == true
 		G.Sidebar.Visible=not enabled
 		local width=enabled and 0 or (G.Side.mode and G.Side.compact or G.Side.expanded)
-		G.Content.Size=UDim2.new(1,-width,1,0)
+		G.Content.Size=UDim2.new(1,-width,1,-2)
 		for gi,seg in pairs(G.SubBars) do seg.frame.Visible=not enabled and gi==G.groupOf[G.CurrentTab] end
 		focus.frame.Visible=enabled
 		if enabled then
@@ -12946,7 +12989,7 @@ Ext.run(function()
 				fade(m.fades,p)
 				if enabled then
 					G.Sidebar.Position=off(sidebarBasePos,-w*p,0)
-					G.Content.Size=UDim2.new(1,-w*(1-p),1,0)
+					G.Content.Size=UDim2.new(1,-w*(1-p),1,-2)
 					normal.frame.Position=off(normalBasePos,-12*p,0)
 				else focus.frame.Position=off(focusBasePos,-10*p,0) end
 			else
@@ -12954,7 +12997,7 @@ Ext.run(function()
 				if enabled then focus.frame.Position=off(focusBasePos,10*(1-p),0)
 				else
 					G.Sidebar.Position=off(sidebarBasePos,-w*(1-p),0)
-					G.Content.Size=UDim2.new(1,-w*p,1,0)
+					G.Content.Size=UDim2.new(1,-w*p,1,-2)
 					normal.frame.Position=off(normalBasePos,12*(1-p),0)
 				end
 			end
@@ -29702,7 +29745,6 @@ Ext.run(function()
 			if FabUI.grad then FabUI.grad.Rotation = G.rimAngle(G.isOpen and 330 or 35) end
 		end
 		if intro and intro.toggle then
-			if G.WindowMotionScale then G.WindowMotionScale.Scale = 1 end
 			if windowOutlineGradient then windowOutlineGradient.Rotation = G.rimAngle(330) end
 			if WindowHalo and WindowHalo.Parent then WindowHalo.ImageTransparency = .8 end
 			if G.WindowPetalGlow then G.WindowPetalGlow.ImageTransparency = .72 end
@@ -29712,20 +29754,11 @@ Ext.run(function()
 		end
 		if intro and intro.connection then intro.connection:Disconnect() end
 		if intro then
-			for _, e in ipairs(intro.props) do
-				if e.last ~= e.target and e.obj.Parent and e.obj[e.prop] == e.last then e.obj[e.prop] = e.target end
-			end
-			for _, e in ipairs(intro.labels) do
-				if (e.lastMax ~= e.max or e.lastColor ~= e.color) and e.obj.Parent then
-					if e.lastMax ~= e.max and e.obj.MaxVisibleGraphemes == e.lastMax then e.obj.MaxVisibleGraphemes = e.max end
-					if e.lastColor ~= e.color and e.obj.TextColor3 == e.lastColor then e.obj.TextColor3 = e.color end
-				end
-			end
 			if intro.shield and intro.shield.Parent then intro.shield:Destroy() end
 		end
 		if Root.Parent then
 			Root.Visible = G.isOpen
-			if G.WindowMotionScale then G.WindowMotionScale.Scale = 1 end
+			G.WindowShell.frame.Visible = false
 			fullLayout()
 			for _, shadow in ipairs(G.Shadows) do
 				shadow.frame.BackgroundTransparency = G.isOpen and shadow.shown or 1
@@ -29751,7 +29784,7 @@ Ext.run(function()
 			boot.intro.opening = opening
 			return true
 		end
-		local intro = {props={}, labels={}, viewport=viewportSize(), opening=opening, progress=opening and 0 or 1}
+		local intro = {viewport=viewportSize(), opening=opening, progress=opening and 0 or 1}
 		intro.toggle = first ~= true
 		boot.intro = intro
 		if intro.toggle then
@@ -29759,157 +29792,56 @@ Ext.run(function()
 			if FabUI.gradTween then FabUI.gradTween:Cancel(); FabUI.gradTween = nil end
 		end
 		fullLayout()
+		local shell = G.WindowShell
+		if intro.toggle and opening then G.Holder.Visible = false end
+		shell.last = nil
+		shell.frame.Visible = true
 		Root.Visible = true
-		if G.WindowMotionScale then G.WindowMotionScale.Scale = 1 end
 		if first == true and WindowHalo then
 			WindowHalo.ImageTransparency = 1
 			if G.WindowPetalGlow then G.WindowPetalGlow.ImageTransparency = 1 end
 		end
-		-- A referência desloca o conteúdo em 1.9% da altura durante
-		-- a entrada (3980–4440 ms). Só o conteúdo sobe; a moldura fica fixa.
-		local firstRise = first == true and opening == true
-		local riseDistance = firstRise and (viewportSize().Y * .019) or 0
-		if firstRise then G.Holder.Position = UDim2.fromOffset(0, riseDistance) end
 		intro.shield = make("TextButton", {Name="WindowMotionShield", Text="", Size=UDim2.fromScale(1,1),
 			BackgroundTransparency=1, AutoButtonColor=false, Active=true, Modal=false,
 			Selectable=false, ZIndex=49, Parent=G.WindowClip})
-		local revealEnd = 0
-		local function collect()
-			local top = Root.AbsolutePosition.Y
-			local height = math.max(1,Root.AbsoluteSize.Y)
-			local function saveFade(obj, prop, delay, duration)
-				local target = obj[prop]
-				if target >= 0.999 then return end
-				local entry = {obj=obj, prop=prop, target=target, last=target, delay=delay, duration=duration}
-				intro.props[#intro.props+1] = entry
-				revealEnd = math.max(revealEnd,delay+duration)
-			end
-			local KIND = {ImageLabel=1, ImageButton=1, ViewportFrame=1, ScrollingFrame=2, TextLabel=3, TextButton=3, TextBox=4}
-			local function visit(obj, depth, parentDelay, clipTop, clipBottom)
-				local class = obj.ClassName
-				if class == "UIStroke" then
-					saveFade(obj,"Transparency",parentDelay,0.25)
-					return
-				end
-				if not obj:IsA("GuiObject") or not obj.Visible then return end
-				local absY, absH = obj.AbsolutePosition.Y, obj.AbsoluteSize.Y
-				if obj ~= Window and (absH <= 0 or absY+absH <= clipTop or absY >= clipBottom) then return end
-				local kind = KIND[class]
-				local row = math.clamp((absY-top)/height,0,1)
-				local delay = math.max(parentDelay,0.025+row*0.40+math.min(depth,5)*0.012)
-				local fadeTime = 0.22
-				if obj ~= G.GlassDimmer and obj ~= G.GlassSheen then
-					saveFade(obj,"BackgroundTransparency",delay,fadeTime)
-				end
-				if kind == 1 then saveFade(obj,"ImageTransparency",delay,fadeTime)
-				elseif kind == 2 then saveFade(obj,"ScrollBarImageTransparency",delay,fadeTime) end
-				if kind == 3 or kind == 4 then
-					local textDelay = delay+0.045
-					if kind == 3 and obj.Text ~= "" and obj.TextTransparency < 0.95 then
-						local value = obj.ContentText
-						if value == "" then value = obj.Text end
-						local count = utf8.len(value) or #value
-						local limit = obj.MaxVisibleGraphemes
-						if limit >= 0 then count = math.min(count,limit) end
-						if count > 0 then
-							local color = obj.TextColor3
-							local duration = math.clamp(count*0.009,0.14,0.36)
-							intro.labels[#intro.labels+1] = {obj=obj, count=count, max=limit,
-								lastMax=limit, color=color, lastColor=color, source=obj.Text, delay=textDelay,
-								duration=duration, tint=(color==C.Text or color==C.Sub or color==C.Dim)}
-							revealEnd = math.max(revealEnd,textDelay+duration)
-						end
-					end
-					saveFade(obj,"TextTransparency",textDelay,0.22)
-					saveFade(obj,"TextStrokeTransparency",textDelay,fadeTime)
-				end
-				if kind == 2 or obj.ClipsDescendants then
-					clipTop,clipBottom = math.max(clipTop,absY),math.min(clipBottom,absY+absH)
-				end
-				for _, child in ipairs(obj:GetChildren()) do
-					visit(child,depth+1,delay,clipTop,clipBottom)
-				end
-			end
-			visit(Window,0,0,top,top+height)
+		local function set(obj, prop, value)
+			if obj and obj[prop] ~= value then obj[prop] = value end
 		end
-		collect()
-		revealEnd = math.max(0.24,revealEnd)
-		-- Cada entrada guarda a última opacidade aplicada: entradas paradas
-		-- (antes do atraso ou já concluídas) não atravessam a ponte Lua/C++.
-		local function fadeStep(elapsed)
-			for _, e in ipairs(intro.props) do
-				if not e.skip then
-					local opacity = smooth((elapsed-e.delay)/e.duration)
-					if opacity ~= e.op then
-						e.op = opacity
-						local obj = e.obj
-						if not obj.Parent or obj[e.prop] ~= e.last then e.skip=true
-						else
-							local value=1-(1-e.target)*opacity
-							if math.abs(value-e.last)>0.0001 then obj[e.prop]=value; e.last=obj[e.prop] end
-						end
-					end
-				end
-			end
-			for _, e in ipairs(intro.labels) do
-				if not e.skip then
-					local t=math.clamp((elapsed-e.delay)/e.duration,0,1)
-					if t ~= e.lastT then
-						e.lastT = t
-						local obj=e.obj
-						if not obj.Parent then e.skip=true
-						elseif obj.Text ~= e.source then
-							if obj.MaxVisibleGraphemes==e.lastMax then obj.MaxVisibleGraphemes=e.max end
-							if obj.TextColor3==e.lastColor then obj.TextColor3=e.color end
-							e.skip=true
-						else
-							if obj.MaxVisibleGraphemes==e.lastMax then
-								local count=t>=1 and e.max or math.floor(e.count*t)
-								if count~=e.lastMax then obj.MaxVisibleGraphemes=count; e.lastMax=obj.MaxVisibleGraphemes end
-							end
-							if e.tint and obj.TextColor3==e.lastColor then
-								obj.TextColor3=C.Peach:Lerp(e.color,smooth(t)); e.lastColor=obj.TextColor3
-							end
-						end
-					end
-				end
-			end
-		end
-
-		local lastFade
 		local function paint()
-			local reveal = intro.progress
-			if intro.toggle then
-				-- Prévia: painel surge em P(.46,.695), expande .94 → 1 e revela
-				-- o conteúdo em sequência a partir de 46,5% da transição.
-				local t = intro.progress
-				reveal = math.clamp((t - .465) / .535, 0, 1)
-				local unfold = startupEase(math.clamp((t - .45) / .46, 0, 1), .29, .8, .3, 1)
-				if G.WindowMotionScale then G.WindowMotionScale.Scale = .94 + .06 * unfold end
-				local bloom = smooth((t - .46) / .235)
-				if windowOutlineGradient then windowOutlineGradient.Rotation = G.rimAngle(125 + 205 * smooth((t - .46) / .54)) end
-				if WindowHalo and WindowHalo.Parent then WindowHalo.ImageTransparency = 1 - .2 * bloom end
-				if G.WindowPetalGlow then G.WindowPetalGlow.ImageTransparency = 1 - .28 * bloom end
-				if FabUI.grad then FabUI.grad.Rotation = G.rimAngle(30 + 300 * smooth((t - .025) / .905)) end
-				if FabUI.poseSparkles then FabUI.poseSparkles(t) end
-				local ok, err = pcall(paintBrandFlight, t)
-				if not ok then endBrandFlight(); warn("[Silly Hub] Voo da marca: " .. tostring(err)) end
+			local t = intro.progress
+			if not intro.toggle then
+				-- Primeira abertura: o painel já está montado sob a casca; só a faixa anda.
+				set(shell.scale, "Scale", 1)
+				set(shell.body, "BackgroundTransparency", 0)
+				set(shell.stroke, "Transparency", 1)
+				set(shell.halo, "ImageTransparency", 1)
+				set(shell.petal, "ImageTransparency", 1)
+				shell.reveal(smooth(t))
+				return
 			end
-			if reveal ~= lastFade then
-				fadeStep(reveal*revealEnd)
-				lastFade = reveal
+			-- Prévia: o painel surge em P(.46,.695), expande .94 → 1 e então revela o conteúdo.
+			-- Até .66 só a casca existe; depois o painel real fica parado atrás dela.
+			local content = t >= .66
+			local bloom = smooth((t - .46) / .235)
+			local turn = G.rimAngle(125 + 205 * smooth((t - .46) / .54))
+			set(G.Holder, "Visible", content)
+			set(shell.scale, "Scale", content and 1 or .94 + .06 * startupEase(math.clamp((t - .45) / .21, 0, 1), .29, .8, .3, 1))
+			set(shell.body, "BackgroundTransparency", content and 0 or 1 - smooth((t - .45) / .12))
+			set(shell.stroke, "Transparency", content and 1 or 1 - bloom)
+			set(shell.halo, "ImageTransparency", content and 1 or 1 - .2 * bloom)
+			set(shell.petal, "ImageTransparency", content and 1 or 1 - .28 * bloom)
+			shell.reveal(smooth((t - .66) / .34))
+			if content then
+				set(windowOutlineGradient, "Rotation", turn)
+				set(WindowHalo, "ImageTransparency", 1 - .2 * bloom)
+				set(G.WindowPetalGlow, "ImageTransparency", 1 - .28 * bloom)
+			else
+				set(shell.rim, "Rotation", turn)
 			end
-			if firstRise and G.Holder and G.Holder.Parent then
-				local lifted = startupEase(math.clamp(reveal,0,1), .21,.78,.22,1)
-				G.Holder.Position = UDim2.fromOffset(0, riseDistance * (1-lifted))
-			end
-			for _, shadow in ipairs(G.Shadows) do
-				local shown = intro.toggle and smooth((intro.progress - .46) / .235) or smooth(reveal)
-				local target = 1-(1-shadow.shown)*shown
-				if math.abs(shadow.frame.BackgroundTransparency-target)>0.0001 then
-					shadow.frame.BackgroundTransparency = target
-				end
-			end
+			if FabUI.grad then FabUI.grad.Rotation = G.rimAngle(30 + 300 * smooth((t - .025) / .905)) end
+			if FabUI.poseSparkles then FabUI.poseSparkles(t) end
+			local ok, err = pcall(paintBrandFlight, t)
+			if not ok then endBrandFlight(); warn("[Silly Hub] Voo da marca: " .. tostring(err)) end
 		end
 		paint()
 		local firstFlight = first == true and opening == true
@@ -29938,6 +29870,7 @@ Ext.run(function()
 		intro.connection=RunService.RenderStepped:Connect(function(dt)
 			local ok,err=pcall(function()
 				if Destroyed or not Root.Parent or Prefs.reduceMotion or not Gui.Enabled then restoreIntro(); return end
+				dt = math.min(dt, 1/30) -- um quadro lento não faz a animação pular
 				if firstFlight and flightStart then
 					-- Referência: conteúdo 3980–4440 ms; o primeiro frame
 					-- da janela é independente do cronômetro do voo da marca.
@@ -31541,8 +31474,8 @@ function Ext.openChangelog()
 	-- box-shadow da prévia: gold 29% curto, salmon 14% amplo e sombra escura.
 	local halo = makeSoftHalo(shell, "ChangelogGlow", .84, 70, 32)
 	local petal = G.glow(shell, 32, "tight", SB, .15, 0, 0, 70, "ChangelogPetal")
-	local rimFrame = round(make("Frame", {Name = "Rim", Position = UDim2.fromOffset(1.6, 1.6), Size = UDim2.new(1, -3.2, 1, -3.2),
-		BackgroundTransparency = 1, ZIndex = 95, Parent = shell}), 30.4)
+	local rimFrame = round(make("Frame", {Name = "Rim", Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1, ZIndex = 95, Parent = shell}), 32)
 	local rimStroke = stroke(C.White, 1.6, .18); rimStroke.Parent = rimFrame
 	local rimGradient = make("UIGradient", {Rotation = G.rimAngle(330),
 		Color = G.rimSequence({{0, SA}, {.09, shine}, {.26, C.Stroke}, {.44, C.Stroke}, {.68, SA}, {.78, SB}, {1, SA}}), Parent = rimStroke})
@@ -39057,8 +38990,8 @@ Ext.run(function()
 	end
 
 	-- Contorno: rim → pearl 9% → rim 21% → stroke 45% → a 68% → b 77%, 84% de opacidade.
-	local rimFrame = round(make("Frame", {Name = "Rim", Position = UDim2.fromOffset(1.7, 1.7), Size = UDim2.new(1, -3.4, 1, -3.4),
-		BackgroundTransparency = 1, ZIndex = 74, Parent = card}), 33.3)
+	local rimFrame = round(make("Frame", {Name = "Rim", Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1, ZIndex = 74, Parent = card}), 35)
 	local rimStroke = stroke(C.White, 1.7, .16); rimStroke.Parent = rimFrame
 	local rimGradient = make("UIGradient", {Rotation = G.rimAngle(321),
 		Color = G.rimSequence({{0, rimColor}, {.09, pearl}, {.21, rimColor}, {.45, C.Stroke}, {.68, A}, {.77, B}, {1, rimColor}}), Parent = rimStroke})
