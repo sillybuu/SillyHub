@@ -35967,6 +35967,7 @@ G.onFirstVisit("murder", function()
 		-- CoinContainer > Coin_Server (CoinVisual/TouchInterest), atributo CoinID na moeda,
 		-- Remotes.Gameplay.CoinCollected(tipo, atual, maximo) e MainGUI ... CoinBags.Container.<tipo>.Full.
 		local FARM_ROUND_RADIUS=220 -- studs: avatar precisa estar no mapa, perto das moedas
+		local FARM_MAX_TARGET=300 -- studs: nunca mirar uma moeda/arma alem disso (evita voar pro nada)
 		local FARM_LOBBY_RADIUS=65
 		local FARM_IDENTIFY_GRACE=5 -- s sem papel identificado antes de coletar sem o Avoid Murderer
 		local farm={visited=setmetatable({},{__mode="k"}),busy=false,serial=0,connections={},
@@ -36178,6 +36179,10 @@ G.onFirstVisit("murder", function()
 			if motion and motion.tween then pcall(function() motion.tween:Cancel() end) end
 			farm.motion=nil; farm.busy=false
 			farm.disconnect(farm.moveConn); farm.moveConn=nil
+			if farm.anchoredRoot then
+				pcall(function() if farm.anchoredRoot.Parent then farm.anchoredRoot.Anchored=false end end)
+				farm.anchoredRoot=nil
+			end
 			if motion and motion.root and motion.root.Parent and LocalPlayer.Character==motion.char then
 				pcall(function()
 					motion.root.AssemblyLinearVelocity=Vector3.zero
@@ -36344,14 +36349,19 @@ G.onFirstVisit("murder", function()
 			end
 			farm.anchoredWarned=false
 			if dest.X~=dest.X or dest.Y~=dest.Y or dest.Z~=dest.Z or dest.Y<Workspace.FallenPartsDestroyHeight+5 then return false end
+			local distance=(dest-root.Position).Magnitude
+			-- Nunca persegue um alvo absurdamente longe: so flutuaria pra fora do mapa e tomaria kick.
+			if kind~="escape" and distance>FARM_MAX_TARGET then return false end
 			farm.clearMotion()
 			farm.enableNoclip(char)
 			guardStates(hum)
 			local speed=clampSpeed(sheriffState.farmSpeed)
-			local distance=(dest-root.Position).Magnitude
 			local duration=math.max(0.03,distance/speed)
 			local flat=Vector3.new(dest.X-root.Position.X,0,dest.Z-root.Position.Z)
 			local goal=flat.Magnitude>0.1 and CFrame.lookAt(dest,dest+flat) or CFrame.new(dest)*root.CFrame.Rotation
+			-- Ancora o root durante o trajeto: o tween manda sozinho, sem fisica brigando (sem fling nem queda no void).
+			farm.anchoredRoot=root
+			pcall(function() root.Anchored=true end)
 			local tween=TweenService:Create(root,TweenInfo.new(duration,Enum.EasingStyle.Linear),{CFrame=goal})
 			local motion={char=char,hum=hum,root=root,target=target,dest=dest,kind=kind,started=now,
 				deadline=now+duration+1.5,tween=tween}
@@ -36848,9 +36858,11 @@ G.onFirstVisit("murder", function()
 				if type(visited)=="number" and now>=visited then farm.visited[coin]=nil; visited=nil end
 				if not visited then
 					local candidate=farm.coinPart(coin)
-					if candidate and farm.coinAllowed(coin,false) and farm.murderRouteClear(root.Position,candidate.Position,now) then
-						local d=(candidate.Position-root.Position).Magnitude
-						if not dist or d<dist then nearest,part,dist=coin,candidate,d end
+					local cp=candidate and candidate.Position
+					-- So considera moeda com posicao finita e dentro do alcance: sem coordenada fantasma.
+					if cp and cp.X==cp.X and cp.Y==cp.Y and cp.Z==cp.Z and farm.coinAllowed(coin,false) and farm.murderRouteClear(root.Position,cp,now) then
+						local d=(cp-root.Position).Magnitude
+						if d<=FARM_MAX_TARGET and (not dist or d<dist) then nearest,part,dist=coin,candidate,d end
 					end
 				end
 			end
