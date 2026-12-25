@@ -27555,7 +27555,7 @@ G.onFirstVisit("outfit", function()
 	local items = Ext.catalogItems
 	local pending, cards, entries = {}, {}, {}
 	local mode, selected, targetConnection, listHost, search, emptyRoster, countLabel, nameLabel, userLabel
-	local catalogApply,catalogReset,cloneApply,cloneReset
+	local catalogApply,catalogReset,cloneApply,cloneReset,cloneAnim
 	local portraits={}
 	local skinAccent=Prefs.theme=="classic" and C.Coral or C.Pink
 	local stage
@@ -27565,7 +27565,7 @@ G.onFirstVisit("outfit", function()
 	end
 	local transferred=G.RestartEnvelope and G.RestartEnvelope.skinOriginal
 
-	local original,cloneSource,cloneIdleIds
+	local original,cloneSource,cloneIdleIds,cloneAnimOnly
 	local reapplyTicket=0
 	local reapplyTimer
 	local function cancelReapply()
@@ -27579,6 +27579,7 @@ G.onFirstVisit("outfit", function()
 		cancelReapply()
 		if cloneSource then cloneSource:Destroy(); cloneSource=nil end
 		cloneIdleIds=nil
+		cloneAnimOnly=false
 	end
 	local appearanceRevision=0
 	local busy,idle=false,make("BindableEvent",{Parent=Gui})
@@ -27765,17 +27766,18 @@ G.onFirstVisit("outfit", function()
 			TextXAlignment=Enum.TextXAlignment.Center,Size=UDim2.new(1,0,0,54),Parent=listHost})
 		local detail=surface(row,UDim2.new(0.39,6,0,0),UDim2.new(0.61,-6,1,0),A)
 		cloneStage=make("Frame",{Position=UDim2.fromOffset(8,8),Size=UDim2.new(0.55,-10,1,-16),BackgroundTransparency=1,Parent=detail})
-		local controls=make("Frame",{Position=UDim2.new(0.55,8,0.5,-103),Size=UDim2.new(0.45,-20,0,206),
+		local controls=make("Frame",{Position=UDim2.new(0.55,8,0.5,-128),Size=UDim2.new(0.45,-20,0,257),
 			BackgroundTransparency=1,Parent=detail})
 		nameLabel=Ext.fitCaption(text({Text="",Font=F.Heavy,TextSize=22,Size=UDim2.new(1,0,0,50),TextWrapped=true,Parent=controls}),11)
 		userLabel=text({Text="",TextSize=13,TextColor3=C.Sub,Position=UDim2.fromOffset(0,51),
 			Size=UDim2.new(1,0,0,24),TextTruncate=Enum.TextTruncate.AtEnd,Parent=controls})
 		make("Frame",{Position=UDim2.fromOffset(0,83),Size=UDim2.new(1,0,0,1),BackgroundColor3=C.Stroke,BorderSizePixel=0,Parent=controls})
 		cloneApply=action(controls,"Clonar Skin",true,UDim2.fromOffset(0,98),UDim2.new(1,0,0,45),function() run("clone") end,"skin_clone",A)
-		cloneReset=action(controls,"Resetar Skin",false,UDim2.fromOffset(0,155),UDim2.new(1,0,0,45),function() run("cloneReset") end,"skin_restore",A)
+		cloneAnim=action(controls,"Clonar Animação",false,UDim2.fromOffset(0,155),UDim2.new(1,0,0,45),function() run("cloneAnim") end,"motionRun",A)
+		cloneReset=action(controls,"Resetar Skin",false,UDim2.fromOffset(0,212),UDim2.new(1,0,0,45),function() run("cloneReset") end,"skin_restore",A)
 		cloneNotice=Ext.fitCaption(text({Text="",Font=F.Semi,TextSize=13,TextColor3=C.Warn,
 			TextWrapped=true,TextTruncate=Enum.TextTruncate.AtEnd,TextYAlignment=Enum.TextYAlignment.Top,
-			Position=UDim2.fromOffset(0,211),Size=UDim2.new(1,0,0,60),Parent=controls}),11)
+			Position=UDim2.fromOffset(0,265),Size=UDim2.new(1,0,0,60),Parent=controls}),11)
 		layout.clone={row=row}
 	end
 
@@ -28286,10 +28288,33 @@ G.onFirstVisit("outfit", function()
 		if not restored then return false,tostring(restoreError) end
 		return applyVisualBody(source,sourceHum,hum)
 	end
+	-- Clone Animation: aplica SOMENTE a animação do alvo (reescreve os nós do Animate local),
+	-- sem tocar na aparência. Usa o mesmo captador de movimento do clone completo e grava as
+	-- trocas em state.animationChanges, para o Resetar Skin desfazer tudo normalmente.
+	local function applyCloneAnimation(source)
+		local hum=localHum()
+		local char=LocalPlayer.Character
+		local sourceHum=source and source:FindFirstChildOfClass("Humanoid")
+		if not hum or not char or not sourceHum then return false,"Avatar indisponível neste executor" end
+		if sourceHum.RigType~=hum.RigType then return false,"Rig incompatível (R6/R15) para a animação." end
+		if original and original.hum~=hum then discardOriginal() end
+		local restored,restoreError=pcall(restoreClone)
+		if not restored then return false,tostring(restoreError) end
+		local state={hum=hum,added={},detached={},colors={},hidden={},visualProperties={},animationChanges={}}
+		original=state
+		local missed=applyCapturedMotion(source,sourceHum,char,hum,state)
+		if next(state.animationChanges)==nil then
+			original=nil
+			if missed>0 then return false,"Animação incompatível (rig, pacote ativo ou permissões)." end
+			return false,"Nenhuma animação personalizada para clonar neste alvo."
+		end
+		if missed>0 then return true,"Animação clonada em parte (algumas incompatíveis)." end
+		return true
+	end
 	local scheduleReapply
 	run=function(op)
 		if busy then return end
-		if op=="clone" or op=="cloneReset" then cloneNotice.Text="" end
+		if op=="clone" or op=="cloneReset" or op=="cloneAnim" then cloneNotice.Text="" end
 		busy=true
 		paint()
 		local ok,success,why=pcall(function()
@@ -28302,6 +28327,21 @@ G.onFirstVisit("outfit", function()
 				end)
 				if didApply then
 					forgetClone(); cloneSource,cloneIdleIds=snapshot,ids
+				else
+					snapshot:Destroy()
+					if not original then forgetClone() end
+				end
+				return success,why
+			end
+			if op=="cloneAnim" then
+				local snapshot,ids=captureClone(selected)
+				if not snapshot then return false,"Aguarde o carregamento do avatar e tente novamente." end
+				local didApply=false
+				local success,why=changeBase(function()
+					local ok,reason=applyCloneAnimation(snapshot); didApply=ok; return ok,reason
+				end)
+				if didApply then
+					forgetClone(); cloneSource,cloneIdleIds,cloneAnimOnly=snapshot,ids,true
 				else
 					snapshot:Destroy()
 					if not original then forgetClone() end
@@ -28348,11 +28388,11 @@ G.onFirstVisit("outfit", function()
 		paint()
 		if not ok or not success then
 			local reason=tostring((ok and why or success) or "Erro desconhecido")
-			if op=="clone" or op=="cloneReset" then cloneNotice.Text=T(reason) end
+			if op=="clone" or op=="cloneReset" or op=="cloneAnim" then cloneNotice.Text=T(reason) end
 			warn("[Silly Hub / Skin] "..reason)
 			toast(T(reason),C.Warn)
 		else
-			toast(why or T(op=="catalogReset" and "Modificações removidas" or op=="cloneReset" and "Aparência restaurada" or op=="clone" and "Corpo e aparência aplicados" or "Aparência aplicada"),why and C.Warn or A)
+			toast(why or T(op=="catalogReset" and "Modificações removidas" or op=="cloneReset" and "Aparência restaurada" or op=="clone" and "Corpo e aparência aplicados" or op=="cloneAnim" and "Animação clonada" or "Aparência aplicada"),why and C.Warn or A)
 		end
 	end
 	paint=function()
@@ -28383,9 +28423,11 @@ G.onFirstVisit("outfit", function()
 		enabled(catalogApply,not busy and dirty)
 		enabled(catalogReset,not busy and (count>0 or any))
 		enabled(cloneApply,not busy and selected~=nil)
+		enabled(cloneAnim,not busy and selected~=nil)
 		enabled(cloneReset,not busy and (original~=nil or cloneSource~=nil))
 		catalogApply.label.Text=T(busy and "Aplicando..." or "Aplicar Skin")
 		cloneApply.label.Text=T(busy and "Aplicando..." or "Clonar Skin")
+		cloneAnim.label.Text=T(busy and "Aplicando..." or "Clonar Animação")
 		nameLabel.Text=selected and selected.DisplayName or T("Selecione um jogador")
 		userLabel.Text=selected and "@"..selected.Name or ""
 		local showCaption=mode=="skin"
@@ -28505,7 +28547,7 @@ G.onFirstVisit("outfit", function()
 			end
 			if not hum or hum.Health<=0 then return end
 			busy=true
-			local ok,success,why=pcall(function() return changeBase(function() return applyClone(source) end) end)
+			local ok,success,why=pcall(function() return changeBase(function() return (cloneAnimOnly and applyCloneAnimation or applyClone)(source) end) end)
 			busy=false; appearanceRevision+=1; idle:Fire()
 			if not Destroyed then cloneNotice.Text=(ok and success) and "" or tostring((ok and why or success) or "Clonagem parcial") end
 			if not Destroyed then paint() end
@@ -28562,7 +28604,7 @@ G.onFirstVisit("outfit", function()
 	end
 	function Ext.takeSkinState()
 		if not original and not cloneSource then return nil end
-		local state={original=original,source=cloneSource,idleIds=cloneIdleIds}
+		local state={original=original,source=cloneSource,idleIds=cloneIdleIds,animOnly=cloneAnimOnly}
 		cancelReapply()
 		if original and original.body then original.onLost=nil; G.outfitVisual=nil end
 		function state.release()
@@ -28573,11 +28615,12 @@ G.onFirstVisit("outfit", function()
 			if source then pcall(function() source:Destroy() end) end
 			if not ok then error(err,0) end
 		end
-		original,cloneSource,cloneIdleIds=nil,nil,nil
+		original,cloneSource,cloneIdleIds,cloneAnimOnly=nil,nil,nil,false
 		return state
 	end
 	if transferred then
 		original,cloneSource,cloneIdleIds=transferred.original,transferred.source,transferred.idleIds
+		cloneAnimOnly=transferred.animOnly==true
 		if original and original.body then G.outfitVisual=original; bindDisplay(original) end
 		G.RestartEnvelope.skinOriginal=nil
 		transferred.original,transferred.source,transferred.idleIds,transferred.release=nil,nil,nil,nil
@@ -37268,20 +37311,45 @@ G.onFirstVisit("murder", function()
 				bav.Name="SillyHubFling"
 				bav.MaxTorque=Vector3.new(1e9,1e9,1e9)
 				bav.P=1e9
-				bav.AngularVelocity=Vector3.new(0,90000,0)
+				bav.AngularVelocity=Vector3.new(0,130000,0)
 				bav.Parent=root
 				local done=false
-				conn=RunService.Heartbeat:Connect(function()
+				local timeout=8
+				-- Pulso de arremesso: sobrepoe o alvo e aplica um impulso enorme num sub-passo, e ZERA o
+				-- proprio impulso no seguinte, para empurrar o ALVO sem lançar voce. Mais forte e por mais
+				-- tempo; conta sucesso por deslocamento, velocidade do alvo, ou alvo arremessado pra fora.
+				while not done and not Destroyed do
+					if not current(serial) then break end
 					local tr=liveRoot(plr)
-					if not current(serial) or not tr or not root.Parent then done=true return end
-					local off=Vector3.new(math.random(-10,10)/10,0,math.random(-10,10)/10)
-					root.CFrame=CFrame.new(tr.Position+off)
-					root.AssemblyLinearVelocity=Vector3.new(900000,900000,900000)
-					local t=os.clock()-started
-					if t>0.4 and (tr.Position-startPos).Magnitude>150 then moved=true; done=true end
-					if t>3.5 then done=true end
-				end)
-				while not done and not Destroyed do task.wait() end
+					if not tr or not root.Parent then
+						if os.clock()-started>0.5 then moved=true end
+						break
+					end
+					if not safePosition(tr.Position) then moved=true; break end
+					-- fase 1: cola no alvo e aplica o impulso
+					root.CFrame=CFrame.new(tr.Position)
+					root.AssemblyLinearVelocity=Vector3.new(1,1,1)*2.5e6
+					RunService.RenderStepped:Wait()
+					if not current(serial) then break end
+					-- fase 2: zera o SEU impulso (para nao voar) e re-cola no alvo
+					if root.Parent then
+						root.AssemblyLinearVelocity=Vector3.zero
+						local trp=liveRoot(plr)
+						if trp and safePosition(trp.Position) then root.CFrame=CFrame.new(trp.Position) end
+					end
+					RunService.Stepped:Wait()
+					if not current(serial) then break end
+					local trm=liveRoot(plr)
+					if trm then
+						local d=(trm.Position-startPos).Magnitude
+						local vel=trm.AssemblyLinearVelocity
+						if (os.clock()-started>0.3) and (d>90 or (finite(vel) and vel.Magnitude>400)) then moved=true; done=true end
+					elseif os.clock()-started>0.5 then
+						moved=true; done=true
+					end
+					if os.clock()-started>timeout then done=true end
+					RunService.Heartbeat:Wait()
+				end
 				cleanup()
 				if fling.serial==serial or fling.active==nil then settle(origin) end
 				fling.recovery=nil
@@ -37289,7 +37357,7 @@ G.onFirstVisit("murder", function()
 				if fling.active==nil then voidGuard(false); fling.finishMotionGate() end
 				if fling.serial~=serial then return false,"sessão cancelada" end
 				if moved then return true,"alvo arremessado" end
-				return false,"alvo não saiu do lugar em 3,5 s"
+				return false,"alvo não saiu do lugar em 8 s"
 			end
 			local function runFling(key,serial)
 				if key=="touchFling" then
