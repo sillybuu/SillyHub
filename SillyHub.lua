@@ -36179,10 +36179,6 @@ G.onFirstVisit("murder", function()
 			if motion and motion.tween then pcall(function() motion.tween:Cancel() end) end
 			farm.motion=nil; farm.busy=false
 			farm.disconnect(farm.moveConn); farm.moveConn=nil
-			if farm.anchoredRoot then
-				pcall(function() if farm.anchoredRoot.Parent then farm.anchoredRoot.Anchored=false end end)
-				farm.anchoredRoot=nil
-			end
 			if motion and motion.root and motion.root.Parent and LocalPlayer.Character==motion.char then
 				pcall(function()
 					motion.root.AssemblyLinearVelocity=Vector3.zero
@@ -36359,17 +36355,20 @@ G.onFirstVisit("murder", function()
 			local duration=math.max(0.03,distance/speed)
 			local flat=Vector3.new(dest.X-root.Position.X,0,dest.Z-root.Position.Z)
 			local goal=flat.Magnitude>0.1 and CFrame.lookAt(dest,dest+flat) or CFrame.new(dest)*root.CFrame.Rotation
-			-- Ancora o root durante o trajeto: o tween manda sozinho, sem fisica brigando (sem fling nem queda no void).
-			farm.anchoredRoot=root
-			pcall(function() root.Anchored=true end)
+			-- Root fica SOLTO (nao ancorado) para a posicao replicar ao servidor e a moeda ser creditada.
 			local tween=TweenService:Create(root,TweenInfo.new(duration,Enum.EasingStyle.Linear),{CFrame=goal})
 			local motion={char=char,hum=hum,root=root,target=target,dest=dest,kind=kind,started=now,
-				deadline=now+duration+1.5,tween=tween}
+				deadline=now+duration+1.5,tween=tween,startDist=distance}
 			farm.motion=motion; farm.busy=true
 			farm.moveConn=farm.connect(RunService.Heartbeat,function()
 				if farm.motion~=motion or not root.Parent or LocalPlayer.Character~=char then return end
+				local p=root.Position
+				-- Anti-fling / anti-void: se a fisica jogou o avatar pra longe do alvo ou ele caiu, aborta.
+				if p.Y<Workspace.FallenPartsDestroyHeight+10 or (p-motion.dest).Magnitude>motion.startDist+45 then
+					motion.failed=true; return
+				end
 				if motion.kind~="escape" and not motion.reached and sheriffState.farmAvoidMurder
-					and not farm.murderRouteClear(root.Position,motion.dest,os.clock()) then
+					and not farm.murderRouteClear(p,motion.dest,os.clock()) then
 					motion.blocked=true
 				end
 				pcall(function()
@@ -36798,6 +36797,14 @@ G.onFirstVisit("murder", function()
 			farm.bindRemote(now)
 			local char,hum,root=farm.live()
 			if not char then farm.stopMotion(); return end
+			-- Teleporte externo (inicio de rodada / respawn): o avatar salta de posicao. Assenta
+			-- antes de voltar a mover, senao o tween parte de um ponto transitorio e lanca pra longe.
+			local rootPos=root.Position
+			if farm.lastPos and (rootPos-farm.lastPos).Magnitude>50 then
+				farm.stopMotion(); farm.charReadyAt=now+0.5
+			end
+			farm.lastPos=rootPos
+			if farm.charReadyAt and now<farm.charReadyAt then return end
 			-- Ao ligar no meio de uma partida estando morto/no lobby: esperar a proxima.
 			if farm.entryCheck then
 				farm.entryCheck=nil
@@ -36880,6 +36887,7 @@ G.onFirstVisit("murder", function()
 			farm.roundKnown=nil; farm.roundPollAt=nil
 			farm.threatCache=nil; farm.threatScanAt=nil; farm.threatIdentified=nil
 			farm.roundSince=os.clock(); farm.entryCheck=true
+			farm.lastPos=nil; farm.charReadyAt=os.clock()+0.6
 			farm.resetBag()
 			farm.lastContainer=nil; farm.container=nil
 			farm.worker=G.defer(function()
@@ -36892,6 +36900,7 @@ G.onFirstVisit("murder", function()
 				farm.connect(LocalPlayer.CharacterAdded,function(char)
 					farm.stopMotion()
 					farm.removing=nil; farm.deadChar=nil
+					farm.lastPos=nil; farm.charReadyAt=os.clock()+0.6
 					farm.bindDeath(char)
 				end)
 				farm.bindDeath(LocalPlayer.Character)
