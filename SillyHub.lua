@@ -310,6 +310,7 @@ local Prefs = {
 	shotMode = 1,
 	shotHold = 3,
 	shotHide = 2,
+	sbarFps = 0,
 	hiddenPresets = {},
 	lastVersion = "",
 	keyOk = "",
@@ -3956,6 +3957,20 @@ function Fps.apply(state)
 	end
 	if okCap or okFlag then return true end
 	return false,"Não foi possível alterar o limite de FPS com restauração segura"
+end
+
+-- Cap de FPS dirigido pela status bar: proposital e independente da opção "Limitar FPS"
+-- (que só vai até 60) e do Fps.original. Escreve direto no setfpscap do executor, então o
+-- valor sobrevive à troca de tema (restart) sem travar em 30 nem restaurar um valor já capado.
+-- v>0 limita; v<=0 descapa (valor alto = sem limite prático), sem depender de original perdido.
+Fps.SBAR_UNCAP = 1000
+function Fps.applyStatusCap(v)
+	if not (Env.setfpscap and Fps.readCap() ~= nil) then return false end
+	local target = (type(v)=="number" and v>0) and v or Fps.SBAR_UNCAP
+	local ok = pcall(Env.setfpscap, target)
+	local actual = Fps.readCap()
+	if type(v)=="number" and v>0 then return ok and actual ~= nil and math.abs(actual-target) <= 2 end
+	return ok == true
 end
 
 local function getProp(inst, prop)
@@ -12645,14 +12660,20 @@ end
 for gi, grp in ipairs(GROUPS) do
 	if #grp.subs > 1 and grp.id ~= "home" then
 		local sub = {}
+		local subIds = {}
 		for _, id in ipairs(grp.subs) do
-			sub[#sub + 1] = { id = id, name = TABS[G.TI[id]].name, glyph = GLYPH[id] or "home", pic = PIC[id], topNavIndex = (id == "server") and 7 or nil, accent = TABS[G.TI[id]].accent }
+			-- Fora do Murder Mystery 2 a subaba Murder nao aparece nem e carregada; o grupo Scripts
+			-- fica so com a Universal. Em MM2 e o inverso (o modo so-Murder oculta este subbar).
+			if id ~= "murder" or G.IsMM2 then
+				subIds[#subIds + 1] = id
+				sub[#sub + 1] = { id = id, name = TABS[G.TI[id]].name, glyph = GLYPH[id] or "home", pic = PIC[id], topNavIndex = (id == "server") and 7 or nil, accent = TABS[G.TI[id]].accent }
+			end
 		end
 		G.SubBars[gi] = Ext.subBar({
 			items = sub,
 			accent = grp.accent,
 			onChange = function(k)
-				selectTab(G.TI[grp.subs[k]], false)
+				selectTab(G.TI[subIds[k]], false)
 			end,
 		})
 	end
@@ -13126,7 +13147,6 @@ Ext.run(function()
 	local normalBasePos=normal.frame.Position
 	local focusBasePos=focus.frame.Position
 	local sidebarBasePos=G.Sidebar.Position
-	local pinWidgets={}
 	local modeMotion
 
 	local shield=make("TextButton",{Name="OnlyMM2MotionShield",Text="",AutoButtonColor=false,
@@ -13134,51 +13154,6 @@ Ext.run(function()
 		ZIndex=49,Size=UDim2.fromScale(1,1),Parent=G.WindowClip})
 	local function off(v,dx,dy)
 		return UDim2.new(v.X.Scale,v.X.Offset+dx,v.Y.Scale,v.Y.Offset+dy)
-	end
-	local function pinVisual(widget, active)
-		local button,tile,edge,parts = widget.button, widget.tile, widget.edge, widget.parts
-		local base = active and C.Surface2:Lerp(C.Peach,0.22) or C.Surface2
-		button.BackgroundTransparency = active and 0.06 or 0.18
-		Ext.avatarFeedbackState(button, active and C.Surface2:Lerp(C.Peach,0.16) or C.Surface, active and C.Peach or C.Stroke, active and 0.10 or 0.28)
-		tile.BackgroundColor3 = base
-		if edge then
-			edge.Color = active and C.Peach or C.Stroke
-			edge.Transparency = active and 0.10 or 0.28
-		end
-		for _,piece in ipairs(parts) do piece.BackgroundColor3 = active and C.White or C.Peach end
-	end
-	local function makePin(bar,index)
-		local item=bar.items[index]
-		local hit=Env.touch and 38 or 34
-		local size=Env.touch and 18 or 16
-		local button=make("TextButton",{Name="OnlyMM2Pin",Text="",AutoButtonColor=false,
-			AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-9,0.5,0),Size=UDim2.fromOffset(hit,hit),
-			BackgroundColor3=C.Surface,BackgroundTransparency=0.18,BorderSizePixel=0,ZIndex=6,Parent=bar.frame},
-			{corner(11),stroke(C.Stroke,1,0.28)})
-		button:SetAttribute("Description","Only MM2 Mode")
-		local tile=make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),
-			Size=UDim2.fromOffset(hit-10,hit-10),BackgroundColor3=C.Surface2,BorderSizePixel=0,ZIndex=7,Parent=button},
-			{corner(8)})
-		local holder,parts=Ext.drawIcon(tile,"pushpin",size)
-		holder.ZIndex=8
-		for _,piece in ipairs(parts) do piece.BackgroundColor3=C.Peach; piece.ZIndex=9 end
-		item.label.Size=UDim2.new(1,-(44+hit+6),1,0)
-		item.label.TextScaled=false
-		item.label.TextSize=Env.touch and 16 or 14
-		button.Activated:Connect(function()
-			if Destroyed then return end
-			Ext.setMM2OnlyMode(not G.MM2Only)
-		end)
-		local widget={button=button,tile=tile,edge=button:FindFirstChildOfClass("UIStroke"),parts=parts}
-		table.insert(pinWidgets,widget)
-		return widget
-	end
-	makePin(normal,G.subPos[G.TI.murder])
-	makePin(focus,1)
-
-	function G.initMM2PinFeedback()
-		for _,widget in ipairs(pinWidgets) do Ext.avatarFeedback(widget.button,C.Peach,false) end
-		G.initMM2PinFeedback=nil
 	end
 	function G.syncMM2Header()
 		if G.MM2Only then
@@ -13200,9 +13175,6 @@ Ext.run(function()
 			G.TabUI[G.TI.murder].fitHeading()
 		end
 	end
-	function G.syncMM2Pins()
-		for _,widget in ipairs(pinWidgets) do pinVisual(widget, G.MM2Only == true) end
-	end
 	function G.syncMM2Navigation()
 		local enabled=G.MM2Only == true
 		G.Sidebar.Visible=not enabled
@@ -13216,7 +13188,6 @@ Ext.run(function()
 			for i,page in ipairs(G.Pages) do page.Visible=i==G.TI.murder end
 		end
 		G.syncMM2Header()
-		G.syncMM2Pins()
 	end
 
 	local function collectFade(root, list)
@@ -22965,8 +22936,6 @@ do
 	end
 end
 
-if G.initMM2PinFeedback then G.initMM2PinFeedback() end
-
 function Ext.avatarStage(accent)
 	local frame = make("Frame",{Name="AvatarStage", BackgroundColor3=C.White, BackgroundTransparency=Prefs.theme=="glass" and 0.14 or 0,
 		BorderSizePixel=0},{corner(16),stroke(C.Stroke:Lerp(accent,0.30),1,0.2)})
@@ -29401,7 +29370,7 @@ if FabUI.haloAsset then
 		Position = UDim2.fromOffset(-24, -24), Size = UDim2.new(1, 48, 1, 48),
 		ScaleType = Enum.ScaleType.Slice,
 		SliceCenter = Rect.new(240, 240, 272, 272),
-		SliceScale = 0.25, -- 512 px texture / 128 px original; evita cantos esticados
+		SliceScale = 0.2, -- margem 240x0.2=48 px/lado cabe no frame inicial de 104 px (applyFab reajusta por tamanho)
 		ZIndex = 1, Parent = FabUI.visual,
 	})
 	FabUI.haloGradient = make("UIGradient", {
@@ -30414,6 +30383,12 @@ function Ext.applyFab()
 		local haloInset=sz*(24/68)
 		FabUI.halo.Position=UDim2.fromOffset(-haloInset,-haloInset+sz*.06)
 		FabUI.halo.Size=UDim2.new(1,2*haloInset,1,2*haloInset)
+		-- 9-slice: as margens fixas (240 px na textura) nao podem passar de ~metade do
+		-- frame, senao os cantos se sobrepoem e criam uma emenda dura embaixo da sombra.
+		-- Escala as margens ao tamanho real do halo (deixando ~8% de centro), mantendo o
+		-- alcance da sombra igual e o degrade continuo, sem o corte.
+		local haloFrame=sz+2*haloInset
+		FabUI.halo.SliceScale=math.min(0.25, haloFrame*0.46/240)
 		FabUI.halo.ImageTransparency=1-0.26*a
 		FabUI.haloGradient.Color=ColorSequence.new(Color3.fromRGB(10,5,19), Color3.fromRGB(10,5,19))
 	end
@@ -36402,9 +36377,8 @@ G.onFirstVisit("murder", function()
 			sep()
 			local timeT=segment("sbar_time")
 			local function capIndex()
-				if Active.fpscap and G.FpsCap then
-					for i,v in ipairs(SBAR_STEPS) do if v==G.FpsCap then return i end end
-				end
+				local cur=type(Prefs.sbarFps)=="number" and Prefs.sbarFps or 0
+				for i,v in ipairs(SBAR_STEPS) do if v==cur then return i end end
 				return #SBAR_STEPS
 			end
 			st.fpsIdx=capIndex()
@@ -36412,19 +36386,14 @@ G.onFirstVisit("murder", function()
 				if not (Env.setfpscap and Fps.readCap()~=nil) then pcall(toast,T("Precisa de executor com setfpscap"),C.Warn); return end
 				local nxt=(st.fpsIdx%#SBAR_STEPS)+1
 				local v=SBAR_STEPS[nxt]
-				if v==0 then
-					if Active.fpscap then setOptions({fpscap=false}) end
-				else
-					G.FpsCap=v
-					if Active.fpscap then
-						if G.Stat.fpscap then G.Stat.fpscap.ok=Fps.apply(Active) end
-					else
-						setOptions({fpscap=true})
-					end
-				end
+				-- Controle próprio da status bar: setfpscap direto, sem mexer na opção "Limitar FPS"
+				-- do Desempenho (que só vai a 60). 0 = ilimitado. Persiste em Prefs.sbarFps para
+				-- sobreviver à troca de tema sem travar nem restaurar um valor já capado.
+				local okCap=Fps.applyStatusCap(v)
+				Prefs.sbarFps=v
 				st.fpsIdx=nxt
 				if scheduleSave then scheduleSave() end
-				fpsT.TextColor3=sbarAccent()
+				fpsT.TextColor3=okCap and sbarAccent() or C.Warn
 				task.delay(0.2,function() if fpsT.Parent then fpsT.TextColor3=C.Text end end)
 			end)
 			st.dragStop=makeDraggable(bar,bar,function(moved) if moved then farm.statusPos=bar.Position end end,function() return farm.status==st and bar.Parent~=nil end)
@@ -36881,59 +36850,71 @@ G.onFirstVisit("murder", function()
 				end
 				local ok,err=pcall(function()
 					local deadline=os.clock()+6
-					local attempt=0
+					-- Resolve a Gun e o remote UMA vez (equipar + achar o RemoteEvent/Function); a
+					-- re-resolucao por iteracao era parte do atraso que deixava o Murderer matar antes.
+					local tool=gunTool()
+					if not tool then return end
+					local t0=os.clock()
+					while valid() and tool.Parent~=char and os.clock()-t0<1 do task.wait(0.05) end
+					local remote
+					t0=os.clock()
+					repeat remote=getGunRemote(tool); if not remote then task.wait(0.05) end until remote or os.clock()-t0>1 or not valid()
+					if not (remote and valid()) then return end
+					local isEvent=remote:IsA("RemoteEvent")
+					local origin0=root.CFrame
+					local teleported=false
+					local shots=0
+					-- Dispara no ritmo maximo da Gun (so quando tool.Enabled), re-fixando o avatar a cada
+					-- quadro quando teleporta -- acaba com o repique de "fixar uma vez e esperar" e com o
+					-- atraso de 0,35 s entre tiros. O silent aim, se ligado, reescreve a mira pelo hook
+					-- __namecall (origem minha + alvo do silent): compativel, nao e burlado.
 					while valid() and os.clock()<deadline do
 						local mroot,mchar=findMurderer()
 						if not mroot then pcall(refreshShotData); mroot,mchar=findMurderer() end
 						if not mroot then break end -- Murderer morto ou fora de jogo: sucesso.
-						local tool=gunTool()
+						tool=gunTool()
 						if not tool then break end
-						local t0=os.clock()
-						while valid() and tool.Parent~=char and os.clock()-t0<1 do task.wait(0.05) end
-						local remote
-						t0=os.clock()
-						repeat remote=getGunRemote(tool); if not remote then task.wait(0.05) end until remote or os.clock()-t0>1 or not valid()
-						if not (remote and valid()) then break end
-						local isEvent=remote:IsA("RemoteEvent")
 						local mpos=mroot.Position
 						local flat=Vector3.new(root.Position.X-mpos.X,0,root.Position.Z-mpos.Z)
 						if flat.Magnitude<0.5 then local lv=mroot.CFrame.LookVector; flat=Vector3.new(lv.X,0,lv.Z) end
 						if flat.Magnitude<0.5 then flat=Vector3.new(1,0,0) end
 						local dir=flat.Unit
+						local pos=mpos
+						local predicted=shotUtil.predict(mroot,mchar,char,mpos)
+						if predicted and (predicted-mpos).Magnitude<200 then pos=predicted end
 						local origin
-						if isEvent and attempt==0 then
-							-- Sem teleporte: origem colada no alvo (raio curto, ignora parede se o servidor aceitar).
+						if isEvent and not teleported and shots<4 then
+							-- Sem teleporte: origem colada no alvo (atravessa parede se o servidor confiar na origem).
 							origin=CFrame.lookAt(mpos-dir*6,mpos)
 						else
-							-- Teleporta para linha de visao real e atira ponto-blank (garante o acerto).
-							local standAt=mpos+dir*8
+							-- Linha de visao real, RE-FIXADA a cada quadro (estavel, sem repique) enquanto atira.
+							teleported=true
+							local standAt=mpos+dir*9
 							pcall(function()
 								root.CFrame=CFrame.lookAt(standAt,Vector3.new(mpos.X,standAt.Y,mpos.Z))
 								root.AssemblyLinearVelocity=Vector3.zero
 								root.AssemblyAngularVelocity=Vector3.zero
 							end)
-							task.wait(0.08)
-							if not valid() then break end
 							local pr=char:FindFirstChild("HumanoidRootPart")
 							local att=pr and pr:FindFirstChild("GunRaycastAttachment")
 							origin=att and att:IsA("Attachment") and att.WorldCFrame or (pr and pr.CFrame) or CFrame.new(standAt)
 						end
-						mroot,mchar=findMurderer()
-						if not mroot then break end
-						local pos=mroot.Position
-						local predicted=shotUtil.predict(mroot,mchar,char,pos)
-						if predicted and (predicted-pos).Magnitude<200 then pos=predicted end
 						if tool.Enabled then
 							pcall(function()
-								if isEvent then
-									remote:FireServer(origin,CFrame.new(pos))
-								else
-									remote:InvokeServer(1,pos,SHOOT_TOKEN)
-								end
+								if isEvent then remote:FireServer(origin,CFrame.new(pos))
+								else remote:InvokeServer(1,pos,SHOOT_TOKEN) end
 							end)
+							shots=shots+1
 						end
-						attempt=attempt+1
-						task.wait(0.35)
+						RunService.Heartbeat:Wait()
+					end
+					-- Volta ao ponto onde estava, firme (sem repique), se chegou a teleportar.
+					if teleported and root.Parent and LocalPlayer.Character==char then
+						pcall(function()
+							root.CFrame=origin0
+							root.AssemblyLinearVelocity=Vector3.zero
+							root.AssemblyAngularVelocity=Vector3.zero
+						end)
 					end
 				end)
 				if not ok then warn("[SillyHub / Farm] Shoot Murderer: "..tostring(err)) end
@@ -37107,6 +37088,49 @@ G.onFirstVisit("murder", function()
 			end
 			return true
 		end
+		-- Pick Up Gun: teleporte rapido ate a GunDrop e retorno imediato ao ponto de origem
+		-- (estilo Get Gun da aba Combat). Nada de trajeto lento que expoe ao Murderer. Zera as
+		-- velocidades a cada quadro para o avatar nao repicar nem ser arremessado, e fixa o root
+		-- sobre a arma ate o firetouchinterest creditar a Gun. Sem exigir rota livre: e instantaneo.
+		function farm.grabGun(char,hum,root,part,drop,now)
+			if not (root and root.Parent) or root.Anchored then return false end
+			farm.clearMotion()
+			farm.enableNoclip(char)
+			guardStates(hum)
+			local origin=root.CFrame
+			farm.busy=true
+			local got=false
+			local deadline=os.clock()+1.5
+			pcall(function()
+				while os.clock()<deadline and not Destroyed and sheriffState.autoFarm and sheriffState.farmPickGun do
+					if LocalPlayer.Character~=char or not root.Parent or not (hum and hum.Health>0) then break end
+					if hasToolNamed(LocalPlayer,"Gun") then got=true; break end
+					if hasToolNamed(LocalPlayer,"Knife") then break end
+					local gp=farm.gunPart(drop)
+					if not gp then break end
+					root.CFrame=gp.CFrame
+					root.AssemblyLinearVelocity=Vector3.zero
+					root.AssemblyAngularVelocity=Vector3.zero
+					if type(firetouchinterest)=="function" then
+						pcall(function() firetouchinterest(root,gp,0); firetouchinterest(root,gp,1) end)
+					end
+					task.wait(0.08)
+				end
+				if not got then got=hasToolNamed(LocalPlayer,"Gun") end
+			end)
+			-- Volta ao lugar onde estava, firme (sem repique), mesmo se a coleta falhar.
+			if root.Parent and LocalPlayer.Character==char then
+				pcall(function()
+					root.CFrame=origin
+					root.AssemblyLinearVelocity=Vector3.zero
+					root.AssemblyAngularVelocity=Vector3.zero
+				end)
+			end
+			farm.visited[drop]=os.clock()+(got and 6 or 2.5)
+			farm.clearMotion()
+			farm.nextAt=os.clock()+0.05
+			return true
+		end
 		function farm.step()
 			local now=os.clock()
 			local currentChar=LocalPlayer.Character
@@ -37177,7 +37201,7 @@ G.onFirstVisit("murder", function()
 			if farm.nextAt and now<farm.nextAt then return end
 			local dropped=farm.findGun(now)
 			local gunPart=dropped and farm.gunPart(dropped)
-			if gunPart and farm.beginMotion(char,hum,root,gunPart.Position,dropped,"gun",now) then return end
+			if gunPart and farm.grabGun(char,hum,root,gunPart,dropped,now) then return end
 			local nearest,part,dist
 			for _,coin in ipairs(container:GetChildren()) do
 				local visited=farm.visited[coin]
@@ -37254,12 +37278,12 @@ G.onFirstVisit("murder", function()
 			if scheduleSave then scheduleSave() end
 		end},A)
 		farmSliderTitle(sliderHolder,"farmSpeed","Fast Speed (studs/s)")
-		local statusY=farmH+gap
-		toggleCard(statusY,cardH,"Farm Status","Barra flutuante no topo: ping, FPS, jogadores, moedas e tempo. Arraste para mover; toque no FPS para limitar.","farmStatus",function(v)
+		-- Farm Status: card de toggle que entra no grid responsivo (farmLayout o posiciona junto das demais opcoes).
+		toggleCard(0,cardH,"Farm Status","Barra flutuante no topo: ping, FPS, jogadores, moedas e tempo. Arraste para mover; toque no FPS para limitar.","farmStatus",function(v)
 			if v then farm.showStatus() else farm.hideStatus() end
 		end,farmPanel)
 		local finishH=touch and 96 or 84
-		local finishY=statusY+cardH+gap
+		local finishY=farmH+gap
 		local finishCard=Ext.card(farmPanel,2,finishH)
 		finishCard.Name="MM2FarmCompletion"
 		finishCard.Position=UDim2.fromOffset(0,finishY)
@@ -38353,6 +38377,7 @@ G.onFirstVisit("murder", function()
 			local auto=farmPanel.MM2SheriffautoFarm
 			local completion=farmPanel.MM2FarmCompletion
 			local extraFarmCards={
+				farmPanel.MM2SherifffarmStatus,
 				farmPanel.MM2SherifffarmSnowcoin,
 				farmPanel.MM2SherifffarmSnowOnly,
 				farmPanel.MM2SherifffarmGingerbread,
@@ -39011,8 +39036,10 @@ requestThemeReload = function(themeId)
 	end
 end
 
-for _, cfg in pairs(Ext.mm2Visual or {}) do
-	if cfg.enabled then G.mountPage(G.TI.murder); break end
+if G.IsMM2 then
+	for _, cfg in pairs(Ext.mm2Visual or {}) do
+		if cfg.enabled then G.mountPage(G.TI.murder); break end
+	end
 end
 Splash.step("Montando interface", 0.72)
 Ext.bootPhase("preferências")
@@ -39031,7 +39058,10 @@ if G.RestartUiState and type(G.RestartUiState.currentTab) == "string" then
 	local restoreIndex = G.TI[G.RestartUiState.currentTab]
 	if restoreIndex then selectTab(restoreIndex, true) end
 end
-if G.RestartEnvelope and G.RestartEnvelope.data and G.RestartEnvelope.data.mm2OnlyMode==true then
+-- Em Murder Mystery 2 o hub abre direto no modo so-Murder: a aba Universal (e suas
+-- subabas) fica oculta e nem chega a ser pre-montada, e nao ha pin para sair -- o foco
+-- em Murder e permanente. Em outros jogos isto nunca roda (setMM2OnlyMode exige G.IsMM2).
+if G.IsMM2 then
 	Ext.setMM2OnlyMode(true)
 end
 
@@ -39658,6 +39688,11 @@ end)
 
 if not Destroyed then
 	G.Boot.ready = true
+	-- Reaplica o limite de FPS escolhido na status bar (independente da opção Desempenho),
+	-- após o restore das opções, para sobreviver à troca de tema sem travar em 30.
+	if Fps.applyStatusCap and type(Prefs.sbarFps) == "number" and Prefs.sbarFps > 0 then
+		pcall(Fps.applyStatusCap, Prefs.sbarFps)
+	end
 	G.Boot.pendingIntro = not G.IsThemeRestart and not G.RestartUiState and Prefs.openOnStart == true
 	fitWindow()
 	-- A prévia revela o botão em 4080–4510 ms, não quando a tela
