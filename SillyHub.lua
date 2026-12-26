@@ -10542,6 +10542,29 @@ function Ext.settingsGroup(parent, order, title, icon)
 		Size=UDim2.new(1,-38,1,0),Parent=header})
 	return group
 end
+-- Celular: devolve duas colunas lado a lado (empilhadas quando a tela está em pé). PC: o próprio corpo.
+function Ext.touchColumns(body, order)
+	if not Env.touch then return body, body end
+	local flow = list(Enum.FillDirection.Horizontal, 10)
+	local host = make("Frame", {Name="TouchColumns", LayoutOrder=order, Size=UDim2.new(1,0,0,0), AutomaticSize=Enum.AutomaticSize.Y,
+		BackgroundTransparency=1, Parent=body}, {flow})
+	local columns = {}
+	for i = 1, 2 do
+		columns[i] = make("Frame", {LayoutOrder=i, Size=UDim2.new(0.5,-5,0,0), AutomaticSize=Enum.AutomaticSize.Y,
+			BackgroundTransparency=1, Parent=host}, {list(Enum.FillDirection.Vertical, 8)})
+	end
+	local stacked = false
+	local function fit()
+		local pixels = host.AbsoluteSize.X
+		if pixels <= 0 or stacked == (pixels < 430) then return end
+		stacked = not stacked
+		flow.FillDirection = stacked and Enum.FillDirection.Vertical or Enum.FillDirection.Horizontal
+		for _, column in ipairs(columns) do column.Size = stacked and UDim2.new(1,0,0,0) or UDim2.new(0.5,-5,0,0) end
+	end
+	host:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	fit()
+	return columns[1], columns[2]
+end
 function Ext.settingsRow(parent, order, cfg)
 	local frame=make("Frame",{LayoutOrder=order,Size=UDim2.new(1,0,0,cfg.height or (Env.touch and 60 or 56)),
 		BackgroundTransparency=1,Parent=parent})
@@ -10635,14 +10658,23 @@ function Ext.performanceRow(parent,order,cfg)
 	return api
 end
 
-function Ext.performancePairPlan(items,gap)
-	local plan,y={},0
-	for i=1,#items,2 do
-		local a,b=items[i],items[i+1]
-		local h=math.max(a.height,b and b.height or 0)
-		plan[#plan+1]={item=a,x=0,wide=b==nil,y=y,height=h}
-		if b then plan[#plan+1]={item=b,x=0.5,wide=false,y=y,height=h} end
-		y+=h+gap
+-- Quantos cartões vão em cada linha; em 3 colunas, sobra de 1 vira 2+2 para não esticar um cartão sozinho.
+function Ext.performanceRowCounts(total,cols)
+	local counts={}
+	while total>0 do
+		local n=math.min(cols,total)
+		if cols==3 and total==4 then n=2 end
+		counts[#counts+1]=n;total-=n
+	end
+	return counts
+end
+function Ext.performanceRowPlan(items,gap,cols)
+	local plan,y,i={},0,1
+	for _,n in ipairs(Ext.performanceRowCounts(#items,cols)) do
+		local h=0
+		for k=i,i+n-1 do h=math.max(h,items[k].height) end
+		for k=0,n-1 do plan[#plan+1]={item=items[i+k],column=k,count=n,y=y,height=h} end
+		y+=h+gap;i+=n
 	end
 	return plan,math.max(0,y-gap)
 end
@@ -10660,17 +10692,20 @@ function Ext.performanceFlow(parent)
 			if row and row.Visible then items[#items+1] = {row=row} end
 		end
 
+		local cols=Env.touch and parent.AbsoluteSize.X>=430 and 3 or 2
+		local shares={}
+		for _,n in ipairs(Ext.performanceRowCounts(#items,cols)) do for _=1,n do shares[#shares+1]=n end end
 		for i,item in ipairs(items) do
-			local wide=i==#items and i%2==1
+			local n=shares[i]
 			local row=item.row
-			local size=UDim2.new(wide and 1 or 0.5,wide and 0 or -4,0,row.Size.Y.Offset)
+			local size=UDim2.new(1/n,-8*(n-1)/n,0,row.Size.Y.Offset)
 			if row.Size~=size then row.Size=size end
 			item.height=row:GetAttribute("PerformanceNaturalHeight") or row.Size.Y.Offset
 		end
-		local plan,h=Ext.performancePairPlan(items,6)
+		local plan,h=Ext.performanceRowPlan(items,6,cols)
 		for _,slot in ipairs(plan) do
 			local row=slot.item.row
-			local pos=UDim2.new(slot.x,slot.x==0 and 0 or 4,0,slot.y)
+			local pos=UDim2.new(slot.column/slot.count,8*slot.column/slot.count,0,slot.y)
 			if row.Position~=pos then row.Position=pos end
 			local size=UDim2.new(row.Size.X.Scale,row.Size.X.Offset,0,slot.height)
 			if row.Size~=size then row.Size=size end
@@ -10701,6 +10736,7 @@ function Ext.performanceNav(parent,order,items,accent,changed)
 	local root=make("Frame",{LayoutOrder=order,Size=UDim2.new(1,0,0,0),BackgroundTransparency=1,Parent=parent})
 	local buttons,selected={},items[1][1]
 	local labels,images={},{}
+	local columns=3
 	local icons={lighting="perf_sun",effects="perf_sparkle",objects="perf_layers",system="perf_cpu",forced="perf_bolt",experimental="perf_flask",connection="perf_wifi",distance="perf_distance"}
 	local api={}
 	local function paint()
@@ -10714,7 +10750,8 @@ function Ext.performanceNav(parent,order,items,accent,changed)
 		local found=false
 		for _,item in ipairs(shown) do if item[1]==selected then found=true end end
 		if not found then selected=shown[1][1] end
-		local cols=math.min(3,#shown)
+		columns=Env.touch and root.AbsoluteSize.X>=430 and 6 or 3
+		local cols=math.min(columns,#shown)
 		root.Size=UDim2.new(1,0,0,math.ceil(#shown/cols)*42-6)
 		for i,item in ipairs(shown) do
 			local b=buttons[item[1]];local col=(i-1)%cols;local row=math.floor((i-1)/cols)
@@ -10737,6 +10774,11 @@ function Ext.performanceNav(parent,order,items,accent,changed)
 		labels[key]=text({Text=item[2],Font=F.Bold,TextSize=11,TextWrapped=true,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(icon and 27 or 5,0),Size=UDim2.new(1,icon and -32 or -10,1,0),Parent=b.inst})
 		buttons[key]=b
 		b.Activated:Connect(function() selected=key;paint() end)
+	end
+	if Env.touch then
+		root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+			if root.AbsoluteSize.X>0 and columns~=(root.AbsoluteSize.X>=430 and 6 or 3) then paint() end
+		end)
 	end
 	function api.refresh() paint() end
 	function api.select(key) if buttons[key] then selected=key;paint() end end
@@ -10832,6 +10874,7 @@ local function Row(parent, order, cfg)
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		Parent = row,
 	})
+	local wideDesc = Env.touch and cfg.tall and not cfg.restartWarning
 	local tallExtra = cfg.restartWarning and (Env.touch and 65 or 62) or (cfg.tall and (Env.touch and 19 or 16) or 0)
 	local statusY = y0 + (Env.touch and 44 or 40) + tallExtra
 	local desc = text({
@@ -10839,13 +10882,13 @@ local function Row(parent, order, cfg)
 		TextSize = 12,
 		TextColor3 = C.Dim,
 		Position = UDim2.fromOffset(20, y0 + (Env.touch and 22 or 20)),
-		Size = UDim2.new(1, -(20 + (cfg.tall and 176 or right)), 0, cfg.restartWarning and (Env.touch and 46 or 42) or (Env.touch and (cfg.tall and 38 or 19) or (cfg.tall and 32 or 16))),
+		Size = UDim2.new(1, -(20 + (cfg.tall and not wideDesc and 176 or right)), 0, cfg.restartWarning and (Env.touch and 46 or 42) or (Env.touch and (cfg.tall and 31 or 19) or (cfg.tall and 32 or 16))),
 		TextWrapped = cfg.tall == true or cfg.restartWarning ~= nil,
 		TextYAlignment = Enum.TextYAlignment.Top,
 		TextTruncate = (cfg.tall or cfg.restartWarning) and Enum.TextTruncate.None or Enum.TextTruncate.AtEnd,
 		Parent = row,
 	})
-	if desc.TextWrapped then Ext.fitCaption(desc, 11) end
+	if desc.TextWrapped or Env.touch then Ext.fitCaption(desc, 11) end
 	if cfg.restartWarning then
 		Ext.fitCaption(text({Text=cfg.restartWarning,Font=F.Semi,TextSize=11,TextColor3=C.Warn,TextWrapped=true,
 			TextYAlignment=Enum.TextYAlignment.Top,Position=UDim2.fromOffset(20,y0+(Env.touch and 70 or 64)),
@@ -11103,7 +11146,6 @@ Ext.universalNav = {
 	{ id = "powers", pref = 5, name = "Powers", glyph = "zap", pic = "power_god", sub = "Poderes e proteção local do personagem." },
 	{ id = "waypoints", pref = 6, name = "Waypoints", glyph = "target", pic = "power_waypoint",
 	  sub = Prefs.lang=="en" and "Saved locations on this map" or "Locais salvos neste mapa" },
-	{ id = "camera", pref = 4, name = "Câmera", glyph = "camera", pic = "camera" },
 }
 Ext.outfitNav = {
 	{ id = "skin", name = "Skin Changer", glyph = "card", pic = "skin_hanger", accent = Prefs.theme=="classic" and C.Coral or C.Pink, sub = "Personalize a aparência do seu avatar." },
@@ -11120,7 +11162,7 @@ end
 local TABS = {
 	{ id = "home", name = "Home", kicker = "HOME", accent = C.Coral,
 	  title = "Olá!", sub = Env.touch and "Seu celular, a conta e o que está ligado" or "Seu PC, a conta e o que está ligado" },
-	{ id = "players", name = "Players", kicker = "PLAYERS", accent = C.Salmon,
+	{ id = "players", name = Prefs.lang=="en" and "Players" or "Jogadores", kicker = "PLAYERS", accent = C.Salmon,
 	  title = "Jogadores no servidor", sub = "Veja quem está nesta sessão e acesse ações rápidas" },
 	{ id = "themes", name = "Temas", kicker = "APARÊNCIA", accent = C.Pink,
 	  title = "Escolha seu tema", sub = "Personalize a aparência do Silly Hub com um tema que combina com você." },
@@ -11138,6 +11180,8 @@ local TABS = {
 	  title = "Amigos", sub = "Quem está online, entrar no servidor deles e convidar" },
 	{ id = "visual", name = "Visual", kicker = "VISUAL", accent = C.Pink,
 	  title = "Deixe do seu jeito", sub = "Horário, céu, shaders e print limpa" },
+	{ id = "camera", name = "Câmera", kicker = "CÂMERA", accent = C.Pink,
+	  title = "Câmera", sub = Prefs.lang=="en" and "Field of view, zoom, perspective and Freecam" or "Campo de visão, zoom, perspectiva e Freecam" },
 	{ id = "outfit", name = "Outfit", kicker = "OUTFIT", accent = C.Peach, nav = Ext.outfitNav,
 	  title = "Outfit", sub = Ext.outfitNav[1].sub },
 	{ id = "protect", name = "Proteção", kicker = "PROTEÇÃO", accent = C.Terra,
@@ -11413,10 +11457,10 @@ function Ext.buildMotif(page, tab)
 	local pics = {
 		home="home", players="players", themes="themes", presets="presets", tweaks="tweaks",
 		farm="farm", network="network", server="server", friends="users", universal="globe",
-		murder="knife", visual="eye", protect="shield", hud="studioDisplay",
+		murder="knife", visual="eye", camera="camera", protect="shield", hud="studioDisplay",
 		config="gear", profiles="bookmark", fab="settings_monitor", compat="layers", system="settings_chip",
 	}
-	local glyphs = {presets="spark", tweaks="sliders", network="wifi", farm="battery", friends="users", themes="brush", config="gear", profiles="card", fab="layout", compat="layers", system="gear", protect="shield", visual="eye", hud="layout", murder="knife", server="server", players="users"}
+	local glyphs = {presets="spark", tweaks="sliders", network="wifi", farm="battery", friends="users", themes="brush", config="gear", profiles="card", fab="layout", compat="layers", system="gear", protect="shield", visual="eye", camera="camera", hud="layout", murder="knife", server="server", players="users"}
 	local function draw(parent,pic,glyph,tint,sideId)
 		local img
 		if sideId then img=Ext.sidebarIcon(parent,sideId,size,tint) end
@@ -11450,7 +11494,7 @@ function Ext.buildMotif(page, tab)
 end
 
 function G.navItemWidth(count)
-	return count >= 4 and 132 or count == 3 and 152 or 160
+	return count >= 5 and (Env.touch and 124 or 120) or count == 4 and 132 or count == 3 and 152 or 160
 end
 local function buildPageHeader(page, tab, group, hasFooterSubbar)
 	local grouped = #group.subs > 1
@@ -11476,7 +11520,7 @@ local function buildPageHeader(page, tab, group, hasFooterSubbar)
 	local left=20
 	if grouped then
 		if group.id=="home" then
-			left=14+4*G.navItemWidth(4)+12
+			left=14+5*G.navItemWidth(5)+12
 		else
 			left=16+#group.subs*G.navItemWidth(#group.subs)+12
 		end
@@ -11526,9 +11570,9 @@ local function buildPageHeader(page, tab, group, hasFooterSubbar)
 end
 
 local GROUPS = {
-	{ id = "home", name = "Home", icon = "home", accent = C.Coral, subs = { "home", "players", "themes", "config", "profiles", "fab", "compat", "system" } },
+	{ id = "home", name = "Home", icon = "home", accent = C.Coral, subs = { "home", "players", "themes", "hud", "config", "profiles", "fab", "compat", "system" } },
 	{ id = "optimize", name = "Desempenho", icon = "pulse", accent = C.Salmon, subs = { "presets", "tweaks", "network", "farm" } },
-	{ id = "visual", name = "Visual", icon = "eye", accent = C.Pink, subs = { "visual", "hud" } },
+	{ id = "visual", name = "Visual", icon = "eye", accent = C.Pink, subs = { "visual", "camera" } },
 	{ id = "outfit", name = "Outfit", icon = "skin_hanger", accent = C.Peach, subs = { "outfit" } },
 	{ id = "server", name = "Servidor", icon = "server", accent = C.Butter, subs = { "server", "friends" } },
 	{ id = "protect", name = "Proteção", icon = "lock", accent = C.Terra, subs = { "protect" } },
@@ -11556,7 +11600,7 @@ end
 G.TabHolder.CanvasSize = UDim2.fromOffset(0, #GROUPS * (G.TAB_H + G.TAB_GAP) - G.TAB_GAP)
 
 local PIC = {
-	home = "home", players = "players", themes = "themes", network = "network", visual = "eye", outfit = "skin_hanger", server = "server",
+	home = "home", players = "players", themes = "themes", network = "network", visual = "eye", camera = "camera", outfit = "skin_hanger", server = "server",
 	protect = "shield", presets = "presets", tweaks = "tweaks", farm = "farm", hud = "layout",
 	friends = "users", config = "gear", profiles = "bookmark", fab = "sparkle", universal = "globe", murder = "knife",
 }
@@ -12701,14 +12745,17 @@ G.HomeNav = Ext.subBar({
 		{ name = Prefs.lang=="en" and "Home" or "Início", glyph = "home", pic = PIC.home, topNavIndex = 0, accent = TABS[G.TI.home].accent },
 		{ name = Prefs.lang=="en" and "Players" or "Jogadores", glyph = "players", pic = PIC.players, topNavIndex = 1, accent = TABS[G.TI.players].accent },
 		{ name = "Temas", glyph = "brush", pic = PIC.themes, topNavIndex = 2, accent = TABS[G.TI.themes].accent },
+		{ name = "HUD", glyph = "panel", pic = PIC.hud, accent = TABS[G.TI.hud].accent },
 		{ name = "Configurações", glyph = "gear", pic = PIC.config, topNavIndex = 3, accent = TABS[G.TI.config].accent },
 	},
 	position = UDim2.fromOffset(14, G.SUBBAR_TOP),
-	equalWidth = G.navItemWidth(4),
-	labelMax = 14, -- "Configurações" cabe inteira e os quatro rótulos ficam do mesmo tamanho
+	iconSize = 28,
+	labeledIconX = 20,
+	labelStart = 37,
+	labelMax = 13, -- "Configurações" cabe inteira e os cinco rótulos ficam do mesmo tamanho
 	visible = false,
 	onChange = function(k)
-		local targets = { G.TI.home, G.TI.players, G.TI.themes, G.TI.config }
+		local targets = { G.TI.home, G.TI.players, G.TI.themes, G.TI.hud, G.TI.config }
 		selectTab(targets[k], false)
 	end,
 })
@@ -13061,8 +13108,8 @@ selectTab = function(i, instant)
 		local inHome = g == G.groupOf[G.TI.home]
 		G.HomeNav.frame.Visible = inHome
 		local settingsIndex = G.settingsIndex[TABS[i].id]
-		local navIndex = settingsIndex and 4 or ({
-			[G.TI.home] = 1, [G.TI.players] = 2, [G.TI.themes] = 3,
+		local navIndex = settingsIndex and 5 or ({
+			[G.TI.home] = 1, [G.TI.players] = 2, [G.TI.themes] = 3, [G.TI.hud] = 4,
 		})[i]
 		if navIndex then G.HomeNav.Set(navIndex, instant == true or not sameGroup) end
 		G.SettingsNav.frame.Visible = settingsIndex ~= nil
@@ -15991,14 +16038,14 @@ G.onFirstVisit("presets", function()
 			return e
 		end
 
-		local compare=make("Frame",{LayoutOrder=1,Size=UDim2.new(1,0,0,Env.touch and 236 or 224),BackgroundColor3=C.Surface,BorderSizePixel=0,Parent=body},{corner(18),stroke(C.Stroke,1,0.04)})
+		local compare=make("Frame",{LayoutOrder=1,Size=UDim2.new(1,0,0,Env.touch and 178 or 224),BackgroundColor3=C.Surface,BorderSizePixel=0,Parent=body},{corner(18),stroke(C.Stroke,1,0.04)})
 		local tile=make("Frame",{Position=UDim2.fromOffset(12,10),Size=UDim2.fromOffset(34,34),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=compare},{corner(10)})
 		Ext.performanceReadable(compare)
 		Ext.icon(tile,"perf_gauge",25,A)
 		text({Text="DESEMPENHO AO VIVO",Font=F.Bold,TextSize=14,TextColor3=A,Position=UDim2.fromOffset(54,9),Size=UDim2.new(1,-66,0,21),Parent=compare})
 		local currentProfile=text({Text="Visual original",TextSize=11,TextColor3=C.Sub,Position=UDim2.fromOffset(54,30),Size=UDim2.new(1,-66,0,16),TextTruncate=Enum.TextTruncate.AtEnd,Parent=compare})
-		local restoreDefault=Button(compare,{text="Restaurar padrão",style="ghost",accent=A,size=UDim2.new(0.5,-16,0,Env.touch and 44 or 32),position=UDim2.fromOffset(12,184),textSize=11,radius=9})
-		local gotoBenchmark=Button(compare,{text="Benchmark",style="tinted",accent=A,size=UDim2.new(0.5,-16,0,Env.touch and 44 or 32),position=UDim2.new(0.5,4,0,184),textSize=11,radius=9})
+		local restoreDefault=Button(compare,{text="Restaurar padrão",style="ghost",accent=A,size=UDim2.new(0.5,-16,0,Env.touch and 44 or 32),position=UDim2.fromOffset(12,Env.touch and 125 or 184),textSize=11,radius=9})
+		local gotoBenchmark=Button(compare,{text="Benchmark",style="tinted",accent=A,size=UDim2.new(0.5,-16,0,Env.touch and 44 or 32),position=UDim2.new(0.5,4,0,Env.touch and 125 or 184),textSize=11,radius=9})
 		gotoBenchmark.Activated:Connect(function()
 			if benchmarkCard and benchmarkCard.Parent then
 				local scale=math.max(.01,G.FitScale.Scale)
@@ -16008,8 +16055,8 @@ G.onFirstVisit("presets", function()
 		end)
 		restoreDefault.Activated:Connect(function() if G.benchmarkActive then toast("Cancele o benchmark primeiro",C.Warn);return end;applyPreset(nil);toast("Ajustes padrão solicitados",C.Sub) end)
 		G.TabUI[G.TI.presets].restoreDefault=restoreDefault
-		local vals=Ext.performanceMetricTiles(compare,{"FPS atual","Média · 10 s","Mínimo · 10 s","Referência","Tempo por quadro","Vs. referência"},48,3,51)
-		text({Text="Referência: último benchmark · comparação não controlada",TextSize=10,TextColor3=C.Dim,TextWrapped=true,Position=UDim2.fromOffset(12,159),Size=UDim2.new(1,-24,0,22),Parent=compare})
+		local vals=Ext.performanceMetricTiles(compare,{"FPS atual","Média · 10 s","Mínimo · 10 s","Referência","Tempo por quadro","Vs. referência"},48,Env.touch and 6 or 3,51)
+		text({Text="Referência: último benchmark · comparação não controlada",TextSize=10,TextColor3=C.Dim,TextWrapped=true,Position=UDim2.fromOffset(12,Env.touch and 101 or 159),Size=UDim2.new(1,-24,0,22),Parent=compare})
 		local lastPaint=-math.huge
 		local lastProfile
 		refreshMetricLabels=function()
@@ -16051,13 +16098,13 @@ G.onFirstVisit("presets", function()
 		}, { corner(9) })
 		Ext.icon(mark, "pulse", 18, A)
 		text({ Text = "BENCHMARK · PERFIL POR JOGO", Font = F.Bold, TextSize = 11, TextColor3 = A,
-			Position = UDim2.fromOffset(52, 12), Size = UDim2.new(1, -70, 0, 14), Parent = card })
+			Position = UDim2.fromOffset(52, Env.touch and 10 or 12), Size = UDim2.new(1, -70, 0, Env.touch and 17 or 14), Parent = card })
 		local gameLabel = text({ Text = "…", Font = F.Heavy, TextSize = 15,
 			Position = UDim2.fromOffset(52, 29), Size = UDim2.new(1, -70, 0, 19),
 			TextTruncate = Enum.TextTruncate.AtEnd, Parent = card })
 		text({ Text = "O benchmark avalia o que pesa neste jogo e cria perfis de otimização.",
 			TextSize = 10, TextColor3 = C.Sub, Position = UDim2.fromOffset(52, 49),
-			Size = UDim2.new(1, -70, 0, 13), TextTruncate = Enum.TextTruncate.AtEnd, Parent = card })
+			Size = UDim2.new(1, -70, 0, Env.touch and 16 or 13), TextTruncate = Enum.TextTruncate.AtEnd, Parent = card })
 
 		local profileRow = make("Frame", {
 			Position = UDim2.fromOffset(17, 178), Size = UDim2.new(1, -34, 0, 55),
@@ -16080,11 +16127,11 @@ G.onFirstVisit("presets", function()
 			})
 			Ext.icon(iconTile, spec.icon, 23, spec.color)
 			text({ Text = spec.title, Font = F.Bold, TextSize = 12, TextColor3 = C.Text,
-				Position = UDim2.fromOffset(40, 9), Size = UDim2.new(1, -48, 0, 13),
+				Position = UDim2.fromOffset(40, Env.touch and 7 or 9), Size = UDim2.new(1, -48, 0, Env.touch and 18 or 13),
 				TextTruncate = Enum.TextTruncate.AtEnd, Parent = button })
 			local detail = text({ Text = "Aguardando benchmark", Font = F.Semi, TextSize = 11,
 				TextColor3 = C.Dim, Position = UDim2.fromOffset(40, 26),
-				Size = UDim2.new(1, -48, 0, 13), TextTruncate = Enum.TextTruncate.AtEnd, Parent = button })
+				Size = UDim2.new(1, -48, 0, Env.touch and 16 or 13), TextTruncate = Enum.TextTruncate.AtEnd, Parent = button })
 			profileButtons[spec.key] = { button = button, detail = detail, spec = spec }
 			button.Activated:Connect(function()
 				if G.benchmarkActive then toast("Cancele o benchmark primeiro",C.Warn);return end
@@ -16593,7 +16640,7 @@ G.onFirstVisit("presets", function()
 
 	local quickSummary = make("Frame", {
 		LayoutOrder = 2,
-		Size = UDim2.new(1, 0, 0, Env.touch and 126 or 110),
+		Size = UDim2.new(1, 0, 0, Env.touch and 74 or 110),
 		BackgroundTransparency = 1,
 		Parent = body,
 	}, { list(Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center) })
@@ -16615,17 +16662,18 @@ G.onFirstVisit("presets", function()
 		local _, fg = Ext.drawIcon(activeIconTile, "pulse", 25)
 		for _, part in ipairs(fg) do part.BackgroundColor3 = STATUS_COLORS.Good end
 	end
+	local summaryWidth=Env.touch and 0.56 or 1
 	local activeHeading=text({ Text = "OTIMIZAÇÕES ATIVAS", Font = F.Bold, TextSize = 11, TextScaled=true,TextColor3 = C.Dim,
-		Position = UDim2.fromOffset(49,9), Size = UDim2.new(1, -58, 0, 15), Parent = activeSummary })
+		Position = UDim2.fromOffset(49,9), Size = UDim2.new(summaryWidth, -58, 0, 15), Parent = activeSummary })
 	make("UITextSizeConstraint",{MinTextSize=9,MaxTextSize=Env.touch and 13 or 11,Parent=activeHeading})
 	local activeSummaryValue = text({ Text = "0 de " .. countAvailable(OPTIONS), Font = F.Heavy, TextSize = 18, TextColor3 = C.Text,
-		Position = UDim2.fromOffset(49,26), Size = UDim2.new(1, -58, 0, 23), Parent = activeSummary })
+		Position = UDim2.fromOffset(49,26), Size = UDim2.new(summaryWidth, -58, 0, 23), Parent = activeSummary })
 	local activeSummaryMeta = text({ Text = "", Font = F.Reg, TextSize = 10, TextColor3 = C.Dim,
-		Position = UDim2.fromOffset(9,50), Size = UDim2.new(1, -18, 0, 15), TextTruncate = Enum.TextTruncate.AtEnd, Parent = activeSummary })
+		Position = UDim2.fromOffset(9,50), Size = UDim2.new(summaryWidth, -18, 0, 15), TextTruncate = Enum.TextTruncate.AtEnd, Parent = activeSummary })
 	local viewTweaks = Button(activeSummary, {
 		text = "Ver ajustes", style = "ghost", accent = A,
-		size = UDim2.new(1,-18,0,Env.touch and 42 or 29),
-		anchor = Vector2.new(0,1), position = UDim2.new(0,9,1,-9),
+		size = Env.touch and UDim2.new(0.44,-9,0,42) or UDim2.new(1,-18,0,29),
+		anchor = Env.touch and Vector2.new(1,0.5) or Vector2.new(0,1), position = Env.touch and UDim2.new(1,-9,0.5,0) or UDim2.new(0,9,1,-9),
 		textSize = 11,
 	})
 	viewTweaks.Activated:Connect(function() selectTab(G.TI.tweaks, false) end)
@@ -16648,10 +16696,10 @@ G.onFirstVisit("presets", function()
 		for _, part in ipairs(fg) do part.BackgroundColor3 = STATUS_COLORS.Good end
 	end
 	text({ Text = "REDE", Font = F.Bold, TextSize = 11, TextColor3 = C.Dim,
-		Position = UDim2.fromOffset(49,9), Size = UDim2.new(1, -58, 0, 15), Parent = networkSummary })
+		Position = UDim2.fromOffset(49,9), Size = UDim2.new(summaryWidth, -58, 0, 15), Parent = networkSummary })
 	local networkSummaryValue = text({ Text = "—", Font = F.Heavy, TextSize = 17, TextColor3 = C.Text,
-		Position = UDim2.fromOffset(49,26), Size = UDim2.new(1, -58, 0, 24), Parent = networkSummary })
-	local networkSummaryMeta=text({Text="Medindo estabilidade",TextSize=10,TextColor3=C.Dim,TextTruncate=Enum.TextTruncate.AtEnd,Position=UDim2.fromOffset(9,50),Size=UDim2.new(1,-18,0,14),Parent=networkSummary})
+		Position = UDim2.fromOffset(49,26), Size = UDim2.new(summaryWidth, -58, 0, 24), Parent = networkSummary })
+	local networkSummaryMeta=text({Text="Medindo estabilidade",TextSize=10,TextColor3=C.Dim,TextTruncate=Enum.TextTruncate.AtEnd,Position=UDim2.fromOffset(9,50),Size=UDim2.new(summaryWidth,-18,0,14),Parent=networkSummary})
 	Ext.performanceReadable(activeSummary);Ext.performanceReadable(networkSummary)
 	for _,label in ipairs({activeSummaryValue,networkSummaryValue}) do
 		label.TextScaled=true
@@ -16659,8 +16707,8 @@ G.onFirstVisit("presets", function()
 	end
 	local viewNetwork = Button(networkSummary, {
 		text = "Ver ajustes de rede", style = "ghost", accent = C.Peach,
-		size = UDim2.new(1,-18,0,Env.touch and 42 or 29),
-		anchor = Vector2.new(0,1), position = UDim2.new(0,9,1,-9),
+		size = Env.touch and UDim2.new(0.44,-9,0,42) or UDim2.new(1,-18,0,29),
+		anchor = Env.touch and Vector2.new(1,0.5) or Vector2.new(0,1), position = Env.touch and UDim2.new(1,-9,0.5,0) or UDim2.new(0,9,1,-9),
 		textSize = 11,
 	})
 	viewNetwork.Activated:Connect(function() selectTab(G.TI.network, false) end)
@@ -16750,21 +16798,22 @@ G.onFirstVisit("tweaks", function()
 		return order
 	end
 
+	local summaryWidth = Env.touch and 0.46 or 1
 	local summary = make("Frame", {
 		LayoutOrder = nextOrder()+2,
-		Size = UDim2.new(1, 0, 0, Env.touch and 126 or 114),
+		Size = UDim2.new(1, 0, 0, Env.touch and 78 or 114),
 		BackgroundColor3 = C.Surface,
 		BorderSizePixel = 0,
 		Parent = body,
 	}, { corner(16), stroke(C.Stroke, 1, 0) })
 	Ext.performanceReadable(summary)
-	text({ Text = "OTIMIZAÇÕES ATIVAS", Font = F.Bold, TextSize = 11, TextColor3 = C.Dim, Position = UDim2.fromOffset(12, 8), Size = UDim2.new(1,-24,0,14), Parent = summary })
-	local count = text({ Text = "0 " .. T("de") .. " " .. countAvailable(OPTIONS), Font = F.Heavy, TextSize = 25, Position = UDim2.fromOffset(12, 23), Size = UDim2.new(1, -24, 0, 29), Parent = summary })
+	text({ Text = "OTIMIZAÇÕES ATIVAS", Font = F.Bold, TextSize = 11, TextColor3 = C.Dim, Position = UDim2.fromOffset(12, 7), Size = UDim2.new(summaryWidth,-24,0,14), Parent = summary })
+	local count = text({ Text = "0 " .. T("de") .. " " .. countAvailable(OPTIONS), Font = F.Heavy, TextSize = Env.touch and 22 or 25, Position = UDim2.fromOffset(12, Env.touch and 21 or 23), Size = UDim2.new(summaryWidth, -24, 0, Env.touch and 27 or 29), Parent = summary })
 	local availabilityNote = text({ Text = "", Font = F.Reg, TextSize = 10, TextColor3 = C.Dim,
-		Position = UDim2.fromOffset(12, 52), Size = UDim2.new(1, -24, 0, 15), TextTruncate = Enum.TextTruncate.AtEnd, Parent = summary })
+		Position = UDim2.fromOffset(12, Env.touch and 48 or 52), Size = UDim2.new(summaryWidth, -24, 0, 15), TextTruncate = Enum.TextTruncate.AtEnd, Parent = summary })
 	local pbar = make("Frame", {
-		Position = UDim2.fromOffset(12, 69),
-		Size = UDim2.new(1, -24, 0, 4),
+		Position = UDim2.fromOffset(12, Env.touch and 68 or 69),
+		Size = UDim2.new(summaryWidth, -24, 0, 4),
 		BackgroundColor3 = C.Surface2,
 		BorderSizePixel = 0,
 		Parent = summary,
@@ -16774,15 +16823,15 @@ G.onFirstVisit("tweaks", function()
 		text = "Ligar normais",
 		style = "filled",
 		accent = A,
-		size = UDim2.new(0.5,-15,0,Env.touch and 42 or 30),
-		position = UDim2.fromOffset(12,79),
+		size = Env.touch and UDim2.new(0.27,-10,0,42) or UDim2.new(0.5,-15,0,30),
+		position = Env.touch and UDim2.new(0.46,0,0,18) or UDim2.fromOffset(12,79),
 	})
 	local allOff = Button(summary, {
 		text = "Restaurar",
 		style = "tinted",
 		accent = A,
-		size = UDim2.new(0.5,-15,0,Env.touch and 42 or 30),
-		position = UDim2.new(0.5,3,0,79),
+		size = Env.touch and UDim2.new(0.27,-10,0,42) or UDim2.new(0.5,-15,0,30),
+		position = Env.touch and UDim2.new(0.73,-2,0,18) or UDim2.new(0.5,3,0,79),
 	})
 
 	local legend = make("Frame", {
@@ -17051,7 +17100,7 @@ G.onFirstVisit("farm", function()
 
 	local hero = make("Frame", {
 		LayoutOrder = nextOrder(),
-		Size = UDim2.new(1, 0, 0, 136),
+		Size = UDim2.new(1, 0, 0, Env.touch and 116 or 136),
 		BackgroundColor3 = C.Surface,
 		BorderSizePixel = 0,
 		Parent = body,
@@ -17076,33 +17125,33 @@ G.onFirstVisit("farm", function()
 		Parent = hero,
 	}, { corner("full") })
 	local stateL = text({ Text = "Farm desligado", Font = F.Bold, TextSize = 13, TextColor3 = C.Sub, Position = UDim2.fromOffset(34, 16), Size = UDim2.new(1, -200, 0, 16), Parent = hero })
-	local timer = text({ Text = "00:00:00", Font = F.Heavy, TextSize = 36, TextColor3 = C.Dim, Position = UDim2.fromOffset(17, 36), Size = UDim2.new(1, -200, 0, 40), Parent = hero })
-	local caption = Ext.fitCaption(text({ Text = "", TextSize = 12, TextColor3 = C.Sub, Position = UDim2.fromOffset(18, 82), Size = UDim2.new(1, -200, 0, 16), Parent = hero }),10)
+	local timer = text({ Text = "00:00:00", Font = F.Heavy, TextSize = 36, TextColor3 = C.Dim, Position = UDim2.fromOffset(17, Env.touch and 32 or 36), Size = UDim2.new(1, -200, 0, Env.touch and 34 or 40), Parent = hero })
+	local caption = Ext.fitCaption(text({ Text = "", TextSize = 12, TextColor3 = C.Sub, Position = UDim2.fromOffset(18, Env.touch and 68 or 82), Size = UDim2.new(1, -200, 0, 16), Parent = hero }),10)
 	Ext.fitCaption(text({
 		Text = T("Início rápido liga: Anti-AFK, Reconectar, Parar 3D, Silenciar") .. (not G.ById.fpscap.locked and (" " .. T("e 15 FPS")) or ""),
 		TextSize = 11,
 		TextColor3 = C.Dim,
 		TextWrapped = true,
 		TextYAlignment = Enum.TextYAlignment.Top,
-		Position = UDim2.fromOffset(18, 102),
-		Size = UDim2.new(1, -200, 0, 28),
+		Position = UDim2.fromOffset(18, Env.touch and 87 or 102),
+		Size = UDim2.new(1, -200, 0, Env.touch and 24 or 28),
 		Parent = hero,
 	}),10)
 	local quick = Button(hero, {
 		text = "Início rápido",
 		style = "filled",
 		accent = A,
-		size = UDim2.fromOffset(150, 36),
+		size = UDim2.fromOffset(150, Env.touch and 42 or 36),
 		anchor = Vector2.new(1, 0),
-		position = UDim2.new(1, -16, 0, 18),
+		position = UDim2.new(1, -16, 0, Env.touch and 12 or 18),
 	})
 	local stopAll = Button(hero, {
 		text = "Desligar tudo",
 		style = "tinted",
 		accent = A,
-		size = UDim2.fromOffset(150, 36),
+		size = UDim2.fromOffset(150, Env.touch and 42 or 36),
 		anchor = Vector2.new(1, 1),
-		position = UDim2.new(1, -16, 1, -18),
+		position = UDim2.new(1, -16, 1, Env.touch and -12 or -18),
 	})
 
 	stopAll.Activated:Connect(function()
@@ -17119,18 +17168,44 @@ G.onFirstVisit("farm", function()
 		toast("Modo farm iniciado", A)
 	end)
 
-	local lastCat
+	local categories = {}
 	for _, opt in ipairs(G.FarmList) do
-		if opt.locked then
-
-		else
-			if opt.cat ~= lastCat then
-				lastCat = opt.cat
-				Section(body, nextOrder(), opt.cat, A)
+		if not opt.locked then
+			local last = categories[#categories]
+			if not last or last.name ~= opt.cat then
+				last = { name = opt.cat }
+				categories[#categories + 1] = last
 			end
-			optionRow(body, nextOrder(), opt, A, function(v)
-				setOptions({ [opt.id] = v })
-			end)
+			last[#last + 1] = opt
+		end
+	end
+	local function farmRow(parent, opt)
+		optionRow(parent, nextOrder(), opt, A, function(v)
+			setOptions({ [opt.id] = v })
+		end)
+	end
+	local single, singles = nil, 0
+	for _, category in ipairs(categories) do
+		if not Env.touch then
+			Section(body, nextOrder(), category.name, A)
+			for _, opt in ipairs(category) do farmRow(body, opt) end
+		elseif #category == 1 then
+			-- Categorias de um item só dividem a mesma linha.
+			if singles % 2 == 0 then single = { Ext.touchColumns(body, nextOrder()) } end
+			singles += 1
+			local column = single[(singles - 1) % 2 + 1]
+			Section(column, nextOrder(), category.name, A)
+			farmRow(column, category[1])
+		else
+			-- Linhas simples em pares da mesma altura; as que têm seletor ficam por último.
+			Section(body, nextOrder(), category.name, A)
+			local ordered = {}
+			for _, opt in ipairs(category) do if not opt.choices then ordered[#ordered + 1] = opt end end
+			for _, opt in ipairs(category) do if opt.choices then ordered[#ordered + 1] = opt end end
+			local left, right = Ext.touchColumns(body, nextOrder())
+			for i, opt in ipairs(ordered) do
+				farmRow(i == #ordered and i % 2 == 1 and body or i % 2 == 1 and left or right, opt)
+			end
 		end
 	end
 
@@ -17851,8 +17926,8 @@ function Ext.slider(parent, cfg, accent)
 	make("UIStroke", { Color = C.Black, Transparency = 0.8, Thickness = 1, Parent = knob })
 	if not compact then
 	local rangeY = controlY + buttonSize - 7
-	api.minLabel=text({Text=tostring(min),TextSize=11,TextColor3=C.Sub,Position=UDim2.fromOffset(2,rangeY),Size=UDim2.fromOffset(40,12),Parent=holder})
-	api.maxLabel=text({Text=tostring(max),TextSize=11,TextColor3=C.Sub,TextXAlignment=Enum.TextXAlignment.Right,Position=UDim2.new(1,-controlsWidth-42,0,rangeY),Size=UDim2.fromOffset(40,12),Parent=holder})
+	text({Text=tostring(min),TextSize=11,TextColor3=C.Sub,Position=UDim2.fromOffset(2,rangeY),Size=UDim2.fromOffset(46,touch and 14 or 12),Parent=holder})
+	text({Text=tostring(max),TextSize=11,TextColor3=C.Sub,TextXAlignment=Enum.TextXAlignment.Right,Position=UDim2.new(1,-controlsWidth-48,0,rangeY),Size=UDim2.fromOffset(46,touch and 14 or 12),Parent=holder})
 	end
 
 	local function paint()
@@ -18009,16 +18084,6 @@ function Ext.slider(parent, cfg, accent)
 	end) end
 	api.frame = holder
 	api.Cancel = cancelInteraction
-	-- Troca a faixa do mesmo controle (um slider servindo varios modos) sem disparar onChange.
-	function api.Configure(newMin,newMax,newStep,value)
-		cancelInteraction()
-		if box and box:IsFocused() then box:ReleaseFocus() end
-		min,max,step=newMin,newMax,newStep
-		decimals=step<1 and 1 or 0
-		if api.minLabel then api.minLabel.Text=tostring(min); api.maxLabel.Text=tostring(max) end
-		api.value=Ext.snapValue(value,min,max,step,decimals)
-		paint()
-	end
 	paint()
 	return api
 end
@@ -20509,14 +20574,14 @@ G.onFirstVisit("network", function()
 		return order
 	end
 
-	local live=Ext.card(body,nextOrder(),192)
+	local live=Ext.card(body,nextOrder(),Env.touch and 134 or 192)
 	Ext.performanceReadable(live)
 	local ico=make("Frame",{Position=UDim2.fromOffset(12,10),Size=UDim2.fromOffset(34,34),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=live},{corner(10)})
 	Ext.icon(ico,"perf_wifi",25,A)
 	text({Text="QUALIDADE DA CONEXÃO",Font=F.Bold,TextSize=14,TextColor3=A,Position=UDim2.fromOffset(54,9),Size=UDim2.new(1,-66,0,19),Parent=live})
 	local stabL=text({Text="Medindo…",Font=F.Semi,TextSize=12,TextColor3=C.Sub,Position=UDim2.fromOffset(54,29),Size=UDim2.new(1,-66,0,16),Parent=live})
-	local stats=Ext.performanceMetricTiles(live,{"Ping atual","Ping médio · 10 s","Perda de pacotes","Estabilidade","Lag detectado","Jogadores"},50,3,51)
-	Ext.fitCaption(text({Text="Região não informada · estabilidade estimada pelo ping/perda · — = indisponível",TextSize=10,TextColor3=C.Dim,TextWrapped=true,Position=UDim2.fromOffset(12,160),Size=UDim2.new(1,-24,0,29),Parent=live}),10)
+	local stats=Ext.performanceMetricTiles(live,{"Ping atual","Ping médio · 10 s","Perda de pacotes","Estabilidade","Lag detectado","Jogadores"},50,Env.touch and 6 or 3,51)
+	Ext.fitCaption(text({Text="Região não informada · estabilidade estimada pelo ping/perda · — = indisponível",TextSize=10,TextColor3=C.Dim,TextWrapped=true,Position=UDim2.fromOffset(12,Env.touch and 103 or 160),Size=UDim2.new(1,-24,0,Env.touch and 26 or 29),Parent=live}),10)
 	local subpage="connection"
 	local groupRoot=make("Frame",{LayoutOrder=nextOrder()+1,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,Parent=body},{list(Enum.FillDirection.Vertical,8)})
 	local navOrder=order;order+=1
@@ -23893,7 +23958,7 @@ function Ext.buildMotionPage(row, surface, stage, accent, isVisible)
 		ScrollingDirection=Enum.ScrollingDirection.Y,Active=true,Parent=catalog})
 
 	local grid=make("Frame",{Position=UDim2.fromOffset(3,3),Size=UDim2.new(1,-15,0,0),BackgroundTransparency=1,Parent=scroll})
-	local gridLayout=make("UIGridLayout",{CellSize=UDim2.new(0.5,-5,0,cardHeight),CellPadding=UDim2.fromOffset(10,10),FillDirectionMaxCells=2,SortOrder=Enum.SortOrder.LayoutOrder,Parent=grid})
+	local gridLayout=make("UIGridLayout",{CellSize=touch and UDim2.new(1/3,-7,0,cardHeight) or UDim2.new(0.5,-5,0,cardHeight),CellPadding=UDim2.fromOffset(10,10),FillDirectionMaxCells=touch and 3 or 2,SortOrder=Enum.SortOrder.LayoutOrder,Parent=grid})
 	local function sizeCatalog(visibleCount)
 		local rows=math.ceil(visibleCount/2)
 		local height=rows>0 and rows*cardHeight+(rows-1)*10 or 0
@@ -24226,8 +24291,8 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
 	end
 	do
 		local touch = Env.touch
-		local head = touch and 94 or 78
-		local sliderHeight = head + (touch and 88 or 74)
+		local head = touch and 86 or 78
+		local sliderHeight = head + (touch and 84 or 74)
 		local modeH = touch and 44 or 32
 		local jumpHeight = head + modeH + 12
 		local inset, gap, top, bottom = 6, 12, 34, 7
@@ -24299,7 +24364,7 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
 		add(others,"mv_spin","power_spin",sliderCfg("mv_spin","Rotação (°/s)","spinSpeed",0,1000),sliderHeight)
 
 		local function layout(width,physical)
-			local columns=width>=(touch and 760 or 640) and physical>=600 and 2 or 1
+			local columns=width>=640 and (touch or physical>=600) and 2 or 1
 			local y={inset,inset}
 			local deduction=(2*inset+(columns-1)*gap)/columns
 			local function place(section,column)
@@ -24602,7 +24667,7 @@ function Ext.buildPowers(body,A,nextOrder)
 		local width,_,factor,physical=Ext.panelMetrics(body,bodyPadding)
 		if not width then return end
 		zoom.Scale=factor
-		local two=width>=700 and physical>=630
+		local two=width>=(touch and 640 or 700) and (touch or physical>=630)
 		local inset=touch and 10 or 14
 		local y=88
 		local smooth=transition==true and not Prefs.reduceMotion and not G.performanceReduceMotion
@@ -24860,7 +24925,11 @@ function Ext.panelMetrics(body,padding)
 	w=math.floor(w)-body.ScrollBarThickness-6
 	h=math.floor(h)-4
 	if w<10 or h<10 then return nil end
-	local factor=Env.touch and math.max(1,math.min(.88/scale,w/348)) or 1
+	-- No celular deitado o conteúdo é reduzido até caberem as mesmas duas colunas do PC;
+	-- em tela estreita (em pé) fica no tamanho cheio, em uma coluna.
+	local pixels=w*scale
+	local zoom=pixels>=430 and math.clamp(pixels/720,.68,.88) or .88
+	local factor=Env.touch and math.max(1,math.min(zoom/scale,w/348)) or 1
 	return math.floor(w/factor),math.floor(h/factor),factor,w*scale
 end
 function Ext.scaledPanel(body,name,order)
@@ -25299,7 +25368,7 @@ function Ext.buildWaypoints(body,A,nextOrder)
 		place(emptyTitle,12,emptyY,w-30,24)
 		place(emptySub,12,emptyY+26,w-30,20)
 		gap=touch and 12 or 10
-		columns=(not touch and w>=740 and physical>=630) and 2 or 1
+		columns=w>=(touch and 640 or 740) and (touch or physical>=630) and 2 or 1
 		cardW=math.floor((w-10-gap*(columns-1))/columns)
 		rowH=touch and (compact and 82 or 94) or 84
 		render(selected)
@@ -25410,7 +25479,7 @@ function Ext.bindPageNav(index, onSelect)
 		if pixels<=0 then return end
 		local total=#bar.items
 		local touch=Env.touch
-		local split=touch and total==6 and pixels<480 and page.AbsoluteSize.Y/scale>=570
+		local split=touch and total>=5 and pixels<480 and page.AbsoluteSize.Y/scale>=570
 		local cols=split and 3 or total
 		local cell=pixels/cols
 		local compact=cell<116
@@ -25738,7 +25807,7 @@ Ext.run(function()
 			end
 			Ext.hlSteppers[paletteKey]=paletteControl
 			paletteControl.Set(Ext.hl[paletteKey],true)
-			local hit=make("TextButton",{Text="",AutoButtonColor=false,BackgroundTransparency=1,Position=UDim2.fromOffset(12,labelY+chooserH+1),Size=UDim2.new(1,-24,0,touch and 42 or 36),Parent=card})
+			local hit=make("TextButton",{Text="",AutoButtonColor=false,BackgroundTransparency=1,Position=UDim2.fromOffset(12,labelY+chooserH+1),Size=UDim2.new(1,-24,0,36),Parent=card})
 			local rail=make("Frame",{Position=UDim2.new(0,10,0.5,-3),Size=UDim2.new(1,-20,0,6),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=hit},{corner("full")})
 			local fill=make("Frame",{Size=UDim2.fromScale(0,1),BackgroundColor3=accent,BorderSizePixel=0,Parent=rail},{corner("full")})
 			local knob=make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0,0.5),Size=UDim2.fromOffset(touch and 20 or 17,touch and 20 or 17),BackgroundColor3=C.White,BorderSizePixel=0,Parent=rail},{corner("full"),stroke(C.Stroke,1,0.3)})
@@ -25801,8 +25870,8 @@ Ext.run(function()
 		numberControl(settingB,"updateHz","Frequência (Hz, 0 = padrão)",0,120,5,0)
 		local function layout(width,physical)
 			local columns=width>=(touch and 1080 or 900) and physical>=820 and 3
-				or (width>=(touch and 740 or 610) and physical>=570 and 2 or 1)
-			local quickColumns=width>=(touch and 560 or 500) and physical>=460 and 2 or 1
+				or (width>=(touch and 640 or 610) and (touch or physical>=570) and 2 or 1)
+			local quickColumns=width>=500 and (touch or physical>=460) and 2 or 1
 			local function position(card,i,n,y,h)
 				local deduction=(gap*(n-1)+2*inset)/n
 				card.Position=UDim2.new(i/n,inset+i*(gap-deduction),0,y)
@@ -26503,7 +26572,7 @@ Ext.run(function()
 					sw.onChange=function(v) change(key,v) end
 					rows[key]=function() sw.Set(state[key],true) end
 				end
-				make("Frame",{Position=UDim2.fromOffset(58,39),Size=UDim2.new(1,-70,0,1),BackgroundColor3=C.Stroke,BorderSizePixel=0,BackgroundTransparency=0.55,Parent=frame})
+				make("Frame",{Position=UDim2.fromOffset(58,39),Size=UDim2.new(1,key and -142 or -70,0,1),BackgroundColor3=C.Stroke,BorderSizePixel=0,BackgroundTransparency=0.55,Parent=frame})
 				local g={frame=frame,y=56,layoutRows={}}
 				function g.add(height,minWidth,kind)
 					local row=make("Frame",{Position=UDim2.fromOffset(12,g.y),Size=UDim2.new(1,-24,0,height),BackgroundTransparency=1,Parent=frame})
@@ -26528,7 +26597,7 @@ Ext.run(function()
 				rows[key]=function() sw.Set(state[key],true) end
 			end
 			local function slider(g,key,caption,min,max,step,pic,fallback)
-				local row=g.add(touch and 88 or 72,340,"slider")
+				local row=g.add(touch and 80 or 72,340,"slider")
 				iconBubble(row,pic,fallback,24,28,0)
 				local holder=make("Frame",{Position=UDim2.fromOffset(40,0),Size=UDim2.new(1,-40,1,0),BackgroundTransparency=1,Parent=row})
 				local api=Ext.slider(holder,{label=caption,min=min,max=max,step=step,value=state[key],scroller=body,onChange=function(v) change(key,v) end},accent)
@@ -26734,13 +26803,22 @@ Ext.run(function()
 					return y+g.height+gap
 				end
 				local y=0
-				if width>=760 and physical>=630 then
+				if width>=(touch and 640 or 760) and (touch or physical>=630) then
 					local left=math.floor((width-gap)/2)
 					local right=width-gap-left
 					local leftY=place(assist,0,0,left)
 					leftY=place(fovCard,0,leftY,left)
 					local rightY=place(trigger,left+gap,0,right)
 					rightY=place(profiles,left+gap,rightY,right)
+					if touch and leftY>rightY then
+						-- Celular: troca FOV e Perfis de lado quando isso encurta a página.
+						local swappedLeft=assist.height+profiles.height+2*gap
+						local swappedRight=trigger.height+fovCard.height+2*gap
+						if math.max(swappedLeft,swappedRight)<leftY then
+							leftY=place(profiles,0,place(assist,0,0,left),left)
+							rightY=place(fovCard,left+gap,place(trigger,left+gap,0,right),right)
+						end
+					end
 					y=math.max(leftY,rightY)
 				else
 					for _,g in ipairs({assist,fovCard,trigger,profiles}) do y=place(g,0,y,width) end
@@ -26761,787 +26839,6 @@ Ext.run(function()
 		end)
 	end
 
-	collect(6, function()
-		local touch = Env.touch
-		local accent = A
-		local free = { session = nil }
-		local tuning = {smooth=2, offset=2, perspective=2, inertia=2}
-		local smoothRates={20,12,7}
-
-		local function nativeCamera(cam)
-			local char=LocalPlayer.Character
-			return cam and char and cam.CameraType==Enum.CameraType.Custom
-				and cam.CameraSubject==char:FindFirstChildOfClass("Humanoid") and cam.CameraSubject~=nil
-		end
-		local filter={}
-		local beforeName="SillyHubCameraFilterBefore"
-		local afterName="SillyHubCameraFilterAfter"
-		local function restoreFrame()
-			if filter.cam and filter.raw and filter.output and Workspace.CurrentCamera==filter.cam
-				and nativeCamera(filter.cam) and filter.cam.CFrame==filter.output then
-				filter.cam.CFrame=filter.raw
-			end
-			filter.raw=nil; filter.output=nil
-		end
-		local function syncFilter()
-			local enabled=not Destroyed and (Active.vis_cam_smooth or Active.vis_cam_shake)
-			if not enabled then
-				if filter.bound then RunService:UnbindFromRenderStep(beforeName); RunService:UnbindFromRenderStep(afterName) end
-				restoreFrame(); table.clear(filter); return true
-			end
-			if filter.bound then return true end
-			filter.bound=true
-			RunService:BindToRenderStep(beforeName,Enum.RenderPriority.Camera.Value-1,restoreFrame)
-			RunService:BindToRenderStep(afterName,Enum.RenderPriority.Camera.Value+1,function(dt)
-				local cam=Workspace.CurrentCamera
-				if free.session or not nativeCamera(cam) or GuiService.MenuIsOpen then
-					filter.pose=nil; filter.cam=nil; return
-				end
-				local raw=cam.CFrame
-				if filter.cam~=cam or not filter.pose or (raw.Position-filter.pose.Position).Magnitude>25 then filter.pose=raw end
-				filter.cam=cam
-				local rate=smoothRates[tuning.smooth]
-				local alpha=1-math.exp(-rate*math.clamp(dt,0,0.1))
-				local rotAlpha=Active.vis_cam_shake and math.min(alpha,1-math.exp(-8*math.clamp(dt,0,0.1))) or alpha
-				local old=filter.pose
-				local pos=Active.vis_cam_smooth and old.Position:Lerp(raw.Position,alpha) or raw.Position
-				local rot=old.Rotation:Lerp(raw.Rotation,rotAlpha)
-				local pose=CFrame.new(pos)*rot
-				filter.pose=pose; filter.raw=raw; cam.CFrame=pose; filter.output=cam.CFrame
-			end)
-			return true
-		end
-		local offset={}
-		local offsets={Vector3.new(-1.5,0.4,0),Vector3.zero,Vector3.new(1.5,0.4,0),Vector3.new(0,1,0)}
-		local function restoreOffset()
-			if offset.hum and offset.hum.Parent and offset.hum.CameraOffset==offset.applied then offset.hum.CameraOffset=offset.original end
-			offset.hum=nil; offset.original=nil; offset.applied=nil
-		end
-		local function applyOffset()
-			local char=LocalPlayer.Character
-			local hum=char and char:FindFirstChildOfClass("Humanoid")
-			if offset.hum~=hum then restoreOffset() end
-			if not hum or not nativeCamera(Workspace.CurrentCamera) then return end
-			if not offset.hum then offset.hum=hum; offset.original=hum.CameraOffset
-			elseif hum.CameraOffset~=offset.applied then offset.original=hum.CameraOffset end
-			hum.CameraOffset=offset.original+offsets[tuning.offset]; offset.applied=hum.CameraOffset
-		end
-		local function offsetOn()
-			applyOffset()
-			offset.conn=LocalPlayer.CharacterAdded:Connect(function(char)
-				G.spawn(function()
-					char:WaitForChild("Humanoid",5)
-					if Active.vis_cam_offset and LocalPlayer.Character==char and not Destroyed then applyOffset() end
-				end)
-			end)
-			return true
-		end
-		local function offsetOff()
-			if offset.conn then offset.conn:Disconnect(); offset.conn=nil end
-			restoreOffset()
-		end
-		local view={}
-
-		local function viewCompatible(cam)
-			return cam and (cam.CameraType==Enum.CameraType.Custom
-				or cam.CameraType==Enum.CameraType.Follow or cam.CameraType==Enum.CameraType.Orbital)
-		end
-		local viewMouseStep="SillyHubPerspectiveMouseTransition"
-		local function cancelViewMouseTransition()
-			if view.mousePending then
-				view.mousePending=false
-				RunService:UnbindFromRenderStep(viewMouseStep)
-			end
-		end
-		local function releaseViewMouse(cam)
-
-			cancelViewMouseTransition()
-			if touch or not UserInputService.MouseEnabled then return end
-			view.mousePending=true
-			RunService:BindToRenderStep(viewMouseStep,Enum.RenderPriority.Camera.Value+2,function()
-				cancelViewMouseTransition()
-				if Destroyed or free.session or not Active.vis_cam_view or tuning.perspective~=2
-					or Workspace.CurrentCamera~=cam or not viewCompatible(cam)
-					or LocalPlayer.CameraMode~=Enum.CameraMode.Classic then return end
-				if GuiService.MenuIsOpen or UserInputService:GetFocusedTextBox()
-					or UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) then return end
-				if UserInputService.MouseBehavior==Enum.MouseBehavior.LockCenter then
-					UserInputService.MouseBehavior=Enum.MouseBehavior.Default
-				end
-			end)
-		end
-		local function releaseViewZoom()
-
-			if view.minApplied~=nil and LocalPlayer.CameraMinZoomDistance==view.minApplied then
-				LocalPlayer.CameraMinZoomDistance=math.min(view.minOriginal,LocalPlayer.CameraMaxZoomDistance)
-			end
-			if view.maxApplied~=nil and LocalPlayer.CameraMaxZoomDistance==view.maxApplied
-				and LocalPlayer.CameraMinZoomDistance<=view.maxOriginal then
-				LocalPlayer.CameraMaxZoomDistance=view.maxOriginal
-			end
-			view.minApplied=nil; view.minOriginal=nil
-			view.maxApplied=nil; view.maxOriginal=nil
-		end
-		local function restoreView()
-			cancelViewMouseTransition()
-			pcall(releaseViewZoom)
-			if view.original~=nil and LocalPlayer.CameraMode==view.applied then
-				pcall(function() LocalPlayer.CameraMode=view.original end)
-			end
-			table.clear(view)
-		end
-		local function applyView()
-			if free.session then return true end
-			local cam=Workspace.CurrentCamera
-			if not viewCompatible(cam) then return false,T("A câmera já está sob controle do jogo.") end
-			local first=tuning.perspective==1
-			local desired=first and Enum.CameraMode.LockFirstPerson or Enum.CameraMode.Classic
-			local enteringThird=not first and (view.applied~=desired or LocalPlayer.CameraMode~=desired or view.cam~=cam)
-			if view.original==nil or (view.applied~=nil and LocalPlayer.CameraMode~=view.applied) then
-				view.original=LocalPlayer.CameraMode
-			end
-			if first then
-				cancelViewMouseTransition()
-				releaseViewZoom()
-			end
-			view.applied=desired
-			if not first then
-				local target=6
-				local max=LocalPlayer.CameraMaxZoomDistance
-				if max<target then
-					if view.maxApplied==nil or max~=view.maxApplied then view.maxOriginal=max end
-					view.maxApplied=12
-					LocalPlayer.CameraMaxZoomDistance=view.maxApplied
-					if LocalPlayer.CameraMaxZoomDistance<target then return false,T("Este jogo controla a câmera") end
-				end
-				local min=LocalPlayer.CameraMinZoomDistance
-				if min<target then
-					if view.minApplied==nil or min~=view.minApplied then view.minOriginal=min end
-					view.minApplied=target
-					LocalPlayer.CameraMinZoomDistance=target
-					if LocalPlayer.CameraMinZoomDistance<target then return false,T("Este jogo controla a câmera") end
-				end
-			end
-
-			LocalPlayer.CameraMode=desired
-			if LocalPlayer.CameraMode~=desired then return false,T("Este jogo controla a câmera") end
-			view.cam=cam
-			if enteringThird then releaseViewMouse(cam) end
-			return true
-		end
-		local function refreshView()
-			if Destroyed or free.session or not Active.vis_cam_view then return end
-			local ok,result,reason=pcall(applyView)
-			if not ok or result==false then
-				setOptions({vis_cam_view=false})
-				if Hooks.toast then Hooks.toast(T("Não funcionou aqui").." · "..tostring(ok and reason or result),C.Warn) end
-			end
-		end
-		local nativeConnections={}
-		local function refreshNative()
-			if Destroyed or free.session then return end
-			if Active.vis_cam_offset and nativeCamera(Workspace.CurrentCamera) then applyOffset() end
-			if Active.vis_cam_view and viewCompatible(Workspace.CurrentCamera) then refreshView() end
-		end
-		local nativeRefreshQueued=false
-		local function queueNativeRefresh()
-			if nativeRefreshQueued or Destroyed then return end
-			nativeRefreshQueued=true
-			G.defer(function()
-				nativeRefreshQueued=false
-				refreshNative()
-			end)
-		end
-		local function watchNativeCamera()
-			if Destroyed or not (Active.vis_cam_offset or Active.vis_cam_view) then return end
-			for _,c in ipairs(nativeConnections) do Connections[c] = nil; c:Disconnect() end
-			table.clear(nativeConnections)
-			local cam=Workspace.CurrentCamera
-			if cam then
-				for _,prop in ipairs({"CameraType","CameraSubject"}) do
-					local c=cam:GetPropertyChangedSignal(prop):Connect(queueNativeRefresh)
-					table.insert(nativeConnections,c); track(c)
-				end
-			end
-			queueNativeRefresh()
-		end
-		local cameraWatch
-		local function syncNativeWatch()
-			local needed = not Destroyed and (Active.vis_cam_offset or Active.vis_cam_view)
-			if needed and not cameraWatch then
-				cameraWatch = track(Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(watchNativeCamera))
-				watchNativeCamera()
-			elseif not needed then
-				if cameraWatch then Connections[cameraWatch] = nil; cameraWatch:Disconnect(); cameraWatch = nil end
-				for _, c in ipairs(nativeConnections) do Connections[c] = nil; c:Disconnect() end
-				table.clear(nativeConnections)
-			end
-		end
-		Ext.freecamCaptureSession = function() return free.session end
-		local CAS = game:GetService("ContextActionService")
-		local actionName = "SillyHubAuthorizedFreecam"
-		local function allowed()
-
-			return Workspace:GetAttribute("AllowSillyFreecam") ~= false
-		end
-		local function stop()
-			local session = free.session
-			if not session then return end
-			free.session = nil
-			if Ext.finishFreecamShot then Ext.finishFreecamShot(session) end
-			if Ext.refreshFreecamShotButton then Ext.refreshFreecamShotButton() end
-			for _, connection in ipairs(session.connections) do pcall(function() connection:Disconnect() end) end
-			if session.bound then pcall(function() CAS:UnbindAction(actionName) end) end
-			if session.overlay then pcall(function() session.overlay:Destroy() end) end
-			if session.mouseLocked then
-				pcall(function() UserInputService.MouseBehavior = session.mouseBehavior end)
-			end
-			local cam = session.cam
-			if session.releaseAvatar then session.releaseAvatar() end
-			if session.firstPersonMode and LocalPlayer.CameraMode==Enum.CameraMode.Classic then
-				pcall(function() LocalPlayer.CameraMode=session.firstPersonMode end)
-			end
-			for part,value in pairs(session.visibility or {}) do
-				if part.Parent and part.LocalTransparencyModifier==0 then
-					pcall(function() part.LocalTransparencyModifier=value end)
-				end
-			end
-
-			if not session.lost and Workspace.CurrentCamera == cam and cam.CameraType == Enum.CameraType.Scriptable then
-				local subject = session.subject
-				local char = LocalPlayer.Character
-				if session.didRespawn or not subject or not subject.Parent then
-					subject = char and char:FindFirstChildOfClass("Humanoid")
-				end
-				if subject and subject.Parent then pcall(function() cam.CameraSubject = subject end) end
-				if not session.poseInterrupted and not session.didRespawn then
-					pcall(function() cam.CFrame = session.originalFrame end)
-					pcall(function() cam.Focus = session.originalFocus end)
-				end
-
-				pcall(function() cam.CameraType = session.originalType end)
-				G.defer(function()
-					if Destroyed or free.session then return end
-					if Active.vis_cam_offset and nativeCamera(Workspace.CurrentCamera) then applyOffset() end
-					if Active.vis_cam_view then refreshView() end
-				end)
-			end
-		end
-		local function turnOff()
-			if Active.vis_freecam then setOptions({vis_freecam=false}) else stop() end
-		end
-		local function begin()
-			if not allowed() then return false, T("Câmera livre indisponível neste jogo.") end
-			if free.session then return true end
-			local cam = Workspace.CurrentCamera
-			if not cam or (cam.CameraType == Enum.CameraType.Scriptable and Workspace:GetAttribute("AllowSillyFreecam")~=true) then
-				return false, T("A câmera já está sob controle do jogo.")
-			end
-			restoreFrame()
-			local pitch, yaw = cam.CFrame:ToOrientation()
-			local session = {cam=cam, originalType=cam.CameraType, originalFrame=cam.CFrame,
-				originalFocus=cam.Focus, subject=cam.CameraSubject, pos=cam.CFrame.Position,
-				pitch=math.clamp(pitch,-1.5,1.5), yaw=yaw, connections={}, keys={}, fingers={},
-				mouseBehavior=UserInputService.MouseBehavior, lastFrame=cam.CFrame}
-			free.session = session
-
-			local char=LocalPlayer.Character
-			local head=char and char:FindFirstChild("Head")
-			local nativeFirst=nativeCamera(cam) and (LocalPlayer.CameraMode==Enum.CameraMode.LockFirstPerson
-				or (head and head:IsA("BasePart") and (cam.CFrame.Position-head.Position).Magnitude<1))
-			if nativeFirst then
-				session.visibility={}
-				for _,part in ipairs(char:GetDescendants()) do
-					if part:IsA("BasePart") and part.LocalTransparencyModifier>=0.99 then session.visibility[part]=part.LocalTransparencyModifier end
-				end
-				if LocalPlayer.CameraMode==Enum.CameraMode.LockFirstPerson then
-					session.firstPersonMode=LocalPlayer.CameraMode
-					LocalPlayer.CameraMode=Enum.CameraMode.Classic
-				end
-			end
-			local function connect(signal, fn)
-				local c = signal:Connect(fn)
-				table.insert(session.connections,c)
-			end
-
-			local rotationHum, rotationOriginal, diedConn
-			local function releaseAvatar()
-				if diedConn then diedConn:Disconnect(); diedConn=nil end
-				if rotationHum and rotationHum.Parent and rotationHum.AutoRotate==false then
-					pcall(function() rotationHum.AutoRotate=rotationOriginal end)
-				end
-				rotationHum=nil; rotationOriginal=nil
-			end
-			session.releaseAvatar=releaseAvatar
-			local function markRespawn()
-				session.didRespawn=true
-				session.respawning=true
-				session.resumeUntil=nil
-				session.externalFrame=nil; session.externalCount=0
-			end
-			local function attachAvatar(hum)
-				if not hum or rotationHum==hum then return end
-				releaseAvatar()
-				rotationHum=hum; rotationOriginal=hum.AutoRotate
-				pcall(function() hum.AutoRotate=false end)
-				diedConn=hum.Died:Connect(markRespawn)
-				if hum.Health<=0 then markRespawn() end
-			end
-			if nativeCamera(cam) then attachAvatar(cam.CameraSubject) end
-			local function clearInput()
-				table.clear(session.keys); table.clear(session.fingers)
-				session.lookTouch = nil; session.lastTouch = nil
-				session.velocity=Vector3.zero
-				session.joyTouch=nil
-				if session.joyKnob then session.joyKnob.Position=UDim2.fromScale(0.5,0.5) end
-				if session.mouseLocked then
-					UserInputService.MouseBehavior = session.mouseBehavior
-					session.mouseLocked = false
-				end
-			end
-			session.clearInput = clearInput
-			local function uiBusy()
-				return G.isOpen or GuiService.MenuIsOpen or UserInputService:GetFocusedTextBox() ~= nil
-			end
-			local function look(dx,dy)
-				session.yaw = (session.yaw - dx * 0.0035) % (2*math.pi)
-				session.pitch = math.clamp(session.pitch - dy * 0.0035,-1.5,1.5)
-			end
-			local overlay = make("Frame",{Name="FreecamControls",Size=UDim2.fromScale(1,1),
-				BackgroundTransparency=1,Active=false,Visible=false,ZIndex=20,Parent=Gui})
-			session.overlay = overlay
-			local function control(label,position,size,anchor)
-				local b = make("TextButton",{Text=T(label),Font=F.Bold,TextSize=touch and 18 or 14,
-					TextColor3=C.Text,AutoButtonColor=false,BackgroundColor3=C.Surface2,
-					BackgroundTransparency=0.08,BorderSizePixel=0,Position=position,Size=size,
-					AnchorPoint=anchor or Vector2.zero,ZIndex=22,Parent=overlay},
-					{corner(13),stroke(accent,1,0.45)})
-				Ext.avatarFeedback(b,accent)
-				return b
-			end
-			local exitButton = control("Sair da Freecam",UDim2.new(0.5,0,0,16),UDim2.fromOffset(166,44),Vector2.new(0.5,0))
-			exitButton.Activated:Connect(turnOff)
-			text({Text=touch and "Arraste para olhar" or "WASD · Q/E para descer/subir · arraste com o botão direito · Shift acelera.",
-				TextSize=touch and 14 or 13,TextColor3=C.Text,TextXAlignment=Enum.TextXAlignment.Center,
-				Position=UDim2.new(0.5,0,0,65),AnchorPoint=Vector2.new(0.5,0),Size=UDim2.new(0.78,0,0,26),
-				ZIndex=21,Parent=overlay})
-			if touch then
-
-				local function hold(label,pos,axis,anchor)
-					local button = control(label,pos,UDim2.fromOffset(54,54),anchor)
-					button.InputBegan:Connect(function(input)
-						if input.UserInputType == Enum.UserInputType.Touch and not uiBusy() then
-							session.fingers[input]=axis
-						end
-					end)
-				end
-				local pad=make("Frame",{Name="FreecamJoystick",AnchorPoint=Vector2.new(0,1),Position=UDim2.new(0,22,1,-22),
-					Size=UDim2.fromOffset(132,132),BackgroundColor3=C.Surface2,BackgroundTransparency=0.38,
-					BorderSizePixel=0,Active=true,ZIndex=22,Parent=overlay},{corner(66),stroke(accent,1,0.55)})
-				local knob=make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),
-					Size=UDim2.fromOffset(48,48),BackgroundColor3=accent,BackgroundTransparency=0.25,
-					BorderSizePixel=0,Active=false,ZIndex=23,Parent=pad},{corner(24),stroke(accent,1,0.2)})
-				session.joyKnob=knob
-				local function moveStick(input)
-					local center=pad.AbsolutePosition+pad.AbsoluteSize/2
-					local delta=Vector2.new(input.Position.X,input.Position.Y)-center
-					local radius=math.max(1,(pad.AbsoluteSize.X-knob.AbsoluteSize.X)/2)
-					local axis=delta/radius
-					if axis.Magnitude>1 then axis=axis.Unit end
-					knob.Position=UDim2.new(0.5,axis.X*radius,0.5,axis.Y*radius)
-					local mag=axis.Magnitude
-					local analog=mag>0.12 and axis.Unit*((mag-0.12)/0.88) or Vector2.zero
-					session.fingers[input]=Vector3.new(analog.X,0,analog.Y)
-				end
-				session.moveStick=moveStick
-				local function startStick(input)
-					if input.UserInputType==Enum.UserInputType.Touch and not session.joyTouch and not uiBusy() then
-						session.joyTouch=input
-						if session.lookTouch==input then session.lookTouch=nil; session.lastTouch=nil end
-						moveStick(input)
-					end
-				end
-				pad.InputBegan:Connect(startStick)
-				knob.InputBegan:Connect(startStick)
-				hold("+",UDim2.new(1,-23,1,-127),Vector3.new(0,1,0),Vector2.new(1,0))
-				hold("−",UDim2.new(1,-23,1,-69),Vector3.new(0,-1,0),Vector2.new(1,0))
-				text({Text="Subir",TextSize=11,TextColor3=C.Text,TextXAlignment=Enum.TextXAlignment.Right,
-					Position=UDim2.new(1,-83,1,-114),Size=UDim2.fromOffset(53,26),AnchorPoint=Vector2.new(1,0),ZIndex=21,Parent=overlay})
-				text({Text="Descer",TextSize=11,TextColor3=C.Text,TextXAlignment=Enum.TextXAlignment.Right,
-					Position=UDim2.new(1,-83,1,-56),Size=UDim2.fromOffset(53,26),AnchorPoint=Vector2.new(1,0),ZIndex=21,Parent=overlay})
-
-				connect(UserInputService.InputBegan,function(input,processed)
-					if processed or uiBusy() or session.lookTouch or session.joyTouch==input then return end
-					if input.UserInputType==Enum.UserInputType.Touch then
-						session.lookTouch=input; session.lastTouch=input.Position
-					end
-				end)
-			else
-				local function keyInput(_,state,input)
-					if state==Enum.UserInputState.End or state==Enum.UserInputState.Cancel then session.keys[input.KeyCode]=nil end
-					if uiBusy() then
-						clearInput()
-						return Enum.ContextActionResult.Pass
-					end
-					if state==Enum.UserInputState.Begin then session.keys[input.KeyCode]=true end
-					return Enum.ContextActionResult.Sink
-				end
-				CAS:BindActionAtPriority(actionName,keyInput,false,Enum.ContextActionPriority.High.Value+1,
-					Enum.KeyCode.W,Enum.KeyCode.A,Enum.KeyCode.S,Enum.KeyCode.D,Enum.KeyCode.Q,Enum.KeyCode.E,Enum.KeyCode.LeftShift)
-				session.bound=true
-				connect(UserInputService.InputBegan,function(input,processed)
-					if processed or uiBusy() then return end
-					if input.UserInputType==Enum.UserInputType.MouseButton2 and not session.mouseLocked then
-						session.mouseBehavior=UserInputService.MouseBehavior
-						UserInputService.MouseBehavior=Enum.MouseBehavior.LockCurrentPosition
-						session.mouseLocked=true
-					end
-				end)
-			end
-			connect(UserInputService.InputChanged,function(input)
-				if uiBusy() then clearInput(); return end
-				if input==session.joyTouch and session.moveStick then
-					session.moveStick(input)
-				elseif input==session.lookTouch and session.lastTouch then
-					local delta=input.Position-session.lastTouch; session.lastTouch=input.Position
-					look(delta.X,delta.Y)
-				elseif session.mouseLocked and input.UserInputType==Enum.UserInputType.MouseMovement then
-					look(input.Delta.X,input.Delta.Y)
-				end
-			end)
-			connect(UserInputService.InputEnded,function(input)
-				session.fingers[input]=nil
-				if input==session.joyTouch then session.joyTouch=nil; session.joyKnob.Position=UDim2.fromScale(0.5,0.5) end
-				if input==session.lookTouch then session.lookTouch=nil; session.lastTouch=nil end
-				if session.mouseLocked and input.UserInputType==Enum.UserInputType.MouseButton2 then
-					UserInputService.MouseBehavior=session.mouseBehavior; session.mouseLocked=false
-				end
-			end)
-			connect(UserInputService.WindowFocusReleased,clearInput)
-			connect(UserInputService.TextBoxFocused,clearInput)
-			connect(GuiService.MenuOpened,function()
-				clearInput()
-				overlay.Visible=false
-			end)
-			connect(LocalPlayer.CharacterRemoving,function()
-				markRespawn(); releaseAvatar(); clearInput()
-			end)
-			connect(LocalPlayer.CharacterAdded,function(newChar)
-				markRespawn()
-				G.spawn(function()
-					local hum=newChar:WaitForChild("Humanoid",10)
-					if free.session~=session or LocalPlayer.Character~=newChar then return end
-					if hum and hum:IsA("Humanoid") then attachAvatar(hum) end
-					session.resumeUntil=os.clock()+3
-				end)
-			end)
-			connect(Workspace:GetAttributeChangedSignal("AllowSillyFreecam"),function() if not allowed() then turnOff() end end)
-			cam.CameraType=Enum.CameraType.Scriptable
-			if cam.CameraType~=Enum.CameraType.Scriptable then stop(); return false,T("A câmera já está sob controle do jogo.") end
-			for part in pairs(session.visibility or {}) do
-				if part.Parent then part.LocalTransparencyModifier=0 end
-			end
-			session.lastFrame=cam.CFrame
-			session.initialFrame=true
-			local function poseDiffers(a,b)
-				local p=b.Position
-				local magnitude=math.max(math.abs(p.X),math.abs(p.Y),math.abs(p.Z))
-				local tolerance=math.max(0.05,magnitude*0.0000005)
-				return (a.Position-p).Magnitude>tolerance or a.LookVector:Dot(b.LookVector)<0.9999
-			end
-			connect(RunService.RenderStepped,function(dt)
-				if free.session~=session then return end
-				if Destroyed or not allowed() then turnOff(); return end
-				if session.resumeUntil and os.clock()>session.resumeUntil then
-					session.respawning=false; session.resumeUntil=nil
-				end
-				local current=Workspace.CurrentCamera
-				if current~=cam or cam.CameraType~=Enum.CameraType.Scriptable then
-
-					if session.respawning and nativeCamera(current) and session.resumedSubject~=current.CameraSubject then
-						cam=current; session.cam=cam; session.subject=cam.CameraSubject
-						session.originalType=cam.CameraType
-						session.resumedSubject=cam.CameraSubject
-						attachAvatar(cam.CameraSubject)
-						cam.CameraType=Enum.CameraType.Scriptable
-						if cam.CameraType~=Enum.CameraType.Scriptable then session.lost=true; turnOff(); return end
-						local frame=CFrame.new(session.pos)*CFrame.fromOrientation(session.pitch,session.yaw,0)
-						cam.CFrame=frame; cam.Focus=frame*CFrame.new(0,0,-12)
-						session.lastFrame=cam.CFrame; session.initialFrame=false
-						session.externalFrame=nil; session.externalCount=0
-					elseif session.respawning and (not current or current.CameraType==Enum.CameraType.Custom) then
-						clearInput(); return
-					else session.lost=true; turnOff(); return end
-				end
-				if session.initialFrame then
-					session.initialFrame=false
-					for part in pairs(session.visibility or {}) do
-						if part.Parent and part.LocalTransparencyModifier>=0.99 then part.LocalTransparencyModifier=0 end
-					end
-					local p,y=cam.CFrame:ToOrientation()
-					session.pos=cam.CFrame.Position; session.pitch=math.clamp(p,-1.5,1.5); session.yaw=y
-					session.lastFrame=cam.CFrame
-				else
-					local actual=cam.CFrame
-					if poseDiffers(actual,session.lastFrame) then
-
-						if not session.externalFrame or poseDiffers(actual,session.externalFrame) then
-							session.externalFrame=actual
-							session.externalCount=(session.externalCount or 0)+1
-							if session.externalCount>=3 then session.poseInterrupted=true; turnOff() end
-							return
-						end
-					end
-					session.externalFrame=nil; session.externalCount=0
-				end
-				local busy=uiBusy()
-				overlay.Visible=not busy
-				if busy then clearInput(); return end
-				local dir=Vector3.zero
-				for _, axis in pairs(session.fingers) do dir=dir+axis end
-				local function key(k) return session.keys[k] and 1 or 0 end
-				dir=dir+Vector3.new(key(Enum.KeyCode.D)-key(Enum.KeyCode.A),key(Enum.KeyCode.E)-key(Enum.KeyCode.Q),key(Enum.KeyCode.S)-key(Enum.KeyCode.W))
-				if dir.Magnitude>1 then dir=dir.Unit end
-				local rotation=CFrame.fromOrientation(session.pitch,session.yaw,0)
-				local velocity=rotation.RightVector*dir.X+Vector3.yAxis*dir.Y-rotation.LookVector*dir.Z
-				if velocity.Magnitude>1 then velocity=velocity.Unit end
-				local speed=session.keys[Enum.KeyCode.LeftShift] and 78 or 36
-				local targetVelocity=velocity*speed
-				if Active.vis_freecam_inertia then
-					local rate=({16,9,5})[tuning.inertia]
-					session.velocity=(session.velocity or Vector3.zero):Lerp(targetVelocity,1-math.exp(-rate*math.min(dt,0.1)))
-					if targetVelocity.Magnitude==0 and session.velocity.Magnitude<0.04 then session.velocity=Vector3.zero end
-				else session.velocity=targetVelocity end
-				session.pos=session.pos+session.velocity*math.min(dt,0.05)
-				local requestedFrame=CFrame.new(session.pos)*rotation
-				cam.CFrame=requestedFrame
-				cam.Focus=requestedFrame*CFrame.new(0,0,-12)
-
-				session.lastFrame=cam.CFrame
-			end)
-			if Ext.refreshFreecamShotButton then Ext.refreshFreecamShotButton() end
-			G.defer(function() if free.session==session and setOpen then setOpen(false) end end)
-			return true
-		end
-		local freeOpt={id="vis_freecam",cat="CÂMERA",title="Freecam",desc="Câmera livre, independente do personagem.",manualOnly=true,
-			custom={on=function()
-				local ok,result,reason=pcall(begin)
-				if not ok or result~=true then
-					stop()
-					return false,ok and reason or tostring(result)
-				end
-				return true
-			end,off=stop}}
-		table.insert(G.VISUAL_OPTIONS,freeOpt); register(freeOpt)
-		local function addOption(id,title,desc,choices,index,fmt,onChoice,on,off)
-			local opt={id=id,cat="CÂMERA",title=title,desc=desc,choices=choices,choiceIndex=index,fmt=fmt,onChoice=onChoice,
-				custom={on=on or function() return true end,off=off or function() end}}
-			table.insert(G.VISUAL_OPTIONS,opt); register(opt)
-		end
-		local function strength(v) return T(({"Leve","Média","Forte"})[v]) end
-		addOption("vis_cam_smooth","Suavização de câmera","Movimentos e rotações mais fluidos.",{1,2,3},2,strength,
-			function(v) tuning.smooth=v end,syncFilter,syncFilter)
-		addOption("vis_cam_offset","Deslocamento de câmera","Ajusta a posição em relação ao personagem.",{1,2,3,4},2,
-			function(v) return T(({"Esquerda","Centro","Direita","Alto"})[v]) end,
-			function(v) tuning.offset=v; if Active.vis_cam_offset then applyOffset() end end,
-			function() local ok, why = offsetOn(); if ok then syncNativeWatch() end; return ok, why end,
-			function() offsetOff(); syncNativeWatch() end)
-		addOption("vis_cam_view","Perspectiva","Primeira pessoa ou câmera clássica.",{1,2},2,
-			function(v) return T(({"1ª pessoa","3ª pessoa"})[v]) end,
-			function(v) tuning.perspective=v; refreshView() end,
-			function() local ok, why = applyView(); if ok then syncNativeWatch() end; return ok, why end,
-			function() restoreView(); syncNativeWatch() end)
-		addOption("vis_cam_shake","Reduzir tremores","Filtra oscilações rápidas de rotação na câmera nativa.",nil,nil,nil,nil,syncFilter,syncFilter)
-		addOption("vis_freecam_inertia","Inércia da Freecam","Aceleração e desaceleração suaves.",{1,2,3},2,strength,
-			function(v) tuning.inertia=v end)
-
-		local _host,panel,_zoom,bind=Ext.scaledPanel(body,"CameraCards",nextOrder())
-		local cards={}
-		local function pictogram(parent,index,fallback,size)
-			if index and Ext.iconId("camera_controls_atlas") then
-				return make("ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),
-					Size=UDim2.fromOffset(size,size),BackgroundTransparency=1,Image=Ext.iconId("camera_controls_atlas"),
-					ImageColor3=accent,ImageRectOffset=Vector2.new(index*128,0),ImageRectSize=Vector2.new(128,128),
-					ScaleType=Enum.ScaleType.Fit,Parent=parent})
-			end
-			if not Ext.icon(parent,fallback,size,accent) then
-				local _,fg,holes=Ext.drawIcon(parent,fallback,size)
-				for _,p in ipairs(fg) do p.BackgroundColor3=accent end
-				for _,p in ipairs(holes) do p.BackgroundColor3=C.Surface2 end
-			end
-		end
-		local headH=touch and 89 or 78
-		local choiceH=touch and 52 or 39
-		local function card(id,index,fallback,parent)
-			local opt=G.ById[id]
-			local frame,edge=Ext.card(parent or panel,0,headH)
-			if parent then frame.BackgroundTransparency=1; edge.Enabled=false end
-			frame.Name="CameraCard_"..id; frame.ClipsDescendants=false
-			local header=make("TextButton",{Text="",AutoButtonColor=false,BackgroundColor3=C.Surface,BorderSizePixel=0,
-				Position=UDim2.fromOffset(4,4),Size=UDim2.new(1,-8,0,headH-8),Parent=frame},{corner(14)})
-			Ext.avatarFeedback(header,accent,true)
-			local tileSize=touch and 44 or 42
-			local tile=make("Frame",{Position=UDim2.fromOffset(10,math.floor((headH-8-tileSize)/2)),
-				Size=UDim2.fromOffset(tileSize,tileSize),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=header},{corner(12)})
-			pictogram(tile,index,fallback,touch and 35 or 33)
-			local tx=tileSize+20
-			local title=Ext.fitCaption(text({Text=opt.title,Font=F.Heavy,TextSize=touch and 16 or 17,Position=UDim2.fromOffset(tx,9),
-				Size=UDim2.new(1,-tx-72,0,23),TextTruncate=Enum.TextTruncate.AtEnd,Parent=header}),11)
-			local description=Ext.fitCaption(text({Text=opt.desc,TextSize=touch and 12 or 11,TextColor3=C.Sub,
-				Position=UDim2.fromOffset(tx,34),Size=UDim2.new(1,-tx-72,0,headH-43),TextWrapped=true,
-				TextYAlignment=Enum.TextYAlignment.Top,Parent=header}),10)
-			local sw=Switch(header,accent,Active[id]==true)
-			sw.frame.Position=UDim2.new(1,-11,0.5,0)
-			local api={frame=frame,accent=accent,switch=sw}
-			local locked=opt.locked==true
-			local lastOn=nil
-			local function paint(on)
-				if lastOn==on then return end
-				lastOn=on
-				local bg=on and C.Surface:Lerp(accent,0.09) or C.Surface
-				Ext.avatarVisualTween(frame,0.18,{BackgroundColor3=bg})
-				Ext.avatarVisualTween(edge,0.18,{Color=on and accent or C.Stroke,Transparency=on and 0.18 or 0.12})
-				Ext.avatarFeedbackState(header,bg)
-			end
-			function api.Set(v) sw.Set(v,true); paint(v) end
-			function api.SetLocked(v)
-				locked=v==true; sw.SetLocked(locked)
-				if api.stepper then api.stepper.SetLocked(locked) end
-			end
-			function api.SetStatus(t,color)
-				local notice=locked or color==C.Warn
-				local msg=notice and t or T(opt.desc)
-				if id=="vis_freecam" and not allowed() then msg=T("Freecam disponível em experiências autorizadas.") end
-				description.Text=msg; description.TextColor3=notice and color or C.Sub
-			end
-			sw.onChange=function(v)
-				if id=="vis_freecam" and v and (not allowed() or not Workspace.CurrentCamera or (Workspace.CurrentCamera.CameraType==Enum.CameraType.Scriptable and Workspace:GetAttribute("AllowSillyFreecam")~=true)) then
-					api.Set(false); toast(T(not allowed() and "Câmera livre indisponível neste jogo." or "A câmera já está sob controle do jogo."),C.Warn); return
-				end
-				local ok,err=pcall(setOptions,{[id]=v})
-				if not ok then warn("[Silly Hub / Câmera] "..tostring(err)) end
-				api.Set(Active[id]==true)
-				if v and not Active[id] then
-					local stat=G.Stat[id]
-					local message=stat and (stat.err or stat.why) or nil
-					toast(T(opt.blockedText or "Não funcionou aqui")..(message and message~="" and (" · "..string.sub(tostring(message),1,75)) or ""),C.Warn)
-				end
-			end
-			header.Activated:Connect(function()
-				if locked then toast(T(opt.blockedText or "Indisponível neste executor/versão do Roblox"),C.Warn); return end
-				sw.onChange(not (Active[id]==true))
-			end)
-			local choicesHost,choiceButtons
-			if opt.choices then
-				choicesHost=make("Frame",{BackgroundTransparency=1,Position=UDim2.fromOffset(12,headH),Size=UDim2.new(1,-24,0,choiceH),Parent=frame})
-				choiceButtons={}
-				local picker={index=opt.choiceIndex or 1,frame=choicesHost,locked=false}
-				function picker.Set(i,silent)
-					i=math.clamp(math.floor(tonumber(i) or 1),1,#opt.choices)
-					local changed=i~=picker.index; picker.index=i
-					for j,b in ipairs(choiceButtons) do
-						local selected=j==i
-						Ext.avatarFeedbackState(b,selected and accent or C.Surface2,selected and accent or C.Stroke,selected and 0.12 or 0.32)
-						b.TextColor3=selected and C.Black or C.Text
-					end
-					if changed and not silent then
-						opt.choiceIndex=i
-						if opt.onChoice then
-							local ok,err=pcall(opt.onChoice,opt.choices[i])
-							if not ok then warn("[Silly Hub / Câmera] "..tostring(err)); toast(T("Não funcionou aqui"),C.Warn) end
-						end
-						if scheduleSave then scheduleSave() end
-					end
-				end
-				function picker.SetLocked(v)
-					picker.locked=v==true
-					for _,b in ipairs(choiceButtons) do b.Active=not picker.locked; b.TextTransparency=picker.locked and 0.45 or 0 end
-				end
-				for j,v in ipairs(opt.choices) do
-					local button=make("TextButton",{Text=opt.fmt(v),Font=F.Bold,TextSize=touch and 14 or 13,
-						TextColor3=C.Text,AutoButtonColor=false,BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=choicesHost},
-						{corner(10),stroke(C.Stroke,1,0.32)})
-					Ext.fitCaption(button,11)
-					Ext.avatarFeedback(button,accent,true); choiceButtons[j]=button
-					button.Activated:Connect(function() if not picker.locked then picker.Set(j) end end)
-				end
-				api.stepper=picker; opt.stepper=picker; picker.Set(picker.index,true)
-			end
-			api.SetLocked(locked); paint(sw.value); api.SetStatus("",C.Sub); G.registerRow(id,api)
-			return {frame=frame,host=choicesHost,buttons=choiceButtons}
-		end
-		cards[1]=card("vis_fov",0,"target")
-		cards[2]=card("vis_nocollide",1,"camera")
-		cards[3]=card("vis_zoom",2,"target")
-		cards[4]=card("vis_freecam",3,"camera")
-		cards[5]=card("vis_cam_smooth",nil,"move")
-		cards[6]=card("vis_cam_offset",nil,"move")
-		cards[7]=card("vis_cam_view",nil,"eye")
-		cards[8]=card("vis_cam_shake",nil,"camera")
-		cards[9]=card("vis_freecam_inertia",nil,"move",cards[4].frame)
-		local gap,inset=touch and 12 or 10,4
-		local function layout(width,physical)
-			local two=width>=700 and physical>=630
-			local compact=width<490
-			local offsetCols=width>=900 and 4 or 2
-			local y=inset
-			local function place(entry,x,offset,w,deduction,cols,minimum)
-				local n=entry.buttons and #entry.buttons or 0
-				local rows=n>0 and math.ceil(n/cols) or 0
-				local h=math.max(minimum or 0,headH+(rows>0 and (rows*choiceH+(rows-1)*7+12) or 0))
-				entry.frame.Position=UDim2.new(x,offset,0,y)
-				entry.frame.Size=UDim2.new(w,-deduction,0,h)
-				if entry.host then
-					entry.host.Size=UDim2.new(1,-24,0,rows*choiceH+(rows-1)*7)
-					for j,button in ipairs(entry.buttons) do
-						local col=(j-1)%cols; local row=math.floor((j-1)/cols)
-						local d=7*(cols-1)/cols
-						button.Position=UDim2.new(col/cols,col*(7-d),0,row*(choiceH+7))
-						button.Size=UDim2.new(1/cols,-d,0,choiceH)
-					end
-				end
-				return h
-			end
-			y=y+place(cards[1],0,inset,1,2*inset,compact and 3 or 6)+gap
-			if two then
-				local h=headH+choiceH+12
-				local deduction=inset+gap/2
-				place(cards[2],0,inset,0.5,deduction,1,h)
-				place(cards[3],0.5,gap/2,0.5,deduction,3,h)
-				y=y+h+gap
-			else
-				y=y+place(cards[2],0,inset,1,2*inset,1)+gap
-				y=y+place(cards[3],0,inset,1,2*inset,3)+gap
-			end
-			if two then
-				local deduction=inset+gap/2
-				local offsetRows=math.ceil(#cards[6].buttons/offsetCols)
-				local h=headH+offsetRows*choiceH+(offsetRows-1)*7+12
-				place(cards[5],0,inset,0.5,deduction,3,h)
-				place(cards[6],0.5,gap/2,0.5,deduction,offsetCols,h)
-				y=y+h+gap
-				local shortH=headH+choiceH+12
-				place(cards[7],0,inset,0.5,deduction,2,shortH)
-				place(cards[8],0.5,gap/2,0.5,deduction,1,shortH)
-				y=y+shortH+gap
-			else
-				for _,i in ipairs({5,6,7,8}) do
-					local cols=i==6 and (compact and 2 or 4) or i==7 and 2 or i==5 and 3 or 1
-					y=y+place(cards[i],0,inset,1,2*inset,cols)+gap
-				end
-			end
-			local outerY=y
-			local innerH=headH+choiceH+12
-			local totalH=headH+innerH+8
-			place(cards[4],0,inset,1,2*inset,1,totalH)
-			y=headH
-			place(cards[9],0,4,1,8,3)
-			y=outerY+totalH+inset
-			return y
-		end
-		bind(layout)
-	end)
-
 	G.onFirstVisit("universal", function()
 		Ext.bindPageNav(G.TI.universal, function(k)
 			mountPanel(k)
@@ -27552,6 +26849,788 @@ Ext.run(function()
 			if G.syncRows then G.syncRows() end
 		end)
 	end)
+end)
+
+G.onFirstVisit("camera", function()
+	local body = G.Bodies[G.TI.camera]
+	local touch = Env.touch
+	local accent = TABS[G.TI.camera].accent
+	local free = { session = nil }
+	local tuning = {smooth=2, offset=2, perspective=2, inertia=2}
+	local smoothRates={20,12,7}
+
+	local function nativeCamera(cam)
+		local char=LocalPlayer.Character
+		return cam and char and cam.CameraType==Enum.CameraType.Custom
+			and cam.CameraSubject==char:FindFirstChildOfClass("Humanoid") and cam.CameraSubject~=nil
+	end
+	local filter={}
+	local beforeName="SillyHubCameraFilterBefore"
+	local afterName="SillyHubCameraFilterAfter"
+	local function restoreFrame()
+		if filter.cam and filter.raw and filter.output and Workspace.CurrentCamera==filter.cam
+			and nativeCamera(filter.cam) and filter.cam.CFrame==filter.output then
+			filter.cam.CFrame=filter.raw
+		end
+		filter.raw=nil; filter.output=nil
+	end
+	local function syncFilter()
+		local enabled=not Destroyed and (Active.vis_cam_smooth or Active.vis_cam_shake)
+		if not enabled then
+			if filter.bound then RunService:UnbindFromRenderStep(beforeName); RunService:UnbindFromRenderStep(afterName) end
+			restoreFrame(); table.clear(filter); return true
+		end
+		if filter.bound then return true end
+		filter.bound=true
+		RunService:BindToRenderStep(beforeName,Enum.RenderPriority.Camera.Value-1,restoreFrame)
+		RunService:BindToRenderStep(afterName,Enum.RenderPriority.Camera.Value+1,function(dt)
+			local cam=Workspace.CurrentCamera
+			if free.session or not nativeCamera(cam) or GuiService.MenuIsOpen then
+				filter.pose=nil; filter.cam=nil; return
+			end
+			local raw=cam.CFrame
+			if filter.cam~=cam or not filter.pose or (raw.Position-filter.pose.Position).Magnitude>25 then filter.pose=raw end
+			filter.cam=cam
+			local rate=smoothRates[tuning.smooth]
+			local alpha=1-math.exp(-rate*math.clamp(dt,0,0.1))
+			local rotAlpha=Active.vis_cam_shake and math.min(alpha,1-math.exp(-8*math.clamp(dt,0,0.1))) or alpha
+			local old=filter.pose
+			local pos=Active.vis_cam_smooth and old.Position:Lerp(raw.Position,alpha) or raw.Position
+			local rot=old.Rotation:Lerp(raw.Rotation,rotAlpha)
+			local pose=CFrame.new(pos)*rot
+			filter.pose=pose; filter.raw=raw; cam.CFrame=pose; filter.output=cam.CFrame
+		end)
+		return true
+	end
+	local offset={}
+	local offsets={Vector3.new(-1.5,0.4,0),Vector3.zero,Vector3.new(1.5,0.4,0),Vector3.new(0,1,0)}
+	local function restoreOffset()
+		if offset.hum and offset.hum.Parent and offset.hum.CameraOffset==offset.applied then offset.hum.CameraOffset=offset.original end
+		offset.hum=nil; offset.original=nil; offset.applied=nil
+	end
+	local function applyOffset()
+		local char=LocalPlayer.Character
+		local hum=char and char:FindFirstChildOfClass("Humanoid")
+		if offset.hum~=hum then restoreOffset() end
+		if not hum or not nativeCamera(Workspace.CurrentCamera) then return end
+		if not offset.hum then offset.hum=hum; offset.original=hum.CameraOffset
+		elseif hum.CameraOffset~=offset.applied then offset.original=hum.CameraOffset end
+		hum.CameraOffset=offset.original+offsets[tuning.offset]; offset.applied=hum.CameraOffset
+	end
+	local function offsetOn()
+		applyOffset()
+		offset.conn=LocalPlayer.CharacterAdded:Connect(function(char)
+			G.spawn(function()
+				char:WaitForChild("Humanoid",5)
+				if Active.vis_cam_offset and LocalPlayer.Character==char and not Destroyed then applyOffset() end
+			end)
+		end)
+		return true
+	end
+	local function offsetOff()
+		if offset.conn then offset.conn:Disconnect(); offset.conn=nil end
+		restoreOffset()
+	end
+	local view={}
+
+	local function viewCompatible(cam)
+		return cam and (cam.CameraType==Enum.CameraType.Custom
+			or cam.CameraType==Enum.CameraType.Follow or cam.CameraType==Enum.CameraType.Orbital)
+	end
+	local viewMouseStep="SillyHubPerspectiveMouseTransition"
+	local function cancelViewMouseTransition()
+		if view.mousePending then
+			view.mousePending=false
+			RunService:UnbindFromRenderStep(viewMouseStep)
+		end
+	end
+	local function releaseViewMouse(cam)
+
+		cancelViewMouseTransition()
+		if touch or not UserInputService.MouseEnabled then return end
+		view.mousePending=true
+		RunService:BindToRenderStep(viewMouseStep,Enum.RenderPriority.Camera.Value+2,function()
+			cancelViewMouseTransition()
+			if Destroyed or free.session or not Active.vis_cam_view or tuning.perspective~=2
+				or Workspace.CurrentCamera~=cam or not viewCompatible(cam)
+				or LocalPlayer.CameraMode~=Enum.CameraMode.Classic then return end
+			if GuiService.MenuIsOpen or UserInputService:GetFocusedTextBox()
+				or UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) then return end
+			if UserInputService.MouseBehavior==Enum.MouseBehavior.LockCenter then
+				UserInputService.MouseBehavior=Enum.MouseBehavior.Default
+			end
+		end)
+	end
+	local function releaseViewZoom()
+
+		if view.minApplied~=nil and LocalPlayer.CameraMinZoomDistance==view.minApplied then
+			LocalPlayer.CameraMinZoomDistance=math.min(view.minOriginal,LocalPlayer.CameraMaxZoomDistance)
+		end
+		if view.maxApplied~=nil and LocalPlayer.CameraMaxZoomDistance==view.maxApplied
+			and LocalPlayer.CameraMinZoomDistance<=view.maxOriginal then
+			LocalPlayer.CameraMaxZoomDistance=view.maxOriginal
+		end
+		view.minApplied=nil; view.minOriginal=nil
+		view.maxApplied=nil; view.maxOriginal=nil
+	end
+	local function restoreView()
+		cancelViewMouseTransition()
+		pcall(releaseViewZoom)
+		if view.original~=nil and LocalPlayer.CameraMode==view.applied then
+			pcall(function() LocalPlayer.CameraMode=view.original end)
+		end
+		table.clear(view)
+	end
+	local function applyView()
+		if free.session then return true end
+		local cam=Workspace.CurrentCamera
+		if not viewCompatible(cam) then return false,T("A câmera já está sob controle do jogo.") end
+		local first=tuning.perspective==1
+		local desired=first and Enum.CameraMode.LockFirstPerson or Enum.CameraMode.Classic
+		local enteringThird=not first and (view.applied~=desired or LocalPlayer.CameraMode~=desired or view.cam~=cam)
+		if view.original==nil or (view.applied~=nil and LocalPlayer.CameraMode~=view.applied) then
+			view.original=LocalPlayer.CameraMode
+		end
+		if first then
+			cancelViewMouseTransition()
+			releaseViewZoom()
+		end
+		view.applied=desired
+		if not first then
+			local target=6
+			local max=LocalPlayer.CameraMaxZoomDistance
+			if max<target then
+				if view.maxApplied==nil or max~=view.maxApplied then view.maxOriginal=max end
+				view.maxApplied=12
+				LocalPlayer.CameraMaxZoomDistance=view.maxApplied
+				if LocalPlayer.CameraMaxZoomDistance<target then return false,T("Este jogo controla a câmera") end
+			end
+			local min=LocalPlayer.CameraMinZoomDistance
+			if min<target then
+				if view.minApplied==nil or min~=view.minApplied then view.minOriginal=min end
+				view.minApplied=target
+				LocalPlayer.CameraMinZoomDistance=target
+				if LocalPlayer.CameraMinZoomDistance<target then return false,T("Este jogo controla a câmera") end
+			end
+		end
+
+		LocalPlayer.CameraMode=desired
+		if LocalPlayer.CameraMode~=desired then return false,T("Este jogo controla a câmera") end
+		view.cam=cam
+		if enteringThird then releaseViewMouse(cam) end
+		return true
+	end
+	local function refreshView()
+		if Destroyed or free.session or not Active.vis_cam_view then return end
+		local ok,result,reason=pcall(applyView)
+		if not ok or result==false then
+			setOptions({vis_cam_view=false})
+			if Hooks.toast then Hooks.toast(T("Não funcionou aqui").." · "..tostring(ok and reason or result),C.Warn) end
+		end
+	end
+	local nativeConnections={}
+	local function refreshNative()
+		if Destroyed or free.session then return end
+		if Active.vis_cam_offset and nativeCamera(Workspace.CurrentCamera) then applyOffset() end
+		if Active.vis_cam_view and viewCompatible(Workspace.CurrentCamera) then refreshView() end
+	end
+	local nativeRefreshQueued=false
+	local function queueNativeRefresh()
+		if nativeRefreshQueued or Destroyed then return end
+		nativeRefreshQueued=true
+		G.defer(function()
+			nativeRefreshQueued=false
+			refreshNative()
+		end)
+	end
+	local function watchNativeCamera()
+		if Destroyed or not (Active.vis_cam_offset or Active.vis_cam_view) then return end
+		for _,c in ipairs(nativeConnections) do Connections[c] = nil; c:Disconnect() end
+		table.clear(nativeConnections)
+		local cam=Workspace.CurrentCamera
+		if cam then
+			for _,prop in ipairs({"CameraType","CameraSubject"}) do
+				local c=cam:GetPropertyChangedSignal(prop):Connect(queueNativeRefresh)
+				table.insert(nativeConnections,c); track(c)
+			end
+		end
+		queueNativeRefresh()
+	end
+	local cameraWatch
+	local function syncNativeWatch()
+		local needed = not Destroyed and (Active.vis_cam_offset or Active.vis_cam_view)
+		if needed and not cameraWatch then
+			cameraWatch = track(Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(watchNativeCamera))
+			watchNativeCamera()
+		elseif not needed then
+			if cameraWatch then Connections[cameraWatch] = nil; cameraWatch:Disconnect(); cameraWatch = nil end
+			for _, c in ipairs(nativeConnections) do Connections[c] = nil; c:Disconnect() end
+			table.clear(nativeConnections)
+		end
+	end
+	Ext.freecamCaptureSession = function() return free.session end
+	local CAS = game:GetService("ContextActionService")
+	local actionName = "SillyHubAuthorizedFreecam"
+	local function allowed()
+
+		return Workspace:GetAttribute("AllowSillyFreecam") ~= false
+	end
+	local function stop()
+		local session = free.session
+		if not session then return end
+		free.session = nil
+		if Ext.finishFreecamShot then Ext.finishFreecamShot(session) end
+		if Ext.refreshFreecamShotButton then Ext.refreshFreecamShotButton() end
+		for _, connection in ipairs(session.connections) do pcall(function() connection:Disconnect() end) end
+		if session.bound then pcall(function() CAS:UnbindAction(actionName) end) end
+		if session.overlay then pcall(function() session.overlay:Destroy() end) end
+		if session.mouseLocked then
+			pcall(function() UserInputService.MouseBehavior = session.mouseBehavior end)
+		end
+		local cam = session.cam
+		if session.releaseAvatar then session.releaseAvatar() end
+		if session.firstPersonMode and LocalPlayer.CameraMode==Enum.CameraMode.Classic then
+			pcall(function() LocalPlayer.CameraMode=session.firstPersonMode end)
+		end
+		for part,value in pairs(session.visibility or {}) do
+			if part.Parent and part.LocalTransparencyModifier==0 then
+				pcall(function() part.LocalTransparencyModifier=value end)
+			end
+		end
+
+		if not session.lost and Workspace.CurrentCamera == cam and cam.CameraType == Enum.CameraType.Scriptable then
+			local subject = session.subject
+			local char = LocalPlayer.Character
+			if session.didRespawn or not subject or not subject.Parent then
+				subject = char and char:FindFirstChildOfClass("Humanoid")
+			end
+			if subject and subject.Parent then pcall(function() cam.CameraSubject = subject end) end
+			if not session.poseInterrupted and not session.didRespawn then
+				pcall(function() cam.CFrame = session.originalFrame end)
+				pcall(function() cam.Focus = session.originalFocus end)
+			end
+
+			pcall(function() cam.CameraType = session.originalType end)
+			G.defer(function()
+				if Destroyed or free.session then return end
+				if Active.vis_cam_offset and nativeCamera(Workspace.CurrentCamera) then applyOffset() end
+				if Active.vis_cam_view then refreshView() end
+			end)
+		end
+	end
+	local function turnOff()
+		if Active.vis_freecam then setOptions({vis_freecam=false}) else stop() end
+	end
+	local function begin()
+		if not allowed() then return false, T("Câmera livre indisponível neste jogo.") end
+		if free.session then return true end
+		local cam = Workspace.CurrentCamera
+		if not cam or (cam.CameraType == Enum.CameraType.Scriptable and Workspace:GetAttribute("AllowSillyFreecam")~=true) then
+			return false, T("A câmera já está sob controle do jogo.")
+		end
+		restoreFrame()
+		local pitch, yaw = cam.CFrame:ToOrientation()
+		local session = {cam=cam, originalType=cam.CameraType, originalFrame=cam.CFrame,
+			originalFocus=cam.Focus, subject=cam.CameraSubject, pos=cam.CFrame.Position,
+			pitch=math.clamp(pitch,-1.5,1.5), yaw=yaw, connections={}, keys={}, fingers={},
+			mouseBehavior=UserInputService.MouseBehavior, lastFrame=cam.CFrame}
+		free.session = session
+
+		local char=LocalPlayer.Character
+		local head=char and char:FindFirstChild("Head")
+		local nativeFirst=nativeCamera(cam) and (LocalPlayer.CameraMode==Enum.CameraMode.LockFirstPerson
+			or (head and head:IsA("BasePart") and (cam.CFrame.Position-head.Position).Magnitude<1))
+		if nativeFirst then
+			session.visibility={}
+			for _,part in ipairs(char:GetDescendants()) do
+				if part:IsA("BasePart") and part.LocalTransparencyModifier>=0.99 then session.visibility[part]=part.LocalTransparencyModifier end
+			end
+			if LocalPlayer.CameraMode==Enum.CameraMode.LockFirstPerson then
+				session.firstPersonMode=LocalPlayer.CameraMode
+				LocalPlayer.CameraMode=Enum.CameraMode.Classic
+			end
+		end
+		local function connect(signal, fn)
+			local c = signal:Connect(fn)
+			table.insert(session.connections,c)
+		end
+
+		local rotationHum, rotationOriginal, diedConn
+		local function releaseAvatar()
+			if diedConn then diedConn:Disconnect(); diedConn=nil end
+			if rotationHum and rotationHum.Parent and rotationHum.AutoRotate==false then
+				pcall(function() rotationHum.AutoRotate=rotationOriginal end)
+			end
+			rotationHum=nil; rotationOriginal=nil
+		end
+		session.releaseAvatar=releaseAvatar
+		local function markRespawn()
+			session.didRespawn=true
+			session.respawning=true
+			session.resumeUntil=nil
+			session.externalFrame=nil; session.externalCount=0
+		end
+		local function attachAvatar(hum)
+			if not hum or rotationHum==hum then return end
+			releaseAvatar()
+			rotationHum=hum; rotationOriginal=hum.AutoRotate
+			pcall(function() hum.AutoRotate=false end)
+			diedConn=hum.Died:Connect(markRespawn)
+			if hum.Health<=0 then markRespawn() end
+		end
+		if nativeCamera(cam) then attachAvatar(cam.CameraSubject) end
+		local function clearInput()
+			table.clear(session.keys); table.clear(session.fingers)
+			session.lookTouch = nil; session.lastTouch = nil
+			session.velocity=Vector3.zero
+			session.joyTouch=nil
+			if session.joyKnob then session.joyKnob.Position=UDim2.fromScale(0.5,0.5) end
+			if session.mouseLocked then
+				UserInputService.MouseBehavior = session.mouseBehavior
+				session.mouseLocked = false
+			end
+		end
+		session.clearInput = clearInput
+		local function uiBusy()
+			return G.isOpen or GuiService.MenuIsOpen or UserInputService:GetFocusedTextBox() ~= nil
+		end
+		local function look(dx,dy)
+			session.yaw = (session.yaw - dx * 0.0035) % (2*math.pi)
+			session.pitch = math.clamp(session.pitch - dy * 0.0035,-1.5,1.5)
+		end
+		local overlay = make("Frame",{Name="FreecamControls",Size=UDim2.fromScale(1,1),
+			BackgroundTransparency=1,Active=false,Visible=false,ZIndex=20,Parent=Gui})
+		session.overlay = overlay
+		local function control(label,position,size,anchor)
+			local b = make("TextButton",{Text=T(label),Font=F.Bold,TextSize=touch and 18 or 14,
+				TextColor3=C.Text,AutoButtonColor=false,BackgroundColor3=C.Surface2,
+				BackgroundTransparency=0.08,BorderSizePixel=0,Position=position,Size=size,
+				AnchorPoint=anchor or Vector2.zero,ZIndex=22,Parent=overlay},
+				{corner(13),stroke(accent,1,0.45)})
+			Ext.avatarFeedback(b,accent)
+			return b
+		end
+		local exitButton = control("Sair da Freecam",UDim2.new(0.5,0,0,16),UDim2.fromOffset(166,44),Vector2.new(0.5,0))
+		exitButton.Activated:Connect(turnOff)
+		text({Text=touch and "Arraste para olhar" or "WASD · Q/E para descer/subir · arraste com o botão direito · Shift acelera.",
+			TextSize=touch and 14 or 13,TextColor3=C.Text,TextXAlignment=Enum.TextXAlignment.Center,
+			Position=UDim2.new(0.5,0,0,65),AnchorPoint=Vector2.new(0.5,0),Size=UDim2.new(0.78,0,0,26),
+			ZIndex=21,Parent=overlay})
+		if touch then
+
+			local function hold(label,pos,axis,anchor)
+				local button = control(label,pos,UDim2.fromOffset(54,54),anchor)
+				button.InputBegan:Connect(function(input)
+					if input.UserInputType == Enum.UserInputType.Touch and not uiBusy() then
+						session.fingers[input]=axis
+					end
+				end)
+			end
+			local pad=make("Frame",{Name="FreecamJoystick",AnchorPoint=Vector2.new(0,1),Position=UDim2.new(0,22,1,-22),
+				Size=UDim2.fromOffset(132,132),BackgroundColor3=C.Surface2,BackgroundTransparency=0.38,
+				BorderSizePixel=0,Active=true,ZIndex=22,Parent=overlay},{corner(66),stroke(accent,1,0.55)})
+			local knob=make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),
+				Size=UDim2.fromOffset(48,48),BackgroundColor3=accent,BackgroundTransparency=0.25,
+				BorderSizePixel=0,Active=false,ZIndex=23,Parent=pad},{corner(24),stroke(accent,1,0.2)})
+			session.joyKnob=knob
+			local function moveStick(input)
+				local center=pad.AbsolutePosition+pad.AbsoluteSize/2
+				local delta=Vector2.new(input.Position.X,input.Position.Y)-center
+				local radius=math.max(1,(pad.AbsoluteSize.X-knob.AbsoluteSize.X)/2)
+				local axis=delta/radius
+				if axis.Magnitude>1 then axis=axis.Unit end
+				knob.Position=UDim2.new(0.5,axis.X*radius,0.5,axis.Y*radius)
+				local mag=axis.Magnitude
+				local analog=mag>0.12 and axis.Unit*((mag-0.12)/0.88) or Vector2.zero
+				session.fingers[input]=Vector3.new(analog.X,0,analog.Y)
+			end
+			session.moveStick=moveStick
+			local function startStick(input)
+				if input.UserInputType==Enum.UserInputType.Touch and not session.joyTouch and not uiBusy() then
+					session.joyTouch=input
+					if session.lookTouch==input then session.lookTouch=nil; session.lastTouch=nil end
+					moveStick(input)
+				end
+			end
+			pad.InputBegan:Connect(startStick)
+			knob.InputBegan:Connect(startStick)
+			hold("+",UDim2.new(1,-23,1,-127),Vector3.new(0,1,0),Vector2.new(1,0))
+			hold("−",UDim2.new(1,-23,1,-69),Vector3.new(0,-1,0),Vector2.new(1,0))
+			text({Text="Subir",TextSize=11,TextColor3=C.Text,TextXAlignment=Enum.TextXAlignment.Right,
+				Position=UDim2.new(1,-83,1,-114),Size=UDim2.fromOffset(53,26),AnchorPoint=Vector2.new(1,0),ZIndex=21,Parent=overlay})
+			text({Text="Descer",TextSize=11,TextColor3=C.Text,TextXAlignment=Enum.TextXAlignment.Right,
+				Position=UDim2.new(1,-83,1,-56),Size=UDim2.fromOffset(53,26),AnchorPoint=Vector2.new(1,0),ZIndex=21,Parent=overlay})
+
+			connect(UserInputService.InputBegan,function(input,processed)
+				if processed or uiBusy() or session.lookTouch or session.joyTouch==input then return end
+				if input.UserInputType==Enum.UserInputType.Touch then
+					session.lookTouch=input; session.lastTouch=input.Position
+				end
+			end)
+		else
+			local function keyInput(_,state,input)
+				if state==Enum.UserInputState.End or state==Enum.UserInputState.Cancel then session.keys[input.KeyCode]=nil end
+				if uiBusy() then
+					clearInput()
+					return Enum.ContextActionResult.Pass
+				end
+				if state==Enum.UserInputState.Begin then session.keys[input.KeyCode]=true end
+				return Enum.ContextActionResult.Sink
+			end
+			CAS:BindActionAtPriority(actionName,keyInput,false,Enum.ContextActionPriority.High.Value+1,
+				Enum.KeyCode.W,Enum.KeyCode.A,Enum.KeyCode.S,Enum.KeyCode.D,Enum.KeyCode.Q,Enum.KeyCode.E,Enum.KeyCode.LeftShift)
+			session.bound=true
+			connect(UserInputService.InputBegan,function(input,processed)
+				if processed or uiBusy() then return end
+				if input.UserInputType==Enum.UserInputType.MouseButton2 and not session.mouseLocked then
+					session.mouseBehavior=UserInputService.MouseBehavior
+					UserInputService.MouseBehavior=Enum.MouseBehavior.LockCurrentPosition
+					session.mouseLocked=true
+				end
+			end)
+		end
+		connect(UserInputService.InputChanged,function(input)
+			if uiBusy() then clearInput(); return end
+			if input==session.joyTouch and session.moveStick then
+				session.moveStick(input)
+			elseif input==session.lookTouch and session.lastTouch then
+				local delta=input.Position-session.lastTouch; session.lastTouch=input.Position
+				look(delta.X,delta.Y)
+			elseif session.mouseLocked and input.UserInputType==Enum.UserInputType.MouseMovement then
+				look(input.Delta.X,input.Delta.Y)
+			end
+		end)
+		connect(UserInputService.InputEnded,function(input)
+			session.fingers[input]=nil
+			if input==session.joyTouch then session.joyTouch=nil; session.joyKnob.Position=UDim2.fromScale(0.5,0.5) end
+			if input==session.lookTouch then session.lookTouch=nil; session.lastTouch=nil end
+			if session.mouseLocked and input.UserInputType==Enum.UserInputType.MouseButton2 then
+				UserInputService.MouseBehavior=session.mouseBehavior; session.mouseLocked=false
+			end
+		end)
+		connect(UserInputService.WindowFocusReleased,clearInput)
+		connect(UserInputService.TextBoxFocused,clearInput)
+		connect(GuiService.MenuOpened,function()
+			clearInput()
+			overlay.Visible=false
+		end)
+		connect(LocalPlayer.CharacterRemoving,function()
+			markRespawn(); releaseAvatar(); clearInput()
+		end)
+		connect(LocalPlayer.CharacterAdded,function(newChar)
+			markRespawn()
+			G.spawn(function()
+				local hum=newChar:WaitForChild("Humanoid",10)
+				if free.session~=session or LocalPlayer.Character~=newChar then return end
+				if hum and hum:IsA("Humanoid") then attachAvatar(hum) end
+				session.resumeUntil=os.clock()+3
+			end)
+		end)
+		connect(Workspace:GetAttributeChangedSignal("AllowSillyFreecam"),function() if not allowed() then turnOff() end end)
+		cam.CameraType=Enum.CameraType.Scriptable
+		if cam.CameraType~=Enum.CameraType.Scriptable then stop(); return false,T("A câmera já está sob controle do jogo.") end
+		for part in pairs(session.visibility or {}) do
+			if part.Parent then part.LocalTransparencyModifier=0 end
+		end
+		session.lastFrame=cam.CFrame
+		session.initialFrame=true
+		local function poseDiffers(a,b)
+			local p=b.Position
+			local magnitude=math.max(math.abs(p.X),math.abs(p.Y),math.abs(p.Z))
+			local tolerance=math.max(0.05,magnitude*0.0000005)
+			return (a.Position-p).Magnitude>tolerance or a.LookVector:Dot(b.LookVector)<0.9999
+		end
+		connect(RunService.RenderStepped,function(dt)
+			if free.session~=session then return end
+			if Destroyed or not allowed() then turnOff(); return end
+			if session.resumeUntil and os.clock()>session.resumeUntil then
+				session.respawning=false; session.resumeUntil=nil
+			end
+			local current=Workspace.CurrentCamera
+			if current~=cam or cam.CameraType~=Enum.CameraType.Scriptable then
+
+				if session.respawning and nativeCamera(current) and session.resumedSubject~=current.CameraSubject then
+					cam=current; session.cam=cam; session.subject=cam.CameraSubject
+					session.originalType=cam.CameraType
+					session.resumedSubject=cam.CameraSubject
+					attachAvatar(cam.CameraSubject)
+					cam.CameraType=Enum.CameraType.Scriptable
+					if cam.CameraType~=Enum.CameraType.Scriptable then session.lost=true; turnOff(); return end
+					local frame=CFrame.new(session.pos)*CFrame.fromOrientation(session.pitch,session.yaw,0)
+					cam.CFrame=frame; cam.Focus=frame*CFrame.new(0,0,-12)
+					session.lastFrame=cam.CFrame; session.initialFrame=false
+					session.externalFrame=nil; session.externalCount=0
+				elseif session.respawning and (not current or current.CameraType==Enum.CameraType.Custom) then
+					clearInput(); return
+				else session.lost=true; turnOff(); return end
+			end
+			if session.initialFrame then
+				session.initialFrame=false
+				for part in pairs(session.visibility or {}) do
+					if part.Parent and part.LocalTransparencyModifier>=0.99 then part.LocalTransparencyModifier=0 end
+				end
+				local p,y=cam.CFrame:ToOrientation()
+				session.pos=cam.CFrame.Position; session.pitch=math.clamp(p,-1.5,1.5); session.yaw=y
+				session.lastFrame=cam.CFrame
+			else
+				local actual=cam.CFrame
+				if poseDiffers(actual,session.lastFrame) then
+
+					if not session.externalFrame or poseDiffers(actual,session.externalFrame) then
+						session.externalFrame=actual
+						session.externalCount=(session.externalCount or 0)+1
+						if session.externalCount>=3 then session.poseInterrupted=true; turnOff() end
+						return
+					end
+				end
+				session.externalFrame=nil; session.externalCount=0
+			end
+			local busy=uiBusy()
+			overlay.Visible=not busy
+			if busy then clearInput(); return end
+			local dir=Vector3.zero
+			for _, axis in pairs(session.fingers) do dir=dir+axis end
+			local function key(k) return session.keys[k] and 1 or 0 end
+			dir=dir+Vector3.new(key(Enum.KeyCode.D)-key(Enum.KeyCode.A),key(Enum.KeyCode.E)-key(Enum.KeyCode.Q),key(Enum.KeyCode.S)-key(Enum.KeyCode.W))
+			if dir.Magnitude>1 then dir=dir.Unit end
+			local rotation=CFrame.fromOrientation(session.pitch,session.yaw,0)
+			local velocity=rotation.RightVector*dir.X+Vector3.yAxis*dir.Y-rotation.LookVector*dir.Z
+			if velocity.Magnitude>1 then velocity=velocity.Unit end
+			local speed=session.keys[Enum.KeyCode.LeftShift] and 78 or 36
+			local targetVelocity=velocity*speed
+			if Active.vis_freecam_inertia then
+				local rate=({16,9,5})[tuning.inertia]
+				session.velocity=(session.velocity or Vector3.zero):Lerp(targetVelocity,1-math.exp(-rate*math.min(dt,0.1)))
+				if targetVelocity.Magnitude==0 and session.velocity.Magnitude<0.04 then session.velocity=Vector3.zero end
+			else session.velocity=targetVelocity end
+			session.pos=session.pos+session.velocity*math.min(dt,0.05)
+			local requestedFrame=CFrame.new(session.pos)*rotation
+			cam.CFrame=requestedFrame
+			cam.Focus=requestedFrame*CFrame.new(0,0,-12)
+
+			session.lastFrame=cam.CFrame
+		end)
+		if Ext.refreshFreecamShotButton then Ext.refreshFreecamShotButton() end
+		G.defer(function() if free.session==session and setOpen then setOpen(false) end end)
+		return true
+	end
+	local freeOpt={id="vis_freecam",cat="CÂMERA",title="Freecam",desc="Câmera livre, independente do personagem.",manualOnly=true,
+		custom={on=function()
+			local ok,result,reason=pcall(begin)
+			if not ok or result~=true then
+				stop()
+				return false,ok and reason or tostring(result)
+			end
+			return true
+		end,off=stop}}
+	table.insert(G.VISUAL_OPTIONS,freeOpt); register(freeOpt)
+	local function addOption(id,title,desc,choices,index,fmt,onChoice,on,off)
+		local opt={id=id,cat="CÂMERA",title=title,desc=desc,choices=choices,choiceIndex=index,fmt=fmt,onChoice=onChoice,
+			custom={on=on or function() return true end,off=off or function() end}}
+		table.insert(G.VISUAL_OPTIONS,opt); register(opt)
+	end
+	local function strength(v) return T(({"Leve","Média","Forte"})[v]) end
+	addOption("vis_cam_smooth","Suavização de câmera","Movimentos e rotações mais fluidos.",{1,2,3},2,strength,
+		function(v) tuning.smooth=v end,syncFilter,syncFilter)
+	addOption("vis_cam_offset","Deslocamento de câmera","Ajusta a posição em relação ao personagem.",{1,2,3,4},2,
+		function(v) return T(({"Esquerda","Centro","Direita","Alto"})[v]) end,
+		function(v) tuning.offset=v; if Active.vis_cam_offset then applyOffset() end end,
+		function() local ok, why = offsetOn(); if ok then syncNativeWatch() end; return ok, why end,
+		function() offsetOff(); syncNativeWatch() end)
+	addOption("vis_cam_view","Perspectiva","Primeira pessoa ou câmera clássica.",{1,2},2,
+		function(v) return T(({"1ª pessoa","3ª pessoa"})[v]) end,
+		function(v) tuning.perspective=v; refreshView() end,
+		function() local ok, why = applyView(); if ok then syncNativeWatch() end; return ok, why end,
+		function() restoreView(); syncNativeWatch() end)
+	addOption("vis_cam_shake","Reduzir tremores","Filtra oscilações rápidas de rotação na câmera nativa.",nil,nil,nil,nil,syncFilter,syncFilter)
+	addOption("vis_freecam_inertia","Inércia da Freecam","Aceleração e desaceleração suaves.",{1,2,3},2,strength,
+		function(v) tuning.inertia=v end)
+
+	local _host,panel,_zoom,bind=Ext.scaledPanel(body,"CameraCards",1)
+	local cards={}
+	local function pictogram(parent,index,fallback,size)
+		if index and Ext.iconId("camera_controls_atlas") then
+			return make("ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),
+				Size=UDim2.fromOffset(size,size),BackgroundTransparency=1,Image=Ext.iconId("camera_controls_atlas"),
+				ImageColor3=accent,ImageRectOffset=Vector2.new(index*128,0),ImageRectSize=Vector2.new(128,128),
+				ScaleType=Enum.ScaleType.Fit,Parent=parent})
+		end
+		if not Ext.icon(parent,fallback,size,accent) then
+			local _,fg,holes=Ext.drawIcon(parent,fallback,size)
+			for _,p in ipairs(fg) do p.BackgroundColor3=accent end
+			for _,p in ipairs(holes) do p.BackgroundColor3=C.Surface2 end
+		end
+	end
+	local headH=touch and 89 or 78
+	local choiceH=touch and 52 or 39
+	local function card(id,index,fallback,parent)
+		local opt=G.ById[id]
+		local frame,edge=Ext.card(parent or panel,0,headH)
+		if parent then frame.BackgroundTransparency=1; edge.Enabled=false end
+		frame.Name="CameraCard_"..id; frame.ClipsDescendants=false
+		local header=make("TextButton",{Text="",AutoButtonColor=false,BackgroundColor3=C.Surface,BorderSizePixel=0,
+			Position=UDim2.fromOffset(4,4),Size=UDim2.new(1,-8,0,headH-8),Parent=frame},{corner(14)})
+		Ext.avatarFeedback(header,accent,true)
+		local tileSize=touch and 44 or 42
+		local tile=make("Frame",{Position=UDim2.fromOffset(10,math.floor((headH-8-tileSize)/2)),
+			Size=UDim2.fromOffset(tileSize,tileSize),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=header},{corner(12)})
+		pictogram(tile,index,fallback,touch and 35 or 33)
+		local tx=tileSize+20
+		local title=Ext.fitCaption(text({Text=opt.title,Font=F.Heavy,TextSize=touch and 16 or 17,Position=UDim2.fromOffset(tx,9),
+			Size=UDim2.new(1,-tx-72,0,23),TextTruncate=Enum.TextTruncate.AtEnd,Parent=header}),11)
+		local description=Ext.fitCaption(text({Text=opt.desc,TextSize=touch and 12 or 11,TextColor3=C.Sub,
+			Position=UDim2.fromOffset(tx,34),Size=UDim2.new(1,-tx-72,0,headH-43),TextWrapped=true,
+			TextYAlignment=Enum.TextYAlignment.Top,Parent=header}),10)
+		local sw=Switch(header,accent,Active[id]==true)
+		sw.frame.Position=UDim2.new(1,-11,0.5,0)
+		local api={frame=frame,accent=accent,switch=sw}
+		local locked=opt.locked==true
+		local lastOn=nil
+		local function paint(on)
+			if lastOn==on then return end
+			lastOn=on
+			local bg=on and C.Surface:Lerp(accent,0.09) or C.Surface
+			Ext.avatarVisualTween(frame,0.18,{BackgroundColor3=bg})
+			Ext.avatarVisualTween(edge,0.18,{Color=on and accent or C.Stroke,Transparency=on and 0.18 or 0.12})
+			Ext.avatarFeedbackState(header,bg)
+		end
+		function api.Set(v) sw.Set(v,true); paint(v) end
+		function api.SetLocked(v)
+			locked=v==true; sw.SetLocked(locked)
+			if api.stepper then api.stepper.SetLocked(locked) end
+		end
+		function api.SetStatus(t,color)
+			local notice=locked or color==C.Warn
+			local msg=notice and t or T(opt.desc)
+			if id=="vis_freecam" and not allowed() then msg=T("Freecam disponível em experiências autorizadas.") end
+			description.Text=msg; description.TextColor3=notice and color or C.Sub
+		end
+		sw.onChange=function(v)
+			if id=="vis_freecam" and v and (not allowed() or not Workspace.CurrentCamera or (Workspace.CurrentCamera.CameraType==Enum.CameraType.Scriptable and Workspace:GetAttribute("AllowSillyFreecam")~=true)) then
+				api.Set(false); toast(T(not allowed() and "Câmera livre indisponível neste jogo." or "A câmera já está sob controle do jogo."),C.Warn); return
+			end
+			local ok,err=pcall(setOptions,{[id]=v})
+			if not ok then warn("[Silly Hub / Câmera] "..tostring(err)) end
+			api.Set(Active[id]==true)
+			if v and not Active[id] then
+				local stat=G.Stat[id]
+				local message=stat and (stat.err or stat.why) or nil
+				toast(T(opt.blockedText or "Não funcionou aqui")..(message and message~="" and (" · "..string.sub(tostring(message),1,75)) or ""),C.Warn)
+			end
+		end
+		header.Activated:Connect(function()
+			if locked then toast(T(opt.blockedText or "Indisponível neste executor/versão do Roblox"),C.Warn); return end
+			sw.onChange(not (Active[id]==true))
+		end)
+		local choicesHost,choiceButtons
+		if opt.choices then
+			choicesHost=make("Frame",{BackgroundTransparency=1,Position=UDim2.fromOffset(12,headH),Size=UDim2.new(1,-24,0,choiceH),Parent=frame})
+			choiceButtons={}
+			local picker={index=opt.choiceIndex or 1,frame=choicesHost,locked=false}
+			function picker.Set(i,silent)
+				i=math.clamp(math.floor(tonumber(i) or 1),1,#opt.choices)
+				local changed=i~=picker.index; picker.index=i
+				for j,b in ipairs(choiceButtons) do
+					local selected=j==i
+					Ext.avatarFeedbackState(b,selected and accent or C.Surface2,selected and accent or C.Stroke,selected and 0.12 or 0.32)
+					b.TextColor3=selected and C.Black or C.Text
+				end
+				if changed and not silent then
+					opt.choiceIndex=i
+					if opt.onChoice then
+						local ok,err=pcall(opt.onChoice,opt.choices[i])
+						if not ok then warn("[Silly Hub / Câmera] "..tostring(err)); toast(T("Não funcionou aqui"),C.Warn) end
+					end
+					if scheduleSave then scheduleSave() end
+				end
+			end
+			function picker.SetLocked(v)
+				picker.locked=v==true
+				for _,b in ipairs(choiceButtons) do b.Active=not picker.locked; b.TextTransparency=picker.locked and 0.45 or 0 end
+			end
+			for j,v in ipairs(opt.choices) do
+				local button=make("TextButton",{Text=opt.fmt(v),Font=F.Bold,TextSize=touch and 14 or 13,
+					TextColor3=C.Text,AutoButtonColor=false,BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=choicesHost},
+					{corner(10),stroke(C.Stroke,1,0.32)})
+				Ext.fitCaption(button,11)
+				Ext.avatarFeedback(button,accent,true); choiceButtons[j]=button
+				button.Activated:Connect(function() if not picker.locked then picker.Set(j) end end)
+			end
+			api.stepper=picker; opt.stepper=picker; picker.Set(picker.index,true)
+		end
+		api.SetLocked(locked); paint(sw.value); api.SetStatus("",C.Sub); G.registerRow(id,api)
+		return {frame=frame,host=choicesHost,buttons=choiceButtons}
+	end
+	cards[1]=card("vis_fov",0,"target")
+	cards[2]=card("vis_nocollide",1,"camera")
+	cards[3]=card("vis_zoom",2,"target")
+	cards[4]=card("vis_freecam",3,"camera")
+	cards[5]=card("vis_cam_smooth",nil,"move")
+	cards[6]=card("vis_cam_offset",nil,"move")
+	cards[7]=card("vis_cam_view",nil,"eye")
+	cards[8]=card("vis_cam_shake",nil,"camera")
+	cards[9]=card("vis_freecam_inertia",nil,"move",cards[4].frame)
+	local gap,inset=touch and 12 or 10,4
+	local function layout(width,physical)
+		local two=width>=(touch and 640 or 700) and (touch or physical>=630)
+		local compact=width<490
+		local offsetCols=width>=900 and 4 or 2
+		local y=inset
+		local function place(entry,x,offset,w,deduction,cols,minimum)
+			local n=entry.buttons and #entry.buttons or 0
+			local rows=n>0 and math.ceil(n/cols) or 0
+			local h=math.max(minimum or 0,headH+(rows>0 and (rows*choiceH+(rows-1)*7+12) or 0))
+			entry.frame.Position=UDim2.new(x,offset,0,y)
+			entry.frame.Size=UDim2.new(w,-deduction,0,h)
+			if entry.host then
+				entry.host.Size=UDim2.new(1,-24,0,rows*choiceH+(rows-1)*7)
+				for j,button in ipairs(entry.buttons) do
+					local col=(j-1)%cols; local row=math.floor((j-1)/cols)
+					local d=7*(cols-1)/cols
+					button.Position=UDim2.new(col/cols,col*(7-d),0,row*(choiceH+7))
+					button.Size=UDim2.new(1/cols,-d,0,choiceH)
+				end
+			end
+			return h
+		end
+		y=y+place(cards[1],0,inset,1,2*inset,compact and 3 or 6)+gap
+		if two then
+			local h=headH+choiceH+12
+			local deduction=inset+gap/2
+			place(cards[2],0,inset,0.5,deduction,1,h)
+			place(cards[3],0.5,gap/2,0.5,deduction,3,h)
+			y=y+h+gap
+		else
+			y=y+place(cards[2],0,inset,1,2*inset,1)+gap
+			y=y+place(cards[3],0,inset,1,2*inset,3)+gap
+		end
+		if two then
+			local deduction=inset+gap/2
+			local offsetRows=math.ceil(#cards[6].buttons/offsetCols)
+			local h=headH+offsetRows*choiceH+(offsetRows-1)*7+12
+			place(cards[5],0,inset,0.5,deduction,3,h)
+			place(cards[6],0.5,gap/2,0.5,deduction,offsetCols,h)
+			y=y+h+gap
+			local shortH=headH+choiceH+12
+			place(cards[7],0,inset,0.5,deduction,2,shortH)
+			place(cards[8],0.5,gap/2,0.5,deduction,1,shortH)
+			y=y+shortH+gap
+		else
+			for _,i in ipairs({5,6,7,8}) do
+				local cols=i==6 and (compact and 2 or 4) or i==7 and 2 or i==5 and 3 or 1
+				y=y+place(cards[i],0,inset,1,2*inset,cols)+gap
+			end
+		end
+		local outerY=y
+		local innerH=headH+choiceH+12
+		local totalH=headH+innerH+8
+		place(cards[4],0,inset,1,2*inset,1,totalH)
+		y=headH
+		place(cards[9],0,4,1,8,3)
+		y=outerY+totalH+inset
+		return y
+	end
+	bind(layout)
 end)
 
 G.onFirstVisit("outfit", function()
@@ -28752,14 +28831,15 @@ G.onFirstVisit("protect", function()
 		{title=tr("Privacidade","Privacy"),
 			{"streamer",5,tr("Modo streamer","Streamer mode"),tr("Oculta nomes, avatares e IDs no painel","Hides names, avatars and IDs in the hub")}},
 	}
-	local rowH,heading,gap=touch and 76 or 66,touch and 36 or 31,touch and 16 or 13
+	local rowH,heading,gap=touch and 64 or 66,touch and 34 or 31,touch and 12 or 13
 	local columnH=6*rowH+3*heading+2*gap
-	local top=touch and 162 or 0
+	local summaryH=112
+	local top=touch and summaryH+gap or 0
 	local root=box(body,"Protection",px(0,0),U(1,0,0,top+columnH))
-	local summary=panel(root,"Overview",px(0,0),touch and U(1,0,0,146) or U(.33,-6,1,0))
+	local summary=panel(root,"Overview",px(0,0),touch and U(1,0,0,summaryH) or U(.33,-6,1,0))
 	local column=box(root,"Settings",touch and px(0,top) or U(.33,10,0,0),touch and U(1,0,0,columnH) or U(.67,-10,1,0))
-	local d=touch and 108 or 164
-	local dial=box(summary,"Coverage",touch and U(0,72,.5,0) or U(.5,0,0,99),px(d,d))
+	local d=touch and 92 or 164
+	local dial=box(summary,"Coverage",touch and U(0,66,.5,0) or U(.5,0,0,99),px(d,d))
 	dial.AnchorPoint=mid
 	local segments={}
 	for k=1,6 do
@@ -28775,18 +28855,18 @@ G.onFirstVisit("protect", function()
 		end
 	end
 	local shield=icon(dial,6,math.floor(d*.60),C.Dim)
-	local count=label(summary,"ActiveCount","",touch and px(138,27) or px(12,187),
-		touch and U(.54,-154,0,34) or U(1,-24,0,35),touch and 23 or 25,F.Heavy,C.Text,Enum.TextXAlignment.Center)
+	local count=label(summary,"ActiveCount","",touch and px(128,12) or px(12,187),
+		touch and U(.54,-148,0,32) or U(1,-24,0,35),touch and 23 or 25,F.Heavy,C.Text,Enum.TextXAlignment.Center)
 	local bulk=make("TextButton",{Name="ToggleAll",AutoButtonColor=false,Text="",BackgroundColor3=A,BorderSizePixel=0,
-		Position=touch and px(138,74) or px(18,237),Size=touch and U(.54,-154,0,46) or U(1,-36,0,44),Parent=summary},{corner(10)})
+		Position=touch and px(128,52) or px(18,237),Size=touch and U(.54,-148,0,46) or U(1,-36,0,44),Parent=summary},{corner(10)})
 	local bulkText=label(bulk,"Caption","",px(8,0),U(1,-16,1,0),15,F.Bold,C.Ink,Enum.TextXAlignment.Center)
 	box(summary,"Divider",touch and U(.54,0,0,16) or px(18,303),touch and U(0,1,1,-32) or U(1,-36,0,1),line)
-	local stats=box(summary,"Stats",touch and U(.54,20,0,9) or px(18,320),touch and U(.46,-40,0,128) or U(1,-36,0,180))
+	local stats=box(summary,"Stats",touch and U(.54,20,0,4) or px(18,320),touch and U(.46,-40,0,104) or U(1,-36,0,180))
 	label(stats,"Heading",tr("Nesta sessão","This session"),px(0,0),U(1,0,0,26),16,F.Bold,C.Text)
 	local values={}
-	local statH=touch and 33 or 47
+	local statH=touch and 26 or 47
 	for i,name in ipairs({tr("Arremessos evitados","Flings prevented"),tr("Efeitos limitados","Effects limited"),tr("Bloqueios anti-crash","Anti-crash blocks")}) do
-		local y=(touch and 28 or 34)+(i-1)*statH
+		local y=(touch and 25 or 34)+(i-1)*statH
 		if i>1 then box(stats,"Divider",px(0,y),U(1,0,0,1),line) end
 		label(stats,"Metric",name,px(0,y),U(1,-55,0,statH),13,F.Reg,C.Sub)
 		values[i]=label(stats,"Value","0",U(1,-54,0,y),px(54,statH),16,F.Bold,C.Text,Enum.TextXAlignment.Right)
@@ -28919,15 +28999,36 @@ G.onFirstVisit("protect", function()
 		table.insert(rows,r)
 		G.registerRow(id,r)
 	end
-	local y=0
+	local blocks={}
 	for i,group in ipairs(groups) do
-		if i>1 then y+=gap end
-		label(column,"Group",group.title,px(3,y),U(1,-6,0,heading-6),17,F.Bold,C.Text)
-		y+=heading
-		local card=panel(column,"Group"..i,px(0,y),U(1,0,0,rowH*#group))
+		local height=heading+rowH*#group
+		local block=box(column,"GroupBlock"..i,px(0,0),U(1,0,0,height))
+		label(block,"Group",group.title,px(3,0),U(1,-6,0,heading-6),17,F.Bold,C.Text)
+		local card=panel(block,"Group"..i,px(0,heading),U(1,0,0,rowH*#group))
 		for j,spec in ipairs(group) do addRow(card,spec,j) end
-		y+=rowH*#group
+		blocks[i]={frame=block,height=height}
 	end
+	-- Celular deitado: "Durante o jogo" à esquerda, "Sessão" e "Privacidade" à direita.
+	local arranged
+	local function arrange()
+		local two=touch and root.AbsoluteSize.X>=430
+		if arranged==two then return end
+		arranged=two
+		local y={0,0}
+		for i,block in ipairs(blocks) do
+			local side=two and i>1 and 2 or 1
+			block.frame.Position=U(side==2 and .5 or 0,side==2 and 5 or 0,0,y[side])
+			block.frame.Size=U(two and .5 or 1,two and -5 or 0,0,block.height)
+			y[side]+=block.height+gap
+		end
+		if touch then
+			local height=math.max(y[1],y[2])-gap
+			column.Size=U(1,0,0,height)
+			root.Size=U(1,0,0,top+height)
+		end
+	end
+	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
+	arrange()
 
 	local prevN,prevAvailable,hover=nil,nil,false
 	local function styleBulk(t)
@@ -29027,13 +29128,12 @@ function G.mm2PredictionValue(value,default,minimum,maximum)
 end
 
 function G.mm2SheriffPreferences(source)
-	local out={shootMurder=false,shootPrediction=false,shootPredictionAmount=100,shootPredictionExtra=35,shootPredictionOwn=0,shootPredictionPing=100,shootPredictionVertical=100,knifePrediction=false,knifePredictionAmount=100,knifePredictionExtra=35,knifePredictionOwn=0,knifePredictionPing=100,knifePredictionVertical=100,silentPrediction=false,silentPredictionAmount=100,silentPredictionExtra=35,silentPredictionOwn=0,silentPredictionPing=100,silentPredictionVertical=100,silentAim=false,silentKnife=false,autoGetGun=false,autoFarm=false,touchFling=false,farmMode="fast",farmSpeed=22,farmUnderSpeed=22,farmTeleportPause=2,farmSnowcoin=true,farmSnowOnly=false,farmGingerbread=true,farmGingerOnly=false,farmAvoidMurder=false,farmAutoRejoin=false,farmPickGun=false,farmShootFull=false,farmKillAll=false,farmReset=false,buttonPos=nil}
+	local out={shootMurder=false,shootPrediction=false,shootPredictionAmount=100,shootPredictionExtra=35,shootPredictionOwn=0,shootPredictionPing=100,shootPredictionVertical=100,knifePrediction=false,knifePredictionAmount=100,knifePredictionExtra=35,knifePredictionOwn=0,knifePredictionPing=100,knifePredictionVertical=100,silentPrediction=false,silentPredictionAmount=100,silentPredictionExtra=35,silentPredictionOwn=0,silentPredictionPing=100,silentPredictionVertical=100,silentAim=false,silentKnife=false,autoGetGun=false,autoFarm=false,touchFling=false,farmMode="fast",farmSpeed=22,farmUnderSpeed=22,farmSnowcoin=true,farmSnowOnly=false,farmGingerbread=true,farmGingerOnly=false,farmAvoidMurder=false,farmAutoRejoin=false,farmPickGun=false,farmShootFull=false,farmKillAll=false,farmReset=false,buttonPos=nil}
 	if type(source)~="table" then return out end
-	-- Cada modo do farm guarda o proprio valor: Fast e Under Map em studs/s (10-26), Teleport em segundos de pausa.
-	if source.farmMode=="teleport" or source.farmMode=="under" then out.farmMode=source.farmMode end
+	-- Cada modo do farm guarda a propria velocidade, em studs/s (10-26).
+	if source.farmMode=="under" then out.farmMode="under" end
 	out.farmSpeed=math.floor(G.mm2PredictionValue(source.farmSpeed,22,10,26)+0.5)
 	out.farmUnderSpeed=math.floor(G.mm2PredictionValue(source.farmUnderSpeed,22,10,26)+0.5)
-	out.farmTeleportPause=G.mm2PredictionValue(source.farmTeleportPause,2,1.5,3)
 	for _,key in ipairs({"farmSnowcoin","farmGingerbread"}) do out[key]=source[key]~=false end
 	for _,key in ipairs({"farmSnowOnly","farmGingerOnly","farmAvoidMurder","farmAutoRejoin","farmPickGun","farmShootFull","farmKillAll"}) do out[key]=source[key]==true end
 	out.farmReset=source.farmReset==true
@@ -29125,7 +29225,6 @@ local function writeSave(forceRuntimeSnapshot, runtimeOnly)
 			farmMode = Ext.mm2Sheriff.farmMode,
 			farmSpeed = G.mm2PredictionValue(Ext.mm2Sheriff.farmSpeed,22,10,26),
 			farmUnderSpeed = G.mm2PredictionValue(Ext.mm2Sheriff.farmUnderSpeed,22,10,26),
-			farmTeleportPause = G.mm2PredictionValue(Ext.mm2Sheriff.farmTeleportPause,2,1.5,3),
 			farmSnowcoin = Ext.mm2Sheriff.farmSnowcoin~=false,
 			farmSnowOnly = Ext.mm2Sheriff.farmSnowOnly==true,
 			farmGingerbread = Ext.mm2Sheriff.farmGingerbread~=false,
@@ -30271,6 +30370,7 @@ setOpen = function(v,fromFab)
 		Root.Visible = v
 		warn("[Silly Hub] Transição da janela: "..tostring(played))
 	end
+	if Env.touch and G.snapFab then G.snapFab(false, true) end
 end
 G.SetOpen = setOpen
 function G.minimizeNative()
@@ -30292,17 +30392,22 @@ track(GuiService.MenuOpened:Connect(function()
 	if G.isOpen or G.Boot.intro then G.minimizeNative() end
 end))
 
-local function snapFab(instant)
+local function snapFab(instant, keepPrefs)
 	local vp = viewportSize()
 	local sz = G.FAB_SIZES and G.FAB_SIZES[Prefs.fabSize] or Fab.Size.X.Offset
 	local p = Fab.Position
 	local px = p.X.Scale * vp.X + p.X.Offset
 	local py = p.Y.Scale * vp.Y + p.Y.Offset
-	local x = (px + sz / 2) < vp.X / 2 and 14 or (vp.X - sz - 14)
+	local left = (px + sz / 2) < vp.X / 2
+	local x = left and 14 or (vp.X - sz - 14)
+	-- Tela pequena: com a janela aberta, encosta metade na borda para não cobrir os controles.
+	if Env.touch and G.isOpen and (vp.X - G.WIN_W * G.FitScale.Scale) / 2 < sz + 10 then
+		x = left and -sz / 2 or vp.X - sz / 2
+	end
 	local reserve = Ext.freecamCaptureSession and Ext.freecamCaptureSession() and (math.max(44, sz - 6) + 9) or 0
 	local y = math.clamp(py, G.TopInset + 8, math.max(G.TopInset + 8, vp.Y - sz - 14 - reserve))
-	if not instant and G.Boot.ready then
-		G.tabPrefs.fabSide=x==14 and "left" or "right"
+	if not instant and not keepPrefs and G.Boot.ready then
+		G.tabPrefs.fabSide=left and "left" or "right"
 		G.tabPrefs.fabHeight=math.clamp((y+sz*.5)/math.max(vp.Y,1),0,1)
 		scheduleSave()
 	end
@@ -30312,6 +30417,7 @@ local function snapFab(instant)
 		tween(Fab, 0.30, { Position = UDim2.fromOffset(x, y) }, EASE.Sine)
 	end
 end
+G.snapFab = snapFab
 
 do
 	local button = make("TextButton", {Name="FreecamCinemaShot", Text="", AutoButtonColor=false,
@@ -30746,7 +30852,8 @@ G.onFirstVisit("config", function()
 		return order
 	end
 
-	local group = Ext.settingsGroup(body,nextOrder(),"Inicialização","home")
+	local left, right = Ext.touchColumns(body, nextOrder())
+	local group = Ext.settingsGroup(left,nextOrder(),"Inicialização","home")
 	G.ConfigRows.remember = SwitchRow(group, nextOrder(), {
 		title = "Lembrar minhas escolhas",
 		desc = Env.canSave and "Salva preferências automaticamente; recursos iniciam desligados."
@@ -30768,7 +30875,7 @@ G.onFirstVisit("config", function()
 			scheduleSave()
 		end,
 	})
-	group = Ext.settingsGroup(body,nextOrder(),"Preferências","sliders")
+	group = Ext.settingsGroup(right,nextOrder(),"Preferências","sliders")
 	local langRow = Row(group, nextOrder(), {
 		title = "Idioma",
 		desc = "Muda na próxima vez que você executar o script",
@@ -30809,7 +30916,7 @@ G.onFirstVisit("config", function()
 			scheduleSave()
 		end,
 	})
-	group = Ext.settingsGroup(body,nextOrder(),"Recursos experimentais","alert")
+	group = Ext.settingsGroup(left,nextOrder(),"Recursos experimentais","alert")
 	text({LayoutOrder=nextOrder(), Text=T("Risco de banimento. Use por conta e risco. Alterações podem causar travamentos e desconexões. Exibir não ativa nenhuma FFlag."),
 		Font=F.Semi, TextSize=12, TextColor3=C.Warn, TextWrapped=true, Size=UDim2.new(1,-8,0,0), AutomaticSize=Enum.AutomaticSize.Y, Parent=group})
 	G.ConfigRows.experimental = SwitchRow(group,nextOrder(),{
@@ -30849,7 +30956,8 @@ G.onFirstVisit("compat", function()
 	local A = TABS[G.TI.config].accent
 	local order = 0
 	local function nextOrder() order += 1; return order end
-	local group = Ext.settingsGroup(body,nextOrder(),"Ambiente de execução","code")
+	local left, right = Ext.touchColumns(body, nextOrder())
+	local group = Ext.settingsGroup(left,nextOrder(),"Ambiente de execução","code")
 	local function infoRow(title, desc, ok, label, compactDesc)
 		local r = Row(group, nextOrder(), {
 			title = title, desc = Env.touch and compactDesc or desc, accent = A,
@@ -30880,7 +30988,7 @@ G.onFirstVisit("compat", function()
 	text({LayoutOrder=nextOrder(),Text="Funções detectadas neste ambiente. O suporte pode variar por ajuste.",
 		TextSize=12,TextColor3=C.Sub,TextWrapped=true,Size=UDim2.new(1,0,0,Env.touch and 36 or 32),Parent=resources})
 
-	group = Ext.settingsGroup(body,nextOrder(),"Relatório de erros","code")
+	group = Ext.settingsGroup(right,nextOrder(),"Relatório de erros","code")
 	local repRow = Row(group, nextOrder(), { title = "Relatório técnico", desc = "Copie os recursos detectados e as falhas registradas.", accent = A, rightWidth = 130, pressable = false })
 	Button(repRow.frame, { text = "Copiar", style = "tinted", accent = A, size = UDim2.fromOffset(100, Env.touch and 42 or 34), anchor = Vector2.new(1, 0.5), position = UDim2.new(1, -16, 0.5, 0) }).Activated:Connect(function()
 		local lines = { "Silly Hub v" .. VERSION .. " · " .. tostring(Env.executor or "?") .. " · place " .. tostring(game.PlaceId) }
@@ -30949,7 +31057,8 @@ G.onFirstVisit("system", function()
 	local A = TABS[G.TI.config].accent
 	local order = 0
 	local function nextOrder() order += 1; return order end
-	local group = Ext.settingsGroup(body,nextOrder(),"Silly Hub","alert")
+	local left, right = Ext.touchColumns(body, nextOrder())
+	local group = Ext.settingsGroup(left,nextOrder(),"Silly Hub","alert")
 	local versionRow = Row(group, nextOrder(), {
 		title="Versão atual", desc="Silly Hub", accent=A, rightWidth=150, pressable=false,
 	})
@@ -30973,7 +31082,7 @@ G.onFirstVisit("system", function()
 			Ext.openChangelog()
 		end
 	end)
-	group = Ext.settingsGroup(body,nextOrder(),"Manutenção","sliders")
+	group = Ext.settingsGroup(right,nextOrder(),"Manutenção","sliders")
 	local resetRow = Row(group, nextOrder(), {
 		title = "Restaurar tudo",
 		desc = "Desliga presets, ajustes, farm, visual e proteções",
@@ -31155,7 +31264,7 @@ local function refreshBadges()
 		if Active[opt.id] then
 			if opt.cat == "SKIN" then
 				nOutfit += 1
-			elseif opt.cat == "CÂMERA" or opt.cat == "JOGADORES" then
+			elseif opt.cat == "JOGADORES" then
 				nExp += 1
 			else
 				nVis += 1
@@ -35091,7 +35200,7 @@ G.onFirstVisit("murder", function()
 		G.spawn(function()
 			local function valid()
 				local hum=char:FindFirstChildOfClass("Humanoid")
-				return not Destroyed and (sheriffState.shootMurder==true or sheriffState.farmShotRequested==true) and LocalPlayer.Character==char and hum and hum.Health>0
+				return not Destroyed and sheriffState.shootMurder==true and LocalPlayer.Character==char and hum and hum.Health>0
 			end
 			local t0=os.clock()
 			while valid() and tool.Parent~=char and os.clock()-t0<1.5 do task.wait(0.05) end
@@ -36016,14 +36125,13 @@ G.onFirstVisit("murder", function()
 
 		sheriffState.farmSpeed=clampSpeed(sheriffState.farmSpeed)
 		sheriffState.farmUnderSpeed=clampSpeed(sheriffState.farmUnderSpeed)
-		sheriffState.farmTeleportPause=G.mm2PredictionValue(sheriffState.farmTeleportPause,2,1.5,3)
-		if sheriffState.farmMode~="teleport" and sheriffState.farmMode~="under" then sheriffState.farmMode="fast" end
+		if sheriffState.farmMode~="under" then sheriffState.farmMode="fast" end
 		sheriffState.farmSnowcoin=sheriffState.farmSnowcoin~=false
 		sheriffState.farmGingerbread=sheriffState.farmGingerbread~=false
 		sheriffState.farmReset=sheriffState.farmReset==true
 		sheriffState.farmKillAll=sheriffState.farmKillAll==true
 		-- Opcoes retiradas do Farm; descartadas para nao voltarem ao salvamento.
-		for _,key in ipairs({"farmFastSpeed","farmTeleportSpeed","farmGoal","farmTime","farmAutoStop","farmStopDeath","farmPauseRespawn","farmHumanize"}) do sheriffState[key]=nil end
+		for _,key in ipairs({"farmFastSpeed","farmTeleportSpeed","farmTeleportPause","farmGoal","farmTime","farmAutoStop","farmStopDeath","farmPauseRespawn","farmHumanize"}) do sheriffState[key]=nil end
 		-- Estruturas do MM2 usadas aqui, observadas em scripts publicos (nao medidas nesta build):
 		-- CoinContainer > Coin_Server (CoinVisual/TouchInterest), atributo CoinID na moeda,
 		-- Remotes.Gameplay.CoinCollected(tipo, atual, maximo) e MainGUI ... CoinBags.Container.<tipo>.Full.
@@ -36034,7 +36142,7 @@ G.onFirstVisit("murder", function()
 		local farm={visited=setmetatable({},{__mode="k"}),busy=false,serial=0,connections={},
 			container=nil,containers=nil,lastSearch=-math.huge,lastContainer=nil,
 			awaitNextRound=false,roundDeadChar=nil,roundKnown=nil,roundMapRemoved=false,roundPollAt=nil,
-			bag={types={},full={}},bagFull=false,guiFull=false,collision=setmetatable({},{__mode="k"}),states=nil,sessionCoins=0,onTimeTotal=0}
+			bag={types={},full={}},bagFull=false,collision=setmetatable({},{__mode="k"}),states=nil,sessionCoins=0,onTimeTotal=0}
 		function farm.disconnect(conn)
 			if conn then conn:Disconnect(); Connections[conn]=nil; farm.connections[conn]=nil end
 		end
@@ -36255,7 +36363,6 @@ G.onFirstVisit("murder", function()
 		function farm.stopMotion()
 			farm.clearMotion()
 			farm.dropUnder(true)
-			farm.leaveTeleport()
 			stopNoclip()
 			restoreStates()
 		end
@@ -36290,7 +36397,8 @@ G.onFirstVisit("murder", function()
 		farm.underDepth=2 -- studs entre a superficie do piso e o centro do avatar deitado
 		farm.underMaxDrop=4 -- o piso de uma moeda nunca e procurado alem disso: evita o andar de baixo
 		farm.rivalSpeed=20 -- studs/s supostos para outro jogador ao disputar uma moeda
-		function farm.floorBelow(origin,length)
+		-- Raio que so enxerga o mapa: ignora jogadores e moedas.
+		function farm.mapRay(origin,delta)
 			local skip={}
 			for _,plr in ipairs(Players:GetPlayers()) do if plr.Character then skip[#skip+1]=plr.Character end end
 			local container=farm.container or farm.lastContainer
@@ -36299,7 +36407,10 @@ G.onFirstVisit("murder", function()
 			params.FilterType=Enum.RaycastFilterType.Exclude
 			params.FilterDescendantsInstances=skip
 			params.RespectCanCollide=true
-			local hit=Workspace:Raycast(origin,Vector3.new(0,-length,0),params)
+			return Workspace:Raycast(origin,delta,params)
+		end
+		function farm.floorBelow(origin,length)
+			local hit=farm.mapRay(origin,Vector3.new(0,-length,0))
 			return hit and hit.Position.Y or nil
 		end
 		function farm.underPoint(pos)
@@ -36400,141 +36511,10 @@ G.onFirstVisit("murder", function()
 			farm.busy=true
 			return true
 		end
-		-- ===== Modo Teleport: descansa no lobby, busca uma moeda, volta e pausa. =====
-		function farm.leaveTeleport()
-			local tp=farm.tp
-			farm.tp=nil
-			if not tp or farm.awaitNextRound or LocalPlayer.Character~=tp.char or not tp.root.Parent or tp.hum.Health<=0
-				or not tp.container:IsDescendantOf(Workspace) then return end
-			-- Partida ainda em andamento: devolve ao mapa para outro modo (ou o jogador) seguir de la.
-			pcall(function()
-				tp.root.CFrame=tp.origin
-				tp.root.AssemblyLinearVelocity=Vector3.zero
-				tp.root.AssemblyAngularVelocity=Vector3.zero
-			end)
-			farm.lastPos=tp.root.Position
-		end
-		-- Comeco gradual: as cinco primeiras viagens de cada partida pausam mais, caindo ate o valor do
-		-- slider. Valores escolhidos pelos testes do usuario, nao medidos no jogo.
-		-- near*: a cada nearEvery viagens, aproveita nearExtra moeda vizinha (studs), andando a hopSpeed studs/s.
-		farm.tpTune={warmup={1.5,1.1,0.7,0.4,0.2},warmupMax=3,nearEvery=5,nearRadius=15,nearHeight=6,nearExtra=1,hopSpeed=24}
-		function farm.scheduleTrip(tp)
-			local target=sheriffState.farmTeleportPause
-			local pause=math.min(farm.tpTune.warmupMax,target+(farm.tpTune.warmup[tp.trips+1] or 0))
-			farm.tpTrips,farm.tpPause=tp.trips,pause
-			farm.nextAt=os.clock()+pause
-		end
-		function farm.nearCoin(container,pos,now)
-			local nearest,distance
-			for _,coin in ipairs(container:GetChildren()) do
-				local visited=farm.visited[coin]
-				local part=not (type(visited)=="number" and now<visited) and farm.coinPart(coin)
-				if part and farm.coinAllowed(coin,false) then
-					local delta=part.Position-pos
-					local d=delta.Magnitude
-					if d<=farm.tpTune.nearRadius and math.abs(delta.Y)<=farm.tpTune.nearHeight and (not distance or d<distance)
-						and farm.murderRouteClear(pos,part.Position,now) then nearest,distance=coin,d end
-				end
-			end
-			return nearest
-		end
-		function farm.armTeleport(char,hum,root,container)
-			local rest=farm.lobbyCFrame()
-			if not rest then
-				rest=root.CFrame
-				if not farm.tpNoLobbyWarned then
-					farm.tpNoLobbyWarned=true
-					pcall(toast,"Farm Teleport: spawn do lobby não encontrado; descansando no ponto atual.",C.Warn)
-				end
-			end
-			farm.tp={char=char,hum=hum,root=root,container=container,origin=root.CFrame,rest=rest,last=root.Position,trips=0}
-			pcall(function()
-				root.CFrame=rest
-				root.AssemblyLinearVelocity=Vector3.zero
-				root.AssemblyAngularVelocity=Vector3.zero
-			end)
-			farm.lastPos=root.Position
-			farm.scheduleTrip(farm.tp)
-		end
-		-- Seis falhas seguidas = o servidor nao esta creditando (ou a partida ja acabou): espera a proxima.
-		function farm.teleportFailed()
-			farm.tpFails=(farm.tpFails or 0)+1
-			if farm.tpFails<6 then return false end
-			farm.tpFails=0; farm.tp=nil
-			pcall(toast,"Farm Teleport: moedas não creditadas; aguardando a próxima partida.",C.Warn)
-			farm.pauseUntilNextRound(nil)
-			return true
-		end
-		function farm.teleportCoin(char,hum,root,part,coin)
-			local tp=farm.tp
-			if not tp or root.Anchored then return end
-			local pos=part.Position
-			local taken=0
-			farm.busy=true
-			farm.enableNoclip(char)
-			guardStates(hum)
-			-- Encosta numa moeda e espera o jogo consumi-la. A primeira e direta; as vizinhas, deslizando.
-			local function collect(item,limit)
-				local deadline,lastTouch=os.clock()+limit,-math.huge
-				local last=os.clock()
-				while farm.tp==tp and not Destroyed and sheriffState.autoFarm and os.clock()<deadline do
-					if LocalPlayer.Character~=char or not root.Parent or hum.Health<=0 then return false end
-					local visible=farm.coinPart(item)
-					if not visible then return true end
-					local now=os.clock()
-					if not farm.murderRouteClear(pos,visible.Position,now) then return false end
-					local delta=visible.Position-pos
-					local distance,hop=delta.Magnitude,farm.tpTune.hopSpeed*math.min(now-last,0.1)
-					last=now
-					pos=distance<=hop and visible.Position or pos+delta/distance*hop
-					root.CFrame=CFrame.new(pos)*tp.origin.Rotation
-					root.AssemblyLinearVelocity=Vector3.zero
-					root.AssemblyAngularVelocity=Vector3.zero
-					if distance<=hop+1 and now-lastTouch>=0.08 and type(firetouchinterest)=="function" then
-						lastTouch=now
-						pcall(function() firetouchinterest(root,visible,0); firetouchinterest(root,visible,1) end)
-					end
-					RunService.Heartbeat:Wait()
-				end
-				return farm.bagFull==true and farm.coinPart(item)==nil -- a moeda que encheu a bolsa tambem conta
-			end
-			pcall(function()
-				local item=coin
-				local extra=(tp.trips+1)%farm.tpTune.nearEvery==0 and farm.tpTune.nearExtra or 0
-				while item do
-					-- A vizinha ganha o tempo da caminhada alem do tempo de coleta.
-					local got=collect(item,taken==0 and 0.8 or farm.tpTune.nearRadius/farm.tpTune.hopSpeed+0.6)
-					farm.visited[item]=os.clock()+(got and 1 or 8)
-					if not got then break end
-					taken=taken+1
-					farm.sessionCoins=(farm.sessionCoins or 0)+1
-					if taken>extra or farm.tp~=tp then break end
-					item=farm.nearCoin(tp.container,pos,os.clock())
-				end
-			end)
-			farm.busy=false
-			-- Modo trocado, farm desligado ou morte no meio da viagem: quem encerrou ja cuidou da posicao.
-			if farm.tp~=tp then return end
-			if LocalPlayer.Character==char and root.Parent then
-				pcall(function()
-					root.CFrame=tp.rest
-					root.AssemblyLinearVelocity=Vector3.zero
-					root.AssemblyAngularVelocity=Vector3.zero
-				end)
-				farm.lastPos=root.Position
-			end
-			stopNoclip(); restoreStates()
-			tp.last=pos
-			tp.trips=tp.trips+1
-			farm.scheduleTrip(tp)
-			if taken>0 then farm.tpFails=0
-			else farm.teleportFailed() end
-		end
 		function farm.resetBag()
-			farm.tpFails=0
 			farm.bag={types={},full={}}
-			farm.bagFull=false; farm.guiFull=false; farm.idsMatch=nil
-			farm.resetAt=nil; farm.resetAttempts=nil; farm.nextResetRetry=nil; farm.resetGiveUp=nil
+			farm.bagFull=false; farm.idsMatch=nil
+			farm.resetAt=nil; farm.resetAttempts=nil; farm.nextResetRetry=nil
 			farm.lobbyTarget=nil; farm.returnAttempts=nil; farm.nextReturnCheck=nil
 			farm.nextAt=nil
 			table.clear(farm.visited)
@@ -36552,7 +36532,6 @@ G.onFirstVisit("murder", function()
 			farm.remote,farm.remoteConn,farm.deathConn,farm.humConn=nil,nil,nil,nil
 			farm.removing,farm.killing,farm.shooting=nil,nil,nil
 			farm.guiRoot=nil; farm.container=nil; farm.containers=nil; farm.lastContainer=nil; farm.roundContainer=nil
-			sheriffState.farmShotRequested=nil
 			farm.resetBag()
 		end
 		-- So o jogador desliga o Auto Farm; morte, bolsa cheia e erros apenas pausam.
@@ -37055,12 +37034,12 @@ G.onFirstVisit("murder", function()
 			pcall(function() root.CFrame=lobby; root.AssemblyLinearVelocity=Vector3.zero end)
 		end
 		-- Depois das acoes de combate: Reset (aguarda a morte no step) ou Voltar ao lobby.
-		function farm.finishRound(wait)
+		function farm.finishRound()
 			if Destroyed or not sheriffState.autoFarm or farm.awaitNextRound then return end
 			local char,_,root=farm.live()
 			if not char then farm.pauseUntilNextRound(nil); return end
 			if sheriffState.farmReset then
-				farm.resetAt=os.clock()+(wait or 0); farm.resetAttempts=0; farm.nextResetRetry=farm.resetAt
+				farm.resetAt=os.clock(); farm.resetAttempts=0; farm.nextResetRetry=farm.resetAt
 				farm.resetChar=char
 			else
 				farm.goLobby(root)
@@ -37073,7 +37052,7 @@ G.onFirstVisit("murder", function()
 		function farm.killAll()
 			if farm.killing then return end
 			local char,hum,root=farm.live()
-			if not char then farm.finishRound(0); return end
+			if not char then farm.finishRound(); return end
 			farm.killing=true
 			local serial=farm.serial
 			G.spawn(function()
@@ -37152,24 +37131,61 @@ G.onFirstVisit("murder", function()
 				if not ok then warn("[SillyHub / Farm] Kill All: "..tostring(err)) end
 				farm.killing=nil
 				if Destroyed or farm.serial~=serial or not sheriffState.autoFarm or farm.awaitNextRound then return end
-				-- Rodada nao terminou (jogadores restantes fora de alcance): segue para Reset/Voltar.
-				farm.finishRound(0)
+				-- O Murderer fica vivo no mapa: morrer ou sair agora entregaria a partida.
+				farm.pauseUntilNextRound(nil)
 			end)
 		end
-		-- Shoot Murderer on full bag: garante o abate ANTES do Reset, sem conflito. 1a tentativa com a
-		-- origem "colada" no Murderer (ignora parede se o servidor confiar na origem do cliente); se ele
-		-- sobreviver, teleporta para linha de visao real e atira ponto-blank. Prediction igual ao Silent
-		-- Aim para alvo em movimento/ping. So depois do abate (ou do limite de 6s) chama o Reset/Voltar.
-		function farm.shootMurdererFull(afterWait)
+		-- Shoot Murderer on full bag: abate ANTES do Reset/Voltar. Cada tiro e uma visita curta: espera a
+		-- Gun pronta no proprio lugar, teleporta para tras do Murderer, da um tempo para o servidor
+		-- receber a posicao nova, atira uma vez e volta. Tempos escolhidos pelo hub, nao medidos no jogo.
+		-- stand: studs ate o alvo; settle: s parado la antes do tiro; linger: s la depois do tiro;
+		-- reload: s ate a proxima visita quando o jogo nao desliga tool.Enabled durante a recarga.
+		farm.shotTune={stand=9,settle=0.2,linger=0.1,reload=2.5,limit=25}
+		-- Atras do Murderer, na linha em que ele anda: o tiro acompanha o trajeto dele. Com parede no
+		-- caminho, tenta os lados; encurralado, encosta.
+		function farm.shotOffset(mroot)
+			local move,look=mroot.AssemblyLinearVelocity,mroot.CFrame.LookVector
+			local ahead=Vector3.new(move.X,0,move.Z)
+			if ahead.Magnitude<2 then ahead=Vector3.new(look.X,0,look.Z) end
+			if ahead.Magnitude<0.05 then ahead=Vector3.new(0,0,1) end
+			local back=ahead.Unit*-farm.shotTune.stand
+			for _,angle in ipairs({0,30,-30,60,-60,100,-100,180}) do
+				local offset=CFrame.Angles(0,math.rad(angle),0)*back
+				if not farm.mapRay(mroot.Position,offset) then return offset end
+			end
+			return back/3
+		end
+		function farm.shotLead(mroot,mchar,char)
+			local pos=mroot.Position
+			local predicted=shotUtil.predict(mroot,mchar,char,pos)
+			local gap=(predicted-pos).Magnitude
+			if gap>0.01 and gap<200 then return predicted end
+			local ok,ping=pcall(LocalPlayer.GetNetworkPing,LocalPlayer)
+			if not ok or type(ping)~="number" or ping~=ping then return pos end
+			local move=mroot.AssemblyLinearVelocity
+			return pos+Vector3.new(move.X,0,move.Z)*math.clamp(ping,0,0.4)
+		end
+		function farm.shootMurdererFull()
 			if farm.shooting then return end
 			local char,hum,root=farm.live()
-			if not char then farm.finishRound(afterWait or 0); return end
+			if not char then farm.finishRound(); return end
 			farm.shooting=true
 			local serial=farm.serial
 			G.spawn(function()
+				local tune=farm.shotTune
+				local home,away=root.CFrame,false
 				local function valid()
 					return not Destroyed and sheriffState.autoFarm==true and farm.serial==serial and not farm.awaitNextRound
 						and LocalPlayer.Character==char and hum.Parent~=nil and hum.Health>0 and root.Parent~=nil
+				end
+				local function put(frame)
+					root.CFrame=frame
+					root.AssemblyLinearVelocity=Vector3.zero
+					root.AssemblyAngularVelocity=Vector3.zero
+				end
+				local function goHome()
+					if away and root.Parent and LocalPlayer.Character==char then pcall(put,home) end
+					away=false
 				end
 				local function gunTool()
 					local tool=char:FindFirstChild("Gun")
@@ -37182,106 +37198,86 @@ G.onFirstVisit("murder", function()
 						return tool
 					end
 				end
+				-- Segura o avatar na posicao de tiro. Devolve a mira, ou nil se o alvo sumiu, eu morri ou o
+				-- servidor puxou o avatar de volta (atirar dali seria errar de longe).
+				local function hold(mroot,mchar,offset,seconds)
+					local untilAt,last=os.clock()+seconds,nil
+					while valid() and mroot.Parent do
+						if last and (root.Position-last).Magnitude>20 then return nil end
+						last=mroot.Position+offset
+						put(CFrame.lookAt(last,mroot.Position))
+						local aim=farm.shotLead(mroot,mchar,char)
+						if os.clock()>=untilAt then return aim end
+						RunService.Heartbeat:Wait()
+					end
+				end
+				local function fire(remote,aim)
+					if not remote:IsA("RemoteEvent") then
+						-- InvokeServer espera a resposta: em outra tarefa, para nao prender o avatar la.
+						G.spawn(function() pcall(function() remote:InvokeServer(1,aim,SHOOT_TOKEN) end) end)
+						return
+					end
+					local att=root:FindFirstChild("GunRaycastAttachment")
+					local origin=att and att:IsA("Attachment") and att.WorldCFrame or root.CFrame
+					shotUtil.directShots=shotUtil.directShots or setmetatable({},{__mode="k"})
+					local thread=coroutine.running()
+					shotUtil.directShots[thread]=true
+					pcall(function() remote:FireServer(origin,CFrame.new(aim)) end)
+					shotUtil.directShots[thread]=nil
+				end
 				local ok,err=pcall(function()
-					local deadline=os.clock()+6
-					-- Resolve a Gun e o remote UMA vez (equipar + achar o RemoteEvent/Function); a
-					-- re-resolucao por iteracao era parte do atraso que deixava o Murderer matar antes.
-					local tool=gunTool()
-					if not tool then return end
-					local t0=os.clock()
-					while valid() and tool.Parent~=char and os.clock()-t0<1 do task.wait(0.05) end
-					local remote
-					t0=os.clock()
-					repeat remote=getGunRemote(tool); if not remote then task.wait(0.05) end until remote or os.clock()-t0>1 or not valid()
-					if not (remote and valid()) then return end
-					local isEvent=remote:IsA("RemoteEvent")
-					local origin0=root.CFrame
-					local teleported=false
-					local shots=0
-					-- Dispara no ritmo maximo da Gun (so quando tool.Enabled), re-fixando o avatar a cada
-					-- quadro quando teleporta -- acaba com o repique de "fixar uma vez e esperar" e com o
-					-- atraso de 0,35 s entre tiros. O silent aim, se ligado, reescreve a mira pelo hook
-					-- __namecall (origem minha + alvo do silent): compativel, nao e burlado.
+					local deadline,readyAt=os.clock()+tune.limit,0
+					local gated=false -- o jogo desliga tool.Enabled enquanto a Gun recarrega?
 					while valid() and os.clock()<deadline do
 						local mroot,mchar=findMurderer()
 						if not mroot then pcall(refreshShotData); mroot,mchar=findMurderer() end
 						if not mroot then break end -- Murderer morto ou fora de jogo: sucesso.
-						tool=gunTool()
+						local tool=gunTool()
 						if not tool then break end
-						local mpos=mroot.Position
-						local flat=Vector3.new(root.Position.X-mpos.X,0,root.Position.Z-mpos.Z)
-						if flat.Magnitude<0.5 then local lv=mroot.CFrame.LookVector; flat=Vector3.new(lv.X,0,lv.Z) end
-						if flat.Magnitude<0.5 then flat=Vector3.new(1,0,0) end
-						local dir=flat.Unit
-						local pos=mpos
-						local predicted=shotUtil.predict(mroot,mchar,char,mpos)
-						if predicted and (predicted-mpos).Magnitude<200 then pos=predicted end
-						local origin
-						if isEvent and not teleported and shots<4 then
-							-- Sem teleporte: origem colada no alvo (atravessa parede se o servidor confiar na origem).
-							origin=CFrame.lookAt(mpos-dir*6,mpos)
-						else
-							-- Linha de visao real, RE-FIXADA a cada quadro (estavel, sem repique) enquanto atira.
-							teleported=true
-							local standAt=mpos+dir*9
-							pcall(function()
-								root.CFrame=CFrame.lookAt(standAt,Vector3.new(mpos.X,standAt.Y,mpos.Z))
-								root.AssemblyLinearVelocity=Vector3.zero
-								root.AssemblyAngularVelocity=Vector3.zero
-							end)
-							local pr=char:FindFirstChild("HumanoidRootPart")
-							local att=pr and pr:FindFirstChild("GunRaycastAttachment")
-							origin=att and att:IsA("Attachment") and att.WorldCFrame or (pr and pr.CFrame) or CFrame.new(standAt)
-						end
-						if tool.Enabled then
-							pcall(function()
-								if isEvent then remote:FireServer(origin,CFrame.new(pos))
-								else remote:InvokeServer(1,pos,SHOOT_TOKEN) end
-							end)
-							shots=shots+1
+						if not tool.Enabled then gated=true end
+						local remote=tool.Parent==char and tool.Enabled and os.clock()>=readyAt and getGunRemote(tool)
+						if remote then
+							local offset=farm.shotOffset(mroot)
+							away=true
+							local aim=hold(mroot,mchar,offset,tune.settle)
+							if aim and tool.Parent==char and tool.Enabled then
+								fire(remote,aim)
+								hold(mroot,mchar,offset,tune.linger)
+								if not tool.Enabled then gated=true end
+								readyAt=os.clock()+(gated and SHOOT_COOLDOWN or tune.reload)
+							else readyAt=os.clock()+SHOOT_COOLDOWN end
+							goHome()
 						end
 						RunService.Heartbeat:Wait()
 					end
-					-- Volta ao ponto onde estava, firme (sem repique), se chegou a teleportar.
-					if teleported and root.Parent and LocalPlayer.Character==char then
-						pcall(function()
-							root.CFrame=origin0
-							root.AssemblyLinearVelocity=Vector3.zero
-							root.AssemblyAngularVelocity=Vector3.zero
-						end)
-					end
-					-- Recuperacao pos-teleporte: se o anti-cheat do servidor deixou o avatar em
-					-- PlatformStand/ragdoll (vira "sem movimento"), solta no cliente por alguns
-					-- quadros. Se o servidor reforcar o estado, so o rejoin resolve.
-					if teleported then
-						for _=1,10 do
-							if Destroyed or LocalPlayer.Character~=char or not hum.Parent or hum.Health<=0 then break end
-							if hum.PlatformStand or hum.Sit then
-								pcall(function() hum.Sit=false; hum.PlatformStand=false; hum:ChangeState(Enum.HumanoidStateType.GettingUp) end)
-							end
-							RunService.Heartbeat:Wait()
-						end
-					end
 				end)
+				goHome()
 				if not ok then warn("[SillyHub / Farm] Shoot Murderer: "..tostring(err)) end
+				-- Se o servidor deixou o avatar em PlatformStand/sentado depois do teleporte, solta no cliente.
+				for _=1,10 do
+					if not valid() then break end
+					if hum.PlatformStand or hum.Sit then
+						pcall(function() hum.Sit=false; hum.PlatformStand=false; hum:ChangeState(Enum.HumanoidStateType.GettingUp) end)
+					end
+					RunService.Heartbeat:Wait()
+				end
 				farm.shooting=nil
 				if Destroyed or farm.serial~=serial or not sheriffState.autoFarm or farm.awaitNextRound then return end
-				farm.finishRound(afterWait or 0)
+				farm.finishRound()
 			end)
 		end
 		function farm.onBagFull()
 			if Destroyed or farm.awaitNextRound or farm.bagFull or not sheriffState.autoFarm then return end
 			farm.bagFull=true
-			farm.tp=nil -- no Teleport o avatar ja esta no lobby: segue dali, sem voltar ao mapa
 			farm.stopMotion()
 			if not farm.live() then farm.pauseUntilNextRound(nil); return end
 			if sheriffState.farmShootFull==true and hasToolNamed(LocalPlayer,"Gun") then
-				farm.shootMurdererFull(0); return
+				farm.shootMurdererFull(); return
 			end
 			if sheriffState.farmKillAll==true and hasToolNamed(LocalPlayer,"Knife") then
 				farm.killAll(); return
 			end
-			farm.finishRound(0)
+			farm.finishRound()
 		end
 		function farm.observeType(kind,current,capacity)
 			if farm.awaitNextRound or type(current)~="number" or current~=current or current<0 or current>1000 then return end
@@ -37291,7 +37287,6 @@ G.onFirstVisit("murder", function()
 			if type(capacity)~="number" or capacity~=capacity or capacity<1 or capacity>1000 then capacity=prev and prev.capacity or nil end
 			bag.types[kind]={current=current,capacity=capacity}
 			bag.full[kind]=(capacity~=nil and current>=capacity) or nil
-			farm.remoteSeen=os.clock()
 		end
 		function farm.bindRemote(now)
 			if farm.remote and farm.remote.Parent and farm.remoteConn then return end
@@ -37332,7 +37327,6 @@ G.onFirstVisit("murder", function()
 			-- Logo apos a partida comecar o GUI ainda pode mostrar a bolsa anterior.
 			if now-(farm.roundSince or -math.huge)<3 then return end
 			local holder=farm.guiRoot:FindFirstChild("Container") or farm.guiRoot
-			local anyFull=false
 			for _,frame in ipairs(holder:GetChildren()) do
 				if frame:IsA("GuiObject") and farm.guiVisible(frame) then
 					local icon=frame:FindFirstChild("Full",true) or frame:FindFirstChild("FullBagIcon",true)
@@ -37340,7 +37334,6 @@ G.onFirstVisit("murder", function()
 						local label=frame:FindFirstChild("Coins",true)
 						local count=label and (label:IsA("TextLabel") or label:IsA("TextButton")) and tonumber(label.Text:match("%d+")) or nil
 						if count==nil or count>0 then
-							anyFull=true
 							local name=frame.Name
 							-- Sem CoinCollected nesta sessao, o GUI informa o tipo e a lotacao.
 							if not farm.bag.types[name] then farm.bag.types[name]={current=count,capacity=count} end
@@ -37349,7 +37342,6 @@ G.onFirstVisit("murder", function()
 					end
 				end
 			end
-			farm.guiFull=anyFull
 		end
 		-- Bolsa cheia quando algum tipo encheu e nao resta moeda permitida de tipo nao cheio.
 		function farm.checkFull(container)
@@ -37467,8 +37459,8 @@ G.onFirstVisit("murder", function()
 			farm.enableNoclip(char)
 			guardStates(hum)
 			local origin=root.CFrame
-			local under,tp=farm.under,farm.tp
-			local function sameMode() return farm.under==under and farm.tp==tp end
+			local under=farm.under
+			local function sameMode() return farm.under==under end
 			if under then under.suspended=true end
 			farm.busy=true
 			local got=false
@@ -37502,8 +37494,6 @@ G.onFirstVisit("murder", function()
 			if under then under.suspended=nil end
 			farm.visited[drop]=os.clock()+(got and 6 or 2.5)
 			farm.clearMotion()
-			-- No lobby a colisao precisa voltar, senao o avatar atravessa o piso durante a pausa.
-			if farm.tp then stopNoclip(); restoreStates() end
 			farm.nextAt=os.clock()+0.05
 			return true
 		end
@@ -37519,16 +37509,8 @@ G.onFirstVisit("murder", function()
 			-- Teleporte externo (inicio de rodada / respawn): o avatar salta de posicao. Assenta
 			-- antes de voltar a mover, senao o tween parte de um ponto transitorio e lanca pra longe.
 			local rootPos=root.Position
-			if farm.lastPos and (rootPos-farm.lastPos).Magnitude>(farm.tp and 20 or 50) then
-				local resting=farm.tp~=nil
-				farm.tp=nil -- a posicao agora e do servidor: nao levar o avatar de volta
+			if farm.lastPos and (rootPos-farm.lastPos).Magnitude>50 then
 				farm.stopMotion(); farm.charReadyAt=now+0.5
-				if resting then
-					farm.lastPos=rootPos
-					-- Reposicionado dentro do lobby = partida encerrada; fora dele = retorno recusado.
-					if farm.inLobby(root) then farm.pauseUntilNextRound(nil); return end
-					if farm.teleportFailed() then return end
-				end
 			end
 			farm.lastPos=rootPos
 			if farm.charReadyAt and now<farm.charReadyAt then return end
@@ -37545,7 +37527,7 @@ G.onFirstVisit("murder", function()
 			if not farm.motion or not container or not container:IsDescendantOf(Workspace) then container=farm.getContainer(now,true) end
 			if container and container~=farm.lastContainer then
 				-- Mapa novo sem passar pela pausa (fim de partida sem morte): bolsa nova.
-				if farm.lastContainer then farm.tp=nil; farm.stopMotion(); farm.resetBag(); farm.roundSince=now end
+				if farm.lastContainer then farm.stopMotion(); farm.resetBag(); farm.roundSince=now end
 				farm.lastContainer=container
 			end
 			if now-(farm.lastGuiPoll or -math.huge)>=0.2 then
@@ -37569,17 +37551,13 @@ G.onFirstVisit("murder", function()
 				end
 				return
 			end
-			if farm.tp and not farm.tp.container:IsDescendantOf(Workspace) then farm.tp=nil end
-			if farm.tp then
-				-- Descansando no lobby com a partida em andamento: sem moeda visivel, so espera.
-				if not container then return end
-			elseif not container or farm.inLobby(root) or not farm.nearRoundCoins(root,container) then
+			if not container or farm.inLobby(root) or not farm.nearRoundCoins(root,container) then
 				-- Under Map: enquanto o mapa existir, espera novas moedas escondido.
 				if farm.roundContainer and farm.roundContainer:IsDescendantOf(Workspace) then farm.softStop() else farm.stopMotion() end
 				return
 			end
 			farm.roundContainer=container
-			if sheriffState.farmAvoidMurder and not farm.tp then
+			if sheriffState.farmAvoidMurder then
 				local enemyPos,distance,identified=farm.murderNearest(root.Position,now)
 				if not identified then farm.softStop(); return end
 				if enemyPos and distance<MURDER_ESCAPE_DISTANCE then
@@ -37591,7 +37569,6 @@ G.onFirstVisit("murder", function()
 			end
 			if farm.updateMotion(now) or not sheriffState.autoFarm then return end
 			if farm.nextAt and now<farm.nextAt then return end
-			if sheriffState.farmMode=="teleport" and not farm.tp then farm.armTeleport(char,hum,root,container); return end
 			local under=sheriffState.farmMode=="under"
 			-- Muitas tentativas seguidas sem nenhuma moeda: sobe ao piso e recomeca dali.
 			if under and farm.under and farm.under.tries>=12 and now-farm.under.lastCoin>15 then
@@ -37602,7 +37579,7 @@ G.onFirstVisit("murder", function()
 			local gunPart=dropped and farm.gunPart(dropped)
 			if gunPart and farm.grabGun(char,hum,root,gunPart,dropped,now) then return end
 			local nearest,part,dist
-			local from=farm.tp and farm.tp.last or root.Position
+			local from=root.Position
 			local rivals={}
 			if under then
 				for _,plr in ipairs(Players:GetPlayers()) do
@@ -37618,7 +37595,7 @@ G.onFirstVisit("murder", function()
 					local candidate=farm.coinPart(coin)
 					local cp=candidate and candidate.Position
 					-- So considera moeda com posicao finita e dentro do alcance: sem coordenada fantasma.
-					if cp and cp.X==cp.X and cp.Y==cp.Y and cp.Z==cp.Z and farm.coinAllowed(coin,false) and farm.murderRouteClear(farm.tp and cp or from,cp,now) then
+					if cp and cp.X==cp.X and cp.Y==cp.Y and cp.Z==cp.Z and farm.coinAllowed(coin,false) and farm.murderRouteClear(from,cp,now) then
 						local d=(cp-from).Magnitude
 						local inRange=d<=FARM_MAX_TARGET
 						-- Disputada fica por ultimo, mas ainda serve quando nao ha outra.
@@ -37627,10 +37604,9 @@ G.onFirstVisit("murder", function()
 					end
 				end
 			end
-			if part and farm.tp then farm.teleportCoin(char,hum,root,part,nearest)
-			elseif part then farm.beginMotion(char,hum,root,part.Position,nearest,"coin",now) end
+			if part then farm.beginMotion(char,hum,root,part.Position,nearest,"coin",now) end
 		end
-		-- Guarda em arquivo o que o farm fazia quando a conexao caiu, para comparar pausas com dados reais.
+		-- Guarda em arquivo o que o farm fazia quando a conexao caiu, para comparar velocidades com dados reais.
 		farm.kickFile="SillyOptimizer/farm_last_kick.txt"
 		function farm.recordKick()
 			if farm.kickSaved or not sheriffState.autoFarm or not Env.writefile then return end
@@ -37638,12 +37614,7 @@ G.onFirstVisit("murder", function()
 			if not ok or type(message)~="string" or message=="" then return end
 			farm.kickSaved=true
 			local mode=farm.modeSpec()
-			local line=string.format("%s | %d s na partida",mode.label,math.floor(os.clock()-(farm.roundSince or os.clock())))
-			if mode.id=="teleport" then
-				line=line..string.format(" | viagem %d | pausa %.1f s (slider %.1f)",(farm.tpTrips or 0)+1,farm.tpPause or 0,sheriffState.farmTeleportPause)
-			else
-				line=line..string.format(" | %d studs/s",sheriffState[mode.key])
-			end
+			local line=string.format("%s | %d s na partida | %d studs/s",mode.label,math.floor(os.clock()-(farm.roundSince or os.clock())),sheriffState[mode.key])
 			if Env.makefolder then pcall(Env.makefolder,"SillyOptimizer") end
 			pcall(Env.writefile,farm.kickFile,line.."\n"..message)
 		end
@@ -37714,9 +37685,8 @@ G.onFirstVisit("murder", function()
 		farm.setToggle=farmSetToggle
 		-- Um seletor e um unico slider: ao trocar de modo, o slider passa a controlar o valor daquele modo.
 		farm.modes={
-			{id="fast",label="Fast",key="farmSpeed",title="Fast Speed (studs/s)",min=10,max=26,step=1},
-			{id="teleport",label="Teleport",key="farmTeleportPause",title="Pausa no lobby (segundos)",min=1.5,max=3,step=0.1},
-			{id="under",label="Under Map",key="farmUnderSpeed",title="Under Map Speed (studs/s)",min=10,max=26,step=1},
+			{id="fast",label="Fast",key="farmSpeed",title="Fast Speed (studs/s)"},
+			{id="under",label="Under Map",key="farmUnderSpeed",title="Under Map Speed (studs/s)"},
 		}
 		function farm.modeSpec()
 			for i,spec in ipairs(farm.modes) do if spec.id==sheriffState.farmMode then return spec,i end end
@@ -37725,19 +37695,19 @@ G.onFirstVisit("murder", function()
 		local sliderHolder=make("Frame",{Name="MM2GridSlider",Position=UDim2.fromOffset(12,cardH+(touch and 34 or 30)+10),Size=UDim2.new(1,-24,0,sliderH),BackgroundTransparency=1,Parent=farmCard})
 		do
 			local spec,index=farm.modeSpec()
-			local slider=Ext.slider(sliderHolder,{label="",min=spec.min,max=spec.max,step=spec.step,value=sheriffState[spec.key],scroller=body,visibilityRoot=farmPanel,onChange=function(v)
+			local slider=Ext.slider(sliderHolder,{label="",min=10,max=26,step=1,value=sheriffState[spec.key],scroller=body,visibilityRoot=farmPanel,onChange=function(v)
 				sheriffState[farm.modeSpec().key]=v
 				if scheduleSave then scheduleSave() end
 			end},A)
 			farmSliderTitle(sliderHolder,"farmSpeed",spec.title)
-			local selector=Segmented(farmCard,{items={farm.modes[1].label,farm.modes[2].label,farm.modes[3].label},index=index,accent=A,
+			local selector=Segmented(farmCard,{items={farm.modes[1].label,farm.modes[2].label},index=index,accent=A,
 				size=UDim2.new(1,-24,0,touch and 34 or 30),position=UDim2.fromOffset(12,cardH+2),onChange=function(i)
-					-- Encerra o modo atual primeiro: sobe do subsolo ou volta do lobby antes de trocar.
+					-- Encerra o modo atual primeiro: sobe do subsolo antes de trocar.
 					farm.stopMotion()
 					local chosen=farm.modes[i]
 					sheriffState.farmMode=chosen.id
-					farm.tpFails=0; farm.lastPos=nil; farm.nextAt=os.clock()+0.3
-					slider.Configure(chosen.min,chosen.max,chosen.step,sheriffState[chosen.key])
+					farm.lastPos=nil; farm.nextAt=os.clock()+0.3
+					slider.Set(sheriffState[chosen.key],true)
 					sliderHolder.MM2GridSliderTitle.Text=T(chosen.title)
 					if scheduleSave then scheduleSave() end
 				end})
@@ -37772,7 +37742,7 @@ G.onFirstVisit("murder", function()
 				{"farmAvoidMurder","Avoid Murderer","Evita moedas e rotas a até 65 studs do Murderer; foge quando ele chega perto."},
 				{"farmPickGun","Pick Up Gun","Busca a GunDrop durante a coleta; tentativa por contato."},
 				{"farmShootFull","Shoot Murderer on full bag","Sheriff: usa o Shoot Murder ao completar a bolsa, antes do Reset/Voltar."},
-				{"farmKillAll","Kill All on full bag","Murderer: elimina todos com a Knife ao completar a bolsa."},
+				{"farmKillAll","Kill All on full bag","Murderer: elimina todos com a Knife ao completar a bolsa e segue vivo na partida, sem Reset/Voltar."},
 				{"farmAutoRejoin","Auto Rejoin on Kick","Mesmo controle do Reconectar sozinho da aba Proteção."},
 			}) do
 				local key,title,desc=spec[1],spec[2],spec[3]
