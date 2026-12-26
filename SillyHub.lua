@@ -34940,7 +34940,7 @@ G.onFirstVisit("murder", function()
 	G.spawn(function()
 		while not Destroyed do
 			local espOn=(state.murder and state.murder.enabled) or (state.sheriff and state.sheriff.enabled) or (state.survivors and state.survivors.enabled) or (state.hero and state.hero.enabled)
-			if sheriffState.shootMurder==true or sheriffState.silentAim==true or sheriffState.silentKnife==true or sheriffState.flingMurder==true or sheriffState.flingSheriff==true or sheriffState.flingHero==true or sheriffState.farmAvoidMurder==true or espOn then pcall(refreshShotData) end
+			if sheriffState.shootMurder==true or sheriffState.silentAim==true or sheriffState.silentKnife==true or sheriffState.flingMurder==true or sheriffState.flingSheriff==true or sheriffState.flingHero==true or sheriffState.farmAvoidMurder==true or (sheriffState.autoFarm==true and sheriffState.farmShootFull==true) or espOn then pcall(refreshShotData) end
 			task.wait(0.75)
 		end
 	end)
@@ -36138,11 +36138,10 @@ G.onFirstVisit("murder", function()
 		local FARM_ROUND_RADIUS=220 -- studs: avatar precisa estar no mapa, perto das moedas
 		local FARM_MAX_TARGET=300 -- studs: nunca mirar uma moeda/arma alem disso (evita voar pro nada)
 		local FARM_LOBBY_RADIUS=65
-		local FARM_IDENTIFY_GRACE=5 -- s sem papel identificado antes de coletar sem o Avoid Murderer
 		local farm={visited=setmetatable({},{__mode="k"}),busy=false,serial=0,connections={},
 			container=nil,containers=nil,lastSearch=-math.huge,lastContainer=nil,
 			awaitNextRound=false,roundDeadChar=nil,roundKnown=nil,roundMapRemoved=false,roundPollAt=nil,
-			bag={types={},full={}},bagFull=false,collision=setmetatable({},{__mode="k"}),states=nil,sessionCoins=0,onTimeTotal=0}
+			bag={types={},full={},fresh={}},trail={},bagFull=false,collision=setmetatable({},{__mode="k"}),states=nil,sessionCoins=0,onTimeTotal=0}
 		function farm.disconnect(conn)
 			if conn then conn:Disconnect(); Connections[conn]=nil; farm.connections[conn]=nil end
 		end
@@ -36484,8 +36483,7 @@ G.onFirstVisit("murder", function()
 				end
 				local motion=farm.motion
 				if motion and motion.under==u and not motion.reached then
-					if #u.path==0 then motion.reached=true
-					elseif motion.kind~="escape" and not farm.murderRouteClear(u.pos,motion.dest,os.clock()) then motion.blocked=true end
+					if #u.path==0 then motion.reached=true end
 				end
 				pcall(function()
 					root.CFrame=CFrame.new(u.pos)*u.lie
@@ -36506,14 +36504,16 @@ G.onFirstVisit("murder", function()
 			local length,from=0,u.pos
 			for _,point in ipairs(path) do length=length+(point-from).Magnitude; from=point end
 			u.path=path
-			farm.motion={char=char,hum=hum,root=root,target=target,dest=dest,kind=kind,started=now,under=u,
+			farm.motion={char=char,hum=hum,root=root,target=target,dest=dest,kind=kind,started=now,planned=now,under=u,
 				surface=CFrame.new(dest.X,floorY+3.2,dest.Z),deadline=now+length/10+2}
 			farm.busy=true
 			return true
 		end
 		function farm.resetBag()
-			farm.bag={types={},full={}}
+			farm.bag={types={},full={},fresh={}}
 			farm.bagFull=false; farm.idsMatch=nil
+			farm.roundTool=nil; farm.sawMurderer=nil; farm.murdererGone=nil
+			farm.idleSince=nil; table.clear(farm.trail)
 			farm.resetAt=nil; farm.resetAttempts=nil; farm.nextResetRetry=nil
 			farm.lobbyTarget=nil; farm.returnAttempts=nil; farm.nextReturnCheck=nil
 			farm.nextAt=nil
@@ -36524,7 +36524,7 @@ G.onFirstVisit("murder", function()
 			farm.serial=farm.serial+1
 			farm.awaitNextRound=false; farm.roundDeadChar=nil; farm.roundMapRemoved=false
 			farm.roundKnown=nil; farm.roundPollAt=nil
-			farm.threatCache=nil; farm.threatScanAt=nil; farm.threatIdentified=nil
+			farm.threatCache=nil; farm.threatScanAt=nil
 			farm.stopMotion()
 			local worker=farm.worker; farm.worker=nil
 			if worker then G.cancel(worker) end
@@ -36747,96 +36747,65 @@ G.onFirstVisit("murder", function()
 		end
 		-- Desvio do Murderer: evita alvos e rotas no alcance horizontal dele.
 		-- A consulta de papeis e mantida pelo refreshShotData ja existente.
-		local MURDER_PATH_CLEARANCE=65
-		local MURDER_ESCAPE_DISTANCE=53
-		local MURDER_LOOKAHEAD=0.75
+		-- Desvio por perseguicao: um trajeto serve se o Murderer nao consegue chegar nele antes de mim.
+		-- pursuit: studs/s supostos para ele; reach: folga em studs para a facada; calm: distancia em que
+		-- da para esperar parado; replan: s entre reavaliacoes; gain: folga a mais que justifica trocar.
+		farm.murder={pursuit=17,reach=16,calm=50,replan=0.3,gain=8}
 		local function murderDistanceXZ(a,b)
 			local dx,dz=a.X-b.X,a.Z-b.Z
 			return math.sqrt(dx*dx+dz*dz)
 		end
-		local function murderSegmentDistanceXZ(point,from,to)
-			local dx,dz=to.X-from.X,to.Z-from.Z
-			local lengthSq=dx*dx+dz*dz
-			local t=lengthSq>0.001 and math.clamp(((point.X-from.X)*dx+(point.Z-from.Z)*dz)/lengthSq,0,1) or 0
-			local x,z=from.X+dx*t,from.Z+dz*t
-			local px,pz=point.X-x,point.Z-z
-			return math.sqrt(px*px+pz*pz)
-		end
 		function farm.murderThreats(now)
-			if not sheriffState.farmAvoidMurder then return {},true end
-			if farm.threatCache and now-(farm.threatScanAt or -math.huge)<0.12 then
-				return farm.threatCache,farm.threatIdentified
-			end
+			if not sheriffState.farmAvoidMurder or hasToolNamed(LocalPlayer,"Knife") then return {} end
+			if farm.threatCache and now-(farm.threatScanAt or -math.huge)<0.12 then return farm.threatCache end
 			farm.threatScanAt=now
 			local threats={}
-			local selfInfo=shotUtil.data[LocalPlayer.Name]
-			local identified=(selfInfo and selfInfo.Role=="Murderer") or hasToolNamed(LocalPlayer,"Knife") or false
-			if not identified then
-				for _,plr in ipairs(Players:GetPlayers()) do
-					if plr~=LocalPlayer then
-						local info=shotUtil.data[plr.Name]
-						local murderer=info and info.Role=="Murderer"
-						local armed=hasToolNamed(plr,"Knife")
-						if murderer or armed then identified=true end
-						local char=plr.Character
-						local hum=char and char:FindFirstChildOfClass("Humanoid")
-						local root=char and char:FindFirstChild("HumanoidRootPart")
-						local dead=info and (info.Dead==true or info.Killed==true)
-						if (murderer or armed) and not dead and hum and hum.Health>0
-							and root and root:IsA("BasePart") and root:IsDescendantOf(Workspace) then
-							threats[#threats+1]=root
-						end
+			for _,plr in ipairs(Players:GetPlayers()) do
+				if plr~=LocalPlayer then
+					local info=shotUtil.data[plr.Name]
+					local char=plr.Character
+					local hum=char and char:FindFirstChildOfClass("Humanoid")
+					local root=char and char:FindFirstChild("HumanoidRootPart")
+					local dead=info and (info.Dead==true or info.Killed==true)
+					if ((info and info.Role=="Murderer") or hasToolNamed(plr,"Knife")) and not dead and hum and hum.Health>0
+						and root and root:IsA("BasePart") and root:IsDescendantOf(Workspace) then
+						threats[#threats+1]=root
 					end
 				end
 			end
-			-- Sem papel identificado, espera alguns segundos antes de coletar sem o desvio.
-			if not identified and now-(farm.roundSince or now)>=FARM_IDENTIFY_GRACE then identified=true end
-			farm.threatCache=threats; farm.threatIdentified=identified
-			return threats,identified
-		end
-		local function murderPredicted(root)
-			local at=root.Position
-			local velocity=root.AssemblyLinearVelocity
-			local vx,vz=velocity.X,velocity.Z
-			local speed=math.sqrt(vx*vx+vz*vz)
-			if speed>50 then vx,vz=vx*50/speed,vz*50/speed end
-			return at,at+Vector3.new(vx*MURDER_LOOKAHEAD,0,vz*MURDER_LOOKAHEAD)
+			farm.threatCache=threats
+			return threats
 		end
 		function farm.murderNearest(pos,now)
-			local threats,identified=farm.murderThreats(now)
-			if not identified then return nil,math.huge,false end
-			local nearest,distance
-			for _,root in ipairs(threats) do
-				if root and root:IsDescendantOf(Workspace) then
-					local at,ahead=murderPredicted(root)
-					for _,enemyPos in ipairs({at,ahead}) do
-						local d=murderDistanceXZ(pos,enemyPos)
-						if not distance or d<distance then nearest,distance=enemyPos,d end
-					end
-				end
+			local distance=math.huge
+			for _,root in ipairs(farm.murderThreats(now)) do
+				if root:IsDescendantOf(Workspace) then distance=math.min(distance,murderDistanceXZ(pos,root.Position)) end
 			end
-			return nearest,distance or math.huge,true
+			return distance
 		end
-		function farm.murderRouteClear(from,to,now)
-			if not sheriffState.farmAvoidMurder then return true end
-			local threats,identified=farm.murderThreats(now)
-			if not identified then return false end
-			for _,root in ipairs(threats) do
-				if root and root:IsDescendantOf(Workspace) then
-					local at,ahead=murderPredicted(root)
-					if murderSegmentDistanceXZ(at,from,to)<MURDER_PATH_CLEARANCE
-						or murderSegmentDistanceXZ(ahead,from,to)<MURDER_PATH_CLEARANCE then
-						return false
+		-- Folga do trajeto em studs: em cada trecho, a distancia do Murderer menos o que ele anda ate eu passar.
+		-- Negativa = ele pode me alcancar no caminho. Sem Murderer conhecido, infinita.
+		function farm.routeSlack(from,to,now)
+			local slack=math.huge
+			local speed=clampSpeed(sheriffState[farm.modeSpec().key])
+			local length=(to-from).Magnitude
+			for _,root in ipairs(farm.murderThreats(now)) do
+				if root:IsDescendantOf(Workspace) then
+					local at,v=root.Position,root.AssemblyLinearVelocity
+					local chase=math.clamp(math.sqrt(v.X*v.X+v.Z*v.Z),farm.murder.pursuit,30)
+					local samples=math.clamp(math.ceil(length/12),2,10)
+					for i=1,samples do
+						local k=i/samples
+						slack=math.min(slack,murderDistanceXZ(at,from:Lerp(to,k))-chase*length*k/speed-farm.murder.reach)
 					end
 				end
 			end
-			return true
+			return slack
 		end
 		-- Modo Fast: movimento por TweenService linear, velocidade constante (studs/s = farmSpeed), em linha
 		-- reta com noclip ligado. O tween e a autoridade da posicao; so zeramos a velocidade a
 		-- cada quadro para a fisica nao brigar com ele (sem sobe-e-desce nem desaceleracao).
 		function farm.beginMotion(char,hum,root,dest,target,kind,now)
-			if kind~="escape" and not farm.murderRouteClear(root.Position,dest,now) then return false end
 			if root.Anchored then
 				if not farm.anchoredWarned then farm.anchoredWarned=true; pcall(toast,"Farm: avatar ancorado; aguardando.",C.Warn) end
 				return false
@@ -36864,7 +36833,7 @@ G.onFirstVisit("murder", function()
 			local goal=flat.Magnitude>0.1 and CFrame.lookAt(dest,dest+flat) or CFrame.new(dest)*root.CFrame.Rotation
 			-- Root fica SOLTO (nao ancorado) para a posicao replicar ao servidor e a moeda ser creditada.
 			local tween=TweenService:Create(root,TweenInfo.new(duration,Enum.EasingStyle.Linear),{CFrame=goal})
-			local motion={char=char,hum=hum,root=root,target=target,dest=dest,kind=kind,started=now,
+			local motion={char=char,hum=hum,root=root,target=target,dest=dest,kind=kind,started=now,planned=now,
 				deadline=now+duration+1.5,tween=tween,startDist=distance}
 			farm.motion=motion; farm.busy=true
 			farm.moveConn=farm.connect(RunService.Heartbeat,function()
@@ -36873,10 +36842,6 @@ G.onFirstVisit("murder", function()
 				-- Anti-fling / anti-void: se a fisica jogou o avatar pra longe do alvo ou ele caiu, aborta.
 				if p.Y<Workspace.FallenPartsDestroyHeight+10 or (p-motion.dest).Magnitude>motion.startDist+45 then
 					motion.failed=true; return
-				end
-				if motion.kind~="escape" and not motion.reached and sheriffState.farmAvoidMurder
-					and not farm.murderRouteClear(p,motion.dest,os.clock()) then
-					motion.blocked=true
 				end
 				pcall(function()
 					root.AssemblyLinearVelocity=Vector3.zero
@@ -36889,44 +36854,53 @@ G.onFirstVisit("murder", function()
 			tween:Play()
 			return true
 		end
-		function farm.escapeMurder(char,hum,root,enemyPos,now)
-			if farm.motion and farm.motion.kind=="escape" then return true end
-			local away=Vector3.new(root.Position.X-enemyPos.X,0,root.Position.Z-enemyPos.Z)
-			if away.Magnitude<0.5 then
-				local look=root.CFrame.LookVector
-				away=Vector3.new(-look.X,0,-look.Z)
+		-- Proximo destino. Prefere a moeda mais perto que o Murderer nao alcanca antes; sem nenhuma, o ponto com
+		-- mais folga entre as moedas e os lugares por onde ja passei: nunca fica parado esperando por ele.
+		-- Devolve posicao, moeda (nil quando e so recuo) e a folga.
+		function farm.chooseTarget(root,container,now)
+			local from=farm.under and farm.under.pos or root.Position
+			local rivals={}
+			if sheriffState.farmMode=="under" then
+				for _,plr in ipairs(Players:GetPlayers()) do
+					local other=plr~=LocalPlayer and plr.Character
+					local otherRoot=other and other:FindFirstChild("HumanoidRootPart")
+					if otherRoot then rivals[#rivals+1]=otherRoot.Position end
+				end
 			end
-			if away.Magnitude<0.5 then away=Vector3.new(1,0,0) end
-			local direction=away.Unit
-			local container=farm.container or farm.lastContainer
-			local destination,bestScore
-			-- Foge SOMENTE para uma moeda real no mapa, longe do Murderer. NUNCA para um ponto no
-			-- espaco vazio (era isso que levava o avatar pra fora do mapa, pro void e ao kick).
-			if container and container:IsDescendantOf(Workspace) then
-				for _,coin in ipairs(container:GetChildren()) do
+			local best,bestCoin,bestScore,bestSlack
+			local far,farCoin,farScore,farSlack
+			local function retreat(point,coin,distance,slack)
+				local score=slack-distance*0.05
+				if distance>=8 and distance<=FARM_MAX_TARGET and (not farScore or score>farScore) then
+					far,farCoin,farScore,farSlack=point,coin,score,slack
+				end
+			end
+			for _,coin in ipairs(container:GetChildren()) do
+				local visited=farm.visited[coin]
+				if type(visited)=="number" and now>=visited then farm.visited[coin]=nil; visited=nil end
+				if not visited then
 					local part=farm.coinPart(coin)
-					if part then
-						local cp=part.Position
-						if cp.X==cp.X and cp.Y==cp.Y and cp.Z==cp.Z then
-							local delta=cp-root.Position
-							local flat=Vector3.new(delta.X,0,delta.Z)
-							local dist=flat.Magnitude
-							local safe=murderDistanceXZ(cp,enemyPos)
-							if dist>=12 and dist<=FARM_MAX_TARGET and safe>MURDER_PATH_CLEARANCE+10 then
-								-- Quanto mais longe do assassino, melhor; bonus na direcao de fuga; pune viagem longa.
-								local score=safe+flat.Unit:Dot(direction)*25-dist*0.15
-								if not bestScore or score>bestScore then destination=cp; bestScore=score end
-							end
+					local cp=part and part.Position
+					-- So considera moeda com posicao finita e dentro do alcance: sem coordenada fantasma.
+					if cp and cp.X==cp.X and cp.Y==cp.Y and cp.Z==cp.Z and farm.coinAllowed(coin,false) then
+						local distance=(cp-from).Magnitude
+						local slack=farm.routeSlack(from,cp,now)
+						if distance<=FARM_MAX_TARGET then
+							if slack>=0 then
+								-- Disputada fica por ultimo, mas ainda serve quando nao ha outra.
+								local score=distance-math.min(slack,40)*0.5
+								if rivals[1] and farm.underContested(cp,distance,rivals) then score=score+FARM_MAX_TARGET end
+								if not bestScore or score<bestScore then best,bestCoin,bestScore,bestSlack=cp,coin,score,slack end
+							else retreat(cp,coin,distance,slack) end
 						end
 					end
 				end
 			end
-			if not destination then
-				-- Sem refugio seguro no mapa: fica parado no chao em vez de voar pra fora e cair no void.
-				farm.softStop()
-				return false
+			if best then return best,bestCoin,bestSlack end
+			if farm.murderNearest(from,now)<farm.murder.calm then
+				for _,point in ipairs(farm.trail) do retreat(point,nil,(point-from).Magnitude,farm.routeSlack(from,point,now)) end
 			end
-			return farm.beginMotion(char,hum,root,destination,nil,"escape",now)
+			return far,farCoin,farSlack
 		end
 		function farm.lobbyCFrame()
 			local candidate=farm.lobbySpawn
@@ -36958,7 +36932,13 @@ G.onFirstVisit("murder", function()
 		function farm.snapshotRoundContainers()
 			local known={}
 			local node=farm.roundContainer
-			if node and node.Name=="CoinContainer" and node:IsDescendantOf(Workspace) then known[node]=true end
+			if node and node.Name=="CoinContainer" and node:IsDescendantOf(Workspace) then
+				known[node]=true
+				-- Mapas de evento tem mais de um CoinContainer: sem isto, o outro parecia uma partida nova.
+				for other in pairs(farm.containers or {}) do
+					if other:IsDescendantOf(Workspace) then known[other]=true end
+				end
+			end
 			return known
 		end
 		-- Bolsa cheia, morte ou reset: para tudo e espera no lobby ate a proxima partida.
@@ -37016,6 +36996,18 @@ G.onFirstVisit("murder", function()
 			farm.nextAt=now+0.5
 			return true
 		end
+		-- Lembra a arma que tive e se o Murderer ja caiu; no fim da partida o jogo recolhe tudo.
+		function farm.trackRound(now)
+			if hasToolNamed(LocalPlayer,"Knife") then farm.roundTool="Knife"
+			elseif hasToolNamed(LocalPlayer,"Gun") then farm.roundTool="Gun" end
+			if findMurderer() then farm.sawMurderer=true; farm.murdererGone=nil
+			elseif farm.sawMurderer then farm.murdererGone=farm.murdererGone or now end
+		end
+		-- Partida vencida ou decidida: Reset/Voltar aqui so faria voce perder a vitoria.
+		function farm.keepAlive()
+			if farm.roundTool=="Knife" and sheriffState.farmKillAll==true then return true end
+			return farm.murdererGone~=nil and os.clock()-farm.murdererGone>=1
+		end
 		function farm.doReset(char,hum)
 			farm.resetAttempts=(farm.resetAttempts or 0)+1
 			farm.nextResetRetry=os.clock()+2.8
@@ -37037,7 +37029,7 @@ G.onFirstVisit("murder", function()
 		function farm.finishRound()
 			if Destroyed or not sheriffState.autoFarm or farm.awaitNextRound then return end
 			local char,_,root=farm.live()
-			if not char then farm.pauseUntilNextRound(nil); return end
+			if not char or farm.keepAlive() then farm.pauseUntilNextRound(nil); return end
 			if sheriffState.farmReset then
 				farm.resetAt=os.clock(); farm.resetAttempts=0; farm.nextResetRetry=farm.resetAt
 				farm.resetChar=char
@@ -37056,7 +37048,7 @@ G.onFirstVisit("murder", function()
 			farm.killing=true
 			local serial=farm.serial
 			G.spawn(function()
-				local deadline=os.clock()+20
+				local deadline=os.clock()+60
 				local function valid()
 					return not Destroyed and sheriffState.autoFarm==true and farm.serial==serial and not farm.awaitNextRound
 						and LocalPlayer.Character==char and hum.Parent~=nil and hum.Health>0 and root.Parent~=nil
@@ -37091,7 +37083,7 @@ G.onFirstVisit("murder", function()
 				local ok,err=pcall(function()
 					while valid() and os.clock()<deadline do
 						local list=targets()
-						if #list==0 then break end
+						if #list==0 or not knifeTool() then break end
 						for _,t in ipairs(list) do
 							if not valid() or os.clock()>=deadline then break end
 							local tool=knifeTool()
@@ -37135,35 +37127,68 @@ G.onFirstVisit("murder", function()
 				farm.pauseUntilNextRound(nil)
 			end)
 		end
-		-- Shoot Murderer on full bag: abate ANTES do Reset/Voltar. Cada tiro e uma visita curta: espera a
-		-- Gun pronta no proprio lugar, teleporta para tras do Murderer, da um tempo para o servidor
-		-- receber a posicao nova, atira uma vez e volta. Tempos escolhidos pelo hub, nao medidos no jogo.
-		-- stand: studs ate o alvo; settle: s parado la antes do tiro; linger: s la depois do tiro;
-		-- reload: s ate a proxima visita quando o jogo nao desliga tool.Enabled durante a recarga.
-		farm.shotTune={stand=9,settle=0.2,linger=0.1,reload=2.5,limit=25}
-		-- Atras do Murderer, na linha em que ele anda: o tiro acompanha o trajeto dele. Com parede no
-		-- caminho, tenta os lados; encurralado, encosta.
-		function farm.shotOffset(mroot)
-			local move,look=mroot.AssemblyLinearVelocity,mroot.CFrame.LookVector
+		-- Shoot Murderer on full bag: abate ANTES do Reset/Voltar. Cada tiro e uma visita curta a um ponto
+		-- FIXO, longe do Murderer e com linha de tiro livre; nunca acompanha o alvo. Entre os tiros espera
+		-- na propria posicao, ou no lobby se o Murderer estiver perto dela.
+		-- Valores escolhidos pelo hub, nao medidos no jogo. Distancias em studs, tempos em segundos.
+		-- settle: parado no ponto antes do tiro; linger: depois dele; reload: intervalo minimo entre tiros;
+		-- near: cancela a visita; danger: sai da espera; safe: distancia para esperar na propria posicao;
+		-- bystander: folga entre a linha de tiro e outros jogadores; lag: atraso visual do alvo somado ao ping; past: quanto a mira passa do alvo, na mesma linha.
+		farm.shotTune={ranges={45,35,28,20},heights={3,10,18},settle=0.35,linger=0.1,reload=2.5,limit=90,
+			near=12,danger=30,safe=45,lag=0.1,past=3,bystander=4}
+		-- Acertar um inocente mata o Sheriff: ninguem pode estar na linha, nem logo atras do alvo.
+		function farm.shotClear(from,to,mchar)
+			if farm.mapRay(from,to-from) then return false end
+			local line=to-from
+			local length=line.Magnitude
+			if length<0.5 then return false end
+			local dir=line/length
+			for _,plr in ipairs(Players:GetPlayers()) do
+				local char=plr.Character
+				if plr~=LocalPlayer and char and char~=mchar then
+					local hum,root=char:FindFirstChildOfClass("Humanoid"),char:FindFirstChild("HumanoidRootPart")
+					if hum and hum.Health>0 and root then
+						local along=math.clamp((root.Position-from):Dot(dir),0,length+30)
+						if (from+dir*along-root.Position).Magnitude<farm.shotTune.bystander then return false end
+					end
+				end
+			end
+			return true
+		end
+		-- Primeiro atras do Murderer, na linha em que ele anda: ali errar a antecipacao nao desvia o tiro.
+		function farm.shotSpot(mroot,mchar)
+			local pos,move,look=mroot.Position,mroot.AssemblyLinearVelocity,mroot.CFrame.LookVector
 			local ahead=Vector3.new(move.X,0,move.Z)
 			if ahead.Magnitude<2 then ahead=Vector3.new(look.X,0,look.Z) end
 			if ahead.Magnitude<0.05 then ahead=Vector3.new(0,0,1) end
-			local back=ahead.Unit*-farm.shotTune.stand
-			for _,angle in ipairs({0,30,-30,60,-60,100,-100,180}) do
-				local offset=CFrame.Angles(0,math.rad(angle),0)*back
-				if not farm.mapRay(mroot.Position,offset) then return offset end
+			local back=-ahead.Unit
+			for _,range in ipairs(farm.shotTune.ranges) do
+				for _,height in ipairs(farm.shotTune.heights) do
+					for _,angle in ipairs({0,20,-20,45,-45,90,-90,135,-135,180}) do
+						local offset=CFrame.Angles(0,math.rad(angle),0)*(back*range)+Vector3.new(0,height,0)
+						if not farm.mapRay(pos,offset) and farm.shotClear(pos+offset,pos,mchar) then return pos+offset end
+					end
+				end
 			end
-			return back/3
+		end
+		function farm.shotPing()
+			local ok,ping=pcall(LocalPlayer.GetNetworkPing,LocalPlayer)
+			return ok and type(ping)=="number" and ping==ping and math.clamp(ping,0,0.4) or 0
 		end
 		function farm.shotLead(mroot,mchar,char)
 			local pos=mroot.Position
 			local predicted=shotUtil.predict(mroot,mchar,char,pos)
 			local gap=(predicted-pos).Magnitude
 			if gap>0.01 and gap<200 then return predicted end
-			local ok,ping=pcall(LocalPlayer.GetNetworkPing,LocalPlayer)
-			if not ok or type(ping)~="number" or ping~=ping then return pos end
 			local move=mroot.AssemblyLinearVelocity
-			return pos+Vector3.new(move.X,0,move.Z)*math.clamp(ping,0,0.4)
+			return pos+Vector3.new(move.X,0,move.Z)*(farm.shotPing()+farm.shotTune.lag)
+		end
+		-- Registro da ultima sequencia, para ajustar os tempos com dados reais do jogo.
+		farm.shotFile="SillyOptimizer/farm_last_shots.txt"
+		function farm.saveShots(lines)
+			if not Env.writefile then return end
+			if Env.makefolder then pcall(Env.makefolder,"SillyOptimizer") end
+			pcall(Env.writefile,farm.shotFile,table.concat(lines,"\n"))
 		end
 		function farm.shootMurdererFull()
 			if farm.shooting then return end
@@ -37173,7 +37198,12 @@ G.onFirstVisit("murder", function()
 			local serial=farm.serial
 			G.spawn(function()
 				local tune=farm.shotTune
-				local home,away=root.CFrame,false
+				local home,away,inRefuge=root.CFrame,false,false
+				local began,shots,log=os.clock(),0,{}
+				local seen,lostAt=false,nil
+				local function note(message,...)
+					log[#log+1]=string.format("%.2fs ",os.clock()-began)..string.format(message,...)
+				end
 				local function valid()
 					return not Destroyed and sheriffState.autoFarm==true and farm.serial==serial and not farm.awaitNextRound
 						and LocalPlayer.Character==char and hum.Parent~=nil and hum.Health>0 and root.Parent~=nil
@@ -37183,31 +37213,53 @@ G.onFirstVisit("murder", function()
 					root.AssemblyLinearVelocity=Vector3.zero
 					root.AssemblyAngularVelocity=Vector3.zero
 				end
-				local function goHome()
-					if away and root.Parent and LocalPlayer.Character==char then pcall(put,home) end
-					away=false
+				local function distanceTo(point)
+					local mroot=findMurderer()
+					return mroot and (mroot.Position-point).Magnitude or math.huge
 				end
+				-- Volta e confirma por alguns quadros: se algo puxar o avatar de novo, repete.
+				local function rest()
+					if not (root.Parent and LocalPlayer.Character==char) then return end
+					local refuge=distanceTo(home.Position)<tune.safe and farm.lobbyCFrame() or nil
+					local target=refuge or home
+					away,inRefuge=false,refuge~=nil
+					pcall(put,target)
+					local untilAt=os.clock()+0.25
+					while valid() and os.clock()<untilAt do
+						RunService.Heartbeat:Wait()
+						if (root.Position-target.Position).Magnitude>20 then pcall(put,target) end
+					end
+					note("volta: %s",refuge and "lobby (Murderer perto da posicao)" or "posicao original")
+				end
+				local equippedAt
 				local function gunTool()
 					local tool=char:FindFirstChild("Gun")
-					if not (tool and tool:IsA("Tool")) then
-						local bp=LocalPlayer:FindFirstChildOfClass("Backpack")
-						tool=bp and bp:FindFirstChild("Gun")
-					end
+					if tool and tool:IsA("Tool") then equippedAt=equippedAt or os.clock(); return tool end
+					equippedAt=nil
+					local bp=LocalPlayer:FindFirstChildOfClass("Backpack")
+					tool=bp and bp:FindFirstChild("Gun")
 					if tool and tool:IsA("Tool") then
-						if tool.Parent~=char then pcall(function() hum:EquipTool(tool) end) end
+						pcall(function() hum:EquipTool(tool) end)
 						return tool
 					end
 				end
-				-- Segura o avatar na posicao de tiro. Devolve a mira, ou nil se o alvo sumiu, eu morri ou o
-				-- servidor puxou o avatar de volta (atirar dali seria errar de longe).
-				local function hold(mroot,mchar,offset,seconds)
-					local untilAt,last=os.clock()+seconds,nil
-					while valid() and mroot.Parent do
-						if last and (root.Position-last).Magnitude>20 then return nil end
-						last=mroot.Position+offset
-						put(CFrame.lookAt(last,mroot.Position))
-						local aim=farm.shotLead(mroot,mchar,char)
-						if os.clock()>=untilAt then return aim end
+				-- Fica parado no ponto fixo. Devolve a mira, ou nil e o motivo de nao atirar dali.
+				local function hold(mroot,mchar,spot,seconds)
+					local untilAt,first=os.clock()+seconds,true
+					while true do
+						if not valid() then return nil,"personagem indisponivel" end
+						if not mroot.Parent then return nil,"alvo sumiu" end
+						if not first and (root.Position-spot).Magnitude>20 then return nil,"servidor puxou o avatar" end
+						first=false
+						local target=mroot.Position
+						if (target-spot).Magnitude<tune.near then return nil,"Murderer chegou perto" end
+						local flat=Vector3.new(target.X-spot.X,0,target.Z-spot.Z)
+						put(flat.Magnitude>0.1 and CFrame.lookAt(spot,spot+flat) or CFrame.new(spot))
+						if os.clock()>=untilAt then
+							local aim=farm.shotLead(mroot,mchar,char)
+							if not farm.shotClear(spot,target,mchar) or not farm.shotClear(spot,aim,mchar) then return nil,"parede ou outro jogador na linha" end
+							return aim+(aim-spot).Unit*tune.past
+						end
 						RunService.Heartbeat:Wait()
 					end
 				end
@@ -37226,33 +37278,62 @@ G.onFirstVisit("murder", function()
 					shotUtil.directShots[thread]=nil
 				end
 				local ok,err=pcall(function()
+					-- Papeis desta rodada: os guardados podem ser da anterior e apontar para o jogador errado.
+					pcall(refreshShotData)
 					local deadline,readyAt=os.clock()+tune.limit,0
-					local gated=false -- o jogo desliga tool.Enabled enquanto a Gun recarrega?
+					local firedAt
 					while valid() and os.clock()<deadline do
 						local mroot,mchar=findMurderer()
 						if not mroot then pcall(refreshShotData); mroot,mchar=findMurderer() end
-						if not mroot then break end -- Murderer morto ou fora de jogo: sucesso.
+						if mroot then seen,lostAt=true,nil
+						else
+							-- Confirma por 1 s: o personagem pode sumir por um instante sem ter morrido.
+							lostAt=lostAt or os.clock()
+							if os.clock()-lostAt>=1 then note("Murderer morto ou fora de jogo"); break end
+							task.wait(0.2)
+							continue
+						end
 						local tool=gunTool()
-						if not tool then break end
-						if not tool.Enabled then gated=true end
-						local remote=tool.Parent==char and tool.Enabled and os.clock()>=readyAt and getGunRemote(tool)
+						if not tool then note("sem a Gun"); break end
+						local now=os.clock()
+						if firedAt and tool.Enabled and now-firedAt>tune.linger then
+							note("Gun habilitada %.2fs depois do tiro",now-firedAt); firedAt=nil
+						end
+						if not inRefuge and (mroot.Position-root.Position).Magnitude<tune.danger and now<readyAt and farm.lobbyCFrame() then
+							rest()
+						end
+						local remote=now>=readyAt and tool.Parent==char and tool.Enabled and equippedAt and now-equippedAt>=0.3 and getGunRemote(tool)
 						if remote then
-							local offset=farm.shotOffset(mroot)
-							away=true
-							local aim=hold(mroot,mchar,offset,tune.settle)
-							if aim and tool.Parent==char and tool.Enabled then
-								fire(remote,aim)
-								hold(mroot,mchar,offset,tune.linger)
-								if not tool.Enabled then gated=true end
-								readyAt=os.clock()+(gated and SHOOT_COOLDOWN or tune.reload)
-							else readyAt=os.clock()+SHOOT_COOLDOWN end
-							goHome()
+							local distance=(mroot.Position-root.Position).Magnitude
+							local direct=not inRefuge and distance>=tune.danger and distance<=80 and farm.shotClear(root.Position,mroot.Position,mchar)
+							local spot=direct and root.Position or farm.shotSpot(mroot,mchar)
+							if not spot then readyAt=now+0.3
+							else
+								if not inRefuge then home=root.CFrame end
+								away=not direct
+								local aim,why=hold(mroot,mchar,spot,direct and 0.05 or tune.settle)
+								if aim and tool.Parent==char and tool.Enabled then
+									fire(remote,aim)
+									shots+=1; firedAt=os.clock(); readyAt=firedAt+tune.reload
+									note("tiro %d: %s, %.0f studs, ping %.0f ms, alvo a %.0f studs/s%s",shots,remote.ClassName,
+										(mroot.Position-spot).Magnitude,farm.shotPing()*1000,mroot.AssemblyLinearVelocity.Magnitude,direct and ", sem teleporte" or "")
+									hold(mroot,mchar,spot,tune.linger)
+								else
+									note("visita cancelada: %s",why or "Gun indisponivel")
+									readyAt=os.clock()+0.6
+								end
+								if away then rest() end
+							end
 						end
 						RunService.Heartbeat:Wait()
 					end
 				end)
-				goHome()
-				if not ok then warn("[SillyHub / Farm] Shoot Murderer: "..tostring(err)) end
+				local alive=not Destroyed and findMurderer()~=nil
+				if seen and not alive then farm.sawMurderer=true; farm.murdererGone=farm.murdererGone or lostAt or os.clock()-1 end
+				if away or (inRefuge and not alive) then rest() end
+				if not ok then note("erro: %s",tostring(err)); warn("[SillyHub / Farm] Shoot Murderer: "..tostring(err)) end
+				note("fim: %d tiros, Murderer %s, eu %s",shots,alive and "vivo" or "fora de jogo",hum.Health>0 and "vivo" or "morto")
+				farm.saveShots(log)
 				-- Se o servidor deixou o avatar em PlatformStand/sentado depois do teleporte, solta no cliente.
 				for _=1,10 do
 					if not valid() then break end
@@ -37261,7 +37342,7 @@ G.onFirstVisit("murder", function()
 					end
 					RunService.Heartbeat:Wait()
 				end
-				farm.shooting=nil
+				if farm.serial==serial then farm.shooting=nil end
 				if Destroyed or farm.serial~=serial or not sheriffState.autoFarm or farm.awaitNextRound then return end
 				farm.finishRound()
 			end)
@@ -37330,7 +37411,11 @@ G.onFirstVisit("murder", function()
 			for _,frame in ipairs(holder:GetChildren()) do
 				if frame:IsA("GuiObject") and farm.guiVisible(frame) then
 					local icon=frame:FindFirstChild("Full",true) or frame:FindFirstChild("FullBagIcon",true)
-					if icon and icon:IsA("GuiObject") and farm.guiVisible(icon) then
+					local full=icon and icon:IsA("GuiObject") and farm.guiVisible(icon)
+					if not full then farm.bag.fresh[frame.Name]=true end
+					-- "Cheia" desde o comeco da partida costuma ser a bolsa anterior: so vale depois de aparecer
+					-- vazia, de uma coleta confirmada ou de 20 s.
+					if full and (farm.bag.fresh[frame.Name] or farm.bag.types[frame.Name] or now-(farm.roundSince or -math.huge)>20) then
 						local label=frame:FindFirstChild("Coins",true)
 						local count=label and (label:IsA("TextLabel") or label:IsA("TextButton")) and tonumber(label.Text:match("%d+")) or nil
 						if count==nil or count>0 then
@@ -37386,10 +37471,8 @@ G.onFirstVisit("murder", function()
 			local m=farm.motion
 			if not m then return false end
 			if LocalPlayer.Character~=m.char or not m.root.Parent then farm.stopMotion(); return false end
-			-- Murderer entrou na rota: interrompe e deixa o step replanejar.
-			if m.blocked then farm.clearMotion(); farm.nextAt=now+0.1; return false end
 			if m.kind=="escape" then
-				if m.reached or m.failed or now>=m.deadline then farm.softStop(); return false end
+				if m.reached or m.failed or now>=m.deadline then farm.clearMotion(); return false end
 				return true
 			end
 			local visible=m.kind=="gun" and farm.gunPart(m.target) or farm.coinPart(m.target)
@@ -37506,6 +37589,7 @@ G.onFirstVisit("murder", function()
 			farm.bindRemote(now)
 			local char,hum,root=farm.live()
 			if not char then farm.stopMotion(); return end
+			farm.trackRound(now)
 			-- Teleporte externo (inicio de rodada / respawn): o avatar salta de posicao. Assenta
 			-- antes de voltar a mover, senao o tween parte de um ponto transitorio e lanca pra longe.
 			local rootPos=root.Position
@@ -37538,7 +37622,7 @@ G.onFirstVisit("murder", function()
 			if farm.checkFull(fullContainer) then
 				-- Reset pedido: tenta ate 3 vezes; sem confirmacao, volta ao lobby e espera a proxima partida.
 				if farm.resetAt and now>=farm.resetAt and not farm.killing then
-					if farm.resetChar~=char then
+					if farm.resetChar~=char or farm.keepAlive() then
 						farm.resetAt=nil; farm.pauseUntilNextRound(nil)
 					elseif (farm.resetAttempts or 0)<3 then
 						if now>=(farm.nextResetRetry or 0) then farm.doReset(char,hum) end
@@ -37557,14 +37641,17 @@ G.onFirstVisit("murder", function()
 				return
 			end
 			farm.roundContainer=container
-			if sheriffState.farmAvoidMurder then
-				local enemyPos,distance,identified=farm.murderNearest(root.Position,now)
-				if not identified then farm.softStop(); return end
-				if enemyPos and distance<MURDER_ESCAPE_DISTANCE then
-					if farm.motion and farm.motion.kind=="escape" and farm.updateMotion(now) then return end
-					farm.softStop()
-					farm.escapeMurder(char,hum,root,enemyPos,now)
-					return
+			local motion=farm.motion
+			-- Em movimento com o Murderer na rota: troca de destino sem parar, se houver um bem mais seguro.
+			if motion and motion.kind~="gun" and not motion.reached and now-motion.planned>=farm.murder.replan then
+				motion.planned=now
+				local slack=farm.routeSlack(motion.under and motion.under.pos or root.Position,motion.dest,now)
+				if slack<0 then
+					local point,coin,other=farm.chooseTarget(root,container,now)
+					if point and other>slack+farm.murder.gain then
+						farm.beginMotion(char,hum,root,point,coin,coin and "coin" or "escape",now)
+						return
+					end
 				end
 			end
 			if farm.updateMotion(now) or not sheriffState.autoFarm then return end
@@ -37578,33 +37665,18 @@ G.onFirstVisit("murder", function()
 			local dropped=farm.findGun(now)
 			local gunPart=dropped and farm.gunPart(dropped)
 			if gunPart and farm.grabGun(char,hum,root,gunPart,dropped,now) then return end
-			local nearest,part,dist
-			local from=root.Position
-			local rivals={}
-			if under then
-				for _,plr in ipairs(Players:GetPlayers()) do
-					local other=plr~=LocalPlayer and plr.Character
-					local otherRoot=other and other:FindFirstChild("HumanoidRootPart")
-					if otherRoot then rivals[#rivals+1]=otherRoot.Position end
+			local point,coin=farm.chooseTarget(root,container,now)
+			if point and farm.beginMotion(char,hum,root,point,coin,coin and "coin" or "escape",now) then
+				farm.idleSince=nil
+				if coin then
+					farm.trail[#farm.trail+1]=point
+					if #farm.trail>60 then table.remove(farm.trail,1) end
 				end
+				return
 			end
-			for _,coin in ipairs(container:GetChildren()) do
-				local visited=farm.visited[coin]
-				if type(visited)=="number" and now>=visited then farm.visited[coin]=nil; visited=nil end
-				if not visited then
-					local candidate=farm.coinPart(coin)
-					local cp=candidate and candidate.Position
-					-- So considera moeda com posicao finita e dentro do alcance: sem coordenada fantasma.
-					if cp and cp.X==cp.X and cp.Y==cp.Y and cp.Z==cp.Z and farm.coinAllowed(coin,false) and farm.murderRouteClear(from,cp,now) then
-						local d=(cp-from).Magnitude
-						local inRange=d<=FARM_MAX_TARGET
-						-- Disputada fica por ultimo, mas ainda serve quando nao ha outra.
-						if inRange and under and farm.underContested(cp,d,rivals) then d=d+FARM_MAX_TARGET end
-						if inRange and (not dist or d<dist) then nearest,part,dist=coin,candidate,d end
-					end
-				end
-			end
-			if part then farm.beginMotion(char,hum,root,part.Position,nearest,"coin",now) end
+			-- Nada para coletar agora: desce ao piso e espera.
+			farm.idleSince=farm.idleSince or now
+			if now-farm.idleSince>0.6 then farm.softStop() end
 		end
 		-- Guarda em arquivo o que o farm fazia quando a conexao caiu, para comparar velocidades com dados reais.
 		farm.kickFile="SillyOptimizer/farm_last_kick.txt"
@@ -37639,7 +37711,7 @@ G.onFirstVisit("murder", function()
 			farm.deadChar=nil; farm.removing=nil; farm.anchoredWarned=false; farm.killing=nil; farm.shooting=nil
 			farm.awaitNextRound=false; farm.roundDeadChar=nil; farm.roundMapRemoved=false
 			farm.roundKnown=nil; farm.roundPollAt=nil
-			farm.threatCache=nil; farm.threatScanAt=nil; farm.threatIdentified=nil
+			farm.threatCache=nil; farm.threatScanAt=nil
 			farm.roundSince=os.clock(); farm.entryCheck=true; farm.onSince=os.clock()
 			farm.lastPos=nil; farm.charReadyAt=os.clock()+0.6
 			farm.resetBag()
@@ -37741,7 +37813,7 @@ G.onFirstVisit("murder", function()
 				{"farmGingerOnly","Gingerbread only","Coleta somente moedas classificadas como Gingerbread."},
 				{"farmAvoidMurder","Avoid Murderer","Evita moedas e rotas a até 65 studs do Murderer; foge quando ele chega perto."},
 				{"farmPickGun","Pick Up Gun","Busca a GunDrop durante a coleta; tentativa por contato."},
-				{"farmShootFull","Shoot Murderer on full bag","Sheriff: usa o Shoot Murder ao completar a bolsa, antes do Reset/Voltar."},
+				{"farmShootFull","Shoot Murderer on full bag","Sheriff: com a bolsa cheia, atira de longe e volta. Depois de abater o Murderer, segue vivo."},
 				{"farmKillAll","Kill All on full bag","Murderer: elimina todos com a Knife ao completar a bolsa e segue vivo na partida, sem Reset/Voltar."},
 				{"farmAutoRejoin","Auto Rejoin on Kick","Mesmo controle do Reconectar sozinho da aba Proteção."},
 			}) do
