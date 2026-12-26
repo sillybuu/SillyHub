@@ -36288,7 +36288,9 @@ G.onFirstVisit("murder", function()
 		-- ===== Modo Under Map: avatar deitado sob o piso, indo de moeda em moeda. =====
 		-- Valores de profundidade e espera sao escolhas do hub, nao medidas do jogo.
 		farm.underDepth=2 -- studs entre a superficie do piso e o centro do avatar deitado
-		function farm.underPoint(pos)
+		farm.underMaxDrop=4 -- o piso de uma moeda nunca e procurado alem disso: evita o andar de baixo
+		farm.rivalSpeed=20 -- studs/s supostos para outro jogador ao disputar uma moeda
+		function farm.floorBelow(origin,length)
 			local skip={}
 			for _,plr in ipairs(Players:GetPlayers()) do if plr.Character then skip[#skip+1]=plr.Character end end
 			local container=farm.container or farm.lastContainer
@@ -36297,11 +36299,28 @@ G.onFirstVisit("murder", function()
 			params.FilterType=Enum.RaycastFilterType.Exclude
 			params.FilterDescendantsInstances=skip
 			params.RespectCanCollide=true
-			local hit=Workspace:Raycast(pos+Vector3.new(0,0.5,0),Vector3.new(0,-12,0),params)
-			local floorY=hit and hit.Position.Y or pos.Y-2.5
+			local hit=Workspace:Raycast(origin,Vector3.new(0,-length,0),params)
+			return hit and hit.Position.Y or nil
+		end
+		function farm.underPoint(pos)
+			local floorY=farm.floorBelow(pos+Vector3.new(0,0.5,0),farm.underMaxDrop+0.5) or pos.Y-2.5
 			return Vector3.new(pos.X,floorY-farm.underDepth,pos.Z),floorY
 		end
-		-- Sai do modo. surface=true devolve o avatar em pe ao piso da ultima moeda; sem isso ele
+		-- Piso logo acima do avatar escondido: subir ali mesmo evita um salto ate a ultima moeda.
+		function farm.underSurface(u)
+			local floorY=farm.floorBelow(u.pos+Vector3.new(0,7,0),12)
+			if not floorY then return u.surface end
+			return CFrame.new(u.pos.X,floorY+3.2,u.pos.Z)*u.surface.Rotation
+		end
+		-- Outro jogador chega antes nesta moeda? Persegui-la so faz trocar de alvo no meio do caminho.
+		function farm.underContested(pos,distance,rivals)
+			local mine=distance/clampSpeed(sheriffState.farmUnderSpeed)
+			for _,rival in ipairs(rivals) do
+				if (rival-pos).Magnitude/farm.rivalSpeed<mine then return true end
+			end
+			return false
+		end
+		-- Sai do modo. surface=true devolve o avatar em pe ao piso acima dele; sem isso ele
 		-- ficaria sob o mapa com a colisao religada. Se o servidor ja o moveu, nao mexe na posicao.
 		function farm.dropUnder(surface)
 			local u=farm.under
@@ -36312,7 +36331,7 @@ G.onFirstVisit("murder", function()
 			if not surface or LocalPlayer.Character~=u.char or not u.root.Parent or u.hum.Health<=0 then return end
 			if not u.suspended and (u.root.Position-u.pos).Magnitude>40 then return end
 			pcall(function()
-				u.root.CFrame=u.surface
+				u.root.CFrame=farm.underSurface(u)
 				u.root.AssemblyLinearVelocity=Vector3.zero
 				u.root.AssemblyAngularVelocity=Vector3.zero
 			end)
@@ -36326,7 +36345,8 @@ G.onFirstVisit("murder", function()
 			local flat=Vector3.new(look.X,0,look.Z)
 			if flat.Magnitude<0.1 then flat=Vector3.new(0,0,-1) end
 			u={char=char,hum=hum,root=root,pos=root.Position,path={},platform=hum.PlatformStand,
-				lie=CFrame.Angles(math.rad(90),0,0),surface=CFrame.lookAt(root.Position,root.Position+flat)}
+				lie=CFrame.Angles(math.rad(90),0,0),surface=CFrame.lookAt(root.Position,root.Position+flat),
+				fresh=true,tries=0,lastCoin=os.clock()}
 			farm.under=u
 			pcall(function() hum.PlatformStand=true end)
 			-- Um unico Heartbeat move e segura o avatar: sem colisao, qualquer quadro solto viraria queda.
@@ -36366,11 +36386,12 @@ G.onFirstVisit("murder", function()
 		end
 		function farm.beginUnder(char,hum,root,dest,floorY,target,kind,now)
 			local u=farm.enterUnder(char,hum,root)
-			-- Entre andares, o trecho horizontal e sempre feito no nivel mais baixo dos dois.
+			-- Sempre em diagonal direta: entre dois pontos sob o piso o avatar nunca passa do mais baixo deles,
+			-- e perder a moeda no meio do caminho nao o deixa preso no fundo.
 			local path={}
-			if dest.Y<u.pos.Y-3 then path[1]=Vector3.new(u.pos.X,dest.Y,u.pos.Z)
-			elseif dest.Y>u.pos.Y+3 then path[1]=Vector3.new(dest.X,u.pos.Y,dest.Z) end
+			if u.fresh then u.fresh=nil; path[1]=farm.underPoint(u.pos) end -- entrada: esconde primeiro
 			path[#path+1]=dest
+			if target then u.tries=u.tries+1 end
 			local length,from=0,u.pos
 			for _,point in ipairs(path) do length=length+(point-from).Magnitude; from=point end
 			u.path=path
@@ -37382,9 +37403,10 @@ G.onFirstVisit("murder", function()
 			local visible=m.kind=="gun" and farm.gunPart(m.target) or farm.coinPart(m.target)
 			if not visible then
 				-- Coletada (por voce ou outro jogador) ou removida: segue direto para a proxima.
-				if m.kind~="gun" then farm.sessionCoins=(farm.sessionCoins or 0)+1 end
-				if m.under then
-					m.under.surface=m.surface
+				-- No Under Map so vale se chegou nela: antes disso, quem pegou foi outro jogador.
+				if m.kind~="gun" and (not m.under or m.reached) then farm.sessionCoins=(farm.sessionCoins or 0)+1 end
+				if m.under and m.reached then
+					m.under.surface=m.surface; m.under.tries=0; m.under.lastCoin=now
 					if m.lifted then farm.underLift=true end -- so creditou encostando: nas proximas, sobe direto
 				end
 				farm.visited[m.target]=now+1
@@ -37570,11 +37592,25 @@ G.onFirstVisit("murder", function()
 			if farm.updateMotion(now) or not sheriffState.autoFarm then return end
 			if farm.nextAt and now<farm.nextAt then return end
 			if sheriffState.farmMode=="teleport" and not farm.tp then farm.armTeleport(char,hum,root,container); return end
+			local under=sheriffState.farmMode=="under"
+			-- Muitas tentativas seguidas sem nenhuma moeda: sobe ao piso e recomeca dali.
+			if under and farm.under and farm.under.tries>=12 and now-farm.under.lastCoin>15 then
+				farm.stopMotion(); table.clear(farm.visited); farm.nextAt=now+1
+				return
+			end
 			local dropped=farm.findGun(now)
 			local gunPart=dropped and farm.gunPart(dropped)
 			if gunPart and farm.grabGun(char,hum,root,gunPart,dropped,now) then return end
 			local nearest,part,dist
 			local from=farm.tp and farm.tp.last or root.Position
+			local rivals={}
+			if under then
+				for _,plr in ipairs(Players:GetPlayers()) do
+					local other=plr~=LocalPlayer and plr.Character
+					local otherRoot=other and other:FindFirstChild("HumanoidRootPart")
+					if otherRoot then rivals[#rivals+1]=otherRoot.Position end
+				end
+			end
 			for _,coin in ipairs(container:GetChildren()) do
 				local visited=farm.visited[coin]
 				if type(visited)=="number" and now>=visited then farm.visited[coin]=nil; visited=nil end
@@ -37584,7 +37620,10 @@ G.onFirstVisit("murder", function()
 					-- So considera moeda com posicao finita e dentro do alcance: sem coordenada fantasma.
 					if cp and cp.X==cp.X and cp.Y==cp.Y and cp.Z==cp.Z and farm.coinAllowed(coin,false) and farm.murderRouteClear(farm.tp and cp or from,cp,now) then
 						local d=(cp-from).Magnitude
-						if d<=FARM_MAX_TARGET and (not dist or d<dist) then nearest,part,dist=coin,candidate,d end
+						local inRange=d<=FARM_MAX_TARGET
+						-- Disputada fica por ultimo, mas ainda serve quando nao ha outra.
+						if inRange and under and farm.underContested(cp,d,rivals) then d=d+FARM_MAX_TARGET end
+						if inRange and (not dist or d<dist) then nearest,part,dist=coin,candidate,d end
 					end
 				end
 			end
