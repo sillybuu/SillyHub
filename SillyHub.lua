@@ -3340,11 +3340,15 @@ Ext.run(function()
             if obj:IsA("UIStroke") then hideVisual(obj, "Transparency") end
         end
 
-        local preloadOk = true
+        -- Preload em segundo plano: não segurar a primeira aparição da animação esperando a
+        -- rede. As 5 camadas locais são conferidas pelo laço imageReady abaixo; vidro/aro/brilho
+        -- entram quando o preload terminar, sem bloquear o boot.
         if #preload > 0 then
-            preloadOk = pcall(function()
-                contentProvider:PreloadAsync(preload, function(contentId, status)
-                    fetchStates[tostring(contentId)] = status
+            task.spawn(function()
+                pcall(function()
+                    contentProvider:PreloadAsync(preload, function(contentId, status)
+                        fetchStates[tostring(contentId)] = status
+                    end)
                 end)
             end)
         end
@@ -3362,7 +3366,7 @@ Ext.run(function()
 
         -- O callback do ContentProvider é autoritativo; IsLoaded é usado como fallback
         -- enquanto o splash transparente permanece renderizável.
-        local artDeadline = os.clock() + 2.25
+        local artDeadline = os.clock() + 1.0
         local vectorLayersReady = false
         if STARTUP_ARTWORK_READY then
             while not Destroyed do
@@ -17847,8 +17851,8 @@ function Ext.slider(parent, cfg, accent)
 	make("UIStroke", { Color = C.Black, Transparency = 0.8, Thickness = 1, Parent = knob })
 	if not compact then
 	local rangeY = controlY + buttonSize - 7
-	text({Text=tostring(min),TextSize=11,TextColor3=C.Sub,Position=UDim2.fromOffset(2,rangeY),Size=UDim2.fromOffset(40,12),Parent=holder})
-	text({Text=tostring(max),TextSize=11,TextColor3=C.Sub,TextXAlignment=Enum.TextXAlignment.Right,Position=UDim2.new(1,-controlsWidth-42,0,rangeY),Size=UDim2.fromOffset(40,12),Parent=holder})
+	api.minLabel=text({Text=tostring(min),TextSize=11,TextColor3=C.Sub,Position=UDim2.fromOffset(2,rangeY),Size=UDim2.fromOffset(40,12),Parent=holder})
+	api.maxLabel=text({Text=tostring(max),TextSize=11,TextColor3=C.Sub,TextXAlignment=Enum.TextXAlignment.Right,Position=UDim2.new(1,-controlsWidth-42,0,rangeY),Size=UDim2.fromOffset(40,12),Parent=holder})
 	end
 
 	local function paint()
@@ -18005,6 +18009,16 @@ function Ext.slider(parent, cfg, accent)
 	end) end
 	api.frame = holder
 	api.Cancel = cancelInteraction
+	-- Troca a faixa do mesmo controle (um slider servindo varios modos) sem disparar onChange.
+	function api.Configure(newMin,newMax,newStep,value)
+		cancelInteraction()
+		if box and box:IsFocused() then box:ReleaseFocus() end
+		min,max,step=newMin,newMax,newStep
+		decimals=step<1 and 1 or 0
+		if api.minLabel then api.minLabel.Text=tostring(min); api.maxLabel.Text=tostring(max) end
+		api.value=Ext.snapValue(value,min,max,step,decimals)
+		paint()
+	end
 	paint()
 	return api
 end
@@ -29013,10 +29027,13 @@ function G.mm2PredictionValue(value,default,minimum,maximum)
 end
 
 function G.mm2SheriffPreferences(source)
-	local out={shootMurder=false,shootPrediction=false,shootPredictionAmount=100,shootPredictionExtra=35,shootPredictionOwn=0,shootPredictionPing=100,shootPredictionVertical=100,knifePrediction=false,knifePredictionAmount=100,knifePredictionExtra=35,knifePredictionOwn=0,knifePredictionPing=100,knifePredictionVertical=100,silentPrediction=false,silentPredictionAmount=100,silentPredictionExtra=35,silentPredictionOwn=0,silentPredictionPing=100,silentPredictionVertical=100,silentAim=false,silentKnife=false,autoGetGun=false,autoFarm=false,touchFling=false,farmSpeed=22,farmSnowcoin=true,farmSnowOnly=false,farmGingerbread=true,farmGingerOnly=false,farmAvoidMurder=false,farmAutoRejoin=false,farmPickGun=false,farmShootFull=false,farmKillAll=false,farmReset=false,buttonPos=nil}
+	local out={shootMurder=false,shootPrediction=false,shootPredictionAmount=100,shootPredictionExtra=35,shootPredictionOwn=0,shootPredictionPing=100,shootPredictionVertical=100,knifePrediction=false,knifePredictionAmount=100,knifePredictionExtra=35,knifePredictionOwn=0,knifePredictionPing=100,knifePredictionVertical=100,silentPrediction=false,silentPredictionAmount=100,silentPredictionExtra=35,silentPredictionOwn=0,silentPredictionPing=100,silentPredictionVertical=100,silentAim=false,silentKnife=false,autoGetGun=false,autoFarm=false,touchFling=false,farmMode="fast",farmSpeed=22,farmUnderSpeed=22,farmTeleportPause=1.5,farmSnowcoin=true,farmSnowOnly=false,farmGingerbread=true,farmGingerOnly=false,farmAvoidMurder=false,farmAutoRejoin=false,farmPickGun=false,farmShootFull=false,farmKillAll=false,farmReset=false,buttonPos=nil}
 	if type(source)~="table" then return out end
-	-- Velocidade unica do modo Fast: padrao 22, limite 24 studs/s.
-	if type(source.farmSpeed)=="number" and source.farmSpeed==source.farmSpeed then out.farmSpeed=math.clamp(math.floor(source.farmSpeed+0.5),10,24) end
+	-- Cada modo do farm guarda o proprio valor: Fast e Under Map em studs/s (10-26), Teleport em segundos de pausa.
+	if source.farmMode=="teleport" or source.farmMode=="under" then out.farmMode=source.farmMode end
+	out.farmSpeed=math.floor(G.mm2PredictionValue(source.farmSpeed,22,10,26)+0.5)
+	out.farmUnderSpeed=math.floor(G.mm2PredictionValue(source.farmUnderSpeed,22,10,26)+0.5)
+	out.farmTeleportPause=G.mm2PredictionValue(source.farmTeleportPause,1.5,0.5,5)
 	for _,key in ipairs({"farmSnowcoin","farmGingerbread"}) do out[key]=source[key]~=false end
 	for _,key in ipairs({"farmSnowOnly","farmGingerOnly","farmAvoidMurder","farmAutoRejoin","farmPickGun","farmShootFull","farmKillAll"}) do out[key]=source[key]==true end
 	out.farmReset=source.farmReset==true
@@ -29105,7 +29122,10 @@ local function writeSave(forceRuntimeSnapshot, runtimeOnly)
 			autoGetGun = Ext.mm2Sheriff.autoGetGun == true,
 			autoFarm = Ext.mm2Sheriff.autoFarm == true,
 			touchFling = Ext.mm2Sheriff.touchFling == true,
-			farmSpeed = math.clamp(tonumber(Ext.mm2Sheriff.farmSpeed) or 22,10,24),
+			farmMode = Ext.mm2Sheriff.farmMode,
+			farmSpeed = G.mm2PredictionValue(Ext.mm2Sheriff.farmSpeed,22,10,26),
+			farmUnderSpeed = G.mm2PredictionValue(Ext.mm2Sheriff.farmUnderSpeed,22,10,26),
+			farmTeleportPause = G.mm2PredictionValue(Ext.mm2Sheriff.farmTeleportPause,1.5,0.5,5),
 			farmSnowcoin = Ext.mm2Sheriff.farmSnowcoin~=false,
 			farmSnowOnly = Ext.mm2Sheriff.farmSnowOnly==true,
 			farmGingerbread = Ext.mm2Sheriff.farmGingerbread~=false,
@@ -29722,7 +29742,7 @@ Ext.run(function()
 		local startRef = G.Boot.splashStartedAt or os.clock()
 		-- A marca começa o voo exatamente em 3230 ms (não após o sumiço
 		-- do vidro). Enquanto isso, o RenderStepped da abertura continua.
-		while not Destroyed and splashLogo.Parent and os.clock()-startRef < 1.8 do
+		while not Destroyed and splashLogo.Parent and os.clock()-startRef < 3.23 do
 			RunService.RenderStepped:Wait()
 		end
 		if Destroyed or not splashLogo.Parent then return false end
@@ -29792,16 +29812,16 @@ Ext.run(function()
 		setStartupZ(splashLogo, 92)
 		-- Não ocultar o vidro: na prévia ele cresce até 3950 ms e somente
 		-- começa a dissolver 4080 ms, em paralelo ao voo e à entrada da UI.
-		local duration = 0.45
+		local duration = 0.78
 		local arrivalLit = false
 		local ok, err = pcall(function()
 			while not Destroyed do
 				-- Acender a moldura aos 3980 ms, antes de completar o voo.
-				if not arrivalLit and os.clock()-startRef >= 2.2 then
+				if not arrivalLit and os.clock()-startRef >= 3.98 then
 					arrivalLit = true
 					playArrivalOutline(true)
 				end
-				local elapsed = math.clamp((os.clock() - startRef - 1.8) / duration, 0, 1)
+				local elapsed = math.clamp((os.clock() - startRef - 3.23) / duration, 0, 1)
 				local p = startupEase(elapsed, 0.58, 0.025, 0.21, 1)
 				local arc = 4 * p * (1 - p)
 				local vertical = p + 0.135 * arc
@@ -29858,7 +29878,7 @@ Ext.run(function()
 		G.Boot.splashLogo = nil
 		-- A borda do vidro termina seu fade em 4420 ms; não cortá-la
 		-- em 4160. O quadro 4450–4770 permanece estável, como na prévia.
-		while not Destroyed and splash.Parent and os.clock()-startRef < 2.5 do
+		while not Destroyed and splash.Parent and os.clock()-startRef < 4.42 do
 			RunService.RenderStepped:Wait()
 		end
 		if splash.Parent then splash:Destroy() end
@@ -30124,7 +30144,7 @@ Ext.run(function()
 					-- Manter o quadro original até a dissolução prevista 4420 ms.
 					local splashAt = G.Boot.splashStartedAt
 					while not Destroyed and splashAt and G.Boot.splash and G.Boot.splash.Parent
-						and os.clock()-splashAt < 2.5 do
+						and os.clock()-splashAt < 4.42 do
 						RunService.RenderStepped:Wait()
 					end
 					releaseSplash()
@@ -30140,7 +30160,7 @@ Ext.run(function()
 				if firstFlight and flightStart then
 					-- Referência: conteúdo 3980–4440 ms; o primeiro frame
 					-- da janela é independente do cronômetro do voo da marca.
-					local t = math.clamp((os.clock()-flightStart-2.2)/.26,0,1)
+					local t = math.clamp((os.clock()-flightStart-3.98)/.46,0,1)
 					intro.progress = t
 				else
 					-- Prévia: 820 ms para abrir e 640 ms para recolher, com retorno
@@ -35855,9 +35875,9 @@ G.onFirstVisit("murder", function()
 		local cardH=touch and 96 or 84
 		local gap=10
 		local sliderH=touch and 80 or 64
-		local farmH=cardH+sliderH+6
+		local farmH=cardH+(touch and 34 or 30)+10+sliderH+6
 		local order=3
-		local function clampSpeed(v) return math.clamp(math.floor((tonumber(v) or 22)+0.5),10,24) end
+		local function clampSpeed(v) return math.clamp(math.floor((tonumber(v) or 22)+0.5),10,26) end
 		sheriffState.farmSpeed=clampSpeed(sheriffState.farmSpeed)
 
 		local farmIconSpec={autoFarm={0,"battery"},farmSpeed={1,"gauge"},farmReset={2,"card"},farmGoal={3,"target"},farmTime={4,"gauge"},farmAutoStop={5,"target"},farmStopDeath={6,"pulse"},farmPauseRespawn={7,"move"},emergencyStop={8,"lock"},stats={9,"pulse"}}
@@ -35998,12 +36018,15 @@ G.onFirstVisit("murder", function()
 		end
 
 		sheriffState.farmSpeed=clampSpeed(sheriffState.farmSpeed)
+		sheriffState.farmUnderSpeed=clampSpeed(sheriffState.farmUnderSpeed)
+		sheriffState.farmTeleportPause=G.mm2PredictionValue(sheriffState.farmTeleportPause,1.5,0.5,5)
+		if sheriffState.farmMode~="teleport" and sheriffState.farmMode~="under" then sheriffState.farmMode="fast" end
 		sheriffState.farmSnowcoin=sheriffState.farmSnowcoin~=false
 		sheriffState.farmGingerbread=sheriffState.farmGingerbread~=false
 		sheriffState.farmReset=sheriffState.farmReset==true
 		sheriffState.farmKillAll=sheriffState.farmKillAll==true
 		-- Opcoes retiradas do Farm; descartadas para nao voltarem ao salvamento.
-		for _,key in ipairs({"farmMode","farmFastSpeed","farmTeleportSpeed","farmGoal","farmTime","farmAutoStop","farmStopDeath","farmPauseRespawn","farmHumanize"}) do sheriffState[key]=nil end
+		for _,key in ipairs({"farmFastSpeed","farmTeleportSpeed","farmGoal","farmTime","farmAutoStop","farmStopDeath","farmPauseRespawn","farmHumanize"}) do sheriffState[key]=nil end
 		-- Estruturas do MM2 usadas aqui, observadas em scripts publicos (nao medidas nesta build):
 		-- CoinContainer > Coin_Server (CoinVisual/TouchInterest), atributo CoinID na moeda,
 		-- Remotes.Gameplay.CoinCollected(tipo, atual, maximo) e MainGUI ... CoinBags.Container.<tipo>.Full.
@@ -36218,6 +36241,10 @@ G.onFirstVisit("murder", function()
 		function farm.clearMotion()
 			local motion=farm.motion
 			if motion and motion.tween then pcall(function() motion.tween:Cancel() end) end
+			if motion and motion.under then
+				table.clear(motion.under.path)
+				if motion.lifted then motion.under.pos=motion.dest end -- volta para baixo do chao
+			end
 			farm.motion=nil; farm.busy=false
 			farm.disconnect(farm.moveConn); farm.moveConn=nil
 			if motion and motion.root and motion.root.Parent and LocalPlayer.Character==motion.char then
@@ -36230,8 +36257,14 @@ G.onFirstVisit("murder", function()
 		-- Parada completa: tambem restaura colisao e estados do Humanoid (idle, morte, fim de rodada).
 		function farm.stopMotion()
 			farm.clearMotion()
+			farm.dropUnder(true)
+			farm.leaveTeleport()
 			stopNoclip()
 			restoreStates()
+		end
+		-- Pausa curta: no Under Map o avatar continua escondido em vez de subir a superficie.
+		function farm.softStop()
+			if farm.under then farm.clearMotion() else farm.stopMotion() end
 		end
 		function farm.enableNoclip(char)
 			if farm.noclip then return end
@@ -36255,7 +36288,188 @@ G.onFirstVisit("murder", function()
 			apply()
 			farm.physicsConn=farm.connect(RunService.Stepped,apply)
 		end
+		-- ===== Modo Under Map: avatar deitado sob o piso, indo de moeda em moeda. =====
+		-- Valores de profundidade e espera sao escolhas do hub, nao medidas do jogo.
+		farm.underDepth=2 -- studs entre a superficie do piso e o centro do avatar deitado
+		function farm.underPoint(pos)
+			local skip={}
+			for _,plr in ipairs(Players:GetPlayers()) do if plr.Character then skip[#skip+1]=plr.Character end end
+			local container=farm.container or farm.lastContainer
+			if container then skip[#skip+1]=container end
+			local params=RaycastParams.new()
+			params.FilterType=Enum.RaycastFilterType.Exclude
+			params.FilterDescendantsInstances=skip
+			params.RespectCanCollide=true
+			local hit=Workspace:Raycast(pos+Vector3.new(0,0.5,0),Vector3.new(0,-12,0),params)
+			local floorY=hit and hit.Position.Y or pos.Y-2.5
+			return Vector3.new(pos.X,floorY-farm.underDepth,pos.Z),floorY
+		end
+		-- Sai do modo. surface=true devolve o avatar em pe ao piso da ultima moeda; sem isso ele
+		-- ficaria sob o mapa com a colisao religada. Se o servidor ja o moveu, nao mexe na posicao.
+		function farm.dropUnder(surface)
+			local u=farm.under
+			if not u then return end
+			farm.under=nil
+			farm.disconnect(u.conn)
+			if u.hum.Parent then pcall(function() u.hum.PlatformStand=u.platform end) end
+			if not surface or LocalPlayer.Character~=u.char or not u.root.Parent or u.hum.Health<=0 then return end
+			if not u.suspended and (u.root.Position-u.pos).Magnitude>40 then return end
+			pcall(function()
+				u.root.CFrame=u.surface
+				u.root.AssemblyLinearVelocity=Vector3.zero
+				u.root.AssemblyAngularVelocity=Vector3.zero
+			end)
+			farm.lastPos=u.root.Position
+		end
+		function farm.enterUnder(char,hum,root)
+			local u=farm.under
+			if u and u.root==root then return u end
+			farm.dropUnder(false)
+			local look=root.CFrame.LookVector
+			local flat=Vector3.new(look.X,0,look.Z)
+			if flat.Magnitude<0.1 then flat=Vector3.new(0,0,-1) end
+			u={char=char,hum=hum,root=root,pos=root.Position,path={},platform=hum.PlatformStand,
+				lie=CFrame.Angles(math.rad(90),0,0),surface=CFrame.lookAt(root.Position,root.Position+flat)}
+			farm.under=u
+			pcall(function() hum.PlatformStand=true end)
+			-- Um unico Heartbeat move e segura o avatar: sem colisao, qualquer quadro solto viraria queda.
+			u.conn=farm.connect(RunService.Heartbeat,function(dt)
+				if farm.under~=u or u.suspended or not root.Parent or LocalPlayer.Character~=char or hum.Health<=0 then return end
+				if (root.Position-u.pos).Magnitude>40 then
+					-- O servidor teleportou o avatar (fim de rodada): solta em vez de puxar de volta.
+					farm.dropUnder(false); farm.stopMotion()
+					farm.lastPos=root.Position; farm.charReadyAt=os.clock()+0.5
+					return
+				end
+				local travel=clampSpeed(sheriffState.farmUnderSpeed)*math.min(dt,0.1)
+				while travel>0 and u.path[1] do
+					local delta=u.path[1]-u.pos
+					local distance=delta.Magnitude
+					if math.abs(delta.X)+math.abs(delta.Z)>0.1 then
+						u.lie=CFrame.Angles(0,math.atan2(delta.X,delta.Z),0)*CFrame.Angles(math.rad(90),0,0)
+					end
+					if distance<=travel then
+						u.pos=table.remove(u.path,1); travel=travel-distance
+					else
+						u.pos=u.pos+delta/distance*travel; travel=0
+					end
+				end
+				local motion=farm.motion
+				if motion and motion.under==u and not motion.reached then
+					if #u.path==0 then motion.reached=true
+					elseif motion.kind~="escape" and not farm.murderRouteClear(u.pos,motion.dest,os.clock()) then motion.blocked=true end
+				end
+				pcall(function()
+					root.CFrame=CFrame.new(u.pos)*u.lie
+					root.AssemblyLinearVelocity=Vector3.zero
+					root.AssemblyAngularVelocity=Vector3.zero
+				end)
+			end)
+			return u
+		end
+		function farm.beginUnder(char,hum,root,dest,floorY,target,kind,now)
+			local u=farm.enterUnder(char,hum,root)
+			-- Entre andares, o trecho horizontal e sempre feito no nivel mais baixo dos dois.
+			local path={}
+			if dest.Y<u.pos.Y-3 then path[1]=Vector3.new(u.pos.X,dest.Y,u.pos.Z)
+			elseif dest.Y>u.pos.Y+3 then path[1]=Vector3.new(dest.X,u.pos.Y,dest.Z) end
+			path[#path+1]=dest
+			local length,from=0,u.pos
+			for _,point in ipairs(path) do length=length+(point-from).Magnitude; from=point end
+			u.path=path
+			farm.motion={char=char,hum=hum,root=root,target=target,dest=dest,kind=kind,started=now,under=u,
+				surface=CFrame.new(dest.X,floorY+3.2,dest.Z),deadline=now+length/10+2}
+			farm.busy=true
+			return true
+		end
+		-- ===== Modo Teleport: descansa no lobby, busca uma moeda, volta e pausa. =====
+		function farm.leaveTeleport()
+			local tp=farm.tp
+			farm.tp=nil
+			if not tp or farm.awaitNextRound or LocalPlayer.Character~=tp.char or not tp.root.Parent or tp.hum.Health<=0
+				or not tp.container:IsDescendantOf(Workspace) then return end
+			-- Partida ainda em andamento: devolve ao mapa para outro modo (ou o jogador) seguir de la.
+			pcall(function()
+				tp.root.CFrame=tp.origin
+				tp.root.AssemblyLinearVelocity=Vector3.zero
+				tp.root.AssemblyAngularVelocity=Vector3.zero
+			end)
+			farm.lastPos=tp.root.Position
+		end
+		function farm.armTeleport(char,hum,root,container)
+			local rest=farm.lobbyCFrame()
+			if not rest then
+				rest=root.CFrame
+				if not farm.tpNoLobbyWarned then
+					farm.tpNoLobbyWarned=true
+					pcall(toast,"Farm Teleport: spawn do lobby não encontrado; descansando no ponto atual.",C.Warn)
+				end
+			end
+			farm.tp={char=char,hum=hum,root=root,container=container,origin=root.CFrame,rest=rest,last=root.Position}
+			pcall(function()
+				root.CFrame=rest
+				root.AssemblyLinearVelocity=Vector3.zero
+				root.AssemblyAngularVelocity=Vector3.zero
+			end)
+			farm.lastPos=root.Position
+			farm.nextAt=os.clock()+sheriffState.farmTeleportPause
+		end
+		-- Seis falhas seguidas = o servidor nao esta creditando (ou a partida ja acabou): espera a proxima.
+		function farm.teleportFailed()
+			farm.tpFails=(farm.tpFails or 0)+1
+			if farm.tpFails<6 then return false end
+			farm.tpFails=0; farm.tp=nil
+			pcall(toast,"Farm Teleport: moedas não creditadas; aguardando a próxima partida.",C.Warn)
+			farm.pauseUntilNextRound(nil)
+			return true
+		end
+		function farm.teleportCoin(char,hum,root,part,coin)
+			local tp=farm.tp
+			if not tp or root.Anchored then return end
+			local target=part.Position
+			local got=false
+			farm.busy=true
+			farm.enableNoclip(char)
+			guardStates(hum)
+			pcall(function()
+				local deadline,lastTouch=os.clock()+0.8,-math.huge
+				while farm.tp==tp and not Destroyed and sheriffState.autoFarm and os.clock()<deadline do
+					if LocalPlayer.Character~=char or not root.Parent or hum.Health<=0 then break end
+					local visible=farm.coinPart(coin)
+					if not visible then got=true; break end
+					local now=os.clock()
+					if not farm.murderRouteClear(target,target,now) then break end
+					root.CFrame=CFrame.new(visible.Position)*tp.origin.Rotation
+					root.AssemblyLinearVelocity=Vector3.zero
+					root.AssemblyAngularVelocity=Vector3.zero
+					if now-lastTouch>=0.08 and type(firetouchinterest)=="function" then
+						lastTouch=now
+						pcall(function() firetouchinterest(root,visible,0); firetouchinterest(root,visible,1) end)
+					end
+					RunService.Heartbeat:Wait()
+				end
+			end)
+			farm.busy=false
+			farm.visited[coin]=os.clock()+(got and 1 or 8)
+			if got then farm.sessionCoins=(farm.sessionCoins or 0)+1 end
+			-- Modo trocado, farm desligado ou morte no meio da viagem: quem encerrou ja cuidou da posicao.
+			if farm.tp~=tp then return end
+			if LocalPlayer.Character==char and root.Parent then
+				pcall(function()
+					root.CFrame=tp.rest
+					root.AssemblyLinearVelocity=Vector3.zero
+					root.AssemblyAngularVelocity=Vector3.zero
+				end)
+				farm.lastPos=root.Position
+			end
+			stopNoclip(); restoreStates()
+			tp.last=target
+			farm.nextAt=os.clock()+sheriffState.farmTeleportPause
+			if got then farm.tpFails=0
+			else farm.teleportFailed() end
+		end
 		function farm.resetBag()
+			farm.tpFails=0
 			farm.bag={types={},full={}}
 			farm.bagFull=false; farm.guiFull=false; farm.idsMatch=nil
 			farm.resetAt=nil; farm.resetAttempts=nil; farm.nextResetRetry=nil; farm.resetGiveUp=nil
@@ -36568,7 +36782,7 @@ G.onFirstVisit("murder", function()
 			end
 			return true
 		end
-		-- Movimento por TweenService linear: velocidade constante (studs/s = farmSpeed), em linha
+		-- Modo Fast: movimento por TweenService linear, velocidade constante (studs/s = farmSpeed), em linha
 		-- reta com noclip ligado. O tween e a autoridade da posicao; so zeramos a velocidade a
 		-- cada quadro para a fisica nao brigar com ele (sem sobe-e-desce nem desaceleracao).
 		function farm.beginMotion(char,hum,root,dest,target,kind,now)
@@ -36578,6 +36792,14 @@ G.onFirstVisit("murder", function()
 				return false
 			end
 			farm.anchoredWarned=false
+			local under,floorY=sheriffState.farmMode=="under",nil
+			if under then
+				dest,floorY=farm.underPoint(dest)
+				if dest.Y<Workspace.FallenPartsDestroyHeight+15 then
+					if target then farm.visited[target]=now+5 end
+					return false
+				end
+			end
 			if dest.X~=dest.X or dest.Y~=dest.Y or dest.Z~=dest.Z or dest.Y<Workspace.FallenPartsDestroyHeight+5 then return false end
 			local distance=(dest-root.Position).Magnitude
 			-- Nunca persegue um alvo absurdamente longe (nem na fuga): so flutuaria pra fora do mapa e tomaria kick.
@@ -36585,6 +36807,7 @@ G.onFirstVisit("murder", function()
 			farm.clearMotion()
 			farm.enableNoclip(char)
 			guardStates(hum)
+			if under then return farm.beginUnder(char,hum,root,dest,floorY,target,kind,now) end
 			local speed=clampSpeed(sheriffState.farmSpeed)
 			local duration=math.max(0.03,distance/speed)
 			local flat=Vector3.new(dest.X-root.Position.X,0,dest.Z-root.Position.Z)
@@ -36650,7 +36873,7 @@ G.onFirstVisit("murder", function()
 			end
 			if not destination then
 				-- Sem refugio seguro no mapa: fica parado no chao em vez de voar pra fora e cair no void.
-				farm.stopMotion()
+				farm.softStop()
 				return false
 			end
 			return farm.beginMotion(char,hum,root,destination,nil,"escape",now)
@@ -36956,6 +37179,18 @@ G.onFirstVisit("murder", function()
 							root.AssemblyAngularVelocity=Vector3.zero
 						end)
 					end
+					-- Recuperacao pos-teleporte: se o anti-cheat do servidor deixou o avatar em
+					-- PlatformStand/ragdoll (vira "sem movimento"), solta no cliente por alguns
+					-- quadros. Se o servidor reforcar o estado, so o rejoin resolve.
+					if teleported then
+						for _=1,10 do
+							if Destroyed or LocalPlayer.Character~=char or not hum.Parent or hum.Health<=0 then break end
+							if hum.PlatformStand or hum.Sit then
+								pcall(function() hum.Sit=false; hum.PlatformStand=false; hum:ChangeState(Enum.HumanoidStateType.GettingUp) end)
+							end
+							RunService.Heartbeat:Wait()
+						end
+					end
 				end)
 				if not ok then warn("[SillyHub / Farm] Shoot Murderer: "..tostring(err)) end
 				farm.shooting=nil
@@ -36966,6 +37201,7 @@ G.onFirstVisit("murder", function()
 		function farm.onBagFull()
 			if Destroyed or farm.awaitNextRound or farm.bagFull or not sheriffState.autoFarm then return end
 			farm.bagFull=true
+			farm.tp=nil -- no Teleport o avatar ja esta no lobby: segue dali, sem voltar ao mapa
 			farm.stopMotion()
 			if not farm.live() then farm.pauseUntilNextRound(nil); return end
 			if sheriffState.farmShootFull==true and hasToolNamed(LocalPlayer,"Gun") then
@@ -37090,13 +37326,17 @@ G.onFirstVisit("murder", function()
 			-- Murderer entrou na rota: interrompe e deixa o step replanejar.
 			if m.blocked then farm.clearMotion(); farm.nextAt=now+0.1; return false end
 			if m.kind=="escape" then
-				if m.reached or m.failed or now>=m.deadline then farm.stopMotion(); return false end
+				if m.reached or m.failed or now>=m.deadline then farm.softStop(); return false end
 				return true
 			end
 			local visible=m.kind=="gun" and farm.gunPart(m.target) or farm.coinPart(m.target)
 			if not visible then
 				-- Coletada (por voce ou outro jogador) ou removida: segue direto para a proxima.
 				if m.kind~="gun" then farm.sessionCoins=(farm.sessionCoins or 0)+1 end
+				if m.under then
+					m.under.surface=m.surface
+					if m.lifted then farm.underLift=true end -- so creditou encostando: nas proximas, sobe direto
+				end
 				farm.visited[m.target]=now+1
 				farm.clearMotion(); farm.nextAt=now+0.02
 				return false
@@ -37104,6 +37344,23 @@ G.onFirstVisit("murder", function()
 			if m.failed or now>=m.deadline then
 				farm.visited[m.target]=now+2.5
 				farm.clearMotion(); farm.nextAt=now+0.05
+				return false
+			end
+			if m.reached and m.under then
+				-- Primeiro tenta o toque por baixo do piso; sem credito, encosta na moeda por um instante.
+				m.touchedAt=m.touchedAt or now
+				local canFire=type(firetouchinterest)=="function"
+				if canFire then
+					pcall(function() firetouchinterest(m.root,visible,0); firetouchinterest(m.root,visible,1) end)
+				end
+				local wait=(canFire and not farm.underLift) and 0.3 or 0
+				if now-m.touchedAt<wait then return true end
+				if now-m.touchedAt<wait+0.35 then
+					m.lifted=true; m.under.pos=visible.Position
+					return true
+				end
+				farm.visited[m.target]=now+3
+				farm.clearMotion(); farm.nextAt=now+0.02
 				return false
 			end
 			if m.reached then
@@ -37138,11 +37395,14 @@ G.onFirstVisit("murder", function()
 			farm.enableNoclip(char)
 			guardStates(hum)
 			local origin=root.CFrame
+			local under,tp=farm.under,farm.tp
+			local function sameMode() return farm.under==under and farm.tp==tp end
+			if under then under.suspended=true end
 			farm.busy=true
 			local got=false
 			local deadline=os.clock()+1.5
 			pcall(function()
-				while os.clock()<deadline and not Destroyed and sheriffState.autoFarm and sheriffState.farmPickGun do
+				while os.clock()<deadline and not Destroyed and sheriffState.autoFarm and sheriffState.farmPickGun and sameMode() do
 					if LocalPlayer.Character~=char or not root.Parent or not (hum and hum.Health>0) then break end
 					if hasToolNamed(LocalPlayer,"Gun") then got=true; break end
 					if hasToolNamed(LocalPlayer,"Knife") then break end
@@ -37158,16 +37418,20 @@ G.onFirstVisit("murder", function()
 				end
 				if not got then got=hasToolNamed(LocalPlayer,"Gun") end
 			end)
-			-- Volta ao lugar onde estava, firme (sem repique), mesmo se a coleta falhar.
-			if root.Parent and LocalPlayer.Character==char then
+			-- Volta ao lugar onde estava, firme (sem repique), mesmo se a coleta falhar. Se o modo foi
+			-- trocado no meio, stopMotion ja reposicionou o avatar.
+			if root.Parent and LocalPlayer.Character==char and sameMode() then
 				pcall(function()
 					root.CFrame=origin
 					root.AssemblyLinearVelocity=Vector3.zero
 					root.AssemblyAngularVelocity=Vector3.zero
 				end)
 			end
+			if under then under.suspended=nil end
 			farm.visited[drop]=os.clock()+(got and 6 or 2.5)
 			farm.clearMotion()
+			-- No lobby a colisao precisa voltar, senao o avatar atravessa o piso durante a pausa.
+			if farm.tp then stopNoclip(); restoreStates() end
 			farm.nextAt=os.clock()+0.05
 			return true
 		end
@@ -37183,8 +37447,16 @@ G.onFirstVisit("murder", function()
 			-- Teleporte externo (inicio de rodada / respawn): o avatar salta de posicao. Assenta
 			-- antes de voltar a mover, senao o tween parte de um ponto transitorio e lanca pra longe.
 			local rootPos=root.Position
-			if farm.lastPos and (rootPos-farm.lastPos).Magnitude>50 then
+			if farm.lastPos and (rootPos-farm.lastPos).Magnitude>(farm.tp and 20 or 50) then
+				local resting=farm.tp~=nil
+				farm.tp=nil -- a posicao agora e do servidor: nao levar o avatar de volta
 				farm.stopMotion(); farm.charReadyAt=now+0.5
+				if resting then
+					farm.lastPos=rootPos
+					-- Reposicionado dentro do lobby = partida encerrada; fora dele = retorno recusado.
+					if farm.inLobby(root) then farm.pauseUntilNextRound(nil); return end
+					if farm.teleportFailed() then return end
+				end
 			end
 			farm.lastPos=rootPos
 			if farm.charReadyAt and now<farm.charReadyAt then return end
@@ -37201,7 +37473,7 @@ G.onFirstVisit("murder", function()
 			if not farm.motion or not container or not container:IsDescendantOf(Workspace) then container=farm.getContainer(now,true) end
 			if container and container~=farm.lastContainer then
 				-- Mapa novo sem passar pela pausa (fim de partida sem morte): bolsa nova.
-				if farm.lastContainer then farm.stopMotion(); farm.resetBag(); farm.roundSince=now end
+				if farm.lastContainer then farm.tp=nil; farm.stopMotion(); farm.resetBag(); farm.roundSince=now end
 				farm.lastContainer=container
 			end
 			if now-(farm.lastGuiPoll or -math.huge)>=0.2 then
@@ -37225,24 +37497,34 @@ G.onFirstVisit("murder", function()
 				end
 				return
 			end
-			if not container or farm.inLobby(root) or not farm.nearRoundCoins(root,container) then farm.stopMotion(); return end
+			if farm.tp and not farm.tp.container:IsDescendantOf(Workspace) then farm.tp=nil end
+			if farm.tp then
+				-- Descansando no lobby com a partida em andamento: sem moeda visivel, so espera.
+				if not container then return end
+			elseif not container or farm.inLobby(root) or not farm.nearRoundCoins(root,container) then
+				-- Under Map: enquanto o mapa existir, espera novas moedas escondido.
+				if farm.roundContainer and farm.roundContainer:IsDescendantOf(Workspace) then farm.softStop() else farm.stopMotion() end
+				return
+			end
 			farm.roundContainer=container
-			if sheriffState.farmAvoidMurder then
+			if sheriffState.farmAvoidMurder and not farm.tp then
 				local enemyPos,distance,identified=farm.murderNearest(root.Position,now)
-				if not identified then farm.stopMotion(); return end
+				if not identified then farm.softStop(); return end
 				if enemyPos and distance<MURDER_ESCAPE_DISTANCE then
 					if farm.motion and farm.motion.kind=="escape" and farm.updateMotion(now) then return end
-					farm.stopMotion()
+					farm.softStop()
 					farm.escapeMurder(char,hum,root,enemyPos,now)
 					return
 				end
 			end
 			if farm.updateMotion(now) or not sheriffState.autoFarm then return end
 			if farm.nextAt and now<farm.nextAt then return end
+			if sheriffState.farmMode=="teleport" and not farm.tp then farm.armTeleport(char,hum,root,container); return end
 			local dropped=farm.findGun(now)
 			local gunPart=dropped and farm.gunPart(dropped)
 			if gunPart and farm.grabGun(char,hum,root,gunPart,dropped,now) then return end
 			local nearest,part,dist
+			local from=farm.tp and farm.tp.last or root.Position
 			for _,coin in ipairs(container:GetChildren()) do
 				local visited=farm.visited[coin]
 				if type(visited)=="number" and now>=visited then farm.visited[coin]=nil; visited=nil end
@@ -37250,13 +37532,14 @@ G.onFirstVisit("murder", function()
 					local candidate=farm.coinPart(coin)
 					local cp=candidate and candidate.Position
 					-- So considera moeda com posicao finita e dentro do alcance: sem coordenada fantasma.
-					if cp and cp.X==cp.X and cp.Y==cp.Y and cp.Z==cp.Z and farm.coinAllowed(coin,false) and farm.murderRouteClear(root.Position,cp,now) then
-						local d=(cp-root.Position).Magnitude
+					if cp and cp.X==cp.X and cp.Y==cp.Y and cp.Z==cp.Z and farm.coinAllowed(coin,false) and farm.murderRouteClear(farm.tp and cp or from,cp,now) then
+						local d=(cp-from).Magnitude
 						if d<=FARM_MAX_TARGET and (not dist or d<dist) then nearest,part,dist=coin,candidate,d end
 					end
 				end
 			end
-			if part then farm.beginMotion(char,hum,root,part.Position,nearest,"coin",now) end
+			if part and farm.tp then farm.teleportCoin(char,hum,root,part,nearest)
+			elseif part then farm.beginMotion(char,hum,root,part.Position,nearest,"coin",now) end
 		end
 		function farm.start()
 			if farm.worker or Destroyed then return end
@@ -37304,20 +37587,44 @@ G.onFirstVisit("murder", function()
 		Ext.mm2FarmDestroy=function()
 			farm.hideStatus(); farm.halt(); table.clear(farm.visited); Ext.mm2FarmDestroy=nil
 		end
-		local farmCard,farmSetToggle=toggleCard(0,farmH,"Auto Farm","Modo Fast; após bolsa cheia, morte ou reset, espera a próxima partida.","autoFarm",function(v)
+		local farmCard,farmSetToggle=toggleCard(0,farmH,"Auto Farm","Escolha o modo abaixo. Após bolsa cheia, morte ou reset, espera a próxima partida.","autoFarm",function(v)
 			if v and (sheriffState.touchFling or sheriffState.flingMurder or sheriffState.flingSheriff or sheriffState.flingHero or sheriffState.flingAll or sheriffState.flingTarget) then
 				pcall(toast,"Desligue o Fling ativo primeiro.",C.Warn); return false
 			end
 			if v then sheriffState.autoFarm=true; farm.start() else farm.stop() end
 		end,farmPanel)
 		farm.setToggle=farmSetToggle
-		local sliderHolder=make("Frame",{Name="MM2GridSlider",Position=UDim2.fromOffset(12,cardH-2),Size=UDim2.new(1,-24,0,sliderH),BackgroundTransparency=1,Parent=farmCard})
-		Ext.slider(sliderHolder,{label="",min=10,max=24,step=1,value=sheriffState.farmSpeed,scroller=body,visibilityRoot=farmPanel,onChange=function(v)
-			-- O Heartbeat le o valor a cada quadro; o trajeto atual ja usa a nova velocidade.
-			sheriffState.farmSpeed=clampSpeed(v)
-			if scheduleSave then scheduleSave() end
-		end},A)
-		farmSliderTitle(sliderHolder,"farmSpeed","Fast Speed (studs/s)")
+		-- Um seletor e um unico slider: ao trocar de modo, o slider passa a controlar o valor daquele modo.
+		farm.modes={
+			{id="fast",label="Fast",key="farmSpeed",title="Fast Speed (studs/s)",min=10,max=26,step=1},
+			{id="teleport",label="Teleport",key="farmTeleportPause",title="Pausa no lobby (segundos)",min=0.5,max=5,step=0.1},
+			{id="under",label="Under Map",key="farmUnderSpeed",title="Under Map Speed (studs/s)",min=10,max=26,step=1},
+		}
+		function farm.modeSpec()
+			for i,spec in ipairs(farm.modes) do if spec.id==sheriffState.farmMode then return spec,i end end
+			return farm.modes[1],1
+		end
+		local sliderHolder=make("Frame",{Name="MM2GridSlider",Position=UDim2.fromOffset(12,cardH+(touch and 34 or 30)+10),Size=UDim2.new(1,-24,0,sliderH),BackgroundTransparency=1,Parent=farmCard})
+		do
+			local spec,index=farm.modeSpec()
+			local slider=Ext.slider(sliderHolder,{label="",min=spec.min,max=spec.max,step=spec.step,value=sheriffState[spec.key],scroller=body,visibilityRoot=farmPanel,onChange=function(v)
+				sheriffState[farm.modeSpec().key]=v
+				if scheduleSave then scheduleSave() end
+			end},A)
+			farmSliderTitle(sliderHolder,"farmSpeed",spec.title)
+			local selector=Segmented(farmCard,{items={farm.modes[1].label,farm.modes[2].label,farm.modes[3].label},index=index,accent=A,
+				size=UDim2.new(1,-24,0,touch and 34 or 30),position=UDim2.fromOffset(12,cardH+2),onChange=function(i)
+					-- Encerra o modo atual primeiro: sobe do subsolo ou volta do lobby antes de trocar.
+					farm.stopMotion()
+					local chosen=farm.modes[i]
+					sheriffState.farmMode=chosen.id
+					farm.tpFails=0; farm.lastPos=nil; farm.nextAt=os.clock()+0.3
+					slider.Configure(chosen.min,chosen.max,chosen.step,sheriffState[chosen.key])
+					sliderHolder.MM2GridSliderTitle.Text=T(chosen.title)
+					if scheduleSave then scheduleSave() end
+				end})
+			selector.frame.Name="MM2GridModeSelector"
+		end
 		-- Farm Status: card de toggle que entra no grid responsivo (farmLayout o posiciona junto das demais opcoes).
 		toggleCard(0,cardH,"Farm Status","Barra flutuante no topo: ping, FPS, jogadores, moedas e tempo. Arraste para mover; toque no FPS para limitar.","farmStatus",function(v)
 			if v then farm.showStatus() else farm.hideStatus(true) end
@@ -38475,7 +38782,12 @@ G.onFirstVisit("murder", function()
 				if w<=0 or w==lastFarmWidth then return end
 				lastFarmWidth=w
 				local y=0
-				local function autoHeight(c,cw) return sliderGeometry(c,cw,cardHeader(c,cw)-2) end
+				local function autoHeight(c,cw)
+					local selector=c.MM2GridModeSelector
+					local top=cardHeader(c,cw)+2
+					selector.Position=UDim2.fromOffset(12,top)
+					return sliderGeometry(c,cw,top+selector.Size.Y.Offset+8)
+				end
 				local function finishHeight(c,cw)
 					local title=c.MM2GridTitle; local desc=c.MM2GridDescription
 					title.TextWrapped=true; title.TextTruncate=Enum.TextTruncate.None
@@ -39752,7 +40064,7 @@ if not Destroyed then
 	-- começa a preparar sua primeira página (~2620 ms).
 	local splashClock = G.Boot.pendingIntro and G.Boot.splashStartedAt
 	if splashClock and not Prefs.reduceMotion then
-		G.delay(math.max(0, splashClock + 2.3 - os.clock()), function()
+		G.delay(math.max(0, splashClock + 4.08 - os.clock()), function()
 			if not Destroyed and G.FabPop and G.FabPop.Parent then
 				tween(G.FabPop, .43, {Scale = 1}, EASE.Sine, DIR.Out)
 			end
@@ -39776,7 +40088,7 @@ if not Destroyed then
 		local hint = Env.touch and T("toque no botão flutuante para abrir") or (T(G.KEY_NAMES[Prefs.keybind] or Prefs.keybind) .. " " .. T("abre o menu"))
 		if splashClock then
 			-- Não cobrir os 320 ms estáveis do último quadro da prévia.
-			G.delay(math.max(0, splashClock + 2.7 - os.clock()), function()
+			G.delay(math.max(0, splashClock + 4.83 - os.clock()), function()
 				if not Destroyed then toast(T("Silly Hub pronto") .. " · " .. hint, C.Salmon) end
 			end)
 		else
