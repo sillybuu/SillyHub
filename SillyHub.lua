@@ -29033,7 +29033,7 @@ function G.mm2SheriffPreferences(source)
 	if source.farmMode=="teleport" or source.farmMode=="under" then out.farmMode=source.farmMode end
 	out.farmSpeed=math.floor(G.mm2PredictionValue(source.farmSpeed,22,10,26)+0.5)
 	out.farmUnderSpeed=math.floor(G.mm2PredictionValue(source.farmUnderSpeed,22,10,26)+0.5)
-	out.farmTeleportPause=G.mm2PredictionValue(source.farmTeleportPause,2,0.5,3)
+	out.farmTeleportPause=G.mm2PredictionValue(source.farmTeleportPause,2,1.5,3)
 	for _,key in ipairs({"farmSnowcoin","farmGingerbread"}) do out[key]=source[key]~=false end
 	for _,key in ipairs({"farmSnowOnly","farmGingerOnly","farmAvoidMurder","farmAutoRejoin","farmPickGun","farmShootFull","farmKillAll"}) do out[key]=source[key]==true end
 	out.farmReset=source.farmReset==true
@@ -29125,7 +29125,7 @@ local function writeSave(forceRuntimeSnapshot, runtimeOnly)
 			farmMode = Ext.mm2Sheriff.farmMode,
 			farmSpeed = G.mm2PredictionValue(Ext.mm2Sheriff.farmSpeed,22,10,26),
 			farmUnderSpeed = G.mm2PredictionValue(Ext.mm2Sheriff.farmUnderSpeed,22,10,26),
-			farmTeleportPause = G.mm2PredictionValue(Ext.mm2Sheriff.farmTeleportPause,2,0.5,3),
+			farmTeleportPause = G.mm2PredictionValue(Ext.mm2Sheriff.farmTeleportPause,2,1.5,3),
 			farmSnowcoin = Ext.mm2Sheriff.farmSnowcoin~=false,
 			farmSnowOnly = Ext.mm2Sheriff.farmSnowOnly==true,
 			farmGingerbread = Ext.mm2Sheriff.farmGingerbread~=false,
@@ -36016,7 +36016,7 @@ G.onFirstVisit("murder", function()
 
 		sheriffState.farmSpeed=clampSpeed(sheriffState.farmSpeed)
 		sheriffState.farmUnderSpeed=clampSpeed(sheriffState.farmUnderSpeed)
-		sheriffState.farmTeleportPause=G.mm2PredictionValue(sheriffState.farmTeleportPause,2,0.5,3)
+		sheriffState.farmTeleportPause=G.mm2PredictionValue(sheriffState.farmTeleportPause,2,1.5,3)
 		if sheriffState.farmMode~="teleport" and sheriffState.farmMode~="under" then sheriffState.farmMode="fast" end
 		sheriffState.farmSnowcoin=sheriffState.farmSnowcoin~=false
 		sheriffState.farmGingerbread=sheriffState.farmGingerbread~=false
@@ -36394,9 +36394,9 @@ G.onFirstVisit("murder", function()
 			farm.lastPos=tp.root.Position
 		end
 		-- Comeco gradual: as cinco primeiras viagens de cada partida pausam mais, caindo ate o valor do
-		-- slider. Valores escolhidos pelo teste do usuario (alto -> 1,5 s sem kick), nao medidos no jogo.
-		-- near*: moedas vizinhas aproveitadas na mesma viagem (studs), ate nearExtra alem da principal.
-		farm.tpTune={warmup={3,2.2,1.5,0.9,0.4},warmupMax=4.5,nearRadius=15,nearHeight=6,nearExtra=2,hopSpeed=70}
+		-- slider. Valores escolhidos pelos testes do usuario, nao medidos no jogo.
+		-- near*: a cada nearEvery viagens, aproveita nearExtra moeda vizinha (studs), andando a hopSpeed studs/s.
+		farm.tpTune={warmup={1.5,1.1,0.7,0.4,0.2},warmupMax=3,nearEvery=5,nearRadius=15,nearHeight=6,nearExtra=1,hopSpeed=24}
 		function farm.scheduleTrip(tp)
 			local target=sheriffState.farmTeleportPause
 			local pause=math.min(farm.tpTune.warmupMax,target+(farm.tpTune.warmup[tp.trips+1] or 0))
@@ -36479,13 +36479,15 @@ G.onFirstVisit("murder", function()
 			end
 			pcall(function()
 				local item=coin
+				local extra=(tp.trips+1)%farm.tpTune.nearEvery==0 and farm.tpTune.nearExtra or 0
 				while item do
-					local got=collect(item,taken==0 and 0.8 or 0.6)
+					-- A vizinha ganha o tempo da caminhada alem do tempo de coleta.
+					local got=collect(item,taken==0 and 0.8 or farm.tpTune.nearRadius/farm.tpTune.hopSpeed+0.6)
 					farm.visited[item]=os.clock()+(got and 1 or 8)
 					if not got then break end
 					taken=taken+1
 					farm.sessionCoins=(farm.sessionCoins or 0)+1
-					if taken>farm.tpTune.nearExtra or farm.tp~=tp then break end
+					if taken>extra or farm.tp~=tp then break end
 					item=farm.nearCoin(tp.container,pos,os.clock())
 				end
 			end)
@@ -37674,7 +37676,7 @@ G.onFirstVisit("murder", function()
 		-- Um seletor e um unico slider: ao trocar de modo, o slider passa a controlar o valor daquele modo.
 		farm.modes={
 			{id="fast",label="Fast",key="farmSpeed",title="Fast Speed (studs/s)",min=10,max=26,step=1},
-			{id="teleport",label="Teleport",key="farmTeleportPause",title="Pausa no lobby (segundos)",min=0.5,max=3,step=0.1},
+			{id="teleport",label="Teleport",key="farmTeleportPause",title="Pausa no lobby (segundos)",min=1.5,max=3,step=0.1},
 			{id="under",label="Under Map",key="farmUnderSpeed",title="Under Map Speed (studs/s)",min=10,max=26,step=1},
 		}
 		function farm.modeSpec()
