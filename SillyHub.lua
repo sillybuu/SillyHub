@@ -1513,7 +1513,7 @@ local function englishDictionary()
 	["Baixo"] = "Low",
 	["Alto"] = "High",
 	["Mapas na tela"] = "Maps on screen",
-	["Mostra os mapas quando a votação abre; um toque já vota."] = "Shows the maps when voting opens; one tap votes.",
+	["Mostra os mapas quando a votação abre."] = "Shows the maps when voting opens.",
 	["Em espera: o Auto Vote já escolhe por você."] = "On hold: Auto Vote already picks for you.",
 	["Toque no mapa para votar"] = "Tap a map to vote",
 	["Melhor"] = "Best",
@@ -1539,6 +1539,43 @@ local function englishDictionary()
 	["partida"] = "round",
 	["partidas"] = "rounds",
 	["Vote ou feche os mapas para abrir o resumo."] = "Vote or close the maps to open the summary.",
+	["Vota sozinho no melhor mapa para farm."] = "Votes by itself for the best farming map.",
+	["ligados"] = "on",
+	["Prévia"] = "Preview",
+	["Previsão"] = "Prediction",
+	["Força"] = "Strength",
+	["Latência"] = "Latency",
+	["Exemplo com 80 ms: mira"] = "Example at 80 ms: aims",
+	["studs à frente"] = "studs ahead",
+	["Mira direto no alvo"] = "Aims straight at the target",
+	["Mostra o botão de atirar."] = "Shows the shoot button.",
+	["Atira pela tecla."] = "Shoots with the key.",
+	["O tiro vai no Murder."] = "The shot goes to the Murderer.",
+	["A faca acha o alvo."] = "The knife finds the target.",
+	["Vai até a Gun caída, pega e volta."] = "Goes to the dropped Gun, grabs it and returns.",
+	["Faz isso sozinho quando ela cair."] = "Does it by itself when it drops.",
+	["Velocidade"] = "Speed",
+	["bolsa"] = "bag",
+	["Por hora"] = "Per hour",
+	["Sessão"] = "Session",
+	["Tempo ligado"] = "Time on",
+	["Esperando a próxima partida"] = "Waiting for the next round",
+	["Coletando nesta partida"] = "Collecting this round",
+	["Quando a bolsa encher"] = "When the bag is full",
+	["Voltar ao lobby"] = "Back to lobby",
+	["Atirar no Murder"] = "Shoot the Murderer",
+	["Se você for o Sheriff."] = "If you are the Sheriff.",
+	["Se você for o Murder."] = "If you are the Murderer.",
+	["Moedas do evento"] = "Event coins",
+	["Não"] = "No",
+	["Junto"] = "Together",
+	["Só ela"] = "Only it",
+	["Só moedas longe do Murder."] = "Only coins away from the Murderer.",
+	["Busca a Gun caída no meio da coleta."] = "Grabs the dropped Gun while collecting.",
+	["Barra no topo com ping, FPS e moedas."] = "Top bar with ping, FPS and coins.",
+	["Volta sozinho se você for desconectado."] = "Comes back by itself if you get kicked.",
+	["Tecla: "] = "Key: ",
+	["Pegar"] = "Grab",
 	["Nenhum perfil salvo"] = "No saved profile",
 	}
 end
@@ -10682,10 +10719,14 @@ local function Segmented(parent, cfg)
 		Parent = parent,
 	}, { corner(10), stroke(C.Stroke, 1, 0) })
 	local pill = make("Frame", {
-		BackgroundColor3 = C.Surface2:Lerp(accent, 0.22),
+		BackgroundColor3 = cfg.solid and accent or C.Surface2:Lerp(accent, 0.22),
 		BorderSizePixel = 0,
 		Parent = f,
-	}, { corner(8), stroke(accent, 1, 0.48) })
+	}, cfg.solid and { corner(8) } or { corner(8), stroke(accent, 1, 0.48) })
+	if cfg.solid then
+		f.BackgroundColor3 = C.Surface2
+		f:FindFirstChildOfClass("UIStroke").Enabled = false
+	end
 	if parent:FindFirstAncestor("SettingsSurface") then
 		Ext.settingsLight(f)
 		Ext.settingsLight(pill)
@@ -10700,14 +10741,14 @@ local function Segmented(parent, cfg)
 		pill.Size = size
 		tween(pill, instant and 0 or 0.35, { Position = pos })
 		for i, b in ipairs(labels) do
-			tween(b, instant and 0 or 0.2, { TextColor3 = i == api.index and C.Text or C.Sub })
+			tween(b, instant and 0 or 0.2, { TextColor3 = i == api.index and (cfg.solid and C.Ink or C.Text) or C.Sub })
 		end
 	end
 	for i, label in ipairs(cfg.items) do
 		local b = make("TextButton", {
 			Text = T(label),
 			Font = F.Bold,
-			TextSize = 12,
+			TextSize = cfg.textSize or 12,
 			TextColor3 = C.Sub,
 			BackgroundTransparency = 1,
 			AutoButtonColor = false,
@@ -11461,6 +11502,8 @@ G.compactHeadH = Env.touch and 52 or 48
 G.universalBarH = Env.touch and 54 or 50
 G.universalBarY = G.SUBBAR_TOP + G.SUBBAR_H + 6
 G.universalBodyY = G.universalBarY + G.universalBarH + 8
+G.murderBarH = Env.touch and 52 or 46
+G.murderBodyY = G.SUBBAR_TOP + G.murderBarH + 7
 
 Ext.powerIconIndex={power_god=0,power_invisible=1,power_anti_invis=2,power_reveal=3,power_clip=4,power_ragdoll=5,power_fall=6,power_void=7,power_knock=8,power_stun=9,power_freeze=10,power_trip=11,power_interact=12,power_waypoint=13,power_spin=14}
 Ext.universalNav = {
@@ -11824,7 +11867,9 @@ local function buildPageHeader(page, tab, group, hasFooterSubbar)
 	local grouped = #group.subs > 1
 	local headerAccent = Prefs.theme == "classic" and (tab.accent or C.Salmon) or C.Pink
 	local bodyY = G.SUB_Y
-	if tab.nav or tab.id=="murder" then
+	if tab.id=="murder" then
+		bodyY=G.murderBodyY
+	elseif tab.nav then
 		bodyY=G.universalBodyY
 	elseif hasFooterSubbar then
 		bodyY=G.settingsBarY+G.settingsBarH+8
@@ -11882,7 +11927,7 @@ local function buildPageHeader(page, tab, group, hasFooterSubbar)
 			if title.Text~=caption then title.Text=caption end
 		end
 		local focused = G.MM2Only and tab.id == "murder"
-		local showSub = not focused and tab.sub ~= "" and available >= 200
+		local showSub = tab.id ~= "murder" and not focused and tab.sub ~= "" and available >= 200
 		subtitle.Visible = showSub
 		if not focused then
 			title.Position = UDim2.fromOffset(left, G.SUBBAR_TOP + (showSub and 1 or (G.SUBBAR_H-32)/2))
@@ -12426,7 +12471,7 @@ for i, tab in ipairs(TABS) do
 		end
 
 		local compact = G.compactHeader(tab.id)
-		local bodyPadding = compact and pad(16, 4, 16, 8) or isHomeGroup and pad(18, 6, 18, 20) or pad(20, 5, 20, 22)
+		local bodyPadding = tab.id == "murder" and pad(20, 3, 20, 13) or compact and pad(16, 4, 16, 8) or isHomeGroup and pad(18, 6, 18, 20) or pad(20, 5, 20, 22)
 		local body = make("ScrollingFrame", {
 			Position = UDim2.fromOffset(0, bodyY),
 			Size = UDim2.new(1, 0, 1, -bodyY),
@@ -12882,7 +12927,7 @@ function Ext.subBar(cfg)
 		ClipsDescendants = false,
 		Visible = cfg.visible == true,
 		Parent = cfg.parent or G.Content,
-	}, {
+	}, cfg.solid and { corner(13) } or {
 		corner(22),
 		stroke(C.Stroke, 1.1, 0.24),
 		make("UIGradient", {
@@ -12892,6 +12937,11 @@ function Ext.subBar(cfg)
 		}),
 	})
 	local initialAccent = (cfg.items[1] and cfg.items[1].accent) or cfg.accent or C.Salmon
+	if cfg.solid then f.BackgroundColor3 = C.Side:Lerp(C.Surface, 0.25) end
+	local function itemColor(accent, selected)
+		if cfg.solid then return selected and C.Ink or C.Sub end
+		return navIconColor(accent, selected)
+	end
 	local pillStroke = stroke(initialAccent, 1.15, 0.38)
 	local pillGradient = make("UIGradient", {
 		Rotation = 0,
@@ -12904,7 +12954,14 @@ function Ext.subBar(cfg)
 		BackgroundColor3 = C.Surface2:Lerp(initialAccent, 0.26),
 		BorderSizePixel = 0,
 		Parent = f,
-	}, { corner(18), pillStroke, pillGradient })
+	}, { corner(cfg.solid and 10 or 18), pillStroke, pillGradient })
+	if cfg.solid then
+		pill.BackgroundColor3 = C.White
+		pillStroke.Enabled = false
+		pillGradient.Color = ColorSequence.new(initialAccent, C.Pink)
+		pillGradient.Rotation = 8
+		pillGradient.Transparency = NumberSequence.new(0)
+	end
 	local items = {}
 	local api = { frame = f, index = 1 }
 	local pillMotion = {}
@@ -12925,7 +12982,7 @@ function Ext.subBar(cfg)
 		local ifg, iholes = {}, {}
 			local iconSize = cfg.iconSize or (Env.touch and 34 or 32)
 			it.accent = it.accent or cfg.accent or C.Coral
-			local iconColor = navIconColor(it.accent, i == 1)
+			local iconColor = itemColor(it.accent, i == 1)
 		local iimg
 		if it.topNavIndex ~= nil then
 			iimg = homeNavAtlasIcon(iconHolder, it.topNavIndex, iconSize, iconColor)
@@ -12998,16 +13055,18 @@ function Ext.subBar(cfg)
 		local d=(instant or previous==i) and 0 or 0.30
 		for k,it in ipairs(items) do
 			local selected=k==i
-			local color=navIconColor(it.accent,selected)
+			local color=itemColor(it.accent,selected)
 			tween(it.label,d*0.8,{TextColor3=color})
 			if it.img then tween(it.img,d,{ImageColor3=color}) end
 			for _,p in ipairs(it.fg) do tween(p,d,{BackgroundColor3=color}) end
 			for _,p in ipairs(it.holes) do tween(p,d,{BackgroundColor3=C.Surface2}) end
 			if selected then
 				local activeAccent=Prefs.theme=="classic" and (it.accent or C.Salmon) or C.Pink
-				pillStroke.Color=activeAccent
-				pillGradient.Color=ColorSequence.new(activeAccent:Lerp(C.Surface2,0.34),C.Surface2:Lerp(activeAccent,0.26))
-				Ext.navPill(pill,pillMotion,itemPosition(k,3),itemSize(3,k),d,previous==0 and 0 or math.sign(i-previous),{BackgroundColor3=C.Surface2:Lerp(activeAccent,0.26)})
+				if not cfg.solid then
+					pillStroke.Color=activeAccent
+					pillGradient.Color=ColorSequence.new(activeAccent:Lerp(C.Surface2,0.34),C.Surface2:Lerp(activeAccent,0.26))
+				end
+				Ext.navPill(pill,pillMotion,itemPosition(k,3),itemSize(3,k),d,previous==0 and 0 or math.sign(i-previous),{BackgroundColor3=cfg.solid and C.White or C.Surface2:Lerp(activeAccent,0.26)})
 				if d>0 and previous~=0 and previous~=i then Ext.navIconPop(it.iconHolder,false) end
 			end
 		end
@@ -13019,7 +13078,7 @@ function Ext.subBar(cfg)
 		if pillMotion.animation then pillMotion.animation:Cancel(); pillMotion.animation=nil end
 		local d=instant and 0 or 0.20
 		for _,it in ipairs(items) do
-			local color=navIconColor(it.accent,false)
+			local color=itemColor(it.accent,false)
 			tween(it.label,d,{TextColor3=color})
 			if it.img then tween(it.img,d,{ImageColor3=color}) end
 			for _,p in ipairs(it.fg) do tween(p,d,{BackgroundColor3=color}) end
@@ -13161,15 +13220,15 @@ Ext.run(function()
 		local gi = G.groupOf[i]
 		local group = GROUPS[gi]
 		local nav = group.id == "home" and G.HomeNav or G.SubBars[gi]
-		if nav then
+		if nav and tab.id ~= "murder" then
 			local right = nav.frame.Position.X.Offset + nav.frame.Size.X.Offset + 4
 
 			addHandle(page,right,G.SUBBAR_TOP,G.SUBBAR_H,tab.id=="visual" and 454 or tab.id=="home" and 112 or 0)
 		end
-		if tab.id ~= "home" then
+		if tab.id ~= "home" and tab.id ~= "murder" then
 			local top = #group.subs > 1 and G.SUB_Y or G.SUBBAR_TOP
 			local bottom = body.Position.Y.Offset
-			if tab.nav or tab.id == "murder" then bottom = G.universalBarY
+			if tab.nav then bottom = G.universalBarY
 			elseif G.settingsIndex[tab.id] then bottom = G.settingsBarY end
 			addHandle(page, 0, top, bottom - top)
 		end
@@ -13431,7 +13490,7 @@ selectTab = function(i, instant)
 		end
 	end
 	for gi, seg in pairs(G.SubBars) do
-		seg.frame.Visible = not G.MM2Only and gi == g
+		seg.frame.Visible = not G.MM2Only and gi == g and i ~= G.TI.murder
 	end
 	if G.SubBars[g] then
 		G.SubBars[g].Set(G.subPos[i], instant == true or not sameGroup)
@@ -13538,8 +13597,6 @@ Ext.run(function()
 	focus.frame.Name="OnlyMM2Navigation"
 	local title=G.TabUI[G.TI.murder].title
 	local motif=G.TabUI[G.TI.murder].motif
-	local originalPos,originalSize=title.Position,title.Size
-	local originalScaled,originalTextSize=title.TextScaled,title.TextSize
 	local normalBasePos=normal.frame.Position
 	local focusBasePos=focus.frame.Position
 	local sidebarBasePos=G.Sidebar.Position
@@ -13552,32 +13609,17 @@ Ext.run(function()
 		return UDim2.new(v.X.Scale,v.X.Offset+dx,v.Y.Scale,v.Y.Offset+dy)
 	end
 	function G.syncMM2Header()
-		if G.MM2Only then
-			local wide=G.WIN_W>=640
-			title.Position=UDim2.fromOffset(186,G.SUBBAR_TOP+(G.SUBBAR_H-32)/2)
-			title.Size=UDim2.new(1,-186-motif.Size.X.Offset-24,0,32)
-			title.TextScaled=true
-			title.TextSize=Env.touch and 24 or 27
-			title.Visible=wide
-			motif.Visible=wide
-			G.TabUI[G.TI.murder].subtitle.Visible=false
-		else
-			title.Position=originalPos
-			title.Size=originalSize
-			title.TextScaled=originalScaled
-			title.TextSize=originalTextSize
-			title.Visible=true
-			motif.Visible=true
-			G.TabUI[G.TI.murder].fitHeading()
-		end
+		title.Visible=false
+		motif.Visible=false
+		G.TabUI[G.TI.murder].subtitle.Visible=false
 	end
 	function G.syncMM2Navigation()
 		local enabled=G.MM2Only == true
 		G.Sidebar.Visible=not enabled
 		local width=enabled and 0 or (G.Side.mode and G.Side.compact or G.Side.expanded)
 		G.Content.Size=UDim2.new(1,-width,1,-2)
-		for gi,seg in pairs(G.SubBars) do seg.frame.Visible=not enabled and gi==G.groupOf[G.CurrentTab] end
-		focus.frame.Visible=enabled
+		for gi,seg in pairs(G.SubBars) do seg.frame.Visible=not enabled and gi==G.groupOf[G.CurrentTab] and G.CurrentTab~=G.TI.murder end
+		focus.frame.Visible=false
 		if enabled then
 			G.HomeNav.frame.Visible=false
 			G.SettingsNav.frame.Visible=false
@@ -13717,6 +13759,7 @@ Ext.run(function()
 			end
 		end))
 	end
+	G.syncMM2Header()
 	function Ext.setMM2OnlyMode(enabled)
 		enabled=enabled==true
 		if enabled and not G.IsMM2 then return end
@@ -18208,7 +18251,8 @@ function Ext.slider(parent, cfg, accent)
 	local decimals = cfg.decimals or (step < 1 and 1 or 0)
 	local api = { value = Ext.snapValue(cfg.value or min, min, max, step, decimals) }
 	local touch = Env.touch
-	local bare = cfg.bare == true
+	local full = cfg.full == true
+	local bare = cfg.bare == true or full
 	local compact = bare or cfg.compactPercent == true
 	local tight = cfg.tight == true
 	local buttonSize = tight and (touch and 36 or 28) or touch and 44 or 34
@@ -18217,7 +18261,7 @@ function Ext.slider(parent, cfg, accent)
 	local controlsWidth = (compact or tight) and 0 or (fieldWidth + buttonSize * 2 + 18)
 	local holder = make("Frame", { Size = UDim2.new(1, 0, 0, compact and (touch and 65 or 46) or (cfg.hideLabel and (touch and 60 or 50) or (touch and 80 or 64))), BackgroundTransparency = 1, Parent = parent })
 	if bare then
-		holder.Size=UDim2.new(1,0,0,touch and 44 or 28)
+		holder.Size=full and UDim2.fromScale(1,1) or UDim2.new(1,0,0,touch and 44 or 28)
 	elseif compact then
 		local labelX=0
 		if cfg.opacityIcon then
@@ -18265,7 +18309,20 @@ function Ext.slider(parent, cfg, accent)
 	local rail = make("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, tight and 8 or 10, 0.5, 0), Size = UDim2.new(1, tight and -16 or -20, 0, (compact or tight) and 6 or 8), BackgroundColor3 = C.Surface2, BorderSizePixel = 0, Parent = hit }, { corner("full") })
 	local fill = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.Dim, BorderSizePixel = 0, Parent = rail }, { corner("full") })
 	local knob = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0, 0.5), Size = tight and UDim2.fromOffset(touch and 22 or 16,touch and 22 or 16) or compact and UDim2.fromOffset(touch and 20 or 17,touch and 20 or 17) or (touch and UDim2.fromOffset(24, 24) or UDim2.fromOffset(20, 20)), BackgroundColor3 = C.White, BorderSizePixel = 0, ZIndex = 2, Parent = rail }, { corner("full") })
-	make("UIStroke", { Color = C.Black, Transparency = 0.8, Thickness = 1, Parent = knob })
+	local reading
+	if full then
+		hit.Size=UDim2.fromScale(1,1)
+		rail.Position,rail.Size=UDim2.fromScale(0,0.5),UDim2.fromScale(1,1)
+		for _,part in ipairs({rail,fill}) do part:FindFirstChildOfClass("UICorner").CornerRadius=UDim.new(0,touch and 13 or 11) end
+		make("UIGradient",{Color=ColorSequence.new(C.Surface2:Lerp(accent,0.30),C.Surface2:Lerp(accent,0.60)),Parent=fill})
+		knob.Size=UDim2.new(0,3,0.42,0)
+		local size=cfg.textSize or touch and 16 or 13
+		Ext.fitCaption(text({Text=cfg.label,Font=F.Semi,TextSize=size,Position=UDim2.fromOffset(15,0),Size=UDim2.new(0.6,-15,1,0),TextTruncate=Enum.TextTruncate.AtEnd,ZIndex=3,Parent=hit}),11)
+		reading=Ext.fitCaption(text({Text="",Font=F.Bold,TextSize=size,TextXAlignment=Enum.TextXAlignment.Right,Position=UDim2.new(0.6,0,0,0),Size=UDim2.new(0.4,-13,1,0),ZIndex=3,Parent=hit}),11)
+	else
+		make("UIStroke", { Color = C.Black, Transparency = 0.8, Thickness = 1, Parent = knob })
+	end
+	if cfg.ramp then make("UIGradient",{Color=ColorSequence.new(rgb(176,138,138),C.White),Parent=fill}) end
 	if not compact and not tight then
 	local rangeY = controlY + buttonSize - 7
 	text({Text=tostring(min),TextSize=11,TextColor3=C.Sub,Position=UDim2.fromOffset(2,rangeY),Size=UDim2.fromOffset(46,touch and 14 or 12),Parent=holder})
@@ -18274,9 +18331,18 @@ function Ext.slider(parent, cfg, accent)
 
 	local function paint()
 		local f = (api.value - min) / (max - min)
-		fill.Size = UDim2.fromScale(f, 1)
-		knob.Position = UDim2.fromScale(f, 0.5)
-		if percentage then
+		fill.Size = full and UDim2.new(f, 12*(1-f), 1, 0) or UDim2.fromScale(f, 1)
+		knob.Position = full and UDim2.new(f, 6-13*f, 0.5, 0) or UDim2.fromScale(f, 0.5)
+		if full then
+			local size=(cfg.textSize or touch and 16 or 13)*0.56*math.max(0.01,G.FitScale.Scale)
+			local wide=hit.AbsoluteSize.X
+			local shown=string.format("%." .. decimals .. "f", api.value)..T(cfg.unit or "")
+			local x=f*wide
+			knob.Visible=x<12 or x>(utf8.len(T(cfg.label)) or 8)*size+24 and x<wide-(utf8.len(shown) or 4)*size-20
+		end
+		if reading then
+			reading.Text = string.format("%." .. decimals .. "f", api.value)..T(cfg.unit or "")
+		elseif percentage then
 			percentage.Text = tostring(api.value).."%"
 		elseif box and not box:IsFocused() then
 			box.Text = string.format("%." .. decimals .. "f", api.value)
@@ -18284,6 +18350,7 @@ function Ext.slider(parent, cfg, accent)
 		if minus then minus.TextColor3 = api.value > min and accent or C.Off end
 		if plus then plus.TextColor3 = api.value < max and accent or C.Off end
 	end
+	if full then hit:GetPropertyChangedSignal("AbsoluteSize"):Connect(paint) end
 	function api.Set(v, silent)
 		v = Ext.snapValue(v, min, max, step, decimals)
 		if v == api.value then
@@ -18299,7 +18366,10 @@ function Ext.slider(parent, cfg, accent)
 	end
 	function api.SetActive(on)
 		local color=on and accent or C.Dim
-		if cfg.stableActiveColor then
+		if full then
+			tween(fill,0.2,{BackgroundColor3=on and C.White or rgb(150,146,152)})
+			tween(reading,0.2,{TextColor3=on and C.Text or C.Dim})
+		elseif cfg.stableActiveColor then
 			fill.BackgroundColor3=color
 		else
 			tween(fill, 0.25, { BackgroundColor3 = color })
@@ -18361,6 +18431,14 @@ function Ext.slider(parent, cfg, accent)
 			if d.input.UserInputType==Enum.UserInputType.Touch then
 				if input~=d.input then return end
 			elseif input.UserInputType~=Enum.UserInputType.MouseMovement then return end
+			if d.pending then
+				-- Dedo na barra cheia: so vira ajuste quando anda para o lado; para cima ou para baixo e rolagem.
+				local dx,dy=math.abs(input.Position.X-d.x),math.abs(input.Position.Y-d.y)
+				if dx<7 and dy<10 then return end
+				if dy>dx then cancelInteraction(); return end
+				d.pending=nil; d.x,d.y=input.Position.X,input.Position.Y
+				if cfg.scroller then cfg.scroller.ScrollingEnabled=false end
+			end
 			local fine=math.abs(input.Position.Y-d.y)>40
 			if fine~=d.fine then
 				d.fine,d.x,d.v=fine,input.Position.X,d.raw
@@ -18386,16 +18464,16 @@ function Ext.slider(parent, cfg, accent)
 			if not cfg.scroller.Visible then cancelInteraction() end
 		end)
 	end
-	local grab=(tight or bare) and touch and make("Frame",{Name="Grab",AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(48,34),BackgroundTransparency=1,ZIndex=3,Parent=knob}) or knob
-	Ext.bindSliderInput(hit, grab, function(input, fromTouch)
+	local grab=(tight or bare) and not full and touch and make("Frame",{Name="Grab",AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(48,34),BackgroundTransparency=1,ZIndex=3,Parent=knob}) or knob
+	Ext.bindSliderInput(hit, full and hit or grab, function(input, fromTouch)
 		if drag or hold or rail.AbsoluteSize.X <= 0 or not acquireCapture() then return end
 		local raw = api.value
 		if not fromTouch then
 			raw = min + math.clamp((input.Position.X-rail.AbsolutePosition.X)/rail.AbsoluteSize.X,0,1)*(max-min)
 		end
 		drag={input=input,x=input.Position.X,y=input.Position.Y,v=raw,raw=raw,fine=false,
-			wasScrolling=cfg.scroller and cfg.scroller.ScrollingEnabled}
-		if cfg.scroller then cfg.scroller.ScrollingEnabled=false end
+			wasScrolling=cfg.scroller and cfg.scroller.ScrollingEnabled,pending=full and fromTouch or nil}
+		if cfg.scroller and not drag.pending then cfg.scroller.ScrollingEnabled=false end
 		listen()
 		if not fromTouch then api.Set(raw) end
 	end)
@@ -24656,6 +24734,30 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
 			end,
 		})
 		rows[id] = card
+		if scope == "murder" then
+			local mx = Ext.mx
+			local frame = card.frame
+			frame.BackgroundTransparency = 0
+			frame.BackgroundColor3 = mx.low()
+			frame:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 13)
+			local line = mx.edge(frame, false, 1.5)
+			local tile, picture
+			for _, node in ipairs(frame:GetDescendants()) do
+				-- Divisorias e a barrinha lateral dao lugar ao contorno.
+				if node:IsA("Frame") and (node.Size.Y.Offset == 1 or node.Size.X.Offset == 3) then node.Visible = false
+				elseif node:IsA("ImageLabel") and not tile and node.Parent:IsA("Frame") and node.Parent:FindFirstChildOfClass("UICorner") then tile, picture = node.Parent, node end
+			end
+			local setOn = card.SetOn
+			function card.SetOn(v)
+				setOn(v)
+				Ext.avatarVisualTween(frame, 0.2, { BackgroundColor3 = v and mx.low():Lerp(A, 0.08) or mx.low() })
+				Ext.avatarVisualTween(line, 0.2, { Transparency = v and 0 or 1 })
+				if tile then
+					Ext.avatarVisualTween(tile, 0.18, { BackgroundColor3 = v and A or C.Surface2 })
+					Ext.avatarVisualTween(picture, 0.18, { ImageColor3 = v and C.Ink or A })
+				end
+			end
+		end
 		if tabIndex == G.TI.universal then
 			G.registerRow(id, card)
 		else
@@ -24676,6 +24778,7 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
 		id = idOf(id)
 		return {
 			label = label,
+			ramp = scope == "murder",
 			min = min,
 			max = max,
 			step = step or 1,
@@ -24700,26 +24803,30 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
 		local inset, gap, top, bottom = 6, 12, 34, 7
 		local host,root,_,bind=Ext.scaledPanel(body,"MovementGrid",nextOrder())
 		local sections = {}
+		local soft = scope == "murder"
 		local function group(title, icon)
-			local panel = Ext.card(root,0,1)
+			local panel, edge = Ext.card(root,0,1)
 			panel.Name="MovementSection"
+			if soft then edge.Enabled=false; panel.BackgroundColor3=Ext.mx.idle() end
 			local iconHost=make("Frame",{BackgroundTransparency=1,Position=UDim2.fromOffset(12,8),Size=UDim2.fromOffset(20,20),Parent=panel})
 			Ext.icon(iconHost,icon,18,A)
 			text({Text=title,Font=F.Bold,TextSize=13,TextColor3=C.Text,Position=UDim2.fromOffset(38,7),Size=UDim2.new(1,-50,0,22),TextTruncate=Enum.TextTruncate.AtEnd,Parent=panel})
-			make("Frame",{Position=UDim2.fromOffset(12,top-2),Size=UDim2.new(1,-24,0,1),BackgroundColor3=C.Stroke,BackgroundTransparency=0.35,BorderSizePixel=0,Parent=panel})
+			if not soft then make("Frame",{Position=UDim2.fromOffset(12,top-2),Size=UDim2.new(1,-24,0,1),BackgroundColor3=C.Stroke,BackgroundTransparency=0.35,BorderSizePixel=0,Parent=panel}) end
 			local section={frame=panel,y=top, count=0}
 			table.insert(sections,section)
 			return section
 		end
 		local function add(section,id,icon,slider,height)
-			if section.count>0 then
+			if section.count>0 and soft then section.y+=7
+			elseif section.count>0 then
 				make("Frame",{Position=UDim2.fromOffset(12,section.y),Size=UDim2.new(1,-24,0,1),BackgroundColor3=C.Stroke,BackgroundTransparency=0.35,BorderSizePixel=0,Parent=section.frame})
 				section.y+=5
 			end
 			if slider then slider.visibilityRoot=host end
 			local card=moveCard(section.frame,id,icon,slider,height,head,false,true)
-			card.frame.Position=UDim2.fromOffset(5,section.y)
-			card.frame.Size=UDim2.new(1,-10,0,height)
+			local side=soft and 8 or 5
+			card.frame.Position=UDim2.fromOffset(side,section.y)
+			card.frame.Size=UDim2.new(1,-2*side,0,height)
 			section.y+=height
 			section.count+=1
 			section.height=section.y+bottom
@@ -24733,8 +24840,8 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
 			local function paint(index)
 				for i,b in ipairs(buttons) do
 					local selected=i==index
-					Ext.avatarFeedbackState(b,selected and A or C.Surface2,selected and A or C.Stroke,selected and .12 or .32)
-					b.TextColor3=selected and C.Black or C.Text
+					Ext.avatarFeedbackState(b,selected and A or C.Surface2,selected and A or C.Stroke,soft and 1 or selected and .12 or .32)
+					b.TextColor3=selected and (soft and C.Ink or C.Black) or soft and C.Sub or C.Text
 				end
 			end
 			if not opt.stepper then
@@ -34551,7 +34658,10 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 	local card=Ext.card(panel,1,1)
 		card.ClipsDescendants=false
 	card.Name="MM2SkinStudio"
-	local UI={favorites={},category="All",order=1,density=2,event="All",filters=false,filterMenu=nil,settings=false,focus=nil,scroll=0,pool={},list={},imageCache={},imageOrder={},jobs={},tokens=setmetatable({},{__mode="k"}),workers=0}
+	card.BackgroundTransparency=1
+	card:FindFirstChildOfClass("UIStroke").Enabled=false
+	local mx=Ext.mx
+	local UI={favorites={},category="All",order=1,density=2,event="All",filters=false,filterMenu=nil,focus=nil,scroll=0,pool={},list={},imageCache={},imageOrder={},jobs={},tokens=setmetatable({},{__mode="k"}),workers=0}
 	local page=G.Pages[G.TI.murder]
 	function S.visible()
 		return not S.closed and not Destroyed and G.isOpen and Gui.Enabled
@@ -34677,7 +34787,8 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 		end
 	end
 	local function btn(parent,name,value,fn)
-		local b=make("TextButton",{Name=name,Text=value,TextColor3=C.Text,Font=F.Bold,TextSize=12,TextTruncate=Enum.TextTruncate.AtEnd,BackgroundColor3=C.Surface2,BorderSizePixel=0,AutoButtonColor=false,Parent=parent},{corner(9),stroke(C.Stroke,1,.52)})
+		local b=make("TextButton",{Name=name,Text=value,TextColor3=C.Text,Font=F.Bold,TextSize=12,TextTruncate=Enum.TextTruncate.AtEnd,BackgroundColor3=C.Surface2,BorderSizePixel=0,AutoButtonColor=false,Parent=parent},{corner(9)})
+		Ext.fitCaption(b,9)
 		if Ext.avatarFeedback then Ext.avatarFeedback(b,accent,true) end
 		if fn then b.Activated:Connect(function(...)
 			local ok,err=pcall(fn,...); if not ok then warn("[SillyHub / Atelier] Button "..name..": "..tostring(err)) end
@@ -34686,10 +34797,9 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 	end
 	local function paint(b,selected,value)
 		if value then b.Text=value end
-		local bg=selected and C.Surface2:Lerp(accent,.30) or C.Surface2
-		b.TextColor3=selected and C.Text or C.Sub
-		if Ext.avatarFeedbackState then Ext.avatarFeedbackState(b,bg,selected and accent or C.Stroke,selected and .12 or .52)
-		else b.BackgroundColor3=bg; local edge=b:FindFirstChildOfClass("UIStroke"); if edge then edge.Color=selected and accent or C.Stroke; edge.Transparency=selected and .12 or .52 end end
+		local bg=selected and accent or C.Surface2
+		b.TextColor3=selected and C.Ink or C.Sub
+		if Ext.avatarFeedbackState then Ext.avatarFeedbackState(b,bg) else b.BackgroundColor3=bg end
 	end
 	local events={"All","Halloween","Christmas","Summer","Valentines","Roblox20","Unknown"}
 	local eventLabels={All=L("Todos","All"),Halloween="Halloween",Christmas=L("Natal","Christmas"),Summer=L("Verão","Summer"),Valentines=L("Valentine","Valentine"),Roblox20="Roblox20",Unknown=L("Sem evento","No event")}
@@ -34726,22 +34836,47 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 	end
 	local render,layout,refreshSelection,refreshTiles,statusFor,setEnabled,loadCatalog,runUpdate
 	local geometry
-	local heading=label(card,"ATELIER  /  COLLECTION",18,C.Text,true)
-	local toggle=btn(card,"Power",L("OFF","OFF"),function() setEnabled(not S.enabled) end)
-	local restore=btn(card,"RestoreAll",L("Restaurar","Restore"),function() table.clear(S.selected); table.clear(S.requested); table.clear(S.failures); restoreAll(); S.applied={}; S.lastCount=0; UI.focus=nil; runUpdate(); statusFor(0); render(false) end)
-	local settings=btn(card,"Settings","⋯",function() UI.settings=not UI.settings; UI.filters=false; UI.filterMenu=nil; layout() end)
-	local search=make("TextBox",{Name="SkinSearch",Text=S.query,PlaceholderText=L("Pesquisar skins…","Search skins…"),PlaceholderColor3=C.Dim,TextColor3=C.Text,Font=F.Reg,TextSize=13,ClearTextOnFocus=false,TextXAlignment=Enum.TextXAlignment.Left,BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=card},{corner(8),stroke(C.Stroke,1,.35),pad(10,0,10,0)})
+	-- Equipado: as duas armas com a propria imagem da skin.
+	local worn,wornLight=mx.card(card,"Equipped",accent,false)
+	local heading=label(worn,L("Equipado","Equipped"),15,C.Text,true)
+	local toggle=Switch(worn,accent,S.enabled==true,true)
+	toggle.frame.Name="Power"
+	toggle.onChange=function(v) setEnabled(v) end
+	mx.press(toggle)
+	local status=label(worn,"",11,C.Sub); status.TextWrapped=true; status.TextYAlignment=Enum.TextYAlignment.Top
+	-- Chroma ganha a faixa colorida; as outras raridades, a propria cor.
+	local rainbow=ColorSequence.new({ColorSequenceKeypoint.new(0,rgb(255,105,120)),ColorSequenceKeypoint.new(0.25,rgb(255,214,92)),ColorSequenceKeypoint.new(0.5,rgb(96,224,140)),ColorSequenceKeypoint.new(0.75,rgb(92,176,255)),ColorSequenceKeypoint.new(1,rgb(200,120,255))})
+	local function stripOf(parent)
+		local bar=make("Frame",{Name="Rarity",AnchorPoint=Vector2.new(0.5,1),Position=UDim2.new(0.5,0,1,-4),Size=UDim2.new(1,-20,0,3),BorderSizePixel=0,BackgroundColor3=C.Sub,Parent=parent},{corner("full")})
+		local ramp=make("UIGradient",{Color=rainbow,Enabled=false,Parent=bar})
+		return function(skin)
+			bar.Visible=skin~=nil
+			if not skin then return end
+			local chroma=skin.rarity=="Chroma"
+			ramp.Enabled=chroma
+			bar.BackgroundColor3=chroma and C.White or rarityColors[skin.rarity] or C.Sub
+		end
+	end
+	local slots={}
+	for i,kind in ipairs({"Knife","Gun"}) do
+		local box=make("Frame",{Name="Slot"..kind,BackgroundColor3=mx.low(),BorderSizePixel=0,ClipsDescendants=true,Parent=worn},{corner(12)})
+		local image=make("ImageLabel",{BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,Image="",Parent=box})
+		local fallback=label(box,L("Sem imagem","No image"),10,C.Dim); fallback.TextXAlignment=Enum.TextXAlignment.Center; fallback.Visible=false
+		slots[i]={kind=kind,box=box,image=image,fallback=fallback,caption=label(box,i==1 and L("Faca","Knife") or L("Arma","Gun"),11,C.Dim,true),
+			name=label(box,"",13,C.Text,true),rare=label(box,"",11,C.Sub,true),strip=stripOf(box)}
+	end
+	local restore=btn(worn,"RestoreAll",L("Voltar ao original","Back to original"),function() table.clear(S.selected); table.clear(S.requested); table.clear(S.failures); restoreAll(); S.applied={}; S.lastCount=0; UI.focus=nil; runUpdate(); statusFor(0); render(false) end)
+	local search=make("TextBox",{Name="SkinSearch",Text=S.query,PlaceholderText=L("Pesquisar skins…","Search skins…"),PlaceholderColor3=C.Dim,TextColor3=C.Text,Font=F.Reg,TextSize=13,ClearTextOnFocus=false,TextXAlignment=Enum.TextXAlignment.Left,BackgroundColor3=mx.idle(),BorderSizePixel=0,Parent=card},{corner(10),stroke(C.Stroke,1,1),pad(12,0,10,0)})
 	if Ext.avatarSearchFeedback then Ext.avatarSearchFeedback(search,accent) end
-	local filter=btn(card,"Filters",L("Filtros","Filters"),function() UI.filters=not UI.filters; UI.settings=false; UI.filterMenu=nil; layout() end)
+	local filter=btn(card,"Filters",L("Filtros","Filters"),function() UI.filters=not UI.filters; UI.filterMenu=nil; layout() end)
 	local orders={L("Raridade","Rarity"),"A–Z","Z–A",L("Mais novas","Newest")}
-	local order=btn(card,"Sort",orders[UI.order],function() UI.order=UI.order%#orders+1; render(true) end)
+	local tabBar=make("Frame",{Name="Categories",BackgroundColor3=mx.idle(),BorderSizePixel=0,Parent=card},{corner(10)})
 	local tabs={}
 	for i,entry in ipairs({{"All",L("Todas","All")},{"Knife",L("Facas","Knives")},{"Gun",L("Armas","Guns")},{"Favorites",L("Favoritas","Favorites")}}) do
-		local key,caption=entry[1],entry[2]; tabs[i]={key=key,b=btn(card,"Tab"..key,caption,function() UI.category=key; render(true) end)}
+		local key,caption=entry[1],entry[2]; tabs[i]={key=key,b=btn(tabBar,"Tab"..key,caption,function() UI.category=key; render(true) end)}
 	end
-	local count=label(card,"",11,C.Sub)
-	local status=label(card,"",11,C.Sub); status.TextXAlignment=Enum.TextXAlignment.Right
-	local tray=surface(card,"FilterDrawer"); tray.Visible=false
+	local tray=surface(card,"FilterDrawer",mx.idle()); tray.Visible=false
+	local order=btn(tray,"Sort",orders[UI.order],function() UI.order=UI.order%#orders+1; render(true) end)
 	local rarityButtons={}
 	for i,rarity in ipairs(rarities) do local index=i; rarityButtons[i]=btn(tray,"Rarity"..rarity,rarity=="All" and L("Todas","All") or rarity,function() S.rarity=index; render(true) end) end
 	local event=btn(tray,"Event","",function() if UI.filterMenu=="event" then UI.filterMenu=nil else UI.filterMenu="event" end; layout() end)
@@ -34773,13 +34908,12 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 		for i,key in ipairs(rarities) do if i==1 or haveR[key] then table.insert(UI.visibleRarities,i) else rarityButtons[i].Visible=false end end
 		for i,key in ipairs(events) do if i==1 or haveE[key] then table.insert(UI.visibleEvents,i) else eventButtons[i].Visible=false end end
 	end
-	local tools=surface(card,"SettingsDrawer"); tools.Visible=false
-	local source=label(tools,L("Catálogo local · build 1468","Local catalog · build 1468"),11,C.Sub)
-	local reload=btn(tools,"Refresh",L("Atualizar catálogo","Refresh catalog"),function() loadCatalog(true) end)
+	local source=label(tray,L("Catálogo local · build 1468","Local catalog · build 1468"),11,C.Sub)
+	local reload=btn(tray,"Refresh",L("Atualizar catálogo","Refresh catalog"),function() loadCatalog(true) end)
 	local densityNames={L("Compacta","Compact"),L("Média","Medium"),L("Grande","Large")}
-	local density=btn(tools,"Density","",function() UI.density=UI.density%3+1; layout(); saveSoon() end)
+	local density=btn(tray,"Density","",function() UI.density=UI.density%3+1; layout(); saveSoon() end)
 	local scroll=make("ScrollingFrame",{Name="CatalogueScroll",BackgroundTransparency=1,BorderSizePixel=0,ClipsDescendants=true,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.None,ScrollingDirection=Enum.ScrollingDirection.Y,ScrollBarThickness=12,ScrollBarImageColor3=accent,ScrollBarImageTransparency=.08,VerticalScrollBarInset=Enum.ScrollBarInset.None,ElasticBehavior=Enum.ElasticBehavior.WhenScrollable,Active=true,Parent=card})
-	local scrollRail=make("TextButton",{Name="CatalogueScrollRail",Text="",AutoButtonColor=false,BackgroundColor3=C.Bg,BorderSizePixel=0,Parent=card},{corner(7)})
+	local scrollRail=make("TextButton",{Name="CatalogueScrollRail",Text="",AutoButtonColor=false,BackgroundColor3=C.Bg,BackgroundTransparency=1,BorderSizePixel=0,Parent=card},{corner(7)})
 	local scrollThumb=make("Frame",{Name="Thumb",BackgroundColor3=accent,BackgroundTransparency=.2,BorderSizePixel=0,Active=false,Parent=scrollRail},{corner(7)})
 	local scrollDrag
 	local empty=label(scroll,L("Nenhuma skin encontrada","No skins found"),14,C.Sub,true); empty.TextXAlignment=Enum.TextXAlignment.Center
@@ -34856,21 +34990,25 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 	end
 	local function tileNew()
 		local t={}
-		t.frame=make("TextButton",{Name="SkinTile",Text="",AutoButtonColor=false,BackgroundColor3=C.Surface2,BorderSizePixel=0,ClipsDescendants=false,Parent=scroll},{corner(10),stroke(C.Stroke,1,.55)})
+		t.frame=make("TextButton",{Name="SkinTile",Text="",AutoButtonColor=false,BackgroundColor3=mx.idle(),BorderSizePixel=0,ClipsDescendants=false,Parent=scroll},{corner(12)})
 		if Ext.avatarFeedback then Ext.avatarFeedback(t.frame,accent,true) end
-		t.edge=t.frame:FindFirstChildOfClass("UIStroke")
-		t.stage=surface(t.frame,"ThumbnailStage",C.Bg)
-		t.image=make("ImageLabel",{BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,Size=UDim2.new(1,-12,1,-12),Position=UDim2.fromOffset(6,6),Parent=t.stage})
-		t.fallback=label(t.stage,L("Sem imagem","No image"),10,C.Sub); t.fallback.Size=UDim2.fromScale(1,1); t.fallback.TextXAlignment=Enum.TextXAlignment.Center; t.fallback.Visible=false
-		t.name=label(t.frame,"",12,C.Text,true)
-		t.rare=label(t.frame,"",10,C.Sub,true)
-		t.star=btn(t.frame,"Favorite","♡",function()
+		t.edge=mx.edge(t.frame,false,1.8)
+		t.image=make("ImageLabel",{BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,Parent=t.frame})
+		t.fallback=label(t.frame,L("Sem imagem","No image"),10,C.Sub); t.fallback.TextXAlignment=Enum.TextXAlignment.Center; t.fallback.Visible=false
+		t.name=label(t.frame,"",12,C.Text,true); t.name.TextXAlignment=Enum.TextXAlignment.Center
+		if not Env.touch then Ext.fitCaption(t.name,9) end
+		t.strip=stripOf(t.frame)
+		t.star=make("TextButton",{Name="Favorite",Text="♡",Font=F.Bold,TextSize=17,TextColor3=C.Dim,BackgroundTransparency=1,AutoButtonColor=false,ZIndex=5,Parent=t.frame})
+		t.star.Activated:Connect(function()
 			if not t.key or not validKey(t.key) then return end
 			UI.favorites[t.key]=not UI.favorites[t.key] or nil; render(false)
-		end); t.star.ZIndex=5; t.star.TextSize=18
-		t.equip=btn(t.frame,"Equip",L("Equipar","Equip"),function() if t.key and UI.focus==t.key then equipSkin(S.catalog[t.key]) end end); t.equip.ZIndex=5; t.equip.Visible=false
-		t.mark=label(t.stage,"✓",13,accent,true); t.mark.TextXAlignment=Enum.TextXAlignment.Center
-		t.frame.Activated:Connect(function() if t.key and S.catalog[t.key] then if UI.focus==t.key then UI.focus=nil else UI.focus=t.key end; refreshSelection(); if statusFor then statusFor(S.lastCount or 0) end; refreshTiles(true) end end)
+		end)
+		t.mark=label(t.frame,"✓",13,accent,true); t.mark.TextXAlignment=Enum.TextXAlignment.Center
+		t.frame.Activated:Connect(function()
+			local skin=t.key and S.catalog[t.key]
+			if not skin then return end
+			UI.focus=t.key; equipSkin(skin)
+		end)
 		return t
 	end
 	local function tileHide(t)
@@ -34878,35 +35016,25 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 		t.frame.Visible=false
 	end
 	local function tileBind(t,skin,x,y,w,h,lh)
-		local color=rarityColors[skin.rarity] or C.Sub
 		local key=imageKey(skin)
 		local changed=t.key~=skin.key
 		if changed or t.imageKey~=key or t.skin~=skin then
 			t.key=skin.key; t.imageKey=key; t.skin=skin
 			queueImage(t.image,t.fallback,skin,key)
-			if changed then t.equip.Visible=false end
 			if changed and not Prefs.reduceMotion and Ext.avatarVisualTween then t.image.ImageTransparency=.36; Ext.avatarVisualTween(t.image,.18,{ImageTransparency=0}) end
 		end
-		local selected=UI.focus==skin.key
 		t.frame.Visible=true
 		local active=S.enabled and S.selected[skin.kind]==skin.key
-		local bg=C.Surface2:Lerp(color,selected and .18 or active and .12 or .035)
-		local edgeColor=selected and accent or color; local alpha=selected and .05 or active and .18 or .67
-		if Ext.avatarFeedbackState then Ext.avatarFeedbackState(t.frame,bg,edgeColor,alpha) else t.frame.BackgroundColor3=bg; t.edge.Color=edgeColor; t.edge.Transparency=alpha end
-		t.edge.Thickness=1
-		t.stage.BackgroundColor3=C.Bg:Lerp(color,.12)
-		t.name.Text=skin.name; t.rare.Text=skin.rarity; t.rare.TextColor3=color
-		local fav=UI.favorites[skin.key]==true; paint(t.star,fav,fav and "♥" or "♡"); t.star.TextColor3=fav and C.Gold or C.Text
 		local req=S.requested[skin.kind]; local pending=req and req.key==skin.key
-		t.mark.Visible=active or pending or false; t.mark.Text=active and (S.applied and S.applied[skin.key]) and "✓" or "…"
-		local show=selected; local was=t.equip.Visible; t.equip.Visible=show; t.equip.Active=show
-		paint(t.equip,true,pending and L("Cancelar","Cancel") or active and L("Restaurar","Restore") or S.selected[skin.kind]==skin.key and L("Reativar","Enable") or L("Equipar","Equip"))
-		if show and not was and not Prefs.reduceMotion and Ext.avatarVisualTween then t.equip.TextTransparency=.65; Ext.avatarVisualTween(t.equip,.17,{TextTransparency=0}) elseif not show then t.equip.TextTransparency=0 end
-		local metaH=lh*2+7; local actionH=math.max(lh+10,Env.touch and math.ceil(34/math.max(.01,G.FitScale.Scale)) or 30)
-		local starSize=math.max(16,math.min(w-12,math.max(28,Env.touch and math.ceil(34/math.max(.01,G.FitScale.Scale)) or 28)))
-		place(t.frame,x,y,w,h); place(t.stage,5,5,w-10,h-metaH-6-(show and actionH+4 or 0)); place(t.name,7,h-metaH+2,w-14,lh); place(t.rare,7,h-lh-3,w-14,lh)
-		place(t.star,w-starSize-7,7,starSize,starSize); place(t.mark,2,2,20,lh)
-		place(t.equip,8,h-metaH-actionH-5,w-16,actionH)
+		local lit=(active or pending) and true or false
+		Ext.avatarFeedbackState(t.frame,lit and mx.lit(accent) or mx.idle())
+		if t.lit~=lit then t.lit=lit; Ext.avatarVisualTween(t.edge,changed and 0 or .18,{Transparency=lit and 0 or 1}) end
+		if changed then t.name.Text=skin.name; t.strip(skin) end
+		local fav=UI.favorites[skin.key]==true; t.star.Text=fav and "♥" or "♡"; t.star.TextColor3=fav and C.Gold or C.Dim
+		t.mark.Visible=lit; t.mark.Text=active and (S.applied and S.applied[skin.key]) and "✓" or "…"
+		local starSize=Env.touch and math.ceil(32/math.max(.01,G.FitScale.Scale)) or 28
+		place(t.frame,x,y,w,h); place(t.image,10,10,w-20,h-lh-22); place(t.fallback,6,10,w-12,h-lh-22); place(t.name,8,h-lh-9,w-16,lh)
+		place(t.star,w-starSize-2,2,starSize,starSize); place(t.mark,6,6,20,20)
 	end
 	local function canvasScale()
 		local actual=scroll.AbsoluteCanvasSize
@@ -34977,7 +35105,22 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 		empty.Visible=#UI.list==0; place(empty,0,0,g.gridW-g.bar-2,math.min(84,g.gridH))
 	end
 	refreshSelection=function()
-		paint(toggle,S.enabled,S.enabled and "ON" or "OFF")
+		toggle.Set(S.enabled==true,true); wornLight(S.enabled==true)
+		for _,slot in ipairs(slots) do
+			local req=S.requested[slot.kind]
+			local skin=S.catalog[req and req.key or S.selected[slot.kind] or ""]
+			slot.name.Text=skin and skin.name or L("Original","Original")
+			slot.rare.Text=skin and skin.rarity or L("Toque em uma skin","Tap a skin")
+			slot.rare.TextColor3=skin and rarityColors[skin.rarity] or C.Dim
+			slot.strip(skin)
+			local key=skin and imageKey(skin)
+			if slot.key~=key then
+				slot.key=key
+				if skin then queueImage(slot.image,slot.fallback,skin,key)
+				else stopImage(slot.image); slot.image.Image=""; slot.fallback.Visible=false end
+			end
+			slot.image.ImageTransparency=S.enabled and 0 or 0.45
+		end
 	end
 	statusFor=function(n)
 		local focus=S.catalog[UI.focus or ""]
@@ -35057,34 +35200,32 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 		return result
 	end
 
-	local function dimensions(w,h,touch,density,drawer,scale,filterMenu)
-		scale=scale or 1
-		local p=w<360 and 8 or 12; local gap=8; local inner=w-p*2; local bh=touch and math.clamp(math.ceil(32/scale),42,68) or 34
-		local gridW=inner
-		local bar=math.clamp(math.ceil((touch and 15 or 12)/scale),12,48); local inset=5; local usable=math.max(1,gridW-bar-inset*2-2)
-		local minW=({94,118,155})[density]+(touch and 8 or 0)
-		if touch then minW=math.max(minW,({76,94,122})[density]/scale) end
-		local cols=math.clamp(math.floor((usable+gap)/(minW+gap)),1,6)
-		if usable*scale>=212 and density~=3 then cols=math.max(2,cols) end
+	local function dimensions(w,h,touch,density,filters,scale,filterMenu)
+		local gap=mx.gap
+		local side=w>=600 and math.floor(math.clamp(w*0.25,186,230)) or 0 -- largura do Equipado; 0 = ele vira uma faixa em cima
+		local top=side==0 and (touch and 138 or 126)+gap or 0
+		local x=side>0 and side+gap or 0
+		local inner=w-x
+		local bh=touch and math.clamp(math.ceil(30/scale),42,56) or 34
+		local bar=math.clamp(math.ceil((touch and 13 or 9)/scale),9,40); local inset=3; local usable=math.max(1,inner-bar-inset*2-2)
+		local minW=({84,104,146})[density]
+		if touch then minW=math.max(minW,({72,88,120})[density]/scale) end
+		local cols=math.clamp(math.floor((usable+gap)/(minW+gap)),2,8)
 		local tileW=math.floor((usable-(cols-1)*gap)/cols)
-		local labelH=touch and math.max(20,math.ceil(12/scale)) or 20
-		local actionH=math.max(labelH+10,touch and math.ceil(34/scale) or 30)
-		local starH=touch and math.ceil(34/scale) or 28
-		local minTileH=labelH*2+actionH+starH+25
-		local tileH=math.clamp(math.floor(tileW*.80)+labelH*2+8,minTileH,math.max(minTileH,200,math.ceil(140/scale)))
-		local tabCols=inner<300 and 2 or 4; local tabRows=math.ceil(4/tabCols)
-		local compactHeader=touch and h*scale<280 and inner>=360
-		local headerRows=compactHeader and 0 or inner<360 and 2 or 1
-		local y=p+headerRows*(bh+gap)+bh+gap+tabRows*(bh+gap)+labelH+3
-		local rarityCols=math.clamp(math.floor((inner-12+gap)/88),2,6)
-		local filterH=math.ceil(#UI.visibleRarities/rarityCols)*(bh+gap)+bh+18
-		if filterMenu then filterH=filterH+math.ceil(#UI.visibleEvents/rarityCols)*(bh+gap) end
-		local settingsCols=2
-		local settingsH=22+math.ceil(2/settingsCols)*(bh+gap)+14
-		if drawer=="filters" then y=y+filterH+gap elseif drawer=="settings" then y=y+settingsH+gap end
-		local gridH=math.max(130,h-y-p)
-		local total=y+gridH+p
-		return {p=p,gap=gap,inner=inner,bh=bh,labelH=labelH,scale=scale,gridW=gridW,cols=cols,tileW=tileW,tileH=tileH,tabCols=tabCols,tabRows=tabRows,headerRows=headerRows,compactHeader=compactHeader,y=y,rarityCols=rarityCols,filterH=filterH,settingsCols=settingsCols,settingsH=settingsH,bar=bar,inset=inset,gridH=gridH,total=total}
+		local labelH=touch and math.max(20,math.ceil(12/scale)) or 18
+		local tileH=math.floor(tileW*0.84)+labelH+16
+		local single=inner>=520
+		local bars=(single and 1 or 2)*(bh+gap)
+		local rarityCols=math.clamp(math.floor((inner-16+gap)/(touch and 118 or 92)),2,8)
+		local toolCols=inner>=560 and 5 or inner>=380 and 3 or 2
+		local toolRows=math.ceil(5/toolCols)
+		local filterH=0
+		if filters then
+			filterH=8+(math.ceil(#UI.visibleRarities/rarityCols)+toolRows+(filterMenu and math.ceil(#UI.visibleEvents/rarityCols) or 0))*(bh+gap)+labelH+6
+		end
+		local y=top+bars+(filters and filterH+gap or 0)
+		local gridH=math.max(tileH+2*inset+20,h-y)
+		return {gap=gap,side=side,top=top,x=x,inner=inner,bh=bh,labelH=labelH,scale=scale,gridW=inner,cols=cols,tileW=tileW,tileH=tileH,single=single,rarityCols=rarityCols,toolCols=toolCols,filterH=filterH,y=y,bar=bar,inset=inset,gridH=gridH,total=y+gridH}
 	end
 	local laying=false
 	layout=function()
@@ -35096,56 +35237,73 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 		w=w-(body and body.ScrollBarThickness or 0)-4; if w<180 then return end
 		local h=math.floor((body and body.AbsoluteSize.Y or panel.AbsoluteSize.Y)/scale+.5)-(padding and padding.PaddingTop.Offset+padding.PaddingBottom.Offset or 16)-2
 		local old=geometry; local position=old and old.scale==scale and logicalScroll() or UI.scroll
-		refreshFilterChoices(); local g=dimensions(w,math.max(130,h),Env.touch,UI.density,UI.filters and "filters" or UI.settings and "settings" or nil,scale,UI.filters and UI.filterMenu or nil)
+		refreshFilterChoices(); local g=dimensions(w,math.max(130,h),Env.touch,UI.density,UI.filters,scale,UI.filters and UI.filterMenu or nil)
 		geometry=g; laying=true
-		local p,gap,inner,bh=g.p,g.gap,g.inner,g.bh; local y=p
-		heading.Visible=not g.compactHeader; heading.Text=inner<560 and "ATELIER" or "ATELIER  /  COLLECTION"
-		if g.compactHeader then
-			local actionW=math.max(48,bh); local fw=math.max(64,bh); local ow=math.max(72,bh)
-			local searchW=inner-actionW*3-fw-ow-gap*5
-			if searchW<90 then actionW=math.floor((inner-90-gap*5)/5); fw=actionW; ow=actionW; searchW=inner-actionW*5-gap*5 end
-			place(search,p,y,searchW,bh); local x=p+searchW+gap
-			place(filter,x,y,fw,bh); x=x+fw+gap; place(order,x,y,ow,bh); x=x+ow+gap
-			place(toggle,x,y,actionW,bh); x=x+actionW+gap; place(restore,x,y,actionW,bh); x=x+actionW+gap; place(settings,x,y,actionW,bh)
-			y=y+bh+gap
-		else
-			if inner<360 then
-				place(heading,p,y,inner,bh); y=y+bh+gap
-				place(toggle,p,y,60,bh); place(settings,p+inner-bh,y,bh,bh); place(restore,p+66,y,inner-66-bh-gap,bh)
+		local gap,inner,bh,x,y=g.gap,g.inner,g.bh,g.x,g.top
+		local touch=Env.touch
+		do -- Equipado
+			local small=touch and math.max(15,math.ceil(10/scale)) or 11
+			local lineH=small+5
+			local pw,ph=g.side>0 and g.side or w,g.side>0 and g.total or g.top-gap
+			mx.put(worn,0,0,pw,ph)
+			local pad=11
+			toggle.frame.Position=UDim2.new(1,-pad,0,pad+13)
+			if g.side>0 then
+				place(heading,pad+2,pad,pw-2*pad-60,26)
+				place(status,pad+2,pad+29,pw-2*pad-2,lineH*2)
+				local from=pad+29+lineH*2+6
+				local boxH=math.floor((ph-from-bh-pad-2*gap)/2)
+				for i,slot in ipairs(slots) do
+					local bw=pw-2*pad
+					place(slot.box,pad,from+(i-1)*(boxH+gap),bw,boxH)
+					place(slot.caption,10,7,bw-20,lineH)
+					local textH=lineH*2+13
+					place(slot.image,10,lineH+6,bw-20,math.max(20,boxH-lineH-textH-10)); place(slot.fallback,10,lineH+6,bw-20,math.max(20,boxH-lineH-textH-10))
+					place(slot.name,10,boxH-textH,bw-20,lineH+3); place(slot.rare,10,boxH-textH+lineH+2,bw-20,lineH)
+				end
+				place(restore,pad,ph-pad-bh,pw-2*pad,bh)
 			else
-				place(heading,p,y,inner-60-94-bh-gap*3,bh); place(settings,p+inner-bh,y,bh,bh); place(restore,p+inner-bh-gap-94,y,94,bh); place(toggle,p+inner-bh-94-60-gap*2,y,60,bh)
+				local leftW=math.floor(pw*0.36)
+				toggle.frame.Position=UDim2.fromOffset(leftW,pad+13)
+				place(heading,pad+2,pad,leftW-70,26); place(status,pad+2,pad+28,leftW-pad-4,lineH*2)
+				place(restore,pad,ph-pad-bh+4,leftW-pad,bh-4)
+				local bw=math.floor((pw-leftW-2*pad-gap)/2)
+				for i,slot in ipairs(slots) do
+					place(slot.box,leftW+pad+(i-1)*(bw+gap),pad,bw,ph-2*pad)
+					place(slot.caption,8,4,bw-16,lineH)
+					place(slot.image,8,8,bw-16,ph-2*pad-lineH-20); place(slot.fallback,8,8,bw-16,ph-2*pad-lineH-20)
+					place(slot.name,8,ph-2*pad-lineH-10,bw-16,lineH+2); place(slot.rare,1,1,1,1)
+				end
 			end
-			y=y+bh+gap
-			local fw=inner<300 and 52 or 72; local ow=inner<300 and 66 or 92
-			place(search,p,y,inner-fw-ow-2*gap,bh); place(filter,p+inner-ow-fw-gap,y,fw,bh); place(order,p+inner-ow,y,ow,bh); y=y+bh+gap
+			for _,slot in ipairs(slots) do slot.rare.Visible=g.side>0 end
 		end
-		restore.Text=g.compactHeader and "↺" or L("Restaurar","Restore")
-		local tw=math.floor((inner-(g.tabCols-1)*gap)/g.tabCols)
-		for i,t in ipairs(tabs) do local col=(i-1)%g.tabCols; place(t.b,p+col*(tw+gap),y+math.floor((i-1)/g.tabCols)*(bh+gap),tw,bh); paint(t.b,t.key==UI.category) end
-		y=y+g.tabRows*(bh+gap); place(count,p,y,math.floor(inner*.32),g.labelH); place(status,p+math.floor(inner*.32),y,inner-math.floor(inner*.32),g.labelH); y=y+g.labelH+3
-		local trayWas,toolsWas=tray.Visible,tools.Visible
-		tray.Visible=UI.filters; tools.Visible=UI.settings
-		if not Prefs.reduceMotion and Ext.avatarVisualTween then
-			if UI.filters and not trayWas then tray.BackgroundTransparency=.48; Ext.avatarVisualTween(tray,.18,{BackgroundTransparency=0}) end
-			if UI.settings and not toolsWas then tools.BackgroundTransparency=.48; Ext.avatarVisualTween(tools,.18,{BackgroundTransparency=0}) end
-		end
+		local fw=touch and 86 or 68
+		local tabsW=g.single and math.floor((inner-fw-2*gap)*(touch and 0.66 or 0.62)) or inner
+		local searchW=inner-fw-gap-(g.single and tabsW+gap or 0)
+		place(search,x,y,searchW,bh); place(filter,x+inner-fw,y,fw,bh)
+		mx.put(tabBar,g.single and x+searchW+gap or x,g.single and y or y+bh+gap,tabsW,bh)
+		local tw=(tabsW-4)/4
+		for i,t in ipairs(tabs) do place(t.b,2+(i-1)*tw,2,tw,bh-4); paint(t.b,t.key==UI.category); if t.key~=UI.category then Ext.avatarFeedbackState(t.b,mx.idle()) end end
+		y=y+(g.single and 1 or 2)*(bh+gap)
+		local trayWas=tray.Visible
+		tray.Visible=UI.filters
+		if UI.filters and not trayWas and not Prefs.reduceMotion then tray.BackgroundTransparency=.48; Ext.avatarVisualTween(tray,.18,{BackgroundTransparency=0}) end
 		if UI.filters then
-			place(tray,p,y,inner,g.filterH); local rw=math.floor((inner-12-(g.rarityCols-1)*gap)/g.rarityCols)
-			for row,i in ipairs(UI.visibleRarities) do local b=rarityButtons[i]; b.Visible=true; place(b,6+(row-1)%g.rarityCols*(rw+gap),6+math.floor((row-1)/g.rarityCols)*(bh+gap),rw,bh); paint(b,i==S.rarity) end
-			local sy=6+math.ceil(#UI.visibleRarities/g.rarityCols)*(bh+gap); local cw=math.floor((inner-12-gap)/2)
-			place(event,6,sy,cw,bh); place(clear,6+cw+gap,sy,cw,bh)
+			place(tray,x,y,inner,g.filterH); local rw=math.floor((inner-16-(g.rarityCols-1)*gap)/g.rarityCols)
+			for row,i in ipairs(UI.visibleRarities) do local b=rarityButtons[i]; b.Visible=true; place(b,8+(row-1)%g.rarityCols*(rw+gap),8+math.floor((row-1)/g.rarityCols)*(bh+gap),rw,bh); paint(b,i==S.rarity) end
+			local sy=8+math.ceil(#UI.visibleRarities/g.rarityCols)*(bh+gap); local cw=math.floor((inner-16-(g.toolCols-1)*gap)/g.toolCols)
+			for i,b in ipairs({event,order,density,clear,reload}) do place(b,8+(i-1)%g.toolCols*(cw+gap),sy+math.floor((i-1)/g.toolCols)*(bh+gap),cw,bh); paint(b,b==event and UI.event~="All") end
+			sy=sy+math.ceil(5/g.toolCols)*(bh+gap)
 			for _,b in ipairs(eventButtons) do b.Visible=false end
-			if UI.filterMenu=="event" then for row,i in ipairs(UI.visibleEvents) do local b=eventButtons[i]; b.Visible=true; place(b,6+(row-1)%g.rarityCols*(rw+gap),sy+bh+gap+math.floor((row-1)/g.rarityCols)*(bh+gap),rw,bh); paint(b,events[i]==UI.event) end end
+			if UI.filterMenu=="event" then
+				for row,i in ipairs(UI.visibleEvents) do local b=eventButtons[i]; b.Visible=true; place(b,8+(row-1)%g.rarityCols*(rw+gap),sy+math.floor((row-1)/g.rarityCols)*(bh+gap),rw,bh); paint(b,events[i]==UI.event) end
+				sy=sy+math.ceil(#UI.visibleEvents/g.rarityCols)*(bh+gap)
+			end
+			place(source,12,sy-2,inner-24,g.labelH)
 			y=y+g.filterH+gap
-		elseif UI.settings then
-			place(tools,p,y,inner,g.settingsH); place(source,8,4,inner-16,20)
-			local items={density,reload}; local sw=math.floor((inner-12-(g.settingsCols-1)*gap)/g.settingsCols)
-			for i,b in ipairs(items) do place(b,6+(i-1)%g.settingsCols*(sw+gap),26+math.floor((i-1)/g.settingsCols)*(bh+gap),sw,bh) end
-			y=y+g.settingsH+gap
 		end
-		local gridY=y
-		place(scroll,p,gridY,g.gridW-g.bar-2,g.gridH); scroll.ScrollBarThickness=0
-		place(scrollRail,p+g.gridW-g.bar,gridY,g.bar,g.gridH)
+		place(scroll,x,y,g.gridW-g.bar-2,g.gridH); scroll.ScrollBarThickness=0
+		place(scrollRail,x+g.gridW-g.bar,y,g.bar,g.gridH)
 		local rows=math.ceil(#UI.list/g.cols); g.canvasH=math.max(g.gridH,rows*(g.tileH+gap)-gap+2*g.inset)
 		scroll.CanvasSize=UDim2.fromOffset(0,g.canvasH); scroll.ScrollingEnabled=true
 		card.Size=UDim2.new(1,0,0,g.total); panel.Size=UDim2.fromOffset(w,g.total)
@@ -35153,12 +35311,12 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 		if body and body:IsA("ScrollingFrame") then body.ScrollingEnabled=g.total>h+2; if not body.ScrollingEnabled then body.CanvasPosition=Vector2.zero end end
 		if old and old.cols~=g.cols then position=math.floor(position/(old.tileH+gap))*old.cols/g.cols*(g.tileH+gap) end
 		UI.scroll=math.clamp(position,0,math.max(0,g.canvasH-g.gridH)); scrollTo(UI.scroll); laying=false; syncRail(); refreshTiles(true)
-		paint(filter,UI.filters or S.rarity~=1 or UI.event~="All",L("Filtros","Filters")); paint(settings,UI.settings,"⋯")
-		order.Text=g.compactHeader and ({"★","A–Z","Z–A",L("Novo","New")})[UI.order] or orders[UI.order]; event.Text=L("Evento: ","Event: ")..(eventLabels[UI.event] or UI.event); density.Text=L("Grade: ","Grid: ")..densityNames[UI.density]
+		paint(filter,UI.filters or S.rarity~=1 or UI.event~="All",L("Filtros","Filters"))
+		order.Text=L("Ordem: ","Sort: ")..orders[UI.order]; event.Text=L("Evento: ","Event: ")..(eventLabels[UI.event] or UI.event); density.Text=L("Grade: ","Grid: ")..densityNames[UI.density]
 	end
 	render=function(reset)
 		if S.closed then return end
-		refreshFilterChoices(); UI.list=filterList(); count.Text=tostring(#UI.list).." skins"
+		refreshFilterChoices(); UI.list=filterList(); search.PlaceholderText=L("Pesquisar ","Search ")..#UI.list.." skins"
 		if reset then UI.scroll=0; scrollTo(0) end
 		local focusFound=false; for _,skin in ipairs(UI.list) do if skin.key==UI.focus then focusFound=true; break end end
 		if not focusFound then UI.focus=nil end
@@ -35177,12 +35335,14 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 			for _,tile in ipairs(UI.pool) do
 				if not tile.image.IsLoaded then tile.imageKey=nil end
 			end
+			for _,slot in ipairs(slots) do if not slot.image.IsLoaded then slot.key=nil end end
 			return
 		end
 		render(false)
 		loadCatalog(false)
 	end
 	Ext.syncSkinCatalog=syncVisibility
+	Ext.mm2SkinOn=function() return S.enabled==true end
 	track(panel:GetPropertyChangedSignal("Visible"):Connect(syncVisibility))
 	track(page:GetPropertyChangedSignal("Visible"):Connect(syncVisibility))
 	track(Gui:GetPropertyChangedSignal("Enabled"):Connect(syncVisibility))
@@ -35228,8 +35388,9 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 		saveNow(); S.closed=true; S.enabled=false; S.setRenderActive(false); restoreAll()
 		for _,skin in pairs(S.catalog) do releaseSkinTemplates(skin) end
 		for _,tile in ipairs(UI.pool) do releaseImage(tile.image) end
+		for _,slot in ipairs(slots) do releaseImage(slot.image) end
 		table.clear(UI.jobs); table.clear(UI.tokens); table.clear(UI.imageCache); table.clear(UI.imageOrder); table.clear(S.cached)
-		Ext.syncSkinCatalog=nil; Ext.mm2WeaponSkinDestroy=nil; Ext.mm2WeaponSkinOpen=nil
+		Ext.mm2SkinOn=nil; Ext.syncSkinCatalog=nil; Ext.mm2WeaponSkinDestroy=nil; Ext.mm2WeaponSkinOpen=nil
 	end
 	Ext.mm2WeaponSkinOpen=function()
 		syncVisibility()
@@ -35256,6 +35417,160 @@ function Ext.buildMM2SkinStudio(panel,accent)
 	local templates=createSkinTemplates(S,catalog)
 	local renderer=createSkinRenderer(S,catalog,templates)
 	buildSkinInterface(panel,accent,S,catalog,templates,renderer)
+end
+end
+
+-- Visual do Murder: superficies lisas, contorno em degrade so no que esta ligado e controles largos.
+Ext.mx={}
+do
+local mx=Ext.mx
+local touch=Env.touch
+mx.f1,mx.f2,mx.f3=touch and 15 or 12,touch and 16 or 13,touch and 18 or 15
+mx.ctl=touch and 42 or 34
+mx.gap=8
+function mx.idle() return C.Side:Lerp(C.Surface,0.5) end
+function mx.lit(accent) return mx.idle():Lerp(accent,0.10) end
+function mx.low() return C.Surface:Lerp(C.Surface2,0.4) end
+function mx.put(frame,x,y,w,h)
+	frame.Position=UDim2.fromOffset(math.floor(x+0.5),math.floor(y+0.5))
+	frame.Size=UDim2.fromOffset(math.max(1,math.floor(w+0.5)),math.max(1,math.floor(h+0.5)))
+end
+function mx.edge(parent,on,thickness)
+	local line=make("UIStroke",{Color=C.White,Thickness=thickness or 1.6,Transparency=on and 0 or 1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Parent=parent})
+	make("UIGradient",{Color=G.BRAND,Rotation=14,Parent=line})
+	return line
+end
+-- Cartao liso; light(true) acende o contorno.
+function mx.card(parent,name,accent,on)
+	local frame=make("Frame",{Name=name,BackgroundColor3=on and mx.lit(accent) or mx.idle(),BorderSizePixel=0,Parent=parent},{corner(16)})
+	local line=mx.edge(frame,on)
+	local lit=on==true
+	return frame,function(v)
+		v=v==true
+		if v==lit then return end
+		lit=v
+		Ext.avatarVisualTween(frame,0.18,{BackgroundColor3=v and mx.lit(accent) or mx.idle()})
+		Ext.avatarVisualTween(line,0.2,{Transparency=v and 0 or 1})
+	end
+end
+-- Icone que ja existe no hub; devolve quem troca a cor dele.
+function mx.icon(parent,source,size,color)
+	local image,parts
+	if type(source)=="function" then image=source(parent,size,color)
+	else image=Ext.icon(parent,source,size,color) end
+	if not image then
+		local _,fg=Ext.drawIcon(parent,"target",size)
+		parts=fg
+		for _,part in ipairs(fg) do part.BackgroundColor3=color end
+	end
+	return function(c)
+		if parts then for _,part in ipairs(parts) do part.BackgroundColor3=c end
+		elseif image:IsA("ImageLabel") then Ext.avatarVisualTween(image,0.18,{ImageColor3=c}) end
+	end
+end
+function mx.label(parent,value,size,color,font,align)
+	return Ext.fitCaption(text({Text=value,Font=font or F.Bold,TextSize=size,TextColor3=color or C.Text,
+		TextXAlignment=align or Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd,Parent=parent}),10)
+end
+function mx.segmented(parent,items,index,accent,onChange)
+	return Segmented(parent,{items=items,index=index,accent=accent,solid=true,textSize=mx.f2,size=UDim2.fromOffset(10,mx.ctl),onChange=onChange})
+end
+function mx.slider(parent,cfg,accent)
+	local holder=make("Frame",{Name=cfg.name or "MM2Slider",BackgroundTransparency=1,Size=UDim2.fromOffset(10,mx.ctl),Parent=parent})
+	cfg.full=true
+	return Ext.slider(holder,cfg,accent),holder
+end
+function mx.press(switch)
+	local hit=make("TextButton",{Name="Press",Text="",AutoButtonColor=false,BackgroundTransparency=1,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.new(1,18,1,14),ZIndex=5,Parent=switch.frame})
+	hit.Activated:Connect(function() switch.Toggle() end)
+end
+-- Cartao de ligar: o cartao inteiro e o botao. cfg.onChange(v) devolvendo false recusa; cfg.action troca a chave por um botao.
+function mx.toggle(parent,cfg)
+	local A=cfg.accent
+	local api={on=cfg.on==true}
+	local card=make("TextButton",{Name=cfg.name,Text="",AutoButtonColor=false,BackgroundColor3=api.on and mx.lit(A) or mx.idle(),BorderSizePixel=0,Parent=parent},{corner(14)})
+	Ext.avatarFeedback(card,A,true)
+	local line=mx.edge(card,api.on)
+	local side=touch and 38 or 36
+	local tile=make("Frame",{Name="Icon",AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,11,0.5,0),Size=UDim2.fromOffset(side,side),BackgroundColor3=api.on and A or C.Surface2,BorderSizePixel=0,Parent=card},{corner(9)})
+	local tint=mx.icon(tile,cfg.icon,side-11,api.on and C.Ink or A)
+	local title=mx.label(card,cfg.title,mx.f3)
+	local desc=cfg.desc and mx.label(card,cfg.desc,mx.f1,C.Sub,F.Reg)
+	local control,controlW
+	if cfg.action then
+		controlW=touch and 84 or 76
+		control=make("Frame",{Name="Action",AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-12,0.5,0),Size=UDim2.fromOffset(controlW,mx.ctl),BackgroundColor3=C.White,BorderSizePixel=0,Parent=card},{corner(9),make("UIGradient",{Color=ColorSequence.new(A,C.Pink),Rotation=8})})
+		local caption=mx.label(control,cfg.action,mx.f2,C.Ink,F.Bold,Enum.TextXAlignment.Center)
+		caption.Size=UDim2.fromScale(1,1)
+	else
+		controlW=touch and 52 or 46
+		api.switch=Switch(card,A,api.on,true)
+		control=api.switch.frame
+		control.Position=UDim2.new(1,-12,0.5,0)
+	end
+	-- Fundo em volta do cartao, quando ele mora dentro de outro.
+	local function base(on) return on and mx.lit(A) or cfg.nested and mx.low() or mx.idle() end
+	card.BackgroundColor3=base(api.on)
+	Ext.avatarFeedbackState(card,base(api.on))
+	local function paint(on)
+		if api.on==on then return end
+		api.on=on
+		Ext.avatarFeedbackState(card,base(on))
+		Ext.avatarVisualTween(line,0.2,{Transparency=on and 0 or 1})
+		Ext.avatarVisualTween(tile,0.18,{BackgroundColor3=on and A or C.Surface2})
+		tint(on and C.Ink or A)
+	end
+	function api.Set(v)
+		v=v==true
+		if api.switch then api.switch.Set(v,true) end
+		paint(v)
+	end
+	if api.switch then
+		api.switch.onChange=function(v)
+			if cfg.onChange and cfg.onChange(v)==false then v=false end
+			api.Set(v)
+		end
+		card.Activated:Connect(function() api.switch.Toggle() end)
+	elseif cfg.onTap then card.Activated:Connect(cfg.onTap) end
+	function api.place(x,y,w,h)
+		mx.put(card,x,y,w,h)
+		local slim=w<(touch and 236 or 200)
+		tile.Visible=not slim
+		local left=slim and 13 or side+22
+		local room=w-left-controlW-22
+		local titleH=mx.f3+5
+		local lines=desc and (h>=(touch and 92 or 80) and room<190 and 2 or h>=(touch and 56 or 52) and 1 or 0) or 0
+		local descH=lines*(mx.f1+4)
+		local top=(h-titleH-descH-(lines>0 and 1 or 0))/2
+		mx.put(title,left,top,room,titleH)
+		if desc then
+			desc.Visible=lines>0
+			desc.TextWrapped=lines>1
+			mx.put(desc,left,top+titleH+1,room,math.max(1,descH))
+		end
+	end
+	api.frame=card
+	return api
+end
+-- Tamanho util da subaba: largura do painel e altura visivel do corpo. fn devolve a altura usada.
+function mx.page(panel,body,fn)
+	local lastW,lastH
+	local padding=body:FindFirstChildOfClass("UIPadding")
+	local function run()
+		if Destroyed or not panel.Parent then return end
+		local scale=math.max(0.01,G.FitScale.Scale)
+		local w=math.floor(panel.AbsoluteSize.X/scale+0.5)
+		local h=math.floor(body.AbsoluteSize.Y/scale+0.5)-(padding and padding.PaddingTop.Offset+padding.PaddingBottom.Offset or 0)
+		if w<=1 or h<=1 or (w==lastW and h==lastH) then return end
+		lastW,lastH=w,h
+		local total=math.ceil(fn(w,h))
+		if panel.Size.Y.Offset~=total then panel.Size=UDim2.new(1,-2,0,total) end
+	end
+	track(panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(run))
+	track(body:GetPropertyChangedSignal("AbsoluteSize"):Connect(run))
+	track(G.FitScale:GetPropertyChangedSignal("Scale"):Connect(run))
+	run()
+	return function() lastW=nil; run() end
 end
 end
 
@@ -36041,35 +36356,34 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 	end
 
 	-- Auto Vote Coin Farm: escolhe o melhor mapa para farm e vota sozinho em cada votacao.
-	local autoCard,autoEdge=Ext.card(mapPanel,1,1); autoCard.Name="MM2MapAuto"
-	local autoHit=make("TextButton",{Name="AutoHit",Text="",AutoButtonColor=false,BackgroundColor3=C.Surface,BorderSizePixel=0,Position=UDim2.fromOffset(4,4),Size=UDim2.new(1,-8,1,-8),Parent=autoCard},{corner(14)})
+	local mx=Ext.mx
+	local autoCard,autoLight=mx.card(mapPanel,"MM2MapAuto",A,prefs.mapAutoVote==true)
+	local autoHit=make("TextButton",{Name="AutoHit",Text="",AutoButtonColor=false,BackgroundColor3=mx.idle(),BorderSizePixel=0,Position=UDim2.fromOffset(2,2),Size=UDim2.new(1,-4,1,-4),Parent=autoCard},{corner(14)})
 	Ext.avatarFeedback(autoHit,A,true)
 	local tileSize=touch and 42 or 38
 	local autoTile=make("Frame",{AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,10,0.5,0),Size=UDim2.fromOffset(tileSize,tileSize),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=autoHit},{corner(12)})
-	Ext.icon(autoTile,"map_ballot",touch and 27 or 25,A)
+	local autoTint=mx.icon(autoTile,"map_ballot",touch and 27 or 25,A)
 	local autoTitle=label(autoHit,"Auto Vote Coin Farm",touch and 16 or 15,C.Text,true)
-	local autoStatus=label(autoHit,"",12,C.Sub,false)
+	local autoStatus=label(autoHit,"",touch and 14 or 12,C.Sub,false)
 	autoTitle.Name="AutoTitle"; autoStatus.Name="AutoStatus"
 	local autoSwitch=Switch(autoHit,A,prefs.mapAutoVote==true,true)
 	autoSwitch.frame.Position=UDim2.new(1,-12,0.5,0)
 	local autoSweep=sheenOf(autoHit,14,0.75)
 	local function paintAuto()
 		local on=prefs.mapAutoVote==true
-		local base=on and C.Surface:Lerp(A,0.09) or C.Surface
-		tween(autoCard,0.2,{BackgroundColor3=base}); Ext.avatarFeedbackState(autoHit,base)
-		tween(autoEdge,0.2,{Color=on and A or C.Stroke,Transparency=on and 0.18 or 0.12})
-		tween(autoTile,0.2,{BackgroundColor3=on and C.Surface2:Lerp(A,0.18) or C.Surface2})
+		autoLight(on); Ext.avatarFeedbackState(autoHit,on and mx.lit(A) or mx.idle())
+		tween(autoTile,0.2,{BackgroundColor3=on and A or C.Surface2}); autoTint(on and C.Ink or A)
 	end
-	local quickCard,quickEdge=Ext.card(mapPanel,2,1); quickCard.Name="MM2MapQuick"
-	local quickHit=make("TextButton",{Name="QuickHit",Text="",AutoButtonColor=false,BackgroundColor3=C.Surface,BorderSizePixel=0,Position=UDim2.fromOffset(4,4),Size=UDim2.new(1,-8,1,-8),Parent=quickCard},{corner(14)})
+	local quickCard,quickLight=mx.card(mapPanel,"MM2MapQuick",A,prefs.mapQuick~=false)
+	local quickHit=make("TextButton",{Name="QuickHit",Text="",AutoButtonColor=false,BackgroundColor3=mx.idle(),BorderSizePixel=0,Position=UDim2.fromOffset(2,2),Size=UDim2.new(1,-4,1,-4),Parent=quickCard},{corner(14)})
 	Ext.avatarFeedback(quickHit,A,true)
 	local quickTile=make("Frame",{AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,10,0.5,0),Size=UDim2.fromOffset(tileSize,tileSize),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=quickHit},{corner(12)})
-	Ext.icon(quickTile,"map_pin",touch and 27 or 25,A)
+	local quickTint=mx.icon(quickTile,"map_pin",touch and 27 or 25,A)
 	local quickTitle=label(quickHit,"Mapas na tela",touch and 16 or 15,C.Text,true)
-	local quickStatus=label(quickHit,"",12,C.Sub,false)
+	local quickStatus=label(quickHit,"",touch and 14 or 12,C.Sub,false)
 	local quickSwitch=Switch(quickHit,A,prefs.mapQuick~=false,true)
 	quickSwitch.frame.Position=UDim2.new(1,-12,0.5,0)
-	local pick=Ext.card(mapPanel,2,1); pick.Name="MM2MapPick"
+	local pick=mx.card(mapPanel,"MM2MapPick",A)
 	local pickTitle=label(pick,"Escolha o mapa",touch and 16 or 15,C.Text,true)
 	local pickHint=label(pick,"",12,C.Sub,false,Enum.TextXAlignment.Right)
 	local dot=make("Frame",{Name="OpenDot",AnchorPoint=Vector2.new(1,0.5),Size=UDim2.fromOffset(8,8),BackgroundColor3=C.Dim,BorderSizePixel=0,Parent=pick},{corner("full")})
@@ -36086,8 +36400,8 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 		local t=instant and 0 or held and 0.09 or 0.26
 		local back=before:find("h",1,true) and not held
 		tween(cell.scale,back and 0.42 or t,{Scale=held and 0.955 or over and cell.known and 1.025 or chosen and 1.012 or dim and 0.985 or 1},back and EASE.Back or EASE.Quint)
-		tween(cell.button,t,{BackgroundColor3=chosen and C.Surface2:Lerp(A,0.22) or over and C.Surface2:Lerp(A,0.09) or C.Surface2})
-		tween(cell.edge,t,{Color=(chosen or over) and A or C.Stroke,Transparency=chosen and 0 or over and 0.15 or 0.3,Thickness=chosen and 2.5 or 1.5})
+		tween(cell.button,t,{BackgroundColor3=chosen and mx.low():Lerp(A,0.16) or over and mx.low():Lerp(A,0.07) or mx.low()})
+		tween(cell.edge,t,{Color=(chosen or over) and A or C.Stroke,Transparency=chosen and 0 or over and 0.35 or 1,Thickness=chosen and 2.5 or 1.5})
 		cell.shine.Enabled=chosen
 		tween(cell.veil,t,{BackgroundTransparency=dim and (over and 0.8 or 0.52) or 1})
 		tween(cell.name,t,{TextColor3=chosen and A:Lerp(C.Text,0.35) or dim and not over and C.Sub or C.Text})
@@ -36110,8 +36424,8 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 		tween(cell.checkScale,0.45,{Scale=1},EASE.Back)
 	end
 	for i=1,3 do
-		local edge=stroke(C.Stroke,1.5,0.3)
-		local button=make("TextButton",{Name="MapCard"..i,Text="",AutoButtonColor=false,AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=pick},{corner(14),edge})
+		local edge=stroke(C.Stroke,1.5,1)
+		local button=make("TextButton",{Name="MapCard"..i,Text="",AutoButtonColor=false,AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=mx.low(),BorderSizePixel=0,Parent=pick},{corner(14),edge})
 		local photo=make("ImageLabel",{Name="Photo",BackgroundColor3=C.Surface:Lerp(A,0.08),BorderSizePixel=0,Image="",ScaleType=Enum.ScaleType.Crop,Parent=button},{corner(11)})
 		local holder=make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(34,34),BackgroundTransparency=1,Parent=photo})
 		if not Ext.icon(holder,"globe",34,C.Dim) then
@@ -36168,24 +36482,23 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 			vote.refresh()
 		end)
 	end
-	local amount=Ext.card(mapPanel,3,1); amount.Name="MM2MapAmount"
-	local amountTitle=label(amount,"Quantas vezes votar",touch and 16 or 15,C.Text,true)
-	local amountValue=label(amount,"",touch and 18 or 17,A,true,Enum.TextXAlignment.Right)
-	local amountHolder=make("Frame",{BackgroundTransparency=1,Parent=amount})
-	local times=Ext.slider(amountHolder,{bare=true,min=1,max=tune.max,step=1,value=vote.times,scroller=G.Bodies[G.TI.murder],visibilityRoot=mapPanel,onChange=function(v)
+	-- Controlador: mapa escolhido e situacao em cima; votos e botao lado a lado; progresso embaixo.
+	local amount=mx.card(mapPanel,"MM2MapAmount",A)
+	local times,amountHolder=mx.slider(amount,{name="MM2MapTimes",label="Votos",unit="x",min=1,max=tune.max,step=1,value=vote.times,textSize=touch and 17 or 14,scroller=G.Bodies[G.TI.murder],visibilityRoot=mapPanel,onChange=function(v)
 		vote.times=v; prefs.mapVoteTimes=v; vote.refresh()
 		if scheduleSave then scheduleSave() end
 	end},A)
 	times.SetActive(true)
-	local action=Ext.card(mapPanel,4,1); action.Name="MM2MapAction"
-	local actionIcon=make("Frame",{BackgroundTransparency=1,AnchorPoint=Vector2.new(1,0),Size=UDim2.fromOffset(36,36),Parent=action})
-	Ext.icon(actionIcon,"map_ballot",36,A)
-	local actionTitle=label(action,"",touch and 16 or 15,C.Text,true)
-	local actionStatus=label(action,"",12,C.Sub,false)
-	local rail=make("Frame",{BackgroundColor3=C.Surface2,BorderSizePixel=0,ClipsDescendants=true,Parent=action},{corner("full")})
+	local action=make("Frame",{Name="MM2MapAction",BackgroundTransparency=1,Parent=amount})
+	local actionTitle=label(amount,"",mx.f3,C.Text,true)
+	local actionStatus=label(amount,"",mx.f1,C.Sub,false,Enum.TextXAlignment.Right)
+	local rail=make("Frame",{BackgroundColor3=C.Surface2,BorderSizePixel=0,ClipsDescendants=true,Visible=false,Parent=amount},{corner("full")})
 	local fill=make("Frame",{BackgroundColor3=A,BorderSizePixel=0,Size=UDim2.fromScale(0,1),Parent=rail},{corner("full")})
 	local fillShine=make("UIGradient",{Color=gloss,Enabled=false,Parent=fill})
-	local go=Button(action,{text="Votar",accent=A,style="tinted",size=UDim2.fromOffset(1,44),textSize=15,radius=12})
+	local go=Button(action,{text="Votar",accent=A,style="tinted",size=UDim2.fromScale(1,1),textSize=touch and 17 or 14,radius=touch and 13 or 11})
+	go.edge.Enabled=false
+	-- Cheio, o botao vai da cor do tema ate o rosa.
+	local goRamp=make("UIGradient",{Color=ColorSequence.new(C.White,Color3.new(math.min(1,C.Pink.R/A.R),math.min(1,C.Pink.G/A.G),math.min(1,C.Pink.B/A.B))),Rotation=8,Enabled=false,Parent=go.inst})
 	local goBurst,goSweep=ringOf(go.inst,14),sheenOf(go.inst,12,0.6)
 	go.Activated:Connect(function() haptic(); if vote.active then vote.stop() else vote.start() end end)
 	-- Troca de foto: some, entra ampliada e assenta.
@@ -36294,7 +36607,7 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 		return table.concat(names,"|")
 	end
 	function auto.text()
-		if not prefs.mapAutoVote then return T("Escolhe o melhor mapa para farm e vota sozinho em toda votação.") end
+		if not prefs.mapAutoVote then return T("Vota sozinho no melhor mapa para farm.") end
 		local name=auto.name or ""
 		if vote.active and vote.auto then return (vote.confirmed==0 and T("Na plataforma").." · "..name or T("Votando em").." "..name).." · "..math.min(vote.confirmed+1,vote.goal).."/"..vote.goal end
 		if auto.state=="boards" then return T("Procurando as placas do lobby...") end
@@ -36586,7 +36899,7 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 			if quick.finished and now>=quick.finished then quick.finished=nil end
 			local mine=quick.voting or quick.finished
 			show(quickOn() and not G.isOpen and #vote.boards>0 and (mine or isOpen and not quick.handled and not prefs.mapAutoVote and not vote.active) and true or false)
-			quickStatus.Text=T(prefs.mapAutoVote and quickOn() and "Em espera: o Auto Vote já escolhe por você." or "Mostra os mapas quando a votação abre; um toque já vota.")
+			quickStatus.Text=T(prefs.mapAutoVote and quickOn() and "Em espera: o Auto Vote já escolhe por você." or "Mostra os mapas quando a votação abre.")
 			if not quick.shown then return end
 			place()
 			local top=bestBoard()
@@ -36644,10 +36957,8 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 	end
 	local function paintQuick()
 		local on=quickOn()
-		local base=on and C.Surface:Lerp(A,0.09) or C.Surface
-		tween(quickCard,0.2,{BackgroundColor3=base}); Ext.avatarFeedbackState(quickHit,base)
-		tween(quickEdge,0.2,{Color=on and A or C.Stroke,Transparency=on and 0.18 or 0.12})
-		tween(quickTile,0.2,{BackgroundColor3=on and C.Surface2:Lerp(A,0.18) or C.Surface2})
+		quickLight(on); Ext.avatarFeedbackState(quickHit,on and mx.lit(A) or mx.idle())
+		tween(quickTile,0.2,{BackgroundColor3=on and A or C.Surface2}); quickTint(on and C.Ink or A)
 	end
 	quickSwitch.onChange=function(on)
 		prefs.mapQuick=on==true
@@ -36693,7 +37004,6 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 			stamp(cell,cell.chosen)
 			paint(cell)
 		end
-		amountValue.Text=vote.times.."x"
 		local target=vote.active and vote.target or vote.choice and vote.boards[vote.choice]
 		actionTitle.Text=target and (target.title or T("Mapa").." "..tostring(vote.choice)) or T("Nenhum mapa escolhido")
 		local status=T(vote.status)
@@ -36706,60 +37016,58 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 		end
 		actionStatus.Text=status
 		local part=vote.goal and math.clamp(vote.done/vote.goal,0,1) or 0
+		rail.Visible=vote.goal~=nil
 		if vote.part~=part then vote.part=part; tween(fill,0.35,{Size=UDim2.fromScale(part,1)}) end
 		fillShine.Enabled=vote.active
 		local style=vote.active and "danger" or target and open and "filled" or "tinted"
 		local caption=vote.active and T("Parar") or open and T("Votar").." "..vote.times.."x" or T("Aguardando a votação abrir")
 		go.inst.Active=vote.active or open
+		goRamp.Enabled=style=="filled"
 		if go.style~=style then go.SetStyle(style,caption) else go.inst.Text=caption end
 	end
-	local lastWidth
-	local function layout()
-		if Destroyed then return end
-		local w=math.floor(mapPanel.AbsoluteSize.X/math.max(0.01,G.FitScale.Scale)+0.5)-8
-		if w<=0 or w==lastWidth then return end
-		lastWidth=w
-		local gap,pad=10,12
+	mx.page(mapPanel,G.Bodies[G.TI.murder],function(w,h)
+		local gap,pad=mx.gap,12
+		local wide=w>=560
+		local toggleH=touch and 58 or 60
+		local lowH=wide and toggleH or 2*toggleH+gap
+		local lineH=touch and 24 or 20
+		local ctl=touch and 44 or 40
+		local controlH=wide and pad+lineH+7+ctl+pad or pad+lineH+7+2*ctl+gap+pad
+		local headH=touch and 34 or 36
 		local inner=w-2*pad
 		local cell=math.floor((inner-2*gap)/3)
-		local photoH=math.clamp(math.floor((cell-12)*0.62),58,touch and 116 or 210)
+		local photoH=math.floor(math.clamp(h-lowH-controlH-2*gap-headH-pad-58,58,math.max(58,(cell-12)*1.12)))
 		local cellH=photoH+58
-		local autoH=touch and 66 or 62
-		put(autoCard,4,4,w,autoH)
-		local textX=tileSize+22
-		local textW=w-8-textX-(touch and 76 or 70)
-		put(autoTitle,textX,autoH/2-26,textW,22); put(autoStatus,textX,autoH/2-4,textW,18)
-		put(quickCard,4,4+autoH+gap,w,autoH)
-		put(quickTitle,textX,autoH/2-26,textW,22); put(quickStatus,textX,autoH/2-4,textW,18)
-		autoH=2*autoH+gap
-		local titleW=math.floor(inner*0.42)
-		put(pickTitle,pad,9,titleW,22); put(pickHint,pad+titleW,9,inner-titleW-15,22)
-		dot.Position=UDim2.fromOffset(pad+inner,20)
+		local pickH=headH+cellH+pad
+		put(pick,0,0,w,pickH)
+		local titleW=math.floor(inner*0.36)
+		put(pickTitle,pad+2,8,titleW,22); put(pickHint,pad+titleW,8,inner-titleW-16,22)
+		dot.Position=UDim2.fromOffset(pad+inner-2,19)
 		for i,c in ipairs(cells) do
-			c.home=UDim2.fromOffset(pad+(i-1)*(cell+gap)+cell/2,40+cellH/2)
+			c.home=UDim2.fromOffset(pad+(i-1)*(cell+gap)+cell/2,headH+cellH/2)
 			c.button.Position=c.home; c.button.Size=UDim2.fromOffset(cell,cellH)
 			put(c.photo,6,6,cell-12,photoH)
 			put(c.name,6,photoH+10,cell-12,20); local tag=math.min(cell-12,190); put(c.kind,(cell-tag)/2,photoH+32,tag,20)
 		end
-		local pickH=40+cellH+pad
-		put(pick,4,4+autoH+gap,w,pickH)
-		local wide=w>=560
-		local left=wide and math.floor((w-gap)/2) or w
-		local right=wide and w-gap-left or w
-		local sliderH=touch and 60 or 50
-		local lowH=touch and 122 or 130
-		local y=4+autoH+gap+pickH+gap
-		local amountH=wide and lowH or 46+sliderH
-		put(amount,4,y,left,amountH)
-		put(amountTitle,pad,9,left-2*pad-64,22); put(amountValue,left-pad-60,8,60,24); put(amountHolder,pad-6,wide and 48 or 36,left-2*pad+12,sliderH)
-		local ax,ay=wide and 4+left+gap or 4,wide and y or y+amountH+gap
-		put(action,ax,ay,right,lowH)
-		put(actionTitle,pad,9,right-2*pad-44,22); put(actionStatus,pad,31,right-2*pad-44,18); actionIcon.Position=UDim2.fromOffset(right-pad,10); put(rail,pad,54,right-2*pad,6)
-		put(go.inst,pad,lowH-55,right-2*pad,44)
-		mapPanel.Size=UDim2.new(1,-2,0,ay+lowH+8)
-	end
-	track(mapPanel:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout))
-	track(G.FitScale:GetPropertyChangedSignal("Scale"):Connect(layout))
+		local y=pickH+gap
+		put(amount,0,y,w,controlH)
+		local nameW=math.floor(inner*0.38)
+		put(actionTitle,pad+2,pad-3,nameW,lineH); put(actionStatus,pad+nameW+8,pad-3,inner-nameW-10,lineH)
+		local half=wide and math.floor((inner-gap)/2) or inner
+		local top=pad+lineH+7
+		put(amountHolder,pad,top,half,ctl)
+		put(action,wide and pad+half+gap or pad,wide and top or top+ctl+gap,wide and inner-half-gap or inner,ctl)
+		put(rail,pad+2,controlH-8,inner-4,4)
+		y+=controlH+gap
+		local side=wide and math.floor((w-gap)/2) or w
+		local textX=tileSize+20
+		local textW=side-textX-(touch and 78 or 72)
+		put(autoCard,0,y,side,toggleH); put(quickCard,wide and side+gap or 0,wide and y or y+toggleH+gap,wide and w-side-gap or w,toggleH)
+		for _,pair in ipairs({{autoTitle,autoStatus},{quickTitle,quickStatus}}) do
+			put(pair[1],textX,(toggleH-4)/2-21,textW,22); put(pair[2],textX,(toggleH-4)/2+1,textW,18)
+		end
+		return y+lowH
+	end)
 
 	-- Le as placas so com a aba aberta; durante a votacao quem le e o proprio ciclo.
 	local nextScan,empty,lastScan,nextRead=0,0,-math.huge,0
@@ -36825,7 +37133,7 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 	end))
 	track(RunService.RenderStepped:Connect(motion))
 	Ext.mm2MapDestroy=function() vote.stop(); vote.uncover(); vote.unhush(); quick.gui:Destroy(); Ext.mm2MapDestroy=nil end
-	layout(); paintAuto(); vote.refresh(); enter(); watch()
+	paintAuto(); vote.refresh(); enter(); watch()
 end
 end
 
@@ -37390,12 +37698,13 @@ G.onFirstVisit("murder", function()
 		end
 	end
 	local nav
+	G.murderChipW=touch and 66 or 106
 	nav=Ext.subBar({
 		items={{id="esp",name="ESP",glyph="eye",pic="eye"},{id="movement",name="Movement",glyph="move",pic="move"},{id="sheriff",name="Combat",glyph="revolver",pic="revolver"},{id="farm",name="Farm",glyph="farm",pic="farm"},{id="fling",name="Fling",glyph="move",pic="fling_vortex"},{id="weaponSkin",name="Skin Changer",glyph="card",pic="skin_hanger"},{id="map",name="MAP",glyph="globe",pic="map_pin"}},
-		height=G.universalBarH,
+		height=G.murderBarH,solid=true,
 		equalWidth=120,
 		labelStart=44,labeledIconX=22,accent=A,parent=page,
-		position=UDim2.fromOffset(20,G.universalBarY),visible=true,
+		position=UDim2.fromOffset(20,G.SUBBAR_TOP),visible=true,
 		onChange=function(k)
 			local previous=nav.index
 			if previous==k then return end
@@ -37426,8 +37735,52 @@ G.onFirstVisit("murder", function()
 			G.syncRows()
 			if G.syncMonitor then G.syncMonitor() end
 			if page.Visible then Ext.slideNavContent(body,math.sign(k-previous),0,false) end
+			G.paintMurderTop()
 		end,
 	})
+	do
+		local dots={}
+		for i,item in ipairs(nav.items) do
+			dots[i]=make("Frame",{Name="On",AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-7,0,6),Size=UDim2.fromOffset(6,6),BackgroundColor3=A,BorderSizePixel=0,Visible=false,ZIndex=4,Parent=item.button},{corner("full")})
+		end
+		local chip=make("Frame",{Name="MM2OnCount",AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-20,0,G.SUBBAR_TOP),Size=UDim2.fromOffset(G.murderChipW,G.murderBarH),BackgroundColor3=C.Side:Lerp(C.Surface,0.25),BorderSizePixel=0,Parent=page},{corner(13)})
+		local bolt=make("Frame",{BackgroundTransparency=1,Position=UDim2.new(0,11,0.5,-9),Size=UDim2.fromOffset(18,18),Parent=chip})
+		local tintBolt=Ext.mx.icon(bolt,"zap",18,C.Dim)
+		local number=Ext.mx.label(chip,"0",touch and 18 or 14,C.Text,F.Bold)
+		number.Position=UDim2.fromOffset(34,0); number.Size=UDim2.new(0,touch and 28 or 18,1,0)
+		if not touch then
+			local word=Ext.mx.label(chip,"ligados",12,C.Sub,F.Semi)
+			word.Position=UDim2.fromOffset(53,0); word.Size=UDim2.new(1,-60,1,0)
+		end
+		local function onIn(list) local n=0; for _,key in ipairs(list) do if sheriffState[key]==true then n+=1 end end return n end
+		local last
+		function G.paintMurderTop()
+			if Destroyed or not chip.Parent then return end
+			local esp,move=0,0
+			for _,cfg in pairs(state) do if cfg.enabled then esp+=1 end end
+			for id in pairs(G.rowsByTab[G.TI.murder] or {}) do if Active[id] then move+=1 end end
+			local counts={esp,move,onIn({"shootMurder","silentAim","silentKnife","autoGetGun"}),
+				onIn({"autoFarm","farmStatus","farmAvoidMurder","farmPickGun","farmShootFull","farmKillAll","farmAutoRejoin"}),
+				onIn({"touchFling","flingMurder","flingSheriff","flingHero","flingAll","flingTarget"}),
+				Ext.mm2SkinOn and Ext.mm2SkinOn() and 1 or 0,
+				(sheriffState.mapAutoVote==true and 1 or 0)+(sheriffState.mapQuick~=false and 1 or 0)}
+			local mark=table.concat(counts,",")..":"..nav.index
+			if mark==last then return end
+			last=mark
+			local total=0
+			for i,n in ipairs(counts) do
+				total+=n
+				dots[i].Visible=n>0
+				dots[i].BackgroundColor3=i==nav.index and C.Ink or A
+			end
+			number.Text=tostring(total)
+			tintBolt(total>0 and A or C.Dim)
+		end
+	end
+	G.TabTick[G.TI.murder]=function()
+		G.paintMurderTop()
+		if G.paintFarmHero then G.paintFarmHero() end
+	end
 	G.MM2Subtab=1
 	local lastNavWidth,lastNavHeight
 	function G.syncMM2BodyLayout()
@@ -37435,13 +37788,14 @@ G.onFirstVisit("murder", function()
 		local fullWidth=144*itemCount
 		local available=math.floor(page.AbsoluteSize.X/math.max(.01,G.FitScale.Scale)+.5)-40
 		if available<=0 then available=G.WIN_W-40 end
+		available-=G.murderChipW+8
 		local width=math.max(1,math.min(fullWidth,available))
-		local height=G.universalBarH
+		local height=G.murderBarH
 		if width==lastNavWidth and height==lastNavHeight then return end
 		nav.frame.Size=UDim2.fromOffset(width,height)
 		local narrow=width<fullWidth
 		-- Icone e texto centralizados, com a mesma folga dos dois lados em todas as subabas.
-		local icon,between,room=touch and 28 or 26,8,12
+		local icon,between,room=touch and 23 or 20,6,7
 		local service=game:GetService("TextService")
 		local size,widths,total=touch and 16 or 15,nil,0
 		repeat
@@ -37493,13 +37847,8 @@ G.onFirstVisit("murder", function()
 	G.syncMM2BodyLayout()
 	track(page:GetPropertyChangedSignal("AbsoluteSize"):Connect(G.syncMM2BodyLayout))
 	syncSheriffButton()
-	local cards={}
-	local headerH=touch and 54 or 50
-	local tileSize=touch and 38 or 34
-	local toggleH=touch and 44 or 32
-	local sliderH=touch and 65 or 46
-	local effectH=toggleH+sliderH
-	local opY=headerH+2
+	local mx=Ext.mx
+	local esp={rows={},pick=1}
 	local pendingApply=false
 	local function changed()
 
@@ -37530,111 +37879,182 @@ G.onFirstVisit("murder", function()
 			outlineOpacity=number(prior.outlineOpacity,oldOpacity,0,100)}
 		updateLegacy(cfg)
 		state[def.key]=cfg
-		local frame,edge=Ext.card(panel,i,1)
-		frame.ClipsDescendants=false
-		local header=make("Frame",{BackgroundTransparency=1,BorderSizePixel=0,Position=UDim2.fromOffset(4,4),Size=UDim2.new(1,-8,0,headerH-8),Parent=frame})
-		local tile=make("Frame",{Position=UDim2.fromOffset(8,math.floor((headerH-8-tileSize)/2)),Size=UDim2.fromOffset(tileSize,tileSize),BackgroundTransparency=1,Parent=header})
-		local _,loaded=Ext.icon(tile,"mm2_tile_"..def.key,tileSize,Color3.new(1,1,1))
+		local role=palette[def.color]
+		local row=make("TextButton",{Name="MM2EspRow"..i,Text="",AutoButtonColor=false,BackgroundColor3=mx.idle(),BorderSizePixel=0,Parent=panel},{corner(14)})
+		Ext.avatarFeedback(row,role,true)
+		local side=touch and 40 or 38
+		local tile=make("Frame",{AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,11,0.5,0),Size=UDim2.fromOffset(side,side),BackgroundTransparency=1,Parent=row})
+		local _,loaded=Ext.icon(tile,"mm2_tile_"..def.key,side,Color3.new(1,1,1))
 		if not loaded then
-			tile.BackgroundTransparency=0; tile.BackgroundColor3=C.Surface2; corner(10).Parent=tile
-			text({Text=def.title:sub(5,5),Font=F.Heavy,TextSize=20,TextColor3=palette[def.color],TextXAlignment=Enum.TextXAlignment.Center,Size=UDim2.fromScale(1,1),Parent=tile})
+			tile.BackgroundTransparency=0; tile.BackgroundColor3=C.Bg:Lerp(role,0.2); corner(9).Parent=tile
+			text({Text=def.title:sub(5,5),Font=F.Heavy,TextSize=20,TextColor3=role,TextXAlignment=Enum.TextXAlignment.Center,Size=UDim2.fromScale(1,1),Parent=tile})
 		end
-		local tx=tileSize+18
-		text({Text=def.title,Font=F.Bold,TextSize=touch and 15 or 16,Position=UDim2.fromOffset(tx,0),Size=UDim2.new(1,-tx-6,1,0),TextTruncate=Enum.TextTruncate.AtEnd,Parent=header})
-		local lastOn
-		local function paint()
-			if lastOn~=cfg.enabled then
-				lastOn=cfg.enabled
-				local base=cfg.enabled and C.Surface:Lerp(A,0.09) or C.Surface
-				Ext.avatarVisualTween(frame,0.18,{BackgroundColor3=base})
-				if edge then Ext.avatarVisualTween(edge,0.18,{Color=cfg.enabled and A or C.Stroke,Transparency=cfg.enabled and 0.18 or 0.12}) end
-			end
+		local item={row=row,cfg=cfg,def=def,role=role,left=side+23,chips={}}
+		item.title=mx.label(row,def.title:sub(5),mx.f3)
+		local chipOff=C.Surface2:Lerp(C.Stroke,0.3)
+		for n,spec in ipairs({{"Highlight","fillEnabled",1},{"Outline","outlineEnabled",0}}) do
+			local chip=make("TextButton",{Name=spec[1],Text="",AutoButtonColor=false,BackgroundColor3=chipOff,BorderSizePixel=0,Parent=row},{corner(9)})
+			local holder=make("Frame",{AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,touch and 12 or 10,0.5,0),Size=UDim2.fromOffset(18,18),BackgroundTransparency=1,Parent=chip})
+			local tint=mx.icon(holder,function(parent,size,color)
+				local asset=Ext.iconId("visual_effects_atlas")
+				return asset and make("ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(size,size),BackgroundTransparency=1,Image=asset,ImageColor3=color,ImageRectOffset=Vector2.new(spec[3]*128,0),ImageRectSize=Vector2.new(128,128),ScaleType=Enum.ScaleType.Fit,Parent=parent})
+					or Ext.icon(parent,n==1 and "spark" or "target",size,color)
+			end,18,C.Sub)
+			local word=mx.label(chip,spec[1],mx.f2,C.Sub,F.Semi)
+			word.Position=UDim2.fromOffset(touch and 36 or 33,0); word.Size=UDim2.new(1,touch and -44 or -40,1,0)
+			item.chips[n]={button=chip,holder=holder,word=word,tint=tint,key=spec[2]}
+			chip.Activated:Connect(function()
+				esp.pick=i
+				cfg[spec[2]]=not cfg[spec[2]]
+				esp.commit()
+			end)
 		end
-		local function commit()
-			updateLegacy(cfg); paint(); changed()
-			if scheduleSave then scheduleSave() end
-		end
-		local function effectBlock(caption,enabledKey,opacityKey,iconIndex,fallback)
-			local holder=make("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,-24,0,effectH),Parent=frame})
-			local row=make("TextButton",{Text="",AutoButtonColor=false,BackgroundColor3=C.Surface2,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(1,0,0,toggleH),Parent=holder},{corner(9)})
-			local iconSize=touch and 26 or 24
-			local tile=make("Frame",{Position=UDim2.fromOffset(0,math.floor((toggleH-iconSize)/2)),Size=UDim2.fromOffset(iconSize,iconSize),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=row},{corner(7)})
-			local size=touch and 23 or 21
-			local asset=Ext.iconId("visual_effects_atlas")
-			if asset then
-				make("ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(size,size),BackgroundTransparency=1,Image=asset,ImageColor3=A,ImageRectOffset=Vector2.new(iconIndex*128,0),ImageRectSize=Vector2.new(128,128),ScaleType=Enum.ScaleType.Fit,Parent=tile})
-			else
-				local _,loaded=Ext.icon(tile,fallback,size,A)
-				if not loaded then
-					local _,fg,holes=Ext.drawIcon(tile,fallback,size)
-					for _,part in ipairs(fg) do part.BackgroundColor3=A end
-					for _,part in ipairs(holes) do part.BackgroundColor3=C.Surface2 end
+		function item.paint()
+			for _,chip in ipairs(item.chips) do
+				local on=cfg[chip.key]==true
+				if chip.on~=on then
+					chip.on=on
+					local ink=on and rgb(27,19,27) or C.Sub
+					Ext.avatarVisualTween(chip.button,0.16,{BackgroundColor3=on and role or chipOff})
+					chip.word.TextColor3=ink; chip.tint(ink)
 				end
 			end
-			local labelX=iconSize+7
-			text({Text=caption,Font=F.Semi,TextSize=touch and 14 or 13,TextColor3=C.Text,Position=UDim2.fromOffset(labelX,0),Size=UDim2.new(1,-66-labelX,1,0),TextTruncate=Enum.TextTruncate.AtEnd,Parent=row})
-			local effectSwitch=Switch(row,A,cfg[enabledKey],true)
-			effectSwitch.frame.Position=UDim2.new(1,-7,0.5,0)
-			local sliderHolder=make("Frame",{Position=UDim2.fromOffset(0,toggleH),Size=UDim2.new(1,0,0,sliderH),BackgroundTransparency=1,Parent=holder})
-			local slider=Ext.slider(sliderHolder,{compactPercent=true,readablePercent=true,stableActiveColor=true,opacityIcon=true,min=0,max=100,step=1,value=cfg[opacityKey],scroller=body,visibilityRoot=page,onChange=function(v) cfg[opacityKey]=v; commit() end},A)
-			slider.SetActive(cfg[enabledKey])
-			effectSwitch.onChange=function(v) cfg[enabledKey]=v; slider.SetActive(v); commit() end
-			row.Activated:Connect(function() effectSwitch.Toggle() end)
-			return holder
+			local picked=esp.pick==i
+			if item.picked~=picked then
+				item.picked=picked
+				Ext.avatarFeedbackState(row,picked and mx.idle():Lerp(C.Surface2,0.85) or mx.idle())
+			end
 		end
-		local fillHolder=effectBlock("Highlight","fillEnabled","fillOpacity",1,"spark")
-		local outlineHolder=effectBlock("Outline","outlineEnabled","outlineOpacity",0,"target")
-		paint()
-		cards[i]={frame=frame,fillHolder=fillHolder,outlineHolder=outlineHolder}
+		row.Activated:Connect(function() if esp.pick~=i then esp.pick=i; esp.paint() end end)
+		esp.rows[i]=item
 	end
-
-	local shootExtra=(touch and 0 or 38)+42+5*(touch and 84 or 68)
 	do
-		local baseH=touch and 96 or 84
-		local card,edge=Ext.card(sheriffPanel,1,baseH+shootExtra)
-		card.Name="MM2SheriffShootMurder"
-		local header=make("TextButton",{Name="MM2GridHeader",Text="",AutoButtonColor=false,BackgroundColor3=C.Surface,BorderSizePixel=0,
-			Position=UDim2.fromOffset(4,4),Size=UDim2.new(1,-8,0,baseH-8),Parent=card},{corner(14)})
-		Ext.avatarFeedback(header,A,true)
-		local iconSize=touch and 38 or 34
-		local tile=make("Frame",{Name="MM2GridIcon",Position=UDim2.fromOffset(10,math.floor((baseH-8-iconSize)/2)),Size=UDim2.fromOffset(iconSize,iconSize),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=header},{corner(10)})
-		local loaded=Ext.icon(tile,"mm2_shoot_murder_approved",touch and 27 or 25,A) or Ext.icon(tile,"target",touch and 27 or 25,A)
-		if not loaded then
-			local _,fg=Ext.drawIcon(tile,"revolver",touch and 27 or 25)
-			for _,part in ipairs(fg) do part.BackgroundColor3=A end
+		-- Palco: mostra o papel escolhido com as mesmas cores e opacidades do ESP.
+		local stage=make("Frame",{Name="MM2EspStage",BackgroundColor3=mx.idle(),BorderSizePixel=0,Parent=panel},{corner(16)})
+		local view=make("ImageLabel",{Name="View",Image="",ImageColor3=rgb(150,140,150),ScaleType=Enum.ScaleType.Crop,BackgroundColor3=mx.low(),BorderSizePixel=0,Parent=stage},{corner(12)})
+		G.delay(1.2,function() if not Destroyed and view.Parent then view.Image=Ext.iconId("mm2map_logcabin") or "" end end)
+		make("Frame",{Size=UDim2.fromScale(1,1),BackgroundColor3=C.Bg,BorderSizePixel=0,Parent=view},{corner(12),make("UIGradient",{Rotation=90,Transparency=NumberSequence.new(0.25,0.7)})})
+		local name=mx.label(view,"",mx.f3); mx.put(name,15,11,160,24)
+		local hint=mx.label(view,"Prévia",mx.f1,C.Sub,F.Semi,Enum.TextXAlignment.Right)
+		hint.AnchorPoint=Vector2.new(1,0); hint.Position=UDim2.new(1,-15,0,13); hint.Size=UDim2.fromOffset(90,20)
+		local center=make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.54),Size=UDim2.fromOffset(150,214),BackgroundTransparency=1,Parent=view})
+		local zoom=make("UIScale",{Parent=center})
+		local GRAY=rgb(120,102,119)
+		local lines,fills,shapes={},{},{}
+		local function shape(parent,x,y,w,h,r)
+			local back=make("Frame",{Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h),BackgroundColor3=GRAY,BorderSizePixel=0,Parent=parent},{make("UICorner",{CornerRadius=UDim.new(0,r)})})
+			lines[#lines+1]=make("UIStroke",{Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Parent=back})
+			fills[#fills+1]=back
+			fills[#fills+1]=make("Frame",{Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h),BackgroundColor3=GRAY,BorderSizePixel=0,ZIndex=2,Parent=parent},{make("UICorner",{CornerRadius=UDim.new(0,r)})})
 		end
-		local tx=iconSize+20
-		text({Name="MM2GridTitle",Text="Shoot Murder",Font=F.Bold,TextSize=touch and 15 or 16,Position=UDim2.fromOffset(tx,touch and 12 or 11),Size=UDim2.new(1,-tx-66,0,24),TextTruncate=Enum.TextTruncate.AtEnd,Parent=header})
-		text({Name="MM2GridDescription",Text=touch and "Mostra o botão de atirar na tela." or "Atira no Murder pela tecla escolhida.",TextSize=11,TextColor3=C.Sub,Position=UDim2.fromOffset(tx,touch and 33 or 30),Size=UDim2.new(1,-tx-66,0,15),TextTruncate=Enum.TextTruncate.AtEnd,Parent=header})
-		local sw=Switch(header,A,sheriffState.shootMurder==true,true)
-		sw.frame.Name="MM2GridControl"
-		sw.frame.Position=UDim2.new(1,-10,0.5,0)
-		local lastOn
-		local function paint(on)
-			if lastOn==on then return end
-			lastOn=on
-			local base=on and C.Surface:Lerp(A,0.09) or C.Surface
-			Ext.avatarVisualTween(card,0.18,{BackgroundColor3=base})
-			Ext.avatarVisualTween(edge,0.18,{Color=on and A or C.Stroke,Transparency=on and 0.18 or 0.12})
-			Ext.avatarFeedbackState(header,base)
+		for i=1,3 do shapes[i]=make("Frame",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Visible=i==1,Parent=center}) end
+		for _,part in ipairs({{53,0,44,44,15},{39,48,72,80,8},{3,48,34,80,10},{113,48,34,80,10},{39,130,35,82,9},{76,130,35,82,9}}) do shape(shapes[1],table.unpack(part)) end
+		-- A pistola e o icone que a aba Combat ja usa; as copias em volta fazem o contorno.
+		local gun={}
+		for n=0,8 do
+			local at=n*math.pi/4
+			local holder=make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=n==8 and UDim2.fromScale(0.5,0.5) or UDim2.new(0.5,math.cos(at)*3.5,0.5,math.sin(at)*3.5),Size=UDim2.fromOffset(130,130),BackgroundTransparency=1,ZIndex=n==8 and 2 or 1,Parent=shapes[2]})
+			local image=Ext.icon(holder,"revolver",130,GRAY)
+			if image and image:IsA("ImageLabel") then gun[n]=image end
 		end
-		local function setShoot(v)
-			sheriffState.shootMurder=v==true
-			shotUtil.syncPrediction()
-			sw.Set(sheriffState.shootMurder,true)
-			paint(sheriffState.shootMurder)
-			syncSheriffButton()
+		shape(shapes[3],15,47,120,120,60)
+		local ring=make("UIStroke",{Thickness=5,Transparency=0.35,Color=C.White,ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Parent=make("Frame",{Position=UDim2.fromOffset(32,64),Size=UDim2.fromOffset(86,86),BackgroundTransparency=1,ZIndex=3,Parent=shapes[3]},{corner("full")})})
+		local controls={}
+		for n,spec in ipairs({{"Highlight","fillOpacity","fillEnabled"},{"Outline","outlineOpacity","outlineEnabled"}}) do
+			local slider,holder=mx.slider(stage,{name="MM2Esp"..spec[1],label=spec[1],unit="%",min=0,max=100,step=1,value=0,scroller=body,visibilityRoot=panel,onChange=function(v)
+				esp.rows[esp.pick].cfg[spec[2]]=v; esp.commit()
+			end},A)
+			controls[n]={slider=slider,holder=holder,value=spec[2],on=spec[3]}
+		end
+		local shown
+		function esp.paint()
+			for _,item in ipairs(esp.rows) do item.paint() end
+			local item=esp.rows[esp.pick]
+			local cfg,role=item.cfg,item.role
+			local kind=item.def.key=="gun" and 2 or item.def.key=="coin" and 3 or 1
+			local fresh=shown~=esp.pick
+			if fresh then
+				shown=esp.pick
+				name.Text=item.def.title:sub(5)
+				for i,holder in ipairs(shapes) do holder.Visible=i==kind end
+				for _,line in ipairs(lines) do line.Color=role end
+				ring.Color=role:Lerp(C.White,0.35)
+				if not (Prefs.reduceMotion or G.performanceReduceMotion) and panel.Visible and esp.fit then
+					zoom.Scale=esp.fit*0.94; tween(zoom,0.26,{Scale=esp.fit},EASE.Back)
+				end
+			end
+			local glow=cfg.outlineEnabled and 1-cfg.outlineOpacity/100 or 1
+			local tone=GRAY:Lerp(role,cfg.fillEnabled and cfg.fillOpacity/100 or 0)
+			for _,line in ipairs(lines) do line.Transparency=glow end
+			for _,part in ipairs(fills) do part.BackgroundColor3=tone end
+			for n,image in pairs(gun) do
+				image.ImageColor3=n==8 and tone or role
+				if n~=8 then image.ImageTransparency=glow end
+			end
+			for _,control in ipairs(controls) do
+				if fresh or control.slider.value~=cfg[control.value] then control.slider.Set(cfg[control.value],true) end
+				if control.active~=cfg[control.on] then control.active=cfg[control.on]; control.slider.SetActive(control.active) end
+			end
+		end
+		function esp.commit()
+			local cfg=esp.rows[esp.pick].cfg
+			updateLegacy(cfg); esp.paint(); changed()
+			if G.paintMurderTop then G.paintMurderTop() end
 			if scheduleSave then scheduleSave() end
 		end
-		sw.onChange=function(v) setShoot(v) end
-		header.Activated:Connect(function() sw.Toggle() end)
-		paint(sheriffState.shootMurder==true)
+		function esp.layout(w,h)
+			local gap=mx.gap
+			local wide=w>=620
+			local left=wide and math.floor((w-gap)*0.56) or w
+			local rowH=wide and math.max(touch and 52 or 48,(h-5*gap)/6) or 58
+			local chipW=math.clamp((left-(touch and 190 or 172))/2,40,touch and 138 or 118)
+			for i,item in ipairs(esp.rows) do
+				mx.put(item.row,0,(i-1)*(rowH+gap),left,rowH)
+				local chipH=math.min(mx.ctl,rowH-12)
+				for n,chip in ipairs(item.chips) do
+					mx.put(chip.button,left-11-(3-n)*chipW-(2-n)*6,(rowH-chipH)/2,chipW,chipH)
+					local small=chipW<88
+					chip.word.Visible=not small
+					chip.holder.Position=small and UDim2.new(0.5,-9,0.5,0) or UDim2.new(0,touch and 12 or 10,0.5,0)
+				end
+				mx.put(item.title,item.left,(rowH-26)/2,math.max(20,left-item.left-2*chipW-26),26)
+			end
+			local rowsH=6*rowH+5*gap
+			local stageW=wide and w-left-gap or w
+			local stageH=wide and rowsH or 340
+			mx.put(stage,wide and left+gap or 0,wide and 0 or rowsH+gap,stageW,stageH)
+			local pad=11
+			local viewH=stageH-2*pad-2*(mx.ctl+gap)
+			mx.put(view,pad,pad,stageW-2*pad,viewH)
+			esp.fit=math.clamp((viewH-54)/214,0.35,1.25)
+			zoom.Scale=esp.fit
+			for n,control in ipairs(controls) do mx.put(control.holder,pad,pad+viewH+gap+(n-1)*(mx.ctl+gap),stageW-2*pad,mx.ctl) end
+			return wide and rowsH or rowsH+gap+stageH
+		end
+		esp.paint()
+		mx.page(panel,body,esp.layout)
+	end
+
+	local combat={pick=1,weapons={
+		{name="Shoot",prefix="shoot",sync=function() shotUtil.syncPrediction() end},
+		{name="Silent Aim",prefix="silent",sync=function() shotUtil.syncSilentCache() end},
+		{name="Knife",prefix="knife",sync=function() shotUtil.syncSilentCache() end},
+	}}
+	do
+		combat.shoot=mx.toggle(sheriffPanel,{name="MM2SheriffShootMurder",title="Shoot Murder",desc=touch and "Mostra o botão de atirar." or "Atira pela tecla.",icon="mm2_shoot_murder_approved",accent=A,on=sheriffState.shootMurder==true,onChange=function(v)
+			sheriffState.shootMurder=v==true
+			shotUtil.syncPrediction()
+			syncSheriffButton()
+			if scheduleSave then scheduleSave() end
+		end})
 		syncSheriffButton()
 		if not touch then
 			local capturing=false
-			local bind=make("TextButton",{Name="ShootMurderBind",Text="",Font=F.Semi,TextSize=13,TextColor3=C.Text,BackgroundColor3=C.Surface2,AutoButtonColor=false,BorderSizePixel=0,Position=UDim2.fromOffset(14,baseH-2),Size=UDim2.new(1,-28,0,30),Parent=card},{corner(9)})
+			local bind=make("TextButton",{Name="ShootMurderBind",Text="",Font=F.Semi,TextSize=mx.f1,TextColor3=C.Text,BackgroundColor3=C.Surface2,AutoButtonColor=false,BorderSizePixel=0,Parent=sheriffPanel},{corner(8)})
+			Ext.avatarFeedback(bind,A,true)
+			combat.bind=bind
 			local function paintBind()
-				bind.Text=capturing and "Aperte a tecla..." or sheriffState.shootBind and T("Tecla: ")..sheriffState.shootBind or "Definir tecla"
+				bind.Text=T(capturing and "Aperte a tecla..." or sheriffState.shootBind and "Tecla: " or "Definir tecla")..(not capturing and sheriffState.shootBind or "")
 			end
 			bind.Activated:Connect(function() capturing=not capturing; paintBind(); if capturing then pcall(toast,"Esc cancela · Backspace limpa a tecla.",A) end end)
 			track(sheriffPanel:GetPropertyChangedSignal("Visible"):Connect(function() if not sheriffPanel.Visible then capturing=false; paintBind() end end))
@@ -37642,7 +38062,7 @@ G.onFirstVisit("murder", function()
 			track(UserInputService.InputBegan:Connect(function(input,processed)
 				if Destroyed or input.UserInputType~=Enum.UserInputType.Keyboard then return end
 				if capturing then
-					if not (G.isOpen and sheriffPanel.Visible and page.Visible and Gui.Enabled) then capturing=false; paintBind(); return end
+					if not (G.isOpen and sheriffPanel.Visible and page.Visible and Gui.Enabled and bind.Visible) then capturing=false; paintBind(); return end
 					if UserInputService:GetFocusedTextBox() then return end
 					local key=input.KeyCode.Name
 					if key=="Escape" then capturing=false; paintBind(); return end
@@ -37666,27 +38086,6 @@ G.onFirstVisit("murder", function()
 			end))
 			paintBind(); Ext.fitCaption(bind,10)
 		end
-		local prediction=make("TextButton",{Name="ShootMurderPrediction",Text="",BackgroundColor3=C.Surface2,AutoButtonColor=false,BorderSizePixel=0,Position=UDim2.fromOffset(14,baseH+(touch and 0 or 38)),Size=UDim2.new(1,-28,0,36),Parent=card},{corner(9)})
-		text({Text="Prediction",Font=F.Semi,TextSize=13,TextColor3=C.Text,TextXAlignment=Enum.TextXAlignment.Left,Position=UDim2.fromOffset(10,0),Size=UDim2.new(1,-72,1,0),Parent=prediction})
-		local predictionSwitch=Switch(prediction,A,sheriffState.shootPrediction==true,true)
-		predictionSwitch.frame.Position=UDim2.new(1,-6,0.5,0)
-		local sliderH=touch and 84 or 68
-		local sliders={}
-		for i,spec in ipairs({{"shootPredictionAmount","Prediction (%)",0,200,5},{"shootPredictionPing","Ping (%)",0,200,5},{"shootPredictionExtra","Latência (ms)",-100,250,5},{"shootPredictionVertical","Vertical (%)",0,200,5},{"shootPredictionOwn","Movimento (%)",0,100,5}}) do
-			local key,label,minimum,maximum,step=table.unpack(spec)
-			local holder=make("Frame",{Name="ShootPredictionSlider"..i,Position=UDim2.fromOffset(14,baseH+(touch and 0 or 38)+42+(i-1)*sliderH),Size=UDim2.new(1,-28,0,sliderH),BackgroundTransparency=1,Parent=card})
-			local api=Ext.slider(holder,{label=label,tight=true,min=minimum,max=maximum,step=step,value=sheriffState[key],scroller=body,stableActiveColor=true,onChange=function(v)
-				sheriffState[key]=v; shotUtil.syncPrediction(); if scheduleSave then scheduleSave() end
-			end},A)
-			api.SetActive(sheriffState.shootPrediction==true); sliders[i]=api
-		end
-		predictionSwitch.onChange=function(v)
-			sheriffState.shootPrediction=v==true
-			for _,api in ipairs(sliders) do api.SetActive(v==true) end
-			shotUtil.syncPrediction()
-			if scheduleSave then scheduleSave() end
-		end
-		prediction.Activated:Connect(function() predictionSwitch.Toggle() end)
 		shotUtil.syncPrediction()
 	end
 
@@ -37955,39 +38354,7 @@ G.onFirstVisit("murder", function()
 		return enableDirectInput()
 	end
 	do
-		local cardH=touch and 96 or 84
-		shotUtil.silentExtra=42+5*(touch and 84 or 68)
-		sheriffPanel.Size=UDim2.new(1,-2,0,cardH*2+10+shootExtra+shotUtil.silentExtra)
-		local card,edge=Ext.card(sheriffPanel,2,cardH+shotUtil.silentExtra)
-		card.Name="MM2SheriffSilentAim"
-		card.Position=UDim2.fromOffset(0,cardH+10+shootExtra)
-		local header=make("TextButton",{Name="MM2GridHeader",Text="",AutoButtonColor=false,BackgroundColor3=C.Surface,BorderSizePixel=0,
-			Position=UDim2.fromOffset(4,4),Size=UDim2.new(1,-8,0,cardH-8),Parent=card},{corner(14)})
-		Ext.avatarFeedback(header,A,true)
-		local iconSize=touch and 38 or 34
-		local tile=make("Frame",{Name="MM2GridIcon",Position=UDim2.fromOffset(10,math.floor((cardH-8-iconSize)/2)),Size=UDim2.fromOffset(iconSize,iconSize),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=header},{corner(10)})
-		local loaded=Ext.icon(tile,"mm2_silent_aim_approved",touch and 27 or 25,A) or Ext.icon(tile,"target",touch and 27 or 25,A)
-		if not loaded then
-			local _,fg=Ext.drawIcon(tile,"revolver",touch and 27 or 25)
-			for _,part in ipairs(fg) do part.BackgroundColor3=A end
-		end
-		local tx=iconSize+20
-		text({Name="MM2GridTitle",Text="Silent Aim",Font=F.Bold,TextSize=touch and 15 or 16,Position=UDim2.fromOffset(tx,touch and 12 or 11),Size=UDim2.new(1,-tx-66,0,24),TextTruncate=Enum.TextTruncate.AtEnd,Parent=header})
-		text({Name="MM2GridDescription",Text="Todo tiro da Gun vai no Murder.",TextSize=11,TextColor3=C.Sub,Position=UDim2.fromOffset(tx,touch and 33 or 30),Size=UDim2.new(1,-tx-66,0,15),TextTruncate=Enum.TextTruncate.AtEnd,Parent=header})
-		local sw=Switch(header,A,sheriffState.silentAim==true,true)
-		sw.frame.Name="MM2GridControl"
-		sw.frame.Position=UDim2.new(1,-10,0.5,0)
-		local lastOn
-		local function paint(on)
-			if lastOn==on then return end
-			lastOn=on
-			local base=on and C.Surface:Lerp(A,0.09) or C.Surface
-			Ext.avatarVisualTween(card,0.18,{BackgroundColor3=base})
-			Ext.avatarVisualTween(edge,0.18,{Color=on and A or C.Stroke,Transparency=on and 0.18 or 0.12})
-			Ext.avatarFeedbackState(header,base)
-		end
-		local function setSilent(v)
-			v=v==true
+		combat.silent=mx.toggle(sheriffPanel,{name="MM2SheriffSilentAim",title="Silent Aim",desc="O tiro vai no Murder.",icon="mm2_silent_aim_approved",accent=A,on=sheriffState.silentAim==true,onChange=function(v)
 			if v then silentHook.warnedSignature=false end
 			if v and not installSilentHook("gun") then
 				v=false
@@ -37996,48 +38363,16 @@ G.onFirstVisit("murder", function()
 			sheriffState.silentAim=v
 			silentHook.enabled=v
 			shotUtil.syncSilentCache()
-			sw.Set(v,true)
-			paint(v)
 			if scheduleSave then scheduleSave() end
-		end
-		sw.onChange=function(v) setSilent(v) end
-		header.Activated:Connect(function() sw.Toggle() end)
+			return v
+		end})
 		if sheriffState.silentAim==true then
-			if installSilentHook("gun") then silentHook.enabled=true else sheriffState.silentAim=false; sw.Set(false,true) end
+			if installSilentHook("gun") then silentHook.enabled=true else sheriffState.silentAim=false; combat.silent.Set(false) end
 		end
 		shotUtil.syncSilentCache()
-		paint(sheriffState.silentAim==true)
-		do
-			local prediction=make("TextButton",{Name="SilentPrediction",Text="",BackgroundColor3=C.Surface2,AutoButtonColor=false,BorderSizePixel=0,Position=UDim2.fromOffset(14,cardH),Size=UDim2.new(1,-28,0,36),Parent=card},{corner(9)})
-			text({Text="Prediction",Font=F.Semi,TextSize=13,TextColor3=C.Text,TextXAlignment=Enum.TextXAlignment.Left,Position=UDim2.fromOffset(10,0),Size=UDim2.new(1,-72,1,0),Parent=prediction})
-			local sw=Switch(prediction,A,sheriffState.silentPrediction==true,true)
-			sw.frame.Position=UDim2.new(1,-6,0.5,0)
-			local sliderH=touch and 84 or 68
-			local sliders={}
-			for i,spec in ipairs({{"silentPredictionAmount","Prediction (%)",0,200,5},{"silentPredictionPing","Ping (%)",0,200,5},{"silentPredictionExtra","Latência (ms)",-100,250,5},{"silentPredictionVertical","Vertical (%)",0,200,5},{"silentPredictionOwn","Movimento (%)",0,100,5}}) do
-				local key,label,minimum,maximum,step=table.unpack(spec)
-				local holder=make("Frame",{Name="SilentPredictionSlider"..i,Position=UDim2.fromOffset(14,cardH+42+(i-1)*sliderH),Size=UDim2.new(1,-28,0,sliderH),BackgroundTransparency=1,Parent=card})
-				local api=Ext.slider(holder,{label=label,tight=true,min=minimum,max=maximum,step=step,value=sheriffState[key],scroller=body,stableActiveColor=true,onChange=function(v)
-					sheriffState[key]=v; shotUtil.syncSilentCache(); if scheduleSave then scheduleSave() end
-				end},A)
-				api.SetActive(sheriffState.silentPrediction==true); sliders[i]=api
-			end
-			sw.onChange=function(v)
-				sheriffState.silentPrediction=v==true
-				for _,api in ipairs(sliders) do api.SetActive(v==true) end
-				shotUtil.syncSilentCache()
-				if scheduleSave then scheduleSave() end
-			end
-			prediction.Activated:Connect(function() sw.Toggle() end)
-		end
 	end
 
 	do
-		local cardH=touch and 96 or 84
-		local gap=10
-		local sliderH=touch and 80 or 64
-		local farmH=cardH+(touch and 34 or 30)+10+sliderH+6
-		local order=3
 		local function clampSpeed(v) return math.clamp(math.floor((tonumber(v) or 22)+0.5),10,26) end
 		sheriffState.farmSpeed=clampSpeed(sheriffState.farmSpeed)
 
@@ -38058,66 +38393,17 @@ G.onFirstVisit("murder", function()
 			for _,part in ipairs(holes) do part.BackgroundColor3=C.Surface2 end
 			return holder
 		end
-		local function farmIconAt(parent,key,size,color,position)
-			local tile=make("Frame",{Position=position,Size=UDim2.fromOffset(size,size),BackgroundTransparency=1,Parent=parent})
-			farmIcon(tile,key,size,color)
-		end
-		local function farmSliderTitle(parent,key,label)
-			local size=18
-			farmIconAt(parent,key,size,A,UDim2.fromOffset(0,1))
-			text({Name="MM2GridSliderTitle",Text=label,Font=F.Bold,TextSize=13,TextColor3=C.Sub,Position=UDim2.fromOffset(size+6,0),Size=UDim2.new(1,-size-6,0,20),TextTruncate=Enum.TextTruncate.AtEnd,Parent=parent})
-		end
-
-		local function toggleCard(y,height,title,desc,key,onChange,parent)
-			order+=1
-			local card,edge=Ext.card(parent or sheriffPanel,order,height)
-			card.Name="MM2Sheriff"..key
-			card.Position=UDim2.fromOffset(0,y)
-			local header=make("TextButton",{Name="MM2GridHeader",Text="",AutoButtonColor=false,BackgroundColor3=C.Surface,BorderSizePixel=0,
-				Position=UDim2.fromOffset(4,4),Size=UDim2.new(1,-8,0,cardH-8),Parent=card},{corner(14)})
-			Ext.avatarFeedback(header,A,true)
-			local iconSize=touch and 38 or 34
-			local tile=make("Frame",{Name="MM2GridIcon",Position=UDim2.fromOffset(10,math.floor((cardH-8-iconSize)/2)),Size=UDim2.fromOffset(iconSize,iconSize),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=header},{corner(10)})
-			local isz=touch and 27 or 25
-			local okind=parent==farmPanel and farmOptionIcon[key]
-			local loaded
-			if okind then
-				loaded=Ext.icon(tile,okind,isz,A)~=nil
-			else
-				loaded=(parent==farmPanel and farmIcon(tile,key,isz,A)) or (key=="silentKnife" and Ext.icon(tile,"mm2_silent_knife_approved",isz,A)) or Ext.icon(tile,"target",isz,A)
-			end
-			if not loaded then
-				local _,fg=Ext.drawIcon(tile,"revolver",isz)
-				for _,part in ipairs(fg) do part.BackgroundColor3=A end
-			end
-			local tx=iconSize+20
-			text({Name="MM2GridTitle",Text=title,Font=F.Bold,TextSize=touch and 15 or 16,Position=UDim2.fromOffset(tx,touch and 12 or 11),Size=UDim2.new(1,-tx-66,0,24),TextTruncate=Enum.TextTruncate.AtEnd,Parent=header})
-			text({Name="MM2GridDescription",Text=desc,TextSize=11,TextColor3=C.Sub,Position=UDim2.fromOffset(tx,touch and 33 or 30),Size=UDim2.new(1,-tx-66,0,15),TextTruncate=Enum.TextTruncate.AtEnd,Parent=header})
-			local sw=Switch(header,A,sheriffState[key]==true,true)
-			sw.frame.Name="MM2GridControl"
-			sw.frame.Position=UDim2.new(1,-10,0.5,0)
-			local lastOn
-			local function paint(on)
-				if lastOn==on then return end
-				lastOn=on
-				local base=on and C.Surface:Lerp(A,0.09) or C.Surface
-				Ext.avatarVisualTween(card,0.18,{BackgroundColor3=base})
-				Ext.avatarVisualTween(edge,0.18,{Color=on and A or C.Stroke,Transparency=on and 0.18 or 0.12})
-				Ext.avatarFeedbackState(header,base)
-			end
-			local function set(v,init)
-				v=v==true
+		-- Liga uma chave salva em sheriffState; onChange(v) devolvendo false recusa.
+		local function option(parent,name,title,desc,key,icon,onChange,nested)
+			local api
+			api=mx.toggle(parent,{name=name,title=title,desc=desc,icon=icon,accent=A,nested=nested,on=sheriffState[key]==true,onChange=function(v)
 				if onChange and onChange(v)==false then v=false end
 				sheriffState[key]=v
-				sw.Set(v,true)
-				paint(v)
-				if scheduleSave and not init then scheduleSave() end
-			end
-			sw.onChange=function(v) set(v) end
-			header.Activated:Connect(function() sw.Toggle() end)
-			paint(sheriffState[key]==true)
-			if sheriffState[key]==true then set(true,true) end
-			return card,function(v) sheriffState[key]=v==true; sw.Set(v==true,true); paint(v==true) end
+				if scheduleSave then scheduleSave() end
+				return v
+			end})
+			if sheriffState[key]==true and onChange and onChange(true)==false then sheriffState[key]=false; api.Set(false) end
+			return api
 		end
 
 		silentHook.getKnifeRoot=function()
@@ -38144,8 +38430,7 @@ G.onFirstVisit("murder", function()
 		end
 
 		sheriffState.silentKnife=false
-		shotUtil.knifeExtra=42+5*(touch and 84 or 68)
-		local knifeCard=toggleCard(2*(cardH+gap)+shootExtra+shotUtil.silentExtra,cardH+shotUtil.knifeExtra,"Silent Aim Knife","Mira a faca no jogador mais próximo.","silentKnife",function(v)
+		combat.knife=option(sheriffPanel,"MM2SheriffsilentKnife","Silent Aim Knife","A faca acha o alvo.","silentKnife","mm2_silent_knife_approved",function(v)
 			if v and not installSilentHook("knife") then
 				pcall(toast,"Silent Aim Knife: hook indisponível; lançamento nativo preservado.",C.Warn)
 				silentHook.knifeEnabled=false
@@ -38155,27 +38440,88 @@ G.onFirstVisit("murder", function()
 			shotUtil.syncSilentCache()
 		end)
 		do
-			local prediction=make("TextButton",{Name="KnifePrediction",Text="",BackgroundColor3=C.Surface2,AutoButtonColor=false,BorderSizePixel=0,Position=UDim2.fromOffset(14,cardH),Size=UDim2.new(1,-28,0,36),Parent=knifeCard},{corner(9)})
-			text({Text="Prediction",Font=F.Semi,TextSize=13,TextColor3=C.Text,TextXAlignment=Enum.TextXAlignment.Left,Position=UDim2.fromOffset(10,0),Size=UDim2.new(1,-72,1,0),Parent=prediction})
-			local sw=Switch(prediction,A,sheriffState.knifePrediction==true,true)
-			sw.frame.Position=UDim2.new(1,-6,0.5,0)
-			local sliderH=touch and 84 or 68
+			local card=mx.card(sheriffPanel,"MM2Prediction",A)
+			local title=mx.label(card,"Previsão",mx.f3)
+			local switch=Switch(card,A,false,true)
+			local stage=make("Frame",{Name="MM2AimStage",BackgroundColor3=mx.low(),BorderSizePixel=0,ClipsDescendants=true,Parent=card},{corner(12)})
+			local note=mx.label(stage,"",mx.f1,C.Sub,F.Semi)
+			note.Position=UDim2.fromOffset(13,9); note.Size=UDim2.new(1,-26,0,18)
+			local floor=make("Frame",{AnchorPoint=Vector2.new(0,0),Position=UDim2.new(0.06,0,0.8,0),Size=UDim2.new(0.88,0,0,2),BackgroundColor3=C.Stroke,BorderSizePixel=0,Parent=stage},{corner("full")})
+			for i=0,8 do make("Frame",{Position=UDim2.new(i/8,-1,0,7),Size=UDim2.fromOffset(2,6),BackgroundColor3=C.Stroke,BorderSizePixel=0,Parent=floor}) end
+			local runner=make("Frame",{AnchorPoint=Vector2.new(0.5,1),Position=UDim2.fromScale(0.26,0.78),Size=UDim2.fromOffset(70,70),BackgroundTransparency=1,Parent=stage})
+			mx.icon(runner,"motionRun",70,C.Dim)
+			local trail=make("Frame",{AnchorPoint=Vector2.new(0,0.5),BackgroundColor3=A,BorderSizePixel=0,Size=UDim2.fromOffset(0,3),Parent=stage},{corner("full")})
+			local reticle=make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.26,0,0.78,-38),Size=UDim2.fromOffset(54,54),BackgroundTransparency=1,ZIndex=2,Parent=stage})
+			local tintReticle=mx.icon(reticle,"mm2_silent_aim_approved",54,C.Text)
+			local specs={{"Amount","Força",0,200,"%"},{"Ping","Ping",0,200,"%"},{"Extra","Latência",-100,250," ms"},{"Vertical","Vertical",0,200,"%"},{"Own","Movimento",0,100,"%"}}
 			local sliders={}
-			for i,spec in ipairs({{"knifePredictionAmount","Prediction (%)",0,200,5},{"knifePredictionPing","Ping (%)",0,200,5},{"knifePredictionExtra","Latência (ms)",-100,250,5},{"knifePredictionVertical","Vertical (%)",0,200,5},{"knifePredictionOwn","Movimento (%)",0,100,5}}) do
-				local key,label,minimum,maximum,step=table.unpack(spec)
-				local holder=make("Frame",{Name="KnifePredictionSlider"..i,Position=UDim2.fromOffset(14,cardH+42+(i-1)*sliderH),Size=UDim2.new(1,-28,0,sliderH),BackgroundTransparency=1,Parent=knifeCard})
-				local api=Ext.slider(holder,{label=label,tight=true,min=minimum,max=maximum,step=step,value=sheriffState[key],scroller=body,stableActiveColor=true,onChange=function(v)
-					sheriffState[key]=v; shotUtil.syncSilentCache(); if scheduleSave then scheduleSave() end
-				end},A)
-				api.SetActive(sheriffState.knifePrediction==true); sliders[i]=api
+			-- Exemplo do desenho: alvo a 16 studs/s com 80 ms de ping, na mesma conta da previsao.
+			local function draw()
+				local weapon=combat.weapons[combat.pick]
+				local function read(name) return sheriffState[weapon.prefix.."Prediction"..name] end
+				local on=sheriffState[weapon.prefix.."Prediction"]==true and read("Amount")>0
+				local lead=on and 16*math.clamp((0.08*read("Ping")/100+read("Extra")/1000+1/120)*read("Amount")/100,0,0.4) or 0
+				local x=0.26+lead/6.4*0.6
+				reticle.Position=UDim2.new(x,0,0.78,-38)
+				trail.Position=UDim2.new(0.26,0,0.78,-38); trail.Size=UDim2.new(x-0.26,0,0,3); trail.Visible=lead>0.2
+				tintReticle(on and A or C.Text)
+				local amount=string.format("%.1f",lead)
+				if Prefs.lang~="en" then amount=amount:gsub("%.",",") end
+				note.Text=on and T("Exemplo com 80 ms: mira").." "..amount.." "..T("studs à frente") or T("Mira direto no alvo")
 			end
-			sw.onChange=function(v)
-				sheriffState.knifePrediction=v==true
-				for _,api in ipairs(sliders) do api.SetActive(v==true) end
-				shotUtil.syncSilentCache()
+			local function refresh()
+				local weapon=combat.weapons[combat.pick]
+				local on=sheriffState[weapon.prefix.."Prediction"]==true
+				switch.Set(on,true)
+				for i,spec in ipairs(specs) do
+					sliders[i].slider.Set(sheriffState[weapon.prefix.."Prediction"..spec[1]],true)
+					sliders[i].slider.SetActive(on)
+				end
+				if combat.bind then combat.bind.Visible=combat.pick==1 end
+				draw()
+			end
+			for i,spec in ipairs(specs) do
+				local slider,holder=mx.slider(card,{name="MM2Prediction"..spec[1],label=spec[2],unit=spec[5],min=spec[3],max=spec[4],step=5,value=sheriffState["shootPrediction"..spec[1]],scroller=body,visibilityRoot=sheriffPanel,onChange=function(v)
+					local weapon=combat.weapons[combat.pick]
+					sheriffState[weapon.prefix.."Prediction"..spec[1]]=v
+					weapon.sync(); draw()
+					if scheduleSave then scheduleSave() end
+				end},A)
+				sliders[i]={slider=slider,holder=holder}
+			end
+			mx.press(switch)
+			switch.onChange=function(v)
+				local weapon=combat.weapons[combat.pick]
+				sheriffState[weapon.prefix.."Prediction"]=v==true
+				weapon.sync(); refresh()
 				if scheduleSave then scheduleSave() end
 			end
-			prediction.Activated:Connect(function() sw.Toggle() end)
+			local selector=mx.segmented(card,{"Shoot","Silent Aim","Knife"},1,A,function(i)
+				for _,entry in ipairs(sliders) do entry.slider.Cancel() end
+				combat.pick=i; refresh()
+			end)
+			selector.frame.Name="MM2PredictionWeapon"
+			if combat.bind then combat.bind.Parent=card end
+			refresh()
+			function combat.place(x,y,w,h)
+				local pad,gap=12,mx.gap
+				local wide=w>=560
+				local left=wide and math.floor((w-2*pad-12)*0.51) or w-2*pad
+				local headH=touch and 34 or 30
+				mx.put(card,x,y,w,h)
+				mx.put(title,pad+2,pad-3,left-190,headH)
+				switch.frame.Position=UDim2.fromOffset(pad+left,pad-3+headH/2)
+				if combat.bind then mx.put(combat.bind,pad+left-46-8-112,pad-1,112,headH-4) end
+				local inner=h-2*pad
+				local stageH=wide and inner-headH-2*gap-mx.ctl+3 or 150
+				mx.put(stage,pad,pad+headH+gap-3,left,stageH)
+				mx.put(selector.frame,pad,pad+headH+2*gap-3+stageH,left,mx.ctl)
+				local sx,sy=wide and pad+left+12 or pad,wide and pad or pad+headH+3*gap+stageH+mx.ctl
+				local each=wide and math.min(touch and 66 or 64,(inner-4*gap)/5) or mx.ctl
+				local step=wide and (inner-each)/4 or each+gap
+				for i,entry in ipairs(sliders) do mx.put(entry.holder,sx,sy+(i-1)*step,wide and w-sx-pad or left,each) end
+				return wide and h or sy+5*each+4*gap+pad
+			end
 		end
 
 		sheriffState.farmSpeed=clampSpeed(sheriffState.farmSpeed)
@@ -40037,101 +40383,237 @@ G.onFirstVisit("murder", function()
 		Ext.mm2FarmDestroy=function()
 			farm.hideStatus(); farm.halt(); table.clear(farm.visited); Ext.mm2FarmDestroy=nil
 		end
-		local farmCard,farmSetToggle=toggleCard(0,farmH,"Auto Farm","Escolha o modo abaixo. Após bolsa cheia, morte ou reset, espera a próxima partida.","autoFarm",function(v)
-			if v and (sheriffState.touchFling or sheriffState.flingMurder or sheriffState.flingSheriff or sheriffState.flingHero or sheriffState.flingAll or sheriffState.flingTarget) then
-				pcall(toast,"Desligue o Fling ativo primeiro.",C.Warn); return false
-			end
-			if v then sheriffState.autoFarm=true; farm.start() else farm.stop() end
-		end,farmPanel)
-		farm.setToggle=farmSetToggle
-		-- Um seletor e um unico slider: ao trocar de modo, o slider passa a controlar o valor daquele modo.
 		farm.modes={
-			{id="fast",label="Fast",key="farmSpeed",title="Fast Speed (studs/s)"},
-			{id="under",label="Under Map",key="farmUnderSpeed",title="Under Map Speed (studs/s)"},
+			{id="fast",label="Fast",key="farmSpeed"},
+			{id="under",label="Under Map",key="farmUnderSpeed"},
 		}
 		function farm.modeSpec()
 			for i,spec in ipairs(farm.modes) do if spec.id==sheriffState.farmMode then return spec,i end end
 			return farm.modes[1],1
 		end
-		local sliderHolder=make("Frame",{Name="MM2GridSlider",Position=UDim2.fromOffset(12,cardH+(touch and 34 or 30)+10),Size=UDim2.new(1,-24,0,sliderH),BackgroundTransparency=1,Parent=farmCard})
 		do
+			local hero,light=mx.card(farmPanel,"MM2SheriffautoFarm",A,false)
+			local power=Switch(hero,A,false,true)
+			power.frame.AnchorPoint=Vector2.new(0,0)
+			local title,state=mx.label(hero,"Auto Farm",touch and 19 or 17),mx.label(hero,"Desligado",mx.f1,C.Sub,F.Reg)
+			local function setFarm(v,init)
+				v=v==true
+				if v and (sheriffState.touchFling or sheriffState.flingMurder or sheriffState.flingSheriff or sheriffState.flingHero or sheriffState.flingAll or sheriffState.flingTarget) then
+					pcall(toast,"Desligue o Fling ativo primeiro.",C.Warn); v=false
+				elseif v then sheriffState.autoFarm=true; farm.start()
+				else farm.stop() end
+				farm.setToggle(v)
+				if scheduleSave and not init then scheduleSave() end
+			end
+			function farm.setToggle(v)
+				sheriffState.autoFarm=v==true
+				power.Set(v==true,true); light(v==true)
+				G.paintFarmHero(true)
+			end
+			power.onChange=function(v) setFarm(v) end
+			mx.press(power)
+
+			-- Medidor da bolsa: tracos arredondados em volta do numero.
+			local gauge=make("Frame",{Name="Bag",BackgroundTransparency=1,Size=UDim2.fromOffset(100,100),Parent=hero})
+			local gaugeZoom=make("UIScale",{Parent=gauge})
+			local ticks={}
+			for i=1,36 do
+				local at=(i-1)/36*2*math.pi
+				ticks[i]=make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(50+math.sin(at)*44,50-math.cos(at)*44),Rotation=(i-1)*10,Size=UDim2.fromOffset(9,8),BackgroundColor3=C.Surface2:Lerp(C.Stroke,0.4),BorderSizePixel=0,Parent=gauge},{make("UICorner",{CornerRadius=UDim.new(0,3)})})
+			end
+			local bagNow=mx.label(gauge,"--",27,C.Text,F.Heavy,Enum.TextXAlignment.Center); mx.put(bagNow,14,26,72,30)
+			local bagMax=mx.label(gauge,"bolsa",13,C.Sub,F.Semi,Enum.TextXAlignment.Center); mx.put(bagMax,14,55,72,18)
+
 			local spec,index=farm.modeSpec()
-			local slider=Ext.slider(sliderHolder,{label="",min=10,max=26,step=1,value=sheriffState[spec.key],scroller=body,visibilityRoot=farmPanel,onChange=function(v)
+			local speed,speedHolder=mx.slider(hero,{name="MM2FarmSpeed",label="Velocidade",unit=touch and "" or " studs/s",min=10,max=26,step=1,value=sheriffState[spec.key],scroller=body,visibilityRoot=farmPanel,onChange=function(v)
 				sheriffState[farm.modeSpec().key]=v
 				if scheduleSave then scheduleSave() end
 			end},A)
-			farmSliderTitle(sliderHolder,"farmSpeed",spec.title)
-			local selector=Segmented(farmCard,{items={farm.modes[1].label,farm.modes[2].label},index=index,accent=A,
-				size=UDim2.new(1,-24,0,touch and 34 or 30),position=UDim2.fromOffset(12,cardH+2),onChange=function(i)
-					-- Encerra o modo atual primeiro: sobe do subsolo antes de trocar.
-					farm.stopMotion()
-					local chosen=farm.modes[i]
-					sheriffState.farmMode=chosen.id
-					farm.lastPos=nil; farm.nextAt=os.clock()+0.3
-					slider.Set(sheriffState[chosen.key],true)
-					sliderHolder.MM2GridSliderTitle.Text=T(chosen.title)
-					if scheduleSave then scheduleSave() end
-				end})
-			selector.frame.Name="MM2GridModeSelector"
-		end
-		-- Farm Status: card de toggle que entra no grid responsivo (farmLayout o posiciona junto das demais opcoes).
-		toggleCard(0,cardH,"Farm Status","Barra flutuante no topo: ping, FPS, jogadores, moedas e tempo. Arraste para mover; toque no FPS para limitar.","farmStatus",function(v)
-			if v then farm.showStatus() else farm.hideStatus(true) end
-		end,farmPanel)
-		local finishH=touch and 96 or 84
-		local finishY=farmH+gap
-		local finishCard=Ext.card(farmPanel,2,finishH)
-		finishCard.Name="MM2FarmCompletion"
-		finishCard.Position=UDim2.fromOffset(0,finishY)
-		farmIconAt(finishCard,"farmReset",24,A,UDim2.fromOffset(14,7))
-		text({Name="MM2GridTitle",Text="Auto-Respawn on full bag",Font=F.Bold,TextSize=touch and 15 or 16,Position=UDim2.fromOffset(44,7),Size=UDim2.new(1,-58,0,21),Parent=finishCard})
-		text({Name="MM2GridDescription",Text="Reset: reaparece no lobby; Voltar: teleporta ao lobby. Depois espera a próxima partida.",TextSize=11,TextColor3=C.Sub,Position=UDim2.fromOffset(44,30),Size=UDim2.new(1,-58,0,15),TextTruncate=Enum.TextTruncate.AtEnd,Parent=finishCard})
-		local finishSelector=Segmented(finishCard,{items={"Reset","Voltar"},index=sheriffState.farmReset==true and 1 or 2,accent=A,
-			size=UDim2.new(1,-28,0,touch and 34 or 30),position=UDim2.fromOffset(14,finishH-(touch and 42 or 38)),onChange=function(i)
+			speed.SetActive(true)
+			local mode=mx.segmented(hero,{farm.modes[1].label,farm.modes[2].label},index,A,function(i)
+				-- Encerra o modo atual primeiro: sobe do subsolo antes de trocar.
+				farm.stopMotion()
+				local chosen=farm.modes[i]
+				sheriffState.farmMode=chosen.id
+				farm.lastPos=nil; farm.nextAt=os.clock()+0.3
+				speed.Set(sheriffState[chosen.key],true)
+				if scheduleSave then scheduleSave() end
+			end)
+			mode.frame.Name="MM2GridModeSelector"
+			local stats={}
+			for i,name in ipairs({"Última partida","Por hora","Sessão","Tempo ligado"}) do
+				local box=make("Frame",{BackgroundColor3=mx.low(),BorderSizePixel=0,Parent=hero},{corner(11)})
+				stats[i]={box=box,name=mx.label(box,name,touch and 14 or 11,C.Sub,F.Semi),value=mx.label(box,"--",touch and 19 or 17,C.Text,F.Bold)}
+			end
+			local function set(label,value) if label.Text~=value then label.Text=value end end
+			local rateAt,lit
+			function G.paintFarmHero(force)
+				if Destroyed or not farmPanel.Parent or not (force or farmPanel.Visible and page.Visible and G.isOpen) then return end
+				local on=sheriffState.autoFarm==true
+				set(state,T(not on and "Desligado" or farm.awaitNextRound and "Esperando a próxima partida" or "Coletando nesta partida"))
+				local bag
+				for _,entry in pairs(farm.bag.types) do
+					if not bag or (entry.current or 0)>(bag.current or 0) then bag=entry end
+				end
+				local have,room=bag and tonumber(bag.current),bag and tonumber(bag.capacity)
+				set(bagNow,have and tostring(math.floor(have)) or "--")
+				set(bagMax,room and room>0 and T("de").." "..math.floor(room) or T("bolsa"))
+				local count=have and room and room>0 and math.floor(math.clamp(have/room,0,1)*#ticks+0.5) or 0
+				if lit~=count then
+					lit=count
+					for i,part in ipairs(ticks) do part.BackgroundColor3=i<=count and A:Lerp(C.Pink,i/#ticks) or C.Surface2:Lerp(C.Stroke,0.4) end
+				end
+				local coins,seconds,now=farm.sessionCoins or 0,farm.farmTime(),os.clock()
+				set(stats[1].value,farm.lastRoundCoins and "+"..sbarFmtNum(farm.lastRoundCoins) or "--")
+				if not rateAt or now-rateAt>=5 then
+					rateAt=now
+					set(stats[2].value,seconds>=60 and coins>0 and sbarFmtNum(coins*3600/seconds) or "--")
+				end
+				set(stats[3].value,sbarFmtNum(coins))
+				local left=math.max(0,math.floor(seconds))
+				local hours,minutes=math.floor(left/3600),math.floor(left%3600/60)
+				set(stats[4].value,hours>0 and string.format("%dh %02dm",hours,minutes) or minutes>0 and string.format("%dm %02ds",minutes,left%60) or left.."s")
+			end
+			track(farmPanel:GetPropertyChangedSignal("Visible"):Connect(function() rateAt=nil; G.paintFarmHero() end))
+
+			local function retarget()
+				farm.lastSearch=-math.huge; farm.nextAt=nil
+				if farm.motion and farm.motion.kind=="coin" then farm.stopMotion() end
+			end
+			local rules=mx.card(farmPanel,"MM2FarmCompletion",A)
+			local rulesTitle=mx.label(rules,"Quando a bolsa encher",mx.f3)
+			local finish=mx.segmented(rules,{"Reset","Voltar ao lobby"},sheriffState.farmReset==true and 1 or 2,A,function(i)
 				sheriffState.farmReset=i==1
 				if scheduleSave then scheduleSave() end
-			end})
-		finishSelector.frame.Name="MM2GridCompletionSelector"
-		do
-			local y=finishY+finishH+gap
-			local rejoinSet
-			for _,spec in ipairs({
-				{"farmSnowcoin","Snowcoin Farm (evento)","Inclui moedas natalinas (CoinID/nome com Snow), quando identificáveis."},
-				{"farmSnowOnly","Snowcoins only","Coleta somente moedas classificadas como Snowcoin."},
-				{"farmGingerbread","Gingerbread Farm (evento)","Inclui moedas Gingerbread (CoinID/nome com Ginger), quando identificáveis."},
-				{"farmGingerOnly","Gingerbread only","Coleta somente moedas classificadas como Gingerbread."},
-				{"farmAvoidMurder","Avoid Murderer","Segue coletando longe do Murderer: escolhe moedas que ele não alcança antes de você."},
-				{"farmPickGun","Pick Up Gun","Busca a GunDrop durante a coleta; tentativa por contato."},
-				{"farmShootFull","Shoot Murderer on full bag","Sheriff: com a bolsa cheia, atira de longe e volta. Depois de abater o Murderer, segue vivo."},
-				{"farmKillAll","Kill All on full bag","Murderer: elimina todos com a Knife ao completar a bolsa e segue vivo na partida, sem Reset/Voltar."},
-				{"farmAutoRejoin","Auto Rejoin on Kick","Mesmo controle do Reconectar sozinho da aba Proteção."},
-			}) do
-				local key,title,desc=spec[1],spec[2],spec[3]
-				local _,setter=toggleCard(y,cardH,title,desc,key,function(v)
-					if key=="farmAutoRejoin" then
-						setOptions({reconnect=v})
-						if v and Active.reconnect~=true then
-							pcall(toast,"Reconectar sozinho indisponível neste executor.",C.Warn); return false
-						end
-					end
-					if key=="farmAvoidMurder" then farm.threatCache=nil; farm.threatScanAt=nil end
-					farm.lastSearch=-math.huge; farm.nextAt=nil
-					if farm.motion and farm.motion.kind=="coin" then farm.stopMotion() end
-				end,farmPanel); y=y+cardH+gap
-				if key=="farmAutoRejoin" then rejoinSet=setter end
+			end)
+			finish.frame.Name="MM2GridCompletionSelector"
+			local shoot=option(rules,"MM2SherifffarmShootFull","Atirar no Murder","Se você for o Sheriff.","farmShootFull",farmOptionIcon.farmShootFull,retarget,true)
+			local kill=option(rules,"MM2SherifffarmKillAll","Kill All","Se você for o Murder.","farmKillAll",farmOptionIcon.farmKillAll,retarget,true)
+			local eventsTitle=mx.label(rules,"Moedas do evento",mx.f3)
+			local events={}
+			for i,entry in ipairs({{"Snowcoin","farmSnowcoin","farmSnowOnly"},{"Gingerbread","farmGingerbread","farmGingerOnly"}}) do
+				local name,with,only=entry[1],entry[2],entry[3]
+				local holder=make("Frame",{BackgroundTransparency=1,Size=UDim2.fromOffset(24,24),Parent=rules})
+				mx.icon(holder,farmOptionIcon[with],24,A)
+				events[i]={icon=holder,name=mx.label(rules,name,mx.f2,C.Text,F.Semi),pick=mx.segmented(rules,{"Não","Junto","Só ela"},sheriffState[only]==true and 3 or sheriffState[with]==true and 2 or 1,A,function(n)
+					sheriffState[with]=n>=2; sheriffState[only]=n==3
+					retarget()
+					if scheduleSave then scheduleSave() end
+				end)}
+				events[i].pick.frame.Name="MM2Event"..name
 			end
-			farmPanel.Size=UDim2.new(1,-2,0,y+10)
+			local side={
+				option(farmPanel,"MM2SherifffarmAvoidMurder","Avoid Murderer","Só moedas longe do Murder.","farmAvoidMurder",farmOptionIcon.farmAvoidMurder,function() farm.threatCache=nil; farm.threatScanAt=nil; retarget() end),
+				option(farmPanel,"MM2SherifffarmPickGun","Pick Up Gun","Busca a Gun caída no meio da coleta.","farmPickGun",farmOptionIcon.farmPickGun,retarget),
+				option(farmPanel,"MM2SherifffarmStatus","Farm Status","Barra no topo com ping, FPS e moedas.","farmStatus",farmOptionIcon.farmStatus,function(v)
+					if v then farm.showStatus() else farm.hideStatus(true) end
+				end),
+				option(farmPanel,"MM2SherifffarmAutoRejoin","Auto Rejoin","Volta sozinho se você for desconectado.","farmAutoRejoin",farmOptionIcon.farmAutoRejoin,function(v)
+					setOptions({reconnect=v})
+					if v and Active.reconnect~=true then
+						pcall(toast,"Reconectar sozinho indisponível neste executor.",C.Warn); return false
+					end
+				end),
+			}
 			-- Mantem o toggle igual ao Reconectar sozinho quando ele e mudado na aba Proteção.
 			G.spawn(function()
 				while not Destroyed do
 					task.wait(1)
 					local on=Active.reconnect==true
-					if rejoinSet and (sheriffState.farmAutoRejoin==true)~=on then
-						rejoinSet(on)
+					if (sheriffState.farmAutoRejoin==true)~=on then
+						sheriffState.farmAutoRejoin=on; side[4].Set(on)
 						if scheduleSave then scheduleSave() end
 					end
 				end
 			end)
+
+			local function placeHero(w)
+				local pad,gap=12,mx.gap
+				local wide=w>=620
+				local headH=touch and 40 or 36
+				local flat=touch and wide
+				local controls=flat and mx.ctl or 2*mx.ctl+6
+				local h=2*pad+headH+6+controls
+				local ring=math.min(h-2*pad+4,wide and 116 or 96)
+				gaugeZoom.Scale=ring/100
+				gauge.Position=UDim2.fromOffset(pad,math.floor((wide and h or 2*pad+headH+6+controls)/2-ring/2))
+				local x=pad+ring+16
+				local statsW=wide and math.floor(w*(touch and 0.30 or 0.32)) or 0
+				local mid=w-x-pad-(wide and statsW+14 or 0)
+				mx.put(title,x,pad-2,mid-60,22); mx.put(state,x,pad+20,mid-60,18)
+				local switchW=touch and 52 or 46
+				power.frame.Position=UDim2.fromOffset(x+mid-switchW,pad+2)
+				local y=pad+headH+6
+				if flat then
+					local half=math.floor((mid-gap)/2)
+					mx.put(mode.frame,x,y,half,mx.ctl); mx.put(speedHolder,x+half+gap,y,mid-half-gap,mx.ctl)
+				else
+					mx.put(mode.frame,x,y,mid,mx.ctl); mx.put(speedHolder,x,y+mx.ctl+6,mid,mx.ctl)
+				end
+				local sx,sy,sw,sh=w-pad-statsW,pad,statsW,h-2*pad
+				if not wide then sx,sy,sw,sh=pad,h,w-2*pad,2*46+6; h=h+sh+pad end
+				local cw,ch=(sw-6)/2,(sh-6)/2
+				for i,stat in ipairs(stats) do
+					mx.put(stat.box,sx+(i-1)%2*(cw+6),sy+math.floor((i-1)/2)*(ch+6),cw,ch)
+					local top=(ch-(touch and 40 or 38))/2
+					mx.put(stat.name,11,top,cw-20,18); mx.put(stat.value,11,top+17,cw-20,22)
+				end
+				return h
+			end
+			-- Altura das regras; com slack, as linhas dividem a sobra.
+			local function placeRules(w,want)
+				local pad,gap=12,mx.gap
+				local inline=touch and w>=430
+				local titleH=touch and 24 or 22
+				local headH=inline and mx.ctl or titleH+6+mx.ctl
+				local cardH=touch and 48 or 50
+				local eventsH=touch and 0 or titleH+6
+				local base=2*pad+headH+gap+2*cardH+6+gap+eventsH+2*mx.ctl+6
+				local extra=math.max(0,(want or 0)-base)
+				local grow=math.min(20,math.floor(extra/2)); cardH+=grow; extra-=2*grow
+				local breathe=math.min(20,extra); extra-=breathe
+				local spread=6+math.min(12,extra)
+				local y=pad
+				if inline then
+					local segW=math.floor((w-2*pad)*0.58)
+					mx.put(rulesTitle,pad+2,y,w-2*pad-segW-10,mx.ctl); mx.put(finish.frame,w-pad-segW,y,segW,mx.ctl)
+				else
+					mx.put(rulesTitle,pad+2,y-2,w-2*pad,titleH); mx.put(finish.frame,pad,y+titleH+6,w-2*pad,mx.ctl)
+				end
+				y+=headH+gap
+				shoot.place(pad,y,w-2*pad,cardH); y+=cardH+6
+				kill.place(pad,y,w-2*pad,cardH); y+=cardH+gap+breathe
+				eventsTitle.Visible=not touch
+				if not touch then mx.put(eventsTitle,pad+2,y,w-2*pad,titleH); y+=titleH+6 end
+				for i,event in ipairs(events) do
+					local segW=math.floor(math.clamp((w-2*pad)*0.62,180,300))
+					event.icon.Position=UDim2.fromOffset(pad+4,y+mx.ctl/2-12)
+					mx.put(event.name,pad+38,y,w-2*pad-segW-46,mx.ctl)
+					mx.put(event.pick.frame,w-pad-segW,y,segW,mx.ctl)
+					y+=mx.ctl+(i==1 and spread or 0)
+				end
+				return math.max(want or 0,y+pad)
+			end
+			function farm.layout(w,h)
+				local gap=mx.gap
+				local heroH=placeHero(w)
+				mx.put(hero,0,0,w,heroH)
+				local y=heroH+gap
+				if w>=620 then
+					local left=math.floor((w-gap)*0.54)
+					local low=placeRules(left,h-y)
+					mx.put(rules,0,y,left,low)
+					local each=(low-3*gap)/4
+					for i,api in ipairs(side) do api.place(left+gap,y+(i-1)*(each+gap),w-left-gap,math.floor(each)) end
+					return y+low
+				end
+				local low=placeRules(w)
+				mx.put(rules,0,y,w,low); y+=low+gap
+				for _,api in ipairs(side) do api.place(0,y,w,62); y+=62+gap end
+				return y-gap
+			end
+			if sheriffState.autoFarm==true then setFarm(true,true) end
+			G.paintFarmHero(true)
 		end
 
 		do
@@ -40968,287 +41450,30 @@ G.onFirstVisit("murder", function()
 				G.MurderMotion.gunPickup=false
 				Ext.mm2GunPickupDestroy=nil
 			end
-			local card=Ext.card(sheriffPanel,4,cardH)
-			card.Name="MM2SheriffGetGun"
-			card.Position=UDim2.fromOffset(0,3*(cardH+gap)+shootExtra+shotUtil.silentExtra+shotUtil.knifeExtra)
-			local header=make("TextButton",{Name="MM2GridHeader",Text="",AutoButtonColor=false,BackgroundColor3=C.Surface,BorderSizePixel=0,Position=UDim2.fromOffset(4,4),Size=UDim2.new(1,-8,0,cardH-8),Parent=card},{corner(14)})
-			Ext.avatarFeedback(header,A,true)
-			local iconSize=touch and 38 or 34
-			local tile=make("Frame",{Name="MM2GridIcon",Position=UDim2.fromOffset(10,math.floor((cardH-8-iconSize)/2)),Size=UDim2.fromOffset(iconSize,iconSize),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=header},{corner(10)})
-			if not Ext.icon(tile,"target",touch and 27 or 25,A) then
-				local _,fg=Ext.drawIcon(tile,"revolver",touch and 27 or 25)
-				for _,part in ipairs(fg) do part.BackgroundColor3=A end
-			end
-			local tx=iconSize+20
-			text({Name="MM2GridTitle",Text="Get Gun",Font=F.Bold,TextSize=touch and 15 or 16,Position=UDim2.fromOffset(tx,touch and 12 or 11),Size=UDim2.new(1,-tx-76,0,24),TextTruncate=Enum.TextTruncate.AtEnd,Parent=header})
-			text({Name="MM2GridDescription",Text="Vai até a Gun dropada, pega e volta.",TextSize=11,TextColor3=C.Sub,Position=UDim2.fromOffset(tx,touch and 33 or 30),Size=UDim2.new(1,-tx-76,0,15),TextTruncate=Enum.TextTruncate.AtEnd,Parent=header})
-			local action=make("Frame",{Name="MM2GridControl",AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-10,0.5,0),Size=UDim2.fromOffset(58,28),BackgroundColor3=A,BorderSizePixel=0,Parent=header},{corner(9)})
-			text({Text="Pegar",Font=F.Bold,TextSize=11,TextColor3=C.Ink,TextXAlignment=Enum.TextXAlignment.Center,Size=UDim2.fromScale(1,1),Parent=action})
-			track(header.Activated:Connect(function() attempt(true) end))
-			toggleCard(4*(cardH+gap)+shootExtra+shotUtil.silentExtra+shotUtil.knifeExtra,cardH,"Auto Get Gun","Pega a Gun dropada sozinho e volta ao lugar.","autoGetGun",setAuto)
+			combat.get=mx.toggle(sheriffPanel,{name="MM2SheriffGetGun",title="Get Gun",desc="Vai até a Gun caída, pega e volta.",icon="mm2farm_pickgun",accent=A,action="Pegar",onTap=function() attempt(true) end})
+			combat.auto=option(sheriffPanel,"MM2SheriffautoGetGun","Auto Get Gun","Faz isso sozinho quando ela cair.","autoGetGun","mm2farm_pickgun",setAuto)
 		end
-		sheriffPanel.Size=UDim2.new(1,-2,0,5*cardH+4*gap+shootExtra+shotUtil.silentExtra+shotUtil.knifeExtra)
-
-		do
-			local inset=4
-			local minimumSlider=touch and 320 or 300
-			local function usableWidth(p)
-				return math.floor(p.AbsoluteSize.X/math.max(0.01,G.FitScale.Scale)+0.5)-2*inset
+		mx.page(sheriffPanel,body,function(w,h)
+			local gap=mx.gap
+			local y=0
+			if w>=(touch and 620 or 600) then
+				local topH,lowH=touch and 60 or 62,touch and 60 or 62
+				local cell=math.floor((w-2*gap)/3)
+				for i,api in ipairs({combat.shoot,combat.silent,combat.knife}) do api.place((i-1)*(cell+gap),0,i==3 and w-2*(cell+gap) or cell,topH) end
+				y=topH+gap
+				y+=combat.place(0,y,w,math.max(touch and 262 or 300,h-topH-lowH-2*gap))+gap
+				local half=math.floor((w-gap)/2)
+				combat.get.place(0,y,half,lowH); combat.auto.place(half+gap,y,w-half-gap,lowH)
+				return y+lowH
 			end
-			local function place(c,x,y,w,h)
-				c.Position=UDim2.fromOffset(inset+x,inset+y)
-				c.Size=UDim2.fromOffset(w,h)
-			end
-			local function panelHeight(p,y)
-				local h=math.max(1,y+2*inset)
-				if p.Size.Y.Offset~=h then p.Size=UDim2.new(1,-2,0,h) end
-			end
-			local function cardHeader(c,w)
-				local header=c:FindFirstChild("MM2GridHeader")
-				local title=header.MM2GridTitle
-				local desc=header.MM2GridDescription
-				local tile=header.MM2GridIcon
-				local control=header.MM2GridControl
-				local iconSize=tile.Size.X.Offset
-				local controlW=control.Size.X.Offset
-				local stacked=w<330
-				local x=iconSize+20
-				local top=touch and 12 or 10
-				local titleH=stacked and 38 or 24
-				local bodyY=top+math.max(iconSize,titleH)+5
-				local bodyH=stacked and (w<210 and 58 or 44) or 34
-				local h=math.max(cardH,bodyY+bodyH+12)
-				header.Size=UDim2.new(1,-8,0,h-8)
-				tile.Position=UDim2.fromOffset(10,top)
-				control.Position=UDim2.new(1,-10,0,top+iconSize/2)
-				title.Position=UDim2.fromOffset(x,top)
-				title.Size=UDim2.new(1,-x-controlW-18,0,titleH)
-				title.TextWrapped=true
-				title.TextTruncate=Enum.TextTruncate.None
-				desc.Position=UDim2.fromOffset(stacked and 10 or x,bodyY)
-				desc.Size=UDim2.new(1,-(stacked and 20 or (x+12)),0,bodyH)
-				desc.TextWrapped=true
-				desc.TextTruncate=Enum.TextTruncate.None
-				desc.TextYAlignment=Enum.TextYAlignment.Top
-				return h
-			end
-			local function equalRow(items,y,width,heightFor)
-				local count=#items
-				local cell=math.floor((width-gap*(count-1))/count)
-				local maxH=0
-				for i,c in ipairs(items) do
-					local w=i==count and width-(i-1)*(cell+gap) or cell
-					maxH=math.max(maxH,heightFor(c,w))
-				end
-				for i,c in ipairs(items) do
-					local x=(i-1)*(cell+gap)
-					place(c,x,y,i==count and width-x or cell,maxH)
-					local header=c:FindFirstChild("MM2GridHeader")
-					if header and not c:FindFirstChild("ShootMurderBind") and not c:FindFirstChild("ShootMurderPrediction") and not c:FindFirstChild("KnifePrediction") and not c:FindFirstChild("SilentPrediction") and not c:FindFirstChild("MM2GridSlider") then
-						header.Size=UDim2.new(1,-8,0,maxH-8)
-					end
-				end
-				return y+maxH+gap
-			end
-
-			local combatCards={sheriffPanel.MM2SheriffShootMurder,sheriffPanel.MM2SheriffSilentAim,sheriffPanel.MM2SheriffsilentKnife,sheriffPanel.MM2SheriffGetGun,sheriffPanel.MM2SheriffautoGetGun}
-			local lastSheriff
-			local combatTextService=game:GetService("TextService")
-			local function combatTextHeight(label,width)
-				local ok, measured=pcall(combatTextService.GetTextSize,combatTextService,label.Text,label.TextSize,label.Font,Vector2.new(math.max(1,width),1000))
-				return ok and math.ceil(measured.Y)+3 or 46
-			end
-			local function combatHeader(c,w,forced)
-				local header=c.MM2GridHeader
-				local title,desc,tile,control=header.MM2GridTitle,header.MM2GridDescription,header.MM2GridIcon,header.MM2GridControl
-				local iconSize=tile.Size.X.Offset
-				local x=iconSize+18
-				local top=touch and 10 or 8
-				local titleW=math.max(1,w-8-x-control.Size.X.Offset-18)
-				local titleH=math.max(22,combatTextHeight(title,titleW))
-				local descriptionX=w<330 and 10 or x
-				local descriptionW=math.max(1,w-8-descriptionX-10)
-				local bodyY=top+math.max(iconSize,titleH)+4
-				local bodyH=math.max(15,combatTextHeight(desc,descriptionW))
-				local h=forced or math.max(touch and 76 or 68,bodyY+bodyH+12)
-				header.Size=UDim2.new(1,-8,0,h-8)
-				tile.Position=UDim2.fromOffset(8,top)
-				control.Position=UDim2.new(1,-8,0,top+iconSize/2)
-				title.Position=UDim2.fromOffset(x,top)
-				title.Size=UDim2.fromOffset(titleW,math.max(titleH,iconSize))
-				title.TextWrapped=true; title.TextTruncate=Enum.TextTruncate.None
-				desc.Position=UDim2.fromOffset(descriptionX,bodyY)
-				desc.Size=UDim2.fromOffset(descriptionW,bodyH)
-				desc.TextWrapped=true; desc.TextTruncate=Enum.TextTruncate.None; desc.TextYAlignment=Enum.TextYAlignment.Top
-				return h
-			end
-			local sliderMinimum=touch and 230 or 230
-			local sliderGap=16
-			local pad=12
-			local sliderRow=touch and 66 or 52
-			-- Cabecalho, linha de controles e sliders na mesma altura em todos os cards da linha.
-			local function combatHeight(c,w,headerH)
-				local y=combatHeader(c,w,headerH)
-				local prediction=c:FindFirstChild("ShootMurderPrediction") or c:FindFirstChild("KnifePrediction") or c:FindFirstChild("SilentPrediction")
-				if not prediction then return y end
-				local toggleH=touch and 42 or 36
-				local left=pad
-				local bind=c:FindFirstChild("ShootMurderBind")
-				if bind then
-					local bindW=math.floor((w-2*pad-8)*0.42)
-					bind.Position=UDim2.fromOffset(pad,y); bind.Size=UDim2.fromOffset(bindW,toggleH)
-					bind.TextWrapped=false; bind.TextTruncate=Enum.TextTruncate.AtEnd
-					left=pad+bindW+8
-				end
-				prediction.Position=UDim2.fromOffset(left,y)
-				prediction.Size=UDim2.new(1,-left-pad,0,toggleH)
-				y=y+toggleH+10
-				local prefix=prediction.Name=="KnifePrediction" and "KnifePredictionSlider" or prediction.Name=="SilentPrediction" and "SilentPredictionSlider" or "ShootPredictionSlider"
-				local available=w-2*pad
-				local cols=available>=2*sliderMinimum+sliderGap and 2 or 1
-				local cell=math.floor((available-(cols-1)*sliderGap)/cols)
-				for i=1,5 do
-					local holder=c:FindFirstChild(prefix..i)
-					if holder then
-						local col=(i-1)%cols
-						holder.Position=UDim2.fromOffset(pad+col*(cell+sliderGap),y+math.floor((i-1)/cols)*sliderRow)
-						holder.Size=UDim2.fromOffset(i==5 and available or cell,sliderRow)
-					end
-				end
-				return y+math.ceil(5/cols)*sliderRow+6
-			end
-			local function sheriffLayout()
-				if Destroyed then return end
-				local w=usableWidth(sheriffPanel)
-				if w<=0 or w==lastSheriff then return end
-				lastSheriff=w
-				local y=0
-				local function row(first,count)
-					local cell=math.floor((w-(count-1)*gap)/count)
-					local function widthOf(i) return i==count-1 and w-i*(cell+gap) or cell end
-					local headerH,h=0,0
-					for i=0,count-1 do headerH=math.max(headerH,combatHeader(combatCards[first+i],widthOf(i))) end
-					for i=0,count-1 do h=math.max(h,combatHeight(combatCards[first+i],widthOf(i),headerH)) end
-					for i=0,count-1 do place(combatCards[first+i],i*(cell+gap),y,widthOf(i),h) end
-					y=y+h+gap
-				end
-				local minCol=sliderMinimum+2*pad
-				if w>=3*minCol+2*gap then row(1,3)
-				elseif w>=2*minCol+gap then row(1,2); row(3,1)
-				else row(1,1); row(2,1); row(3,1) end
-				if w>=(touch and 500 or 440) then row(4,2) else row(4,1); row(5,1) end
-				panelHeight(sheriffPanel,y-gap)
-			end
-			local auto=farmPanel.MM2SheriffautoFarm
-			local completion=farmPanel.MM2FarmCompletion
-			local extraFarmCards={
-				farmPanel.MM2SherifffarmStatus,
-				farmPanel.MM2SherifffarmSnowcoin,
-				farmPanel.MM2SherifffarmSnowOnly,
-				farmPanel.MM2SherifffarmGingerbread,
-				farmPanel.MM2SherifffarmGingerOnly,
-				farmPanel.MM2SherifffarmAvoidMurder,
-				farmPanel.MM2SherifffarmPickGun,
-				farmPanel.MM2SherifffarmShootFull,
-				farmPanel.MM2SherifffarmKillAll,
-				farmPanel.MM2SherifffarmAutoRejoin,
-			}
-			local lastFarmWidth
-			local function sliderGeometry(c,w,y)
-				local holder=c.MM2GridSlider
-				local title=holder.MM2GridSliderTitle
-				local inner=holder:FindFirstChildWhichIsA("Frame")
-
-				if not inner or not inner:FindFirstChildWhichIsA("TextBox") then
-					for _,child in ipairs(holder:GetChildren()) do
-						if child:IsA("Frame") and child:FindFirstChildWhichIsA("TextBox") then inner=child; break end
-					end
-				end
-				local padding=c==auto and 12 or 14
-				local innerWidth=w-2*padding
-				local titleExtra=innerWidth<280 and 16 or 0
-				title.TextWrapped=true; title.TextTruncate=Enum.TextTruncate.None
-				title.Size=UDim2.new(1,-24,0,20+titleExtra)
-				local compact=innerWidth<(touch and 270 or 245)
-				local extra=compact and (touch and 50 or 40) or 0
-				holder.Position=UDim2.fromOffset(padding,y)
-				holder.Size=UDim2.new(1,-2*padding,0,sliderH+titleExtra+extra)
-				if inner then
-					inner.Position=UDim2.fromOffset(0,titleExtra)
-					inner.Size=UDim2.new(1,0,0,sliderH+extra)
-					local bs=touch and 44 or 34
-					local cy=touch and 25 or 22
-					local controls=62+bs*2+18
-					local controlY=cy+(compact and extra or 0)
-					for _,child in ipairs(inner:GetChildren()) do
-						if child:IsA("TextBox") then
-							child.Position=UDim2.new(1,-(bs*2+12),0,controlY)
-						elseif child:IsA("TextButton") then
-							if child.Text=="−" then child.Position=UDim2.new(1,-(bs+6),0,controlY)
-							elseif child.Text=="+" then child.Position=UDim2.new(1,0,0,controlY)
-							elseif child.Text=="" then child.Size=UDim2.new(1,compact and 0 or -controls,0,bs-1) end
-						elseif child:IsA("TextLabel") and child.Text~="" and child.Position.X.Scale==1 then
-							child.Position=UDim2.new(1,compact and -42 or -controls-42,0,cy+bs-7)
-						end
-					end
-				end
-				return y+sliderH+titleExtra+extra+8
-			end
-			local function farmLayout()
-				if Destroyed then return end
-				local w=usableWidth(farmPanel)
-				if w<=0 or w==lastFarmWidth then return end
-				lastFarmWidth=w
-				local y=0
-				local function autoHeight(c,cw)
-					local selector=c.MM2GridModeSelector
-					local top=cardHeader(c,cw)+2
-					selector.Position=UDim2.fromOffset(12,top)
-					return sliderGeometry(c,cw,top+selector.Size.Y.Offset+8)
-				end
-				local function finishHeight(c,cw)
-					local title=c.MM2GridTitle; local desc=c.MM2GridDescription
-					title.TextWrapped=true; title.TextTruncate=Enum.TextTruncate.None
-					title.Size=UDim2.new(1,-58,0,32)
-					desc.Position=UDim2.fromOffset(14,43)
-					desc.Size=UDim2.new(1,-28,0,30)
-					desc.TextWrapped=true; desc.TextTruncate=Enum.TextTruncate.None
-					return touch and 122 or 114
-				end
-				local function finishAt(x,cw,h)
-					place(completion,x,y,cw,h)
-					completion.MM2GridCompletionSelector.Position=UDim2.new(0,14,1,-(touch and 42 or 38))
-				end
-				if w>=minimumSlider+250+gap then
-					local left=math.max(minimumSlider,math.floor(w*0.60)); left=math.min(left,w-250-gap)
-					local right=w-left-gap
-					local h=math.max(autoHeight(auto,left),finishHeight(completion,right))
-					place(auto,0,y,left,h); finishAt(left+gap,right,h); y+=h+gap
-				else
-					local h=autoHeight(auto,w); place(auto,0,y,w,h); y+=h+gap
-					h=finishHeight(completion,w); finishAt(0,w,h); y+=h+gap
-				end
-				local minCol=touch and 265 or 250
-				local cols=w>=3*minCol+2*gap and 3 or (w>=2*minCol+gap and 2 or 1)
-				-- Inclui as opcoes sazonais e utilitarias na altura rolavel.
-				-- Sem isto, os controles existiam, mas ficavam escondidos ou cobertos.
-				for i=1,#extraFarmCards,cols do
-					local row={}
-					for j=i,math.min(i+cols-1,#extraFarmCards) do
-						row[#row+1]=extraFarmCards[j]
-					end
-					y=equalRow(row,y,w,cardHeader)
-				end
-				y=math.max(0,y-gap)
-				panelHeight(farmPanel,y)
-			end
-			G.layoutMM2FarmCards=farmLayout
-
-			track(sheriffPanel:GetPropertyChangedSignal("AbsoluteSize"):Connect(sheriffLayout))
-			track(farmPanel:GetPropertyChangedSignal("AbsoluteSize"):Connect(farmLayout))
-			track(G.FitScale:GetPropertyChangedSignal("Scale"):Connect(function() sheriffLayout(); farmLayout() end))
-			sheriffLayout(); farmLayout()
-		end
+			for _,api in ipairs({combat.shoot,combat.silent,combat.knife}) do api.place(0,y,w,64); y+=64+gap end
+			local used=combat.place(0,y,w,10)
+			combat.place(0,y,w,used); y+=used+gap
+			combat.get.place(0,y,w,64); y+=64+gap
+			combat.auto.place(0,y,w,64)
+			return y+64
+		end)
+		G.layoutMM2FarmCards=mx.page(farmPanel,body,farm.layout)
 	end
 
 	local ROLE_KEY = {Murder = "murder", Sheriff = "sheriff", Survivor = "survivors", Hero = "hero"}
@@ -41609,29 +41834,6 @@ G.onFirstVisit("murder", function()
 		espFolder:Destroy()
 	end
 	applyAll()
-	local lastWidth
-	local function layout()
-		local scale=G.FitScale and G.FitScale.Scale or 1
-		local width=math.floor(panel.AbsoluteSize.X/math.max(0.01,scale)+0.5)
-		if width<=0 or lastWidth==width then return end
-		lastWidth=width
-		local gap,inset=10,4
-		local cols=width>=660 and 3 or (width>=440 and 2 or 1)
-		local w=(width-2*inset-(cols-1)*gap)/cols
-		local h=opY+2*effectH+4
-		for i,c in ipairs(cards) do
-			local col=(i-1)%cols
-			local row=math.floor((i-1)/cols)
-			c.frame.Position=UDim2.fromOffset(inset+col*(w+gap),inset+row*(h+gap))
-			c.frame.Size=UDim2.fromOffset(w,h)
-			c.fillHolder.Position=UDim2.fromOffset(12,opY)
-			c.outlineHolder.Position=UDim2.fromOffset(12,opY+effectH)
-		end
-		local height=2*inset+math.ceil(#cards/cols)*(h+gap)-gap
-		if panel.Size.Y.Offset~=height then panel.Size=UDim2.new(1,-2,0,height) end
-	end
-	track(panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout))
-	layout()
 end)
 
 function Ext.buildThemeTransition(layer, id)
