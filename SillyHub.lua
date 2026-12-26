@@ -29722,7 +29722,7 @@ Ext.run(function()
 		local startRef = G.Boot.splashStartedAt or os.clock()
 		-- A marca começa o voo exatamente em 3230 ms (não após o sumiço
 		-- do vidro). Enquanto isso, o RenderStepped da abertura continua.
-		while not Destroyed and splashLogo.Parent and os.clock()-startRef < 3.23 do
+		while not Destroyed and splashLogo.Parent and os.clock()-startRef < 1.8 do
 			RunService.RenderStepped:Wait()
 		end
 		if Destroyed or not splashLogo.Parent then return false end
@@ -29792,16 +29792,16 @@ Ext.run(function()
 		setStartupZ(splashLogo, 92)
 		-- Não ocultar o vidro: na prévia ele cresce até 3950 ms e somente
 		-- começa a dissolver 4080 ms, em paralelo ao voo e à entrada da UI.
-		local duration = 0.78
+		local duration = 0.45
 		local arrivalLit = false
 		local ok, err = pcall(function()
 			while not Destroyed do
 				-- Acender a moldura aos 3980 ms, antes de completar o voo.
-				if not arrivalLit and os.clock()-startRef >= 3.98 then
+				if not arrivalLit and os.clock()-startRef >= 2.2 then
 					arrivalLit = true
 					playArrivalOutline(true)
 				end
-				local elapsed = math.clamp((os.clock() - startRef - 3.23) / duration, 0, 1)
+				local elapsed = math.clamp((os.clock() - startRef - 1.8) / duration, 0, 1)
 				local p = startupEase(elapsed, 0.58, 0.025, 0.21, 1)
 				local arc = 4 * p * (1 - p)
 				local vertical = p + 0.135 * arc
@@ -29858,7 +29858,7 @@ Ext.run(function()
 		G.Boot.splashLogo = nil
 		-- A borda do vidro termina seu fade em 4420 ms; não cortá-la
 		-- em 4160. O quadro 4450–4770 permanece estável, como na prévia.
-		while not Destroyed and splash.Parent and os.clock()-startRef < 4.42 do
+		while not Destroyed and splash.Parent and os.clock()-startRef < 2.5 do
 			RunService.RenderStepped:Wait()
 		end
 		if splash.Parent then splash:Destroy() end
@@ -30124,7 +30124,7 @@ Ext.run(function()
 					-- Manter o quadro original até a dissolução prevista 4420 ms.
 					local splashAt = G.Boot.splashStartedAt
 					while not Destroyed and splashAt and G.Boot.splash and G.Boot.splash.Parent
-						and os.clock()-splashAt < 4.42 do
+						and os.clock()-splashAt < 2.5 do
 						RunService.RenderStepped:Wait()
 					end
 					releaseSplash()
@@ -30140,7 +30140,7 @@ Ext.run(function()
 				if firstFlight and flightStart then
 					-- Referência: conteúdo 3980–4440 ms; o primeiro frame
 					-- da janela é independente do cronômetro do voo da marca.
-					local t = math.clamp((os.clock()-flightStart-3.98)/.46,0,1)
+					local t = math.clamp((os.clock()-flightStart-2.2)/.26,0,1)
 					intro.progress = t
 				else
 					-- Prévia: 820 ms para abrir e 640 ms para recolher, com retorno
@@ -36308,14 +36308,32 @@ G.onFirstVisit("murder", function()
 			for i=#s,1,-1 do out=s:sub(i,i)..out; c=c+1; if c%3==0 and i>1 then out="."..out end end
 			return out
 		end
-		function farm.hideStatus()
+		function farm.hideStatus(animate)
 			local st=farm.status
 			if not st then return end
 			farm.status=nil
 			if st.conn then pcall(function() st.conn:Disconnect() end) end
 			if st.vpConn then pcall(function() st.vpConn:Disconnect() end) end
 			if st.dragStop then pcall(st.dragStop) end
-			if st.gui then pcall(function() st.gui:Destroy() end) end
+			local gui=st.gui
+			if not gui then return end
+			-- Fechar com animação (desliza pra cima + esvanece) quando o usuário desliga; limpeza
+			-- instantânea quando é só uma reconstrução interna (showStatus chama sem animate).
+			if animate and st.bar and st.bar.Parent and tween and not Prefs.reduceMotion then
+				local bar=st.bar
+				local up=(farm.statusPos or bar.Position)+UDim2.fromOffset(0,-16)
+				pcall(function()
+					tween(bar,0.18,{Position=up,BackgroundTransparency=1},EASE.Quart,DIR.In)
+					for _,d in ipairs(bar:GetDescendants()) do
+						if d:IsA("TextLabel") then tween(d,0.15,{TextTransparency=1})
+						elseif d:IsA("ImageLabel") then tween(d,0.15,{ImageTransparency=1})
+						elseif d:IsA("UIStroke") then tween(d,0.15,{Transparency=1}) end
+					end
+				end)
+				G.delay(0.2,function() if gui and gui.Parent then gui:Destroy() end end)
+			else
+				pcall(function() gui:Destroy() end)
+			end
 		end
 		function farm.showStatus()
 			if Destroyed then return end
@@ -36367,6 +36385,7 @@ G.onFirstVisit("murder", function()
 			local fpsIcon=Ext.icon(fHolder,"sbar_fps",isz,sbarAccent())
 			if fpsIcon then st.tint[#st.tint+1]={lbl=fpsIcon} end
 			local fpsT=text({Text="",Font=F.Bold,TextSize=touch and 16 or 15,TextColor3=C.Text,AutomaticSize=Enum.AutomaticSize.X,Size=UDim2.fromOffset(0,H),TextYAlignment=Enum.TextYAlignment.Center,Parent=fpsSeg})
+			local fpsScale=make("UIScale",{Scale=1,Parent=fpsSeg})
 			sep()
 			local playersT=segment("sbar_players")
 			sep()
@@ -36392,6 +36411,8 @@ G.onFirstVisit("murder", function()
 				if scheduleSave then scheduleSave() end
 				fpsT.TextColor3=okCap and sbarAccent() or C.Warn
 				task.delay(0.2,function() if fpsT.Parent then fpsT.TextColor3=C.Text end end)
+				-- Feedback de toque: um "pop" de escala no botão de FPS.
+				if fpsScale and tween and not Prefs.reduceMotion then fpsScale.Scale=1.22; tween(fpsScale,0.28,{Scale=1},EASE.Back,DIR.Out) end
 			end)
 			st.dragStop=makeDraggable(bar,bar,function(moved) if moved then farm.statusPos=bar.Position end end,function() return farm.status==st and bar.Parent~=nil end)
 			local function fitScale()
@@ -36431,8 +36452,30 @@ G.onFirstVisit("murder", function()
 				end
 				fitScale()
 			end
+			-- Glow premium: um brilho percorre a borda (gradiente girando no stroke do accent),
+			-- dando o aspecto "vidro iluminado" sem reestruturar a barra nem pesar o quadro.
+			local barStroke=bar:FindFirstChildOfClass("UIStroke")
+			if barStroke then
+				barStroke.Thickness=touch and 1.8 or 1.6
+				barStroke.Transparency=0.22
+				st.shimmer=make("UIGradient",{Rotation=0,Parent=barStroke,
+					Color=ColorSequence.new({CSK(0,sbarAccent()),CSK(0.5,C.White),CSK(1,sbarAccent())})})
+			end
+			-- Abrir: desliza do topo + esvanece (ícones pré-aquecidos no boot, então não trava).
+			if tween and not Prefs.reduceMotion then
+				local basePos=bar.Position
+				bar.Position=basePos+UDim2.fromOffset(0,-16)
+				bar.BackgroundTransparency=1
+				tween(bar,0.32,{Position=basePos,BackgroundTransparency=0.06},EASE.Quint,DIR.Out)
+				for _,d in ipairs(bar:GetDescendants()) do
+					if d:IsA("TextLabel") then local b=d.TextTransparency; d.TextTransparency=1; tween(d,0.3,{TextTransparency=b},EASE.Quint,DIR.Out)
+					elseif d:IsA("ImageLabel") then local b=d.ImageTransparency; d.ImageTransparency=1; tween(d,0.3,{ImageTransparency=b},EASE.Quint,DIR.Out)
+					elseif d:IsA("UIStroke") then local b=d.Transparency; d.Transparency=1; tween(d,0.3,{Transparency=b},EASE.Quint,DIR.Out) end
+				end
+			end
 			st.conn=track(RunService.RenderStepped:Connect(function(dt)
 				if dt>0 then fpsEMA=fpsEMA+((1/dt)-fpsEMA)*math.clamp(dt*4,0.03,0.4) end
+				if st.shimmer then st.shimmer.Rotation=(st.shimmer.Rotation+dt*70)%360 end
 				acc=acc+dt
 				if acc>=0.25 then acc=0; refresh() end
 			end))
@@ -37277,7 +37320,7 @@ G.onFirstVisit("murder", function()
 		farmSliderTitle(sliderHolder,"farmSpeed","Fast Speed (studs/s)")
 		-- Farm Status: card de toggle que entra no grid responsivo (farmLayout o posiciona junto das demais opcoes).
 		toggleCard(0,cardH,"Farm Status","Barra flutuante no topo: ping, FPS, jogadores, moedas e tempo. Arraste para mover; toque no FPS para limitar.","farmStatus",function(v)
-			if v then farm.showStatus() else farm.hideStatus() end
+			if v then farm.showStatus() else farm.hideStatus(true) end
 		end,farmPanel)
 		local finishH=touch and 96 or 84
 		local finishY=farmH+gap
@@ -39688,13 +39731,28 @@ if not Destroyed then
 	if Fps.applyStatusCap and type(Prefs.sbarFps) == "number" and Prefs.sbarFps > 0 then
 		pcall(Fps.applyStatusCap, Prefs.sbarFps)
 	end
+	-- Pré-aquece os ícones da status bar em segundo plano: decodifica e carrega as texturas
+	-- fora do caminho crítico, para que ligar o Farm Status não trave o quadro (decodificar
+	-- ~6 ícones de uma vez na hora era a causa da travada/queda de FPS).
+	G.delay(2.4, function()
+		if Destroyed or not G.IsMM2 then return end
+		local warm = make("ScreenGui", {Name = "SillySbarWarm", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = -1})
+		pcall(mount, warm)
+		local holder = make("Frame", {Size = UDim2.fromOffset(24, 24), Position = UDim2.fromOffset(-600, -600), BackgroundTransparency = 1, Parent = warm})
+		for _, n in ipairs({"sbar_ping", "sbar_fps", "sbar_players", "sbar_coins", "sbar_time"}) do
+			pcall(Ext.icon, holder, n, 20, C.Text)
+			if Ext.bootSlice then Ext.bootSlice() end
+		end
+		for _ = 1, 3 do if Destroyed then break end RunService.RenderStepped:Wait() end
+		if warm and warm.Parent then warm:Destroy() end
+	end)
 	G.Boot.pendingIntro = not G.IsThemeRestart and not G.RestartUiState and Prefs.openOnStart == true
 	fitWindow()
 	-- A prévia revela o botão em 4080–4510 ms, não quando a tela
 	-- começa a preparar sua primeira página (~2620 ms).
 	local splashClock = G.Boot.pendingIntro and G.Boot.splashStartedAt
 	if splashClock and not Prefs.reduceMotion then
-		G.delay(math.max(0, splashClock + 4.08 - os.clock()), function()
+		G.delay(math.max(0, splashClock + 2.3 - os.clock()), function()
 			if not Destroyed and G.FabPop and G.FabPop.Parent then
 				tween(G.FabPop, .43, {Scale = 1}, EASE.Sine, DIR.Out)
 			end
@@ -39718,7 +39776,7 @@ if not Destroyed then
 		local hint = Env.touch and T("toque no botão flutuante para abrir") or (T(G.KEY_NAMES[Prefs.keybind] or Prefs.keybind) .. " " .. T("abre o menu"))
 		if splashClock then
 			-- Não cobrir os 320 ms estáveis do último quadro da prévia.
-			G.delay(math.max(0, splashClock + 4.83 - os.clock()), function()
+			G.delay(math.max(0, splashClock + 2.7 - os.clock()), function()
 				if not Destroyed then toast(T("Silly Hub pronto") .. " · " .. hint, C.Salmon) end
 			end)
 		else
