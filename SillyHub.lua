@@ -11532,11 +11532,22 @@ local GROUPS = {
 }
 G.groupOf, G.subPos, G.groupSub, G.pageY, G.SubBars, G.MainUI = {}, {}, {}, {}, {}, {}
 for gi, grp in ipairs(GROUPS) do
-	for k, id in ipairs(grp.subs) do
+	local pos = 0
+	for _, id in ipairs(grp.subs) do
 		G.groupOf[G.TI[id]] = gi
-		G.subPos[G.TI[id]] = k
+		-- Mesma regra do subbar: em Murder Mystery 2 a Universal fica oculta, fora dele a Murder.
+		-- A posição conta só as subabas visíveis, para o realce do subbar bater com o índice
+		-- filtrado, e o grupo abrir sempre na primeira subaba visível (Murder em MM2).
+		local hidden = (id == "murder" and not G.IsMM2) or (id == "universal" and G.IsMM2)
+		if hidden then
+			G.subPos[G.TI[id]] = pos > 0 and pos or 1
+		else
+			pos = pos + 1
+			G.subPos[G.TI[id]] = pos
+			if not G.groupSub[gi] then G.groupSub[gi] = G.TI[id] end
+		end
 	end
-	G.groupSub[gi] = G.TI[grp.subs[1]]
+	if not G.groupSub[gi] then G.groupSub[gi] = G.TI[grp.subs[1]] end
 end
 G.TabHolder.CanvasSize = UDim2.fromOffset(0, #GROUPS * (G.TAB_H + G.TAB_GAP) - G.TAB_GAP)
 
@@ -12662,9 +12673,11 @@ for gi, grp in ipairs(GROUPS) do
 		local sub = {}
 		local subIds = {}
 		for _, id in ipairs(grp.subs) do
-			-- Fora do Murder Mystery 2 a subaba Murder nao aparece nem e carregada; o grupo Scripts
-			-- fica so com a Universal. Em MM2 e o inverso (o modo so-Murder oculta este subbar).
-			if id ~= "murder" or G.IsMM2 then
+			-- O grupo Scripts mostra só a sub-aba da vez: em Murder Mystery 2 aparece só a Murder
+			-- (a Universal fica oculta e nem é carregada); fora do MM2 é o inverso, só a Universal.
+			-- Todo o resto do hub (barra lateral e demais abas) continua normal nos dois casos.
+			local hidden = (id == "murder" and not G.IsMM2) or (id == "universal" and G.IsMM2)
+			if not hidden then
 				subIds[#subIds + 1] = id
 				sub[#sub + 1] = { id = id, name = TABS[G.TI[id]].name, glyph = GLYPH[id] or "home", pic = PIC[id], topNavIndex = (id == "server") and 7 or nil, accent = TABS[G.TI[id]].accent }
 			end
@@ -29361,23 +29374,13 @@ local function fabIndependentEdge()
 end
 G.FabEdgeGradient = fabIndependentEdge()
 FabUI.grad = make("UIGradient", { Rotation = G.rimAngle(35), Color = G.FabEdgeGradient, Parent = FabUI.stroke })
-FabUI.haloAsset = G.FabHaloAsset
 G.FabHaloAsset = nil
-if FabUI.haloAsset then
-	FabUI.halo = make("ImageLabel", {
-		Name = "FabIndependentHalo", BackgroundTransparency = 1,
-		Image = FabUI.haloAsset, ImageColor3 = C.White, ImageTransparency = 0.33,
-		Position = UDim2.fromOffset(-24, -24), Size = UDim2.new(1, 48, 1, 48),
-		ScaleType = Enum.ScaleType.Slice,
-		SliceCenter = Rect.new(240, 240, 272, 272),
-		SliceScale = 0.2, -- margem 240x0.2=48 px/lado cabe no frame inicial de 104 px (applyFab reajusta por tamanho)
-		ZIndex = 1, Parent = FabUI.visual,
-	})
-	FabUI.haloGradient = make("UIGradient", {
-		Color = ColorSequence.new(G.UI_VISUAL.A, G.UI_VISUAL.B),
-		Rotation = 35, Parent = FabUI.halo,
-	})
-end
+-- Sombra do FAB: glow RADIAL suave (a mesma arte "wide" dos painéis e do makeSoftHalo), no
+-- lugar da textura 9-slice antiga — era ela que desenhava uma "caixa" arredondada e um corte
+-- reto embaixo. O glow não tem bordas/cantos: cai suave em todos os lados, sem emenda. É filho
+-- de FabUI.visual (escala 1,1), então acompanha tamanho e press sozinho; o applyFab só ajusta
+-- cor e opacidade. Leve deslocamento pra baixo (oy) dá o ar de sombra projetada.
+FabUI.halo = G.glow(FabUI.visual, 30, "wide", Color3.fromRGB(10, 5, 19), 0.5, 0, 3, 1, "FabIndependentHalo")
 
 -- A arte original e usada sozinha quando seus tres componentes foram carregados.
 -- O icone legado permanece apenas como fallback de ambientes sem customasset.
@@ -30380,17 +30383,11 @@ function Ext.applyFab()
 	FabUI.stroke.Transparency = 1 - a
 	FabUI.grad.Color = G.FabEdgeGradient
 	if FabUI.halo then
-		local haloInset=sz*(24/68)
-		FabUI.halo.Position=UDim2.fromOffset(-haloInset,-haloInset+sz*.06)
-		FabUI.halo.Size=UDim2.new(1,2*haloInset,1,2*haloInset)
-		-- 9-slice: as margens fixas (240 px na textura) nao podem passar de ~metade do
-		-- frame, senao os cantos se sobrepoem e criam uma emenda dura embaixo da sombra.
-		-- Escala as margens ao tamanho real do halo (deixando ~8% de centro), mantendo o
-		-- alcance da sombra igual e o degrade continuo, sem o corte.
-		local haloFrame=sz+2*haloInset
-		FabUI.halo.SliceScale=math.min(0.25, haloFrame*0.46/240)
-		FabUI.halo.ImageTransparency=1-0.26*a
-		FabUI.haloGradient.Color=ColorSequence.new(Color3.fromRGB(10,5,19), Color3.fromRGB(10,5,19))
+		-- O glow radial acompanha tamanho e press pela escala do pai (FabUI.visual). Aqui só a
+		-- cor (sombra escura fixa) e a opacidade do press — sem reposicionar nem 9-slice, que
+		-- era a origem da "caixa" arredondada e do corte reto embaixo da sombra.
+		FabUI.halo.ImageColor3 = Color3.fromRGB(10, 5, 19)
+		FabUI.halo.ImageTransparency = 1 - 0.5 * a
 	end
 	FabUI.mark.Size = UDim2.fromOffset(iconSize, iconSize)
 	FabUI.mark.Position = UDim2.fromScale(0.5, 0.5)
@@ -39044,7 +39041,9 @@ end
 Splash.step("Montando interface", 0.72)
 Ext.bootPhase("preferências")
 G.Boot.deferRefresh = true
-selectTab(G.TI.home, true)
+-- Em Murder Mystery 2 o hub abre direto na aba Murder (mantendo a barra lateral e todas as
+-- outras abas); em qualquer outro jogo abre no Início como sempre.
+selectTab(G.IsMM2 and G.TI.murder or G.TI.home, true)
 Splash.step("Carregando preferências", 0.88)
 loadSave()
 if Destroyed then return end
@@ -39058,12 +39057,8 @@ if G.RestartUiState and type(G.RestartUiState.currentTab) == "string" then
 	local restoreIndex = G.TI[G.RestartUiState.currentTab]
 	if restoreIndex then selectTab(restoreIndex, true) end
 end
--- Em Murder Mystery 2 o hub abre direto no modo so-Murder: a aba Universal (e suas
--- subabas) fica oculta e nem chega a ser pre-montada, e nao ha pin para sair -- o foco
--- em Murder e permanente. Em outros jogos isto nunca roda (setMM2OnlyMode exige G.IsMM2).
-if G.IsMM2 then
-	Ext.setMM2OnlyMode(true)
-end
+-- Em Murder Mystery 2 o hub já abriu na aba Murder e o grupo Scripts mostra só a sub-aba
+-- Murder (a Universal fica oculta). A barra lateral e todas as demais abas continuam normais.
 
 if Destroyed then return end
 G.Boot.deferRefresh = false
@@ -39742,7 +39737,7 @@ if not Destroyed then
 				if Destroyed or G.MM2Only then break end
 				while not Destroyed and (G.Boot.intro or G.ThemeSwitching or G.MM2ModeTransition or not G.Boot.ready) do task.wait(.2) end
 				if Destroyed or G.MM2Only then break end
-				if G.pageBuilders[i] and i ~= G.CurrentTab and i ~= G.TI.murder then
+				if G.pageBuilders[i] and i ~= G.CurrentTab and i ~= G.TI.murder and not (G.IsMM2 and i == G.TI.universal) then
 					pre.tab, pre.rush, pre.last = i, false, os.clock()
 					G.mountPage(i)
 					pre.tab = nil
