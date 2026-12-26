@@ -1445,6 +1445,39 @@ local function englishDictionary()
 	["Meu perfil"] = "My profile",
 	["Carregar perfil"] = "Load profile",
 	["Perfil salvo"] = "Profile saved",
+	["Mapa fixo"] = "Regular map",
+	["Evento de Natal"] = "Christmas event",
+	["Evento de Halloween"] = "Halloween event",
+	["Evento de verão"] = "Summer event",
+	["Mapa antigo"] = "Old map",
+	["Procurando as placas de votação..."] = "Looking for the voting boards...",
+	["Placas não encontradas. Elas aparecem no lobby."] = "Boards not found. They show up in the lobby.",
+	["Fotos e votos lidos das placas do lobby."] = "Pictures and votes read from the lobby boards.",
+	["Escolha o mapa"] = "Pick the map",
+	["Quantas vezes votar"] = "How many votes",
+	["Votar"] = "Vote",
+	["Parar"] = "Stop",
+	["Votando"] = "Voting",
+	["Resetando"] = "Resetting",
+	["Votos"] = "Votes",
+	["Mapa"] = "Map",
+	["Confirmados"] = "Confirmed",
+	["Nenhum mapa escolhido"] = "No map selected",
+	["Toque em uma das fotos acima."] = "Tap one of the pictures above.",
+	["Votação concluída."] = "Voting finished.",
+	["Votação parada."] = "Voting stopped.",
+	["As placas sumiram; votação encerrada."] = "The boards are gone; voting ended.",
+	["Os mapas da votação mudaram."] = "The voting maps changed.",
+	["A partida começou; parei sem resetar."] = "The round started; stopped without resetting.",
+	["Você saiu do lobby; parei sem resetar."] = "You left the lobby; stopped without resetting.",
+	["O personagem demorou demais para renascer."] = "The character took too long to respawn.",
+	["A placa não contou o voto; parei para não resetar à toa."] = "The board did not count the vote; stopped to avoid useless resets.",
+	["O servidor não aceitou o reset."] = "The server did not accept the reset.",
+	["Escolha um dos mapas primeiro."] = "Pick one of the maps first.",
+	["Aguarde o personagem renascer."] = "Wait for your character to respawn.",
+	["Só dá para votar no lobby. Volte para lá primeiro."] = "Voting only works in the lobby. Go back there first.",
+	["A votação falhou; tente de novo."] = "Voting failed; try again.",
+	["Pare a votação para trocar de mapa."] = "Stop voting before changing the map.",
 	["Nenhum perfil salvo"] = "No saved profile",
 	}
 end
@@ -34829,6 +34862,514 @@ function Ext.buildMM2SkinStudio(panel,accent)
 end
 end
 
+-- Aba MAP do MM2: votar em um dos tres mapas do lobby.
+-- Catalogo (rblxguide.com e bloxodes.com, lidos em dez/2026); so serve para a etiqueta do cartao.
+do
+local MAP_KINDS={
+	{"Mapa fixo",{"Bank 2","Bio Lab","Factory","Hospital 3","Hotel 2","House 2","Mansion 2","Mil-Base","Office 3","Police Station","Research Facility","Workplace"}},
+	{"Evento de Natal",{"Christmas In Italy","Ice Castle","Log Cabin","Ski Lodge","Ski Village","Train Station","Workshop"}},
+	{"Evento de Halloween",{"Barn","Farmhouse","Manor","Mineshaft 2","Spaceship","Vampire's Castle","Haunted House 2"}},
+	{"Evento de verão",{"Beach Resort","Pier","Yacht"}},
+	{"Mapa antigo",{"nSOffice","Hospital 2","Bank","Mineshaft","Hotel","Hospital","House","House 1","Lab 2","Mansion","Office 2","Pond"}},
+}
+local kindOf={}
+local function mapKey(name) return (name:lower():gsub("[^%w]","")) end
+for _,group in ipairs(MAP_KINDS) do
+	for _,name in ipairs(group[2]) do kindOf[mapKey(name)]=group[1] end
+end
+
+function Ext.buildMM2MapVote(mapPanel,A,hasTool)
+	local touch=Env.touch
+	-- Tempos (s) e distancias (studs) escolhidos pelo hub, nao medidos no jogo:
+	-- settle: espera depois de renascer; stand/minStand: tempo maximo e minimo em cima da placa;
+	-- cycle: intervalo minimo entre teleportes; respawn: limite para renascer; range: alem disso nao e o lobby.
+	local tune={settle=0.35,stand=1.4,minStand=0.35,cycle=1.2,respawn=15,range=200,scan=3,max=50}
+	local vote={boards={},choice=nil,times=10,serial=0,active=false,status="",covers={}}
+	Ext.mapVote=vote
+
+	-- ---------- leitura das placas
+	-- Os nomes dos objetos da votacao nao sao publicos: a placa e reconhecida pela etiqueta "Votes: N".
+	local function plain(value)
+		return (tostring(value or ""):gsub("<[^>]*>",""):gsub("^%s+",""):gsub("%s+$",""))
+	end
+	local function countOf(label)
+		local raw=plain(label.Text)
+		local word,number=raw:match("^([^%d:]+):?%s*(%d+)$")
+		if number and word:lower():find("vot",1,true) then return tonumber(number) end
+		number=raw:match("^(%d+)%s*[vV]ot")
+		if not number and label.Name:lower():find("vote",1,true) then number=raw:match("^%d+$") end
+		return number and tonumber(number) or nil
+	end
+	local function partOf(surface)
+		local adornee=surface.Adornee
+		if adornee and adornee:IsA("BasePart") then return adornee end
+		return surface:FindFirstAncestorWhichIsA("BasePart")
+	end
+	local function flat(v) return Vector3.new(v.X,0,v.Z) end
+	local function body()
+		local char=LocalPlayer.Character
+		local hum=char and char:FindFirstChildOfClass("Humanoid")
+		local root=char and char:FindFirstChild("HumanoidRootPart")
+		if hum and root and hum.Health>0 and char:IsDescendantOf(Workspace) then return char,hum,root end
+	end
+	local function valid(board)
+		return board~=nil and board.label:IsDescendantOf(game) and board.part:IsDescendantOf(Workspace)
+	end
+	-- Atualiza votos, nome e foto a partir do que a placa mostra agora.
+	local function readBoard(board)
+		board.count=countOf(board.label) or board.count or 0
+		local title,titleScore,image,imageScore
+		local sources={board.root}
+		if not board.part:IsDescendantOf(board.root) then sources[2]=board.part end
+		for _,source in ipairs(sources) do
+			for _,node in ipairs(source:GetDescendants()) do
+				if node:IsA("TextLabel") and node~=board.label then
+					local caption=plain(node.Text)
+					if caption~="" and not caption:match("^[%d%s:%.]+$") then
+						local score=(kindOf[mapKey(caption)] and 1000 or 0)+(node.Name:lower():find("name",1,true) and 100 or 0)+math.min(node.AbsoluteSize.Y,90)
+						if not titleScore or score>titleScore then title,titleScore=caption,score end
+					end
+				elseif (node:IsA("ImageLabel") or node:IsA("ImageButton")) and node.Image~="" and node.ImageTransparency<0.9 then
+					local score=10+node.AbsoluteSize.X*node.AbsoluteSize.Y
+					if not imageScore or score>imageScore then
+						image,imageScore={id=node.Image,offset=node.ImageRectOffset,size=node.ImageRectSize},score
+					end
+				elseif node:IsA("Decal") and node.Texture~="" and node.Transparency<0.9 and not imageScore then
+					image,imageScore={id=node.Texture,offset=Vector2.zero,size=Vector2.zero},1
+				end
+			end
+		end
+		board.title,board.image=title,image
+	end
+	local function facing(board)
+		local n=board.surface:IsA("SurfaceGui") and board.part.CFrame:VectorToWorldSpace(Vector3.FromNormalId(board.surface.Face)) or board.part.CFrame.LookVector
+		n=flat(n)
+		return n.Magnitude>0.1 and n.Unit or Vector3.new(0,0,1)
+	end
+	local function scan()
+		local found={}
+		local function visit(inst)
+			if not inst:IsA("TextLabel") or not countOf(inst) then return end
+			local surface=inst:FindFirstAncestorWhichIsA("SurfaceGui") or inst:FindFirstAncestorWhichIsA("BillboardGui")
+			local part=surface and partOf(surface)
+			if part and part:IsDescendantOf(Workspace) then found[#found+1]={label=inst,surface=surface,part=part} end
+		end
+		for i,inst in ipairs(Workspace:GetDescendants()) do
+			visit(inst)
+			if i%6000==0 then task.wait() end
+		end
+		for _,child in ipairs(LocalPlayer.PlayerGui:GetChildren()) do
+			if not child:IsA("ScreenGui") then
+				visit(child)
+				for _,inst in ipairs(child:GetDescendants()) do visit(inst) end
+			end
+		end
+		if Destroyed or #found<2 then return {} end
+		if #found>3 then
+			-- Mais de um conjunto de placas: fica com o mais perto do avatar.
+			local _,_,root=body()
+			local origin=root and root.Position or found[1].part.Position
+			local function byDistance(a,b) return (a.part.Position-origin).Magnitude<(b.part.Position-origin).Magnitude end
+			table.sort(found,byDistance)
+			origin=found[1].part.Position
+			table.sort(found,byDistance)
+			for i=#found,4,-1 do found[i]=nil end
+		end
+		-- Raiz da placa: o maior ancestral que so contem a etiqueta de votos dela.
+		local owners={}
+		for _,board in ipairs(found) do
+			local node=board.label.Parent
+			while node and node~=Workspace and node~=game do owners[node]=(owners[node] or 0)+1; node=node.Parent end
+		end
+		local normal=Vector3.zero
+		for _,board in ipairs(found) do
+			local node=board.label.Parent
+			while node.Parent and owners[node.Parent]==1 do node=node.Parent end
+			board.root=node
+			board.normal=facing(board)
+			normal=normal+board.normal
+			readBoard(board)
+		end
+		-- 1, 2 e 3 da esquerda para a direita de quem olha para as placas.
+		if normal.Magnitude<0.1 then normal=found[1].normal end
+		local right=(normal.Unit*-1):Cross(Vector3.new(0,1,0))
+		table.sort(found,function(a,b) return a.part.Position:Dot(right)<b.part.Position:Dot(right) end)
+		return found
+	end
+	-- Pontos onde pisar, do mais provavel ao menos: peca com TouchInterest diante da placa, peca
+	-- achatada no chao e, por ultimo, distancias fixas na frente dela.
+	local function spotsOf(board)
+		local center=board.part.Position
+		local front=center+board.normal*8
+		local list,seen={},{}
+		local function consider(part)
+			if seen[part] or not part:IsA("BasePart") or part==board.part then return end
+			seen[part]=true
+			local model=part:FindFirstAncestorOfClass("Model")
+			if model and model:FindFirstChildOfClass("Humanoid") then return end
+			local offset=flat(part.Position-center)
+			if offset.Magnitude>30 or offset:Dot(board.normal)<1 then return end
+			for _,other in ipairs(vote.boards) do
+				if other~=board and flat(part.Position-other.part.Position).Magnitude<offset.Magnitude then return end
+			end
+			local size=part.Size
+			local touches=part:FindFirstChildOfClass("TouchTransmitter")~=nil
+			if not touches and (size.Y>3 or math.min(size.X,size.Z)<3 or math.max(size.X,size.Z)>20) then return end
+			list[#list+1]={pos=part.Position,part=part,touches=touches,score=(touches and 0 or 100)+flat(part.Position-front).Magnitude}
+		end
+		pcall(function()
+			for _,part in ipairs(Workspace:GetPartBoundsInRadius(center,35)) do consider(part) end
+		end)
+		local scope=board.root.Parent
+		if scope and scope~=Workspace and scope:IsDescendantOf(Workspace) then
+			for _,part in ipairs(scope:GetDescendants()) do consider(part) end
+		end
+		table.sort(list,function(a,b) return a.score<b.score end)
+		for i=#list,4,-1 do list[i]=nil end
+		for _,distance in ipairs({8,5,12}) do list[#list+1]={pos=center+board.normal*distance} end
+		return list
+	end
+
+	-- Quando a votacao nao e reconhecida, grava o que existe no lobby para ajustar o detector.
+	local function saveReport(why)
+		if vote.reported==why or not Env.writefile then return end
+		vote.reported=why
+		local lines={"Motivo: "..why}
+		for i,board in ipairs(vote.boards) do
+			lines[#lines+1]=string.format("placa %d | %s | votos %s | %s | raiz %s | foto %s",i,tostring(board.title),tostring(board.count),board.label:GetFullName(),board.root:GetFullName(),tostring(board.image and board.image.id))
+			for _,spot in ipairs(spotsOf(board)) do
+				lines[#lines+1]=string.format("   ponto %s | %s | toque %s",tostring(spot.pos),spot.part and spot.part:GetFullName() or "na frente da placa",tostring(spot.touches==true))
+			end
+		end
+		for _,inst in ipairs(Workspace:GetDescendants()) do
+			if #lines>400 then break end
+			local caption=inst:IsA("TextLabel") and plain(inst.Text) or ""
+			if inst.Name:lower():find("vot",1,true) or caption:lower():find("vot",1,true) then
+				lines[#lines+1]=inst.ClassName.." | "..inst:GetFullName().." | "..caption
+			end
+		end
+		pcall(Env.writefile,"SillyOptimizer/map_vote_report.txt",table.concat(lines,"\n"))
+	end
+
+	-- ---------- votacao
+	-- Encolhe quadros escuros de tela cheia que o jogo abrir ao renascer. Usa um UIScale proprio, e nao
+	-- Visible: o jogo mexe em Visible, e devolver o valor antigo no fim poderia prender a tela preta.
+	local function darkCover(node)
+		if not node:IsA("GuiObject") or not node.Visible or node.BackgroundTransparency>0.9 then return false end
+		local color,size,view=node.BackgroundColor3,node.AbsoluteSize,Workspace.CurrentCamera.ViewportSize
+		return math.max(color.R,color.G,color.B)<0.15 and size.X>=view.X*0.9 and size.Y>=view.Y*0.85
+	end
+	local function eachCover(fn)
+		for _,gui in ipairs(LocalPlayer.PlayerGui:GetChildren()) do
+			if gui~=Gui and gui:IsA("ScreenGui") and gui.Enabled and gui.Name:sub(1,5)~="Silly" then
+				for _,node in ipairs(gui:GetChildren()) do
+					if darkCover(node) then fn(node)
+					elseif node:IsA("GuiObject") and node.Visible then
+						for _,child in ipairs(node:GetChildren()) do if darkCover(child) then fn(child) end end
+					end
+				end
+			end
+		end
+	end
+	local function groundY(pos)
+		local params=RaycastParams.new()
+		params.FilterType=Enum.RaycastFilterType.Exclude
+		local ignore={}
+		for _,plr in ipairs(Players:GetPlayers()) do if plr.Character then ignore[#ignore+1]=plr.Character end end
+		params.FilterDescendantsInstances=ignore
+		local hit=Workspace:Raycast(pos+Vector3.new(0,4,0),Vector3.new(0,-40,0),params)
+		return hit and hit.Position.Y or pos.Y
+	end
+	local function place(board,spot,hum,root)
+		local lift=hum.RigType==Enum.HumanoidRigType.R15 and hum.HipHeight+root.Size.Y/2 or 3
+		local pos=Vector3.new(spot.pos.X,groundY(spot.pos)+lift+0.1,spot.pos.Z)
+		local look=board.part.Position
+		root.CFrame=CFrame.lookAt(pos,Vector3.new(look.X,pos.Y,look.Z))
+		root.AssemblyLinearVelocity=Vector3.zero
+		return pos
+	end
+	-- Motivo para parar antes de teleportar ou resetar. Nunca reseta depois que a partida comeca.
+	local function blocked(board,title,root)
+		if not valid(board) then return "As placas sumiram; votação encerrada." end
+		if board.title~=title then return "Os mapas da votação mudaram." end
+		if hasTool(LocalPlayer,"Knife") or hasTool(LocalPlayer,"Gun") then return "A partida começou; parei sem resetar." end
+		if (root.Position-board.part.Position).Magnitude>tune.range then return "Você saiu do lobby; parei sem resetar." end
+	end
+	local function run(board,serial)
+		local title=board.title
+		local spots=spotsOf(board)
+		local known,previous
+		local misses,lastMove=0,-math.huge
+		local function on() return vote.active and vote.serial==serial and not Destroyed end
+		for round=1,vote.goal do
+			local deadline=os.clock()+tune.respawn
+			local char,hum,root=body()
+			while on() and (not char or char==previous) do
+				if os.clock()>deadline then return "O personagem demorou demais para renascer." end
+				task.wait(0.05)
+				char,hum,root=body()
+			end
+			if previous then task.wait(tune.settle) end
+			while on() and os.clock()-lastMove<tune.cycle do task.wait(0.05) end
+			if not on() then return end
+			vote.status="Votando"; vote.done=round-1; vote.refresh()
+			readBoard(board)
+			local before,counted=board.count,false
+			for _,spot in ipairs(known and {known} or spots) do
+				local why=blocked(board,title,root)
+				if why then return why end
+				local target=place(board,spot,hum,root)
+				local started,pressed=os.clock(),false
+				lastMove=started
+				while os.clock()-started<tune.stand do
+					task.wait(0.1)
+					if not on() then return end
+					if LocalPlayer.Character~=char or hum.Health<=0 then break end
+					readBoard(board)
+					why=blocked(board,title,root)
+					if why then return why end
+					counted=counted or board.count>before
+					if counted and os.clock()-started>=tune.minStand then break end
+					if (root.Position-target).Magnitude>5 then place(board,spot,hum,root) end
+					if not pressed and spot.touches and os.clock()-started>0.6 and type(firetouchinterest)=="function" then
+						pressed=true
+						pcall(function() firetouchinterest(root,spot.part,0); firetouchinterest(root,spot.part,1) end)
+					end
+				end
+				if counted then known=spot end
+				if counted or LocalPlayer.Character~=char or hum.Health<=0 then break end
+			end
+			vote.done=round
+			if counted then vote.confirmed+=1; misses=0 else misses+=1 end
+			vote.refresh()
+			if not known and misses>=2 then
+				saveReport("a placa nao contou o voto")
+				return "A placa não contou o voto; parei para não resetar à toa."
+			end
+			if round<vote.goal then
+				previous=char
+				vote.status="Resetando"; vote.refresh()
+				for attempt=1,3 do
+					if LocalPlayer.Character~=char or hum.Health<=0 then break end
+					local why=blocked(board,title,root)
+					if why then return why end
+					pcall(function() hum.Health=0 end)
+					pcall(function() hum:ChangeState(Enum.HumanoidStateType.Dead) end)
+					pcall(function() char:BreakJoints() end)
+					local limit=os.clock()+2.5
+					while on() and os.clock()<limit and LocalPlayer.Character==char and hum.Health>0 do task.wait(0.05) end
+					if not on() then return end
+					if attempt==3 and LocalPlayer.Character==char and hum.Health>0 then return "O servidor não aceitou o reset." end
+				end
+			end
+		end
+		return nil,true
+	end
+	function vote.stop(reason,complete)
+		if not vote.active then return end
+		vote.active=false; vote.serial+=1; Ext.mapVoting=nil
+		for _,shrink in pairs(vote.covers) do pcall(shrink.Destroy,shrink) end
+		table.clear(vote.covers)
+		vote.status=reason or (complete and "Votação concluída." or "Votação parada.")
+		if Destroyed then return end
+		if reason then pcall(toast,reason,C.Warn) elseif complete then pcall(toast,"Votação concluída.",A) end
+		vote.refresh()
+	end
+	function vote.start()
+		if vote.active then return end
+		local board=vote.choice and vote.boards[vote.choice]
+		local _,_,root=body()
+		local fling=Ext.mm2Sheriff or {}
+		local why
+		if not valid(board) then why="Escolha um dos mapas primeiro."
+		elseif not root then why="Aguarde o personagem renascer."
+		elseif fling.touchFling or fling.flingMurder or fling.flingSheriff or fling.flingHero or fling.flingAll or fling.flingTarget then why="Desligue o Fling ativo primeiro."
+		elseif blocked(board,board.title,root) then why="Só dá para votar no lobby. Volte para lá primeiro." end
+		if why then vote.goal=nil; vote.status=why; pcall(toast,why,C.Warn); vote.refresh(); return end
+		vote.active=true; vote.serial+=1; vote.done=0; vote.confirmed=0; vote.goal=vote.times; vote.first=board.count
+		vote.target=board
+		Ext.mapVoting=true -- o Auto Farm nao mexe no personagem enquanto isto valer
+		local serial=vote.serial
+		local before={}
+		pcall(eachCover,function(node) before[node]=true end)
+		G.spawn(function()
+			while vote.active and vote.serial==serial and not Destroyed do
+				pcall(eachCover,function(node)
+					if not before[node] and not vote.covers[node] then vote.covers[node]=make("UIScale",{Name="SillyVoteCover",Scale=0,Parent=node}) end
+				end)
+				RunService.RenderStepped:Wait()
+			end
+		end)
+		G.spawn(function()
+			local ok,reason,complete=pcall(run,board,serial)
+			if not ok then warn("[SillyHub / Map] "..tostring(reason)); reason="A votação falhou; tente de novo." end
+			if vote.serial==serial then vote.stop(reason,complete) end
+		end)
+	end
+
+	-- ---------- interface
+	local function label(parent,caption,size,color,bold,align)
+		return Ext.fitCaption(text({Text=caption,Font=bold and F.Bold or F.Semi,TextSize=size,TextColor3=color or C.Text,
+			TextXAlignment=align or Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd,Parent=parent}),9)
+	end
+	local function put(frame,x,y,w,h) frame.Position=UDim2.fromOffset(x,y); frame.Size=UDim2.fromOffset(w,h) end
+	local pick=Ext.card(mapPanel,1,1); pick.Name="MM2MapPick"
+	local pickTitle=label(pick,"Escolha o mapa",touch and 16 or 15,C.Text,true)
+	local pickHint=label(pick,"",12,C.Sub,false,Enum.TextXAlignment.Right)
+	local cells={}
+	for i=1,3 do
+		local edge=stroke(C.Stroke,1.5,0.3)
+		local button=make("TextButton",{Name="MapCard"..i,Text="",AutoButtonColor=false,BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=pick},{corner(14),edge})
+		local photo=make("ImageLabel",{BackgroundColor3=C.Surface:Lerp(A,0.08),BorderSizePixel=0,Image="",ScaleType=Enum.ScaleType.Crop,Parent=button},{corner(11)})
+		local holder=make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(34,34),BackgroundTransparency=1,Parent=photo})
+		if not Ext.icon(holder,"globe",34,C.Dim) then
+			local _,fg=Ext.drawIcon(holder,"globe",34)
+			for _,part in ipairs(fg) do part.BackgroundColor3=C.Dim end
+		end
+		make("TextLabel",{Text=tostring(i),Font=F.Bold,TextSize=15,TextColor3=C.Ink,BackgroundColor3=A,BorderSizePixel=0,Position=UDim2.fromOffset(6,6),Size=UDim2.fromOffset(26,26),Parent=photo},{corner(9)})
+		local name=label(button,"",touch and 15 or 14,C.Text,true,Enum.TextXAlignment.Center)
+		local kind=label(button,"",12,C.Sub,false,Enum.TextXAlignment.Center)
+		local count=label(photo,"",13,C.Text,true,Enum.TextXAlignment.Center)
+		count.BackgroundTransparency=0.15; count.BackgroundColor3=C.Bg; corner(9).Parent=count
+		count.AnchorPoint=Vector2.new(1,0); count.Position=UDim2.new(1,-6,0,6); count.Size=UDim2.fromOffset(74,26)
+		cells[i]={button=button,edge=edge,photo=photo,holder=holder,name=name,kind=kind,count=count}
+		button.Activated:Connect(function()
+			if vote.active then pcall(toast,"Pare a votação para trocar de mapa.",C.Warn); return end
+			if not valid(vote.boards[i]) then return end
+			vote.choice=i; vote.goal=nil; vote.status=""; vote.refresh()
+		end)
+	end
+	local amount=Ext.card(mapPanel,2,1); amount.Name="MM2MapAmount"
+	local amountTitle=label(amount,"Quantas vezes votar",touch and 16 or 15,C.Text,true)
+	local amountHolder=make("Frame",{BackgroundTransparency=1,Parent=amount})
+	Ext.slider(amountHolder,{hideLabel=true,min=1,max=tune.max,step=1,value=vote.times,scroller=G.Bodies[G.TI.murder],visibilityRoot=mapPanel,onChange=function(v)
+		vote.times=v; vote.refresh()
+	end},A).SetActive(true)
+	local action=Ext.card(mapPanel,3,1); action.Name="MM2MapAction"
+	local actionTitle=label(action,"",touch and 16 or 15,C.Text,true)
+	local actionStatus=label(action,"",12,C.Sub,false)
+	local rail=make("Frame",{BackgroundColor3=C.Surface2,BorderSizePixel=0,ClipsDescendants=true,Parent=action},{corner("full")})
+	local fill=make("Frame",{BackgroundColor3=A,BorderSizePixel=0,Size=UDim2.fromScale(0,1),Parent=rail},{corner("full")})
+	local go=Button(action,{text="Votar",accent=A,style="tinted",size=UDim2.fromOffset(1,44),textSize=15,radius=12})
+	go.Activated:Connect(function() if vote.active then vote.stop() else vote.start() end end)
+
+	function vote.refresh()
+		if Destroyed then return end
+		local ready=#vote.boards>0
+		pickHint.Text=T(ready and "Fotos e votos lidos das placas do lobby." or vote.scanned and "Placas não encontradas. Elas aparecem no lobby." or "Procurando as placas de votação...")
+		for i,cell in ipairs(cells) do
+			local board=vote.boards[i]
+			local chosen=board~=nil and vote.choice==i
+			local image=board and board.image
+			cell.photo.Image=image and image.id or ""
+			cell.photo.ImageRectOffset=image and image.offset or Vector2.zero
+			cell.photo.ImageRectSize=image and image.size or Vector2.zero
+			cell.holder.Visible=not image
+			cell.name.Text=board and board.title or T("Mapa").." "..i
+			cell.kind.Text=board and board.title and T(kindOf[mapKey(board.title)] or "") or ""
+			cell.count.Text=board and T("Votos")..": "..board.count or ""
+			cell.count.Visible=board~=nil
+			cell.button.BackgroundColor3=chosen and C.Surface2:Lerp(A,0.22) or C.Surface2
+			cell.edge.Color=chosen and A or C.Stroke; cell.edge.Transparency=chosen and 0 or 0.3
+			cell.edge.Thickness=chosen and 2.5 or 1.5
+		end
+		local target=vote.active and vote.target or vote.choice and vote.boards[vote.choice]
+		actionTitle.Text=target and (target.title or T("Mapa").." "..tostring(vote.choice)) or T("Nenhum mapa escolhido")
+		local status=T(vote.status)
+		if vote.active then
+			status=status.." "..math.min(vote.done+(vote.status=="Votando" and 1 or 0),vote.goal).."/"..vote.goal.." · "..T("Votos")..": "..vote.first.." → "..vote.target.count
+		elseif vote.goal then
+			status=status.." "..T("Confirmados")..": "..vote.confirmed.."/"..vote.goal
+		elseif status=="" then
+			status=target and T("Votos")..": "..target.count or T("Toque em uma das fotos acima.")
+		end
+		actionStatus.Text=status
+		fill.Size=UDim2.fromScale(vote.goal and math.clamp(vote.done/vote.goal,0,1) or 0,1)
+		local style=vote.active and "danger" or target and "filled" or "tinted"
+		local caption=vote.active and T("Parar") or T("Votar").." "..vote.times.."x"
+		if go.style~=style then go.SetStyle(style,caption) else go.inst.Text=caption end
+	end
+	local lastWidth
+	local function layout()
+		if Destroyed then return end
+		local w=math.floor(mapPanel.AbsoluteSize.X/math.max(0.01,G.FitScale.Scale)+0.5)-8
+		if w<=0 or w==lastWidth then return end
+		lastWidth=w
+		local gap,pad=10,12
+		local inner=w-2*pad
+		local cell=math.floor((inner-2*gap)/3)
+		local photoH=math.clamp(math.floor((cell-12)*0.62),58,touch and 116 or 210)
+		local cellH=photoH+54
+		local titleW=math.floor(inner*0.42)
+		put(pickTitle,pad,9,titleW,22); put(pickHint,pad+titleW,9,inner-titleW,22)
+		for i,c in ipairs(cells) do
+			put(c.button,pad+(i-1)*(cell+gap),40,cell,cellH)
+			put(c.photo,6,6,cell-12,photoH)
+			put(c.name,6,photoH+10,cell-12,20); put(c.kind,6,photoH+31,cell-12,16)
+		end
+		local pickH=40+cellH+pad
+		put(pick,4,4,w,pickH)
+		local wide=w>=560
+		local left=wide and math.floor((w-gap)/2) or w
+		local right=wide and w-gap-left or w
+		local sliderH=touch and 60 or 50
+		local lowH=touch and 122 or 130
+		local y=4+pickH+gap
+		local amountH=wide and lowH or 46+sliderH
+		put(amount,4,y,left,amountH)
+		put(amountTitle,pad,9,left-2*pad,22); put(amountHolder,pad,wide and 44 or 36,left-2*pad,sliderH)
+		local ax,ay=wide and 4+left+gap or 4,wide and y or y+amountH+gap
+		put(action,ax,ay,right,lowH)
+		put(actionTitle,pad,9,right-2*pad,22); put(actionStatus,pad,32,right-2*pad,18); put(rail,pad,54,right-2*pad,6)
+		put(go.inst,pad,lowH-55,right-2*pad,44)
+		mapPanel.Size=UDim2.new(1,-2,0,ay+lowH+8)
+	end
+	track(mapPanel:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout))
+	track(G.FitScale:GetPropertyChangedSignal("Scale"):Connect(layout))
+
+	-- Le as placas so com a aba aberta; durante a votacao quem le e o proprio ciclo.
+	local nextScan,empty=0,0
+	local function poll()
+		if vote.active or not G.isOpen or G.CurrentTab~=G.TI.murder then return end
+		local intact=#vote.boards>0
+		for _,board in ipairs(vote.boards) do intact=intact and valid(board) end
+		if intact then
+			for i,board in ipairs(vote.boards) do
+				local title=board.title
+				readBoard(board)
+				-- Votacao nova: a escolha antiga era de outro mapa.
+				if vote.choice==i and title~=board.title then vote.choice=nil; vote.goal=nil; vote.status="" end
+			end
+		elseif os.clock()>=nextScan then
+			nextScan=os.clock()+tune.scan
+			vote.choice=nil; vote.goal=nil; vote.status=""
+			vote.boards={}
+			vote.boards=scan()
+			vote.scanned=true
+			empty=#vote.boards==0 and empty+1 or 0
+			if empty==4 then saveReport("nenhuma placa reconhecida") end
+		end
+	end
+	local watching=false
+	local function watch()
+		if watching or not mapPanel.Visible then return end
+		watching=true
+		G.spawn(function()
+			while mapPanel.Visible and not Destroyed do
+				local ok,err=pcall(poll)
+				if not ok and not vote.warned then vote.warned=true; warn("[SillyHub / Map] "..tostring(err)) end
+				vote.refresh()
+				task.wait(0.5)
+			end
+			watching=false
+		end)
+	end
+	track(mapPanel:GetPropertyChangedSignal("Visible"):Connect(watch))
+	Ext.mm2MapDestroy=function() vote.stop(); Ext.mm2MapDestroy=nil end
+	layout(); vote.refresh(); watch()
+end
+end
+
 G.onFirstVisit("murder", function()
 	local tab, body = TABS[G.TI.murder], G.Bodies[G.TI.murder]
 	if not G.IsMM2 then
@@ -34879,6 +35420,7 @@ G.onFirstVisit("murder", function()
 	local farmPanel=make("Frame",{Name="MM2FarmCards",LayoutOrder=1,Size=UDim2.new(1,-2,0,1),BackgroundTransparency=1,ClipsDescendants=false,Visible=false,Parent=body})
 	local flingPanel=make("Frame",{Name="MM2FlingCards",LayoutOrder=1,Size=UDim2.new(1,-2,0,1),BackgroundTransparency=1,ClipsDescendants=false,Visible=false,Parent=body})
 	local skinPanel=make("Frame",{Name="MM2WeaponSkinCards",LayoutOrder=1,Size=UDim2.new(1,-2,0,1),BackgroundTransparency=1,ClipsDescendants=false,Visible=false,Parent=body})
+	local mapPanel=make("Frame",{Name="MM2MapCards",LayoutOrder=1,Size=UDim2.new(1,-2,0,1),BackgroundTransparency=1,ClipsDescendants=false,Visible=false,Parent=body})
 	local sheriffToolName = "Gun"
 	local sheriffButton, sheriffButtonStroke, sheriffButtonGlow, sheriffButtonIcon
 	local movementPanels = Ext.buildMovement(body, A, (function()
@@ -34910,6 +35452,7 @@ G.onFirstVisit("murder", function()
 		local ch=plr.Character
 		return (ch and ch:FindFirstChild(name)) and true or false
 	end
+	Ext.mm2HasTool=hasToolNamed
 	local function refreshShotData()
 		if not (shotUtil.remote and shotUtil.remote.Parent) then
 			local rs=game:GetService("ReplicatedStorage")
@@ -35366,7 +35909,7 @@ G.onFirstVisit("murder", function()
 	end
 	local nav
 	nav=Ext.subBar({
-		items={{id="esp",name="ESP",glyph="eye",pic="eye"},{id="movement",name="Movement",glyph="move",pic="move"},{id="sheriff",name="Combat",glyph="revolver",pic="revolver"},{id="farm",name="Farm",glyph="farm",pic="farm"},{id="fling",name="Fling",glyph="move",pic="fling_vortex"},{id="weaponSkin",name="Skin Changer",glyph="card",pic="skin_hanger"}},
+		items={{id="esp",name="ESP",glyph="eye",pic="eye"},{id="movement",name="Movement",glyph="move",pic="move"},{id="sheriff",name="Combat",glyph="revolver",pic="revolver"},{id="farm",name="Farm",glyph="farm",pic="farm"},{id="fling",name="Fling",glyph="move",pic="fling_vortex"},{id="weaponSkin",name="Skin Changer",glyph="card",pic="skin_hanger"},{id="map",name="MAP",glyph="globe",pic="globe"}},
 		height=G.universalBarH,
 		equalWidth=120,
 		labelStart=44,labeledIconX=22,accent=A,parent=page,
@@ -35382,6 +35925,10 @@ G.onFirstVisit("murder", function()
 			farmPanel.Visible = k == 4
 			flingPanel.Visible = k == 5
 			skinPanel.Visible = k == 6
+			mapPanel.Visible = k == 7
+			if k == 7 and not Ext.mapVote then
+				G.buildUI(G.TI.murder,mapPanel,function() Ext.buildMM2MapVote(mapPanel,A,Ext.mm2HasTool) end)
+			end
 			body.ScrollingEnabled=true
 			if k == 6 then
 				if not Ext.mm2WeaponSkinOpen and not G.skinPageFailed then
@@ -37581,6 +38128,7 @@ G.onFirstVisit("murder", function()
 			return true
 		end
 		function farm.step()
+			if Ext.mapVoting then return end
 			local now=os.clock()
 			local currentChar=LocalPlayer.Character
 			local currentHum=currentChar and currentChar:FindFirstChildOfClass("Humanoid")
@@ -37811,7 +38359,7 @@ G.onFirstVisit("murder", function()
 				{"farmSnowOnly","Snowcoins only","Coleta somente moedas classificadas como Snowcoin."},
 				{"farmGingerbread","Gingerbread Farm (evento)","Inclui moedas Gingerbread (CoinID/nome com Ginger), quando identificáveis."},
 				{"farmGingerOnly","Gingerbread only","Coleta somente moedas classificadas como Gingerbread."},
-				{"farmAvoidMurder","Avoid Murderer","Evita moedas e rotas a até 65 studs do Murderer; foge quando ele chega perto."},
+				{"farmAvoidMurder","Avoid Murderer","Segue coletando longe do Murderer: escolhe moedas que ele não alcança antes de você."},
 				{"farmPickGun","Pick Up Gun","Busca a GunDrop durante a coleta; tentativa por contato."},
 				{"farmShootFull","Shoot Murderer on full bag","Sheriff: com a bolsa cheia, atira de longe e volta. Depois de abater o Murderer, segue vivo."},
 				{"farmKillAll","Kill All on full bag","Murderer: elimina todos com a Knife ao completar a bolsa e segue vivo na partida, sem Reset/Voltar."},
@@ -38999,6 +39547,7 @@ G.onFirstVisit("murder", function()
 	G.releaseAuxiliary = function(clean)
 		if Ext.mm2WeaponSkinDestroy then clean(Ext.mm2WeaponSkinDestroy) end
 		if Ext.mm2FlingDestroy then clean(Ext.mm2FlingDestroy) end
+		if Ext.mm2MapDestroy then clean(Ext.mm2MapDestroy) end
 		if Ext.mm2FarmDestroy then clean(Ext.mm2FarmDestroy) end
 		if Ext.mm2Destroy then clean(Ext.mm2Destroy) end
 		clean(espFolder.Destroy, espFolder)
