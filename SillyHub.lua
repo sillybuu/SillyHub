@@ -29027,13 +29027,13 @@ function G.mm2PredictionValue(value,default,minimum,maximum)
 end
 
 function G.mm2SheriffPreferences(source)
-	local out={shootMurder=false,shootPrediction=false,shootPredictionAmount=100,shootPredictionExtra=35,shootPredictionOwn=0,shootPredictionPing=100,shootPredictionVertical=100,knifePrediction=false,knifePredictionAmount=100,knifePredictionExtra=35,knifePredictionOwn=0,knifePredictionPing=100,knifePredictionVertical=100,silentPrediction=false,silentPredictionAmount=100,silentPredictionExtra=35,silentPredictionOwn=0,silentPredictionPing=100,silentPredictionVertical=100,silentAim=false,silentKnife=false,autoGetGun=false,autoFarm=false,touchFling=false,farmMode="fast",farmSpeed=22,farmUnderSpeed=22,farmTeleportPause=1.5,farmSnowcoin=true,farmSnowOnly=false,farmGingerbread=true,farmGingerOnly=false,farmAvoidMurder=false,farmAutoRejoin=false,farmPickGun=false,farmShootFull=false,farmKillAll=false,farmReset=false,buttonPos=nil}
+	local out={shootMurder=false,shootPrediction=false,shootPredictionAmount=100,shootPredictionExtra=35,shootPredictionOwn=0,shootPredictionPing=100,shootPredictionVertical=100,knifePrediction=false,knifePredictionAmount=100,knifePredictionExtra=35,knifePredictionOwn=0,knifePredictionPing=100,knifePredictionVertical=100,silentPrediction=false,silentPredictionAmount=100,silentPredictionExtra=35,silentPredictionOwn=0,silentPredictionPing=100,silentPredictionVertical=100,silentAim=false,silentKnife=false,autoGetGun=false,autoFarm=false,touchFling=false,farmMode="fast",farmSpeed=22,farmUnderSpeed=22,farmTeleportPause=2,farmSnowcoin=true,farmSnowOnly=false,farmGingerbread=true,farmGingerOnly=false,farmAvoidMurder=false,farmAutoRejoin=false,farmPickGun=false,farmShootFull=false,farmKillAll=false,farmReset=false,buttonPos=nil}
 	if type(source)~="table" then return out end
 	-- Cada modo do farm guarda o proprio valor: Fast e Under Map em studs/s (10-26), Teleport em segundos de pausa.
 	if source.farmMode=="teleport" or source.farmMode=="under" then out.farmMode=source.farmMode end
 	out.farmSpeed=math.floor(G.mm2PredictionValue(source.farmSpeed,22,10,26)+0.5)
 	out.farmUnderSpeed=math.floor(G.mm2PredictionValue(source.farmUnderSpeed,22,10,26)+0.5)
-	out.farmTeleportPause=G.mm2PredictionValue(source.farmTeleportPause,1.5,0.5,5)
+	out.farmTeleportPause=G.mm2PredictionValue(source.farmTeleportPause,2,0.5,3)
 	for _,key in ipairs({"farmSnowcoin","farmGingerbread"}) do out[key]=source[key]~=false end
 	for _,key in ipairs({"farmSnowOnly","farmGingerOnly","farmAvoidMurder","farmAutoRejoin","farmPickGun","farmShootFull","farmKillAll"}) do out[key]=source[key]==true end
 	out.farmReset=source.farmReset==true
@@ -29125,7 +29125,7 @@ local function writeSave(forceRuntimeSnapshot, runtimeOnly)
 			farmMode = Ext.mm2Sheriff.farmMode,
 			farmSpeed = G.mm2PredictionValue(Ext.mm2Sheriff.farmSpeed,22,10,26),
 			farmUnderSpeed = G.mm2PredictionValue(Ext.mm2Sheriff.farmUnderSpeed,22,10,26),
-			farmTeleportPause = G.mm2PredictionValue(Ext.mm2Sheriff.farmTeleportPause,1.5,0.5,5),
+			farmTeleportPause = G.mm2PredictionValue(Ext.mm2Sheriff.farmTeleportPause,2,0.5,3),
 			farmSnowcoin = Ext.mm2Sheriff.farmSnowcoin~=false,
 			farmSnowOnly = Ext.mm2Sheriff.farmSnowOnly==true,
 			farmGingerbread = Ext.mm2Sheriff.farmGingerbread~=false,
@@ -36016,7 +36016,7 @@ G.onFirstVisit("murder", function()
 
 		sheriffState.farmSpeed=clampSpeed(sheriffState.farmSpeed)
 		sheriffState.farmUnderSpeed=clampSpeed(sheriffState.farmUnderSpeed)
-		sheriffState.farmTeleportPause=G.mm2PredictionValue(sheriffState.farmTeleportPause,1.5,0.5,5)
+		sheriffState.farmTeleportPause=G.mm2PredictionValue(sheriffState.farmTeleportPause,2,0.5,3)
 		if sheriffState.farmMode~="teleport" and sheriffState.farmMode~="under" then sheriffState.farmMode="fast" end
 		sheriffState.farmSnowcoin=sheriffState.farmSnowcoin~=false
 		sheriffState.farmGingerbread=sheriffState.farmGingerbread~=false
@@ -36393,6 +36393,30 @@ G.onFirstVisit("murder", function()
 			end)
 			farm.lastPos=tp.root.Position
 		end
+		-- Comeco gradual: as cinco primeiras viagens de cada partida pausam mais, caindo ate o valor do
+		-- slider. Valores escolhidos pelo teste do usuario (alto -> 1,5 s sem kick), nao medidos no jogo.
+		-- near*: moedas vizinhas aproveitadas na mesma viagem (studs), ate nearExtra alem da principal.
+		farm.tpTune={warmup={3,2.2,1.5,0.9,0.4},warmupMax=4.5,nearRadius=15,nearHeight=6,nearExtra=2,hopSpeed=70}
+		function farm.scheduleTrip(tp)
+			local target=sheriffState.farmTeleportPause
+			local pause=math.min(farm.tpTune.warmupMax,target+(farm.tpTune.warmup[tp.trips+1] or 0))
+			farm.tpTrips,farm.tpPause=tp.trips,pause
+			farm.nextAt=os.clock()+pause
+		end
+		function farm.nearCoin(container,pos,now)
+			local nearest,distance
+			for _,coin in ipairs(container:GetChildren()) do
+				local visited=farm.visited[coin]
+				local part=not (type(visited)=="number" and now<visited) and farm.coinPart(coin)
+				if part and farm.coinAllowed(coin,false) then
+					local delta=part.Position-pos
+					local d=delta.Magnitude
+					if d<=farm.tpTune.nearRadius and math.abs(delta.Y)<=farm.tpTune.nearHeight and (not distance or d<distance)
+						and farm.murderRouteClear(pos,part.Position,now) then nearest,distance=coin,d end
+				end
+			end
+			return nearest
+		end
 		function farm.armTeleport(char,hum,root,container)
 			local rest=farm.lobbyCFrame()
 			if not rest then
@@ -36402,14 +36426,14 @@ G.onFirstVisit("murder", function()
 					pcall(toast,"Farm Teleport: spawn do lobby não encontrado; descansando no ponto atual.",C.Warn)
 				end
 			end
-			farm.tp={char=char,hum=hum,root=root,container=container,origin=root.CFrame,rest=rest,last=root.Position}
+			farm.tp={char=char,hum=hum,root=root,container=container,origin=root.CFrame,rest=rest,last=root.Position,trips=0}
 			pcall(function()
 				root.CFrame=rest
 				root.AssemblyLinearVelocity=Vector3.zero
 				root.AssemblyAngularVelocity=Vector3.zero
 			end)
 			farm.lastPos=root.Position
-			farm.nextAt=os.clock()+sheriffState.farmTeleportPause
+			farm.scheduleTrip(farm.tp)
 		end
 		-- Seis falhas seguidas = o servidor nao esta creditando (ou a partida ja acabou): espera a proxima.
 		function farm.teleportFailed()
@@ -36423,32 +36447,49 @@ G.onFirstVisit("murder", function()
 		function farm.teleportCoin(char,hum,root,part,coin)
 			local tp=farm.tp
 			if not tp or root.Anchored then return end
-			local target=part.Position
-			local got=false
+			local pos=part.Position
+			local taken=0
 			farm.busy=true
 			farm.enableNoclip(char)
 			guardStates(hum)
-			pcall(function()
-				local deadline,lastTouch=os.clock()+0.8,-math.huge
+			-- Encosta numa moeda e espera o jogo consumi-la. A primeira e direta; as vizinhas, deslizando.
+			local function collect(item,limit)
+				local deadline,lastTouch=os.clock()+limit,-math.huge
+				local last=os.clock()
 				while farm.tp==tp and not Destroyed and sheriffState.autoFarm and os.clock()<deadline do
-					if LocalPlayer.Character~=char or not root.Parent or hum.Health<=0 then break end
-					local visible=farm.coinPart(coin)
-					if not visible then got=true; break end
+					if LocalPlayer.Character~=char or not root.Parent or hum.Health<=0 then return false end
+					local visible=farm.coinPart(item)
+					if not visible then return true end
 					local now=os.clock()
-					if not farm.murderRouteClear(target,target,now) then break end
-					root.CFrame=CFrame.new(visible.Position)*tp.origin.Rotation
+					if not farm.murderRouteClear(pos,visible.Position,now) then return false end
+					local delta=visible.Position-pos
+					local distance,hop=delta.Magnitude,farm.tpTune.hopSpeed*math.min(now-last,0.1)
+					last=now
+					pos=distance<=hop and visible.Position or pos+delta/distance*hop
+					root.CFrame=CFrame.new(pos)*tp.origin.Rotation
 					root.AssemblyLinearVelocity=Vector3.zero
 					root.AssemblyAngularVelocity=Vector3.zero
-					if now-lastTouch>=0.08 and type(firetouchinterest)=="function" then
+					if distance<=hop+1 and now-lastTouch>=0.08 and type(firetouchinterest)=="function" then
 						lastTouch=now
 						pcall(function() firetouchinterest(root,visible,0); firetouchinterest(root,visible,1) end)
 					end
 					RunService.Heartbeat:Wait()
 				end
+				return farm.bagFull==true and farm.coinPart(item)==nil -- a moeda que encheu a bolsa tambem conta
+			end
+			pcall(function()
+				local item=coin
+				while item do
+					local got=collect(item,taken==0 and 0.8 or 0.6)
+					farm.visited[item]=os.clock()+(got and 1 or 8)
+					if not got then break end
+					taken=taken+1
+					farm.sessionCoins=(farm.sessionCoins or 0)+1
+					if taken>farm.tpTune.nearExtra or farm.tp~=tp then break end
+					item=farm.nearCoin(tp.container,pos,os.clock())
+				end
 			end)
 			farm.busy=false
-			farm.visited[coin]=os.clock()+(got and 1 or 8)
-			if got then farm.sessionCoins=(farm.sessionCoins or 0)+1 end
 			-- Modo trocado, farm desligado ou morte no meio da viagem: quem encerrou ja cuidou da posicao.
 			if farm.tp~=tp then return end
 			if LocalPlayer.Character==char and root.Parent then
@@ -36460,9 +36501,10 @@ G.onFirstVisit("murder", function()
 				farm.lastPos=root.Position
 			end
 			stopNoclip(); restoreStates()
-			tp.last=target
-			farm.nextAt=os.clock()+sheriffState.farmTeleportPause
-			if got then farm.tpFails=0
+			tp.last=pos
+			tp.trips=tp.trips+1
+			farm.scheduleTrip(tp)
+			if taken>0 then farm.tpFails=0
 			else farm.teleportFailed() end
 		end
 		function farm.resetBag()
@@ -37547,8 +37589,36 @@ G.onFirstVisit("murder", function()
 			if part and farm.tp then farm.teleportCoin(char,hum,root,part,nearest)
 			elseif part then farm.beginMotion(char,hum,root,part.Position,nearest,"coin",now) end
 		end
+		-- Guarda em arquivo o que o farm fazia quando a conexao caiu, para comparar pausas com dados reais.
+		farm.kickFile="SillyOptimizer/farm_last_kick.txt"
+		function farm.recordKick()
+			if farm.kickSaved or not sheriffState.autoFarm or not Env.writefile then return end
+			local ok,message=pcall(function() return GuiService:GetErrorMessage() end)
+			if not ok or type(message)~="string" or message=="" then return end
+			farm.kickSaved=true
+			local mode=farm.modeSpec()
+			local line=string.format("%s | %d s na partida",mode.label,math.floor(os.clock()-(farm.roundSince or os.clock())))
+			if mode.id=="teleport" then
+				line=line..string.format(" | viagem %d | pausa %.1f s (slider %.1f)",(farm.tpTrips or 0)+1,farm.tpPause or 0,sheriffState.farmTeleportPause)
+			else
+				line=line..string.format(" | %d studs/s",sheriffState[mode.key])
+			end
+			if Env.makefolder then pcall(Env.makefolder,"SillyOptimizer") end
+			pcall(Env.writefile,farm.kickFile,line.."\n"..message)
+		end
+		-- Mostra uma vez, na execucao seguinte. O arquivo fica salvo ate a proxima queda.
+		function farm.showLastKick()
+			if farm.kickShown or not (Env.isfile and Env.readfile and Env.writefile) then return end
+			farm.kickShown=true
+			local ok,data=pcall(function() return Env.isfile(farm.kickFile) and Env.readfile(farm.kickFile) end)
+			if not ok or type(data)~="string" or data:sub(1,1)=="#" then return end
+			pcall(Env.writefile,farm.kickFile,"#"..data)
+			pcall(toast,"Última queda: "..(data:match("^[^\n]+") or data),C.Warn)
+			warn("[SillyHub / Farm] Última queda: "..data)
+		end
 		function farm.start()
 			if farm.worker or Destroyed then return end
+			farm.showLastKick()
 			sheriffState.farmSpeed=clampSpeed(sheriffState.farmSpeed)
 			farm.serial=farm.serial+1
 			local serial=farm.serial
@@ -37576,6 +37646,7 @@ G.onFirstVisit("murder", function()
 					farm.bindDeath(char)
 				end)
 				farm.bindDeath(LocalPlayer.Character)
+				pcall(function() farm.connect(GuiService.ErrorMessageChanged,farm.recordKick) end)
 				local lastWarn=-math.huge
 				while not Destroyed and sheriffState.autoFarm and farm.serial==serial do
 					local ok,err=xpcall(farm.step,debug.traceback)
@@ -37603,7 +37674,7 @@ G.onFirstVisit("murder", function()
 		-- Um seletor e um unico slider: ao trocar de modo, o slider passa a controlar o valor daquele modo.
 		farm.modes={
 			{id="fast",label="Fast",key="farmSpeed",title="Fast Speed (studs/s)",min=10,max=26,step=1},
-			{id="teleport",label="Teleport",key="farmTeleportPause",title="Pausa no lobby (segundos)",min=0.5,max=5,step=0.1},
+			{id="teleport",label="Teleport",key="farmTeleportPause",title="Pausa no lobby (segundos)",min=0.5,max=3,step=0.1},
 			{id="under",label="Under Map",key="farmUnderSpeed",title="Under Map Speed (studs/s)",min=10,max=26,step=1},
 		}
 		function farm.modeSpec()
