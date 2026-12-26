@@ -1990,6 +1990,9 @@ ICON_DATA.studio_hd10_shaders4 = {116366,116231,true,"4#H8w}y&n$q*gj*!o$*!Qg!!(!
 	end
 	-- Sons curtos da interface. Volume: 1 mudo, 2 baixo, 3 medio, 4 alto.
 	local soundData={
+		["npc-dancar"]={5370,5370,false,"U6Yp6!&!!!!!!!!!.>IVyA#!!!Z|1+(=Gx+OEri/Sc[!!!!!:-/1!!!!!!Qgt4!!!!!!EIIx1c<=#!!!!!!!!!!!]4S^s4!!!!RtZ!%#+Z#~#~#~#~#~#~#~#~JWbg3It(kph*!!!!pPel-5xIrSWD'#5!!!jr%!!!uWxiz:o3IzX0[K}b@SWD$t]*kgHP(G|bmX7i35:O}oF=ZDYX^R=QQ)!!&!!!73p!@3ZZ>A'!P8!!iCe;ih.l8V%?7Q%/ZW.:z>.<FAWWPDk3Lid*qDCSH3cid*qDCSZZ>A'!P8!!|ZwgP[q=BX^J;Qs(,k=4!GDhc0#'_*Kx|.ldc/MJ[06=.u=u:VZZ>A'!#O!!HPrTr>Y%d-f[Z*W9{Q831QzT-J#'c0YtNZU?c%|8Fjl*gU}mO6n/~[2K0Tj>X%iZBcw)><=R@37dgWDM<msf?6>u1Y^JXl?6>ue#W&&1!!B!!!IPjTX3v$Z-nPrTNDp<Y0p#R-_'xTy!!!*!n$!!!!D07)[R@i#EjmtF=7_YS><^vy_R@:Y]!@#_9KfevBLag@tGKzx%}PQhTC[Iod&wQK.g<D/3V*<&0QWh=s=x0{W|<Nq8^9i%#O&!:ZejetK?n0X&eR&;;#@42_!!4$!!$!_.BUc;CtkUGGd4[]AnnFjc0qeEsbIAc'xTy!!!*!n$!!!!!!<4=X/=W]=n/GV4=X/=W]=n/GV4uVJkeEsbIAe1sVJkeEsbIAe1sVJkeEsbIAe1sVJkeEsbIA9O=QQ)!!+!P8#T#j#tx>L0&,'TQ$_F@@#!F&!!&!?;W1mV-l(uRJB62,+T&;R.c3rW#=S]@-o-t#!!2!['!!!!!!(0w+~S!;Q[4yM^|<>a_@qvIzLXrBJa#@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@y!W&&1!!2!!!zu$X{noQ|*5QIP7E7!9-!!#O?>:&S!W&&1!!n$!!xhQUz9Bm/YYJ!,QA=m'?VJ0hj[1u3JgRCl?6>u1YVJki>6>uA);Fb*$XIo1YvURZ,?&FaA^JXl.iA'JX%GWl?6:u+KwI<h>6>uu;VyI^vi1u1Y|#6=R[1WRX^J,.F5!?^BJHXl?6>u1Y^JXl?6m]1S^lKll5>u1YIw@aF5eB1Y^J#k4v5uLP^JXl?6>u1Y^JXl?6y8^9i%!!2!P8'3zD|dxOyuR[yh((6nv<BPJTYWZFjTH9FTL6Y;R^KPg?O=.<y8^9i%!!B!!!Z-nPrTr>Y%d-f[5)G9{Q831QBV=J8>k0,/>^SE{kOAKkyW!ctVa6BFm_RKu'OD>&1]0iBX,B[_pcxz1YUJMc*nyAhG)]:V%?.<69[b,!P8!!d!m*,PjTF9I;I01Q>V=JS=k0q#@42_!!['!!$!!!4L=7&[RmjutJJ66,-T';&t$y.R,:([R>jFVcGGQ74[#o6w%WZkZHAdtBKa0{O|<NzisB0bIAe1sVJkeEsbIAe1sVI<?m__$!['!!P8v$Z-nPrTr>,<H3zt-YoJ@>f!W&&1!!G##O!!!!yS~:#t2J*6r.LUf;t[-nbLE7dYUm;0/)=X{?Dab@vH$*UX;=[]>?2vPVupaE;dKpxHFW(q<N0gWr=x0{W|<N0gVC2'@42_!!l!!!;U[;j.FUdj#t9Ue;59[b,!1E!!B!P8_soI!6n.JUfjs[4ybL0:Q]:n/vN)y!W&&1!!G##O!!!!!!P8U]K?v0C)eR&;R.J(zW0:x^_@4HYKferBJafosvIKferBJafosvIKferBJafosvIKferBJa5*_F@@#!W#!!R.:U[;n.FUc;Ct2JHP7E7!@j!!d!#OYhl-*U9Ae1=X1l*uk(OR8:S]|?A1&$1+*@!!n$!!#!!!!!#Ocj4]BJ:6z.RUN<9]=?V^k?|^|?#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@=X/=V/?m__&!W3!!lZj*,Pl'X*|h:rBPpP,,sc*DX3P0?6%A{Q83!v0+<POU<Jmi,,]J$,S3HjiWosf*Q._9f8(jWSZ0C'@411$!U%!!7SxI{Ql->u'/)VRlr;m/&U^J&n-<O0t11i~<.<v0H3]Jc?{;L/(/nV2py>@S=b7!!!Ug#!n$zPE9[bD!|Z!!xhQ-oP9)%?Tl@3h[:V6?)'Q0<u)Y=J)'H61^d*oJk'J0Wt>VF?Xl69R$*Y;P+'S%!!d!>!#Oz@00o-+(9-r!EI2JrLN4*[jjU/wyVRvB.[c@w[%4@G<:#_q=!_o?upP:~^.BV]E4?Rs?EXV>!1h4Rk{?7dxl]0,5#_IK|^-q6H%**fRH0g;n4H_?upC=Harq'2vo(qEKdU0l^^.)#_4:|^>nPG<5#_VH,[b@>^PVyR!@sbGA)a:Kcv020[eoNGYKp^[E)_go*arVO|jB7d&@f_(AJk@Nfe<s*a]5^?upC=JasBd10{cvoS?d(-9X:nW/^?PG<:#_~?UHp?}p(20[!@!_rV-XnB'_JpJabVG|4:|^Y>!1r)#_eEobSC$14o,S!@?dGA]x*Kcv_H/8EdqB]I9Ksv[E*g'@7w^dW|7Qde:DNFWc^X&@fe!ojaTof+%F,g~D!_|z:k|P/_IAma0{tw:;!_eo2kxP+_IAma)pl19NC<beChrq=F=xl3.R<s;a/BP3MdmdO|rV|i4kHFLn.G,dx^9Kc]e@<IMdq|EKTS|^QC$1!u:K?|dHT9neWrV>#_u@Jk<N7dzD{w]5?wjV|p#QCdC,;d2]~swf~sco(2CeW|jp_HLN]9>vJ&!!,$>!#OKWi3E9[bD!Ms&!,$'6BiM-'?i'/9,<V-(]AS69=u'/MJP(.<[%$/-@B&Y3J/nWvU@>aA20t1=P6V&<fG%]scMoxDEGIbKP9).<~%)]9];).?!S1(+Pwkr;fi}[*VzV&<DG.Y9V)'%?u$R^u[3Az>9_eWEE,TP6/0,/0iUUqA30u_;V_*{>~R}_>o})hGP0|1:VP@%?r<V^uc5A812$nWfUykz;10t1+VhnA3N0WZIV''z>-<}_u[aW?6%vY-4K,T6<<R0/@iD>iAl;Ab+Vy)iD{_R^.o#?yA-<IbJVQoyAMH$aUKnTG9$GiZQclnUGGGEb,VKoz>ASM0bi})UJ!Ss4:V})6<91N^'dP@%BY_d^.onnUG$Spccizp_GWlx1bi|VxD!S<e7d&*UJ4xY-oP&nO9$GV^.onnhD40u_v[0p&<~REbNo})_GP0}_(]5A%?,H$a8d5A>?]R#2/o@VhD}_b7vc%WrAY_D3-uMogG|_j7si;A!!t2L$!!Ug*V&)xT]#[''!['{9/6O0j'#E*TR(|h1Y']&T69aFN);P>>qA>u_Z@idl69DGIb(]})_GU0R^biyA!!.>L$!!Ug]FVD8#Cm__&!80!!73t$H3_FGS_Di'f*(],,{9]R76O07VpDW=c3{t|.(]sk?6P0d-*V8V-?v$(/)]z!!!t!)!9-~4;?vR=Z=QF:#OJ!!!G3?S83M#jW#KR(.9N0y.{IlTX6/kQ^/i]*c><R0/b:Zl$?,<A00i,n{3t0H3lV$!uaf5!!X$s'bF@@$!],!!Z*']eW^J:$83<u1Y/4G;76>u1YpDsk?6>u_*qDXl?6{t1Y^Jm'Y3>u1YKP?m?6S$Z-LPXl?6v$Z-_JXl69v$6Y^Jk'7900!!j07#!!kC=:<6[:U?^9V(P8@!!!d*WtU-:V*<H300M0e>AS69j;OV;P#?%?9_0,*V8VyAu$(/dcb*09P0R^Pi+?z>ASH3DQ&nqACS;6tcd*MJWlR^biyA^JP!Qg%P%!OKO+^bJ%F(I9[b4!+y!!G#I0bid*X9yQH3&j0,r>ASH3=u_*qDuk?6+]d*MJXlP3zt1Y^J*TH3=u1Y^JCS?6>u1YMJXl?6>uiW^JXl?6'j1Y^JXl?6#!.>r+!!2!C0<l}2LZ1+XV!!z&!!w9F6Xl?6>uaq-9|_tcOoyAI.0^tcOoyAhGx^tcOoyAhG}_hcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyA~%]T<1>!a}%p'+WU1c{Sjd=Q//#O7#!!G3skG6_u4,@41k.9v$Z-LP=Q{8P0[Z:V8V'9O0R^u[:V%?R$(/KV8V%?hv'/dc<VyA!SBYu[|V%?gG|1>Pe?%?hGEb'dk'%?EG}_Pid*.<gG}_bid*X9j;y_tcd*_GT0t1tcd*qDCS(/)]})qDCSIb(]})zACSH3~VjnhDBSo4?o|!QgI$)!{-!5;Qu.m_O[32o-<%9-F!P8m'MJXl?6?uY-t>AS?6>uU-LPm'Q0zt1Y^Jm'79ei-Y^Jm'79v$Z-qDXl.9v$Z-LPZl?6u$Z-LPm'79>u0,LPm'79v$6Y;Pm'79v$Z-LPXl69v$Z-LPm'H6v$Z-LPm'799%V-LPm'79v$Z-LPm'79v$Z-LPR(79v$Z-LPm'799%Z-LPm'79w$$/LPm'7900Z-]PP(79v$Z-:V@>&<w$Z-LP>>?9:%%]!!jrx&!!+OKZDE9k.D,=%Q)!A411#!F&!!BZ?o@r^GC[(,JVXB[-Wt'/AW.</6_FL3&?*<a>ojeW%?L(W<UQrThnAmc06E<0dcT(}-,036ci4TS!!!n$$!'#oTb#*0%)j8(!L$G;5)#Oi)Gm>sD!Aj_-l#.0iWZJ[==!9-wQ9Q&.vRA(A>GZCi;#M1QOV{#OdFJ.7*:Oz***+SJKY-r$69-A>!Z8GIr(fhGLXYa+e#B)kne!!!!!!!$!;'!!bb:-!('F!,exf$=9[3CU^We#G!!!!!!!*!K'!!e;]'#R$4#TBLC#^-n*b;o<sO4!!!!!!!!!!!3OG#!!!!!!&!!!['zr?FWX$!fOP!!!!!!!;G'?9_!!!!22Cy,X4?2<C-MZDVaE7v4SX6/VEa|h<Hhq1|Dat-2x;zEJ&.Ed^&Ly!Q|vEFYV6o^pjQ>CH|W'LX*73in_}IRxeyl}qvq7_PxSfwLN&m9ehor}S%H{Ld2Z.3[&.!(aA'#6O@p6j|B'[*4>T^w[mUISP>)+rc+%b}4h.m=nPgN8hrtw5o'Baz|iVD=d#eUv9B8vNr0tSs(PrYP{soExJTv$-EFE+!+laUBA2q<qMyPUZaeG)}6k[k@9Y5>PHp+b8i(nUr&Gr=6zG?8A+i4g+KM_e{2/V55psS]?@MpX0{wq>r[xB8Du0fP8j*GliQo'+6Uc#x@}wI!!?#MObD!4w!!!m+yjeK+wG?cJh}$xqzsk=xzvYpelhh,Zjl*T=H'2IX-0pu51GlP_Jaxn3Cfkg_Zfgez|RFd!jrFkNp~c>)+/uBTL6U1#b2X^RDxnD3?UlT6!FLg7=&6*hi#!MPJ8*!Pj>u2*Wr]PHV~}ruQk$xTI,?]E]m]W6%j,wr*L^^Vq't4,I|QU@U;B7rOzzMT|9B_}Ut?t%HUA_fRq,a(}Ymwy65BYv<+!^;IIR({-A}zNthXm$bkc#N<64BajQ_[G1p%i8g%Z%|[rf}G*ojM]!GCkGT'=r{t31e^%eY{}D&~p$^D{|(93e^)JDiCCGAN8D'h9j]JTz]fzsOX='j.!0|@ap<bS4+aM,H+pb}cI'0oN^w:AvSsBkp7Z][s<8v|AdWVu&^Ld8rpoW4@JVMcGgdme-liwVAAa-dU9X55-vq@j0v<N5X#}v.<DB,)!Z:?NYI>47)18'kbD!!qf5i{8fY=+yfWb~@^BY[n+bIEs!R:V&n2BGzp(}VCfHfH5%}:}{)}}Er9:v&<p@{|}xNS3rV:G[c/{>l;/Bl1|UdJ:DlyXyVb65C^FQsjph2O/OkJLko5p>Hf,CeJcTG9*'hb9XeQsuP(_p$l.RitujclhJlOeq38xQfz0-}$=Occ6oi4S^t1,D!RYDm:&xVGa&NmPO%BFwA%V&f/7PfI<F')qcq[}[d*w-,|1GV$KhaEOW,2@$!;qZ|0Ma?N]CD1DED>!#OX>0{2;B*b3%!>f2.f,1wcg^0Mz];qV8@wjv7Y{2@5,[Y^NBy$Ug,4To3[&LXGA2OTb%#,(]gNj!b^r7zj2uE17d{Tm7n*!o.vd]xHkCL&JUv=&PiV+WNydImOUm,D-7AIc{$%+M:{*w/B,S$bAQt@9+Ht=C1V,M@hO$JXI5*2Ol$EI/qmE71P8m+t%0vXRhm7.xDd0aE'ZwI/}3+}FKB$;]IuHGWMni?I01!YMchlyX6H#h&r<upC'9-J6<0LU6!iCAh9NGfc2OosOgM}^@IF+eDh//OGDMr=!jAH&c=eff&[8^,V!44SuQuZVO36GJkAbOyDt<IQ8rOf/BWB#+P.!Ra4wa+g|!!nai(f]4'nv-{O!IE_<G]$!YAB}IF6T:HLXkV^y}?h=!!Q;QmN##|I-!-<Z!!h|1gwm^q'9[RJh~FZ}U>d9*],LOe>/[^RFIfA^T#tWO{+8j}FD3.tW:WZKJeebJm&)c5u>Oz#~e;)!!!!!!!4v5hPO&!!!!!!!W}:B(!!!#OT=#!mab|MFAP3OmH$oOvQ!u-jOhRP8&V(0#!#OfYo;35GJ{Kbb~VDIc[})!!!!2n'UlG8{4+ZdHRl_!HU[3)[}~]2?9Q(!a#~)!!1EpoAC6-NWAq<#/mC5#OA!!!!!!!!!!!!!!!"},
+		["npc-entrar"]={6014,6014,false,"U6Yp6!&!!!!!!!!!EIWy-R!!!!/mzD(VGx+OEri/Sc[!!!!!:-/1!!!!!!Qgt4!!!!!!EIIx1c<=#!!!!!!!!!!!}i7g90!!!!__hsf$+Z#~#~#~#~#~#~#~#~JWbg3It(kph*!!!!pPel-5xIrSWD'#5!!!jr%!!!uWxiz:o3IzX0[K}b@SWD$t]*kgHP(G|bmX7i35:O}oF=ZDYX^R=QQ)!!&!!!73p!@3ZZ>A'!P8!!iCe;ih.l8V%?7Q%/ZW.:z>.<FAWWPDk3Lid*qDCSH3cid*qDCSZZ>A'!P8!!|ZwgP[q=BX^J;Qs(,k=4!GDhc0#'_*Kx|.ldc/MJ[06=.u=u:VZZ>A'!#O!!HPrTr>Y%d-f[Z*W9{Q831QzT-J#'c0YtNZU?c%|8Fjl*gU}mO6n/~[2K0Tj>X%iZBcw)><=R@37dgWDM<msf?6>u1Y^JXl?6>ue#W&&1!!B!!!IPjTX3v$Z-nPrTNDp<Y0p#R-_'xTy!!!*!n$!!!!D07)[R@i#EjmtF=7_YS><^vy_R@:Y]!@#_9KfevBLag@tGKzx%}PQhTC[Iod&wQK.g<D/3V*<&0QWh=s=x0{W|<Nq8^9i%#O&!:ZejetK?n0X&eR&;;#@42_!!4$!!$!_.BUc;CtkUGGd4[]AnnFjc0qeEsbIAc'xTy!!!*!n$!!!!!!<4=X/=W]=n/GV4=X/=W]=n/GV4uVJkeEsbIAe1sVJkeEsbIAe1sVJkeEsbIAe1sVJkeEsbIA9O=QQ)!!+!P8#T#j#tx>L0&,'TQ$_F@@#!F&!!&!?;W1mV-l(uRJB62,+T&;R.c3rW#=S]@-o-t#!!2!['!!!!!!(0w+~S!;Q[4yM^|<>a_@qvIzLXrBJa#@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@y!W&&1!!2!!!zu$X{noQ|*5QIP7E7!9-!!#O?>:&S!W&&1!!n$!!xhQUz9Bm/YYJ!,QA=m'?VJ0hj[1u3JgRCl?6>u1YVJki>6>uA);Fb*$XIo1YvURZ,?&FaA^JXl.iA'JX%GWl?6:u+KwI<h>6>uu;VyI^vi1u1Y|#6=R[1WRX^J,.F5!?^BJHXl?6>u1Y^JXl?6m]1S^lKll5>u1YIw@aF5eB1Y^J#k4v5uLP^JXl?6>u1Y^JXl?6y8^9i%!!2!P8'3zD|dxOyuR[yh((6nv<BPJTYWZFjTH9FTL6Y;R^KPg?O=.<y8^9i%!!B!!!Z-nPrTr>Y%d-f[5)G9{Q831QBV=J8>k0,/>^SE{kOAKkyW!ctVa6BFm_RKu'OD>&1]0iBX,B[_pcxz1YUJMc*nyAhG)]:V%?.<69[b,!P8!!d!m*,PjTF9I;I01Q>V=JS=k0q#@42_!!['!!$!!!4L=7&[RmjutJJ66,-T';&t$y.R,:([R>jFVcGGQ74[#o6w%WZkZHAdtBKa0{O|<NzisB0bIAe1sVJkeEsbIAe1sVI<?m__$!['!!P8v$Z-nPrTr>,<H3zt-YoJ@>f!W&&1!!G##O!!!!yS~:#t2J*6r.LUf;t[-nbLE7dYUm;0/)=X{?Dab@vH$*UX;=[]>?2vPVupaE;dKpxHFW(q<N0gWr=x0{W|<N0gVC2'@42_!!l!!!;U[;j.FUdj#t9Ue;59[b,!1E!!B!P8_soI!6n.JUfjs[4ybL0:Q]:n/vN)y!W&&1!!G##O!!!!!!P8U]K?v0C)eR&;R.J(zW0:x^_@4HYKferBJafosvIKferBJafosvIKferBJafosvIKferBJa5*_F@@#!W#!!R.:U[;n.FUc;Ct2JHP7E7!@j!!d!#OYhl-*U9Ae1=X1l*uk(OR8:S]|?A1&$1+*@!!n$!!#!!!!!#Ocj4]BJ:6z.RUN<9]=?V^k?|^|?#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@=X/=V/?m__&!W3!!lZj*,Pl'X*|h:rBPpP,,sc*DX3P0?6%A{Q83!v0+<POU<Jmi,,]J$,S3HjiWosf*Q._9f8(jWSZ0C'@411$!U%!!7SxI{Ql->u'/)VRlr;m/&U^J&n-<O0t11i~<.<v0H3]Jc?{;L/(/nV2py>@S=b7!!!Ug#!n$zPE9[bD!|Z!!xhQ-oP9)%?Tl@3h[:V6?)'Q0<u)Y=J)'H61^d*oJk'J0Wt>VF?Xl69R$*Y;P+'S%!!d!>!#Oz@00o-+(9-r!EI2JrLN4*[jjU/wyVRvB.[c@w[%4@G<:#_q=!_o?upP:~^.BV]E4?Rs?EXV>!1h4Rk{?7dxl]0,5#_IK|^-q6H%**fRH0g;n4H_?upC=Harq'2vo(qEKdU0l^^.)#_4:|^>nPG<5#_VH,[b@>^PVyR!@sbGA)a:Kcv020[eoNGYKp^[E)_go*arVO|jB7d&@f_(AJk@Nfe<s*a]5^?upC=JasBd10{cvoS?d(-9X:nW/^?PG<:#_~?UHp?}p(20[!@!_rV-XnB'_JpJabVG|4:|^Y>!1r)#_eEobSC$14o,S!@?dGA]x*Kcv_H/8EdqB]I9Ksv[E*g'@7w^dW|7Qde:DNFWc^X&@fe!ojaTof+%F,g~D!_|z:k|P/_IAma0{tw:;!_eo2kxP+_IAma)pl19NC<beChrq=F=xl3.R<s;a/BP3MdmdO|rV|i4kHFLn.G,dx^9Kc]e@<IMdq|EKTS|^QC$1!u:K?|dHT9neWrV>#_u@Jk<N7dzD{w]5?wjV|p#QCdC,;d2]~swf~sco(2CeW|jp_HLN]9>vJ&!!,$>!#OKWi3E9[bD!Ms&!,$'6BiM-'?i'/9,<V-(]AS69=u'/MJP(.<[%$/-@B&Y3J/nWvU@>aA20t1=P6V&<fG%]scMoxDEGIbKP9).<~%)]9];).?!S1(+Pwkr;fi}[*VzV&<DG.Y9V)'%?u$R^u[3Az>9_eWEE,TP6/0,/0iUUqA30u_;V_*{>~R}_>o})hGP0|1:VP@%?r<V^uc5A812$nWfUykz;10t1+VhnA3N0WZIV''z>-<}_u[aW?6%vY-4K,T6<<R0/@iD>iAl;Ab+Vy)iD{_R^.o#?yA-<IbJVQoyAMH$aUKnTG9$GiZQclnUGGGEb,VKoz>ASM0bi})UJ!Ss4:V})6<91N^'dP@%BY_d^.onnUG$Spccizp_GWlx1bi|VxD!S<e7d&*UJ4xY-oP&nO9$GV^.onnhD40u_v[0p&<~REbNo})_GP0}_(]5A%?,H$a8d5A>?]R#2/o@VhD}_b7vc%WrAY_D3-uMogG|_j7si;A!!t2L$!!Ug*V&)xT]#[''!['{9/6O0j'#E*TR(|h1Y']&T69aFN);P>>qA>u_Z@idl69DGIb(]})_GU0R^biyA!!.>L$!!Ug]FVD8#Cm__&!80!!73t$H3_FGS_Di'f*(],,{9]R76O07VpDW=c3{t|.(]sk?6P0d-*V8V-?v$(/)]z!!!t!)!9-~4;?vR=Z=QF:#OJ!!!G3?S83M#jW#KR(.9N0y.{IlTX6/kQ^/i]*c><R0/b:Zl$?,<A00i,n{3t0H3lV$!uaf5!!X$s'bF@@$!],!!Z*']eW^J:$83<u1Y/4G;76>u1YpDsk?6>u_*qDXl?6{t1Y^Jm'Y3>u1YKP?m?6S$Z-LPXl?6v$Z-_JXl69v$6Y^Jk'7900!!j07#!!kC=:<6[:U?^9V(P8@!!!d*WtU-:V*<H300M0e>AS69j;OV;P#?%?9_0,*V8VyAu$(/dcb*09P0R^Pi+?z>ASH3DQ&nqACS;6tcd*MJWlR^biyA^JP!Qg%P%!OKO+^bJ%F(I9[b4!+y!!G#I0bid*X9yQH3&j0,r>ASH3=u_*qDuk?6+]d*MJXlP3zt1Y^J*TH3=u1Y^JCS?6>u1YMJXl?6>uiW^JXl?6'j1Y^JXl?6#!.>r+!!2!C0<l}2LZ1+XV!!z&!!w9F6Xl?6>uaq-9|_tcOoyAI.0^tcOoyAhGx^tcOoyAhG}_hcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyA~%]T<1>!a}%p'+WU1c{Sjd=Q//#O7#!!G3skG6_u4,@41k.9v$Z-LP=Q{8P0[Z:V8V'9O0R^u[:V%?R$(/KV8V%?hv'/dc<VyA!SBYu[|V%?gG|1>Pe?%?hGEb'dk'%?EG}_Pid*.<gG}_bid*X9j;y_tcd*_GT0t1tcd*qDCS(/)]})qDCSIb(]})zACSH3~VjnhDBSo4?o|!QgI$)!{-!5;Qu.m_O[32o-<%9-F!P8m'MJXl?6?uY-t>AS?6>uU-LPm'Q0zt1Y^Jm'79ei-Y^Jm'79v$Z-qDXl.9v$Z-LPZl?6u$Z-LPm'79>u0,LPm'79v$6Y;Pm'79v$Z-LPXl69v$Z-LPm'H6v$Z-LPm'799%V-LPm'79v$Z-LPm'79v$Z-LPR(79v$Z-LPm'799%Z-LPm'79w$$/LPm'7900Z-]PP(79v$Z-:V@>&<w$Z-LP>>?9:%%]!!jrx&!!+OKZDE9k.D,=%Q)!A411#!F&!!BZ?o@r^GC[(,JVXB[-Wt'/AW.</6_FL3&?*<a>ojeW%?L(W<UQrThnAmc06E<0dcT(}-,036ci4TS!!!n$$!'#oTb#*0%)j8(!L$G;5)#Oi)Gm>sD!Aj_-l#.0iWZJ[==!9-wQ9Q&.vRA(A>GZCi;#M1QOV{#OdFJ.7*:Oz***+SJKY-r$69-A>!Z8GIr(fhGLXYa+e#B)kne!!!!!!!$!;'!!bb:-!('F!,exf$=9[3CU^We#G!!!!!!!*!K'!!e;]'#R$4#TBLC#^-n*b;o<sO4!!!!!!!!!!!3OG#!!!!!!&!!!['zr?FWX$!PKe!!!!!!!ySKN$U!!!!Zli9c5P>Dhl^~=qO]^K)143oM@?*kB^3-)%o[@yv%6,uQo[c+*DY||4/i6Q6UyIQAxr|oKT{2S<p^dJv7rRuZy5IdawS6MEFK6O@/H671q[zFoU}&Io|RSBy)2+bcgggq]B1]W2H!tvxDg-3LjIz.g,Cc|=^rpL{T38;x(]{On~l6o?ryo=@O(I|>B6g2j0-e}uD)j!GYInc>UE(_CA]XGEv.S>>.vQg8_3L1B?fnkh||77bQxKs7pA3yh4fvRahkCp)%F6;NC{q>}&JVkPtvcgMe]J|&71f&|C!W+w|YxbxuW'pE??!~&#O2bm0RJNUMU+#!!@Lq6B)2YT69v>qy,Oo+sblvcfG+NALrKZGGb&l+JIXvQeh?Cx6/}wj4A,()+KFF]^&s{yp,vxsky?>1cNB>v*|>WU0muSrNP8ZDK$,bJd@4x/vHa8W2*+Cvo^km%=j(ry&iP%+%,WD@,Z@PFd&ZkMX1>]d0dZh$*ZjO17oy/s_C>z@FQ6SX..c7PcgtZ$!wIyV#[07&?T!KW'==&2x]'a#myQcL!(!R)k<~Qnkj^XW&tI6jy;PVQ4f|ruMm/a9U].,Q6:;C?:n1hCL't70Da2YxB#(jz&*B#(J=fkQ9Gjj&K3Vaq%'7O>zinBFuxk_TWQV}/L#<Xypjfi_70rH9x#*nB=_oeT(veJfyPd]<,LUkw5/[K=0f(@5Kr[cACgVDr03b<v^>?d-%Q>{u>@-|Q{MJc|)~&N00(XsIE_KJs4#6h]|M<k8kK]hNgC%$(zS2,ZX@6w>-*RDx:Go'*{ip=mYC@Q!RRDB4!b(/=;ZRZb&h:2o!5@APx=S4rm5R.!^viDWc90MlFT8$Rj=>D<DJ_94}F[YpCL*k{CyBA(I3<RCkG1aQ|6[3ZA<3Bdy=b^z'>/z0MxTiv&EWcA!|lu1G|,:8l>E9xDG(}o&5+o;8gXQ)JFRQz$6_L4l&C<sp6%|D|b2Byy/B<ZrPg-{uT&EVVbM?uw6'r:<$egnE63Zs0F|OX2W]]wL*#I^>XS+r!3$eNs7_JvM?M~=.FWtStn:b1,jyeUZjaGX>m2U>79C&o|XHy?t7gId3k!f/N,>&ek]:mZY~}W5Y|Hv4-~AB*KcW-Spfrg[F?[)KxE{kRJX@CZ>>a'-3*50PnOdlu>hi7;Ln|Yv;f$xNFEeO8QLobz)XC$M$mPp^<%x8rR3$%Uja!jLxVlN(&TEYrk79Z&J8:FS,^jr3$N&4,-=!4U!!!fH&^*y$%UZCvIJHM3cHYbqNYh{~@2uyY48.ZN,q5cI=)&+x}[Tu.YL!sHVp/A2Fb^8lc*y|yC1KW.zz]#!!!xRg}7gMnW2y{z]<Ow]Jdha/31yxx<ouQjz0fMOw(vL{;33^ODsZZteX;L>~dXMpf+7?#jr%4B<FrfFUaY>@U;{]-hOEr%!!!4LPr<#P8_'H(?hY](D!![CNBj607844!!!;HFP$!!!!!eq.=#!!!P&sM%v1&9,]&ci<O-ExSR16!!!#Olo,8xhj&fe=7[+xp-a.np#pURD'8GXWyObrnPCh6FP(}tYu,_;RB%^J]LG<H~'!V>?glniVNB#]2KP;/]un9aJPj^0WZ$;iJ{vv]+Np621Pg,-d'fSl?0*b+3Pq<6']0*<>/XBVZ&tcO{8ee=Ut$B!1gbx1eMNxw8|[p^3)h@!!!QgvD-!o1}RFF?3%!ku^l+!8|v$!!<4;cp!!!s%H?&d:1KcAHL(e=]:>lFeN0!!!!!!:2T2%QR@^Rap9h'zrJ(4Zxt=.2=dL^mK$EUR1@dxaRxLv;Inl=[jsbtK,gI[/+R4:|#g[Vl,l16Z8dk,X8fA3497)&.;:I*[QkdSq$AZ=Q(c|)6:x<a-e+=5}V^w)<HsLW,gzw%.mAA3L3=Cq@{?.*/h_*/f^L'5~ADk&kSSb|E0/mtfBs[<Ad8a:40Xi!%B/QS&!!M1my-Il=b3%!W)|62@rt^y0<,Fd@4|zB!!+7-g%!uXPXi2flY|7WtRv2iC%Sz]lIC/Nqyt@XZ^F*5XPADnZ_rpJ6qV;E67kcRYfo.uHX=;?'(npM#wWMsEQkTd.qNTXS+3}/#ui(CnCUxoCkG%5=sS4YhxMuv@ww4g?u}.FV>3ZhpQvU@Gyn#<U/%CAT_4?]TaTSIl{Sv^&|1OYx]b:qK?e-N:y_obAu'Q@E3rQ@=#-uB<Z|bhl7}w]Igz>;ip'Tb-?a[gFpN!vy;-p%,q')%!&Vi-OZvOyQ.nCQ42G@d<~Ai$1^y^5ROV0u&S:)48fnTm]f.CS=gwesW#5n$%b_j;'t[FE>yG>#9-Op[fVr|d*Grl9<f(uN*'_lD%8R5nwAs6co{di&K/VJ<{ZIh7bvC#.npOC!R9zg{fHENFbr3^i377d{a-_N^rkPk#z*[]+!v@B}V[DP,!?@}3P8d'BzRE2!!!0XUafQ/IxjP{_7^[Hsr}92}qB^+UiZvCzr&CidE*&'YjugB,cw8G@9#!R2{k(f{B)!#OP|@g[!(rtGHB8%CqB,<N-!!!!!!!"},
+		["npc-perto"]={5308,5308,false,"U6Yp6!&!!!!!!!!!KWyuE*#!!!~vy'O}Gx+OEri/Sc[!!!!!:-/1!!!!!!Qgt4!!!!!!EIIx1c<=#!!!!!!!!!!!A%#gF3!!!!yeWWh$+Z#~#~#~#~#~#~#~#~JWbg3It(kph*!!!!pPel-5xIrSWD'#5!!!jr%!!!uWxiz:o3IzX0[K}b@SWD$t]*kgHP(G|bmX7i35:O}oF=ZDYX^R=QQ)!!&!!!73p!@3ZZ>A'!P8!!iCe;ih.l8V%?7Q%/ZW.:z>.<FAWWPDk3Lid*qDCSH3cid*qDCSZZ>A'!P8!!|ZwgP[q=BX^J;Qs(,k=4!GDhc0#'_*Kx|.ldc/MJ[06=.u=u:VZZ>A'!#O!!HPrTr>Y%d-f[Z*W9{Q831QzT-J#'c0YtNZU?c%|8Fjl*gU}mO6n/~[2K0Tj>X%iZBcw)><=R@37dgWDM<msf?6>u1Y^JXl?6>ue#W&&1!!B!!!IPjTX3v$Z-nPrTNDp<Y0p#R-_'xTy!!!*!n$!!!!D07)[R@i#EjmtF=7_YS><^vy_R@:Y]!@#_9KfevBLag@tGKzx%}PQhTC[Iod&wQK.g<D/3V*<&0QWh=s=x0{W|<Nq8^9i%#O&!:ZejetK?n0X&eR&;;#@42_!!4$!!$!_.BUc;CtkUGGd4[]AnnFjc0qeEsbIAc'xTy!!!*!n$!!!!!!<4=X/=W]=n/GV4=X/=W]=n/GV4uVJkeEsbIAe1sVJkeEsbIAe1sVJkeEsbIAe1sVJkeEsbIA9O=QQ)!!+!P8#T#j#tx>L0&,'TQ$_F@@#!F&!!&!?;W1mV-l(uRJB62,+T&;R.c3rW#=S]@-o-t#!!2!['!!!!!!(0w+~S!;Q[4yM^|<>a_@qvIzLXrBJa#@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@y!W&&1!!2!!!zu$X{noQ|*5QIP7E7!9-!!#O?>:&S!W&&1!!n$!!xhQUz9Bm/YYJ!,QA=m'?VJ0hj[1u3JgRCl?6>u1YVJki>6>uA);Fb*$XIo1YvURZ,?&FaA^JXl.iA'JX%GWl?6:u+KwI<h>6>uu;VyI^vi1u1Y|#6=R[1WRX^J,.F5!?^BJHXl?6>u1Y^JXl?6m]1S^lKll5>u1YIw@aF5eB1Y^J#k4v5uLP^JXl?6>u1Y^JXl?6y8^9i%!!2!P8'3zD|dxOyuR[yh((6nv<BPJTYWZFjTH9FTL6Y;R^KPg?O=.<y8^9i%!!B!!!Z-nPrTr>Y%d-f[5)G9{Q831QBV=J8>k0,/>^SE{kOAKkyW!ctVa6BFm_RKu'OD>&1]0iBX,B[_pcxz1YUJMc*nyAhG)]:V%?.<69[b,!P8!!d!m*,PjTF9I;I01Q>V=JS=k0q#@42_!!['!!$!!!4L=7&[RmjutJJ66,-T';&t$y.R,:([R>jFVcGGQ74[#o6w%WZkZHAdtBKa0{O|<NzisB0bIAe1sVJkeEsbIAe1sVI<?m__$!['!!P8v$Z-nPrTr>,<H3zt-YoJ@>f!W&&1!!G##O!!!!yS~:#t2J*6r.LUf;t[-nbLE7dYUm;0/)=X{?Dab@vH$*UX;=[]>?2vPVupaE;dKpxHFW(q<N0gWr=x0{W|<N0gVC2'@42_!!l!!!;U[;j.FUdj#t9Ue;59[b,!1E!!B!P8_soI!6n.JUfjs[4ybL0:Q]:n/vN)y!W&&1!!G##O!!!!!!P8U]K?v0C)eR&;R.J(zW0:x^_@4HYKferBJafosvIKferBJafosvIKferBJafosvIKferBJa5*_F@@#!W#!!R.:U[;n.FUc;Ct2JHP7E7!@j!!d!#OYhl-*U9Ae1=X1l*uk(OR8:S]|?A1&$1+*@!!n$!!#!!!!!#Ocj4]BJ:6z.RUN<9]=?V^k?|^|?#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@=X/=V/?m__&!W3!!lZj*,Pl'X*|h:rBPpP,,sc*DX3P0?6%A{Q83!v0+<POU<Jmi,,]J$,S3HjiWosf*Q._9f8(jWSZ0C'@411$!U%!!7SxI{Ql->u'/)VRlr;m/&U^J&n-<O0t11i~<.<v0H3]Jc?{;L/(/nV2py>@S=b7!!!Ug#!n$zPE9[bD!|Z!!xhQ-oP9)%?Tl@3h[:V6?)'Q0<u)Y=J)'H61^d*oJk'J0Wt>VF?Xl69R$*Y;P+'S%!!d!>!#Oz@00o-+(9-r!EI2JrLN4*[jjU/wyVRvB.[c@w[%4@G<:#_q=!_o?upP:~^.BV]E4?Rs?EXV>!1h4Rk{?7dxl]0,5#_IK|^-q6H%**fRH0g;n4H_?upC=Harq'2vo(qEKdU0l^^.)#_4:|^>nPG<5#_VH,[b@>^PVyR!@sbGA)a:Kcv020[eoNGYKp^[E)_go*arVO|jB7d&@f_(AJk@Nfe<s*a]5^?upC=JasBd10{cvoS?d(-9X:nW/^?PG<:#_~?UHp?}p(20[!@!_rV-XnB'_JpJabVG|4:|^Y>!1r)#_eEobSC$14o,S!@?dGA]x*Kcv_H/8EdqB]I9Ksv[E*g'@7w^dW|7Qde:DNFWc^X&@fe!ojaTof+%F,g~D!_|z:k|P/_IAma0{tw:;!_eo2kxP+_IAma)pl19NC<beChrq=F=xl3.R<s;a/BP3MdmdO|rV|i4kHFLn.G,dx^9Kc]e@<IMdq|EKTS|^QC$1!u:K?|dHT9neWrV>#_u@Jk<N7dzD{w]5?wjV|p#QCdC,;d2]~swf~sco(2CeW|jp_HLN]9>vJ&!!,$>!#OKWi3E9[bD!Ms&!,$'6BiM-'?i'/9,<V-(]AS69=u'/MJP(.<[%$/-@B&Y3J/nWvU@>aA20t1=P6V&<fG%]scMoxDEGIbKP9).<~%)]9];).?!S1(+Pwkr;fi}[*VzV&<DG.Y9V)'%?u$R^u[3Az>9_eWEE,TP6/0,/0iUUqA30u_;V_*{>~R}_>o})hGP0|1:VP@%?r<V^uc5A812$nWfUykz;10t1+VhnA3N0WZIV''z>-<}_u[aW?6%vY-4K,T6<<R0/@iD>iAl;Ab+Vy)iD{_R^.o#?yA-<IbJVQoyAMH$aUKnTG9$GiZQclnUGGGEb,VKoz>ASM0bi})UJ!Ss4:V})6<91N^'dP@%BY_d^.onnUG$Spccizp_GWlx1bi|VxD!S<e7d&*UJ4xY-oP&nO9$GV^.onnhD40u_v[0p&<~REbNo})_GP0}_(]5A%?,H$a8d5A>?]R#2/o@VhD}_b7vc%WrAY_D3-uMogG|_j7si;A!!t2L$!!Ug*V&)xT]#[''!['{9/6O0j'#E*TR(|h1Y']&T69aFN);P>>qA>u_Z@idl69DGIb(]})_GU0R^biyA!!.>L$!!Ug]FVD8#Cm__&!80!!73t$H3_FGS_Di'f*(],,{9]R76O07VpDW=c3{t|.(]sk?6P0d-*V8V-?v$(/)]z!!!t!)!9-~4;?vR=Z=QF:#OJ!!!G3?S83M#jW#KR(.9N0y.{IlTX6/kQ^/i]*c><R0/b:Zl$?,<A00i,n{3t0H3lV$!uaf5!!X$s'bF@@$!],!!Z*']eW^J:$83<u1Y/4G;76>u1YpDsk?6>u_*qDXl?6{t1Y^Jm'Y3>u1YKP?m?6S$Z-LPXl?6v$Z-_JXl69v$6Y^Jk'7900!!j07#!!kC=:<6[:U?^9V(P8@!!!d*WtU-:V*<H300M0e>AS69j;OV;P#?%?9_0,*V8VyAu$(/dcb*09P0R^Pi+?z>ASH3DQ&nqACS;6tcd*MJWlR^biyA^JP!Qg%P%!OKO+^bJ%F(I9[b4!+y!!G#I0bid*X9yQH3&j0,r>ASH3=u_*qDuk?6+]d*MJXlP3zt1Y^J*TH3=u1Y^JCS?6>u1YMJXl?6>uiW^JXl?6'j1Y^JXl?6#!.>r+!!2!C0<l}2LZ1+XV!!z&!!w9F6Xl?6>uaq-9|_tcOoyAI.0^tcOoyAhGx^tcOoyAhG}_hcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyAhG}_tcOoyA~%]T<1>!a}%p'+WU1c{Sjd=Q//#O7#!!G3skG6_u4,@41k.9v$Z-LP=Q{8P0[Z:V8V'9O0R^u[:V%?R$(/KV8V%?hv'/dc<VyA!SBYu[|V%?gG|1>Pe?%?hGEb'dk'%?EG}_Pid*.<gG}_bid*X9j;y_tcd*_GT0t1tcd*qDCS(/)]})qDCSIb(]})zACSH3~VjnhDBSo4?o|!QgI$)!{-!5;Qu.m_O[32o-<%9-F!P8m'MJXl?6?uY-t>AS?6>uU-LPm'Q0zt1Y^Jm'79ei-Y^Jm'79v$Z-qDXl.9v$Z-LPZl?6u$Z-LPm'79>u0,LPm'79v$6Y;Pm'79v$Z-LPXl69v$Z-LPm'H6v$Z-LPm'799%V-LPm'79v$Z-LPm'79v$Z-LPR(79v$Z-LPm'799%Z-LPm'79w$$/LPm'7900Z-]PP(79v$Z-:V@>&<w$Z-LP>>?9:%%]!!jrx&!!+OKZDE9k.D,=%Q)!A411#!F&!!BZ?o@r^GC[(,JVXB[-Wt'/AW.</6_FL3&?*<a>ojeW%?L(W<UQrThnAmc06E<0dcT(}-,036ci4TS!!!n$$!'#oTb#*0%)j8(!L$G;5)#Oi)Gm>sD!Aj_-l#.0iWZJ[==!9-wQ9Q&.vRA(A>GZCi;#M1QOV{#OdFJ.7*:Oz***+SJKY-r$69-A>!Z8GIr(fhGLXYa+e#B)kne!!!!!!!$!;'!!bb:-!('F!,exf$=9[3CU^We#G!!!!!!!*!K'!!e;]'#R$4#TBLC#^-n*b;o<sO4!!!!!!!!!!!3OG#!!!!!!&!!!['zr?FWX$!N1F!!!!!!!b(!N>[!!!!{M1('sO>-nq%~2=3CRD:)<Wi_s{=0aml#!bf);<wgAE&a|,?+6Ghxas],B}f&c|fr{vMqt1lQv$xv@|xFc~E&mc|0,,mywUbe}%3ayLB&|_K_r%y}HAKkkJf@JP#c5mb.dM#hwjY]4j|0<;u0gpHn]_9N;CFm@G_?l(e!;:JSzzNuuq&0ZbM#~)H@/PMCrk2irtH'R{KrRmV3x*<K]1L%^Ofv5PYGoAd%rS&8Ks|TlRBMjvNz})t]hf*ku])}EMyEYslWh3q/$=}=$8iBND8=ObAioB1O&/m.'rZ|?kB,u^$[{NNH8gN|]#~oKw+EuN}U;;H'k'8<cA|w}5x^K'5338GJ3msgxQB7pyYr*ef8]aZaZ?/Mr,v88mE)+$!<nXV'2]k?RKxUuAUz]D%%7$%Yx5Sg.?)SS0/ECWt>BGTR('+E<Bv}]i|U<HlSQi;a?Oaz;M0L,8<Q)j,7+E]-3s,IhYWhC.w$B4xzGc:;pAyYX2Y4c#<uLrH:&CqOWwp/XOcX#t[:T@kV!x*P<)o,1c&P0Dzb_aQ4S&%[<7npj(B~]U!9({?P.X@qQ$EQl/!X*9cJ_@Bfi1vQM7C,=]obd1XCu'hx7baBjhILsQ*6!xJq05!iCitq[#Qx_gNU*&6q7,e)PKPtw%k&!z@JA>'!!i9O?c+i5R*8'z<!!)op4@!9-!i*/CD8Pamo8b#!!z1zs#!?}E1C:PxDlX9lt&g;dX+oR#&f)mS!54!JXvuAAx}E|!~Iifp6z/CTX#]t+R.^p;85ZVWn}g6%bNg<IP-b]VdL.c>>As<ir:Yn%QXzc(o@Z&?L1y)do^yDpJ/N]7Y05p?'f4(mnUk|n?fvq#dVe)asTCttoy|Ck.{FuB?bPp{Hk1/%JTY'8bUqE[f&nS&?z:B#4c*1-HMLYCg!pA)WM:c<aAxLc1x<}oN,qu*tSLw1dt]@$:<Z+~NHla%'s5@vll=W|D,QJ715uzeeN[T1}oz;NH}L+@gRM&a5MMy>g,zCxJvuH!!Aw93{|iru%<Z.Ssj;,dX?.[dyI!!%^t21(R!bH,:]^!l!!<&f5DC.-ySL{0ERnpN;I+a{pHY}|:Vg7Q|G<Q04Kx+YWLZ@lsfBk)7*+q54bA8)sFr>;I>Tt8NT{FHyi'|$Y;HaU@>yb>jQ3qK!7qc8|&e7/px<amyX7^pNEs3Zj)?n=oq{EA'&8vS%j8EK'9JESOCZ18nMXQ4nCU>}SP|wKtz2He8ZAIs^cblN4XcP{#J]D~LTnku^,i1g:R&z1N+#7=Dj6IL8aS,;{dbj.|/m!(rBsrglwnd/H/[Rs2Z)TZN-Qq,NWI!4ws#>U!Sg9SZ!!1]U?/L[RI/,];I:gd0dlpz$S83HVJ92o({<c:&^-[&aRttM]v7p:OS1ln51NWxy}W(3B2zQf1c]_pw_bW6i*]^B{WDf9gedTpOm%be^N.7>M*Hb(JZ3U[>Xre8Z%l*=YWauN0XT]X4%0MnZ0ZgD]J,-cSA]M4y{KJ!;a}.AFWt6!jB]-6&{Vjg,$DIzU86+qK,@-@-Fxb&Ex8|t$O+{%W(!!!!:ZfL{PCTpo&BbLOp@UmYK)8j0Eo=MJp2di&ZR4Z'diTMlzY'&LT)B|}a<3kA2XqMFe<XIJ}<U2rx0{N(!!!!!!!!!!!!"},
 		["abrir"]={5456,5456,false,"U6Yp6!&!!!!!!!!!@jPEIt#!!!jrUt]+Gx+OEri/Sc[!!!!!:-/1!!!!!!!!N2!!!!!!EIIx1c<=#!!!!!!!!!!!l|XKv7!!!!qSzTW%+Z#~#~#~#~#~#~#~#~'0bg3It(kph*!!!!pPel-5xIrSWD'#5!!!jr%!!!uWxiz:o3IzX0[K}b@SWD$t]*kgHP(G|bmX7i35:O}oF=ZDYX^R=QQ)!!&!!!73p!@3ZZ>A'!P8!!iCe;ih.l8V%?7Q%/ZW.:z>.<FAWWPDk3Lid*qDCSH3cid*qDCSZZ>A'!P8!!|ZwgP[q=BX^J;Qs(,k=4!GDhc0#'_*Kx|.ldc/MJ[06=.u=u:VZZ>A'!#O!!HPrTr>Y%d-f[Z*W9{Q831QzT-J#'c0YtNZU?c%|8Fjl*gU}mO6n/~[2K0Tj>X%iZBcw)><=R@37dgWDM<msf?6>u1Y^JXl?6>ue#W&&1!!B!!!IPjTX3v$Z-nPrTNDp<Y0p#R-_'xTy!!!*!n$!!!!D07)[R@i#EjmtF=7_YS><^vy_R@:Y]!@#_9KfevBLag@tGKzx%}PQhTC[Iod&wQK.g<D/3V*<&0QWh=s=x0{W|<Nq8^9i%#O&!:ZejetK?n0X&eR&;;#@42_!!4$!!$!_.BUc;CtkUGGd4[]AnnFjc0qeEsbIAc'xTy!!!*!n$!!!!!!<4=X/=W]=n/GV4=X/=W]=n/GV4uVJkeEsbIAe1sVJkeEsbIAe1sVJkeEsbIAe1sVJkeEsbIA9O=QQ)!!+!P8#T#j#tx>L0&,'TQ$_F@@#!F&!!&!?;W1mV-l(uRJB62,+T&;R.c3rW#=S]@-o-t#!!2!['!!!!!!(0w+~S!;Q[4yM^|<>a_@qvIzLXrBJa#@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@y!W&&1!!2!!!zu$X{noQ|*5QIP7E7!9-!!#O?>:&S!W&&1!!n$!!xhQUz9Bm/YYJ!,QA=m'?VJ0hj[1u3JgRCl?6>u1YVJki>6>uA);Fb*$XIo1YvURZ,?&FaA^JXl.iA'JX%GWl?6:u+KwI<h>6>uu;VyI^vi1u1Y|#6=R[1WRX^J,.F5!?^BJHXl?6>u1Y^JXl?6m]1S^lKll5>u1YIw@aF5eB1Y^J#k4v5uLP^JXl?6>u1Y^JXl?6y8^9i%!!2!P8'3zD|dxOyuR[yh((6nv<BPJTYWZFjTH9FTL6Y;R^KPg?O=.<y8^9i%!!B!!!Z-nPrTr>Y%d-f[5)G9{Q831QBV=J8>k0,/>^SE{kOAKkyW!ctVa6BFm_RKu'OD>&1]0iBX,B[_pcxz1YUJMc*nyAhG)]:V%?.<69[b,!P8!!d!m*,PjTF9I;I01Q>V=JS=k0q#@42_!!['!!$!!!4L=7&[RmjutJJ66,-T';&t$y.R,:([R>jFVcGGQ74[#o6w%WZkZHAdtBKa0{O|<NzisB0bIAe1sVJkeEsbIAe1sVI<?m__$!['!!P8v$Z-nPrTr>,<H3zt-YoJ@>f!W&&1!!G##O!!!!yS~:#t2J*6r.LUf;t[-nbLE7dYUm;0/)=X{?Dab@vH$*UX;=[]>?2vPVupaE;dKpxHFW(q<N0gWr=x0{W|<N0gVC2'@42_!!l!!!;U[;j.FUdj#t9Ue;59[b,!1E!!B!P8_soI!6n.JUfjs[4ybL0:Q]:n/vN)y!W&&1!!G##O!!!!!!P8U]K?v0C)eR&;R.J(zW0:x^_@4HYKferBJafosvIKferBJafosvIKferBJafosvIKferBJa5*_F@@#!W#!!R.:U[;n.FUc;Ct2JHP7E7!@j!!d!#OYhl-*U9Ae1=X1l*uk(OR8:S]|?A1&$1+*@!!n$!!#!!!!!#Ocj4]BJ:6z.RUN<9]=?V^k?|^|?#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@=X/=V/?m__&!W3!!1Ul*,Pm'0Vd[SqBPMPeWt[ZZP300H3<LyQ03j]|-<P;m!M=1.Yz3b,/?Q^}'?$8Ac+lO)9]]@<06k'@411$!U%!!7S+J{Ql->u'/)VRlr;m/&U^J&n-<O0t11i~<.<v0Ib[Jc?{;L/(/nV2py>@S=b7!!!Ug#!n$zPE9[bD!|Z!!xhQ-oP9)%?Tl@3h[:V6?)'Q0<u)Y=J)'H61^h*oJk'J0Wt>VF?uk69R$*Y;P+'S%!!d!>!#Oz@00o-+(9-r!EI9UrLN4*[jjU/wy_RvB.[dov[%4HG<:#_p=!_o?upP:~^.BV]E4GRs?EXV>!1h4Rk{?7dyl]0,5#_ZH|^-q6H%**feE.g;nc1_?upC=#_rq'20{cvEKdU0l^^.)#_4:|^=?PG<5]eVH,[b@>^PVyR!@sbHAyw:Kcv020[#oNGYKp^[E)_go*arV3&kB]e&@7wu@Jk@Nde:DYwE*ES!@dedoHaQV?|uEwbuqywC0=n<X4:|^3==^h4#_VH~^-B:/vJiR!@sb:?B1QV?|2@qbqB;09Kp^[E8[!@f_rVO|[Ebe[>#_S@JkQKFaoBXwE*mkAKSh!oHaQV?|6@sbsqIa~5lv'QxY<?6H2@sv{?_e0ByHiW0q!T|^oq$1r)T_eE0gsqFmH2R>#_L5neDNobqqXw|Kcq8NRE=d[ryw16lvbVDNeY|iSB=d!ExHP{kvwS8g,Z=sPbJFWc^X!@de!oHaDo:1vEfe/[#oJarVW|jBbe3q<I#esvXR!@feGAj2RVT+eH4g!E.3uu<d~+FKh=;djZ}DvfEhnoVH#e{vOqMK~MZ9{S0%!!,$>!#OKWi3E9[bD!Ms&!,$'6BiM-'?i'/9,<V-(]AS69=u(]LJP(.<}%$/-@B&l0J/nWvU@>aA20t1=PxV&<fG%]scMo^GEGpcKP{).<~%)]9]k?6?!S1(+Pwkz;}t}[*VKo&<fG.Y9V)'z>u$R^u[1A%?Y_-YEE,TP6G;,/0iUUqA30u_;V{){>ASU0jtb*UJP0|1JVP@%?r<Z^uc5AQ.2$nWvUykz;10u_+VKo06N0V-(]''z>-<}_u[aW?6%vY-4K,T.<]R0/0iB>iAl;Ab+Vy)iD6lQ0/o#?yA-<IbJVQopDMHZ^EK?mO9$GiZQcOoUGHGk4,VKoz>ASM0'd})UJBSw4:VN@6<91R^'d#W%BZ_d^.onnUG%S8e(dSo_GWlR^No|VxDBS;68dV@UJ5xY-!Q&nO9$GZ^PiQo^G50u_v[0p.<~RD3ao})MJP0Eb(]3A%?,HIbHd#W>?v^#2zt@VhD7lb7)d8prAY_D3-u|VgG}_f7HdV@!!t2L$!!Ug*V&)xT]#[''!['{9/6O0j'#E*TJ(|h1Yt[&T>9j;N);P>>qA>u'/@ibl69-<EbJV;)VGU0R^PiyA!!.>L$!!Ug]FVD8#Cm__&!80!!73t$H3_FGS_Di'f*(]d*{9]R76O0;VpDW=c3ztU-JVCS?600d-*Vg?%?v$(/v[x!!!t!)!9-~4;?vR=Z=QF:#OJ!!!G3?S83M#5,FET(69N0}.XO?mO9iv{1tcy)PAFG1]&5m'yAeGh10inns381H3tc$!uaf5!!X$s'bF@@$!],!!R*']eW^J:$83=u5Y?4wQ76u$WZpD)'/9v$a*^Jm'79|tU-LPm'Y3S$Z-LP?m69v$%]:Vk'7900)]<Pm'79Q09,LPm'.<Q0!!j07#!!kC=:<6[:U?^9V(P8@!!!d*WtU-:V*<H300M0e>AS69j;OV+P#?%?:_0,*V8VhDu$)]PiE+09P0|1?oxTqABSs4DQjnhD|_w4tc5AUJ@aR^biyAUJP!Qg%P%!OKO+^bJ%F(I9[b4!+y!!G#I0bid*X9yQ@3=u0,79]R76>uaWpDXl?6+]d*^JXlP3zt1Y^J*TH3>u1Y^JVl?6>u1YMJXl?6>u1Y^JXl?6>u1Y^JXl?6#!.>r+!!2!C0<l}2LZ1+XV!!e%!!w9<<CSH3cic'pDCSH3ciH(pDCSH3cib*qDCSH3ci_*qDCSH3cid*qDCSH3cid*qDCSH3cid*qDCSH3cid*qDCSH3cid*qDCSH3cid*qDCSH3ucOoyAhG}_tcOoyAhG}_tc$!9gm5QgZ'BDS.}[vDN1o-<%9->!!!B&MJ*TP3T$W&xO~>H6v$[Zs>%'.<v$)]u[Vl-<t0M0dc:V?6j;-](]<VX6G;y_)]lnyAW$M0tcjnyAhGV-:VlnyAhGEbKP:VqAhG#23QSUqA!SD3?oF>z>gGD3QiG+s>M<$abid*_GP0}_tcd*qD|1R^tcd*hG|_8/dcOo$BeStc8!EI-h#!O;iS?Df;41tF&&Mjn!n$+!n$|h-Y^J)'79v$7VpD)'/9v$Z-{9]R76_uY-LPm'I3=u4,LPm'79HjeW;Pk'79v$Z-_J)'79v$[Z*V&n?6T$Z-LPP(?9U$Z-LPm'?9Q0)]KPm'&<9%)]:Vo'799%)]:V%?.<v$Z-*VP(.<Q0_-LP#?.<Q0)]:Vm'79P0)]:V%??9v$(/:V%?.<Q0Z-LP%?.<Q0)]]Pm'&<Q0)]:V%?799%)]:V%?.<Q0!!c57#!!kC[up*ob&pj(;sQ8W&=<!!+#!!OQlc{]G+R-yt_Z0Wv$/6wQ</r>qki>Qk6V^Da?l3*]aWhnImc0ciS7aJ0<}*31u_]PQ;%<'Ttc'E0!!!eO!!j85EIOQ%i#dT#!Z!B(m#:Zy#rJpdX8*JIjKOR%J/1YHn(!n$}-n-$RfD+iW?+0A3?!tRtCu79-2+Z;Vi?Z7$$$lsB,v$69m'k)*O_Tq+fPcx,ru/H$y8A:4K2!!!!!#O!!?#!!2HoQ!:$X!;27b!o'HSq[G/y8+!!!!!jr#!C#!!y>w9!.$lP[W,A!xQd:x>eUMZ&!!!!!!!!!!!=-B!!!!!!!#!!!G#/7>w??9-i3-!!!!!!!dNvB<*!!!!3Cc.66G/FjSU8>q[)5A=Ah1Sq)V)[.'q3?^|U$O;)}n=?V2c?V,IV:sn#*vH:z-;x=1&L[$k%cm$J;2.em-$2<,S?-fy)enS=_+^[o*?*_S]RJQ)ga}i7aK8=MVrZ]~b]r3%(F6Rb?149B_#~P1|32yH.Kon}E?Cjf-<9cJufys{Ve[$U9,Ov';A/7M/e:*=T?O^l8nb.w>7~HY|er(^wnO!5HTp9t,hdggEPvEap;7>SL<j;lB^w?UjX2YBdLnQ<%-8+vw!xgFFZpx14{0MDjVS4!>RtRY|U>+-CNYsGPazDZhdYURjCX@V77v{cP*mbxdr7:n#!!-QI>}W:?^OJsPbzOZ%CW[6p;~a@%PW)#G]%sU'S_dGnn_*HoN]@j'CMN(!i#R|RfTf-<E^u<-w-IB5+$q#!!!!#Xk3!!iCex8!Pd3mf'a#|CPqWA>}N!NJo,wc!!Kv46]'$de@DT3w7|I[Pk.,@x3L#ODc8mu2RgLx[AJ5<lyjqRvz_wFEJP*Op#q,1j@h_!t2'!!!sw*5;4)Q$dXfiS54+_;vuY&r}Hm4}R5l%eh^l<G]B:z{7l{zl@uu&:5<o:mhZ#;')Q5TgftsR:Zg:;Y1_N#O,!PrNmA!uU$!!!!!!!<]9{$4sE$!N_1r!#!!!!,p<$!!g<A%l]=Cd?V,#n-A:Nhz,8rD3ocxi=or9!!!P8F#K?!!.>!!!!OK38q-$Oin$!!!9K?j!!B!1EstQYA357'Q#!9-DK!]*!$!KKdz<8t__)QM8{%!!!s{0Ql$u/!!O/b(!!!!1sL>I#!!#O:4w!!!P8xc+%!!yQ!BQEW=}NKu%2t&v[0tEW!k??1Ao$]L'C>T(!}N7L1YxOx[3@3%)Z!Pc!j0iCl4NN1+d!!4!+!!Qg0hE>!!Qgvx:3!!:ZV0h#)^+OH;vA~I5[97S2C',<2$hYv9$bp#H/1GyA1$=4|h[h7ZK2oHIpJ{0B[R0|D#Um4#7GUl$Z}^;%]Q{l!-1-:Z#!m,88W&[G;,XW$!!!-m3!!!iC,Q!!!!wwJ!T,>->V8p,KR^{B_<h!!vt0<IBg=CxUmp8?8x1-<dkTg%%'xH}7Z=E)yni73!XXO.hx6i8:pDkYc*17ZABRyY$Vj;(YoATw+@Qv5,)VI7jrV9)'aU:XU%*<JIZ't2Qg'OR.mWl2?X=0!!,fUVC!!!ua{(%!6R?;w<.c|craQF6S0OqY#!g<yjEvyw%FPD-?$M=JRw(1dp/L&Pnwl=_b:^Y(/M9p8)4GK2e[}qDe'DdSMeR$SwOkSGzqzmVHPu~UVM%k'0tE3;21@_5z(PCsFd$Si2AfiuM6]R5s-uZz&!eC9aAr!N)G<PMGHz)!!!P))j<hg;sck#!!5Ic^6!iCT[?;o#H0i?P0e}=k.aP8W!0hEMkp8M#?/k7=;d3LX5}S;Npb[c3LJ9[lg,K8asCZ)PNy}XAhy$~fwY_xUy{4KTnXxQ269-5/(6~q-(U#L1N]o:e6l5>V|<?8lha5a#|Ni;.2h86G#W:RE/m7us#4J}B96-RPK'V}#!!!^%2k8w@G|]:!!!=;q<gv5LTnNzP)Dbz{vRw?I?,?9]mfa8-&%!&x%LO&Aw%Jnf<O},kT5Y{PKQ:#s{B7hGgD$/3o>F,2K((UNbI>&4RIN-'W.jq:OY[++Nv(|pX*1cCxPBU%NU;;VYyh4Mn24)=G&]XHg&'vQk8X)#A]uY]VMI+x5Y$z6X_@}:J%*vA4t!U=/mjrv3gCO:2r6zmv!dpFR1~G[@4s9)PW$!4L-M,zO'7b8}>d$V'ZxXMl=2c<P2?g.$}i~x64Th7O!AzbFD/QEH[^kjt2m|wMa{I2/3075!5MA5Y7M)EI,^#!!!!!"},
 		["aviso"]={5611,5611,false,"U6Yp6!&!!!!!!!!!VFnW5A!!!!5{mR7hGx+OEri/Sc[!!!!!:-/1!!!!!!!!N2!!!!!!EIIx1c<=#!!!!!!!!!!!w)DR4/!!!!7KQ-3$+Z#~#~#~#~#~#~#~#~'0bg3It(kph*!!!!pPel-5xIrSWD'#5!!!jr%!!!uWxiz:o3IzX0[K}b@SWD$t]*kgHP(G|bmX7i35:O}oF=ZDYX^R=QQ)!!&!!!73p!@3ZZ>A'!P8!!iCe;ih.l8V%?7Q%/ZW.:z>.<FAWWPDk3Lid*qDCSH3cid*qDCSZZ>A'!P8!!|ZwgP[q=BX^J;Qs(,k=4!GDhc0#'_*Kx|.ldc/MJ[06=.u=u:VZZ>A'!#O!!HPrTr>Y%d-f[Z*W9{Q831QzT-J#'c0YtNZU?c%|8Fjl*gU}mO6n/~[2K0Tj>X%iZBcw)><=R@37dgWDM<msf?6>u1Y^JXl?6>ue#W&&1!!B!!!IPjTX3v$Z-nPrTNDp<Y0p#R-_'xTy!!!*!n$!!!!D07)[R@i#EjmtF=7_YS><^vy_R@:Y]!@#_9KfevBLag@tGKzx%}PQhTC[Iod&wQK.g<D/3V*<&0QWh=s=x0{W|<Nq8^9i%#O&!:ZejetK?n0X&eR&;;#@42_!!4$!!$!_.BUc;CtkUGGd4[]AnnFjc0qeEsbIAc'xTy!!!*!n$!!!!!!<4=X/=W]=n/GV4=X/=W]=n/GV4uVJkeEsbIAe1sVJkeEsbIAe1sVJkeEsbIAe1sVJkeEsbIA9O=QQ)!!+!P8#T#j#tx>L0&,'TQ$_F@@#!F&!!&!?;W1mV-l(uRJB62,+T&;R.c3rW#=S]@-o-t#!!2!['!!!!!!(0w+~S!;Q[4yM^|<>a_@qvIzLXrBJa#@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@y!W&&1!!2!!!zu$X{noQ|*5QIP7E7!9-!!#O?>:&S!W&&1!!n$!!xhQUz9Bm/YYJ!,QA=m'?VJ0hj[1u3JgRCl?6>u1YVJki>6>uA);Fb*$XIo1YvURZ,?&FaA^JXl.iA'JX%GWl?6:u+KwI<h>6>uu;VyI^vi1u1Y|#6=R[1WRX^J,.F5!?^BJHXl?6>u1Y^JXl?6m]1S^lKll5>u1YIw@aF5eB1Y^J#k4v5uLP^JXl?6>u1Y^JXl?6y8^9i%!!2!P8'3zD|dxOyuR[yh((6nv<BPJTYWZFjTH9FTL6Y;R^KPg?O=.<y8^9i%!!B!!!Z-nPrTr>Y%d-f[5)G9{Q831QBV=J8>k0,/>^SE{kOAKkyW!ctVa6BFm_RKu'OD>&1]0iBX,B[_pcxz1YUJMc*nyAhG)]:V%?.<69[b,!P8!!d!m*,PjTF9I;I01Q>V=JS=k0q#@42_!!['!!$!!!4L=7&[RmjutJJ66,-T';&t$y.R,:([R>jFVcGGQ74[#o6w%WZkZHAdtBKa0{O|<NzisB0bIAe1sVJkeEsbIAe1sVI<?m__$!['!!P8v$Z-nPrTr>,<H3zt-YoJ@>f!W&&1!!G##O!!!!yS~:#t2J*6r.LUf;t[-nbLE7dYUm;0/)=X{?Dab@vH$*UX;=[]>?2vPVupaE;dKpxHFW(q<N0gWr=x0{W|<N0gVC2'@42_!!l!!!;U[;j.FUdj#t9Ue;59[b,!1E!!B!P8_soI!6n.JUfjs[4ybL0:Q]:n/vN)y!W&&1!!G##O!!!!!!P8U]K?v0C)eR&;R.J(zW0:x^_@4HYKferBJafosvIKferBJafosvIKferBJafosvIKferBJa5*_F@@#!W#!!R.:U[;n.FUc;Ct2JHP7E7!@j!!d!#OYhl-*U9Ae1=X1l*uk(OR8:S]|?A1&$1+*@!!n$!!#!!!!!#Ocj4]BJ:6z.RUN<9]=?V^k?|^|?#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@=X/=V/?m__&!W3!!1Ul*,Pm'0Vd[SqBPMPeWt[ZZP300H3<LyQ03j]|-<P;m!M=1.Yz3b,/?Q^}'?$8Ac+lO)9]]@<06k'@411$!U%!!7S+J{Ql->u'/)VRlr;m/&U^J&n-<O0t11i~<.<v0Ib[Jc?{;L/(/nV2py>@S=b7!!!Ug#!n$zPE9[bD!|Z!!xhQ-oP9)%?Tl@3h[:V6?)'Q0<u)Y=J)'H61^h*oJk'J0Wt>VF?uk69R$*Y;P+'S%!!d!>!#Oz@00o-+(9-r!EI9UrLN4*[jjU/wy_RvB.[dov[%4HG<:#_p=!_o?upP:~^.BV]E4GRs?EXV>!1h4Rk{?7dyl]0,5#_ZH|^-q6H%**feE.g;nc1_?upC=#_rq'20{cvEKdU0l^^.)#_4:|^=?PG<5]eVH,[b@>^PVyR!@sbHAyw:Kcv020[#oNGYKp^[E)_go*arV3&kB]e&@7wu@Jk@Nde:DYwE*ES!@dedoHaQV?|uEwbuqywC0=n<X4:|^3==^h4#_VH~^-B:/vJiR!@sb:?B1QV?|2@qbqB;09Kp^[E8[!@f_rVO|[Ebe[>#_S@JkQKFaoBXwE*mkAKSh!oHaQV?|6@sbsqIa~5lv'QxY<?6H2@sv{?_e0ByHiW0q!T|^oq$1r)T_eE0gsqFmH2R>#_L5neDNobqqXw|Kcq8NRE=d[ryw16lvbVDNeY|iSB=d!ExHP{kvwS8g,Z=sPbJFWc^X!@de!oHaDo:1vEfe/[#oJarVW|jBbe3q<I#esvXR!@feGAj2RVT+eH4g!E.3uu<d~+FKh=;djZ}DvfEhnoVH#e{vOqMK~MZ9{S0%!!,$>!#OKWi3E9[bD!Ms&!,$'6BiM-'?i'/9,<V-(]AS69=u(]LJP(.<}%$/-@B&l0J/nWvU@>aA20t1=PxV&<fG%]scMo^GEGpcKP{).<~%)]9]k?6?!S1(+Pwkz;}t}[*VKo&<fG.Y9V)'z>u$R^u[1A%?Y_-YEE,TP6G;,/0iUUqA30u_;V{){>ASU0jtb*UJP0|1JVP@%?r<Z^uc5AQ.2$nWvUykz;10u_+VKo06N0V-(]''z>-<}_u[aW?6%vY-4K,T.<]R0/0iB>iAl;Ab+Vy)iD6lQ0/o#?yA-<IbJVQopDMHZ^EK?mO9$GiZQcOoUGHGk4,VKoz>ASM0'd})UJBSw4:VN@6<91R^'d#W%BZ_d^.onnUG%S8e(dSo_GWlR^No|VxDBS;68dV@UJ5xY-!Q&nO9$GZ^PiQo^G50u_v[0p.<~RD3ao})MJP0Eb(]3A%?,HIbHd#W>?v^#2zt@VhD7lb7)d8prAY_D3-u|VgG}_f7HdV@!!t2L$!!Ug*V&)xT]#[''!['{9/6O0j'#E*TJ(|h1Yt[&T>9j;N);P>>qA>u'/@ibl69-<EbJV;)VGU0R^PiyA!!.>L$!!Ug]FVD8#Cm__&!80!!73t$H3_FGS_Di'f*(]d*{9]R76O0;VpDW=c3ztU-JVCS?600d-*Vg?%?v$(/v[x!!!t!)!9-~4;?vR=Z=QF:#OJ!!!G3?S83M#5,FET(69N0}.XO?mO9iv{1tcy)PAFG1]&5m'yAeGh10inns381H3tc$!uaf5!!X$s'bF@@$!],!!R*']eW^J:$83=u5Y?4wQ76u$WZpD)'/9v$a*^Jm'79|tU-LPm'Y3S$Z-LP?m69v$%]:Vk'7900)]<Pm'79Q09,LPm'.<Q0!!j07#!!kC=:<6[:U?^9V(P8@!!!d*WtU-:V*<H300M0e>AS69j;OV+P#?%?:_0,*V8VhDu$)]PiE+09P0|1?oxTqABSs4DQjnhD|_w4tc5AUJ@aR^biyAUJP!Qg%P%!OKO+^bJ%F(I9[b4!+y!!G#I0bid*X9yQ@3=u0,79]R76>uaWpDXl?6+]d*^JXlP3zt1Y^J*TH3>u1Y^JVl?6>u1YMJXl?6>u1Y^JXl?6>u1Y^JXl?6#!.>r+!!2!C0<l}2LZ1+XV!!e%!!w9<<CSH3cic'pDCSH3ciH(pDCSH3cib*qDCSH3ci_*qDCSH3cid*qDCSH3cid*qDCSH3cid*qDCSH3cid*qDCSH3cid*qDCSH3cid*qDCSH3ucOoyAhG}_tcOoyAhG}_tc$!9gm5QgZ'BDS.}[vDN1o-<%9->!!!B&MJ*TP3T$W&xO~>H6v$[Zs>%'.<v$)]u[Vl-<t0M0dc:V?6j;-](]<VX6G;y_)]lnyAW$M0tcjnyAhGV-:VlnyAhGEbKP:VqAhG#23QSUqA!SD3?oF>z>gGD3QiG+s>M<$abid*_GP0}_tcd*qD|1R^tcd*hG|_8/dcOo$BeStc8!EI-h#!O;iS?Df;41tF&&Mjn!n$+!n$|h-Y^J)'79v$7VpD)'/9v$Z-{9]R76_uY-LPm'I3=u4,LPm'79HjeW;Pk'79v$Z-_J)'79v$[Z*V&n?6T$Z-LPP(?9U$Z-LPm'?9Q0)]KPm'&<9%)]:Vo'799%)]:V%?.<v$Z-*VP(.<Q0_-LP#?.<Q0)]:Vm'79P0)]:V%??9v$(/:V%?.<Q0Z-LP%?.<Q0)]]Pm'&<Q0)]:V%?799%)]:V%?.<Q0!!c57#!!kC[up*ob&pj(;sQ8W&=<!!+#!!OQlc{]G+R-yt_Z0Wv$/6wQ</r>qki>Qk6V^Da?l3*]aWhnImc0ciS7aJ0<}*31u_]PQ;%<'Ttc'E0!!!eO!!j85EIOQ%i#dT#!Z!B(m#:Zy#rJpdX8*JIjKOR%J/1YHn(!n$}-n-$RfD+iW?+0A3?!tRtCu79-2+Z;Vi?Z7$$$lsB,v$69m'k)*O_Tq+fPcx,ru/H$y8A:4K2!!!!!#O!!?#!!2HoQ!:$X!;27b!o'HSq[G/y8+!!!!!jr#!C#!!y>w9!.$lP[W,A!xQd:x>eUMZ&!!!!!!!!!!!=-B!!!!!!!#!!!G#/7>w??9-J2*!!!!!!!~PXD,(!!!!Lj$a_>,$Hd):-<-<ZDt(Df~PCDk#<F(0WJ%ULhQ4AH1}snW3Mn]&~WK3IyT=c]e^#*BHMq3@fjWG_cP}3mm}[1<b6!T@:}H]D-$)vLGgT#UU]{:neb.R1z'L.EbvY'pY0IF[E5:gE({kH(,dM9OvVFUaLw*cG(bA$JVwe|S?!!UI%z2:F&u!/m]{socYl%7yh}eVNU4vt=gxuXP#45~{|k%Tyt6Ztxvqa}3nA4Aw?8;G!%lzF}0g*HZ$*@#_UYR)i;vWppMy5O;4Au%2DxY>j|<vA)MUjV9|oN.-;;>);{=.:!8?u{ekswDFC7MMaU8V3<Uch.G];0,B}}B*DH!!QlC$G])/Tgfx^KOZU$tL1,%iA/)^h]7s%!TvyMSq4l>4_bGHuPBO(!~-HP%1>i}k!!cwkfZ38(iWZQ$!!!ias2fDV}%8@Udyt|D#3r(t6OYfbS7xf3Btr^k|5WPI@d:#x'uv+i>d~|;}k_o|v^tDqAn=u3yb!jxzFD|z}}7h?^wfxKU*qmt$$l9!LQk_P]Ia|bdI<VD.nY2I'u=>]$4<e}|euYlkDY&7{f&#W;fvE;CRv[*jxX%xKUu^Yo%v15y9SC,O,+<cI&+xjcd6Y+@(+Vx!-M*H!1[S8WWH'HA?Vs&zEAYl+;4HO$5UIg>Gx#|axNC$S#Db&-70SUJedAQcikKeL[*bm{H@UZ%Oj)#~dmR9f/:*'z<j]8Z8&LdE0_I)KSrPezF>|GXkQxcW['Us>KxcN4v1y|L3K@Sg]gSm2(hYIo^&+k|neCj+wge%JA@x['wsP5fV'pw|T}(olJ^'IDSLWmPc_c<k5M+4A(;6qr+(0N+!x@Bx]vB*M/nrDSPu14>.f]~x-?#b7_|G_4@(OL%ivthtlGE$.LV|@GhXTd;ecyFg[#J.uO3n,t|uU=d3@q:o!}Y*65;LBed]<E6XP{epfYF0Rc7(md_2l]Cx:-h?ZG)nj,jw(Vyi67?|Qp[l:M$sr|Hr!(Yc*>6Qy$@,xh{ev#npI*@N?g;(|J]fM^Oe-u9kuGTB4w&}9C*z[zreV56GjNa[bQBAFRyHTC-Nh_{%a]-WS'2pP80O+1Z>AX3[!!{Y>w#XNWdk4{<21n7f;=cnUy-ZJ7[qV'U|PKo:6CO9QN~w^k[v1|oOs4$OFz.}>}EFNJ!7S8raU>yUOiy=){O'#/<QNk>}>}=NJnOkXs!Loh!xrtM'+,SI:zcPpukyt}x@1!M1{#f<4s,*n#0jOXn;M]mYzM[&uWm=GNvxfU2=aR<{Y4wMqOq&q{ft=h35U)&*f]Ugs*~}?83cX,HYX+)g!!r84Gn!v2'!z@WbNnW_?;*s4|,g!o)mc|u1PplpsD//)<xeKnOB!FRG!ci_{T&*pBEz@h:AmtmosYG#R%[jxOal'9uFjPP!VFGZU$+7VkO8g_kf-AzY:!?I!!}?LwoL83'!{MG*0(HPxL$J}Qx}Ja:hS%%OD/$XIdV,3]6H,Hvn]s9,Frn?0lZs#B_+:4K-|^B>gh(fT5YbYwWekM#E<G_*~$VU[Ho0(rgtFi9$;]%Ts{P2K_|8o8rHD_uve_.?^lUK1|KY{p,1OI-vFJR9)eRk:?y$WZ]N5xt4U=wB^e(!'!-{h|SnSG[Wl$[g6-!!*!#_ljmAY>Qg:NR;MQEuf/W5<#-Df9|5mtp-3.D|f%d}=+Do5HEoS*1{lWP+>a^,Ys,RrALc%z^vS-gYJb3t(yc#Z[3spL;[.8#YH)@/7y9^Fi$@nouL:7<hIY;tlq4m=R^>]Z6&NfVnu$d[O6W|tK|1A:[eaWd)'uy[<Ra',mF-e^zff{l>y+.nRL]#VdVZU;h.05$'4H-4hYx>'C9b&r2XNL_N{x<cQLc-;s$6O3huifePi!u?R_f0NUv!9-l+~gTM-UaM,F~U'0mMoG^})B-Wd3TB,x1B4|ebX)f1mwkRAuX5sSdP#/rtboRi2^pli%!!,N~vpY%ZTqM:o)HC(O|mk<OOFJ%L1!o]P:h?A5E/EehPOh>$!y'QNag&$xZ0b#^YWKXorjvSM$Fp|N'a%[f$F!L$!!!!!!"},
 		["clique"]={4560,4560,false,"U6Yp6!&!!!!!!!!!jr.m$s#!!!gkflnGGx+OEri/Sc[!!!!!:-/1!!!!!!!!N2!!!!!!EIIx1c<=#!!!!!!!!!!!?}zMn7!!!!q+E@R&+Z#~#~#~#~#~#~#~#~'0bg3It(kph*!!!!pPel-5xIrSWD'#5!!!jr%!!!uWxiz:o3IzX0[K}b@SWD$t]*kgHP(G|bmX7i35:O}oF=ZDYX^R=QQ)!!&!!!73p!@3ZZ>A'!P8!!iCe;ih.l8V%?7Q%/ZW.:z>.<FAWWPDk3Lid*qDCSH3cid*qDCSZZ>A'!P8!!|ZwgP[q=BX^J;Qs(,k=4!GDhc0#'_*Kx|.ldc/MJ[06=.u=u:VZZ>A'!#O!!HPrTr>Y%d-f[Z*W9{Q831QzT-J#'c0YtNZU?c%|8Fjl*gU}mO6n/~[2K0Tj>X%iZBcw)><=R@37dgWDM<msf?6>u1Y^JXl?6>ue#W&&1!!B!!!IPjTX3v$Z-nPrTNDp<Y0p#R-_'xTy!!!*!n$!!!!D07)[R@i#EjmtF=7_YS><^vy_R@:Y]!@#_9KfevBLag@tGKzx%}PQhTC[Iod&wQK.g<D/3V*<&0QWh=s=x0{W|<Nq8^9i%#O&!:ZejetK?n0X&eR&;;#@42_!!4$!!$!_.BUc;CtkUGGd4[]AnnFjc0qeEsbIAc'xTy!!!*!n$!!!!!!<4=X/=W]=n/GV4=X/=W]=n/GV4uVJkeEsbIAe1sVJkeEsbIAe1sVJkeEsbIAe1sVJkeEsbIA9O=QQ)!!+!P8#T#j#tx>L0&,'TQ$_F@@#!F&!!&!?;W1mV-l(uRJB62,+T&;R.c3rW#=S]@-o-t#!!2!['!!!!!!(0w+~S!;Q[4yM^|<>a_@qvIzLXrBJa#@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@y!W&&1!!2!!!zu$X{noQ|*5QIP7E7!9-!!#O?>:&S!W&&1!!n$!!xhQUz9Bm/YYJ!,QA=m'?VJ0hj[1u3JgRCl?6>u1YVJki>6>uA);Fb*$XIo1YvURZ,?&FaA^JXl.iA'JX%GWl?6:u+KwI<h>6>uu;VyI^vi1u1Y|#6=R[1WRX^J,.F5!?^BJHXl?6>u1Y^JXl?6m]1S^lKll5>u1YIw@aF5eB1Y^J#k4v5uLP^JXl?6>u1Y^JXl?6y8^9i%!!2!P8'3zD|dxOyuR[yh((6nv<BPJTYWZFjTH9FTL6Y;R^KPg?O=.<y8^9i%!!B!!!Z-nPrTr>Y%d-f[5)G9{Q831QBV=J8>k0,/>^SE{kOAKkyW!ctVa6BFm_RKu'OD>&1]0iBX,B[_pcxz1YUJMc*nyAhG)]:V%?.<69[b,!P8!!d!m*,PjTF9I;I01Q>V=JS=k0q#@42_!!['!!$!!!4L=7&[RmjutJJ66,-T';&t$y.R,:([R>jFVcGGQ74[#o6w%WZkZHAdtBKa0{O|<NzisB0bIAe1sVJkeEsbIAe1sVI<?m__$!['!!P8v$Z-nPrTr>,<H3zt-YoJ@>f!W&&1!!G##O!!!!yS~:#t2J*6r.LUf;t[-nbLE7dYUm;0/)=X{?Dab@vH$*UX;=[]>?2vPVupaE;dKpxHFW(q<N0gWr=x0{W|<N0gVC2'@42_!!l!!!;U[;j.FUdj#t9Ue;59[b,!1E!!B!P8_soI!6n.JUfjs[4ybL0:Q]:n/vN)y!W&&1!!G##O!!!!!!P8U]K?v0C)eR&;R.J(zW0:x^_@4HYKferBJafosvIKferBJafosvIKferBJafosvIKferBJa5*_F@@#!W#!!R.:U[;n.FUc;Ct2JHP7E7!@j!!d!#OYhl-*U9Ae1=X1l*uk(OR8:S]|?A1&$1+*@!!n$!!#!!!!!#Ocj4]BJ:6z.RUN<9]=?V^k?|^|?#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@=X/=V/?m__&!W3!!1Ul*,Pm'0Vd[SqBPMPeWt[ZZP300H3<LyQ03j]|-<P;m!M=1.Yz3b,/?Q^}'?$8Ac+lO)9]]@<06k'@411$!U%!!7S+J{Ql->u'/)VRlr;m/&U^J&n-<O0t11i~<.<v0Ib[Jc?{;L/(/nV2py>@S=b7!!!Ug#!n$zPE9[bD!|Z!!xhQ-oP9)%?Tl@3h[:V6?)'Q0<u)Y=J)'H61^h*oJk'J0Wt>VF?uk69R$*Y;P+'S%!!d!>!#Oz@00o-+(9-r!EI9UrLN4*[jjU/wy_RvB.[dov[%4HG<:#_p=!_o?upP:~^.BV]E4GRs?EXV>!1h4Rk{?7dyl]0,5#_ZH|^-q6H%**feE.g;nc1_?upC=#_rq'20{cvEKdU0l^^.)#_4:|^=?PG<5]eVH,[b@>^PVyR!@sbHAyw:Kcv020[#oNGYKp^[E)_go*arV3&kB]e&@7wu@Jk@Nde:DYwE*ES!@dedoHaQV?|uEwbuqywC0=n<X4:|^3==^h4#_VH~^-B:/vJiR!@sb:?B1QV?|2@qbqB;09Kp^[E8[!@f_rVO|[Ebe[>#_S@JkQKFaoBXwE*mkAKSh!oHaQV?|6@sbsqIa~5lv'QxY<?6H2@sv{?_e0ByHiW0q!T|^oq$1r)T_eE0gsqFmH2R>#_L5neDNobqqXw|Kcq8NRE=d[ryw16lvbVDNeY|iSB=d!ExHP{kvwS8g,Z=sPbJFWc^X!@de!oHaDo:1vEfe/[#oJarVW|jBbe3q<I#esvXR!@feGAj2RVT+eH4g!E.3uu<d~+FKh=;djZ}DvfEhnoVH#e{vOqMK~MZ9{S0%!!,$>!#OKWi3E9[bD!Ms&!,$'6BiM-'?i'/9,<V-(]AS69=u(]LJP(.<}%$/-@B&l0J/nWvU@>aA20t1=PxV&<fG%]scMo^GEGpcKP{).<~%)]9]k?6?!S1(+Pwkz;}t}[*VKo&<fG.Y9V)'z>u$R^u[1A%?Y_-YEE,TP6G;,/0iUUqA30u_;V{){>ASU0jtb*UJP0|1JVP@%?r<Z^uc5AQ.2$nWvUykz;10u_+VKo06N0V-(]''z>-<}_u[aW?6%vY-4K,T.<]R0/0iB>iAl;Ab+Vy)iD6lQ0/o#?yA-<IbJVQopDMHZ^EK?mO9$GiZQcOoUGHGk4,VKoz>ASM0'd})UJBSw4:VN@6<91R^'d#W%BZ_d^.onnUG%S8e(dSo_GWlR^No|VxDBS;68dV@UJ5xY-!Q&nO9$GZ^PiQo^G50u_v[0p.<~RD3ao})MJP0Eb(]3A%?,HIbHd#W>?v^#2zt@VhD7lb7)d8prAY_D3-u|VgG}_f7HdV@!!t2L$!!Ug*V&)xT]#[''!['{9/6O0j'#E*TJ(|h1Yt[&T>9j;N);P>>qA>u'/@ibl69-<EbJV;)VGU0R^PiyA!!.>L$!!Ug]FVD8#Cm__&!80!!73t$H3_FGS_Di'f*(]d*{9]R76O0;VpDW=c3ztU-JVCS?600d-*Vg?%?v$(/v[x!!!t!)!9-~4;?vR=Z=QF:#OJ!!!G3?S83M#5,FET(69N0}.XO?mO9iv{1tcy)PAFG1]&5m'yAeGh10inns381H3tc$!uaf5!!X$s'bF@@$!],!!R*']eW^J:$83=u5Y?4wQ76u$WZpD)'/9v$a*^Jm'79|tU-LPm'Y3S$Z-LP?m69v$%]:Vk'7900)]<Pm'79Q09,LPm'.<Q0!!j07#!!kC=:<6[:U?^9V(P8@!!!d*WtU-:V*<H300M0e>AS69j;OV+P#?%?:_0,*V8VhDu$)]PiE+09P0|1?oxTqABSs4DQjnhD|_w4tc5AUJ@aR^biyAUJP!Qg%P%!OKO+^bJ%F(I9[b4!+y!!G#I0bid*X9yQ@3=u0,79]R76>uaWpDXl?6+]d*^JXlP3zt1Y^J*TH3>u1Y^JVl?6>u1YMJXl?6>u1Y^JXl?6>u1Y^JXl?6#!.>r+!!2!C0<l}2LZ1+XV!!e%!!w9<<CSH3cic'pDCSH3ciH(pDCSH3cib*qDCSH3ci_*qDCSH3cid*qDCSH3cid*qDCSH3cid*qDCSH3cid*qDCSH3cid*qDCSH3cid*qDCSH3ucOoyAhG}_tcOoyAhG}_tc$!9gm5QgZ'BDS.}[vDN1o-<%9->!!!B&MJ*TP3T$W&xO~>H6v$[Zs>%'.<v$)]u[Vl-<t0M0dc:V?6j;-](]<VX6G;y_)]lnyAW$M0tcjnyAhGV-:VlnyAhGEbKP:VqAhG#23QSUqA!SD3?oF>z>gGD3QiG+s>M<$abid*_GP0}_tcd*qD|1R^tcd*hG|_8/dcOo$BeStc8!EI-h#!O;iS?Df;41tF&&Mjn!n$+!n$|h-Y^J)'79v$7VpD)'/9v$Z-{9]R76_uY-LPm'I3=u4,LPm'79HjeW;Pk'79v$Z-_J)'79v$[Z*V&n?6T$Z-LPP(?9U$Z-LPm'?9Q0)]KPm'&<9%)]:Vo'799%)]:V%?.<v$Z-*VP(.<Q0_-LP#?.<Q0)]:Vm'79P0)]:V%??9v$(/:V%?.<Q0Z-LP%?.<Q0)]]Pm'&<Q0)]:V%?799%)]:V%?.<Q0!!c57#!!kC[up*ob&pj(;sQ8W&=<!!+#!!OQlc{]G+R-yt_Z0Wv$/6wQ</r>qki>Qk6V^Da?l3*]aWhnImc0ciS7aJ0<}*31u_]PQ;%<'Ttc'E0!!!eO!!j85EIOQ%i#dT#!Z!B(m#:Zy#rJpdX8*JIjKOR%J/1YHn(!n$}-n-$RfD+iW?+0A3?!tRtCu79-2+Z;Vi?Z7$$$lsB,v$69m'k)*O_Tq+fPcx,ru/H$y8A:4K2!!!!!#O!!?#!!2HoQ!:$X!;27b!o'HSq[G/y8+!!!!!jr#!C#!!y>w9!.$lP[W,A!xQd:x>eUMZ&!!!!!!!!!!!=-B!!!!!!!#!!!G#/7>w??9-VV$!!!!!!!q}NC:*!!!!1?CPc*5Qz26=q*':]2A>8%4WhyXEF-OvL}:clM'Y~l|=pNNKGgWA!f#@5uI9I>r-<w:'B(&%zy@[{=T9%/O>w.)0YBC<c%GFB7Ls[U7H,8E=jfosR7&v7N+XmO0QRi$AV(*@c*9h3@jC$?IXt:5n;;/]?gmW@&Ks5-Dp:1x}M@kEW'7F:}?9Bx'%^b7NrRWTSRIu0!<n,:^|xuG$Ar@w;N(.hrlSk2tD^Iohk-'L9$KO?@RzN&c5qwA;9*0|tsYC6G(x5qPwAfl@CkaL'BW)),mmy.{>R(I&nu'V6d]B-<R!VFAdw;>B6GqhoISza{bIphC,hP[)N?Jl5f;3,5mPX,|q}:+C)kok/%fL[EqyLz3WcKym[EwChviJ+6l<}/8PG>Pm5xJKPS6cg18dQFxev^JHWlFx}*W@M;&L/ZTdlK){1;*C?;2C4&w!eWdD7tiW$!HZv[55v'][udPmXB=z]:s4Vu8}pM*o,4zf^Ux-FKLKa&4%(MohrWB/.w=z}>jbwGT-~jQj5G?.f<y)<isaRnD!qmeTELkC=iRRJ|bda[c0Y/o$_X1@t_3tpC5?tXPMXGw+&y#Sj+XXF]!fI!}GUn]<@WoC0pah7*/w:1Kh:<Fxz*KfQ{#QVhliyUxua_N-u)xQ|Jp!!!9s2vULiz(yqB){_$G7ll!$mGq2Oj-OlUF8)}WN8](c(p=dw2.(Cgx@i&nORqTJO)VF$|!~l+@;]^DfQ8:[w!#O6T'!)%!!!!"},
@@ -42578,6 +42581,658 @@ end
 
 if G.IsMM2 and not Destroyed then
 	Ext.run(function()
+		-- Movimento do NPC: caminhar, virar, pensar e respirar, em 12 poses por segundo.
+		-- Matematica pura: recebe o rig e o mapa andavel, devolve o CFrame de cada parte. Nao toca em instancias.
+		-- Unidades: studs e graus. Frente = -Z, direita = +X, giro positivo = para a esquerda.
+		local Move={FPS=12}
+		do
+			local rad,sin,cos,abs,min,max,clamp=math.rad,math.sin,math.cos,math.abs,math.min,math.max,math.clamp
+			local function wrap(a) return (a+180)%360-180 end
+			local function smooth(u) u=clamp(u,0,1); return u*u*(3-2*u) end
+			local function ramp(a,b,x) return smooth((x-a)/(b-a)) end
+			local function turned(yaw) return CFrame.fromOrientation(0,rad(yaw),0) end
+			local function angles(p,y,r) return CFrame.fromOrientation(rad(p),rad(y),rad(r)) end
+			local function flat(v) return Vector3.new(v.X,0,v.Z) end
+			local function yawTo(d) return math.deg(math.atan2(-d.X,-d.Z)) end
+			Move.wrap,Move.yawTo,Move.turned=wrap,yawTo,turned
+
+			-- ---------------------------------------------------------------- mapa andavel
+			-- sample(x,z) devolve a altura do chao livre naquele ponto, ou nil (parede, objeto, buraco).
+			-- So entra no mapa o que se alcanca a pe a partir da casa, com folga das bordas.
+			local Nav={}
+			Nav.__index=Nav
+			function Move.map(sample,home,radius)
+				local nav=setmetatable({home=home,radius=radius,cells={},list={},sample=sample},Nav)
+				local function key(i,j) return i*1000+j end
+				nav.key=key
+				local raw={}
+				local function height(i,j)
+					local k=key(i,j)
+					if raw[k]==nil then
+						local at=home+Vector3.new(i,0,j)
+						raw[k]=(i*i+j*j<=(radius+1.5)^2) and sample(at.X,at.Z) or false
+					end
+					return raw[k]
+				end
+				local function free(i,j)
+					local y=height(i,j)
+					if not y or i*i+j*j>radius*radius then return false end
+					for di=-1,1 do for dj=-1,1 do
+						local other=height(i+di,j+dj)
+						if not other or abs(other-y)>0.6 then return false end -- borda, degrau alto ou buraco ao lado
+					end end
+					return y
+				end
+				local queue={{0,0}}
+				local seen={[key(0,0)]=true}
+				local head=1
+				while queue[head] do
+					local i,j=queue[head][1],queue[head][2]; head+=1
+					local y=free(i,j)
+					if y then
+						nav.cells[key(i,j)]=y; nav.list[#nav.list+1]=home+Vector3.new(i,y-home.Y,j)
+						for _,d in ipairs({{1,0},{-1,0},{0,1},{0,-1}}) do
+							local ni,nj=i+d[1],j+d[2]
+							if not seen[key(ni,nj)] then seen[key(ni,nj)]=true; queue[#queue+1]={ni,nj} end
+						end
+					end
+				end
+				return nav
+			end
+			function Nav:cell(p)
+				local d=p-self.home
+				return math.floor(d.X+0.5),math.floor(d.Z+0.5)
+			end
+			function Nav:height(p) return self.cells[self.key(self:cell(p))] end
+			-- Chao de verdade embaixo da sola, conferido no mundo na hora do passo.
+			function Nav:solid(p)
+				if flat(p-self.home).Magnitude>self.radius+1 then return false end
+				return self.sample(p.X,p.Z) and true or false
+			end
+			function Nav:clear(a,b)
+				local d=flat(b-a)
+				local n=max(1,math.ceil(d.Magnitude/0.4))
+				for i=0,n do if not self:height(a+d*(i/n)) then return false end end
+				return true
+			end
+			function Nav:nearest(p)
+				if self:height(p) then return Vector3.new(p.X,self:height(p),p.Z) end
+				local best,where=math.huge,nil
+				for _,c in ipairs(self.list) do
+					local d=flat(c-p).Magnitude
+					if d<best then best=d; where=c end
+				end
+				return where
+			end
+			-- Busca em largura com diagonais e depois estica o caminho (tira as quinas que nao precisam existir).
+			function Nav:path(a,b)
+				a=self:nearest(a); b=self:nearest(b)
+				if not a or not b then return nil end
+				if self:clear(a,b) then return {b} end
+				local si,sj=self:cell(a)
+				local gi,gj=self:cell(b)
+				local open,cost,from={{si,sj,0}},{[self.key(si,sj)]=0},{}
+				while #open>0 do
+					local bi=1
+					for i=2,#open do if open[i][3]<open[bi][3] then bi=i end end
+					local n=table.remove(open,bi)
+					local i,j=n[1],n[2]
+					if i==gi and j==gj then break end
+					for di=-1,1 do for dj=-1,1 do
+						if di~=0 or dj~=0 then
+							local k=self.key(i+di,j+dj)
+							if self.cells[k] and (di==0 or dj==0 or (self.cells[self.key(i+di,j)] and self.cells[self.key(i,j+dj)])) then
+								local c=cost[self.key(i,j)]+math.sqrt(di*di+dj*dj)
+								if not cost[k] or c<cost[k]-1e-6 then
+									cost[k]=c; from[k]={i,j}
+									open[#open+1]={i+di,j+dj,c+math.sqrt((gi-i-di)^2+(gj-j-dj)^2)}
+								end
+							end
+						end
+					end end
+				end
+				if not cost[self.key(gi,gj)] then return nil end
+				local chain={b}
+				local i,j=gi,gj
+				while from[self.key(i,j)] do
+					local f=from[self.key(i,j)]
+					i,j=f[1],f[2]
+					table.insert(chain,1,self.home+Vector3.new(i,(self.cells[self.key(i,j)] or self.home.Y)-self.home.Y,j))
+				end
+				local out,at,index={},a,1
+				while index<=#chain do
+					local far=index
+					for k=#chain,index,-1 do if self:clear(at,chain[k]) then far=k; break end end
+					out[#out+1]=chain[far]; at=chain[far]; index=far+1
+				end
+				return out
+			end
+
+			-- ---------------------------------------------------------------- corpo
+			local Body={}
+			Body.__index=Body
+			-- Canais: cada um persegue o alvo por uma mola. Frequencias diferentes fazem o quadril puxar o tronco,
+			-- o tronco puxar o braco e o braco puxar a mao: ninguem chega junto.
+			local CHANNELS={
+				px={3.0,0.9},py={5.0,0.9},pz={3.0,0.9},pp={3.2,0.9},pr={3.0,0.85},pw={3.6,0.9},
+				tp={2.8,0.75},ty={2.5,0.75},tr={2.6,0.8},
+				hp={2.9,0.72},hy={3.1,0.78},hr={2.3,0.75},
+			}
+			for _,s in ipairs({"L","R"}) do
+				CHANNELS["s"..s.."p"]={2.7,0.66}; CHANNELS["s"..s.."y"]={2.6,0.75}; CHANNELS["s"..s.."r"]={2.5,0.68}
+				CHANNELS["e"..s]={2.2,0.62}; CHANNELS["w"..s]={1.9,0.55}
+				CHANNELS["f"..s]={3.0,0.9} -- calcanhar relaxado da perna sem peso
+			end
+			local SIDE={L=-1,R=1}
+			local OTHER={L="R",R="L"}
+			local HALF,LEG=0.54,1.748 -- pe ate o meio do corpo e comprimento da perna no avatar em que os passos foram ajustados
+
+			-- rig: juntas e centros das partes em repouso, medidos a partir do chao no meio do corpo.
+			function Move.body(rig,nav,at,yaw,seed)
+				local self=setmetatable({rig=rig,nav=nav,yaw=yaw,pos=at,ch={},goal={},tickn=0,rng=Random.new(seed or 1),feet={},
+					weight=1,weightAt=20},Body)
+				self.L1=(rig.joints.LeftHip-rig.joints.LeftKnee).Magnitude
+				self.L2=(rig.joints.LeftKnee-rig.joints.LeftAnkle).Magnitude
+				self.scale=(self.L1+self.L2)/LEG
+				self.half=HALF*self.scale
+				for name in pairs(CHANNELS) do self.ch[name]={0,0}; self.goal[name]=0 end
+				for s,side in pairs(SIDE) do
+					local y=yaw-side*7
+					self.feet[s]={pos=at+turned(yaw)*Vector3.new(side*self.half,0,s=="L" and -0.1 or 0.08),yaw=y,land=0,age=99}
+				end
+				self.ankle=rig.joints.LeftAnkle.Y
+				self.vel=Vector3.zero
+				for _=1,30 do self:targets(); self:springs() end
+				self:solve()
+				return self
+			end
+			function Body:centre(s) -- ponto do meio do corpo correspondente ao pe apoiado
+				local f=self.feet[s]
+				return f.pos-turned(f.line or self.yaw)*Vector3.new(SIDE[s]*self.half,0,0)
+			end
+			function Body:busy() return self.step~=nil or self.route~=nil or self.facing~=nil end
+
+			-- ---------------------------------------------------------------- pedidos
+			function Body:go(point,style)
+				self.stuck=nil
+				local route=self.nav:path(self.pos,point)
+				if not route then return false end
+				self.route=route; self.style=style or "calmo"; self.facing=nil
+				return true
+			end
+			function Body:face(yaw) self.facing=yaw; self.route=nil end
+			function Body:halt() self.route=nil; self.prep=nil end
+			function Body:act(name) self.action={name=name,t=0} end
+			function Body:look(point) self.eyes=point end
+
+			local GAIT={
+				calmo={stride=1.42,frames=6,lean=2.5,arm=1,lift=0.26},
+				vivo={stride=1.74,frames=5,lean=5,arm=1.25,lift=0.3},
+				jogador={stride=2.0,frames=4,lean=6,arm=1.35,lift=0.32},
+			}
+			-- Largou o giro no meio para andar ou encostar o pe: esquece o centro antigo.
+			local function drop(self)
+				self.turning=nil; self.pivotNext=nil
+				self.feet.L.pivotYaw=nil; self.feet.R.pivotYaw=nil
+			end
+			-- Um passo: qual pe sai, onde pousa, para onde vai o quadril e com que velocidade chega.
+			local function begin(self,s,pos,line,footYaw,bodyYaw,frames,lift,speed,arc)
+				local other=self.feet[OTHER[s]]
+				local foot=self.feet[s]
+				if not self.nav:solid(pos) then -- girar ou parar na beirada: encolhe o apoio ate a sola caber no chao
+					for k=1,6 do
+						local p=pos:Lerp(self.pos,k/6*0.8)
+						if self.nav:solid(p) then pos=p; break end
+					end
+				end
+				local y=self.nav:height(pos)
+				pos=Vector3.new(pos.X,y or other.pos.Y,pos.Z)
+				local mid=(self:centre(OTHER[s])+(pos-turned(line)*Vector3.new(SIDE[s]*self.half,0,0)))/2
+				if arc then mid=(other.pos+pos)/2 end
+				self.step={s=s,i=0,n=frames,from=foot.pos,to=pos,fromYaw=foot.yaw,toYaw=footYaw,line=line,lift=lift,arc=arc,
+					p0=self.pos,p1=mid,v0=self.vel,v1=speed,y0=self.yaw,dy=wrap(bodyYaw-self.yaw),heel=self:heel(s)}
+			end
+			-- Calcanhar sobe sozinho quando o quadril ja passou do pe (a perna de tras empurra o chao).
+			function Body:heel(s)
+				local f=self.feet[s]
+				local away=flat(self.pos-f.pos)
+				local back=turned(f.yaw):VectorToObjectSpace(away).Z*-1
+				back=max(back,(away.Magnitude-self.half)*1.25) -- curva fechada: o quadril foge de lado e o calcanhar sobe igual
+				return 34*ramp(0.18,0.95,back)
+			end
+			function Body:plan()
+				local g=GAIT[self.style or "calmo"]
+				local moving=self.vel.Magnitude>0.2
+				if self.route then
+					while self.route[2] and flat(self.route[1]-self.pos).Magnitude<1.3 and self.nav:clear(self.pos,self.route[2]) do table.remove(self.route,1) end
+					local target=self.route[1]
+					local s=self.next or (flat(target-self.pos):Dot(turned(self.yaw).RightVector)>0 and "R" or "L")
+					if moving then s=OTHER[self.last] end
+					local base=self:centre(OTHER[s])
+					local d=flat(target-base)
+					local rem=d.Magnitude
+					local last=not self.route[2]
+					if last and rem<0.3 then
+						self.route=nil
+						if moving then self:close(s) end
+						return
+					end
+					if not last and rem<0.3 then table.remove(self.route,1); return self:plan() end
+					local diff=wrap(yawTo(d)-self.yaw)
+					if abs(diff)>(self.stuck and 12 or 45) and not moving then self:pivot(yawTo(d)); return end
+					if abs(diff)>100 then self:close(s); return end -- curva fechada demais: para e vira no lugar
+					local full=g.stride*self.scale*(moving and 1 or 0.78)*(1-0.35*min(1,abs(diff)/60))
+					if last then
+						if rem<full then full=rem elseif rem<full*2 then full=rem/2 end
+					else full=min(full,max(0.6,rem)) end
+					full*=1+0.05*self.rng:NextNumber(-1,1)
+					-- Procura uma pegada que deixe o corpo dentro do mapa e a sola no chao; se nao houver, para.
+					local yaw,stride,pos
+					for _,try in ipairs({{30,1},{45,0.8},{45,0.5},{20,0.5}}) do
+						local y=self.yaw+clamp(diff,-try[1],try[1])
+						local c=base+turned(y).LookVector*(full*try[2])
+						local p=c+turned(y)*Vector3.new(SIDE[s]*self.half,0,0)
+						if self.nav:height(c) and self.nav:height((c+base)/2) and self.nav:solid(p) then yaw=y; stride=full*try[2]; pos=p; break end
+					end
+					if not pos then
+						if moving then self.stuck=true; self:close(s)
+						elseif self.stuck and abs(diff)<=12 then self.route=nil; self.stuck=nil -- nem parado de frente cabe: desiste
+						else self.stuck=true end
+						return
+					end
+					if not moving and not self.turned then
+						-- Antecipacao: passa o peso para o pe que fica e inclina antes de soltar o outro.
+						self.prep=(self.prep or 0)+1; self.prepSide=OTHER[s]
+						if self.prep<=3 then return end
+					end
+					self.prep=nil; self.turned=nil; self.stuck=nil
+					drop(self)
+					local ahead=turned(yaw).LookVector
+					local frames=g.frames
+					begin(self,s,pos,yaw,yaw-SIDE[s]*5,yaw,frames,g.lift,ahead*stride/frames*Move.FPS)
+					self.step.stride=stride; self.step.gait=g
+					return
+				end
+				if self.facing then
+					if abs(wrap(self.facing-self.yaw))<8 and not self.turning then self.facing=nil; return end
+					self:pivot(self.facing)
+				elseif moving then self:close(OTHER[self.last]) end -- mandaram parar no meio do caminho
+			end
+			-- Ultimo passo: o pe de tras encosta ao lado do outro e o corpo freia.
+			function Body:close(s)
+				drop(self)
+				local base=self:centre(OTHER[s])
+				local yaw=self.feet[OTHER[s]].line or self.yaw
+				local pos=base+turned(yaw)*Vector3.new(SIDE[s]*self.half,0,0.12)
+				begin(self,s,pos,yaw,yaw-SIDE[s]*8,yaw,5,0.13,Vector3.zero)
+			end
+			-- Virar no lugar: o pe do lado da curva abre, o outro da a volta pela frente. O quadril fica no meio dos dois.
+			function Body:pivot(final)
+				if not self.turning then self.turning={yaw=self.yaw,left=wrap(final-self.yaw),centre=self.pos} end
+				local t=self.turning
+				local way=t.left>0 and 1 or -1
+				local s=self.pivotNext or (way>0 and "L" or "R")
+				local other=self.feet[OTHER[s]]
+				local goal=t.yaw+t.left
+				local aim=other.pivotYaw or t.yaw
+				local want=(goal-aim)*way
+				local yaw=want>78 and aim+78*way or goal
+				local foot=self.feet[s]
+				local size=abs(yaw-(foot.pivotYaw or t.yaw))
+				if size<4 and abs(goal-(other.pivotYaw or t.yaw))<4 then
+					self.turning=nil; self.pivotNext=nil; self.turned=self.route and true or nil
+					self.feet.L.pivotYaw=nil; self.feet.R.pivotYaw=nil
+					if self.facing and abs(wrap(self.facing-self.yaw))<8 then self.facing=nil end
+					return
+				end
+				local pos=t.centre+turned(yaw)*Vector3.new(SIDE[s]*self.half,0,SIDE[s]*0.06)
+				local body=(yaw+aim)/2
+				begin(self,s,pos,yaw,yaw-SIDE[s]*8,body,size>100 and 6 or size>45 and 5 or 4,size>45 and 0.22 or 0.12,Vector3.zero,{centre=t.centre,a0=foot.pivotYaw or t.yaw,a1=yaw})
+				self.step.pivotYaw=yaw
+				self.pivotNext=OTHER[s]
+			end
+
+			-- ---------------------------------------------------------------- alvos do corpo
+			local ACTION={}
+			Move.ACTION=ACTION
+			function Body:targets()
+				local g=self.goal
+				local t=self.tickn/Move.FPS
+				local breath=sin(t*2*math.pi/3.7)
+				local walking=self.step and self.step.gait
+				local speed=clamp(self.vel.Magnitude/3,0,1.6)
+				local still=1-min(1,speed*1.6)
+				-- Respiracao e peso numa perna so (troca de tempos em tempos)
+				if not self.step then
+					self.weightAt-=1
+					if self.weightAt<=0 then self.weight=self.weight>0 and -1 or 1; self.weightAt=self.rng:NextInteger(58,110) end
+				else self.weightAt=max(self.weightAt,14) end
+				local w=self.step and 0 or self.weight*(self.weightAt<4 and 0.4 or 1)
+				g.px=w*0.17; g.py=-0.04+0.012*breath-(w~=0 and 0.02 or 0); g.pz=0; g.pp=0; g.pr=w*4.2; g.pw=-w*4
+				g.tp=-0.6-1.4*breath*still; g.ty=w*3; g.tr=-w*4.6
+				g.hp=0.8*breath*still; g.hy=0; g.hr=w*1.6
+				g.fL=w>0 and 8 or 0; g.fR=w<0 and 7 or 0
+				for s,side in pairs(SIDE) do
+					local loose=(w==side) and 1 or 0
+					g["s"..s.."p"]=3-1.2*breath+(s=="R" and 2 or 0); g["s"..s.."y"]=0; g["s"..s.."r"]=side*(5.5+0.9*breath+loose*2)
+					g["e"..s]=(s=="R" and 13 or 9)+1.5*breath; g["w"..s]=5
+				end
+				if self.step then
+					local st=self.step
+					local u=st.i/st.n
+					local side=SIDE[st.s] -- pe no ar
+					if walking then
+						local gait=st.gait
+						local reach=clamp((st.stride or 1)/(gait.stride*self.scale),0.3,1.1)*gait.arm
+						-- Quadril: cai para o lado do pe no ar, avanca com a perna da frente e desce logo depois do contato.
+						local lead=sin((u-0.5)*math.pi) -- -1 no contato anterior, +1 no proximo
+						g.px=-side*0.11*sin(u*math.pi)
+						g.pr=-side*4.5*sin(min(1,u*1.35)*math.pi)
+						g.pw=side*8*lead*reach
+						g.py=-0.07-0.085*max(0,sin(clamp((u+0.12)/0.5,0,1)*math.pi))*reach
+						g.pp=-1.5
+						-- Tronco contra o quadril; cabeca desfaz os dois e continua olhando para onde vai.
+						g.ty=-side*15*lead*reach; g.tr=side*3.2*sin(u*math.pi); g.tp=-gait.lean-1.6*cos(u*2*math.pi)
+						g.hy=-(g.ty+g.pw)*0.75; g.hr=-(g.tr+g.pr)*0.5; g.hp=gait.lean*0.7+1.6*sin(u*2*math.pi)
+						-- Bracos opostos as pernas. A curva ja vem um pouco adiantada porque a mola atrasa a chegada.
+						local swing=sin((min(1,u+0.16)-0.5)*math.pi)
+						for s,k in pairs(SIDE) do
+							local fwd=(s==st.s) and -swing or swing -- braco do lado do pe no ar vai para tras
+							local amount=(fwd>0 and 25 or 21)*reach*(s=="L" and 0.88 or 1)
+							g["s"..s.."p"]=3+fwd*amount
+							g["s"..s.."r"]=k*(5+1.5*abs(fwd)); g["s"..s.."y"]=k*fwd*7
+							g["e"..s]=17+17*max(0,fwd)*reach-5*max(0,-fwd)
+							g["w"..s]=6+9*fwd
+						end
+					else
+						-- Virando ou fechando a passada: peso no pe de apoio, bracos ficam para tras do giro.
+						g.px=-side*0.15*sin(u*math.pi); g.pr=-side*3.4*sin(u*math.pi)
+						g.py=-0.07-0.05*sin(u*math.pi)
+						g.tr=side*2.4*sin(u*math.pi)
+						local rate=clamp(st.dy/st.n,-14,14)
+						g.sLr=-6-max(0,rate)*0.9; g.sRr=6+max(0,-rate)*0.9
+						g.sLp=4-rate*1.1; g.sRp=4+rate*1.1
+						g.eL=14+abs(rate); g.eR=16+abs(rate)
+					end
+					g.fL,g.fR=0,0
+				end
+				if self.prep then
+					local k,side=self.prep/3,SIDE[self.prepSide]
+					g.px=side*0.2*k; g.pr=side*2*k; g.py=-0.07*k-0.03; g.tp=g.tp+1.5-5.5*k; g.tr=-side*3*k; g.hp=2; g.sLp=6*k; g.sRp=-5*k; g.fL=side>0 and 10*k or 0; g.fR=side<0 and 10*k or 0
+				end
+				-- Aceleracao: inclina para sair e segura o corpo para tras ao frear.
+				g.tp-=clamp(self.push or 0,-1,1)*3.2; g.hp+=clamp(self.push or 0,-1,1)*2
+				-- Intencao: olhos primeiro, depois cabeca, ombros, e so entao os pes.
+				local want
+				if self.turning then want=wrap(self.turning.yaw+self.turning.left-self.yaw)
+					if abs(self.turning.left)>150 and want*self.turning.left<0 then want=want+(self.turning.left>0 and 360 or -360) end
+				elseif self.facing then want=wrap(self.facing-self.yaw) end
+				local gazeYaw,gazePitch
+				if self.eyes then
+					local eye=self.pos+Vector3.new(0,4.6,0)
+					local d=self.eyes-eye
+					gazeYaw=wrap(yawTo(d)-self.yaw); gazePitch=clamp(math.deg(math.atan2(d.Y,flat(d).Magnitude)),-28,28)
+					if want and abs(gazeYaw)>90 and gazeYaw*want<0 then gazeYaw=want end
+				elseif want then gazeYaw=want; gazePitch=0 end
+				if gazeYaw and abs(gazeYaw)>135 and not want then gazeYaw=nil end -- pelas costas o pescoco nao alcanca
+				local goalYaw,goalPitch=gazeYaw and clamp(gazeYaw,-98,98) or 0,gazeYaw and gazePitch or 0
+				local z=self.gaze or {0,0,0,0}
+				self.gaze=z
+				for _=1,8 do
+					z[2]+=((goalYaw-z[1])*92-2*0.95*9.6*z[2])/96; z[1]+=z[2]/96
+					z[4]+=((goalPitch-z[3])*92-2*0.95*9.6*z[4])/96; z[3]+=z[4]/96
+				end
+				gazeYaw,gazePitch=z[1],z[3]
+				if abs(gazeYaw)+abs(gazePitch)>0.2 then
+					local all=gazeYaw
+					local share=walking and 0.2 or 0.34
+					g.ty+=clamp(all*share,-30,30)
+					g.hy=clamp(all-clamp(all*share,-30,30),-66,66)
+					g.hp+=gazePitch*0.8; g.hr+=-all*0.05
+					g.tr+=all*0.02
+				end
+				if self.action then
+					local a=self.action
+					local run=ACTION[a.name]
+					if not run or run(self,g,a.t) then self.action=nil else a.t+=1 end
+				end
+			end
+			function Body:springs()
+				for name,k in pairs(CHANNELS) do
+					local c=self.ch[name]
+					local w=2*math.pi*k[1]
+					for _=1,8 do
+						c[2]+=((self.goal[name]-c[1])*w*w-2*k[2]*w*c[2])/96
+						c[1]+=c[2]/96
+					end
+				end
+			end
+
+			-- ---------------------------------------------------------------- um quadro
+			function Body:tick()
+				self.tickn+=1
+				local before=self.vel
+				if not self.step then self:plan() end
+				local st=self.step
+				if st then
+					st.i+=1
+					local u=st.i/st.n
+					local T=st.n/Move.FPS
+					local u2,u3=u*u,u*u*u
+					self.pos=st.p0*(2*u3-3*u2+1)+st.v0*(T*(u3-2*u2+u))+st.p1*(3*u2-2*u3)+st.v1*(T*(u3-u2))
+					self.vel=(st.p0*(6*u2-6*u)+st.p1*(6*u-6*u2))/T+st.v0*(3*u2-4*u+1)+st.v1*(3*u2-2*u)
+					self.yaw=st.y0+st.dy*(st.gait and u or smooth(u))
+				end
+				self:targets(); self:springs()
+				self:solve()
+				for _,f in pairs(self.feet) do f.age+=1 end
+				if st and st.i>=st.n then
+					local f=self.feet[st.s]
+					f.pos=st.to; f.yaw=st.toYaw; f.line=st.line; f.pivotYaw=st.pivotYaw
+					f.age=0; f.land=st.gait and 17*clamp(st.stride/1.4,0,1.1) or 0
+					self.last=st.s; self.vel=st.v1
+					if not st.pivotYaw then f.pivotYaw=nil end
+					self.step=nil
+					self.landed=st.s
+				else self.landed=nil end
+				-- Empurrao: variacao de velocidade na direcao da frente
+				local ahead=turned(self.yaw).LookVector
+				self.push=(self.push or 0)*0.55+(self.vel-before):Dot(ahead)*0.9
+				self.pos=Vector3.new(self.pos.X,(self.feet.L.pos.Y+self.feet.R.pos.Y)/2,self.pos.Z)
+			end
+
+			-- Pe: apoiado (com calcanhar ou ponta levantada) ou no ar.
+			function Body:foot(s)
+				local f=self.feet[s]
+				local st=self.step
+				local pos,yaw,pitch=f.pos,f.yaw,0
+				if st and st.s==s then
+					local u=st.i/st.n
+					local hold=st.gait and 1/st.n or 0.5/st.n -- apoio duplo: o dedo ainda esta no chao
+					if u<=hold then return pos,yaw,-max(st.heel,self:heel(s)) end
+					local k=(u-hold)/(1-hold)
+					local go=k<0.5 and 2.2*k*k or 1-1.8*(1-k)^2*(1+0.22*(0.5-min(0.5,1-k)))
+					go=clamp(k*0.35+go*0.65,0,1)
+					yaw=st.fromYaw+wrap(st.toYaw-st.fromYaw)*smooth(k)
+					if st.arc then
+						local a=st.arc.a0+(st.arc.a1-st.arc.a0)*smooth(k)
+						local r0,r1=flat(st.from-st.arc.centre).Magnitude,flat(st.to-st.arc.centre).Magnitude
+						pos=st.arc.centre+turned(a)*Vector3.new(SIDE[s]*(r0+(r1-r0)*k+0.1*sin(k*math.pi)),0,0)
+						yaw=a-SIDE[s]*8
+						pos=pos:Lerp(st.to,k*k*k); pos=st.from:Lerp(pos,min(1,k*3))
+					else pos=st.from:Lerp(st.to,go) end
+					local ground=st.from.Y+(st.to.Y-st.from.Y)*go
+					local up=st.lift*sin(math.pi*min(1,k^0.8))*(1-0.25*k)
+					pos=Vector3.new(pos.X,ground+max(0,up),pos.Z)
+					local land=st.gait and 17*clamp(st.stride/1.4,0,1.1) or 0
+					pitch=-(max(st.heel,14)+10)*(1-ramp(0,0.55,k))+land*ramp(0.55,1,k)
+					return pos,yaw,pitch,true
+				end
+				if f.age==0 then pitch=f.land*0.22 elseif f.age>=99 or f.age>0 then pitch=0 end
+				local heel=max(self:heel(s),self.ch["f"..s][1])
+				if heel>1 then pitch=-heel end
+				return pos,yaw,pitch
+			end
+
+			local function bone(from,to,right)
+				local up=(from-to).Unit
+				return CFrame.fromMatrix(Vector3.zero,right,up,right:Cross(up))
+			end
+			function Body:solve()
+				local rig,c,J=self.rig,self.ch,self.rig.joints
+				local function v(name) return c[name][1] end
+				local root=CFrame.new(self.pos)*turned(self.yaw)
+				-- Pes primeiro: eles mandam na altura do quadril.
+				local feet={}
+				for s in pairs(SIDE) do
+					local pos,yaw,pitch=self:foot(s)
+					local edge=pitch<0 and -0.5 or 0.5 -- gira na ponta ou no calcanhar
+					feet[s]=CFrame.new(pos)*turned(yaw)*CFrame.new(0,0,edge)*angles(pitch,0,0)*CFrame.new(0,0,-edge)
+				end
+				local hipC=J.LeftHip*Vector3.new(0,1,1)
+				local function pelvisAt(y)
+					return root*CFrame.new(v("px"),hipC.Y+y,v("pz"))*angles(v("pp"),v("pw"),v("pr"))
+				end
+				local y=v("py")
+				if self.drop then y=min(y,self.drop+0.075) end -- depois de agachar, o joelho estica aos poucos
+				for _=1,14 do -- perna nunca estica alem do tamanho dela
+					local pelvis,ok=pelvisAt(y),true
+					for s,side in pairs(SIDE) do
+						local hip=pelvis*Vector3.new(side*abs(J.LeftHip.X),0,0)
+						if (feet[s]*Vector3.new(0,self.ankle,0)-hip).Magnitude>(self.L1+self.L2)*0.9985 then ok=false end
+					end
+					if ok then break end
+					y-=0.02
+				end
+				self.drop=y
+				local pelvis=pelvisAt(y)
+				local parts={}
+				local function put(name,parent,joint,rotation)
+					-- parent: CFrame de repouso->mundo do pai; devolve o mesmo para o filho
+					local frame=parent*CFrame.new(J[joint])*rotation*CFrame.new(-J[joint])
+					parts[name]=frame*CFrame.new(rig.centres[name])
+					return frame
+				end
+				local low=pelvis*CFrame.new(-hipC)
+				parts.LowerTorso=low*CFrame.new(rig.centres.LowerTorso)
+				local chest=put("UpperTorso",low,"Waist",angles(v("tp"),v("ty"),v("tr")))
+				put("Head",chest,"Neck",angles(v("hp"),v("hy"),v("hr")))
+				for s,name in pairs({L="Left",R="Right"}) do
+					local arm=put(name.."UpperArm",chest,name.."Shoulder",angles(v("s"..s.."p"),v("s"..s.."y"),v("s"..s.."r")))
+					local fore=put(name.."LowerArm",arm,name.."Elbow",angles(max(2,v("e"..s)),0,0))
+					put(name.."Hand",fore,name.."Wrist",angles(v("w"..s),0,0))
+					-- Perna: dois ossos ate o tornozelo, joelho aponta entre o quadril e o pe.
+					local hip=low*J[name.."Hip"]
+					local ankle=feet[s]*Vector3.new(0,self.ankle,0)
+					local d=ankle-hip
+					local len=min(d.Magnitude,(self.L1+self.L2)*0.9995)
+					local dir=d.Unit
+					local pole=(pelvis.LookVector+feet[s].LookVector*Vector3.new(1,0,1)).Unit
+					local right=dir:Cross(pole).Unit
+					local out=right:Cross(dir)
+					local a=math.acos(clamp((self.L1^2+len^2-self.L2^2)/(2*self.L1*len),-1,1))
+					local knee=hip+dir*(cos(a)*self.L1)+out*(sin(a)*self.L1)
+					local upper=CFrame.new(hip)*bone(hip,knee,right)
+					parts[name.."UpperLeg"]=upper*CFrame.new(rig.centres[name.."UpperLeg"]-J[name.."Hip"])
+					local lower=CFrame.new(knee)*bone(knee,ankle,right)
+					parts[name.."LowerLeg"]=lower*CFrame.new(rig.centres[name.."LowerLeg"]-J[name.."Knee"])
+					parts[name.."Foot"]=feet[s]*CFrame.new(rig.centres[name.."Foot"]*Vector3.new(0,1,1))
+				end
+				self.parts=parts
+			end
+
+			-- ---------------------------------------------------------------- vontade
+			-- Decide o que fazer: reparar no jogador, virar para ele, seguir as vezes, passear ou pensar.
+			local Mind={}
+			Mind.__index=Mind
+			function Move.mind(body,home,seed)
+				return setmetatable({body=body,home=home,rng=Random.new(seed or 7),wait=60,rest=0,heard=0,follow=0},Mind)
+			end
+			function Mind:tick(head)
+				local b,rng=self.body,self.rng
+				local d=head and flat(head-b.pos).Magnitude or math.huge
+				local side=head and abs(wrap(yawTo(head-b.pos)-b.yaw)) or 0
+				-- De frente ele enxerga longe; pelas costas precisa chegar mais perto para ele notar.
+				self.near=d<(self.near and 18 or side<75 and 16 or 10)
+				b.eyes=self.near and head or nil
+				self.rest-=1; self.wait-=1
+				if self.follow>0 then
+					self.follow-=1
+					if d>30 or self.follow<=0 then self.follow=0; self.rest=rng:NextInteger(180,360); self.wait=30; b:halt()
+					else
+						local away=flat(b.pos-head)
+						if d>7.4 or (b.route and d>5.6) then
+							local spot=b.nav:nearest(head+away.Unit*5.2)
+							if spot and (not self.spot or flat(spot-self.spot).Magnitude>1.4 or not b.route) and flat(spot-b.pos).Magnitude>1.2 then
+								self.spot=spot; b.action=nil; b:go(spot,d>10 and "vivo" or "calmo")
+							end
+						elseif b.route then b:halt() end
+					end
+				end
+				if self.near and not b.route and not b.facing and b.vel.Magnitude<0.2 and d>1.5 then
+					self.heard=side>62 and self.heard+1 or 0
+					if self.heard>=5 then self.heard=0; b.action=nil; b:face(yawTo(head-b.pos)) end
+				else self.heard=0 end
+				if self.near and self.follow<=0 and self.rest<=0 and d>7.5 and self.last and d>self.last+0.12 then
+					-- O jogador esta indo embora: as vezes vai atras.
+					if self.always or rng:NextNumber()<0.5 then self.follow=rng:NextInteger(120,240) else self.rest=rng:NextInteger(96,180) end
+				end
+				self.last=d
+				if self.follow<=0 and self.wait<=0 and not b:busy() and not b.action then
+					local pick=rng:NextNumber()
+					self.wait=rng:NextInteger(84,190)
+					if self.near then if d>3.5 and pick<0.5 then b:act("pensar") end
+					elseif flat(b.pos-self.home).Magnitude>7 or pick<0.45 then
+						if flat(b.pos-self.home).Magnitude>7 then -- longe de casa: volta para perto do ponto dele
+							b:go(b.nav:nearest(self.home+Vector3.new(rng:NextNumber(-2.5,2.5),0,rng:NextNumber(-2.5,2.5))),"calmo")
+						else -- passeio curto: sorteia um ponto do mapa andavel a uma distancia boa
+							for _=1,12 do
+								local c=b.nav.list[rng:NextInteger(1,#b.nav.list)]
+								local go=flat(c-b.pos).Magnitude
+								if go>3.5 and go<10 then b:go(c,"calmo"); break end
+							end
+						end
+					elseif pick<0.78 then b:act("pensar") else b:act("olhar") end
+				end
+			end
+
+			-- ---------------------------------------------------------------- atuacoes paradas
+			local function lerp(a,b,k) return a+(b-a)*k end
+			-- Mistura do canal com a pose da atuacao
+			local function set(g,k,pose) for name,value in pairs(pose) do g[name]=lerp(g[name],value,k) end end
+			Move.POSE={
+				chin={sRp=36.6,sRy=46.6,sRr=6.3,eR=99.4,wR=-11},
+				cross={sLp=50,sLy=-40,sLr=24,eL=26,wL=-4},
+			}
+			-- Pensando: respira, leva a mao ao queixo, procura a resposta no alto, desconfia, concorda e solta o braco.
+			function ACTION.pensar(self,g,t)
+				if self.step then return t>3 end
+				if t==0 then self.weight=-1; self.weightAt=90 end
+				local raise=ramp(4,11,t)*(1-ramp(56,60,t))
+				local cross=ramp(2,9,t)*(1-ramp(58,63,t))
+				if t<4 then g.hp-=9*sin(t/4*math.pi); g.tp+=2.5 end -- antecipacao: abaixa a cabeca antes de subir a mao
+				set(g,raise,Move.POSE.chin); set(g,cross,Move.POSE.cross)
+				g.tp+=-3*raise
+				if t>=9 and t<56 then
+					if t<31 then g.hp=12+1.5*sin(t*0.3); g.hy=20-0.12*(t-9); g.hr=7; g.ty+=5
+					elseif t<33 then g.hp=-4; g.hy=2; g.hr=2 -- passa por baixo no caminho (arco)
+					elseif t<47 then g.hp=-11; g.hy=-19+0.15*(t-33); g.hr=-6; g.ty-=5
+					else g.hp=(t%4<2) and -15 or 1; g.hy=0; g.hr=0 end -- dois acenos: decidiu
+					if t==18 or t==19 or t==23 or t==24 then g.wR+=26; g.eR-=5 end -- batidinhas no queixo
+				end
+				if t>=56 and t<61 then g.hp=5; g.tp+=2 end
+				return t>70
+			end
+			-- Olha em volta: um lado, demora, o outro.
+			function ACTION.olhar(self,g,t)
+				if self.step then return true end
+				if t==0 then self.weight=1; self.weightAt=70 end
+				local a=t<18 and ramp(1,5,t) or t<24 and 1-2*ramp(18,24,t) or t<42 and -1 or -1+ramp(42,47,t)
+				g.hy=48*a; g.ty=16*a; g.hp=4-5*sin(math.pi*clamp((t-18)/6,0,1)); g.hr=-4*a; g.sLp+=5*a; g.sRp-=5*a
+				return t>50
+			end
+		end
+
 		-- NPC dancarino do lobby. So existe para quem roda o script: nada e enviado ao servidor.
 		local NPC={
 			USER_ID=4648420358, -- @fofoetotoso (users.roblox.com, 2026-12-26)
@@ -42586,7 +43241,7 @@ if G.IsMM2 and not Destroyed then
 			START=1.135, -- batida forte no audio, em segundos (medida na forma de onda)
 			SPAN=7.56, -- quatro compassos do audio (127 BPM): a danca toca a 99,2% para fechar junto
 			FPS=12, -- todo movimento do NPC anda nesta cadencia
-			NOTICE=16, -- distancia em que ele percebe o jogador
+			LIMIT=13, -- ate onde ele se afasta do proprio lugar
 			VOLUME=0.6,
 			REACH=9,
 		}
@@ -42739,6 +43394,7 @@ if G.IsMM2 and not Destroyed then
 			function npc.place(floor)
 				npc.floor=floor
 				if npc.root then npc.model:PivotTo(floor*CFrame.new(0,npc.height,0)) end
+				if npc.settle then npc.settle(floor) end
 			end
 
 			local function resolveEmote()
@@ -42763,7 +43419,7 @@ if G.IsMM2 and not Destroyed then
 				local animator=human:FindFirstChildOfClass("Animator") or Instance.new("Animator",human)
 				local idle=model:FindFirstChild("Animate") and model.Animate:FindFirstChild("idle")
 				idle=idle and idle:FindFirstChildWhichIsA("Animation")
-				if idle then
+				if idle and not npc.moves then
 					npc.idle=try("pose parada",function() return animator:LoadAnimation(idle) end)
 					if npc.idle then npc.idle.Looped=true; npc.idle.Priority=Enum.AnimationPriority.Idle; npc.idle:Play(0,1,0) end
 				end
@@ -42922,11 +43578,13 @@ if G.IsMM2 and not Destroyed then
 				local function press()
 					if not npc.track then return end
 					-- Primeiro aperto: ele danca. Segundo: o jogador entra junto.
-					if npc.dancing then
+					local joining=npc.dancing
+					if joining then
 						if not npc.join() then return end
 						goal=0
 					elseif not npc.dance() then return
 					elseif not npc.canJoin() then goal=0 end
+					if ctx.play then ctx.play(joining and "npc-entrar" or "npc-dancar") end
 					burst=os.clock(); wait=burst+0.3 -- segura aberto para a batida da onda aparecer
 					held=1
 				end
@@ -42934,6 +43592,10 @@ if G.IsMM2 and not Destroyed then
 					local pad=input==Enum.ProximityPromptInputType.Gamepad
 					key.Visible=not touch; key.Text=pad and "X" or "E"
 					goal=1; wake()
+					-- Tique de chegada: uma vez por aproximacao, nao a cada passo na beira do alcance.
+					local now=os.clock()
+					if ctx.play and not npc.dancing and now-(npc.ticked or -9)>2.5 then ctx.play("npc-perto") end
+					npc.ticked=now
 				end)
 				connect(prompt.PromptHidden,function() goal=0; over=false; down=false end)
 				connect(pill.MouseEnter,function() over=true end)
@@ -42944,47 +43606,124 @@ if G.IsMM2 and not Destroyed then
 				connect(prompt.Triggered,press)
 			end
 
-			-- Pescoco e cintura giram pela base da junta, entao somam com a animacao em vez de brigar com ela.
-			local joints={}
-			local function findJoints(model)
-				for _,node in ipairs(model:GetDescendants()) do
-					local part=node:IsA("Motor6D") and node.Part1 or node:IsA("AnimationConstraint") and node.Attachment1 and node.Attachment1.Parent
-					local slot=part and (part.Name=="Head" and "neck" or part.Name=="UpperTorso" and "waist")
-					if slot then
-						local holder,field=node,"C0"
-						if node:IsA("AnimationConstraint") then holder,field=node.Attachment0,"CFrame" end
-						if holder then joints[slot]={holder=holder,field=field,base=holder[field],yaw=0,pitch=0,roll=0} end
+			-- ---------------------------------------------------------------- corpo em movimento
+			-- Le o esqueleto do proprio avatar e entrega ao motor de movimento. A pose vai em Transform, no PreSimulation.
+			local rig,slots,body,mind
+			local function readRig(model,root)
+				local JOINT={LowerTorso="Root",UpperTorso="Waist",Head="Neck"}
+				local order={"LowerTorso","UpperTorso","Head"}
+				for _,s in ipairs({"Left","Right"}) do
+					for _,pair in ipairs({{"UpperArm","Shoulder"},{"LowerArm","Elbow"},{"Hand","Wrist"},{"UpperLeg","Hip"},{"LowerLeg","Knee"},{"Foot","Ankle"}}) do
+						JOINT[s..pair[1]]=s..pair[2]; order[#order+1]=s..pair[1]
 					end
 				end
-				if not (joints.neck and joints.waist) then say("sem junta de pescoco ou cintura: ele nao vai olhar para o jogador") end
-			end
-			local function turn(joint,yaw,pitch,roll,pace)
-				if not joint then return end
-				if math.abs(yaw-joint.yaw)+math.abs(pitch-joint.pitch)+math.abs(roll-joint.roll)<0.002 then return end
-				joint.yaw+=(yaw-joint.yaw)*pace; joint.pitch+=(pitch-joint.pitch)*pace; joint.roll+=(roll-joint.roll)*pace
-				local base=joint.base
-				joint.holder[joint.field]=CFrame.new(base.Position)*CFrame.fromOrientation(joint.pitch,joint.yaw,joint.roll)*base.Rotation
-			end
-			-- Olha para o jogador so quando ele chega perto. A cabeca vai na frente e o corpo acompanha, mais devagar.
-			local near,ahead=false,true
-			local function gaze(head,busy)
-				local yaw,pitch,close=0,0,0
-				if head and not busy then
-					local eyes=npc.floor*CFrame.new(0,npc.height+1.6,0)
-					local to=eyes:PointToObjectSpace(head.Position)
-					local flat=math.sqrt(to.X*to.X+to.Z*to.Z)
-					near=flat<(near and NPC.NOTICE+3 or NPC.NOTICE) and math.abs(to.Y)<12
-					local side=math.atan2(-to.X,-to.Z)
-					ahead=math.abs(side)<math.rad(ahead and 140 or 120) -- pelas costas ele desiste e volta para a frente
-					if near and ahead and flat>0.5 then
-						yaw=math.clamp(side,-math.rad(85),math.rad(85))
-						pitch=math.clamp(math.atan2(to.Y,flat),-math.rad(28),math.rad(28))
-						close=math.clamp(1-(flat-4)/(NPC.NOTICE-4),0,1)
+				local by={}
+				for _,node in ipairs(model:GetDescendants()) do
+					if node:IsA("Motor6D") and node.Part0 and node.Part1 then
+						by[node.Part1.Name]={joint=node,from=node.Part0,to=node.Part1,c0=node.C0,c1=node.C1}
+					elseif node:IsA("AnimationConstraint") and node.Attachment0 and node.Attachment1 then
+						local a,b=node.Attachment0,node.Attachment1
+						by[b.Parent.Name]={joint=node,from=a.Parent,to=b.Parent,c0=a.CFrame,c1=b.CFrame}
 					end
-				else near=false end
-				local lean=0.10*close
-				turn(joints.neck,yaw*0.70,pitch*0.85+lean*0.7,yaw*0.07,0.42)
-				turn(joints.waist,yaw*0.30,-lean,-yaw*0.05,0.24)
+				end
+				local rest,list={[root]=CFrame.identity},{}
+				for _,name in ipairs(order) do
+					local slot=by[name]
+					if not (slot and rest[slot.from]) then say("junta que falta: "..name..". Ele fica parado no lugar"); return end
+					slot.name=name; slot.pose=CFrame.identity
+					rest[slot.to]=rest[slot.from]*slot.c0*slot.c1:Inverse()
+					list[#list+1]=slot
+				end
+				local sole=math.huge
+				for _,name in ipairs({"LeftFoot","RightFoot"}) do sole=math.min(sole,rest[by[name].to].Position.Y-by[name].to.Size.Y/2) end
+				local up=Vector3.new(0,-sole,0)
+				local out={joints={},centres={}}
+				for _,slot in ipairs(list) do
+					out.joints[JOINT[slot.name]]=(rest[slot.from]*slot.c0).Position+up
+					out.centres[slot.name]=rest[slot.to].Position+up
+					slot.turn=rest[slot.to].Rotation
+				end
+				return out,list,-sole
+			end
+
+			-- Chao livre: superficie visivel embaixo e nada solido na altura do corpo.
+			local ray,overlap=RaycastParams.new(),OverlapParams.new()
+			ray.FilterType=Enum.RaycastFilterType.Exclude; overlap.FilterType=Enum.RaycastFilterType.Exclude
+			overlap.RespectCanCollide=true
+			local probe
+			local function refresh() -- jogadores nao contam como parede
+				local skip={npc.model}
+				for _,player in ipairs(Players:GetPlayers()) do if player.Character then skip[#skip+1]=player.Character end end
+				ray.FilterDescendantsInstances=skip; overlap.FilterDescendantsInstances=skip
+			end
+			local function ground(x,z)
+				local level=npc.home.Y
+				local from=Vector3.new(x,level+5.6,z)
+				for _=1,5 do
+					local depth=from.Y-level+3
+					if depth<=0 then return nil end
+					local hit=workspace:Raycast(from,Vector3.new(0,-depth,0),ray)
+					if not hit then return nil end
+					if hit.Instance.Transparency<1 then
+						if hit.Normal.Y<0.8 then return nil end
+						probe.CFrame=CFrame.new(x,hit.Position.Y+2.95,z)
+						local blocked=#workspace:GetPartsInPart(probe,overlap)>0
+						probe.CFrame=CFrame.new(x,level+400,z) -- fora do caminho de tiros e cliques
+						return not blocked and hit.Position.Y or nil
+					end
+					from=hit.Position-Vector3.new(0,0.05,0)
+				end
+			end
+			-- Mapa do que da para alcancar a pe, montado aos poucos para nao pesar em nenhum quadro.
+			local function survey()
+				local mine=body
+				npc.surveying=true
+				refresh()
+				local count=0
+				local nav=Move.map(function(x,z)
+					count+=1
+					if count%40==0 then task.wait() end
+					if not alive then return nil end
+					return ground(x,z)
+				end,npc.home,NPC.LIMIT)
+				npc.surveying=false
+				if not alive or mine~=body then return end
+				nav.sample=ground
+				local far=0
+				for _,cell in ipairs(nav.list) do far=math.max(far,(cell-npc.home).Magnitude) end
+				if #nav.list>0 then body.nav=nav end
+				if npc.cells~=#nav.list then npc.cells=#nav.list; say(("area livre: %d quadros, ate %.0f studs do lugar dele"):format(#nav.list,far)) end
+				npc.again=os.clock()+(#nav.list<40 and 20 or 90) -- o lobby pode terminar de carregar depois
+			end
+			local function readPose()
+				local at=CFrame.new(body.pos)*Move.turned(body.yaw)
+				npc.floor=at; npc.fresh=true
+				local world={[npc.root]=at*CFrame.new(0,npc.height,0)}
+				for _,slot in ipairs(slots) do
+					local target=body.parts[slot.name]*slot.turn
+					slot.pose=(world[slot.from]*slot.c0):Inverse()*target*slot.c1
+					world[slot.to]=target
+				end
+			end
+			function npc.settle(floor)
+				if not rig then return end
+				local at=floor.Position
+				npc.home=at
+				local seed=math.floor(os.clock()*1000)%100000
+				body=Move.body(rig,Move.map(function() return at.Y end,at,2),at,Move.yawTo(floor.LookVector),seed)
+				mind=Move.mind(body,at,seed+1)
+				readPose()
+				if npc.model.Parent then task.spawn(survey) end
+			end
+			-- share: quanto do quadro e da danca (0 = so o movimento, 1 = so o emote).
+			local share,asleep=0,false
+			local function applyPose()
+				if not body or asleep then return end
+				if npc.fresh then npc.fresh=false; npc.root.CFrame=npc.floor*CFrame.new(0,npc.height,0) end
+				if share>=1 then return end
+				for _,slot in ipairs(slots) do
+					slot.joint.Transform=share>0 and slot.pose:Lerp(slot.joint.Transform,share) or slot.pose
+				end
 			end
 
 			-- A musica abre sozinha e a danca entra na batida forte. Os quadros sao contados a partir da batida.
@@ -43033,7 +43772,7 @@ if G.IsMM2 and not Destroyed then
 			function npc.join()
 				if not npc.canJoin() then return false end
 				local char,human,root=myBody()
-				duo={char=char,human=human,root=root,track=myTrack(human),level=0,steps=0,from=root.CFrame,to=besideNpc(char,root)}
+				duo={char=char,human=human,root=root,track=myTrack(human),level=0,steps=0}
 				npc.joined=true
 				return true
 			end
@@ -43047,6 +43786,8 @@ if G.IsMM2 and not Destroyed then
 				local d=duo
 				if not d then return end
 				if me.Character~=d.char or d.human.Health<=0 or not d.root.Parent then leaveDuo(); return end
+				if body and frame<-1 and body:busy() then return end -- ele ainda esta firmando os pes
+				if d.steps==0 then d.from=d.root.CFrame; d.to=besideNpc(d.char,d.root) end
 				d.steps+=1
 				if d.steps<=4 then d.root.CFrame=d.from:Lerp(d.to,d.steps/4)
 				elseif d.human.MoveDirection.Magnitude>0.1 or d.human.Jump or (d.root.Position-d.to.Position).Magnitude>7 then d.leaving=true end -- andou, pulou ou foi levado: solta
@@ -43066,6 +43807,7 @@ if G.IsMM2 and not Destroyed then
 			function npc.dance()
 				if npc.dancing or not npc.track or not alive then return false end
 				npc.dancing=true
+				if body then body:halt(); body.action=nil; mind.follow=0 end
 				if npc.sound then npc.sound.TimePosition=0; npc.sound:Play() end
 				show={origin=os.clock(),began=os.clock(),worst=0}
 				npc.prompt.Enabled=npc.canJoin()
@@ -43092,7 +43834,7 @@ if G.IsMM2 and not Destroyed then
 				show.origin-=math.abs(gap)>0.06 and gap or gap*0.02
 				return now-show.origin
 			end
-			local last,rest,phase=nil,0,0
+			local last,rest,phase,beat=nil,0,0,0
 			local function step()
 				local now=os.clock()
 				local frame
@@ -43114,27 +43856,39 @@ if G.IsMM2 and not Destroyed then
 				local char=Players.LocalPlayer.Character
 				local head=char and (char:FindFirstChild("Head") or char:FindFirstChild("HumanoidRootPart"))
 				-- Longe do lobby (na partida) ele fica parado e nao custa nada.
-				if not show and (not head or (head.Position-npc.floor.Position).Magnitude>150) then return end
+				asleep=not show and (not head or (head.Position-npc.floor.Position).Magnitude>150)
+				if asleep then return end
 				rest+=1/NPC.FPS
 				local idle=npc.idle
 				if idle and idle.Length>0 then idle.TimePosition=rest%idle.Length end
-				gaze(head,show and at>NPC.START-0.45)
+				if body then
+					beat+=1
+					if beat%48==0 then refresh() end
+					if not show then
+						local eye=head and math.abs(head.Position.Y-body.pos.Y)<12 and head.Position or nil
+						mind:tick(eye)
+						if not npc.surveying and npc.again and now>npc.again and not body:busy() then npc.again=nil; task.spawn(survey) end
+					end
+					if share<1 then body:tick(); readPose() end
+				end
 				if not (show and show.frame) then return end
 				local total=math.ceil(NPC.SPAN*NPC.FPS)
 				local weight=frame<-1 and 0 or frame==-1 and 0.5 or frame<total and 1 or 1-(frame-total+1)/4
 				local track=npc.track
+				share=weight
 				partner(frame,weight)
 				if frame>=total and weight<=0 then
 					track:Stop(0); leaveDuo()
 					if npc.sound then npc.sound:Stop() end
 					npc.runs=(npc.runs or 0)+1; npc.worst=show.worst
 					say(("danca %d terminou, maior ajuste entre som e passo %.0f ms"):format(npc.runs,show.worst*1000))
-					show=nil; npc.dancing=false; npc.prompt.Enabled=true
+					show=nil; npc.dancing=false; npc.ticked=os.clock(); npc.prompt.Enabled=true
+					if mind then mind.wait=40 end
 					return
 				end
 				if weight>0 then
-					if not show.playing then show.playing=true; track:Play(0,weight,0) end
-					track:AdjustWeight(weight,0)
+					if not show.playing then show.playing=true; track:Play(0,body and 1 or weight,0) end
+					if not body then track:AdjustWeight(weight,0) end -- com corpo, a mistura e feita em applyPose
 					track.TimePosition=(frame/NPC.FPS*npc.length/NPC.SPAN)%npc.length
 				end
 				local open=npc.canJoin()
@@ -43164,6 +43918,15 @@ if G.IsMM2 and not Destroyed then
 					if part:IsA("BasePart") then part.CanCollide=false; part.CanTouch=false; part.CanQuery=false; part.Massless=true end
 				end
 				npc.root=root; npc.height=human.HipHeight+root.Size.Y/2
+				local tall
+				rig,slots,tall=readRig(model,root)
+				if rig then
+					npc.moves=true; npc.height=tall
+					probe=Instance.new("Part")
+					probe.Name="SillyProbe"; probe.Size=Vector3.new(2,4.4,2); probe.Transparency=1
+					probe.Anchored=true; probe.CanCollide=false; probe.CanTouch=false; probe.CastShadow=false
+					probe.CFrame=CFrame.new(0,1000,0); probe.Parent=model
+				end
 
 				local floor,ref=ctx.floor,nil
 				local patience=4 -- na entrada o mapa ainda esta chegando: da um tempo para a fonte aparecer
@@ -43181,11 +43944,12 @@ if G.IsMM2 and not Destroyed then
 				say("lugar: "..tostring(floor.Position)..(ref and (ref.fountain and (ref.shaped and " | fonte pela forma " or " | fonte ")..ref.fountain:GetFullName() or " | fonte nao reconhecida, usei o spawn") or " | salvo"))
 				if ref and not ref.fountain and ref.spawn then say("em volta do spawn: "..describe(ref)) end
 				model.Parent=workspace
-				loadTracks(model,desc)
-				if not alive then return end
-				findJoints(model)
 				connect(RunService.Heartbeat,step)
 				connect(RunService.PreAnimation,holdPose)
+				connect(RunService.PreSimulation,applyPose)
+				if body then task.spawn(survey) end
+				loadTracks(model,desc)
+				if not alive then return end
 
 				local sound=Instance.new("Sound")
 				sound.Name="SillyDanceSong"; sound:SetAttribute("SillyFx",true); sound.Volume=NPC.VOLUME
@@ -43249,6 +44013,7 @@ if G.IsMM2 and not Destroyed then
 			local npc=NPC.spawn({
 				gui=gui,log=log,song=song,floor=savedFloor(),
 				calm=function() return Prefs.reduceMotion end,
+				play=function(name) Ext.sound.play(name) end,
 				colors={warm=C.Surface:Lerp(C.Salmon,0.40),mid=C.Surface:Lerp(C.Peach,0.27),dark=C.Bg:Lerp(C.Surface2,0.45),accent=C.Pink,text=C.Text},
 			})
 			Ext.npcDestroy=function() Ext.npcDestroy=nil; npc.destroy(); gui:Destroy() end
