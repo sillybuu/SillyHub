@@ -1576,6 +1576,67 @@ local function englishDictionary()
 	["Volta sozinho se você for desconectado."] = "Comes back by itself if you get kicked.",
 	["Tecla: "] = "Key: ",
 	["Pegar"] = "Grab",
+	["Exemplo com 80 ms de ping"] = "Example with 80 ms ping",
+	["Previsão desligada"] = "Prediction off",
+	["Mira onde o alvo vai estar."] = "Aims where the target will be.",
+	["Alvo"] = "Target",
+	["Mira"] = "Aim",
+	["Acerta o Murder."] = "Hits the Murderer.",
+	["Movimento"] = "Movement",
+	["Bolsa cheia"] = "Bag full",
+	["cheia"] = "full",
+	["Calculando"] = "Measuring",
+	["Sessão ativa"] = "Active session",
+	["Inativo"] = "Inactive",
+	["ativo"] = "active",
+	["Alvo atual"] = "Current target",
+	["Modo"] = "Mode",
+	["Parar agora"] = "Stop now",
+	["Modos rápidos"] = "Quick modes",
+	["Ao encostar"] = "On contact",
+	["Alvo específico"] = "Specific target",
+	["Nenhum jogador"] = "No player",
+	["Selecione na lista"] = "Pick from the list",
+	["Modo de execução"] = "Run mode",
+	["Uma vez"] = "Once",
+	["Contínuo"] = "Continuous",
+	["Iniciar Fling no alvo"] = "Fling the target",
+	["Parar Fling"] = "Stop Fling",
+	["Lista de jogadores"] = "Player list",
+	["Buscar jogador..."] = "Search player...",
+	["Outros"] = "Others",
+	["Morto"] = "Dead",
+	["Contato"] = "Contact",
+	["Vota no melhor mapa para farm."] = "Votes for the best farm map.",
+	["voto em"] = "vote for",
+	["votos em"] = "votes for",
+	["Próximo"] = "Next",
+	["Pausado pelo Auto Vote."] = "Paused by Auto Vote.",
+	["Vote sem abrir o menu."] = "Vote without opening the menu.",
+	["Votação fechada"] = "Voting closed",
+	["Sem votação"] = "No voting",
+	["Nenhuma votação agora"] = "No voting right now",
+	["Procurando a votação…"] = "Looking for the vote…",
+	["Os mapas aparecem aqui no lobby."] = "The maps show up here in the lobby.",
+	["O Auto Vote escolhe por você."] = "Auto Vote picks for you.",
+	["Toque de novo para desmarcar."] = "Tap again to clear.",
+	["Toque em um deles."] = "Tap one of them.",
+	["Votar em"] = "Vote for",
+	["Corre mais rápido. O normal é 16."] = "Run faster. Normal is 16.",
+	["Espaço sobe, Ctrl desce."] = "Space goes up, Ctrl goes down.",
+	["Voa pelo mapa."] = "Fly around the map.",
+	["Outro jeito de voar, por CFrame."] = "Another way to fly, using CFrame.",
+	["Pula de novo ao tocar o chão."] = "Jumps again when you land.",
+	["Velocidade em pulos e quedas."] = "Speed while jumping and falling.",
+	["Muda a força do pulo."] = "Changes jump strength.",
+	["Muda a gravidade do mapa."] = "Changes the map gravity.",
+	["Altura em relação ao chão."] = "Height above the ground.",
+	["Pula no ar quantas vezes quiser."] = "Jump in the air as often as you like.",
+	["Gira sem parar. Pausa no voo."] = "Keeps spinning. Pauses while flying.",
+	["Altura"] = "Height",
+	["Graus por segundo"] = "Degrees per second",
+	["MOVIMENTO AÉREO"] = "AIR MOVEMENT",
+	["ligado"] = "on",
 	["Nenhum perfil salvo"] = "No saved profile",
 	}
 end
@@ -12927,8 +12988,8 @@ function Ext.subBar(cfg)
 		ClipsDescendants = false,
 		Visible = cfg.visible == true,
 		Parent = cfg.parent or G.Content,
-	}, cfg.solid and { corner(13) } or {
-		corner(22),
+	}, {
+		corner(cfg.solid and 15 or 22),
 		stroke(C.Stroke, 1.1, 0.24),
 		make("UIGradient", {
 			Rotation = 90,
@@ -12937,11 +12998,6 @@ function Ext.subBar(cfg)
 		}),
 	})
 	local initialAccent = (cfg.items[1] and cfg.items[1].accent) or cfg.accent or C.Salmon
-	if cfg.solid then f.BackgroundColor3 = C.Side:Lerp(C.Surface, 0.25) end
-	local function itemColor(accent, selected)
-		if cfg.solid then return selected and C.Ink or C.Sub end
-		return navIconColor(accent, selected)
-	end
 	local pillStroke = stroke(initialAccent, 1.15, 0.38)
 	local pillGradient = make("UIGradient", {
 		Rotation = 0,
@@ -12954,14 +13010,7 @@ function Ext.subBar(cfg)
 		BackgroundColor3 = C.Surface2:Lerp(initialAccent, 0.26),
 		BorderSizePixel = 0,
 		Parent = f,
-	}, { corner(cfg.solid and 10 or 18), pillStroke, pillGradient })
-	if cfg.solid then
-		pill.BackgroundColor3 = C.White
-		pillStroke.Enabled = false
-		pillGradient.Color = ColorSequence.new(initialAccent, C.Pink)
-		pillGradient.Rotation = 8
-		pillGradient.Transparency = NumberSequence.new(0)
-	end
+	}, { corner(cfg.solid and 12 or 18), pillStroke, pillGradient })
 	local items = {}
 	local api = { frame = f, index = 1 }
 	local pillMotion = {}
@@ -12982,7 +13031,7 @@ function Ext.subBar(cfg)
 		local ifg, iholes = {}, {}
 			local iconSize = cfg.iconSize or (Env.touch and 34 or 32)
 			it.accent = it.accent or cfg.accent or C.Coral
-			local iconColor = itemColor(it.accent, i == 1)
+			local iconColor = navIconColor(it.accent, i == 1)
 		local iimg
 		if it.topNavIndex ~= nil then
 			iimg = homeNavAtlasIcon(iconHolder, it.topNavIndex, iconSize, iconColor)
@@ -13055,18 +13104,16 @@ function Ext.subBar(cfg)
 		local d=(instant or previous==i) and 0 or 0.30
 		for k,it in ipairs(items) do
 			local selected=k==i
-			local color=itemColor(it.accent,selected)
+			local color=navIconColor(it.accent,selected)
 			tween(it.label,d*0.8,{TextColor3=color})
 			if it.img then tween(it.img,d,{ImageColor3=color}) end
 			for _,p in ipairs(it.fg) do tween(p,d,{BackgroundColor3=color}) end
 			for _,p in ipairs(it.holes) do tween(p,d,{BackgroundColor3=C.Surface2}) end
 			if selected then
 				local activeAccent=Prefs.theme=="classic" and (it.accent or C.Salmon) or C.Pink
-				if not cfg.solid then
-					pillStroke.Color=activeAccent
-					pillGradient.Color=ColorSequence.new(activeAccent:Lerp(C.Surface2,0.34),C.Surface2:Lerp(activeAccent,0.26))
-				end
-				Ext.navPill(pill,pillMotion,itemPosition(k,3),itemSize(3,k),d,previous==0 and 0 or math.sign(i-previous),{BackgroundColor3=cfg.solid and C.White or C.Surface2:Lerp(activeAccent,0.26)})
+				pillStroke.Color=activeAccent
+				pillGradient.Color=ColorSequence.new(activeAccent:Lerp(C.Surface2,0.34),C.Surface2:Lerp(activeAccent,0.26))
+				Ext.navPill(pill,pillMotion,itemPosition(k,3),itemSize(3,k),d,previous==0 and 0 or math.sign(i-previous),{BackgroundColor3=C.Surface2:Lerp(activeAccent,0.26)})
 				if d>0 and previous~=0 and previous~=i then Ext.navIconPop(it.iconHolder,false) end
 			end
 		end
@@ -13078,7 +13125,7 @@ function Ext.subBar(cfg)
 		if pillMotion.animation then pillMotion.animation:Cancel(); pillMotion.animation=nil end
 		local d=instant and 0 or 0.20
 		for _,it in ipairs(items) do
-			local color=itemColor(it.accent,false)
+			local color=navIconColor(it.accent,false)
 			tween(it.label,d,{TextColor3=color})
 			if it.img then tween(it.img,d,{ImageColor3=color}) end
 			for _,p in ipairs(it.fg) do tween(p,d,{BackgroundColor3=color}) end
@@ -24709,11 +24756,293 @@ function Ext.buildMotionPage(row, surface, stage, accent, isVisible)
 	return ui
 end
 
+-- Movement do Murder: titulo de secao solto e um cartao por funcao (ligar, valor e modo no mesmo lugar).
+function Ext.mm2MovementCards(body, A, order, rows, idOf, toggle, sliderCfg)
+	local mx = Ext.mx
+	local touch = Env.touch
+	local ctl = touch and 38 or 34
+	local tileSize = touch and 38 or 36
+	local padX, padY = 12, 11
+	local host, root, _, bind = Ext.scaledPanel(body, "MovementGrid", order)
+	G.rowsByTab[G.TI.murder] = G.rowsByTab[G.TI.murder] or {}
+
+	local function wind(parent, size, color)
+		return make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(size, size),
+			BackgroundTransparency = 1, Image = Ext.iconId("protection_ui_v1") or "", ImageColor3 = color, ImageRectSize = Vector2.new(128, 128), ScaleType = Enum.ScaleType.Fit, Parent = parent })
+	end
+
+	-- Menos, valor digitavel e mais em uma peca so. Segurar acelera, como no slider do hub.
+	local function stepper(parent, slider, step)
+		local frame = make("Frame", { Name = "Stepper", BackgroundColor3 = C.Surface2, BorderSizePixel = 0, Parent = parent }, { corner(touch and 13 or 11) })
+		local line = make("UIStroke", { Color = A, Thickness = 1.2, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = frame })
+		local side = touch and 40 or 33
+		local box = make("TextBox", { Name = "Value", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.new(1, -2 * side, 1, 0), BackgroundTransparency = 1,
+			ClearTextOnFocus = false, Font = F.Bold, TextSize = touch and 15 or 14, TextColor3 = C.Text, Text = "", Parent = frame })
+		Ext.fitCaption(box, 10)
+		local function show()
+			if not box:IsFocused() then box.Text = string.format(step < 1 and "%.1f" or "%.0f", slider.value) end
+		end
+		box.Focused:Connect(function() Ext.avatarVisualTween(line, 0.15, { Transparency = 0.2 }) end)
+		box.FocusLost:Connect(function()
+			Ext.avatarVisualTween(line, 0.2, { Transparency = 1 })
+			local typed = tonumber((box.Text:gsub(",", ".")))
+			if typed then slider.Set(typed) end
+			show()
+		end)
+		for _, dir in ipairs({ -1, 1 }) do
+			local button = make("TextButton", { Name = dir < 0 and "Minus" or "Plus", Text = dir < 0 and "−" or "+", Font = F.Bold, TextSize = 19, TextColor3 = A, AutoButtonColor = false,
+				BackgroundColor3 = C.Surface2, BorderSizePixel = 0, AnchorPoint = Vector2.new(dir < 0 and 0 or 1, 0.5), Position = UDim2.new(dir < 0 and 0 or 1, dir < 0 and 3 or -3, 0.5, 0), Size = UDim2.new(0, side - 3, 1, -6), Parent = frame }, { corner(touch and 10 or 8) })
+			Ext.avatarFeedback(button, A, true)
+			Ext.avatarFeedbackState(button, C.Surface2:Lerp(A, 0.09))
+			Ext.sound.quiet[button] = true
+			button.InputBegan:Connect(function(input)
+				if not isPress(input) or Ext._sliderCapture then return end
+				local token, links = {}, {}
+				Ext._sliderCapture = token
+				local function stop()
+					if Ext._sliderCapture == token then Ext._sliderCapture = nil end
+					for _, link in ipairs(links) do link:Disconnect() end
+					table.clear(links)
+				end
+				links[1] = UserInputService.InputEnded:Connect(function(other)
+					if other == input or (other.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == other.UserInputType) then stop() end
+				end)
+				links[2] = UserInputService.WindowFocusReleased:Connect(stop)
+				links[3] = host:GetPropertyChangedSignal("Visible"):Connect(function() if not host.Visible then stop() end end)
+				links[4] = input:GetPropertyChangedSignal("UserInputState"):Connect(function()
+					if input.UserInputState == Enum.UserInputState.End or input.UserInputState == Enum.UserInputState.Cancel then stop() end
+				end)
+				links[5] = button.Destroying:Connect(stop)
+				-- Dedo que anda e rolagem: devolve o valor se foi so de passagem.
+				local from, before, began = input.Position, slider.value, os.clock()
+				if touch then
+					links[6] = UserInputService.InputChanged:Connect(function(other)
+						if other ~= input or (other.Position - from).Magnitude <= 12 then return end
+						stop()
+						if os.clock() - began < 0.4 then slider.Set(before) end
+					end)
+				end
+				slider.Set(slider.value + dir * step)
+				G.spawn(function()
+					task.wait(0.4)
+					local started = os.clock()
+					while Ext._sliderCapture == token and not Destroyed and button.Parent do
+						local held = os.clock() - started
+						slider.Set(slider.value + dir * step * (held > 2.5 and 10 or held > 1.2 and 4 or 1))
+						task.wait(0.07)
+					end
+				end)
+			end)
+		end
+		return frame, show
+	end
+
+	local sections = {}
+	local function group(title, icon)
+		local head = make("Frame", { Name = "MovementSection", BackgroundTransparency = 1, Parent = root })
+		local slot = make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 3, 0.5, 0), Size = UDim2.fromOffset(18, 18), Parent = head })
+		mx.icon(slot, icon, 18, A)
+		local label = mx.label(head, title, touch and 13 or 12, C.Text)
+		label.Position, label.Size = UDim2.fromOffset(29, 0), UDim2.new(1, -29, 1, 0)
+		local start = 40 + math.ceil((utf8.len(T(title)) or #title) * (touch and 8.2 or 6.8))
+		local line = make("Frame", { Name = "Line", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, start, 0.5, 0), Size = UDim2.new(1, -start - 6, 0, 1.5), BackgroundColor3 = C.White, BackgroundTransparency = 0.72, BorderSizePixel = 0, Parent = head },
+			{ corner("full"), make("UIGradient", { Color = ColorSequence.new(A, C.Pink), Transparency = NumberSequence.new(0, 1) }) })
+		local section = { head = head, cards = {} }
+		function section.light()
+			local lit = false
+			for _, card in ipairs(section.cards) do lit = lit or card.on end
+			Ext.avatarVisualTween(line, 0.25, { BackgroundTransparency = lit and 0.1 or 0.72 })
+		end
+		table.insert(sections, section)
+		return section
+	end
+
+	local function add(section, key, icon, desc, cfg, title)
+		local id = idOf(key)
+		local opt = G.ById[id]
+		local frame, light = mx.card(root, "Movement_" .. key, A, false)
+		local header = make("TextButton", { Name = "Header", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Parent = frame })
+		local tile = make("Frame", { Name = "Icon", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, padX, 0.5, 0), Size = UDim2.fromOffset(tileSize, tileSize), BackgroundColor3 = C.Surface2, BorderSizePixel = 0, Parent = header }, { corner(11) })
+		local tint = mx.icon(tile, icon, tileSize - 12, A)
+		local left, right = padX + tileSize + 11, touch and 74 or 68
+		local name = mx.label(header, opt.title, 15)
+		name.AnchorPoint, name.Position, name.Size = Vector2.new(0, 1), UDim2.new(0, left, 0.5, 2), UDim2.new(1, -left - right, 0, 20)
+		local note = mx.label(header, desc, touch and 13 or 12, C.Sub, F.Reg)
+		note.Position, note.Size = UDim2.new(0, left, 0.5, 2), UDim2.new(1, -left - right, 0, 17)
+		local switch = Switch(header, A, false, true)
+		switch.frame.Position = UDim2.new(1, -padX, 0.5, 0)
+		local api = { frame = frame, accent = A, switch = switch, on = false, height = 2 * padY + tileSize }
+
+		local slider, bar, steps, show, tip
+		if cfg then
+			local changed = cfg.onChange
+			cfg.name, cfg.scroller, cfg.visibilityRoot, cfg.textSize = "Slider", body, host, touch and 14 or 13
+			function cfg.onChange(v) changed(v); show() end
+			cfg.finish = true
+			slider, bar = mx.slider(frame, cfg, A)
+			for _, node in ipairs(bar:GetDescendants()) do
+				if node:IsA("UIStroke") and node.Thickness == 1.5 then tip = node; tip.Transparency = 0.85 end
+			end
+			local range
+			-- O valor fica na peca ao lado; dentro da barra aparece a faixa.
+			for _, node in ipairs(bar:GetDescendants()) do
+				if node:IsA("TextLabel") and node.TextXAlignment == Enum.TextXAlignment.Left then
+					node.Position, node.Size = UDim2.fromOffset(30, 0), UDim2.new(0.6, -30, 1, 0)
+				elseif node:IsA("TextLabel") then
+					node.Visible = false
+					range = mx.label(node.Parent, cfg.min .. " – " .. cfg.max, touch and 12 or 11, C.Dim, F.Reg, Enum.TextXAlignment.Right)
+					range.Position, range.Size, range.ZIndex = UDim2.new(0.5, 0, 0, 0), UDim2.new(0.5, -12, 1, 0), 3
+				end
+			end
+			local write
+			steps, write = stepper(frame, slider, cfg.step)
+			function show()
+				write()
+				range.Visible = slider.value < cfg.min + (cfg.max - cfg.min) * 0.68
+			end
+			slider.SetActive(false)
+			show()
+			api.slider = slider
+			api.height += 10 + ctl
+		end
+		local modes
+		if opt.choices then
+			if not opt.stepper then
+				local listeners = {}
+				opt.stepper = { listeners = listeners, Set = function(index) for _, f in ipairs(listeners) do f(index) end end }
+			end
+			modes = mx.segmented(frame, opt.choices, opt.choiceIndex, A, function(index)
+				setChoice(opt, opt.choices[index])
+				if scheduleSave then scheduleSave() end
+			end)
+			for _, node in ipairs(modes.frame:GetChildren()) do local limit = node:FindFirstChildOfClass("UITextSizeConstraint"); if limit then limit.MaxTextSize = touch and 14 or 13 end end
+			table.insert(opt.stepper.listeners, function(index) modes.Set(index, true) end)
+			api.height += (cfg and 8 or 10) + ctl
+		end
+
+		function api.place(x, y, w, extra)
+			mx.put(frame, x, y, w, api.height + extra)
+			header.Size = UDim2.new(1, 0, 0, tileSize + 2 * padY + extra * 0.5)
+			local at = tileSize + padY + 10 + math.floor(extra * 0.5)
+			if slider then
+				local side = touch and 136 or 118
+				mx.put(bar, padX, at, w - 2 * padX - side - 8, ctl)
+				mx.put(steps, w - padX - side, at, side, ctl)
+				at += ctl + 8
+			end
+			if modes then mx.put(modes.frame, padX, at, w - 2 * padX, ctl) end
+		end
+
+		local status, statusColor
+		local function describe()
+			local own = statusColor and statusColor ~= C.Dim and status
+			note.Text = own or T(desc)
+			Ext.avatarVisualTween(note, 0.2, { TextColor3 = own and statusColor or C.Sub })
+		end
+		function api.SetOn(v)
+			v = v == true
+			api.on = v
+			light(v)
+			Ext.avatarVisualTween(tile, 0.18, { BackgroundColor3 = v and A or C.Surface2 })
+			tint(v and C.Ink or A)
+			if slider then slider.SetActive(v) end
+			if tip then Ext.avatarVisualTween(tip, 0.2, { Transparency = v and 0 or 0.85 }) end
+			section.light()
+		end
+		function api.SetStatus(t, color)
+			if status == t and statusColor == color then return end
+			status, statusColor = t, color
+			describe()
+		end
+		function api.Set(v)
+			if switch.value ~= v then
+				switch.Set(v, true)
+				api.SetOn(v)
+			end
+			if slider then
+				local value = cfg.currentValue()
+				if slider.value ~= value then slider.Set(value, true); show() end
+			end
+		end
+		switch.onChange = function(v)
+			api.SetOn(v)
+			toggle(id, v)
+		end
+		header.Activated:Connect(function() switch.Toggle() end)
+		if not touch then
+			header.MouseEnter:Connect(function() if not api.on then Ext.avatarVisualTween(frame, 0.14, { BackgroundColor3 = mx.idle():Lerp(A, 0.06) }) end end)
+			header.MouseLeave:Connect(function() if not api.on then Ext.avatarVisualTween(frame, 0.18, { BackgroundColor3 = mx.idle() }) end end)
+		end
+		rows[id] = api
+		G.rowsByTab[G.TI.murder][id] = api
+		table.insert(section.cards, api)
+	end
+
+	local speed = group("VELOCIDADE", "perf_gauge")
+	add(speed, "mv_speed", "motionRun", "Corre mais rápido. O normal é 16.", sliderCfg("mv_speed", "Velocidade", "speed", 16, 1000))
+	local flight = group("VOO", "perf_cloud")
+	add(flight, "mv_fly", "plane", touch and "Voa pelo mapa." or "Espaço sobe, Ctrl desce.", sliderCfg("mv_fly", "Velocidade", "flySpeed", 10, 1000))
+	add(flight, "mv_cfly", "move", "Outro jeito de voar, por CFrame.", sliderCfg("mv_cfly", "Velocidade", "cflySpeed", 10, 1000))
+	local air = group("MOVIMENTO AÉREO", "perf_waves")
+	add(air, "mv_bhop", "motionJump", "Pula de novo ao tocar o chão.")
+	add(air, "mv_airmove", wind, "Velocidade em pulos e quedas.", sliderCfg("mv_airmove", "Velocidade", "airSpeed", 10, 1000))
+	local physics = group("FÍSICA", "perf_scales")
+	add(physics, "mv_jumppower", "arrowup", "Muda a força do pulo.", sliderCfg("mv_jumppower", "Força", "jumpPower", 0, 1000))
+	add(physics, "mv_gravity", "motionFall", "Muda a gravidade do mapa.", sliderCfg("mv_gravity", "Gravidade", "gravity", 0, 1000, 0.1))
+	add(physics, "mv_hipheight", "motionIdle", "Altura em relação ao chão.", sliderCfg("mv_hipheight", "Altura", "hipHeight", 0, 1000, 0.1))
+	local others = group("OUTROS", "perf_sparkle")
+	add(others, "mv_jump", "perf_rocket", "Pula no ar quantas vezes quiser.")
+	add(others, "mv_spin", "power_spin", "Gira sem parar. Pausa no voo.", sliderCfg("mv_spin", "Graus por segundo", "spinSpeed", 0, 1000))
+
+	local headH, gap, between = 24, 8, 14
+	bind(function(width, physical)
+		width += 8 -- ate a borda da barra de abas, como nas outras subabas
+		local double = width >= 640 and (touch or physical >= 600)
+		local plan = double and { { speed, flight, others }, { air, physics } } or { sections }
+		local tall, count, most = {}, {}, 0
+		for c, list in ipairs(plan) do
+			tall[c], count[c] = (#list - 1) * between, 0
+			for _, section in ipairs(list) do
+				tall[c] += headH
+				for _, card in ipairs(section.cards) do tall[c] += gap + card.height; count[c] += 1 end
+			end
+			most = math.max(most, tall[c])
+		end
+		local w = double and math.floor((width - 10) / 2) or width
+		for c, list in ipairs(plan) do
+			local x, y, n = (c - 1) * (width - w), 0, 0
+			local spare = most - tall[c]
+			-- A sobra da coluna menor vai para os cartoes dela: as duas terminam juntas.
+			for _, section in ipairs(list) do
+				mx.put(section.head, x, y, w, headH)
+				y += headH
+				for _, card in ipairs(section.cards) do
+					n += 1
+					local extra = math.floor(spare * n / count[c]) - math.floor(spare * (n - 1) / count[c])
+					card.place(x, y + gap, w, extra)
+					y += gap + card.height + extra
+				end
+				y += between
+			end
+		end
+		return most + 6
+	end)
+	return { host }
+end
+
 function Ext.buildMovement(body, A, nextOrder, tabIndex)
 	local scope = tabIndex == G.TI.murder and "murder" or "universal"
 	local mv = scope == "murder" and Ext.mm2mv or Ext.mv
 	local function idOf(key) return movementId(scope, key) end
 	local rows = {}
+	local function toggle(id, v)
+		local other = id == idOf("mv_fly") and idOf("mv_cfly") or (id == idOf("mv_cfly") and idOf("mv_fly") or nil)
+		if v and other and Active[other] then
+			setOptions({ [other] = false, [id] = true })
+		else
+			setOptions({ [id] = v })
+		end
+	end
 	local function moveCard(parent, id, icon, slider, height, headHeight, inline, joined)
 		id = idOf(id)
 		local opt = G.ById[id]
@@ -24724,46 +25053,10 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
 			accent = A,
 			icon = icon,
 			slider = slider,
-			onToggle = function(v)
-				local other = id == idOf("mv_fly") and idOf("mv_cfly") or (id == idOf("mv_cfly") and idOf("mv_fly") or nil)
-				if v and other and Active[other] then
-					setOptions({ [other] = false, [id] = true })
-				else
-					setOptions({ [id] = v })
-				end
-			end,
+			onToggle = function(v) toggle(id, v) end,
 		})
 		rows[id] = card
-		if scope == "murder" then
-			local mx = Ext.mx
-			local frame = card.frame
-			frame.BackgroundTransparency = 0
-			frame.BackgroundColor3 = mx.low()
-			frame:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 13)
-			local line = mx.edge(frame, false, 1.5)
-			local tile, picture
-			for _, node in ipairs(frame:GetDescendants()) do
-				-- Divisorias e a barrinha lateral dao lugar ao contorno.
-				if node:IsA("Frame") and (node.Size.Y.Offset == 1 or node.Size.X.Offset == 3) then node.Visible = false
-				elseif node:IsA("ImageLabel") and not tile and node.Parent:IsA("Frame") and node.Parent:FindFirstChildOfClass("UICorner") then tile, picture = node.Parent, node end
-			end
-			local setOn = card.SetOn
-			function card.SetOn(v)
-				setOn(v)
-				Ext.avatarVisualTween(frame, 0.2, { BackgroundColor3 = v and mx.low():Lerp(A, 0.08) or mx.low() })
-				Ext.avatarVisualTween(line, 0.2, { Transparency = v and 0 or 1 })
-				if tile then
-					Ext.avatarVisualTween(tile, 0.18, { BackgroundColor3 = v and A or C.Surface2 })
-					Ext.avatarVisualTween(picture, 0.18, { ImageColor3 = v and C.Ink or A })
-				end
-			end
-		end
-		if tabIndex == G.TI.universal then
-			G.registerRow(id, card)
-		else
-			G.rowsByTab[tabIndex] = G.rowsByTab[tabIndex] or {}
-			G.rowsByTab[tabIndex][id] = card
-		end
+		G.registerRow(id, card)
 		if slider then
 			local set = card.Set
 			card.Set = function(v)
@@ -24778,7 +25071,6 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
 		id = idOf(id)
 		return {
 			label = label,
-			ramp = scope == "murder",
 			min = min,
 			max = max,
 			step = step or 1,
@@ -24794,6 +25086,7 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
 			end,
 		}
 	end
+	if scope == "murder" then return Ext.mm2MovementCards(body, A, nextOrder(), rows, idOf, toggle, sliderCfg) end
 	do
 		local touch = Env.touch
 		local head = touch and 86 or 78
@@ -24803,30 +25096,26 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
 		local inset, gap, top, bottom = 6, 12, 34, 7
 		local host,root,_,bind=Ext.scaledPanel(body,"MovementGrid",nextOrder())
 		local sections = {}
-		local soft = scope == "murder"
 		local function group(title, icon)
-			local panel, edge = Ext.card(root,0,1)
+			local panel = Ext.card(root,0,1)
 			panel.Name="MovementSection"
-			if soft then edge.Enabled=false; panel.BackgroundColor3=Ext.mx.idle() end
 			local iconHost=make("Frame",{BackgroundTransparency=1,Position=UDim2.fromOffset(12,8),Size=UDim2.fromOffset(20,20),Parent=panel})
 			Ext.icon(iconHost,icon,18,A)
 			text({Text=title,Font=F.Bold,TextSize=13,TextColor3=C.Text,Position=UDim2.fromOffset(38,7),Size=UDim2.new(1,-50,0,22),TextTruncate=Enum.TextTruncate.AtEnd,Parent=panel})
-			if not soft then make("Frame",{Position=UDim2.fromOffset(12,top-2),Size=UDim2.new(1,-24,0,1),BackgroundColor3=C.Stroke,BackgroundTransparency=0.35,BorderSizePixel=0,Parent=panel}) end
+			make("Frame",{Position=UDim2.fromOffset(12,top-2),Size=UDim2.new(1,-24,0,1),BackgroundColor3=C.Stroke,BackgroundTransparency=0.35,BorderSizePixel=0,Parent=panel})
 			local section={frame=panel,y=top, count=0}
 			table.insert(sections,section)
 			return section
 		end
 		local function add(section,id,icon,slider,height)
-			if section.count>0 and soft then section.y+=7
-			elseif section.count>0 then
+			if section.count>0 then
 				make("Frame",{Position=UDim2.fromOffset(12,section.y),Size=UDim2.new(1,-24,0,1),BackgroundColor3=C.Stroke,BackgroundTransparency=0.35,BorderSizePixel=0,Parent=section.frame})
 				section.y+=5
 			end
 			if slider then slider.visibilityRoot=host end
 			local card=moveCard(section.frame,id,icon,slider,height,head,false,true)
-			local side=soft and 8 or 5
-			card.frame.Position=UDim2.fromOffset(side,section.y)
-			card.frame.Size=UDim2.new(1,-2*side,0,height)
+			card.frame.Position=UDim2.fromOffset(5,section.y)
+			card.frame.Size=UDim2.new(1,-10,0,height)
 			section.y+=height
 			section.count+=1
 			section.height=section.y+bottom
@@ -24840,8 +25129,8 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
 			local function paint(index)
 				for i,b in ipairs(buttons) do
 					local selected=i==index
-					Ext.avatarFeedbackState(b,selected and A or C.Surface2,selected and A or C.Stroke,soft and 1 or selected and .12 or .32)
-					b.TextColor3=selected and (soft and C.Ink or C.Black) or soft and C.Sub or C.Text
+					Ext.avatarFeedbackState(b,selected and A or C.Surface2,selected and A or C.Stroke,selected and .12 or .32)
+					b.TextColor3=selected and C.Black or C.Text
 				end
 			end
 			if not opt.stepper then
@@ -34661,7 +34950,8 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 	card.BackgroundTransparency=1
 	card:FindFirstChildOfClass("UIStroke").Enabled=false
 	local mx=Ext.mx
-	local UI={favorites={},category="All",order=1,density=2,event="All",filters=false,filterMenu=nil,focus=nil,scroll=0,pool={},list={},imageCache={},imageOrder={},jobs={},tokens=setmetatable({},{__mode="k"}),workers=0}
+	local TextService=game:GetService("TextService")
+	local UI={favorites={},category="All",order=1,density=2,event="All",filters=false,focus=nil,scroll=0,pool={},list={},imageCache={},imageOrder={},jobs={},tokens=setmetatable({},{__mode="k"}),workers=0}
 	local page=G.Pages[G.TI.murder]
 	function S.visible()
 		return not S.closed and not Destroyed and G.isOpen and Gui.Enabled
@@ -34773,36 +35063,74 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 		["Xmas"]={year="2015",event="Christmas"},
 		["ZombieBat"]={year="2022",event="Halloween"}
 	}
-	local function surface(parent,name,col)
-		return make("Frame",{Name=name,BackgroundColor3=col or C.Surface2,BorderSizePixel=0,ClipsDescendants=false,Parent=parent},{corner(10)})
+	-- Letras seguem a escala da janela: em tela pequena crescem para continuar legiveis.
+	local fonts,typed={},setmetatable({},{__mode="k"})
+	local function scaleFonts(scale)
+		local tiny=Env.touch and 1/scale or 0
+		local changed=fonts.f1~=nil
+		local f1,f2,f3=math.clamp(math.ceil(9.6*tiny),mx.f1,25),math.clamp(math.ceil(10*tiny),mx.f2,27),math.clamp(math.ceil(11*tiny),mx.f3,29)
+		if f1==fonts.f1 and f2==fonts.f2 and f3==fonts.f3 then return false end
+		fonts.f1,fonts.f2,fonts.f3=f1,f2,f3
+		for obj,key in pairs(typed) do obj.TextSize=fonts[key] end
+		return changed
 	end
+	scaleFonts(math.max(.01,G.FitScale.Scale))
 	local function label(parent,value,size,col,bold)
-		return text({Text=value,TextColor3=col or C.Text,Font=bold and F.Bold or F.Reg,TextSize=size,TextTruncate=Enum.TextTruncate.AtEnd,Parent=parent})
+		local obj=text({Text=value,TextColor3=col or C.Text,Font=bold and F.Bold or F.Reg,TextSize=fonts[size] or size,TextTruncate=Enum.TextTruncate.AtEnd,Parent=parent})
+		obj.TextSize=fonts[size] or size -- no toque o make aumenta sozinho; aqui o tamanho ja vem certo
+		if fonts[size] then typed[obj]=size end
+		return obj
 	end
-	local baseText=setmetatable({},{__mode="k"})
-	local function place(obj,x,y,w,h)
-		obj.Position=UDim2.fromOffset(math.floor(x),math.floor(y)); obj.Size=UDim2.fromOffset(math.max(1,math.floor(w)),math.max(1,math.floor(h)))
-		if Env.touch and (obj:IsA("TextLabel") or obj:IsA("TextBox") or obj:IsA("TextButton")) then
-			baseText[obj]=baseText[obj] or obj.TextSize; obj.TextSize=math.max(8,math.min(h-3,34,math.max(baseText[obj],math.ceil(10/math.max(.01,G.FitScale.Scale)))))
-		end
+	-- Tamanho do texto sem escala; largura solta quando nao ha limite.
+	local function measure(value,size,font,width)
+		local ok,bounds=pcall(TextService.GetTextSize,TextService,value,size,font or F.Bold,Vector2.new(width or 10000,1000))
+		if ok then return math.ceil(bounds.X*1.03)+3,bounds.Y end
+		return #value*size*.6,size
 	end
-	local function btn(parent,name,value,fn)
-		local b=make("TextButton",{Name=name,Text=value,TextColor3=C.Text,Font=F.Bold,TextSize=12,TextTruncate=Enum.TextTruncate.AtEnd,BackgroundColor3=C.Surface2,BorderSizePixel=0,AutoButtonColor=false,Parent=parent},{corner(9)})
-		Ext.fitCaption(b,9)
+	local function wire(b,name,fn)
 		if Ext.avatarFeedback then Ext.avatarFeedback(b,accent,true) end
 		if fn then b.Activated:Connect(function(...)
 			local ok,err=pcall(fn,...); if not ok then warn("[SillyHub / Atelier] Button "..name..": "..tostring(err)) end
 		end) end
-		return b
 	end
-	local function paint(b,selected,value)
-		if value then b.Text=value end
-		local bg=selected and accent or C.Surface2
-		b.TextColor3=selected and C.Ink or C.Sub
-		if Ext.avatarFeedbackState then Ext.avatarFeedbackState(b,bg) else b.BackgroundColor3=bg end
+	local function fill(b,color)
+		if Ext.avatarFeedbackState then Ext.avatarFeedbackState(b,color) else b.BackgroundColor3=color end
+	end
+	-- Botao com icone e texto centralizados juntos.
+	local function action(parent,name,value,icon,fn,round)
+		local b=make("TextButton",{Name=name,Text="",BackgroundColor3=C.Surface2,BorderSizePixel=0,AutoButtonColor=false,Parent=parent},{corner(round or 10)})
+		wire(b,name,fn)
+		local line=mx.edge(b,false,1.2)
+		mx.shade(b,.14)
+		local caption=label(b,value,"f2",C.Text,true)
+		local glyph=make("Frame",{Name="Glyph",BackgroundTransparency=1,Parent=b})
+		local tint=mx.icon(glyph,icon,mx.f2+4,accent)
+		local picture=glyph:FindFirstChildOfClass("ImageLabel")
+		local api={frame=b,on=false,dim=false}
+		function api.place(x,y,w,h)
+			mx.put(b,x,y,w,h)
+			api.w,api.h=w,h
+			local size=fonts.f2+4
+			local textW=math.min(measure(caption.Text,fonts.f2),w-size-20)
+			local left=(w-size-7-textW)/2
+			mx.put(glyph,left,(h-size)/2,size,size)
+			if picture then picture.Size=UDim2.fromScale(1,1) end
+			mx.put(caption,left+size+7,0,textW+2,h)
+		end
+		function api.set(value2,on,dim)
+			if caption.Text~=value2 then caption.Text=value2; if api.w then api.place(b.Position.X.Offset,b.Position.Y.Offset,api.w,api.h) end end
+			if api.on~=on then
+				api.on=on
+				fill(b,on and accent or C.Surface2); tint(on and C.Ink or accent)
+				Ext.avatarVisualTween(line,.18,{Transparency=on and 1 or mx.rest})
+			end
+			Ext.avatarVisualTween(caption,.18,{TextColor3=on and C.Ink or dim and C.Dim or C.Text})
+			if api.dim~=dim then api.dim=dim; if not on then tint(dim and C.Dim or accent) end end
+		end
+		return api
 	end
 	local events={"All","Halloween","Christmas","Summer","Valentines","Roblox20","Unknown"}
-	local eventLabels={All=L("Todos","All"),Halloween="Halloween",Christmas=L("Natal","Christmas"),Summer=L("Verão","Summer"),Valentines=L("Valentine","Valentine"),Roblox20="Roblox20",Unknown=L("Sem evento","No event")}
+	local eventLabels={All=L("Todos","All"),Halloween="Halloween",Christmas=L("Natal","Christmas"),Summer=L("Verão","Summer"),Valentines="Valentine",Roblox20="Roblox20",Unknown=L("Sem evento","No event")}
 	local prefFile="SillyAtelierCollection.json"
 	local function validKey(k) return type(k)=="string" and allowed[k]==true and S.catalog[k]~=nil end
 	local function validChoice(list,v,default) return table.find(list,v) and v or default end
@@ -34834,55 +35162,186 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 			savePending=false; if not S.closed and not Destroyed then saveNow() end
 		end)
 	end
-	local render,layout,refreshSelection,refreshTiles,statusFor,setEnabled,loadCatalog,runUpdate
+	local render,layout,refreshSelection,refreshTiles,statusFor,setEnabled,loadCatalog,runUpdate,placeWorn
 	local geometry
+	-- Chroma ganha a faixa colorida; as outras raridades, a propria cor.
+	local rainbow=ColorSequence.new({ColorSequenceKeypoint.new(0,rgb(255,105,120)),ColorSequenceKeypoint.new(0.25,rgb(255,214,92)),ColorSequenceKeypoint.new(0.5,rgb(96,224,140)),ColorSequenceKeypoint.new(0.75,rgb(92,176,255)),ColorSequenceKeypoint.new(1,rgb(200,120,255))})
+	local aurora=ColorSequence.new({ColorSequenceKeypoint.new(0,rgb(92,176,255)),ColorSequenceKeypoint.new(0.62,rgb(168,120,255)),ColorSequenceKeypoint.new(1,rgb(255,120,170))})
+	local plain=ColorSequence.new(C.White)
+	local function ramp(...)
+		local keys={}
+		for i,pair in ipairs({...}) do keys[i]=NumberSequenceKeypoint.new(pair[1],pair[2]) end
+		return NumberSequence.new(keys)
+	end
+	local fadeUp,fadeEnds,band=ramp({0,1},{.3,1},{1,.76}),ramp({0,1},{.22,0},{.78,0},{1,1}),ramp({0,1},{.3,1},{.5,.86},{.7,1},{1,1})
+	band=ramp({0,.955},{.3,.955},{.5,.82},{.7,.955},{1,.955})
+	-- Luz da raridade no fundo e o traco embaixo do nome.
+	local function rarityOf(parent,radius)
+		local wash=make("Frame",{Name="Wash",Size=UDim2.fromScale(1,1),BorderSizePixel=0,BackgroundColor3=C.Sub,Visible=false,Parent=parent},{corner(radius)})
+		local washRamp=make("UIGradient",{Color=plain,Transparency=fadeUp,Rotation=90,Parent=wash})
+		local bar=make("Frame",{Name="Rarity",AnchorPoint=Vector2.new(0.5,1),Position=UDim2.new(0.5,0,1,-5),Size=UDim2.new(1,-22,0,3),BorderSizePixel=0,BackgroundColor3=C.Sub,Visible=false,Parent=parent},{corner("full")})
+		local barRamp=make("UIGradient",{Color=plain,Transparency=fadeEnds,Parent=bar})
+		return function(skin)
+			bar.Visible,wash.Visible=skin~=nil,skin~=nil
+			if not skin then return end
+			local chroma=skin.rarity=="Chroma"
+			local color=chroma and C.White or rarityColors[skin.rarity] or C.Sub
+			bar.BackgroundColor3,wash.BackgroundColor3=color,color
+			barRamp.Color=chroma and rainbow or plain
+			washRamp.Color=chroma and aurora or plain
+			washRamp.Rotation=chroma and 62 or 90
+		end
+	end
+	-- Previa da skin: carregando (brilho passando), pronta ou sem previa.
+	local function preview(parent)
+		local v={alpha=0}
+		v.image=make("ImageLabel",{BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,Image="",Parent=parent})
+		v.skeleton=make("Frame",{Name="Loading",BackgroundColor3=C.White,BackgroundTransparency=.955,BorderSizePixel=0,Visible=false,Parent=parent},{corner(9)})
+		local sweep=make("UIGradient",{Rotation=18,Transparency=band,Offset=Vector2.new(-1,0),Enabled=false,Parent=v.skeleton})
+		v.fail=label(parent,L("Sem prévia","No preview"),"f1",C.Dim); v.fail.TextXAlignment=Enum.TextXAlignment.Center; v.fail.Visible=false
+		local moving
+		function v.rest()
+			if moving then moving:Cancel(); moving=nil; UI.sweeps-=1; sweep.Offset=Vector2.new(-1,0) end
+		end
+		function v.show(state)
+			local before=v.state
+			if state~=before then
+				v.state=state
+				v.skeleton.Visible=state=="load" or state=="fail"
+				sweep.Enabled=state=="load"
+				v.skeleton.BackgroundTransparency=state=="load" and 0 or .955
+				v.fail.Visible=state=="fail"
+			end
+			if state=="load" then
+				Ext.avatarVisualTween(v.image,0,{ImageTransparency=.98})
+				if not moving and (UI.sweeps or 0)<(Env.touch and 4 or 8) and not (Prefs.reduceMotion or G.performanceReduceMotion) then
+					moving=G.createTween(sweep,TweenInfo.new(1.25,EASE.Sine,DIR.InOut,-1,false,.35),{Offset=Vector2.new(1,0)}); moving:Play(); UI.sweeps=(UI.sweeps or 0)+1
+				end
+				return
+			end
+			v.rest()
+			if state=="ready" then Ext.avatarVisualTween(v.image,before=="load" and .22 or 0,{ImageTransparency=v.alpha}) end
+		end
+		function v.dim(alpha)
+			if v.alpha==alpha then return end
+			v.alpha=alpha
+			if v.state=="ready" then Ext.avatarVisualTween(v.image,.18,{ImageTransparency=alpha}) end
+		end
+		function v.place(x,y,w,h)
+			mx.put(v.image,x,y,w,h); mx.put(v.skeleton,x,y,w,h)
+			mx.put(v.fail,x+4,y,w-8,h)
+		end
+		return v
+	end
+	-- Nome em uma linha (sem repetir "Chroma", que ja aparece embaixo) ou inteiro em duas.
+	local nameFits={}
+	local function fitName(name,rarity,w,size)
+		local key=name.."|"..w.."|"..size
+		local hit=nameFits[key]
+		if hit then return hit[1],hit[2],hit[3] end
+		local short=rarity=="Chroma" and name:gsub("^[Cc]hroma%s+","") or name
+		local out
+		for s=size,size-1,-1 do
+			if not out and measure(short,s)<=w then out={short,s,1} end
+		end
+		if not out then
+			local value=name
+			for _,try in ipairs({name,short}) do
+				local _,tall=measure(try,size,F.Bold,w)
+				value=try
+				if tall<size*2.6 then break end
+			end
+			local widest=0
+			for word in value:gmatch("%S+") do widest=math.max(widest,(measure(word,size))) end
+			out={value,math.max(8,math.min(size,math.floor(size*w/math.max(1,widest)))),2}
+		end
+		nameFits[key]=out
+		return out[1],out[2],out[3]
+	end
 	-- Equipado: as duas armas com a propria imagem da skin.
 	local worn,wornLight=mx.card(card,"Equipped",accent,false)
-	local heading=label(worn,L("Equipado","Equipped"),15,C.Text,true)
+	local heading=label(worn,L("Equipado","Equipped"),"f3",C.Text,true)
 	local toggle=Switch(worn,accent,S.enabled==true,true)
 	toggle.frame.Name="Power"
 	toggle.onChange=function(v) setEnabled(v) end
 	mx.press(toggle)
-	local status=label(worn,"",11,C.Sub); status.TextWrapped=true; status.TextYAlignment=Enum.TextYAlignment.Top
-	-- Chroma ganha a faixa colorida; as outras raridades, a propria cor.
-	local rainbow=ColorSequence.new({ColorSequenceKeypoint.new(0,rgb(255,105,120)),ColorSequenceKeypoint.new(0.25,rgb(255,214,92)),ColorSequenceKeypoint.new(0.5,rgb(96,224,140)),ColorSequenceKeypoint.new(0.75,rgb(92,176,255)),ColorSequenceKeypoint.new(1,rgb(200,120,255))})
-	local function stripOf(parent)
-		local bar=make("Frame",{Name="Rarity",AnchorPoint=Vector2.new(0.5,1),Position=UDim2.new(0.5,0,1,-4),Size=UDim2.new(1,-20,0,3),BorderSizePixel=0,BackgroundColor3=C.Sub,Parent=parent},{corner("full")})
-		local ramp=make("UIGradient",{Color=rainbow,Enabled=false,Parent=bar})
-		return function(skin)
-			bar.Visible=skin~=nil
-			if not skin then return end
-			local chroma=skin.rarity=="Chroma"
-			ramp.Enabled=chroma
-			bar.BackgroundColor3=chroma and C.White or rarityColors[skin.rarity] or C.Sub
-		end
-	end
+	local status=label(worn,"","f1",C.Sub); status.TextWrapped=true; status.TextYAlignment=Enum.TextYAlignment.Top
 	local slots={}
 	for i,kind in ipairs({"Knife","Gun"}) do
-		local box=make("Frame",{Name="Slot"..kind,BackgroundColor3=mx.low(),BorderSizePixel=0,ClipsDescendants=true,Parent=worn},{corner(12)})
-		local image=make("ImageLabel",{BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,Image="",Parent=box})
-		local fallback=label(box,L("Sem imagem","No image"),10,C.Dim); fallback.TextXAlignment=Enum.TextXAlignment.Center; fallback.Visible=false
-		slots[i]={kind=kind,box=box,image=image,fallback=fallback,caption=label(box,i==1 and L("Faca","Knife") or L("Arma","Gun"),11,C.Dim,true),
-			name=label(box,"",13,C.Text,true),rare=label(box,"",11,C.Sub,true),strip=stripOf(box)}
+		local box=make("Frame",{Name="Slot"..kind,BackgroundColor3=mx.low(),BorderSizePixel=0,Parent=worn},{corner(12)})
+		local edge=mx.edge(box,false,1.2)
+		mx.shade(box,.16)
+		local slot={kind=kind,box=box,edge=edge,strip=rarityOf(box,12),view=preview(box)}
+		slot.image=slot.view.image
+		slot.caption=label(box,i==1 and L("Faca","Knife") or L("Arma","Gun"),"f1",C.Sub,true)
+		slot.name=label(box,"","f2",C.Text,true)
+		slot.rare=label(box,"","f1",C.Sub,true)
+		slots[i]=slot
 	end
-	local restore=btn(worn,"RestoreAll",L("Voltar ao original","Back to original"),function() table.clear(S.selected); table.clear(S.requested); table.clear(S.failures); restoreAll(); S.applied={}; S.lastCount=0; UI.focus=nil; runUpdate(); statusFor(0); render(false) end)
-	local search=make("TextBox",{Name="SkinSearch",Text=S.query,PlaceholderText=L("Pesquisar skins…","Search skins…"),PlaceholderColor3=C.Dim,TextColor3=C.Text,Font=F.Reg,TextSize=13,ClearTextOnFocus=false,TextXAlignment=Enum.TextXAlignment.Left,BackgroundColor3=mx.idle(),BorderSizePixel=0,Parent=card},{corner(10),stroke(C.Stroke,1,1),pad(12,0,10,0)})
+	local restore=action(worn,"RestoreAll",L("Voltar ao original","Back to original"),"perf_restore",function() table.clear(S.selected); table.clear(S.requested); table.clear(S.failures); restoreAll(); S.applied={}; S.lastCount=0; UI.focus=nil; runUpdate(); statusFor(0); render(false) end)
+	local search=make("TextBox",{Name="SkinSearch",Text=S.query,PlaceholderText="",PlaceholderColor3=C.Sub,TextColor3=C.Text,Font=F.Reg,TextSize=fonts.f2,ClearTextOnFocus=false,TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd,BackgroundColor3=mx.idle(),BorderSizePixel=0,Parent=card},{corner(11),stroke(C.Stroke,1,.35),pad(38,0,10,0)})
 	if Ext.avatarSearchFeedback then Ext.avatarSearchFeedback(search,accent) end
-	local filter=btn(card,"Filters",L("Filtros","Filters"),function() UI.filters=not UI.filters; UI.filterMenu=nil; layout() end)
-	local orders={L("Raridade","Rarity"),"A–Z","Z–A",L("Mais novas","Newest")}
-	local tabBar=make("Frame",{Name="Categories",BackgroundColor3=mx.idle(),BorderSizePixel=0,Parent=card},{corner(10)})
+	mx.icon(make("Frame",{Name="Glyph",AnchorPoint=Vector2.new(0,.5),Position=UDim2.new(0,-27,.5,0),Size=UDim2.fromOffset(18,18),BackgroundTransparency=1,Parent=search}),"fling_search",18,C.Sub)
+	local filter=action(card,"Filters",L("Filtros","Filters"),"perf_sliders",function() UI.filters=not UI.filters; layout() end,11)
+	local tabBar=make("Frame",{Name="Categories",BackgroundColor3=mx.idle(),BorderSizePixel=0,Parent=card},{corner(11),stroke(C.Stroke,1,.35)})
+	local tabPill=make("Frame",{Name="Pill",BackgroundColor3=accent,BorderSizePixel=0,Parent=tabBar},{corner(9)})
 	local tabs={}
 	for i,entry in ipairs({{"All",L("Todas","All")},{"Knife",L("Facas","Knives")},{"Gun",L("Armas","Guns")},{"Favorites",L("Favoritas","Favorites")}}) do
-		local key,caption=entry[1],entry[2]; tabs[i]={key=key,b=btn(tabBar,"Tab"..key,caption,function() UI.category=key; render(true) end)}
+		local key=entry[1]
+		local b=make("TextButton",{Name="Tab"..key,Text=entry[2],TextColor3=C.Sub,Font=F.Bold,TextSize=mx.f2,BackgroundTransparency=1,AutoButtonColor=false,Parent=tabBar})
+		b.TextSize=fonts.f2
+		b.Activated:Connect(function() UI.category=key; render(true) end)
+		tabs[i]={key=key,b=b}
 	end
-	local tray=surface(card,"FilterDrawer",mx.idle()); tray.Visible=false
-	local order=btn(tray,"Sort",orders[UI.order],function() UI.order=UI.order%#orders+1; render(true) end)
-	local rarityButtons={}
-	for i,rarity in ipairs(rarities) do local index=i; rarityButtons[i]=btn(tray,"Rarity"..rarity,rarity=="All" and L("Todas","All") or rarity,function() S.rarity=index; render(true) end) end
-	local event=btn(tray,"Event","",function() if UI.filterMenu=="event" then UI.filterMenu=nil else UI.filterMenu="event" end; layout() end)
-	local clear=btn(tray,"ClearFilters",L("Limpar filtros","Clear filters"),function() S.rarity=1; UI.event="All"; UI.filterMenu=nil; search.Text=""; S.query=""; render(true) end)
-	local eventButtons={}
-	for i,value in ipairs(events) do local key=value; eventButtons[i]=btn(tray,"OptionEvent"..key,eventLabels[key],function() UI.event=key; UI.filterMenu=nil; render(true) end) end
+	-- Gaveta: um grupo por linha, cada opcao do tamanho do proprio texto.
+	local tray=make("Frame",{Name="FilterDrawer",BackgroundColor3=mx.idle(),BorderSizePixel=0,Visible=false,Parent=card},{corner(14)})
+	mx.edge(tray,false); mx.shade(tray,.18)
+	local trayScroll=make("ScrollingFrame",{Name="FilterScroll",BackgroundTransparency=1,BorderSizePixel=0,CanvasSize=UDim2.new(),ScrollBarThickness=3,ScrollBarImageColor3=accent,ScrollBarImageTransparency=.4,ScrollingDirection=Enum.ScrollingDirection.Y,ElasticBehavior=Enum.ElasticBehavior.WhenScrollable,Parent=tray})
+	local groups={}
+	local function group(name,title)
+		local g={box=make("Frame",{Name=name,BackgroundTransparency=1,Parent=trayScroll}),chips={}}
+		g.title=label(g.box,title,"f1",C.Sub,true)
+		groups[#groups+1]=g
+		return function(chipName,value,fn,picked,dot)
+			local b=make("TextButton",{Name=chipName,Text=value,TextColor3=C.Text,Font=F.Bold,TextSize=mx.f1,BackgroundColor3=C.Surface2,BorderSizePixel=0,AutoButtonColor=false,Parent=g.box},{corner("full")})
+			b.TextSize=fonts.f1; typed[b]="f1"
+			wire(b,chipName,fn)
+			local chip={b=b,picked=picked,visible=true,text=value,extra=dot and 40 or 26}
+			function chip.fit() chip.width=math.ceil(measure(value,fonts.f1))+chip.extra end
+			chip.fit()
+			if dot then
+				make("UIPadding",{PaddingLeft=UDim.new(0,14),Parent=b})
+				local spot=make("Frame",{Name="Dot",AnchorPoint=Vector2.new(0,.5),Position=UDim2.new(0,-2,.5,0),Size=UDim2.fromOffset(8,8),BackgroundColor3=dot,BorderSizePixel=0,Parent=b},{corner("full")})
+				if value=="Chroma" then spot.BackgroundColor3=C.White; make("UIGradient",{Color=rainbow,Parent=spot}) end
+				chip.spot=make("UIStroke",{Color=C.Ink,Thickness=1.2,Transparency=1,Parent=spot})
+			end
+			g.chips[#g.chips+1]=chip
+			return chip
+		end
+	end
+	local addRarity=group("RarityGroup",L("Raridade","Rarity"))
+	local rarityChips={}
+	for i,rarity in ipairs(rarities) do local index=i; rarityChips[i]=addRarity("Rarity"..rarity,rarity=="All" and L("Todas","All") or rarity,function() S.rarity=index; render(true) end,function() return S.rarity==index end,i>1 and (rarityColors[rarity] or C.Sub) or nil) end
+	local addEvent=group("Event",L("Evento","Event"))
+	local eventChips={}
+	for i,value in ipairs(events) do local key=value; eventChips[i]=addEvent("OptionEvent"..key,eventLabels[key],function() UI.event=key; render(true) end,function() return UI.event==key end) end
+	local addOrder=group("Sort",L("Ordem","Sort"))
+	for i,value in ipairs({L("Raridade","Rarity"),"A–Z","Z–A",L("Mais novas","Newest")}) do local index=i; addOrder("SortOption"..i,value,function() UI.order=index; render(true) end,function() return UI.order==index end) end
+	local addDensity=group("Density",L("Tamanho","Size"))
+	for i,value in ipairs({L("Pequeno","Small"),L("Médio","Medium"),L("Grande","Large")}) do local index=i; addDensity("DensityOption"..i,value,function() UI.density=index; layout(); saveSoon() end,function() return UI.density==index end) end
+	local footer=make("Frame",{Name="FilterFooter",BackgroundTransparency=1,Parent=tray})
+	make("Frame",{Name="Line",BackgroundColor3=C.Stroke,BackgroundTransparency=.35,BorderSizePixel=0,Size=UDim2.new(1,0,0,1),Parent=footer})
+	local function clearFilters() S.rarity=1; UI.event="All"; search.Text=""; S.query=""; render(true) end
+	local clear=action(footer,"ClearFilters",L("Limpar","Clear"),"perf_broom",clearFilters)
+	local reload=action(footer,"Refresh",L("Atualizar lista","Refresh list"),"perf_refresh",function() loadCatalog(true) end)
+	local done=action(footer,"CloseFilters",L("Ver skins","See skins"),"perf_check",function() UI.filters=false; layout() end)
+	local note=label(footer,"","f1",C.Dim); note.TextXAlignment=Enum.TextXAlignment.Right
+	-- O carregador escreve aqui; a gaveta mostra so o que interessa.
+	local source=text({Name="CatalogSource",Text=L("Catálogo local · build 1468","Local catalog · build 1468"),Visible=false,Size=UDim2.fromOffset(1,1),Parent=footer})
+	track(source:GetPropertyChangedSignal("Text"):Connect(function()
+		local have,total=source.Text:match("(%d+)/(%d+)")
+		note.Text=have and have..L(" de "," of ")..total..L(" prontas"," ready") or source.Text
+	end))
 
 	local function refreshFilterChoices()
 		local base={}
@@ -34904,19 +35363,74 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 			if matchesE(skin,UI.event) then haveR[skin.rarity]=true; if exclusiveNames[skin.name:lower()] then haveR.Exclusive=true end end
 			if matchesR(skin,rarities[S.rarity]) then haveE[(UI.meta[skin.key] or {}).event or "Unknown"]=true end
 		end
-		UI.visibleRarities={}; UI.visibleEvents={}
-		for i,key in ipairs(rarities) do if i==1 or haveR[key] then table.insert(UI.visibleRarities,i) else rarityButtons[i].Visible=false end end
-		for i,key in ipairs(events) do if i==1 or haveE[key] then table.insert(UI.visibleEvents,i) else eventButtons[i].Visible=false end end
+		for i,key in ipairs(rarities) do rarityChips[i].visible=i==1 or haveR[key]==true end
+		for i,key in ipairs(events) do eventChips[i].visible=i==1 or haveE[key]==true end
 	end
-	local source=label(tray,L("Catálogo local · build 1468","Local catalog · build 1468"),11,C.Sub)
-	local reload=btn(tray,"Refresh",L("Atualizar catálogo","Refresh catalog"),function() loadCatalog(true) end)
-	local densityNames={L("Compacta","Compact"),L("Média","Medium"),L("Grande","Large")}
-	local density=btn(tray,"Density","",function() UI.density=UI.density%3+1; layout(); saveSoon() end)
-	local scroll=make("ScrollingFrame",{Name="CatalogueScroll",BackgroundTransparency=1,BorderSizePixel=0,ClipsDescendants=true,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.None,ScrollingDirection=Enum.ScrollingDirection.Y,ScrollBarThickness=12,ScrollBarImageColor3=accent,ScrollBarImageTransparency=.08,VerticalScrollBarInset=Enum.ScrollBarInset.None,ElasticBehavior=Enum.ElasticBehavior.WhenScrollable,Active=true,Parent=card})
-	local scrollRail=make("TextButton",{Name="CatalogueScrollRail",Text="",AutoButtonColor=false,BackgroundColor3=C.Bg,BackgroundTransparency=1,BorderSizePixel=0,Parent=card},{corner(7)})
-	local scrollThumb=make("Frame",{Name="Thumb",BackgroundColor3=accent,BackgroundTransparency=.2,BorderSizePixel=0,Active=false,Parent=scrollRail},{corner(7)})
+	-- Distribui os grupos na largura; com apply=false so mede.
+	local function flowTray(w,g,apply)
+		local gap,chipH=6,g.chipH
+		local column=0
+		for _,item in ipairs(groups) do column=math.max(column,(measure(item.title.Text,fonts.f1))) end
+		column=w>=430 and math.ceil(column)+16 or 0
+		local y=0
+		for _,item in ipairs(groups) do
+			local x,row=column,column>0 and 0 or fonts.f1+8
+			for _,chip in ipairs(item.chips) do
+				if apply then chip.b.Visible=chip.visible end
+				if chip.visible then
+					if x>column and x+chip.width>w then x=column; row=row+chipH+gap end
+					if apply then
+						mx.put(chip.b,x,row,chip.width,chipH)
+						local on=chip.picked()
+						fill(chip.b,on and accent or C.Surface2)
+						chip.b.TextColor3=on and C.Ink or C.Text
+						if chip.spot then chip.spot.Transparency=on and 0 or 1 end
+					end
+					x=x+chip.width+gap
+				end
+			end
+			local h=row+chipH
+			if apply then mx.put(item.box,0,y,w,h); mx.put(item.title,2,0,column>0 and column-8 or w,column>0 and chipH or fonts.f1+4) end
+			y=y+h+g.groupGap
+		end
+		return y-g.groupGap
+	end
+	local scroll=make("ScrollingFrame",{Name="CatalogueScroll",BackgroundTransparency=1,BorderSizePixel=0,ClipsDescendants=true,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.None,ScrollingDirection=Enum.ScrollingDirection.Y,ScrollBarThickness=0,VerticalScrollBarInset=Enum.ScrollBarInset.None,ElasticBehavior=Enum.ElasticBehavior.WhenScrollable,Active=true,Parent=card})
+	-- A area de toque e larga; o traco desenhado e fino.
+	local scrollRail=make("TextButton",{Name="CatalogueScrollRail",Text="",AutoButtonColor=false,BackgroundTransparency=1,BorderSizePixel=0,Parent=card})
+	local scrollTrack=make("Frame",{Name="Track",BackgroundColor3=C.Surface2,BackgroundTransparency=.35,BorderSizePixel=0,Active=false,Parent=scrollRail},{corner("full")})
+	local scrollThumb=make("Frame",{Name="Thumb",BackgroundColor3=accent,BackgroundTransparency=.2,BorderSizePixel=0,Active=false,Parent=scrollRail},{corner("full")})
 	local scrollDrag
-	local empty=label(scroll,L("Nenhuma skin encontrada","No skins found"),14,C.Sub,true); empty.TextXAlignment=Enum.TextXAlignment.Center
+	-- Busca sem resultado.
+	local empty=make("Frame",{Name="Empty",BackgroundTransparency=1,Visible=false,Parent=scroll})
+	local emptyIcons={}
+	for name,icon in pairs({search="fling_search",star="perf_star"}) do
+		emptyIcons[name]=make("Frame",{Name="Glyph",BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=empty},{corner(16)})
+		mx.shade(emptyIcons[name],.16); mx.icon(emptyIcons[name],icon,28,accent)
+	end
+	local emptyTitle=label(empty,"","f3",C.Text,true); emptyTitle.TextXAlignment=Enum.TextXAlignment.Center
+	local emptyHint=label(empty,"","f1",C.Sub); emptyHint.TextXAlignment=Enum.TextXAlignment.Center
+	local emptyClear=action(empty,"EmptyClear",L("Limpar filtros","Clear filters"),"perf_broom",clearFilters)
+	local function placeEmpty(w,h)
+		empty.Visible=#UI.list==0
+		if not empty.Visible then return end
+		local narrowed=S.query~="" or S.rarity~=1 or UI.event~="All"
+		local stars=UI.category=="Favorites" and not narrowed
+		emptyIcons.search.Visible,emptyIcons.star.Visible=not stars,stars
+		emptyTitle.Text=stars and L("Nenhuma favorita ainda","No favorites yet") or L("Nenhuma skin encontrada","No skins found")
+		emptyHint.Text=stars and L("Toque na estrela de uma skin.","Tap the star on a skin.") or L("Tente outro nome ou limpe os filtros.","Try another name or clear the filters.")
+		emptyClear.frame.Visible=narrowed
+		mx.put(empty,0,0,w,h)
+		local emptyW=math.min(w,math.ceil(measure(L("Limpar filtros","Clear filters"),fonts.f2))+fonts.f2+50)
+		local icon=h>=190 and 56 or 0
+		for _,glyph in pairs(emptyIcons) do glyph.Visible=glyph.Visible and icon>0; mx.put(glyph,(w-56)/2,0,56,56) end
+		local used=(icon>0 and icon+12 or 0)+fonts.f3+6+fonts.f1+6+(narrowed and UI.bh+12 or 0)
+		local y=math.max(0,(h-used)/2)
+		for _,glyph in pairs(emptyIcons) do glyph.Position=UDim2.fromOffset(math.floor((w-56)/2),math.floor(y)) end
+		y=y+(icon>0 and icon+12 or 0)
+		mx.put(emptyTitle,0,y,w,fonts.f3+6); mx.put(emptyHint,0,y+fonts.f3+6,w,fonts.f1+6)
+		emptyClear.place((w-emptyW)/2,y+fonts.f3+fonts.f1+24,emptyW,UI.bh)
+	end
 	local function equipSkin(skin)
 		if not skin or not allowed[skin.key] then return end
 		local req=S.requested[skin.kind]
@@ -34945,29 +35459,28 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 	local function imageKey(skin)
 		return skin.key.."|"..tostring(skin.image).."|"..tostring(skin.dumpImage).."|"..tostring(skin.itemId)
 	end
-	local function queueImage(img,fallback,skin,cacheKey)
+	local function queueImage(view,skin,cacheKey)
+		local img=view.image
 		if not UI.imageSignals then UI.imageSignals=setmetatable({},{__mode="k"}) end
 		if not UI.imageSignals[img] then
-			UI.imageSignals[img]=img:GetPropertyChangedSignal("IsLoaded"):Connect(function() if img.IsLoaded and img.Image~="" then fallback.Visible=false end end)
+			UI.imageSignals[img]=img:GetPropertyChangedSignal("IsLoaded"):Connect(function() if img.Image~="" and S.visible() then view.show(img.IsLoaded and "ready" or "load") end end)
 		end
 		stopImage(img)
 		local cached=UI.imageCache[cacheKey]
-		if Ext.avatarVisualTween then Ext.avatarVisualTween(img,0,{ImageTransparency=0}) else img.ImageTransparency=0 end
-		img.Visible=true
 		local uri=cached or skin.image or ""
 		if img.Image~=uri then img.Image=uri end
-		fallback.Visible=uri==""
-		if uri~="" and img.IsLoaded then cacheImage(cacheKey,uri);return end
+		if uri~="" and img.IsLoaded then view.show("ready"); cacheImage(cacheKey,uri); return end
+		view.show("load")
 		local token={}; UI.tokens[img]=token
 		for i=#UI.jobs,1,-1 do if UI.jobs[i].img==img or not imageValid(UI.jobs[i]) then table.remove(UI.jobs,i) end end
-		UI.jobs[#UI.jobs+1]={img=img,fallback=fallback,skin=skin,token=token,cacheKey=cacheKey,cached=cached}
+		UI.jobs[#UI.jobs+1]={img=img,view=view,skin=skin,token=token,cacheKey=cacheKey,cached=cached}
 		if UI.workers>=2 then return end
 		UI.workers=UI.workers+1
 		G.spawn(function()
 			while #UI.jobs>0 and S.visible() do
 				local job=table.remove(UI.jobs,1)
 				if imageValid(job) and job.img.IsLoaded and job.img.Image~="" then
-					cacheImage(job.cacheKey,job.img.Image); job.fallback.Visible=false
+					cacheImage(job.cacheKey,job.img.Image); job.view.show("ready")
 				elseif imageValid(job) then
 					local candidates=imageCandidates(job.skin); if job.cached then table.insert(candidates,1,job.cached) end
 					local seen={}; local loaded=false
@@ -34978,10 +35491,10 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 							local deadline=os.clock()+3.5
 							task.wait(.05)
 							while imageValid(job) and not job.img.IsLoaded and os.clock()<deadline do task.wait(.08) end
-							if imageValid(job) and job.img.IsLoaded then loaded=true; cacheImage(job.cacheKey,uri); job.fallback.Visible=false; break end
+							if imageValid(job) and job.img.IsLoaded then loaded=true; cacheImage(job.cacheKey,uri); job.view.show("ready"); break end
 						end
 					end
-					if imageValid(job) and not loaded then UI.imageCache[job.cacheKey]=nil; job.fallback.Visible=true end
+					if imageValid(job) and not loaded then UI.imageCache[job.cacheKey]=nil; job.view.show("fail") end
 				end
 				task.wait()
 			end
@@ -34990,20 +35503,34 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 	end
 	local function tileNew()
 		local t={}
-		t.frame=make("TextButton",{Name="SkinTile",Text="",AutoButtonColor=false,BackgroundColor3=mx.idle(),BorderSizePixel=0,ClipsDescendants=false,Parent=scroll},{corner(12)})
+		t.frame=make("TextButton",{Name="SkinTile",Text="",AutoButtonColor=false,BackgroundColor3=mx.idle(),BorderSizePixel=0,ClipsDescendants=false,Parent=scroll},{corner(13)})
 		if Ext.avatarFeedback then Ext.avatarFeedback(t.frame,accent,true) end
-		t.edge=mx.edge(t.frame,false,1.8)
-		t.image=make("ImageLabel",{BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,Parent=t.frame})
-		t.fallback=label(t.frame,L("Sem imagem","No image"),10,C.Sub); t.fallback.TextXAlignment=Enum.TextXAlignment.Center; t.fallback.Visible=false
-		t.name=label(t.frame,"",12,C.Text,true); t.name.TextXAlignment=Enum.TextXAlignment.Center
-		if not Env.touch then Ext.fitCaption(t.name,9) end
-		t.strip=stripOf(t.frame)
-		t.star=make("TextButton",{Name="Favorite",Text="♡",Font=F.Bold,TextSize=17,TextColor3=C.Dim,BackgroundTransparency=1,AutoButtonColor=false,ZIndex=5,Parent=t.frame})
+		t.edge=mx.edge(t.frame,false,1.6)
+		mx.shade(t.frame,.2)
+		t.strip=rarityOf(t.frame,13)
+		t.view=preview(t.frame)
+		t.image=t.view.image
+		t.name=label(t.frame,"","f1",C.Text,true); t.name.TextXAlignment=Enum.TextXAlignment.Center
+		t.rare=label(t.frame,"",mx.f1-1,C.Sub); t.rare.TextXAlignment=Enum.TextXAlignment.Center
+		t.star=make("TextButton",{Name="Favorite",Text="",BackgroundTransparency=1,AutoButtonColor=false,ZIndex=5,Parent=t.frame})
+		t.starTint=mx.icon(t.star,"perf_star",Env.touch and 24 or 17,C.Dim)
+		t.starImage=t.star:FindFirstChildOfClass("ImageLabel")
+		if t.starImage then t.starImage.ImageTransparency=.5 end
 		t.star.Activated:Connect(function()
 			if not t.key or not validKey(t.key) then return end
 			UI.favorites[t.key]=not UI.favorites[t.key] or nil; render(false)
 		end)
-		t.mark=label(t.frame,"✓",13,accent,true); t.mark.TextXAlignment=Enum.TextXAlignment.Center
+		t.marks={}
+		function t.mark(name,icon,on)
+			local mark=t.marks[name]
+			if not mark then
+				if not on then return end
+				mark=make("Frame",{Name="Mark",BackgroundTransparency=1,ZIndex=4,Parent=t.frame})
+				mx.icon(mark,icon,Env.touch and 26 or 20,accent); t.marks[name]=mark
+				if t.g then mx.put(mark,5,5,t.g.star-10,t.g.star-10) end
+			end
+			mark.Visible=on
+		end
 		t.frame.Activated:Connect(function()
 			local skin=t.key and S.catalog[t.key]
 			if not skin then return end
@@ -35012,29 +35539,44 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 		return t
 	end
 	local function tileHide(t)
-		if t.key then stopImage(t.image); t.key=nil; t.imageKey=nil; t.skin=nil; t.image.Image="" end
+		if t.key then stopImage(t.image); t.key=nil; t.imageKey=nil; t.skin=nil; t.image.Image=""; t.view.show("none") end
 		t.frame.Visible=false
 	end
-	local function tileBind(t,skin,x,y,w,h,lh)
+	local function tileBind(t,skin,x,y,g)
 		local key=imageKey(skin)
 		local changed=t.key~=skin.key
 		if changed or t.imageKey~=key or t.skin~=skin then
+			if changed then t.view.show("none") end
 			t.key=skin.key; t.imageKey=key; t.skin=skin
-			queueImage(t.image,t.fallback,skin,key)
-			if changed and not Prefs.reduceMotion and Ext.avatarVisualTween then t.image.ImageTransparency=.36; Ext.avatarVisualTween(t.image,.18,{ImageTransparency=0}) end
+			queueImage(t.view,skin,key)
 		end
 		t.frame.Visible=true
 		local active=S.enabled and S.selected[skin.kind]==skin.key
 		local req=S.requested[skin.kind]; local pending=req and req.key==skin.key
 		local lit=(active or pending) and true or false
 		Ext.avatarFeedbackState(t.frame,lit and mx.lit(accent) or mx.idle())
-		if t.lit~=lit then t.lit=lit; Ext.avatarVisualTween(t.edge,changed and 0 or .18,{Transparency=lit and 0 or 1}) end
-		if changed then t.name.Text=skin.name; t.strip(skin) end
-		local fav=UI.favorites[skin.key]==true; t.star.Text=fav and "♥" or "♡"; t.star.TextColor3=fav and C.Gold or C.Dim
-		t.mark.Visible=lit; t.mark.Text=active and (S.applied and S.applied[skin.key]) and "✓" or "…"
-		local starSize=Env.touch and math.ceil(32/math.max(.01,G.FitScale.Scale)) or 28
-		place(t.frame,x,y,w,h); place(t.image,10,10,w-20,h-lh-22); place(t.fallback,6,10,w-12,h-lh-22); place(t.name,8,h-lh-9,w-16,lh)
-		place(t.star,w-starSize-2,2,starSize,starSize); place(t.mark,6,6,20,20)
+		if t.lit~=lit then t.lit=lit; Ext.avatarVisualTween(t.edge,changed and 0 or .18,{Transparency=lit and 0 or mx.rest}) end
+		t.mark("on","perf_check",active==true and not pending); t.mark("wait","perf_timer",pending==true)
+		local fav=UI.favorites[skin.key]==true
+		if t.fav~=fav then
+			t.fav=fav; t.starTint(fav and C.Gold or C.Dim)
+			if t.starImage then t.starImage.ImageTransparency=fav and 0 or .5 end
+		end
+		if changed or t.rarity~=skin.rarity then t.rarity=skin.rarity; t.strip(skin) end
+		if changed or t.g~=g or t.title~=skin.name then
+			t.g=g; t.title=skin.name
+			local w,h=g.tileW,g.tileH
+			local value,size,lines=fitName(skin.name,skin.rarity,w-14,g.nameSize)
+			t.name.Text=value; t.name.TextSize=size; t.name.TextWrapped=lines>1
+			t.rare.Visible=lines==1; t.rare.Text=skin.rarity; t.rare.TextSize=g.rareSize
+			t.rare.TextColor3=(rarityColors[skin.rarity] or C.Sub):Lerp(C.Sub,.25)
+			local top=h-12-g.lineH*2
+			mx.put(t.name,6,top,w-12,lines>1 and g.lineH*2 or g.lineH+1); mx.put(t.rare,6,top+g.lineH,w-12,g.lineH)
+			t.view.place(10,10,w-20,top-16)
+			mx.put(t.star,w-g.star-1,1,g.star,g.star)
+			for _,mark in pairs(t.marks) do mx.put(mark,5,5,g.star-10,g.star-10) end
+		end
+		mx.put(t.frame,x,y,g.tileW,g.tileH)
 	end
 	local function canvasScale()
 		local actual=scroll.AbsoluteCanvasSize
@@ -35048,13 +35590,14 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 	local function scrollTo(y) scroll.CanvasPosition=Vector2.new(0,math.max(0,y)*canvasScale()) end
 	local function syncRail()
 		local g=geometry; if not g then return end
-		local range=math.max(0,g.canvasH-g.gridH); scrollRail.Visible=range>0
+		local range=math.max(0,g.canvasH-g.gridH); scrollRail.Visible=range>0 and g.grid
 		if range<=0 then return end
 		local minH=math.min(g.gridH,math.ceil(36/math.max(.01,G.FitScale.Scale)))
 		local height=math.min(g.gridH,math.max(minH,math.floor(g.gridH*g.gridH/g.canvasH)))
 		local top=math.floor((g.gridH-height)*math.clamp(logicalScroll()/range,0,1))
+		scrollTrack.Size=UDim2.new(0,g.thin,1,0); scrollTrack.Position=UDim2.fromOffset(math.floor((g.bar-g.thin)/2),0)
 		g.thumbH=height; g.thumbY=top
-		place(scrollThumb,2,top,math.max(4,g.bar-4),height)
+		mx.put(scrollThumb,math.floor((g.bar-g.thin)/2),top,g.thin,height)
 	end
 	local function dragTo(input)
 		local g=geometry; if not g or not scrollDrag then return end
@@ -35097,30 +35640,92 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 		for i=first*g.cols+1,math.min(#UI.list,(last+1)*g.cols) do
 			local skin=UI.list[i]; local t=used[skin.key]
 			if not t then while UI.pool[free] and UI.pool[free].key do free=free+1 end; t=UI.pool[free]; if not t then t=tileNew(); UI.pool[free]=t end; free=free+1 end
-			tileBind(t,skin,g.inset+((i-1)%g.cols)*(g.tileW+g.gap),g.inset+math.floor((i-1)/g.cols)*step,g.tileW,g.tileH,g.labelH)
+			tileBind(t,skin,g.inset+((i-1)%g.cols)*(g.tileW+g.gap),g.inset+math.floor((i-1)/g.cols)*step,g)
 		end
 
 		local limit=math.max(1,(math.ceil(g.gridH/step)+2)*g.cols)
-		for i=#UI.pool,1,-1 do if #UI.pool<=limit then break end; local t=UI.pool[i]; if not t.key then releaseImage(t.image); t.frame:Destroy(); table.remove(UI.pool,i) end end
-		empty.Visible=#UI.list==0; place(empty,0,0,g.gridW-g.bar-2,math.min(84,g.gridH))
+		for i=#UI.pool,1,-1 do if #UI.pool<=limit then break end; local t=UI.pool[i]; if not t.key then releaseImage(t.image); t.view.rest(); t.frame:Destroy(); table.remove(UI.pool,i) end end
+		placeEmpty(g.gridW-g.bar-2,g.gridH)
+	end
+	placeWorn=function(g)
+		local small=fonts.f1
+		local lineH=small+5
+		local pw,ph=g.side>0 and g.side or g.width,g.side>0 and g.total or g.top-g.gap
+		mx.put(worn,0,0,pw,ph)
+		local full=L("Voltar ao original","Back to original")
+		local buttonW=g.side>0 and pw-24 or math.floor(pw*.36)-12
+		restore.set(measure(full,fonts.f2)+fonts.f2+24<=buttonW and full or L("Restaurar","Restore"),false,not UI.wearing)
+		local pad,gap=12,8
+		local textW=g.side>0 and pw-2*pad-2 or math.floor(pw*.36)-pad-4
+		local _,tall=measure(status.Text,small,F.Reg,textW)
+		local lines=tall>small*1.6 and 2 or 1
+		g.statusLines=lines
+		local function fillSlot(slot,x,y,w,h,compact)
+			mx.put(slot.box,x,y,w,h)
+			local skin=slot.skin
+			local align=skin and Enum.TextXAlignment.Left or Enum.TextXAlignment.Center
+			slot.name.TextXAlignment,slot.rare.TextXAlignment=align,align
+			slot.caption.TextSize=small; mx.put(slot.caption,11,7,w-22,lineH)
+			local size=fonts.f2
+			if skin then
+				local value,fitted=fitName(skin.name,skin.rarity,w-22,size)
+				slot.name.Text,slot.name.TextSize=value,fitted
+				slot.rare.TextSize=small-1
+				local bottom=h-12
+				if compact then
+					slot.rare.TextXAlignment=Enum.TextXAlignment.Right
+					mx.put(slot.rare,w*.6,7,w*.4-11,lineH)
+				else bottom=bottom-lineH; mx.put(slot.rare,11,bottom,w-22,lineH) end
+				mx.put(slot.name,11,bottom-lineH-1,w-22,lineH+1)
+				local top=compact and 9 or lineH+9
+				slot.view.place(11,top,w-22,math.max(16,bottom-lineH-4-top))
+			else
+				slot.name.Text,slot.name.TextSize=L("Original","Original"),size
+				slot.rare.TextSize=small-1
+				local top=math.max(lineH+4,math.floor((h-lineH*2-2)/2))
+				mx.put(slot.name,8,top,w-16,lineH+1); mx.put(slot.rare,8,top+lineH+1,w-16,lineH)
+			end
+		end
+		if g.side>0 then
+			toggle.frame.Position=UDim2.new(1,-pad,0,pad+13)
+			mx.put(heading,pad+2,pad,pw-2*pad-60,26)
+			mx.put(status,pad+2,pad+31,textW,lineH*lines)
+			local from=pad+31+lineH*lines+8
+			local boxH=(ph-from-g.bh-pad-2*gap)/2
+			for i,slot in ipairs(slots) do fillSlot(slot,pad,from+(i-1)*(boxH+gap),pw-2*pad,boxH,boxH<190) end
+			restore.place(pad,ph-pad-g.bh,pw-2*pad,g.bh)
+		else
+			local leftW=math.floor(pw*.36)
+			toggle.frame.Position=UDim2.fromOffset(leftW,pad+13)
+			mx.put(heading,pad+2,pad,leftW-70,30); mx.put(status,pad+2,pad+30,textW,lineH*lines)
+			restore.place(pad,ph-pad-g.bh+4,leftW-pad,g.bh-4)
+			local bw=(pw-leftW-2*pad-gap)/2
+			for i,slot in ipairs(slots) do fillSlot(slot,leftW+pad+(i-1)*(bw+gap),pad,bw,ph-2*pad,true) end
+		end
 	end
 	refreshSelection=function()
 		toggle.Set(S.enabled==true,true); wornLight(S.enabled==true)
+		local any=false
 		for _,slot in ipairs(slots) do
 			local req=S.requested[slot.kind]
 			local skin=S.catalog[req and req.key or S.selected[slot.kind] or ""]
-			slot.name.Text=skin and skin.name or L("Original","Original")
+			any=any or skin~=nil
+			slot.skin=skin
 			slot.rare.Text=skin and skin.rarity or L("Toque em uma skin","Tap a skin")
 			slot.rare.TextColor3=skin and rarityColors[skin.rarity] or C.Dim
+			slot.name.TextColor3=skin and C.Text or C.Sub
 			slot.strip(skin)
 			local key=skin and imageKey(skin)
+			slot.view.dim(S.enabled and 0 or .45)
 			if slot.key~=key then
 				slot.key=key
-				if skin then queueImage(slot.image,slot.fallback,skin,key)
-				else stopImage(slot.image); slot.image.Image=""; slot.fallback.Visible=false end
+				slot.view.show("none")
+				if skin then queueImage(slot.view,skin,key)
+				else stopImage(slot.image); slot.image.Image="" end
 			end
-			slot.image.ImageTransparency=S.enabled and 0 or 0.45
 		end
+		UI.wearing=any
+		if geometry then placeWorn(geometry) end
 	end
 	statusFor=function(n)
 		local focus=S.catalog[UI.focus or ""]
@@ -35131,11 +35736,11 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 		end
 		if focus and not focus.template and not focus.MeshId and not focus.root and not capturedHeld[focus.key]
 			and not S.requested[focus.kind] and not S.failures[focus.kind] then
-			msg=L("Sem geometria local · buscar modelo","No local geometry · find model")
-		elseif not S.enabled then msg=L("Desativado · aparência original","Off · original appearance")
-		elseif not next(S.selected) and not next(S.requested) then msg=L("Ativo · aparência original","On · original appearance")
+			msg=L("Sem modelo desta skin. Atualize a lista.","No model for this skin. Refresh the list.")
+		elseif not S.enabled then msg=L("Desligado","Off")
+		elseif not next(S.selected) and not next(S.requested) then msg=L("Escolha uma skin","Pick a skin")
 		elseif focus and S.requested[focus.kind] and S.requested[focus.kind].key==focus.key then
-			msg=focus.template and L("Aguardando arma…","Waiting for weapon…") or L("Carregando modelo…","Loading model…")
+			msg=focus.template and L("Aparece com a arma na mão","Shows with the weapon in hand") or L("Carregando modelo…","Loading model…")
 		elseif focus and S.failures[focus.kind] and S.failures[focus.kind].key==focus.key then msg=failureFor(focus.kind)
 		elseif focus and S.applied and S.applied[focus.key] then
 			local partial=false
@@ -35144,9 +35749,9 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 		elseif focus and S.selected[focus.kind]==focus.key and focus.replicaError then msg=L("Falha ao reaplicar: ","Reapply failed: ")..focus.name
 		else
 			for _,kind in ipairs(kinds) do if S.requested[kind] then msg=L("Carregando modelo…","Loading model…"); break end end
-			if not msg then msg=n>0 and L("Aparência local ativa","Local appearance active") or L("Aguardando arma compatível…","Waiting for compatible weapon…"); good=n>0 end
+			if not msg then msg=n>0 and L("Aplicada na sua arma","Applied to your weapon") or L("Aparece com a arma na mão","Shows with the weapon in hand"); good=n>0 end
 		end
-		if status.Text~=msg then status.Text=msg end
+		if status.Text~=msg then status.Text=msg; if geometry then placeWorn(geometry) end end
 		status.TextColor3=good and C.Good or C.Sub
 	end
 	runUpdate=function()
@@ -35200,32 +35805,49 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 		return result
 	end
 
-	local function dimensions(w,h,touch,density,filters,scale,filterMenu)
+	local function dimensions(w,h,touch,density,filters,scale)
 		local gap=mx.gap
 		local side=w>=600 and math.floor(math.clamp(w*0.25,186,230)) or 0 -- largura do Equipado; 0 = ele vira uma faixa em cima
-		local top=side==0 and (touch and 138 or 126)+gap or 0
+		local top=side==0 and (touch and 146 or 130)+gap or 0
 		local x=side>0 and side+gap or 0
 		local inner=w-x
 		local bh=touch and math.clamp(math.ceil(30/scale),42,56) or 34
-		local bar=math.clamp(math.ceil((touch and 13 or 9)/scale),9,40); local inset=3; local usable=math.max(1,inner-bar-inset*2-2)
+		local bar=math.clamp(math.ceil((touch and 13 or 10)/scale),10,40); local inset=3; local usable=math.max(1,inner-bar-inset*2-2)
 		local minW=({84,104,146})[density]
 		if touch then minW=math.max(minW,({72,88,120})[density]/scale) end
 		local cols=math.clamp(math.floor((usable+gap)/(minW+gap)),2,8)
 		local tileW=math.floor((usable-(cols-1)*gap)/cols)
-		local labelH=touch and math.max(20,math.ceil(12/scale)) or 18
-		local tileH=math.floor(tileW*0.84)+labelH+16
-		local single=inner>=520
-		local bars=(single and 1 or 2)*(bh+gap)
-		local rarityCols=math.clamp(math.floor((inner-16+gap)/(touch and 118 or 92)),2,8)
-		local toolCols=inner>=560 and 5 or inner>=380 and 3 or 2
-		local toolRows=math.ceil(5/toolCols)
-		local filterH=0
+		local nameSize=touch and fonts.f1 or density==3 and 13 or 12
+		local lineH=nameSize+3
+		local tileH=10+math.floor((tileW-20)*(density==3 and .74 or .8))+6+lineH*2+12
+		-- Abas do tamanho do texto; sem lugar para tudo na mesma linha, elas descem.
+		local tabNeed=6
+		for _,tab in ipairs(tabs) do tab.need=math.ceil(measure(tab.b.Text,fonts.f2))+(touch and 14 or 20); tabNeed=tabNeed+tab.need end
+		local filterW=math.ceil(measure(L("Filtros · 2","Filters · 2"),fonts.f2))+fonts.f2+(touch and 34 or 30)
+		local searchNeed=math.ceil(measure("165 skins",fonts.f2,F.Reg))+56
+		local single=inner>=tabNeed+filterW+searchNeed+2*gap
+		local y=top+(single and 1 or 2)*(bh+gap)
+		local g={gap=gap,side=side,top=top,x=x,inner=inner,width=w,bh=bh,scale=scale,gridW=inner,cols=cols,tileW=tileW,tileH=tileH,nameSize=nameSize,rareSize=math.max(nameSize-1,touch and 13 or 11),lineH=lineH,single=single,tabNeed=tabNeed,filterW=filterW,searchNeed=searchNeed,bar=bar,inset=inset,
+			thin=touch and math.ceil(4/scale) or 5,star=touch and math.min(math.ceil(32/scale),math.floor(tileW*.42)) or 28,
+			chipH=touch and math.clamp(math.ceil(26/scale),36,46) or 28,groupGap=touch and 11 or 12,grid=true}
 		if filters then
-			filterH=8+(math.ceil(#UI.visibleRarities/rarityCols)+toolRows+(filterMenu and math.ceil(#UI.visibleEvents/rarityCols) or 0))*(bh+gap)+labelH+6
+			-- A gaveta mora no lugar da grade: divide o espaco quando cabe, senao ocupa tudo e a pagina nunca rola.
+			g.footH=bh+20
+			g.trayContent=flowTray(inner-28,g,false)
+			local need=g.trayContent+28+g.footH
+			local free=math.max(200,h-y)
+			g.trayY=y
+			if free-need-gap>=tileH+inset*2 then g.trayH=need; y=y+need+gap
+			else
+				g.trayH=free; g.grid=false
+				local spare=math.floor((free-need)/3)
+				if spare>0 then g.groupGap=math.min(g.groupGap+spare,28); g.trayContent=flowTray(inner-28,g,false) end
+			end
 		end
-		local y=top+bars+(filters and filterH+gap or 0)
-		local gridH=math.max(tileH+2*inset+20,h-y)
-		return {gap=gap,side=side,top=top,x=x,inner=inner,bh=bh,labelH=labelH,scale=scale,gridW=inner,cols=cols,tileW=tileW,tileH=tileH,single=single,rarityCols=rarityCols,toolCols=toolCols,filterH=filterH,y=y,bar=bar,inset=inset,gridH=gridH,total=y+gridH}
+		g.y=y
+		g.gridH=g.grid and math.max(tileH+2*inset+20,h-y) or tileH
+		g.total=g.grid and y+g.gridH or g.trayY+g.trayH
+		return g
 	end
 	local laying=false
 	layout=function()
@@ -35234,76 +35856,58 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 		local body=panel.Parent; local padding=body and body:FindFirstChildOfClass("UIPadding")
 		local w=math.floor((body and body.AbsoluteSize.X or panel.AbsoluteSize.X)/scale+.5)
 		if padding then w=w-(padding.PaddingLeft and padding.PaddingLeft.Offset or 0)-(padding.PaddingRight and padding.PaddingRight.Offset or 0) end
-		w=w-(body and body.ScrollBarThickness or 0)-4; if w<180 then return end
+		w=w-2; if w<180 then return end
 		local h=math.floor((body and body.AbsoluteSize.Y or panel.AbsoluteSize.Y)/scale+.5)-(padding and padding.PaddingTop.Offset+padding.PaddingBottom.Offset or 16)-2
 		local old=geometry; local position=old and old.scale==scale and logicalScroll() or UI.scroll
-		refreshFilterChoices(); local g=dimensions(w,math.max(130,h),Env.touch,UI.density,UI.filters,scale,UI.filters and UI.filterMenu or nil)
+		if scaleFonts(scale) then for _,item in ipairs(groups) do for _,chip in ipairs(item.chips) do chip.fit() end end end
+		refreshFilterChoices(); local g=dimensions(w,math.max(130,h),Env.touch,UI.density,UI.filters,scale)
 		geometry=g; laying=true
 		local gap,inner,bh,x,y=g.gap,g.inner,g.bh,g.x,g.top
 		local touch=Env.touch
-		do -- Equipado
-			local small=touch and math.max(15,math.ceil(10/scale)) or 11
-			local lineH=small+5
-			local pw,ph=g.side>0 and g.side or w,g.side>0 and g.total or g.top-gap
-			mx.put(worn,0,0,pw,ph)
-			local pad=11
-			toggle.frame.Position=UDim2.new(1,-pad,0,pad+13)
-			if g.side>0 then
-				place(heading,pad+2,pad,pw-2*pad-60,26)
-				place(status,pad+2,pad+29,pw-2*pad-2,lineH*2)
-				local from=pad+29+lineH*2+6
-				local boxH=math.floor((ph-from-bh-pad-2*gap)/2)
-				for i,slot in ipairs(slots) do
-					local bw=pw-2*pad
-					place(slot.box,pad,from+(i-1)*(boxH+gap),bw,boxH)
-					place(slot.caption,10,7,bw-20,lineH)
-					local textH=lineH*2+13
-					place(slot.image,10,lineH+6,bw-20,math.max(20,boxH-lineH-textH-10)); place(slot.fallback,10,lineH+6,bw-20,math.max(20,boxH-lineH-textH-10))
-					place(slot.name,10,boxH-textH,bw-20,lineH+3); place(slot.rare,10,boxH-textH+lineH+2,bw-20,lineH)
-				end
-				place(restore,pad,ph-pad-bh,pw-2*pad,bh)
-			else
-				local leftW=math.floor(pw*0.36)
-				toggle.frame.Position=UDim2.fromOffset(leftW,pad+13)
-				place(heading,pad+2,pad,leftW-70,26); place(status,pad+2,pad+28,leftW-pad-4,lineH*2)
-				place(restore,pad,ph-pad-bh+4,leftW-pad,bh-4)
-				local bw=math.floor((pw-leftW-2*pad-gap)/2)
-				for i,slot in ipairs(slots) do
-					place(slot.box,leftW+pad+(i-1)*(bw+gap),pad,bw,ph-2*pad)
-					place(slot.caption,8,4,bw-16,lineH)
-					place(slot.image,8,8,bw-16,ph-2*pad-lineH-20); place(slot.fallback,8,8,bw-16,ph-2*pad-lineH-20)
-					place(slot.name,8,ph-2*pad-lineH-10,bw-16,lineH+2); place(slot.rare,1,1,1,1)
-				end
-			end
-			for _,slot in ipairs(slots) do slot.rare.Visible=g.side>0 end
-		end
-		local fw=touch and 86 or 68
-		local tabsW=g.single and math.floor((inner-fw-2*gap)*(touch and 0.66 or 0.62)) or inner
+		placeWorn(g)
+		local active=(S.rarity~=1 and 1 or 0)+(UI.event~="All" and 1 or 0)
+		filter.set(L("Filtros","Filters")..(active>0 and " · "..active or ""),UI.filters or active>0,false)
+		local fw=g.filterW
+		local tabsW=g.single and math.max(g.tabNeed,math.min(math.floor((inner-fw-2*gap)*.64),inner-fw-2*gap-g.searchNeed)) or inner
 		local searchW=inner-fw-gap-(g.single and tabsW+gap or 0)
-		place(search,x,y,searchW,bh); place(filter,x+inner-fw,y,fw,bh)
+		UI.bh=bh
+		mx.put(search,x,y,searchW,bh); search.TextSize=fonts.f2; filter.place(x+inner-fw,y,fw,bh)
 		mx.put(tabBar,g.single and x+searchW+gap or x,g.single and y or y+bh+gap,tabsW,bh)
-		local tw=(tabsW-4)/4
-		for i,t in ipairs(tabs) do place(t.b,2+(i-1)*tw,2,tw,bh-4); paint(t.b,t.key==UI.category); if t.key~=UI.category then Ext.avatarFeedbackState(t.b,mx.idle()) end end
-		y=y+(g.single and 1 or 2)*(bh+gap)
-		local trayWas=tray.Visible
-		tray.Visible=UI.filters
-		if UI.filters and not trayWas and not Prefs.reduceMotion then tray.BackgroundTransparency=.48; Ext.avatarVisualTween(tray,.18,{BackgroundTransparency=0}) end
-		if UI.filters then
-			place(tray,x,y,inner,g.filterH); local rw=math.floor((inner-16-(g.rarityCols-1)*gap)/g.rarityCols)
-			for row,i in ipairs(UI.visibleRarities) do local b=rarityButtons[i]; b.Visible=true; place(b,8+(row-1)%g.rarityCols*(rw+gap),8+math.floor((row-1)/g.rarityCols)*(bh+gap),rw,bh); paint(b,i==S.rarity) end
-			local sy=8+math.ceil(#UI.visibleRarities/g.rarityCols)*(bh+gap); local cw=math.floor((inner-16-(g.toolCols-1)*gap)/g.toolCols)
-			for i,b in ipairs({event,order,density,clear,reload}) do place(b,8+(i-1)%g.toolCols*(cw+gap),sy+math.floor((i-1)/g.toolCols)*(bh+gap),cw,bh); paint(b,b==event and UI.event~="All") end
-			sy=sy+math.ceil(5/g.toolCols)*(bh+gap)
-			for _,b in ipairs(eventButtons) do b.Visible=false end
-			if UI.filterMenu=="event" then
-				for row,i in ipairs(UI.visibleEvents) do local b=eventButtons[i]; b.Visible=true; place(b,8+(row-1)%g.rarityCols*(rw+gap),sy+math.floor((row-1)/g.rarityCols)*(bh+gap),rw,bh); paint(b,events[i]==UI.event) end
-				sy=sy+math.ceil(#UI.visibleEvents/g.rarityCols)*(bh+gap)
+		local tabX,extra=3,(tabsW-g.tabNeed)/#tabs
+		for _,t in ipairs(tabs) do
+			local tw=t.need+extra
+			mx.put(t.b,tabX,3,tw,bh-6); t.b.TextSize=fonts.f2
+			local on=t.key==UI.category
+			Ext.avatarVisualTween(t.b,.18,{TextColor3=on and C.Ink or C.Sub})
+			if on then
+				tabPill.Size=UDim2.fromOffset(math.floor(tw+.5),bh-6)
+				Ext.avatarVisualTween(tabPill,old and old.inner==inner and .2 or 0,{Position=UDim2.fromOffset(math.floor(tabX+.5),3)})
 			end
-			place(source,12,sy-2,inner-24,g.labelH)
-			y=y+g.filterH+gap
+			tabX=tabX+tw
 		end
-		place(scroll,x,y,g.gridW-g.bar-2,g.gridH); scroll.ScrollBarThickness=0
-		place(scrollRail,x+g.gridW-g.bar,y,g.bar,g.gridH)
+		tray.Visible=UI.filters
+		if UI.filters then
+			mx.put(tray,x,g.trayY,inner,g.trayH)
+			local viewH=g.trayH-g.footH-16
+			mx.put(trayScroll,14,14,inner-20,viewH)
+			trayScroll.CanvasSize=UDim2.fromOffset(0,g.trayContent); trayScroll.ScrollingEnabled=g.trayContent>viewH
+			flowTray(inner-28,g,true)
+			mx.put(footer,14,g.trayH-g.footH,inner-28,g.footH)
+			local fy,room=9,inner-28
+			local doneW=not g.grid and math.min(math.ceil(measure(L("Ver ","See ").."165 skins",fonts.f2))+fonts.f2+46,math.floor(room*.36)) or 0
+			local buttonW=math.min(math.ceil(measure(L("Atualizar lista","Refresh list"),fonts.f2))+fonts.f2+(touch and 34 or 28),math.floor((room-doneW-2*gap)/2))
+			clear.place(0,fy,math.floor(buttonW*.76),bh); reload.place(math.floor(buttonW*.76)+gap,fy,buttonW,bh)
+			clear.set(L("Limpar","Clear"),false,active==0 and S.query=="")
+			local left=math.floor(buttonW*1.76)+2*gap
+			done.frame.Visible=doneW>0
+			if doneW>0 then done.place(room-doneW,fy,doneW,bh); done.set(L("Ver ","See ")..#UI.list.." skins",true,false) end
+			local noteW=room-left-(doneW>0 and doneW+gap or 0)
+			note.Visible=noteW>=measure(note.Text,fonts.f1,F.Reg); mx.put(note,left,fy,math.max(1,noteW),bh)
+		end
+		y=g.y
+		scroll.Visible=g.grid; scrollRail.Visible=g.grid
+		mx.put(scroll,x,y,g.gridW-g.bar-2,g.gridH)
+		mx.put(scrollRail,x+g.gridW-g.bar,y,g.bar,g.gridH)
 		local rows=math.ceil(#UI.list/g.cols); g.canvasH=math.max(g.gridH,rows*(g.tileH+gap)-gap+2*g.inset)
 		scroll.CanvasSize=UDim2.fromOffset(0,g.canvasH); scroll.ScrollingEnabled=true
 		card.Size=UDim2.new(1,0,0,g.total); panel.Size=UDim2.fromOffset(w,g.total)
@@ -35311,12 +35915,10 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 		if body and body:IsA("ScrollingFrame") then body.ScrollingEnabled=g.total>h+2; if not body.ScrollingEnabled then body.CanvasPosition=Vector2.zero end end
 		if old and old.cols~=g.cols then position=math.floor(position/(old.tileH+gap))*old.cols/g.cols*(g.tileH+gap) end
 		UI.scroll=math.clamp(position,0,math.max(0,g.canvasH-g.gridH)); scrollTo(UI.scroll); laying=false; syncRail(); refreshTiles(true)
-		paint(filter,UI.filters or S.rarity~=1 or UI.event~="All",L("Filtros","Filters"))
-		order.Text=L("Ordem: ","Sort: ")..orders[UI.order]; event.Text=L("Evento: ","Event: ")..(eventLabels[UI.event] or UI.event); density.Text=L("Grade: ","Grid: ")..densityNames[UI.density]
 	end
 	render=function(reset)
 		if S.closed then return end
-		refreshFilterChoices(); UI.list=filterList(); search.PlaceholderText=L("Pesquisar ","Search ")..#UI.list.." skins"
+		refreshFilterChoices(); UI.list=filterList(); search.PlaceholderText=#UI.list.." skins"
 		if reset then UI.scroll=0; scrollTo(0) end
 		local focusFound=false; for _,skin in ipairs(UI.list) do if skin.key==UI.focus then focusFound=true; break end end
 		if not focusFound then UI.focus=nil end
@@ -35333,9 +35935,10 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 			table.clear(UI.tokens)
 			UI.rangeFirst,UI.rangeLast=nil,nil
 			for _,tile in ipairs(UI.pool) do
+				tile.view.rest()
 				if not tile.image.IsLoaded then tile.imageKey=nil end
 			end
-			for _,slot in ipairs(slots) do if not slot.image.IsLoaded then slot.key=nil end end
+			for _,slot in ipairs(slots) do slot.view.rest(); if not slot.image.IsLoaded then slot.key=nil end end
 			return
 		end
 		render(false)
@@ -35387,8 +35990,8 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 	Ext.mm2WeaponSkinDestroy=function()
 		saveNow(); S.closed=true; S.enabled=false; S.setRenderActive(false); restoreAll()
 		for _,skin in pairs(S.catalog) do releaseSkinTemplates(skin) end
-		for _,tile in ipairs(UI.pool) do releaseImage(tile.image) end
-		for _,slot in ipairs(slots) do releaseImage(slot.image) end
+		for _,tile in ipairs(UI.pool) do releaseImage(tile.image); tile.view.rest() end
+		for _,slot in ipairs(slots) do releaseImage(slot.image); slot.view.rest() end
 		table.clear(UI.jobs); table.clear(UI.tokens); table.clear(UI.imageCache); table.clear(UI.imageOrder); table.clear(S.cached)
 		Ext.mm2SkinOn=nil; Ext.syncSkinCatalog=nil; Ext.mm2WeaponSkinDestroy=nil; Ext.mm2WeaponSkinOpen=nil
 	end
@@ -35400,10 +36003,10 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 		if entryScale then entryScale.Scale=.985; tween(entryScale,.28,{Scale=1},EASE.Quart,DIR.Out) end
 		heading.TextTransparency=.75; tween(heading,.26,{TextTransparency=0},EASE.Quart,DIR.Out)
 		for _,tile in ipairs(UI.pool) do
-			if tile.key and tile.frame.Visible then
+			if tile.key and tile.frame.Visible and tile.view.state=="ready" then
 				local key=tile.key; local im=tile.image; im.ImageTransparency=.65
 				G.delay(math.min(.20,math.max(0,tile.frame.Position.Y.Offset-logicalScroll())*.0006),function()
-					if S.visible() and tile.key==key and im.Parent then if Ext.avatarVisualTween then Ext.avatarVisualTween(im,.23,{ImageTransparency=0}) else tween(im,.23,{ImageTransparency=0},EASE.Quart,DIR.Out) end end
+					if S.visible() and tile.key==key and tile.view.state=="ready" and im.Parent then Ext.avatarVisualTween(im,.23,{ImageTransparency=0}) end
 				end)
 			end
 		end
@@ -35425,18 +36028,24 @@ Ext.mx={}
 do
 local mx=Ext.mx
 local touch=Env.touch
-mx.f1,mx.f2,mx.f3=touch and 15 or 12,touch and 16 or 13,touch and 18 or 15
+mx.f1,mx.f2,mx.f3=touch and 13 or 12,touch and 14 or 13,touch and 18 or 15 -- no toque make() ainda soma 25% ate 16
 mx.ctl=touch and 42 or 34
 mx.gap=8
-function mx.idle() return C.Side:Lerp(C.Surface,0.5) end
-function mx.lit(accent) return mx.idle():Lerp(accent,0.10) end
-function mx.low() return C.Surface:Lerp(C.Surface2,0.4) end
+mx.rest=0.82 -- contorno de um cartao desligado; ligado e 0
+function mx.idle() return C.Surface end
+function mx.lit(accent) return C.Surface:Lerp(accent,0.16) end
+-- Luz suave de cima para baixo. Multiplica a cor do fundo, entao acompanha tema e estado.
+function mx.shade(frame,depth)
+	local k=1-(depth or 0.24)
+	return make("UIGradient",{Name="Shade",Rotation=90,Color=ColorSequence.new(C.White,Color3.new(k,k*0.97,k)),Parent=frame})
+end
+function mx.low() return C.Surface:Lerp(C.Surface2,0.55) end
 function mx.put(frame,x,y,w,h)
 	frame.Position=UDim2.fromOffset(math.floor(x+0.5),math.floor(y+0.5))
 	frame.Size=UDim2.fromOffset(math.max(1,math.floor(w+0.5)),math.max(1,math.floor(h+0.5)))
 end
 function mx.edge(parent,on,thickness)
-	local line=make("UIStroke",{Color=C.White,Thickness=thickness or 1.6,Transparency=on and 0 or 1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Parent=parent})
+	local line=make("UIStroke",{Color=C.White,Thickness=thickness or 1.5,Transparency=on and 0 or mx.rest,ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Parent=parent})
 	make("UIGradient",{Color=G.BRAND,Rotation=14,Parent=line})
 	return line
 end
@@ -35444,13 +36053,14 @@ end
 function mx.card(parent,name,accent,on)
 	local frame=make("Frame",{Name=name,BackgroundColor3=on and mx.lit(accent) or mx.idle(),BorderSizePixel=0,Parent=parent},{corner(16)})
 	local line=mx.edge(frame,on)
+	mx.shade(frame)
 	local lit=on==true
 	return frame,function(v)
 		v=v==true
 		if v==lit then return end
 		lit=v
 		Ext.avatarVisualTween(frame,0.18,{BackgroundColor3=v and mx.lit(accent) or mx.idle()})
-		Ext.avatarVisualTween(line,0.2,{Transparency=v and 0 or 1})
+		Ext.avatarVisualTween(line,0.2,{Transparency=v and 0 or mx.rest})
 	end
 end
 -- Icone que ja existe no hub; devolve quem troca a cor dele.
@@ -35478,7 +36088,20 @@ end
 function mx.slider(parent,cfg,accent)
 	local holder=make("Frame",{Name=cfg.name or "MM2Slider",BackgroundTransparency=1,Size=UDim2.fromOffset(10,mx.ctl),Parent=parent})
 	cfg.full=true
-	return Ext.slider(holder,cfg,accent),holder
+	local api=Ext.slider(holder,cfg,accent)
+	if cfg.finish then
+		-- Acabamento das barras cheias: contorno leve no trilho e ponta acesa, sem o risco branco.
+		local hit=holder:FindFirstChildWhichIsA("TextButton",true)
+		local rail=hit and hit:FindFirstChildOfClass("Frame")
+		local parts={}
+		for _,child in ipairs(rail and rail:GetChildren() or {}) do if child:IsA("Frame") then parts[#parts+1]=child end end
+		if #parts==2 then
+			parts[2].BackgroundTransparency=1
+			mx.edge(rail,false,1)
+			make("UIStroke",{Thickness=1.5,Color=accent,Parent=parts[1]},{make("UIGradient",{Transparency=NumberSequence.new({NSK(0,1),NSK(0.35,0.8),NSK(1,0)})})})
+		end
+	end
+	return api,holder
 end
 function mx.press(switch)
 	local hit=make("TextButton",{Name="Press",Text="",AutoButtonColor=false,BackgroundTransparency=1,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.new(1,18,1,14),ZIndex=5,Parent=switch.frame})
@@ -35491,8 +36114,9 @@ function mx.toggle(parent,cfg)
 	local card=make("TextButton",{Name=cfg.name,Text="",AutoButtonColor=false,BackgroundColor3=api.on and mx.lit(A) or mx.idle(),BorderSizePixel=0,Parent=parent},{corner(14)})
 	Ext.avatarFeedback(card,A,true)
 	local line=mx.edge(card,api.on)
+	mx.shade(card)
 	local side=touch and 38 or 36
-	local tile=make("Frame",{Name="Icon",AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,11,0.5,0),Size=UDim2.fromOffset(side,side),BackgroundColor3=api.on and A or C.Surface2,BorderSizePixel=0,Parent=card},{corner(9)})
+	local tile=make("Frame",{Name="Icon",AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,11,0.5,0),Size=UDim2.fromOffset(side,side),BackgroundColor3=api.on and A or C.Surface2,BorderSizePixel=0,Parent=card},{corner(11)})
 	local tint=mx.icon(tile,cfg.icon,side-11,api.on and C.Ink or A)
 	local title=mx.label(card,cfg.title,mx.f3)
 	local desc=cfg.desc and mx.label(card,cfg.desc,mx.f1,C.Sub,F.Reg)
@@ -35516,7 +36140,7 @@ function mx.toggle(parent,cfg)
 		if api.on==on then return end
 		api.on=on
 		Ext.avatarFeedbackState(card,base(on))
-		Ext.avatarVisualTween(line,0.2,{Transparency=on and 0 or 1})
+		Ext.avatarVisualTween(line,0.2,{Transparency=on and 0 or mx.rest})
 		Ext.avatarVisualTween(tile,0.18,{BackgroundColor3=on and A or C.Surface2})
 		tint(on and C.Ink or A)
 	end
@@ -36357,102 +36981,146 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 
 	-- Auto Vote Coin Farm: escolhe o melhor mapa para farm e vota sozinho em cada votacao.
 	local mx=Ext.mx
-	local autoCard,autoLight=mx.card(mapPanel,"MM2MapAuto",A,prefs.mapAutoVote==true)
-	local autoHit=make("TextButton",{Name="AutoHit",Text="",AutoButtonColor=false,BackgroundColor3=mx.idle(),BorderSizePixel=0,Position=UDim2.fromOffset(2,2),Size=UDim2.new(1,-4,1,-4),Parent=autoCard},{corner(14)})
-	Ext.avatarFeedback(autoHit,A,true)
-	local tileSize=touch and 42 or 38
-	local autoTile=make("Frame",{AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,10,0.5,0),Size=UDim2.fromOffset(tileSize,tileSize),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=autoHit},{corner(12)})
-	local autoTint=mx.icon(autoTile,"map_ballot",touch and 27 or 25,A)
-	local autoTitle=label(autoHit,"Auto Vote Coin Farm",touch and 16 or 15,C.Text,true)
-	local autoStatus=label(autoHit,"",touch and 14 or 12,C.Sub,false)
-	autoTitle.Name="AutoTitle"; autoStatus.Name="AutoStatus"
-	local autoSwitch=Switch(autoHit,A,prefs.mapAutoVote==true,true)
-	autoSwitch.frame.Position=UDim2.new(1,-12,0.5,0)
-	local autoSweep=sheenOf(autoHit,14,0.75)
-	local function paintAuto()
-		local on=prefs.mapAutoVote==true
-		autoLight(on); Ext.avatarFeedbackState(autoHit,on and mx.lit(A) or mx.idle())
-		tween(autoTile,0.2,{BackgroundColor3=on and A or C.Surface2}); autoTint(on and C.Ink or A)
+	local tileSize=touch and 40 or 38
+	-- Cartao de ligar desta aba: a linha de baixo muda sozinha com a votacao.
+	local function toggleCard(name,hitName,icon,caption,on)
+		local ui={}
+		local card,light=mx.card(mapPanel,name,A,on)
+		card.BackgroundTransparency=1; card.Shade:Destroy() -- quem pinta e o botao por cima
+		ui.card=card
+		ui.hit=make("TextButton",{Name=hitName,Text="",AutoButtonColor=false,BackgroundColor3=mx.idle(),BorderSizePixel=0,Size=UDim2.fromScale(1,1),Parent=card},{corner(16)})
+		Ext.avatarFeedback(ui.hit,A,true); mx.shade(ui.hit)
+		local tile=make("Frame",{AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,12,0.5,0),Size=UDim2.fromOffset(tileSize,tileSize),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=ui.hit},{corner(11)})
+		local tint=mx.icon(tile,icon,touch and 27 or 25,A)
+		ui.title=label(ui.hit,caption,touch and 17 or 15,C.Text,true)
+		ui.status=label(ui.hit,"",touch and 14 or 12,C.Sub,false)
+		ui.status.TextWrapped=true
+		ui.switch=Switch(ui.hit,A,on,true)
+		ui.switch.frame.Position=UDim2.new(1,-13,0.5,0)
+		function ui.paint(v)
+			light(v); Ext.avatarFeedbackState(ui.hit,v and mx.lit(A) or mx.idle())
+			tween(tile,0.2,{BackgroundColor3=v and A or C.Surface2}); tint(v and C.Ink or A)
+		end
+		-- Frase comprida usa duas linhas em vez de encolher a letra.
+		function ui.lay(w,h)
+			w,h=w or ui.w,h or ui.h
+			if not w then return end
+			ui.w,ui.h=w,h
+			local x=tileSize+24
+			local room=w-x-(touch and 80 or 74)
+			local two=(utf8.len(ui.status.Text) or 0)*(touch and 7.1 or 6.2)>room
+			local lineH=touch and 17 or 15
+			local top=math.floor((h-21-(two and 2 or 1)*lineH)/2)
+			put(ui.title,x,top,room,21); put(ui.status,x,top+21,room,(two and 2 or 1)*lineH)
+		end
+		function ui.say(line)
+			if ui.status.Text~=line then ui.status.Text=line; ui.lay() end
+		end
+		return ui
 	end
-	local quickCard,quickLight=mx.card(mapPanel,"MM2MapQuick",A,prefs.mapQuick~=false)
-	local quickHit=make("TextButton",{Name="QuickHit",Text="",AutoButtonColor=false,BackgroundColor3=mx.idle(),BorderSizePixel=0,Position=UDim2.fromOffset(2,2),Size=UDim2.new(1,-4,1,-4),Parent=quickCard},{corner(14)})
-	Ext.avatarFeedback(quickHit,A,true)
-	local quickTile=make("Frame",{AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,10,0.5,0),Size=UDim2.fromOffset(tileSize,tileSize),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=quickHit},{corner(12)})
-	local quickTint=mx.icon(quickTile,"map_pin",touch and 27 or 25,A)
-	local quickTitle=label(quickHit,"Mapas na tela",touch and 16 or 15,C.Text,true)
-	local quickStatus=label(quickHit,"",touch and 14 or 12,C.Sub,false)
-	local quickSwitch=Switch(quickHit,A,prefs.mapQuick~=false,true)
-	quickSwitch.frame.Position=UDim2.new(1,-12,0.5,0)
+	local autoUi=toggleCard("MM2MapAuto","AutoHit","map_ballot","Auto Vote Coin Farm",prefs.mapAutoVote==true)
+	autoUi.title.Name="AutoTitle"; autoUi.status.Name="AutoStatus"
+	local autoSwitch=autoUi.switch
+	local autoSweep=sheenOf(autoUi.hit,16,0.75)
+	local function paintAuto() autoUi.paint(prefs.mapAutoVote==true) end
+	local quickUi=toggleCard("MM2MapQuick","QuickHit","map_pin","Mapas na tela",prefs.mapQuick~=false)
+	local quickSwitch=quickUi.switch
+	-- Progresso com o mesmo corpo do slider: ocupa o lugar dele enquanto vota.
+	local function meterOf(parent,size)
+		local ui={}
+		ui.frame=make("Frame",{Name="Meter",BackgroundColor3=C.Surface2,BorderSizePixel=0,Visible=false,Parent=parent},{corner(touch and 10 or 8)})
+		local fill=make("Frame",{Size=UDim2.fromScale(0,1),BackgroundColor3=C.White,BorderSizePixel=0,Parent=ui.frame},{corner(touch and 10 or 8),
+			make("UIGradient",{Color=ColorSequence.new(C.Surface2:Lerp(A,0.30),C.Surface2:Lerp(A,0.60))})})
+		local caption=label(ui.frame,"",size,C.Text,false)
+		caption.Position=UDim2.fromOffset(15,0); caption.Size=UDim2.new(1,-80,1,0); caption.ZIndex=3
+		local value=label(ui.frame,"",size,C.Text,true,Enum.TextXAlignment.Right)
+		value.Position=UDim2.new(1,-68,0,0); value.Size=UDim2.new(0,55,1,0); value.ZIndex=3
+		function ui.show(line,now,goal)
+			caption.Text=line; value.Text=now.."/"..goal
+			local part=math.clamp(now/math.max(1,goal),0,1)
+			if ui.part~=part then ui.part=part; tween(fill,0.35,{Size=UDim2.fromScale(part,1)},EASE.Quint) end
+		end
+		return ui
+	end
 	local pick=mx.card(mapPanel,"MM2MapPick",A)
-	local pickTitle=label(pick,"Escolha o mapa",touch and 16 or 15,C.Text,true)
-	local pickHint=label(pick,"",12,C.Sub,false,Enum.TextXAlignment.Right)
-	local dot=make("Frame",{Name="OpenDot",AnchorPoint=Vector2.new(1,0.5),Size=UDim2.fromOffset(8,8),BackgroundColor3=C.Dim,BorderSizePixel=0,Parent=pick},{corner("full")})
+	local pickTitle=label(pick,"Escolha o mapa",touch and 17 or 15,C.Text,true)
+	local pickSub=label(pick,"",touch and 14 or 12,C.Sub,false)
+	local chip=make("Frame",{Name="OpenChip",BackgroundColor3=mx.low(),BorderSizePixel=0,Parent=pick},{corner("full")})
+	local chipLine=mx.edge(chip,false,1.2)
+	local dot=make("Frame",{Name="OpenDot",AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,12,0.5,0),Size=UDim2.fromOffset(7,7),BackgroundColor3=C.Dim,BorderSizePixel=0,Parent=chip},{corner("full")})
+	local pickHint=label(chip,"",touch and 14 or 12,C.Sub,true,Enum.TextXAlignment.Center)
+	pickHint.Position=UDim2.fromOffset(25,0); pickHint.Size=UDim2.new(1,-30,1,0); pickHint.TextXAlignment=Enum.TextXAlignment.Left
 	local cells={}
-	local gloss=ColorSequence.new({ColorSequenceKeypoint.new(0,A),ColorSequenceKeypoint.new(0.5,C.White),ColorSequenceKeypoint.new(1,A)})
+	-- Escurece a base da foto (varias trazem o nome do mapa ali) e um pouco o topo, atras dos selos.
+	local function fadeOf(parent,radius)
+		return make("Frame",{Name="Fade",Size=UDim2.fromScale(1,1),BackgroundColor3=C.Bg,BorderSizePixel=0,Parent=parent},{corner(radius),make("UIGradient",{Rotation=90,Transparency=NumberSequence.new({
+			NumberSequenceKeypoint.new(0,0.62),NumberSequenceKeypoint.new(0.28,1),NumberSequenceKeypoint.new(0.42,0.93),NumberSequenceKeypoint.new(0.58,0.5),NumberSequenceKeypoint.new(0.7,0.08),NumberSequenceKeypoint.new(0.77,0),NumberSequenceKeypoint.new(1,0)})})})
+	end
+	-- Quanto da altura da foto usar, de cima para baixo: nestes mapas o nome escrito na foto comeca mais alto.
+	local PHOTO_CUT={researchfacility=0.48,skivillage=0.62,pier=0.64,house2=0.66}
+	local function cutOf(title) return title and PHOTO_CUT[mapKey(title)] or 0.76 end
+	-- Votos: pessoas + numero.
+	local function votesOf(parent,size,radius)
+		local plate=make("Frame",{Name="Votes",AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=C.Bg,BackgroundTransparency=0.22,BorderSizePixel=0,Parent=parent},{corner(radius)})
+		local icon=make("Frame",{AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,size*0.6,0.5,0),Size=UDim2.fromOffset(size+3,size+3),BackgroundTransparency=1,Parent=plate})
+		mx.icon(icon,"sbar_players",size+3,C.Text)
+		local count=label(plate,"",size,C.Text,true,Enum.TextXAlignment.Center)
+		count.Position=UDim2.fromOffset(size*1.6+3,0); count.Size=UDim2.new(1,-(size*2.2+3),1,0)
+		return plate,count,make("UIScale",{Scale=1,Parent=plate})
+	end
 	-- Aparencia do card conforme escolha, mouse e toque. So anima quando o estado muda.
 	local function paint(cell,instant)
-		local chosen,over,held=cell.chosen,cell.over,cell.held
+		local chosen,over,held=cell.chosen,cell.over and cell.known,cell.held and cell.known
 		local dim=vote.choice~=nil and not chosen
 		local key=(chosen and "c" or "")..(over and "o" or "")..(held and "h" or "")..(dim and "d" or "")..(cell.known and "k" or "")
 		if cell.key==key then return end
 		local before=cell.key or ""
 		cell.key=key
-		local t=instant and 0 or held and 0.09 or 0.26
+		local t=instant and 0 or held and 0.09 or 0.22
 		local back=before:find("h",1,true) and not held
-		tween(cell.scale,back and 0.42 or t,{Scale=held and 0.955 or over and cell.known and 1.025 or chosen and 1.012 or dim and 0.985 or 1},back and EASE.Back or EASE.Quint)
-		tween(cell.button,t,{BackgroundColor3=chosen and mx.low():Lerp(A,0.16) or over and mx.low():Lerp(A,0.07) or mx.low()})
-		tween(cell.edge,t,{Color=(chosen or over) and A or C.Stroke,Transparency=chosen and 0 or over and 0.35 or 1,Thickness=chosen and 2.5 or 1.5})
-		cell.shine.Enabled=chosen
-		tween(cell.veil,t,{BackgroundTransparency=dim and (over and 0.8 or 0.52) or 1})
-		tween(cell.name,t,{TextColor3=chosen and A:Lerp(C.Text,0.35) or dim and not over and C.Sub or C.Text})
-		cell.zoom=(over or held) and 1.14 or chosen and 1.08 or 1
+		tween(cell.scale,back and 0.42 or t,{Scale=held and 0.965 or over and 1.012 or 1},back and EASE.Back or EASE.Quint)
+		tween(cell.edge,t,{Transparency=chosen and 0 or over and 0.35 or mx.rest,Thickness=chosen and 2.5 or 1.5})
+		tween(cell.fade,t,{BackgroundColor3=chosen and C.Bg:Lerp(A,0.13) or C.Bg})
+		tween(cell.veil,t,{BackgroundTransparency=dim and (over and 0.85 or 0.62) or 1})
+		tween(cell.name,t,{TextColor3=dim and not over and C.Text:Lerp(C.Sub,0.6) or C.Text})
+		cell.zoom=(over or held) and 1.1 or chosen and 1.05 or 1
 		if not over then cell.panX,cell.panY=0,0 end
 	end
-	-- O selo troca o numero pelo "certo" e volta.
+	-- O selo "certo" aparece so no mapa escolhido.
 	local function stamp(cell,chosen,instant)
 		if cell.stamped==chosen then return end
 		cell.stamped=chosen
-		if instant or still() then
-			cell.number.TextTransparency=chosen and 1 or 0; cell.check.ImageTransparency=chosen and 0 or 1; cell.badgeScale.Scale=1
-			return
+		if instant or still() then cell.badge.Visible=chosen; cell.badgeScale.Scale=1; return end
+		if chosen then
+			cell.badge.Visible=true; cell.badgeScale.Scale=0.4
+			tween(cell.badgeScale,0.35,{Scale=1},EASE.Back)
+		else
+			tween(cell.badgeScale,0.14,{Scale=0.2},EASE.Quad)
+			G.delay(0.15,function() if not cell.stamped and cell.badge.Parent then cell.badge.Visible=false end end)
 		end
-		cell.badgeScale.Scale=chosen and 0.55 or 1.18
-		tween(cell.badgeScale,0.45,{Scale=1},EASE.Back)
-		tween(cell.number,0.14,{TextTransparency=chosen and 1 or 0},EASE.Quad)
-		tween(cell.check,0.2,{ImageTransparency=chosen and 0 or 1},EASE.Quad)
-		cell.checkScale.Scale=0.4
-		tween(cell.checkScale,0.45,{Scale=1},EASE.Back)
 	end
 	for i=1,3 do
-		local edge=stroke(C.Stroke,1.5,1)
-		local button=make("TextButton",{Name="MapCard"..i,Text="",AutoButtonColor=false,AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=mx.low(),BorderSizePixel=0,Parent=pick},{corner(14),edge})
-		local photo=make("ImageLabel",{Name="Photo",BackgroundColor3=C.Surface:Lerp(A,0.08),BorderSizePixel=0,Image="",ScaleType=Enum.ScaleType.Crop,Parent=button},{corner(11)})
-		local holder=make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(34,34),BackgroundTransparency=1,Parent=photo})
-		if not Ext.icon(holder,"globe",34,C.Dim) then
-			local _,fg=Ext.drawIcon(holder,"globe",34)
-			for _,part in ipairs(fg) do part.BackgroundColor3=C.Dim end
-		end
-		local veil=make("Frame",{Name="Veil",Size=UDim2.fromScale(1,1),BackgroundColor3=C.Bg,BackgroundTransparency=1,BorderSizePixel=0,Parent=photo},{corner(11)})
-		local cell={button=button,edge=edge,photo=photo,holder=holder,veil=veil,zoom=1,panX=0,panY=0,zoomAt=1,xAt=0,yAt=0}
+		local button=make("TextButton",{Name="MapCard"..i,Text="",AutoButtonColor=false,AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=mx.low(),BorderSizePixel=0,Parent=pick},{corner(14)})
+		local edge=mx.edge(button,false)
+		local photo=make("ImageLabel",{Name="Photo",Size=UDim2.fromScale(1,0.78),BackgroundColor3=mx.low():Lerp(A,0.05),BorderSizePixel=0,Image="",ScaleType=Enum.ScaleType.Crop,Parent=button},{corner(14)})
+		local holder=make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(40,40),BackgroundTransparency=1,Visible=false,Parent=photo})
+		mx.icon(holder,"map_pin",40,C.Dim)
+		local face=make("Frame",{Name="Face",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Parent=button})
+		local cell={button=button,edge=edge,photo=photo,holder=holder,zoom=1,panX=0,panY=0,zoomAt=1,xAt=0,yAt=0}
+		cell.veil=make("Frame",{Name="Veil",Size=UDim2.fromScale(1,1),BackgroundColor3=C.Bg,BackgroundTransparency=1,BorderSizePixel=0,Parent=face},{corner(14)})
+		cell.fade=fadeOf(face,14)
 		cell.scale=make("UIScale",{Scale=1,Parent=button})
-		cell.shine=make("UIGradient",{Color=gloss,Enabled=false,Parent=edge})
-		cell.sweep=sheenOf(photo,11,0.55)
+		cell.shine=edge:FindFirstChildOfClass("UIGradient")
+		cell.sweep=sheenOf(face,14,0.6)
 		cell.burst=ringOf(button,16)
-		local badge=make("Frame",{Name="Badge",AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=A,BorderSizePixel=0,Position=UDim2.fromOffset(19,19),Size=UDim2.fromOffset(26,26),Parent=photo},{corner(9)})
-		cell.badgeScale=make("UIScale",{Scale=1,Parent=badge})
-		cell.number=make("TextLabel",{Text=tostring(i),Font=F.Bold,TextSize=15,TextColor3=C.Ink,BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Parent=badge})
-		cell.check=Ext.studioGlyph(badge,9,17,C.Ink) or make("ImageLabel",{BackgroundTransparency=1,Size=UDim2.fromOffset(1,1),Parent=badge})
-		cell.check.ImageTransparency=1
-		cell.checkScale=make("UIScale",{Scale=1,Parent=cell.check})
-		cell.name=label(button,"",touch and 15 or 14,C.Text,true,Enum.TextXAlignment.Center)
-		cell.kind=label(button,"",12,C.Sub,false,Enum.TextXAlignment.Center)
-		cell.kind.BackgroundColor3=A; corner(9).Parent=cell.kind
-		local count=label(photo,"",13,C.Text,true,Enum.TextXAlignment.Center)
-		count.BackgroundTransparency=0.15; count.BackgroundColor3=C.Bg; corner(9).Parent=count
-		count.AnchorPoint=Vector2.new(0.5,0.5); count.Position=UDim2.new(1,-43,0,19); count.Size=UDim2.fromOffset(74,26)
-		cell.count=count
-		cell.countScale=make("UIScale",{Scale=1,Parent=count})
-		cell.plus=label(photo,"",15,A,true,Enum.TextXAlignment.Center)
+		cell.badge=make("Frame",{Name="Badge",AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=A,BorderSizePixel=0,Position=UDim2.fromOffset(24,24),Size=UDim2.fromOffset(28,28),Visible=false,Parent=face},{corner("full")})
+		cell.badgeScale=make("UIScale",{Scale=1,Parent=cell.badge})
+		mx.icon(cell.badge,function(p,size,color) return Ext.studioGlyph(p,9,size,color) end,18,C.Ink)
+		cell.name=label(face,"",touch and 20 or 18,C.Text,true)
+		cell.kind=label(face,"",touch and 14 or 12,C.Sub,false)
+		cell.votes,cell.count,cell.countScale=votesOf(face,touch and 15 or 13,9)
+		cell.votes.Position=UDim2.new(1,touch and -39 or -36,0,24); cell.votes.Size=UDim2.fromOffset(touch and 58 or 52,touch and 30 or 28)
+		cell.plus=label(face,"",touch and 17 or 15,A,true,Enum.TextXAlignment.Center)
 		cell.plus.AnchorPoint=Vector2.new(0.5,0.5); cell.plus.Size=UDim2.fromOffset(60,20); cell.plus.TextTransparency=1
 		cell.plus.TextStrokeColor3=C.Bg
 		cells[i]=cell
@@ -36473,6 +37141,7 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 		end)
 		button.InputEnded:Connect(function(input) if isPress(input) then cell.held=false; paint(cell) end end)
 		button.Activated:Connect(function()
+			if not cell.known then return end
 			if vote.active then pcall(toast,"Pare a votação para trocar de mapa.",C.Warn); return end
 			if prefs.mapAutoVote then pcall(toast,"O Auto Vote escolhe o mapa. Desligue para escolher você.",C.Warn); return end
 			if not valid(vote.boards[i]) then return end
@@ -36482,63 +37151,102 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 			vote.refresh()
 		end)
 	end
-	-- Controlador: mapa escolhido e situacao em cima; votos e botao lado a lado; progresso embaixo.
+	-- Sem placas ainda: um aviso so, por cima dos tres cartoes.
+	local empty=make("Frame",{Name="EmptyNote",AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=C.Surface,BackgroundTransparency=0.06,BorderSizePixel=0,Visible=false,ZIndex=4,Parent=pick},{corner(16)})
+	mx.edge(empty,false,1.5).Transparency=0.45; mx.shade(empty)
+	do
+		local tile=make("Frame",{AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,13,0.5,0),Size=UDim2.fromOffset(44,44),BackgroundColor3=A,BorderSizePixel=0,Parent=empty},{corner(12)})
+		mx.icon(tile,"map_pin",29,C.Ink)
+	end
+	local emptyTitle=label(empty,"",touch and 18 or 16,C.Text,true)
+	local emptySub=label(empty,"Os mapas aparecem aqui no lobby.",touch and 14 or 12,C.Sub,false)
+	emptyTitle.Position=UDim2.new(0,70,0.5,-22); emptyTitle.Size=UDim2.new(1,-84,0,23)
+	emptySub.Position=UDim2.new(0,70,0.5,3); emptySub.Size=UDim2.new(1,-84,0,18)
+	-- Controlador: votos e botao lado a lado. Votando, o slider da lugar ao progresso.
 	local amount=mx.card(mapPanel,"MM2MapAmount",A)
-	local times,amountHolder=mx.slider(amount,{name="MM2MapTimes",label="Votos",unit="x",min=1,max=tune.max,step=1,value=vote.times,textSize=touch and 17 or 14,scroller=G.Bodies[G.TI.murder],visibilityRoot=mapPanel,onChange=function(v)
+	local times,amountHolder=mx.slider(amount,{name="MM2MapTimes",label="Votos",unit="x",min=1,finish=true,max=tune.max,step=1,value=vote.times,textSize=touch and 17 or 14,scroller=G.Bodies[G.TI.murder],visibilityRoot=mapPanel,onChange=function(v)
 		vote.times=v; prefs.mapVoteTimes=v; vote.refresh()
 		if scheduleSave then scheduleSave() end
 	end},A)
 	times.SetActive(true)
+	local meter=meterOf(amount,touch and 17 or 14)
 	local action=make("Frame",{Name="MM2MapAction",BackgroundTransparency=1,Parent=amount})
-	local actionTitle=label(amount,"",mx.f3,C.Text,true)
-	local actionStatus=label(amount,"",mx.f1,C.Sub,false,Enum.TextXAlignment.Right)
-	local rail=make("Frame",{BackgroundColor3=C.Surface2,BorderSizePixel=0,ClipsDescendants=true,Visible=false,Parent=amount},{corner("full")})
-	local fill=make("Frame",{BackgroundColor3=A,BorderSizePixel=0,Size=UDim2.fromScale(0,1),Parent=rail},{corner("full")})
-	local fillShine=make("UIGradient",{Color=gloss,Enabled=false,Parent=fill})
-	local go=Button(action,{text="Votar",accent=A,style="tinted",size=UDim2.fromScale(1,1),textSize=touch and 17 or 14,radius=touch and 13 or 11})
+	local go=Button(action,{text="Votar",accent=A,style="quiet",size=UDim2.fromScale(1,1),textSize=touch and 17 or 14,radius=touch and 10 or 8})
 	go.edge.Enabled=false
+	local goLine=mx.edge(go.inst,false,1.3)
 	-- Cheio, o botao vai da cor do tema ate o rosa.
-	local goRamp=make("UIGradient",{Color=ColorSequence.new(C.White,Color3.new(math.min(1,C.Pink.R/A.R),math.min(1,C.Pink.G/A.G),math.min(1,C.Pink.B/A.B))),Rotation=8,Enabled=false,Parent=go.inst})
-	local goBurst,goSweep=ringOf(go.inst,14),sheenOf(go.inst,12,0.6)
+	local goRamp=make("UIGradient",{Color=ColorSequence.new(A,C.Pink),Rotation=8,Enabled=false,Parent=go.inst})
+	local goBurst,goSweep=ringOf(action,touch and 10 or 8),sheenOf(action,touch and 10 or 8,0.6)
 	go.Activated:Connect(function() haptic(); if vote.active then vote.stop() else vote.start() end end)
-	-- Troca de foto: some, entra ampliada e assenta.
-	local function showPhoto(cell,image)
-		local id=image and image.id or ""
+	-- Icone colado a esquerda do texto, que continua no centro do botao.
+	local goIcons={}
+	make("UIPadding",{PaddingLeft=UDim.new(0,34),PaddingRight=UDim.new(0,10),Parent=go.inst})
+	local function placeGoIcon()
+		local wide=go.inst.TextBounds.X/math.max(0.01,G.FitScale.Scale*go.inst:FindFirstChildOfClass("UIScale").Scale)
+		if go.icon then go.icon.Position=UDim2.new(0.5,-math.floor(wide/2+15),0.5,0) end
+	end
+	go.inst:GetPropertyChangedSignal("TextBounds"):Connect(placeGoIcon)
+	local function setGo(style,caption,icon)
+		if go.shown~=style..caption then
+			go.shown=style..caption
+			go.SetStyle(style,caption)
+			goRamp.Enabled=style=="filled"
+			goLine.Enabled=style~="filled"
+			if style=="filled" then go.base=C.White; tween(go.inst,0.2,{BackgroundColor3=C.White}) end -- a cor vem do degrade
+			-- Esperando: mesmo tom do trilho do slider, sem parecer desligado.
+			if style=="quiet" then go.base=C.Surface2; tween(go.inst,0.25,{BackgroundColor3=C.Surface2,TextColor3=C.Text:Lerp(C.Sub,0.35)}) end
+		end
+		if go.iconName~=icon then
+			go.iconName=icon
+			if go.icon then go.icon.Visible=false end
+			go.icon=goIcons[icon] or Ext.icon(go.inst,icon,touch and 22 or 19,C.Text)
+			goIcons[icon]=go.icon
+			if go.icon then go.icon.Visible=true end
+		end
+		if go.icon then go.icon.ImageColor3=style=="filled" and C.Ink or style=="danger" and C.Warn or C.Sub end
+		placeGoIcon()
+	end
+	-- Troca de foto: some, entra ampliada e assenta. soft = enfeite da espera, apagado e na cor do tema.
+	local function showPhoto(cell,image,soft)
+		local id=(image and image.id or "")..(soft and "~" or "")
 		if cell.shownId==id then return end
 		cell.shownId=id
+		local seen=soft and 0.68 or 0
 		local function apply()
-			cell.photo.Image=id
+			cell.photo.Image=image and image.id or ""
+			cell.photo.ImageColor3=soft and C.White:Lerp(A,0.85) or C.White
+			cell.photo.BackgroundColor3=mx.low():Lerp(A,soft and 0.16 or 0.05)
 			cell.window=image and image.stored and image.size or nil
 			cell.photo.ImageRectOffset=image and image.offset or Vector2.zero
 			cell.photo.ImageRectSize=image and image.size or Vector2.zero
-			cell.holder.Visible=not image
-			cell.zoomAt=image and not still() and 1.3 or 1; cell.drawn=nil
+			cell.holder.Visible=not image and not soft
+			cell.zoomAt=image and not still() and 1.2 or 1; cell.drawn=nil
 		end
-		if still() or cell.photo.Image=="" or id=="" then
+		if still() or cell.photo.Image=="" or not image then
 			apply()
 			cell.photo.ImageTransparency=1
-			tween(cell.photo,0.4,{ImageTransparency=0},EASE.Quad)
+			tween(cell.photo,0.35,{ImageTransparency=seen},EASE.Quad)
 			return
 		end
 		tween(cell.photo,0.14,{ImageTransparency=1},EASE.Quad)
 		G.delay(0.15,function()
 			if Destroyed or cell.shownId~=id then return end
 			apply()
-			tween(cell.photo,0.35,{ImageTransparency=0},EASE.Quad)
+			tween(cell.photo,0.3,{ImageTransparency=seen},EASE.Quad)
 		end)
 	end
 	-- Voto novo: o contador salta e um "+N" sobe da placa.
 	local function showCount(cell,board)
 		local now,last=board and board.count,cell.lastCount
-		cell.count.Text=board and T("Votos")..": "..board.count or ""
-		cell.count.Visible=board~=nil
+		cell.count.Text=board and tostring(board.count) or ""
+		cell.votes.Visible=board~=nil
 		cell.lastCount=now
 		if not now or not last or now<=last or cell.lastTitle~=board.title or still() then return end
-		cell.countScale.Scale=1.22; tween(cell.countScale,0.4,{Scale=1},EASE.Back)
+		cell.countScale.Scale=1.2; tween(cell.countScale,0.4,{Scale=1},EASE.Back)
 		cell.count.TextColor3=A; tween(cell.count,0.7,{TextColor3=C.Text},EASE.Quad)
 		cell.plus.Text="+"..(now-last)
-		cell.plus.Position=UDim2.new(1,-43,0,46); cell.plus.TextTransparency=0; cell.plus.TextStrokeTransparency=0.4
-		tween(cell.plus,0.75,{Position=UDim2.new(1,-43,0,30),TextTransparency=1,TextStrokeTransparency=1},EASE.Quad)
+		cell.plus.Position=UDim2.new(1,-37,0,60); cell.plus.TextTransparency=0; cell.plus.TextStrokeTransparency=0.4
+		tween(cell.plus,0.75,{Position=UDim2.new(1,-37,0,42),TextTransparency=1,TextStrokeTransparency=1},EASE.Quad)
 		if vote.active and vote.target==board then cell.burst(14) end
 	end
 	-- Movimento continuo: zoom e profundidade da foto, brilho da borda escolhida e sinal de aberta.
@@ -36559,17 +37267,21 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 			local mark=full and string.format("%.3f %.2f %.2f %d %d",cell.zoomAt,cell.xAt,cell.yAt,seen.X,seen.Y)
 			if full and cell.drawn~=mark then
 				cell.drawn=mark
-				local size=full/math.max(1,cell.zoomAt)
-				-- Janela na proporcao do card e apoiada na base: varias fotos trazem o nome do mapa ali.
-				if seen.Y>0 and size.X/size.Y<seen.X/seen.Y then size=Vector2.new(size.X,size.X*seen.Y/seen.X) end
+				local size=Vector2.new(full.X,full.Y*cutOf(cell.lastTitle))/math.max(1,cell.zoomAt)
+				-- Janela na proporcao do card, apoiada no topo: o nome escrito na base da foto fica fora ou sob o degrade.
+				if seen.Y>0 then
+					if size.X/size.Y<seen.X/seen.Y then size=Vector2.new(size.X,size.X*seen.Y/seen.X)
+					else size=Vector2.new(size.Y*seen.X/seen.Y,size.Y) end
+				end
 				local spare=full-size
 				cell.photo.ImageRectSize=size
-				cell.photo.ImageRectOffset=Vector2.new(spare.X*(0.5+cell.xAt*0.45),spare.Y*(1+math.min(0,cell.yAt)*0.35))
+				cell.photo.ImageRectOffset=Vector2.new(spare.X*(0.5+cell.xAt*0.12),spare.Y*0.04*(1+cell.yAt))
 			end
 			if cell.chosen and not calm then cell.shine.Rotation=(clock*70)%360 end
 		end
-		dot.BackgroundTransparency=vote.wasOpen and not calm and 0.3+0.3*math.sin(clock*4) or 0
-		if vote.active and not calm then fillShine.Offset=Vector2.new((clock*0.9)%2-1,0) end
+		local pulse=vote.wasOpen==true and not calm
+		if pulse then dot.BackgroundTransparency=0.3+0.3*math.sin(clock*4)
+		elseif dot.BackgroundTransparency~=0 then dot.BackgroundTransparency=0 end
 	end
 	-- Os cards sobem em sequencia ao abrir a aba.
 	local function enter()
@@ -36607,14 +37319,14 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 		return table.concat(names,"|")
 	end
 	function auto.text()
-		if not prefs.mapAutoVote then return T("Vota sozinho no melhor mapa para farm.") end
+		if not prefs.mapAutoVote then return T("Vota no melhor mapa para farm.") end
 		local name=auto.name or ""
-		if vote.active and vote.auto then return (vote.confirmed==0 and T("Na plataforma").." · "..name or T("Votando em").." "..name).." · "..math.min(vote.confirmed+1,vote.goal).."/"..vote.goal end
-		if auto.state=="boards" then return T("Procurando as placas do lobby...") end
+		if vote.active and vote.auto then return (vote.confirmed==0 and T("Na plataforma") or T("Votando em").." "..name).." · "..math.min(vote.confirmed+1,vote.goal).."/"..vote.goal end
+		if auto.state=="boards" then return T("Esperando a votação abrir") end
 		if auto.state=="done" and auto.count==0 then return T("Esperando a votação abrir") end
-		if auto.state=="done" then return name..": "..auto.count.." "..T(auto.count==1 and "voto confirmado" or "votos confirmados").." · "..T("esperando a próxima votação") end
+		if auto.state=="done" then return auto.count.." "..T(auto.count==1 and "voto em" or "votos em").." "..name end
 		if auto.state=="hold" then return T(auto.why) end
-		return T("Próximo voto").." · "..name.." · "..math.max(vote.times,1).."x"
+		return T("Próximo").." · "..name.." · "..math.max(vote.times,1).."x"
 	end
 	function auto.finish(complete) auto.state="done"; auto.count=vote.confirmed; auto.complete=complete==true; auto.endedAt=os.clock(); auto.tries=(auto.tries or 0)+1 end
 	local function readyNow(now)
@@ -36674,7 +37386,7 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 		vote.refresh()
 	end
 	autoSwitch.onChange=setAuto
-	autoHit.Activated:Connect(function() autoSwitch.Toggle() end)
+	autoUi.hit.Activated:Connect(function() autoSwitch.Toggle() end)
 
 	-- ---------- mapas na tela: um painel sob a status bar, so enquanto a votacao esta aberta no lobby
 	local quick={cells={},shown=false}
@@ -36696,38 +37408,30 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 		local tone=Prefs.theme=="charcoal" and C.Sub or C.Pink
 		local shimmer=make("UIGradient",{Color=ColorSequence.new({ColorSequenceKeypoint.new(0,tone),ColorSequenceKeypoint.new(0.5,C.White),ColorSequenceKeypoint.new(1,tone)}),Parent=panel:FindFirstChildOfClass("UIStroke")})
 		local scale=make("UIScale",{Scale=1,Parent=panel})
-		local head=label(panel,"",touch and 11 or 14,C.Text,true)
-		local close=make("TextButton",{Name="Close",Text="",AutoButtonColor=false,BackgroundColor3=C.Surface2:Lerp(C.Pink,0.1),BorderSizePixel=0,Parent=panel},{corner(9),stroke(C.Pink,1,0.65)})
-		local closeText=label(close,"",touch and 10 or 12,C.Text,true,Enum.TextXAlignment.Center); closeText.Size=UDim2.fromScale(1,1)
+		local head=label(panel,"",touch and 12 or 15,C.Text,true)
+		local close=make("TextButton",{Name="Close",Text="",AutoButtonColor=false,BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=panel},{corner("full")})
+		mx.edge(close,false,1.1).Transparency=0.6
+		local closeText=label(close,"",touch and 11 or 12,C.Text,true,Enum.TextXAlignment.Center); closeText.Size=UDim2.fromScale(1,1)
 		Ext.avatarFeedback(close,A,true)
 		for i=1,3 do
-			local edge=stroke(C.Stroke,1.4,0.3)
-			local button=make("TextButton",{Name="QuickMap"..i,Text="",AutoButtonColor=false,AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=panel},{corner(10),edge})
-			local photo=make("ImageLabel",{Name="Photo",BackgroundColor3=C.Surface,BorderSizePixel=0,Image="",ScaleType=Enum.ScaleType.Crop,Parent=button},{corner(8)})
-			local veil=make("Frame",{Size=UDim2.fromScale(1,1),BackgroundColor3=C.Bg,BackgroundTransparency=1,BorderSizePixel=0,Parent=photo},{corner(8)})
-			local count=label(photo,"",touch and 9 or 12,C.Text,true,Enum.TextXAlignment.Center)
-			count.BackgroundTransparency=0.15; count.BackgroundColor3=C.Bg; corner(7).Parent=count
-			if touch then
-				-- Celula estreita: cedula + numero, para nao encostar na etiqueta "Melhor".
-				count.TextXAlignment=Enum.TextXAlignment.Right
-				make("UIPadding",{PaddingRight=UDim.new(0,6),Parent=count})
-				local ballot=Ext.icon(count,"map_ballot",10,C.Text)
-				if ballot then ballot.AnchorPoint=Vector2.new(0,0.5); ballot.Position=UDim2.new(0,5,0.5,0) end
-			end
-			local best=label(photo,"Melhor",touch and 9 or 11,C.Ink,true,Enum.TextXAlignment.Center)
+			local button=make("TextButton",{Name="QuickMap"..i,Text="",AutoButtonColor=false,AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=panel},{corner(11)})
+			local edge=mx.edge(button,false,1.4)
+			local photo=make("ImageLabel",{Name="Photo",BackgroundColor3=C.Surface,BorderSizePixel=0,Image="",ScaleType=Enum.ScaleType.Crop,Parent=button},{corner(11)})
+			local veil=make("Frame",{Size=UDim2.fromScale(1,1),BackgroundColor3=C.Bg,BackgroundTransparency=1,BorderSizePixel=0,Parent=photo},{corner(11)})
+			fadeOf(photo,11)
+			local plate,count,countScale=votesOf(photo,touch and 11 or 12,7)
+			local best=label(photo,"Melhor",touch and 11 or 12,C.Ink,true,Enum.TextXAlignment.Center)
 			best.BackgroundTransparency=0; best.BackgroundColor3=A; corner(7).Parent=best
-			local cell={button=button,edge=edge,photo=photo,veil=veil,count=count,best=best,burst=ringOf(button,12),sweep=sheenOf(photo,8,0.55)}
-			cell.name=label(button,"",touch and 10 or 13,C.Text,true,Enum.TextXAlignment.Center)
+			local cell={button=button,edge=edge,photo=photo,veil=veil,votes=plate,count=count,countScale=countScale,best=best,burst=ringOf(button,12),sweep=sheenOf(photo,11,0.6)}
+			cell.name=label(photo,"",touch and 12 or 14,C.Text,true,Enum.TextXAlignment.Center)
 			cell.scale=make("UIScale",{Scale=1,Parent=button})
-			Ext.hudCard(button,A,0.16)
-			cell.countScale=make("UIScale",{Scale=1,Parent=count})
 			cell.plus=label(button,"",touch and 13 or 16,A,true,Enum.TextXAlignment.Center)
 			cell.plus.ZIndex=5; cell.plus.TextTransparency=1; cell.plus.TextStrokeColor3=C.Bg
 			quick.cells[i]=cell
 			local over,held=false,false
 			local function light()
 				local idle=not vote.active and not quick.finished
-				tween(edge,0.16,{Color=(over and idle or cell.chosen) and A or C.Stroke,Transparency=(over and idle or cell.chosen) and 0 or 0.3})
+				tween(edge,0.16,{Transparency=cell.chosen and 0 or over and idle and 0.3 or mx.rest})
 				if not still() then tween(cell.scale,held and 0.08 or 0.3,{Scale=idle and held and 0.95 or idle and over and 1.03 or 1},held and EASE.Quad or EASE.Back) end
 			end
 			button.MouseEnter:Connect(function() if not touch then over=true; light(); if not vote.active then cell.sweep() end end end)
@@ -36744,30 +37448,20 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 		end
 		-- Embaixo dos mapas: a quantidade antes do toque e o progresso durante a votacao.
 		local amountBox=make("Frame",{Name="Amount",BackgroundTransparency=1,Parent=panel})
-		local amountText=label(amountBox,"Quantas vezes votar",touch and 10 or 13,C.Sub,true)
-		local amountNow=label(amountBox,"",touch and 13 or 16,A,true,Enum.TextXAlignment.Right)
-		local nowScale=make("UIScale",{Scale=1,Parent=amountNow})
-		local holder=make("Frame",{BackgroundTransparency=1,Parent=amountBox})
-		local amount=Ext.slider(holder,{bare=true,min=1,max=tune.max,step=1,value=vote.times,visibilityRoot=panel,onChange=function(v)
+		local amount,holder=mx.slider(amountBox,{label="Votos",unit="x",min=1,finish=true,max=tune.max,step=1,value=vote.times,textSize=touch and 13 or 14,visibilityRoot=panel,onChange=function(v)
 			times.Set(v,true); vote.times=v; prefs.mapVoteTimes=v
-			if not still() then nowScale.Scale=1.18; tween(nowScale,0.25,{Scale=1},EASE.Back) end
 			vote.refresh()
 			if scheduleSave then scheduleSave() end
 		end},A)
+		holder.Size=UDim2.fromScale(1,1)
 		amount.SetActive(true)
-		local progressBox=make("Frame",{Name="Progress",BackgroundTransparency=1,Visible=false,Parent=panel})
-		local progressText=label(progressBox,"",touch and 10 or 13,C.Sub,true)
-		local progressNow=label(progressBox,"",touch and 13 or 16,A,true,Enum.TextXAlignment.Right)
-		local rail=make("Frame",{AnchorPoint=Vector2.new(0,0.5),BackgroundColor3=C.Surface2,BorderSizePixel=0,ClipsDescendants=true,Parent=progressBox},{corner("full")})
-		local bar=make("Frame",{Size=UDim2.fromScale(0,1),BackgroundColor3=A,BorderSizePixel=0,Parent=rail},{corner("full")})
-		local flow=make("UIGradient",{Color=gloss,Parent=bar})
+		local progress=meterOf(panel,touch and 13 or 14)
 		local place
 		local function motionQuick(dt)
 			if quick.shown and not quick.moving then place() end
 			if still() then return end
 			quick.clock=(quick.clock or 0)+dt
 			shimmer.Rotation=(quick.clock*70)%360
-			if quick.voting then flow.Offset=Vector2.new((quick.clock*0.9)%2-1,0) end
 		end
 		close.Activated:Connect(function()
 			quick.handled=true
@@ -36794,33 +37488,29 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 			want=math.max(want,math.min(touch and 300 or 440,view.X-16))
 			if not quick.width or math.abs(quick.width-want)>6 then
 				quick.width=math.floor(want+0.5)
-				local w,pad,gap=quick.width,touch and 7 or 10,touch and 6 or 8
-				local top=touch and 20 or 26
+				local w,pad,gap=quick.width,touch and 9 or 12,touch and 6 or 8
+				local top=touch and 22 or 26
 				local cell=math.floor((w-2*pad-2*gap)/3)
-				local photoH=math.floor((cell-6)*(touch and 0.5 or 0.52))
-				local nameH=touch and 15 or 20
-				local stop=touch and 48 or 62
-				put(head,pad+2,pad,w-2*pad-stop-8,top); put(close,w-pad-stop,pad,stop,top)
+				local cellH=math.floor(cell*0.66)
+				local stop=touch and 54 or 66
+				put(head,pad+2,pad-1,w-2*pad-stop-10,top); put(close,w-pad-stop,pad-1,stop,top)
+				local y=pad+top+gap-1
 				for i,c in ipairs(quick.cells) do
-					local cellH=photoH+nameH+6
-					c.home=UDim2.fromOffset(pad+(i-1)*(cell+gap)+cell/2,pad+top+gap+cellH/2)
+					c.home=UDim2.fromOffset(pad+(i-1)*(cell+gap)+cell/2,y+cellH/2)
 					c.button.Position=c.home; c.button.Size=UDim2.fromOffset(cell,cellH)
-					put(c.plus,0,photoH-(touch and 14 or 20),cell,20); c.plusFrom=c.plus.Position
-					put(c.photo,3,3,cell-6,photoH); put(c.name,4,photoH+4,cell-8,nameH)
-					local tagW,tagH=touch and 45 or 58,touch and 14 or 19
-					local countW=touch and 32 or tagW
-					put(c.count,cell-6-countW-4,4,countW,tagH); put(c.best,4,4,tagW-6,tagH)
+					put(c.plus,cell-60,touch and 26 or 34,60,20); c.plusFrom=c.plus.Position
+					put(c.photo,0,0,cell,cellH)
+					local nameH=touch and 17 or 20
+					put(c.name,6,cellH-nameH-(touch and 4 or 7),cell-12,nameH)
+					local tagH,inset=touch and 18 or 22,touch and 5 or 6
+					local countW=touch and 38 or 44
+					c.votes.Size=UDim2.fromOffset(countW,tagH); c.votes.Position=UDim2.fromOffset(cell-inset-countW/2,inset+tagH/2)
+					put(c.best,inset,inset,touch and 44 or 58,tagH)
 				end
-				local y=pad+top+gap+photoH+nameH+6+gap
-				local rowH,boxH=touch and 16 or 20,touch and 44 or 44
-				local full=w-2*pad-4
-				for _,box in ipairs({amountBox,progressBox}) do put(box,pad+2,y,full,boxH) end
-				put(amountText,0,0,full-60,rowH); put(amountNow,full-56,0,56,rowH)
-				put(progressText,0,0,full-60,rowH); put(progressNow,full-56,0,56,rowH)
-				-- No toque a area do dedo e maior que a barra: sobe por tras do texto, que nao recebe toque.
-				put(holder,-8,touch and 7 or 18,full+16,touch and 44 or 28)
-				rail.Position=UDim2.fromOffset(0,touch and 29 or 32); rail.Size=UDim2.fromOffset(full,touch and 7 or 8)
-				quick.height=y+boxH+(touch and 2 or 6)
+				y+=cellH+gap
+				local boxH=touch and 36 or 34
+				put(amountBox,pad,y,w-2*pad,boxH); put(progress.frame,pad,y,w-2*pad,boxH)
+				quick.height=y+boxH+pad
 				panel.Size=UDim2.fromOffset(w,quick.height)
 			end
 			local x,y=view.X/2,touch and G.TopInset+4 or 14
@@ -36899,7 +37589,7 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 			if quick.finished and now>=quick.finished then quick.finished=nil end
 			local mine=quick.voting or quick.finished
 			show(quickOn() and not G.isOpen and #vote.boards>0 and (mine or isOpen and not quick.handled and not prefs.mapAutoVote and not vote.active) and true or false)
-			quickStatus.Text=T(prefs.mapAutoVote and quickOn() and "Em espera: o Auto Vote já escolhe por você." or "Mostra os mapas quando a votação abre.")
+			quickUi.say(T(prefs.mapAutoVote and quickOn() and "Pausado pelo Auto Vote." or "Vote sem abrir o menu."))
 			if not quick.shown then return end
 			place()
 			local top=bestBoard()
@@ -36909,7 +37599,7 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 				if board then
 					c.name.Text=board.title or T("Mapa").." "..i
 					local n=board.count or 0
-					if c.count.Visible and c.lastTitle==board.title and c.lastCount and n>c.lastCount and not still() then
+					if c.votes.Visible and c.lastTitle==board.title and c.lastCount and n>c.lastCount and not still() then
 						c.countScale.Scale=1.2; tween(c.countScale,0.35,{Scale=1},EASE.Back)
 						c.plus.Text="+"..(n-c.lastCount)
 						c.plus.Position=c.plusFrom; c.plus.TextTransparency=0; c.plus.TextStrokeTransparency=0.4
@@ -36917,12 +37607,12 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 						if quick.voting and vote.choice==i then c.burst(12) end
 					end
 					c.lastCount=n; c.lastTitle=board.title
-					c.count.Text=touch and tostring(n) or T("Votos")..": "..n
+					c.count.Text=tostring(n)
 					c.best.Visible=top==i and not mine
 					local chosen=(mine and vote.choice==i) and true or false
 					if c.chosen~=chosen or c.busy~=(mine and true or false) then
 						c.chosen=chosen; c.busy=mine and true or false
-						tween(c.edge,0.2,{Color=chosen and A or C.Stroke,Transparency=chosen and 0 or 0.3,Thickness=chosen and 2.2 or 1.4})
+						tween(c.edge,0.2,{Transparency=chosen and 0 or mx.rest,Thickness=chosen and 2.2 or 1.4})
 						tween(c.veil,0.2,{BackgroundTransparency=mine and not chosen and 0.45 or 1})
 					end
 					local image=board.image
@@ -36933,8 +37623,8 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 						local size,offset=image and image.size or Vector2.zero,image and image.offset or Vector2.zero
 						if image and image.stored then
 							local seen=c.photo.Size
-							local cut=Vector2.new(size.X,math.min(size.Y,size.X*seen.Y.Offset/math.max(1,seen.X.Offset)))
-							offset=Vector2.new(0,size.Y-cut.Y); size=cut
+							local cut=Vector2.new(size.X,math.min(size.Y*cutOf(board.title),size.X*seen.Y.Offset/math.max(1,seen.X.Offset)))
+							offset=Vector2.zero; size=cut
 						end
 						c.photo.ImageRectSize=size; c.photo.ImageRectOffset=offset
 					end
@@ -36943,29 +37633,21 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 			local name=vote.target and vote.target.title or ""
 			local goal=math.max(vote.goal or 1,1)
 			head.Text=not quick.voting and quick.note and now<quick.noteUntil and T(quick.note) or quick.voting and T("Votando em").." "..name or quick.finished and name or T("Toque no mapa para votar")
-			amountNow.Text=vote.times.."x"
 			local working=mine and true or false
-			if amountBox.Visible==working then amountBox.Visible=not working; progressBox.Visible=working end
+			if amountBox.Visible==working then amountBox.Visible=not working; progress.frame.Visible=working end
 			if working then
-				progressText.Text=quick.finished and T(vote.confirmed==1 and "Voto confirmado" or "Votos confirmados") or T(vote.confirmed==0 and "Na plataforma, esperando contar" or "Votando")
-				progressNow.Text=vote.confirmed.."/"..goal
-				local part=math.clamp(vote.confirmed/goal,0,1)
-				if quick.part~=part then quick.part=part; tween(bar,0.35,{Size=UDim2.fromScale(part,1)},EASE.Quint) end
-			elseif quick.part~=0 then quick.part=0; bar.Size=UDim2.fromScale(0,1) end
+				progress.show(quick.finished and T(vote.confirmed==1 and "Voto confirmado" or "Votos confirmados") or T(vote.confirmed==0 and "Na plataforma, esperando contar" or "Votando"),vote.confirmed,goal)
+			end
 			closeText.Text=T(quick.voting and "Parar" or "Fechar")
 		end
 	end
-	local function paintQuick()
-		local on=quickOn()
-		quickLight(on); Ext.avatarFeedbackState(quickHit,on and mx.lit(A) or mx.idle())
-		tween(quickTile,0.2,{BackgroundColor3=on and A or C.Surface2}); quickTint(on and C.Ink or A)
-	end
+	local function paintQuick() quickUi.paint(quickOn()) end
 	quickSwitch.onChange=function(on)
 		prefs.mapQuick=on==true
 		quickSwitch.Set(on,true); paintQuick(); haptic(); watch(); quick.update()
 		if scheduleSave then scheduleSave() end
 	end
-	quickHit.Activated:Connect(function() quickSwitch.Toggle() end)
+	quickUi.hit.Activated:Connect(function() quickSwitch.Toggle() end)
 	paintQuick()
 
 	function vote.refresh()
@@ -36974,103 +37656,100 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 		if vote.active and not (mapPanel.Visible and G.isOpen) then return end -- aba fechada: repinta ao abrir
 		local ready=#vote.boards>0
 		local best=ready and bestBoard()
-		autoStatus.Text=auto.text()
+		autoUi.say(auto.text())
 		local open=ready and vote.isOpen()
-		pickHint.Text=T(open and "Votação aberta" or ready and "Votação fechada. O botão libera quando ela abrir." or vote.scanned and "Placas não encontradas. Elas aparecem no lobby." or "Procurando as placas de votação...")
+		pickHint.Text=T(open and "Votação aberta" or ready and "Votação fechada" or vote.scanned and "Sem votação" or "Procurando…")
+		local chipW=math.floor((utf8.len(pickHint.Text) or 14)*(touch and 7.9 or 6.5)+34)
+		if chip.Size.X.Offset~=chipW then chip.Size=UDim2.new(0,chipW,0,touch and 30 or 28) end
 		if open~=vote.wasOpen then
 			local first=vote.wasOpen==nil
 			vote.wasOpen=open
 			tween(dot,0.3,{BackgroundColor3=open and A or C.Dim},EASE.Quad)
-			tween(pickHint,0.3,{TextColor3=open and A:Lerp(C.Text,0.3) or C.Sub},EASE.Quad)
+			tween(pickHint,0.3,{TextColor3=open and C.Text or C.Sub},EASE.Quad)
+			tween(chip,0.3,{BackgroundColor3=open and mx.lit(A) or mx.low()},EASE.Quad)
+			tween(chipLine,0.3,{Transparency=open and 0.1 or mx.rest},EASE.Quad)
 			if open and not first and mapPanel.Visible then
 				goBurst(20); goSweep()
 				for i,cell in ipairs(cells) do G.delay(i*0.08,function() if not Destroyed then cell.sweep() end end) end
 			end
 		end
+		empty.Visible=not ready
+		emptyTitle.Text=T(vote.scanned and "Nenhuma votação agora" or "Procurando a votação…")
 		for i,cell in ipairs(cells) do
 			local board=vote.boards[i]
 			cell.chosen=board~=nil and vote.choice==i
 			cell.known=board~=nil
-			showPhoto(cell,board and board.image)
+			if board then showPhoto(cell,board.image)
+			elseif mapPanel.Visible then showPhoto(cell,stored(({"Log Cabin","Hotel","Train Station"})[i]),true) end
 			showCount(cell,board)
-			cell.lastTitle=board and board.title
-			cell.name.Text=board and board.title or T("Mapa").." "..i
+			if cell.lastTitle~=(board and board.title) then cell.lastTitle=board and board.title; cell.drawn=nil end
+			cell.name.Text=board and (board.title or T("Mapa").." "..i) or ""
 			local rank=board and board.title and rankOf(board.title)
 			local top=rank and best==i
 			local kind=rank and kindOf[mapKey(board.title)]
 			cell.kind.Text=top and T("Melhor para farm") or rank and (rank.size and T(rank.size)..(kind and " · " or "") or "")..T(kind or "") or ""
-			cell.kind.BackgroundTransparency=top and 0.82 or 1
 			cell.kind.TextColor3=top and A or C.Sub
 			stamp(cell,cell.chosen)
 			paint(cell)
 		end
 		local target=vote.active and vote.target or vote.choice and vote.boards[vote.choice]
-		actionTitle.Text=target and (target.title or T("Mapa").." "..tostring(vote.choice)) or T("Nenhum mapa escolhido")
 		local status=T(vote.status)
-		if vote.active then
-			status=status.." "..math.min(vote.done+(vote.status=="Votando" and 1 or 0),vote.goal).."/"..vote.goal.." · "..T("Votos")..": "..vote.first.." → "..vote.target.count
-		elseif vote.goal then
-			status=status.." "..T("Confirmados")..": "..vote.confirmed.."/"..vote.goal
-		elseif status=="" then
-			status=target and T("Votos")..": "..target.count or T("Toque em um dos mapas acima.")
+		if vote.active then status=T("Votando em").." "..(target.title or "")
+		elseif vote.goal then status=status.." "..vote.confirmed.."/"..vote.goal
+		elseif status=="" and ready then
+			status=T(prefs.mapAutoVote and "O Auto Vote escolhe por você." or target and "Toque de novo para desmarcar." or "Toque em um deles.")
 		end
-		actionStatus.Text=status
-		local part=vote.goal and math.clamp(vote.done/vote.goal,0,1) or 0
-		rail.Visible=vote.goal~=nil
-		if vote.part~=part then vote.part=part; tween(fill,0.35,{Size=UDim2.fromScale(part,1)}) end
-		fillShine.Enabled=vote.active
-		local style=vote.active and "danger" or target and open and "filled" or "tinted"
-		local caption=vote.active and T("Parar") or open and T("Votar").." "..vote.times.."x" or T("Aguardando a votação abrir")
+		pickSub.Text=status
+		if not touch then pickTitle.Position=UDim2.fromOffset(pickTitle.Position.X.Offset,status=="" and 17 or 8) end
+		amountHolder.Visible=not vote.active; meter.frame.Visible=vote.active
+		if vote.active then meter.show(T(vote.status),math.min(vote.done+(vote.status=="Votando" and 1 or 0),vote.goal),vote.goal) end
 		go.inst.Active=vote.active or open
-		goRamp.Enabled=style=="filled"
-		if go.style~=style then go.SetStyle(style,caption) else go.inst.Text=caption end
+		if vote.active then setGo("danger",T("Parar"),"fling_stop")
+		elseif not open then setGo("quiet",T("Esperando a votação abrir"),"sbar_time")
+		elseif target then setGo("filled",T("Votar em").." "..(target.title or T("Mapa").." "..tostring(vote.choice)),"map_ballot")
+		else setGo("quiet",T("Escolha o mapa"),"map_pin") end
 	end
 	mx.page(mapPanel,G.Bodies[G.TI.murder],function(w,h)
 		local gap,pad=mx.gap,12
 		local wide=w>=560
-		local toggleH=touch and 58 or 60
+		local toggleH=touch and 60 or 66
 		local lowH=wide and toggleH or 2*toggleH+gap
-		local lineH=touch and 24 or 20
-		local ctl=touch and 44 or 40
-		local controlH=wide and pad+lineH+7+ctl+pad or pad+lineH+7+2*ctl+gap+pad
-		local headH=touch and 34 or 36
+		local ctl=touch and 44 or 42
+		local controlH=wide and pad+ctl+pad or pad+2*ctl+gap+pad
+		local headH=touch and 44 or 54
 		local inner=w-2*pad
 		local cell=math.floor((inner-2*gap)/3)
-		local photoH=math.floor(math.clamp(h-lowH-controlH-2*gap-headH-pad-58,58,math.max(58,(cell-12)*1.12)))
-		local cellH=photoH+58
+		local cellH=math.floor(math.clamp(h-lowH-controlH-2*gap-headH-pad,touch and 120 or 150,math.max(150,cell*1.36)))
 		local pickH=headH+cellH+pad
 		put(pick,0,0,w,pickH)
-		local titleW=math.floor(inner*0.36)
-		put(pickTitle,pad+2,8,titleW,22); put(pickHint,pad+titleW,8,inner-titleW-16,22)
-		dot.Position=UDim2.fromOffset(pad+inner-2,19)
+		local chipW,chipH=touch and 156 or 134,touch and 30 or 28
+		chip.AnchorPoint=Vector2.new(1,0); chip.Position=UDim2.fromOffset(w-pad,(headH-chipH)/2)
+		if touch then
+			local titleW=math.min(math.floor((utf8.len(pickTitle.Text) or 14)*9.3+4),math.floor(inner*0.3))
+			put(pickTitle,pad+2,11,titleW,22); put(pickSub,pad+titleW+10,13,inner-titleW-chipW-24,20)
+		else put(pickTitle,pad+2,8,inner-chipW-16,21); put(pickSub,pad+2,29,inner-chipW-16,17) end
 		for i,c in ipairs(cells) do
 			c.home=UDim2.fromOffset(pad+(i-1)*(cell+gap)+cell/2,headH+cellH/2)
 			c.button.Position=c.home; c.button.Size=UDim2.fromOffset(cell,cellH)
-			put(c.photo,6,6,cell-12,photoH)
-			put(c.name,6,photoH+10,cell-12,20); local tag=math.min(cell-12,190); put(c.kind,(cell-tag)/2,photoH+32,tag,20)
+			put(c.name,14,cellH-(touch and 52 or 50),cell-28,25); put(c.kind,14,cellH-(touch and 28 or 26),cell-28,17)
 		end
+		local noteW=math.min(inner-24,touch and 340 or 310)
+		empty.Position=UDim2.fromOffset(math.floor(w/2),math.floor(headH+cellH/2)); empty.Size=UDim2.fromOffset(noteW,72)
 		local y=pickH+gap
 		put(amount,0,y,w,controlH)
-		local nameW=math.floor(inner*0.38)
-		put(actionTitle,pad+2,pad-3,nameW,lineH); put(actionStatus,pad+nameW+8,pad-3,inner-nameW-10,lineH)
 		local half=wide and math.floor((inner-gap)/2) or inner
-		local top=pad+lineH+7
-		put(amountHolder,pad,top,half,ctl)
-		put(action,wide and pad+half+gap or pad,wide and top or top+ctl+gap,wide and inner-half-gap or inner,ctl)
-		put(rail,pad+2,controlH-8,inner-4,4)
+		put(amountHolder,pad,pad,half,ctl); put(meter.frame,pad,pad,half,ctl)
+		put(action,wide and pad+half+gap or pad,wide and pad or pad+ctl+gap,wide and inner-half-gap or inner,ctl)
 		y+=controlH+gap
 		local side=wide and math.floor((w-gap)/2) or w
-		local textX=tileSize+20
-		local textW=side-textX-(touch and 78 or 72)
-		put(autoCard,0,y,side,toggleH); put(quickCard,wide and side+gap or 0,wide and y or y+toggleH+gap,wide and w-side-gap or w,toggleH)
-		for _,pair in ipairs({{autoTitle,autoStatus},{quickTitle,quickStatus}}) do
-			put(pair[1],textX,(toggleH-4)/2-21,textW,22); put(pair[2],textX,(toggleH-4)/2+1,textW,18)
-		end
+		put(autoUi.card,0,y,side,toggleH); autoUi.lay(side,toggleH)
+		local rest=wide and w-side-gap or w
+		put(quickUi.card,wide and side+gap or 0,wide and y or y+toggleH+gap,rest,toggleH); quickUi.lay(rest,toggleH)
 		return y+lowH
 	end)
 
 	-- Le as placas so com a aba aberta; durante a votacao quem le e o proprio ciclo.
-	local nextScan,empty,lastScan,nextRead=0,0,-math.huge,0
+	local nextScan,misses,lastScan,nextRead=0,0,-math.huge,0
 	local function onTab() return mapPanel.Visible and G.isOpen and G.CurrentTab==G.TI.murder end
 	local inRound=roundOn
 	local function wanted() return onTab() or (prefs.mapAutoVote or quickOn()) and not inRound() end
@@ -37105,8 +37784,8 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 			vote.boards={}
 			vote.boards=scan()
 			vote.scanned=true
-			empty=#vote.boards==0 and onTab() and empty+1 or 0
-			if empty==4 then saveReport("nenhuma placa reconhecida") end
+			misses=#vote.boards==0 and onTab() and misses+1 or 0
+			if misses==4 then saveReport("nenhuma placa reconhecida") end
 		end
 	end
 	local watching=false
@@ -37700,7 +38379,7 @@ G.onFirstVisit("murder", function()
 	local nav
 	G.murderChipW=touch and 66 or 106
 	nav=Ext.subBar({
-		items={{id="esp",name="ESP",glyph="eye",pic="eye"},{id="movement",name="Movement",glyph="move",pic="move"},{id="sheriff",name="Combat",glyph="revolver",pic="revolver"},{id="farm",name="Farm",glyph="farm",pic="farm"},{id="fling",name="Fling",glyph="move",pic="fling_vortex"},{id="weaponSkin",name="Skin Changer",glyph="card",pic="skin_hanger"},{id="map",name="MAP",glyph="globe",pic="map_pin"}},
+		items={{id="esp",name="ESP",glyph="eye",pic="eye"},{id="movement",name="Movement",glyph="move",pic="move"},{id="sheriff",name="Combat",glyph="target",pic="fling_target"},{id="farm",name="Farm",glyph="farm",pic="farm"},{id="fling",name="Fling",glyph="move",pic="fling_vortex"},{id="weaponSkin",name="Skin Changer",glyph="card",pic="skin_hanger"},{id="map",name="MAP",glyph="globe",pic="map_pin"}},
 		height=G.murderBarH,solid=true,
 		equalWidth=120,
 		labelStart=44,labeledIconX=22,accent=A,parent=page,
@@ -37741,17 +38420,27 @@ G.onFirstVisit("murder", function()
 	do
 		local dots={}
 		for i,item in ipairs(nav.items) do
-			dots[i]=make("Frame",{Name="On",AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-7,0,6),Size=UDim2.fromOffset(6,6),BackgroundColor3=A,BorderSizePixel=0,Visible=false,ZIndex=4,Parent=item.button},{corner("full")})
+			dots[i]=make("Frame",{Name="On",AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-8,0,8),Size=UDim2.fromOffset(6,6),BackgroundColor3=A,BorderSizePixel=0,Visible=false,ZIndex=4,Parent=item.button},{corner("full")})
 		end
-		local chip=make("Frame",{Name="MM2OnCount",AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-20,0,G.SUBBAR_TOP),Size=UDim2.fromOffset(G.murderChipW,G.murderBarH),BackgroundColor3=C.Side:Lerp(C.Surface,0.25),BorderSizePixel=0,Parent=page},{corner(13)})
+		local chip=make("Frame",{Name="MM2OnCount",AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-20,0,G.SUBBAR_TOP),Size=UDim2.fromOffset(G.murderChipW,G.murderBarH),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=page},{corner(15),stroke(C.Stroke,1.1,0.24),
+			make("UIGradient",{Rotation=90,Color=ColorSequence.new(C.Surface2:Lerp(C.Peach,0.07),C.Surface:Lerp(C.Bg,0.24)),Transparency=NumberSequence.new(0.035,0.16)})})
 		local bolt=make("Frame",{BackgroundTransparency=1,Position=UDim2.new(0,11,0.5,-9),Size=UDim2.fromOffset(18,18),Parent=chip})
 		local tintBolt=Ext.mx.icon(bolt,"zap",18,C.Dim)
 		local number=Ext.mx.label(chip,"0",touch and 18 or 14,C.Text,F.Bold)
-		number.Position=UDim2.fromOffset(34,0); number.Size=UDim2.new(0,touch and 28 or 18,1,0)
-		if not touch then
-			local word=Ext.mx.label(chip,"ligados",12,C.Sub,F.Semi)
-			word.Position=UDim2.fromOffset(53,0); word.Size=UDim2.new(1,-60,1,0)
+		local word=not touch and Ext.mx.label(chip,"ligados",12,C.Sub,F.Semi) or nil
+		-- Raio, numero e palavra sempre centralizados, com um ou dois digitos.
+		local function centerChip(value)
+			local service=game:GetService("TextService")
+			number.Text=value
+			if word then word.Text=T(value=="1" and "ligado" or "ligados") end
+			local n=math.ceil(service:GetTextSize(value,touch and 18 or 14,F.Bold,Vector2.new(200,60)).X)+2
+			local w=word and math.ceil(service:GetTextSize(word.Text,12,F.Semi,Vector2.new(200,60)).X)+2 or 0
+			local x=math.max(6,math.floor((G.murderChipW-18-5-n-(word and 5+w or 0))/2))
+			bolt.Position=UDim2.new(0,x,0.5,-9)
+			number.Position=UDim2.fromOffset(x+23,0); number.Size=UDim2.new(0,n+2,1,0)
+			if word then word.Position=UDim2.fromOffset(x+23+n+5,0); word.Size=UDim2.new(0,w+2,1,0) end
 		end
+		centerChip("0")
 		local function onIn(list) local n=0; for _,key in ipairs(list) do if sheriffState[key]==true then n+=1 end end return n end
 		local last
 		function G.paintMurderTop()
@@ -37764,16 +38453,15 @@ G.onFirstVisit("murder", function()
 				onIn({"touchFling","flingMurder","flingSheriff","flingHero","flingAll","flingTarget"}),
 				Ext.mm2SkinOn and Ext.mm2SkinOn() and 1 or 0,
 				(sheriffState.mapAutoVote==true and 1 or 0)+(sheriffState.mapQuick~=false and 1 or 0)}
-			local mark=table.concat(counts,",")..":"..nav.index
+			local mark=table.concat(counts,",")
 			if mark==last then return end
 			last=mark
 			local total=0
 			for i,n in ipairs(counts) do
 				total+=n
 				dots[i].Visible=n>0
-				dots[i].BackgroundColor3=i==nav.index and C.Ink or A
 			end
-			number.Text=tostring(total)
+			centerChip(tostring(total))
 			tintBolt(total>0 and A or C.Dim)
 		end
 	end
@@ -37849,6 +38537,11 @@ G.onFirstVisit("murder", function()
 	syncSheriffButton()
 	local mx=Ext.mx
 	local esp={rows={},pick=1}
+	esp.icons={murder="knife",sheriff="fling_hero",survivors="perf_users",hero="perf_star",gun="fling_gun",coin="sbar_coins"}
+	-- Artes da previa: folha 3x2 (boneco R6, pistola e moeda; em cima o corpo, embaixo o contorno), fundo e brilho.
+	ICON_DATA.mm2_esp_art = {35862,35862,false,"QPFn@+NZj#!!:Zb;&.7)!!(!!!n$['-$!!QgASy-0!M1~6#:}ZWY9q5ZP=rB@'}}R?ReVG~e.oL2-f%h(d]ig1OpD/[P^-Tr*bQ1NW+#s.B/ZCf.a-L/uj-7>AYUIPnTnr^1L(sEu<&huizxSk1yCAv.{>{_ln<KE_|zK84xgv.]w[{KW@wHQv({_a_<a<]e]e,{eJeYJuq'WRp.JUM^sZC'a.JUfj&!r.JUqWP8r.JUf(?;r.JUp!a;r.JU+!e;r.b3$Oe;r.L/]Te;r.b#AUe;r.5!IUe;CE$!JUe;x<9-JUe;H!p.JUfj&!r.JUqWP8r.JUf(?;r.JUp!a;r.y>f^G'G6m%T75'8/V3+-e.JUf(oQFH75H/ofPknO:Wr.J^KVf8r.y>7^80:PXw80)TZ|J#=+-cHQnYMO'$33rj=/P0Y{W<r.?h;!U1fv4(0>&#08kr1$LNY#D<a]9d4/RqvrG$qErzGa};j:AUe;LlP8As+|N#~NTO,1Gu+TfHitxRu7or]!R?GC1,J'r.JUp!5YxR=BHI(O&3m!JZYe'!we'%h>s,n/[{5OA*:dMo~8r.JU+!}SH^q9dtA*1-5%@,k}mDg*Agq.-^YLJ1vd19?8K']{l9k#JUe;H!#?@}k!K+%Iw07K=,+{MG^a2-Mx#Ys%h1JU5%(%fftb9:8@FL,G.K-W#^/'RxPU.ujjshrY1{:TMo_gF!r.I(s/4nJCXr#ir1Sng<h;H@5Y~[$N,/6{*R.#1gzUe;x<P8-N=37!F+E1gkWu:W<}P/I(>_KBW-A|e;r.Zo#OeI)NX:nfD2SID0DK5L,O9l'%u.JUp!7Cveazed_g=]!CoW%{VH22nxu#BFa;r.&A<Z}AV}{cnOy@ot(=p<t,qH'{goS8r.?h;!?W}{2OG!t47>E^d's5&Z}GIx6!lOp%e;r.7F/m~5RT,fQgwvXS17:NKf*x>Uu,KUe;H!Z2G_BP=P-puC3]T{f;r.5!f,_{z^,$LqM84m]qSCrk+L'!v);*Ge7gpTe;x</m4^#~U$=+0;*CC'r|o]f5&W@;r.b3Q82/Rg$%/O5uSg$.4F@M_vt<e;r.b#dBd#+WP[GRday_.jC/]Te;x</mpoJ',7dTe;x<P8z^#3j*IUe;C%_.JUe;H!p.JUfj&!r.JUqWP8r.JUf(?;r.JU+!e;r.b3$Oe;r.L/]Te;r.b#AUe;r.5!IUe;CE$!JUe;x<9-JUe;C%_.JUe;H!p.JUfj&!r.JUqWP8r.JUNnZzb8r.Ev71*hmf],wWP8r.y>7-)gaeg6nBg{gWL1s>mqg2TuGRh<9-JUM^$'.Z].r$}$SCg0Dxu$m;rNIhh*uNcjpGWy'[*|~)^*a#AUe;y)4OZix!f@tOYoJ#M#};m!L8~;ueI!4vr#G8ng{=r}+@qK*^Y{=6jrm<ky63na_[e;K=.:%];CpGa-A%_.JUkI.TVfm??}hv|@M.ZJ+7lg.=4t?HEk>7|Pm]?gek}zv=e5|.Ghb!c!bX+7lrC!v51ry<qC$!JU5%,kT{?@Z##'~u,?**5L9OA&o%>ThNt=GuJH4Vf]ttY7->ec|CvOB}k$>73Y=/1^}osr-##$,L~GzaNKYlNv7Mg(?;r.mBkZe3kn3VI*4L)O!/v]EL_|@1vLWJpBRRaxnS5mw89]|veU+fn;/%Z%Q'+anfnr!0?&h4<O+!e;r.X.DwX^2]g0EL>|56Gu6Lhv%O+<CxcWDZmD=ml9/l,iyuYR8@7LdU)!O5a+[|VOq(.hUi,=.ew<9-JUSm=,=8m!s@n|+mJ(u}y8l>R?$QA=B7Zt+A<)%8{8qud<1r^2Fx-#^!J_JUCBpC9KWrF@C/EIMJ)Ea;hn?_mNV^myQ&{cm!O8UJ2VZi*F8m^Xc$B12?sj1j]U&J2OL1{=gd<Kn-CRf</mQ4H',7dTM^P)H8v3Kfkgd#%^N1/,x{,w<iF<rM%v+#78+tD#v&_Nmrgt>F3>oqI7jbCWe>f(Zm'=~atrL!IJo/wL?hhy/<8vgVc^8Ui.y>f6uwP(U&4L&OpSk6Y}QeO[+mrx;GY<pJPUF!5&ie+.b(lJ[(BB[s;kBb$AUWsU'mkI}$d#AU3K9#taIxU&z4X,bK/{a)ojZ+PB}ye=M5d25{5!ohh!H!I5;[#R$f=x{'~)]>huOQ%{N,;2=7rnCRe;p]jn#v?}i@,ZEtG@C'^KPEUAx9,/MWLx;!1tT('VPU{TsIeoG<x=jrSUnf;];1irh'ECS<#EQUJOf;7Y}*kQbx56>_[|cg<1OxC<|r8/qD]m|=|SB1w{5fVhc!{=c5qj?85/n3Q8}nVwPKL=0K5xr.^L=N7DNlD#V@tz2N^O_[dNdi;k>jx-c@&.a+s.~AAFiD,Oe^,#13J|nMLqJ;a'+Qq,6Ff5Ik^.I(z}[wNsHG^rmxLxc;a}b_oNyfr!@[hrsr%0n_}GK>R&F6ZEF6nrd;vxZ2J&c--|HUjfFy_;8VId_EhgI/X3~cwgM_8KgS@}Nk^xvZ)9,%}}yw*Sx%.4Wu>VuE8O'$5=,BXX*v2ziCRO8%W}DlZ8'clLx|t<S|}])74J5N7)!r8grrGP44QTnt%>.'(D8_v79lDL'S?8G3V;dl9-p}DdqCbUtC[w|#&p}/Zi*xS:[DUy@,{%nq+7J7@h!%y_nsOlCTs+7J'o187!2WQMLuPU9{JiJXyz[XXCJx!))Zz?fb<FP8h[+Q3,j@Z{^<Sha}G!!/;*4k=}.uKzC%pb#doHi?;jZs8Lo;FoE_/<($67+F_'%CG^bM1@,}6Sm7Us(|@KDxE^cc<iJD/w3#rx0j&!+t<+'!M!3S7a%B2G>#3fZqUs?ZKEI[aUY;k^j/?5r}s(wxOud+1jLq$J;4GCx;w9T5s}=OMVltVLMOD[}l;{&0V}#~5%fD~O*B5yA>l}FiE,4@3IIi@1B>N>&RS%R1'm~yA_;@}sEOK.XZ4g-*&p&!S|c,5:Fl!5F2c@jP%hYWjX|vU]ECc4-i?#m!G8!+B6zMHr.4#?XI1Lt.5vm.m1|)eof;6Bko+dooonY#~}GOMj:;7Z/wr:NW*?{j)!1?-]sy{AG}Cnjl@Zlrj%LXP3i,5!/enqM$,7qC~emef5i7%-DnKB@&~{F3u<F}C.V@*Z<.H.8G-Wrs]!->8qZYlb.Lv}2iCHq?]tKDj*hE(i&EZTP[;b]r5d)/Fe5i9v:yh>nQSGU>cwt0ZI#;VPt0,3CR7>-]F]R7P/-6Z%*)gcVvlN#)t{{2R!uo'8<:juRC<A>]/<kPL*Yj003A,Pt+VtWk_y#JVfomx@B!-W3|h=>TKuK(>Jg*Jd'#U,-&'F37&O0KnO(^AhmZ*x!{-eKlqn/w!Z(6wj+b_?ThF2ICMk[oQt-LtQFGg>]%UE>xfG62&mR?8x.|:O<g:CEsH5m![G6rGWRFXO<QW[ta5z7.j%4ZwC-X#lBRo<8P;L$,Kswt$T]j4Pzo8_90F4ub#]ExW1PtrM$F!42}]Ao>H*20~fNzP}3{VO7&=s<'azP}3{&e?}i>gO5?B)n@7L-O8U.&Hq]=0>^+&fZ)^|gP,?A2{=}@DtI2+S[wL<>f6}{Q~IsJN$u2dgON_C4JMJ}*s{3=]|;vnfo?tHFAbT9cO_;$N7P!UAf&0X(NSlM8pgK$>67Bmmt4hN7mdxi]d4bit7)'+sX3)y-4{jb3#XG>{_TpmfvRu>dZ%k0WQZ/{Ba3+v}*a'?z3#XNQgu.pif&7|['#M*>.o*Fk6He*Yj{EQJ7euY1ua%-/OFra5LARPoN7TM0BU($]1l7Ui/tYkr2(vIfI8,h!Z4>TJ04*RL0fR7xrP|RM@*/,EI.OrUwc6a6jJ[fD3F.J8OW0bc4BqCvNHx&aQ&m[ry&J?eAIFLvz'23%6hSeR<L|CB*Ol]p$U(l?fo6RzmB$9ZJ[|Y3iN*vut*9pd*9p.FM6.K/}h${H4'_v!~N@KHxj-k0WYjd:lR2A9@Gi~23UCtojqm8mg&cXpOms^/[)+!f!i_lIba?5PXLK_&<C{fGzYqor~!kJ9MBPjYR6t=lgA&qa47|{j4mO6xa}^gI*/;womAhBjrXU>Zs)ti#.NXWBvrEe+12k<|lfm7eK?rOz.Qe4^0S{cN=w_}SF.ti]6<!c6{E2j=%ehX'xQ>&R8_U(WR@b6.2+w'2e?1ypyB8QB4@f$(.V)[,>Y{JDjfv.*lr!UIg{o/EpNb%SOt0rxz884W*i(Tfv1-t[[Hj6JSWsqveB5).8R/*Zkxvh{UK5Z[W7D^m!>#s-f){)_hYYXK}*WMw'}ya$CkT(ke,=L{=Bt#U3%IJG6?Em:$saM@B[7,nePM&+9peW.z]0B>O3^j]=(cw[hevEd'!4octef_ZvY]-NdkDUhktd(DIR5cc,a2^zGln!}yRpzZBphgQ]3R5m>-4?!gmg6m,^^DNxJW8{>6:(>;YD@#:K.#163{5D7%9:(hq+v0c8('SEHe+QyOnQ>N/Ba}2=aREr%r'yF}>6th27U:r&|uP5l9Yh<.SWlga1Y(/Mo@k&3bULh_vLw;0X]#-s&xE!jl48:q)Bv|$%Xn@bzAHZ1UjYVsm&%D(&V<#h?*/5/kIF^+g?CC_NrrZ'{wIKbS[&xD@}p347l@K,*{U6QwG/yg~MPT_f'f}<(M?)X1%?-]rBO}3H-#.oI[UG;V=2gtyf<H5u#F=@F:+XA-'7$a62-|hz&<3ql.n$@}*WC[dW7.&f[(Js{#VU=E'IGxSv.T(.DjJWKBt};[v5%UIl8DIR|;'ZiIdoIQAG2htaHI;B{v!utrl78cZ?S^#?,/W1U;>KF3P7NOS%za?1XUmp==_t=aueY#vXZ+mxp!A?d7Y8a=['6X4cCqWsTN[ma}y)0')6lr4!o>g_}8gOYBkr8c26u5'FN*4K|Dk;_pP%%L*d*mYS:{TkZz!KkoR=OU;pE,k&5-7UYqR_VKz!t%Jf?1By!lBZN=x2XUlJpUBFf#-s<v1.S9D6E7:E[^H}XOzM8wA[amq|$OIJ'{XauT[so$S}]jv;qwEkjK2Fyd^wXjv99o8_obk6>PbqNY%MNnLxJ7$%+}oaWXmL!+)s!B7:,DBIW%?/bHPd7%pV+!p<)4pqv.5dUbU0%lkC~h#&XH<[:$e-HKDdd51dW_jLNw)[v8n}*ORaQ$$J^8rNFxGcH.->W8/tk|]y)-vhgM.tia-NLx&#9+8<J)dr^NlLT5=lGf6c>}>0Y8~<T,gIrMJc9plM&5ml/Zx2#qO?}EsZ}V1Y(>G%,I~wD},+^,G&r2Bsm(.<4mq2L*'{hlagmZ%8r%zJF^[U3a(Y|.,{Frnw&riXo<qO3{Hg?bffji@:RC9|x_E+,g@qT'wh}Tf57#_E:[f.#8{hM:?k}s)^*HQK2vxqjq+drpj+:[;uouhn]56|T<myFyD;PIR'Y4**z.7c8WKm$Z&MWN-'{{n,,EUo4MIpyBU:mtKM0&nXw(8SjMaqAqw6pm|y-l^m2Bx.+WMV'OBnQb{3F0Q$CBH<^.^0ApT:Sl@K^:D*8|6C,UW//)$egpLuA@~1%?T?Zn38^uK(q}F=$mfkG:GNQ78GEuIf3H=dL[uAzyjafY^l8juZfU'EVK#ade),2h#HhUgke;Hxw]y%uO+!j|.!t$*NwdRM4zl(]Taq&DHE(!'x7F&X>CGqN>dZ!tvFnY{RiJ8X:uC2I'0gEJK-2InxZ,Rk]|rgr+!BFKIp5N]5PYjGq}wKX!(Y|.Xw{qUKEu0d-/R%;2r%(x7RQejqd@qU&f^U;?:(mq{eAh;j.IK6Xs]76j!l!FdZt!.oxDhoOwue*[9r<8#X1btesGGgS9J7sJUQ)g@qUp#%B>KOmp==xq;Zy)[yn]9ry*~0UYprlisH;i2Xlg,QS%Isc|fLC'x-20f8mtj&frLl?-/)K|Vr/t;'W-A|&Z[pd}mIX05,}zN(rU.NyqJ:k2IRs_t.qHNE?n%9[GRSYdbX1jt7|fd22&,j/w9wo_uA[_lR!s3NTCC@&o?YU5VP^pANS'sNNggC/h.7R:sLYy{f[B}vZ7jY.zn(i?S^-cGohspMLCWp.%@F?ZnC7#6onSUGwYxa>lbLZhFst0ZIrwf7TrawUtWkdnaH<HOK${XJUQ}QsN-m^hW,+cZ#K#}}h'cJ.gf=O(9M0Brp6U[z~o*F,eeZt!DkBy-b@qLYHS>t>VGF.ti]uAe&y:Q.1J^MHCB*M{8jZUBA{#sL20gg/w3'fVctgZ-N.E'#NWCx4A-Uf57#K]Kx*6Q5Zji}t#3{gw~VFHONjY%rDeyzhhbMQoJ8F;bTo;Zl]pWXyBzc#F5OooFz(=vb]wn/d7=Y0ccc~g+5g;^'$+TA@U2yld${-8^32(8_65er@U)6Ll,XjUdKe=b9bcXorq%'ogu2.h32tl}rIqa+(BQOGuRgX]AiQf?W_z=xi}Tm4$LAJIXO@^&%~NL$1O%Jjwb(_W&hkJWUvn8_JMzl-Xfe<4+ZB9/}~#:v'M.Cc#AUMa&!ngC2TJ7guy:}?g-tQ7fIj{{x77Y&c]^.1J_|08S'kg,$uk!|Orsl/w3'4N^dlWr=.69@GiOI[2A]&zG(qd_*7!F3Xr&4?PphcrEr%r>dlKD^'?Az-mdUHPO_/qVHuz_}erq/@;Y|E_}j1hc/]TeKG!SibeU8i,}NYg,KXKd4^0%uD73H$WzWs:9ZG=lyfy/7yHp&Ds}q5)I78wvBnVnju5zNY(]4>(Ka,=/%@n@}5xkf4cG:1PVuIRw{er_K,juk7%*lU&RNl;EO?E.#b#AUL2IpMw$O${:}EuuS'QS%,X&u96KT~Nw#4I#m_78c27]$qgU<F(}{(^f03<2ehwGBnr$hA}RnJU<4veq4txcd0q@luIv&hrX;Hx~,][sYgJ8^'?7_%C|p[sSsD%_.yBqB/SftZ23jP}mr>r<BpeH1.[P}d#^At_8*8WZJvJFkr9v5eoZJ2{_}*m;IqzE$y@dG9PtGhKy6.jWZ6</lWs&zK['^#Fb>5!x>a0Q8r+c]b[c6{}-T4V%JjwI%E|.;s2;=iNDVdL%OyCAF6{(=#%jnRVTu<71;V.Atxkfy[vl.K*kgc57#XgDeyz$Xm((b@!T)j@Kn[%f(?;8_xa@$x*ZJ+ol9wvi}~s9f%,:U)6VXckP}(A<ZBc&*G01UcG]QXn}}n7f$RqA}@YdcUGEg>}m}Dx,c.3s-5vm</?/K!FkC$!DGty[L;7zyZivR9Hu}LgY|NYdyXlQOC,Ng:.zb#WUu%Hb:xA+$NK/NdoO/RtWkzE)PePBaH/R=!W<]<vUc/^+!M^$e=uy'v)tRjl'lQ[m$ouP}c|_qnXZy0,~}z]Hwi}/lN[oByri<ky)/y}ui'5}Ho><I)P(k3o'/o$y>,1R2&c)[h(?;K5EQX]/Zp)3x_rAq>u%qN@dSfMe2h0VimPS%sASVqL-x&Jtu_StL9ChO0qVHEg>}{tQduAZ1ZU2s!MiY>|gCX&'z8g]sf&O]gB&Mc|$x9Na03AKumeuGHxv,DP~z4x+cY#^M1|4s>F{BA%_.)j&P/SMiq1,VCFS[UtVr)fQBYHQ78GBD$5ZJXl)Xgrj/Tf{%*)ff,{xb@MMua#(ZfYl/J+JP<*Sh?L>Artnwi}Tml:.MHOb^H+PGKVndyzr,Q78G%|E2O(]DK:VH=dyxMT&+m!uE:KAOC<8xUJi*_/]TeK}#b@Kk#vFc:dj?7sML[Y%<KVImi}mf5x&7nNpStLy^k'T*~}ydZ@=Ib['5uO#!Z/W_V][m5xkfBWp7th[Qqzpf~0f8kPfd|KO2!4#XtDt2b;>N_gel0{)O+!M^];EI;*e0V]VG^JEbehIw7r$7g&|y[TUbVK{S!~-MZ4kmtaAk$Ku}Cohv;oOgtrW!tnW7pnooeF${4x>13Z!r|#nnX]:d0q,FVJ;]ot4xv)zsh(?;K5!-=s$@ej26{}VTGI-+}NLioW3iu+Ng6Tshe,4q}bH2';jP-?56XrEoz=tgZ'ogGxv,DP;{KT24bz4x?5!SDBt0wvJkW<2E$!DG*{Qg66g7.>JdyyA!Q|Vr,;tanhCO{eAYly>(~sbE+g]2B>y3#XszFr>q]z2f]!-2S'4hGjr+[O+}29ntE|*e(!s[B*m)+7dgjb';At@[->uL1qve-j':-TgC;e$}P#CCL$Nv4y(|1%FX6N9Z,q:4Hf>d0qJ]d4w(bZ0Md;6h_N!4!+{[nCkJ,79lB|JXP8kuiS_2jxN:^dIo36_+}N)mHYBe3jrLuu8oP_2=RgEK35N>gdSs(%Ycc{C)qwhoOw;M+LHM1So+b*CshYu&kj$m,g@q%lE$adL:/rb#AU6vYvQ(3B[S1qi}bo3jP}4=~0Vk:4kriXgzq:%3{}?$MgIk<>PeJe4N^dNu^|*?ZERT2D]r$ev!hoOw<|;IybN(#?8x-Zqr(m9FjC$!DG8a[0+^5{G!gNeBA^a+9jt7qwf7fQy&lTS%3>Db,<KV9U)6hL&E1dI|3c'fiXBA5/u|L?5e''gxKJC2T:{yDk'1nO]?,fng+>(O:,-g[TJB4ZwHm)k{L7cQj_vNCu3S7<S_}pit)C.&TiL{My/7l=$4r&;,'X+7]$@!M@KH^e$x,me(?Wq.<etiUUSu(-@8u)anohbM~<8J2jCu{:/.B4o-msL{r7$;'Z,.O.1J{90[X}SFLuy_E+GfkXaVByQe=QrV)0%/Zan&:BZMP^.,.'wuM_,rl^E6dPQ}TrawlesG0MzB$)9?eJrwlExo.}lNL1dD!A6o5lIf'L%e~[ECh1$<KVEsp7b,q9~QiLrltVQ_H;CM7RMx~erAvzw}MRxJ[-~b=<08&4iE:/Bug:Lqa*Dwf<G84Shlmx5;7@Dy'Qc|)-A'Ls27T-;N{v:ucq{6PwwqUG|Irwf7m}Dx%FfYWk8?lcrVKpyIjlqLEg>}o+-U5<#)?9K'GLhRavI#->_mLrvrzk{ea5/)LG-@lvYf{<8Jx]|>$ISx/X#l,4&uJE-dQkgLZ'@s-g@qjw~BE_[L!VVb<]'zk3Is7Fy.-sot}4*ZfY|fc#AU+!j_%li$#Cm7Us.zmc>^2E^e3q3w:tpqQ?Jx;O#$GKQ.25%PU}E=UYf_~_~LAN<;pm{Js)9g85s}'BiEksfMGFXM.-Z:Li)e${-8bJxK{/K<*b6(jc8_R:puSEwvwh3tEULg!76eBqW!q[D.y}7!_H>TMg:%7-WRx_vpgLg-oFV}:U|Yw><&~N%R09foudT8qJnO(^4A}=E@X1)zA}.j/ws=ghI:/.ki|5h/z49DXCjE-dy/s.Qf7hvN4{evs$q5U6nr'laDaXP8lbLzy?%IMx_;Y#DXm[']tD%5l)67BT6E%5uN?EPu7VvOExLxs.T&6h3o7q&]Q,jiH4_jWLj<(Mg7Wp@]r^pE-dq/og<h4IqV=%3bP+,]6<_K0Z*)trL7cQBzEIz&fN9iXc6e4Toz60'.|S(xL!<A&4)0,?$<C3{,_&jX~vnqxn9Bp,0@O+,fIA%bY-swi/ij?wpY-KYNkC-dP<T%2&octec7-t-bsgy,%6'fPMgtN!B(rYsrlk$2%S$#e;{jd0;}GNZvLJc<t*n.+E~MGG%;[2+swp;&,>z_&|(!L=kys)HEVKX$j?&vtobf25)9<0F<&KFAFK+j~MPT{/Rqi){LVKX$HwIYe1i(WIU{P!zoHD:LH!q[$@#jj/<.L)Em_sHq4z1-1t[p>O<rvr/X#l9=XcW_deS./)o0}SS3orrop^x}]?h]p3+H_8~{1t]1tH(mAGxoZ70w]7mYt{(zN!gKho4_s$Njm}y'liGTzqA&n(?;q)Ap((-9#qO_iDuTUVt06JuU'?Di&!vlF!,]6<^OU<m7uroKhAjyaG;ObY)LEGeLu})^uA[hW,4_QGD+0!I>=WW&|QWBaVSHyDz%E9E+EAVgwQvsE8GGoCH!p.|j-!o%6x7L})j>UPcFrMDWGn)|/x{zccSM&oltyf>!pGu}Xe04OPW[Z'UNaWVUJwEr_w5TOgE9Un8_pcte;)X16r3$*)sCxoZ7^dI|[av)nDR+sV}j9vFu?j!{<zp!a;C[[tPs'!~NHGhYPZJm27HD17HDd?<CDevHxu#<Du_}nb=?ZPxFzcte(zz]8c!}!aE+ebH<(B8Z~/mGg18@&oA3Isz3CRvyt6j_E9!whlNE^@aE+Yo@nrK!/5%L'L=dB7p!a;sbBfiXffj|4/FmobaK_TX{0MR!=h'zDms,}Nx>p'1^f_a)dcUGxl?w~O1y!IisRa9|/Zq!~P)aloOwtb@qef-61p,T/+vuuW3i~@>];Xw(_}WOdO+!M^W4Wk:7naUF,r_g+*d)~Yh!8*,_0^Dt&lVS#{i}L=?gGAq|b-swr+Z!C{K'Nu@kc+~I-*zv_hIloa8M'EVKJFb^V9[^[p_7,zQN7cz*7Capu3'e1!6R77,}p.k=Kxm!]=t)vn*vD46w/b5oGO:MATmUa}6'MgLYo*#SCY)U$fJW3eL9sGhK8C~Ab_lR~C4W*vHV(0/)!gNzo4(cQ7tSh)x<(yF}c^uAE@3$hI1Z(TBDW%H!q[Bnpw>#:BCBh(WFz|&0ZVQkyZ+<nfwrn#[Yx|]nEH;O#i$}S:TGsNC>KOt=?Xf57#[ps}u+C4kSZimmLZqtXGlDK:,6z;Tx;'4_V]Iqcdgg&iyV|&o!e;+SY/jPT([|TOb5Sa{2ySHtdw#s7,%L0Kn)72u%wq;gTFb+N9Yjd$,LCql,Ou1O%!5#bXsp-MXeL,;@IxG<B,7K0}c/P4<M+LHM1Sp+4|Xk6H#*GJv[[(B_QG3p5Nvo;rf%zcteft)#x+rf+itu0U+!M^9pk8#>Jxw&z4?}ERp#AC-.m'eaN2!lM[Rs?DA-&>tdx2r9Qd4Kiva.t{ZE%0Fr%rrY}pkPU}b]mpRp&xUv%fb+8U%rif[pQ]dDK:xrx&,vt=R}3{JS'%y-Rg3OeHHUpXP8qA7:rz5{#Oo.I($LKVBZkKS6THagDPm!^NngYU}b,#.XE5zXMOmhzMoghW<jes,Vkoy/6L@OKL!w3W|l7ZMxFz.xcR&,4onty45oLrPCf_*b'wfrMT;fpen9z_;kd:<hq6s]3_=@=H4RLCrt=EB.dxw,y=*,CivR%2LAfplgZoYaLIcOrg&!hnl;2>yangA$H*JUHP*%@vxk=-qii$-f|h5:=zs/v]e,>/14nfhpxqZ{m!aH&xJ7Sj&w}um!OzPvhCw]SeC%{-**{o^1AalqM86oy|23{}5rFl2kJ81A-U5rFl!x9NPMG%i%*)W}grHoOw0Fxcx0gds;%OqMfN.(3/I,P#k;6wne47FOA&0Le%o'4;a=x,J(|Na;Hr$Rs&@:m=ALv&ocs+$#%W9[,k0CoNng+>WM?l#jj#GC:y1B*h;v1WH%(x]xlph]LIL$}Uf}bu6ZW7{})mlrIYJnXjd:eEDs&t6$|xMTLkx}u/eJd@}55!x>[Dnrn/}oPsg,TYOV![w|ECdb2Z_;oGGFY#o^{?hT=dCqJ>]+G^I)7}%6A20JqS)-,S)rv5B'T<fETn7Mx}L@dSoxdMRXEyA)X1.4&u:w|w,OO^>OhxdhdrQqEF$!.kS(nyGL(%4{Vid#%v}i^V44I^bgcIkh2*_6Tdqvax)]Coo:J}3jZ|TM2RfIvN--5cM:jTI-YQgu[W.zMM>zD'>=e]mp<@?z@Fomzov)-1dD#pFl%l!F:nxq9!LIL$AKHs'=6Fb,-Fc#AUbVP#iUJx8-5Lg^k..a4%HWtO!SB}_d+h9_(kec^gCllX&G/%8*udrY?o08(Q8LABT2FJ}dz-Dlf}#:|pDIvVivKbjS8CIpb%*)nnX]=kWBSl,X$c|%gC!/6Fm_Ni=a@<Q79v*g{y.Tsh.!yIOsNqPBSH$!.kle8FQR@^~P*vN!n!o#6ZbRWkxJI7C1}@?5G!N6&NjLjtXaveV$jc*&6&0;CeQAG!-)Rs;'*DUNu}U$NauAKVt0+}oa1*ThJ;Li$Bd8w-Zg1f:*;=Xcpk!FY?{_%e(gYyw#9iG/nnX]+oxGHz8*J,-FM2AU@f7%CWZ|zov+B:UQaqNs{L9Dn.n$N3t60;s7rLmC-/#vM[|LcIFOAVhJ'o.}Kz+!!],2]|G)|J!4?DuUzkbfWrV$F8~OGoo>Db5QB4&dQk.bcGZ]cL/2j?9u1YkhX_k%_jWLu+KsG]uA*cm!PNq?Mrp]:c?{_H'#CjKw0XD6$qS?kupol5wa0im&LQKA3PHBe}0/daqlKZJsEFU^z'tFJf-]wb/ikDp:#,Y'=,$A#~o}$!.+TG]b*)sCd(|C!4uj0qmbb!W9U{IznoirVB{W6<Tm_}:4SOu23U)b/1{O'BiE{tRZwbcGCQRAq4)sU,P$xrJ*T{(XpnaW.z^^M@IVt04s=BK%vtdb<fx8-)QD.t9F=@F:|<eM,Oe!xmmw)!5!x>~p'6*#6@08l?R/E2e=Z7>k_(O-n(cwHIPuq.rPNb5=r'#L'TA)1&ZZ@<~9Fl;Q!}{lF!#Wc{9v8jP=lcB0j?mwoyO@dS8_alQW{$7q_}#)WRkg,$oe%&17HDt0/:kPL*Yj*!@|B'>}aV)^8'HBdZhVKpF,t[zn8_!F!4GG=?2}1)X|sJUQn6!z#?#=(M:jp*fZt!l)}XJAByEEl*C,6hXgY<F$}Uat^rH!p.$t(&m+I(%)mE<}aHYY~ihc~&t;b.|7i,2]KNHMcFnX7uD-m13<H!s=3#h&f5ZAH!v$uWp#>&X{qg,$_x^Qax^QPC9|Gm=Qt24-a@:|v>!X@]pzTa1zOH0WO]FJO&SI2!^Jht2%#!C{K'azQl!Fw+vZPs+'Lmn(.V=21*m!B('=8Jhn8_yR}6l5Gbgg8[-rdgH!p.Fn|jmrf-'=hV[<6$q'Y{(!#8i!)*Nv>Z8gDqq'UuM&Hzux)@R|Ln>fmYr6z5hl(mma6v/liCcg[E]#N>&R)6P.B=%OzrM_QG3pqS[jd:;99|uo7#5Z_t(k=*jzzLu6=r@k%js8rMDWlW0%}W#lxxMTHYBe4w_},mNU%)X1!X#l}W#lSO7&2_=*D#Z]lY4a$#e;vGzPO}XrpL|DXmWF}hs6vk3Eay>R=@mSoNz=NWG:H(N|YMx/6.|Rbt0!u{-Qrp,mxyag50d;O,339{.+vsQIC2T:%oz_:Hq}n2*xXv(ZOFWFVQaJZ=*{=eiMuo'8QGM@(S^mRs~X-4,]6<*4GT#l9Q)6P.'_};Zok7X/]T8,yv$gN2}R5Qb4)!(fF-2=R|Q,JuC&eH0;8-hf=F6Ln+EQG%{lI*[o{c'q<cuDMAgwv$IK#;n.5pi?ET|N-dQk'&]r#&Trq/3^[D!2ubS_(_:kNUw9/.=3CR+}H,z6{@~J3#D}96r&;oALv{qUF!yJ(Yg@t+,GHz+mH7nRPAZfDN2,(Wj2A)/*V4Ag4*#FBGTrSB_1/XvA<KWwtWN#GBaVIp90d=?bu>AJ^@_@A&4bd,axyi;rQCgF$!.k:#0*+7I=ZN?x{{tF/qk7jfECsK2mg4iT1UaCtrwHW6O084v'$LYOu@aA*zz!341TH(h^r!M/C{K'a@R%j)-@#x&qS%lk;s.vh<uB,:UeMJ0=mKAw@Ty5scn/+MX^,hqX)$yo<aJaWO?nR#H*62R=>=MKJDb*2/3BLaF$INEg){0z+#9Zd1BuHf-0:pui$0b/7pui@_'_E%U![/-W;abG,&wxv[sOX-Ep]@-Uf}ZwOKe,f}&ANpN+%LmHj=q.ZZ7ti%br[{)2FRiHP+vv?rm7iP2My'4qSn^}5xG!VpDy8+8!nL^{4k0W]Of5x&ogmJ}KlI%eKd20+3-tFfv(Fhf!F[,Z07!5MV!!5!IUr+%q9's!Vx)y(mR[M'itz-X@f;0>h0Y#kk~r,!whaD-JK:^K&(=1sXl?W)bRs}}}f;4tc}+{R6x7]/-6]q!Akf,{jl:D;=wa1-Yl!FIqTM4IXJ++ged4^08_9nH;S]&gMm&!hn}2J6C]<X}:2y}p1m298YHUHPv{a<Gyq?dPF!4?SNp+3uF%*{?jxoLaQ8RvYz};LioWpnxd'LjljKeSm!]x>pj?7s6r$7onX]WkHoCh&Z&4$O6R|3c}fc/f(!uRu|#($9=*Mi?aO!m!'kyyl/,N{Gaxv|Gu*$YYQ8G?wg={mfpg|qOKXb8N'$V.JluVd#bL+BAo<)vDR+tK8TGD5O]3y}$etKHbjSF5$}(}XZd:W$UI/Esbs{c(?;fBKotML6;/k^dcdSSf?SBNG=^'Ss|4m7TS{d9sv_k2vGgcU,]M/=:H*V[TMg*ilmLE>=g),&[y~r_>&RNz$mF!A0xN9|EWO,y4QXN14JvudXP8~JR.Mrjr?xGCX)E3=NA04i!V>ZFtaz)#^6bc]FOuFnZ|;+quSnC,p+U|l7}.FVB<>pNzQT.7@P>dlK~5th'H5OP*}}K'63Xw{q~&+sut(hqXQ)o!e;kmFVZ7Vk5>U$/(}WfANJ*=v2u(3#zP@mb5s.|@+;v,JL=xJUnrtpaC{bgd9iG!_fDI#||(WF=2~k5,u-1qve~+vZZ3Zg)(L8.EAf6wlqeyF/]T?7pCz*:BGs>CHqUzA.-23E{;'Ctr#0@RV%OVm]Ht5<#El%{=|@G$4c{=gmZ'5{ClTEo05{m3f6C;/RF!j?7s_rAqAr%rnUrXsg4{4xHJ@Ibw'?-]F+5-7(x.)jQiV2YQLIT0wvL1+7q*B$KsIEQRab|G+7NtI2cc|g6$4Zv8[/%I4P(q{jECM+'ILbOvW<T$N7xr5JqN<C/O.?,/z_;kfe|Kvqif_/*^Qx'rif_q~e8*M@/]'?^,Xc-k{'x>/wba#bQ6|Bi3jrx#rL[ib>5D]:rN+iiTerH(m}>!L=gSSnZeTNWg'j$dmdgOs2lIKRZji}vE]y(/m!c3$O1SmJcp0J=d]+CX?)EhYxkk(!b2<{whD{Lyf,q9i?lj_:H!p.AY>_fHBk7H[*k4Wp.Bt#E3K|a}{<-}t)#(5V,R'0=7A?jNsa.(!kS9<RMhBu3,UARI:Sa|YNVf.|S<@1R2$<KVjzUrR]R7Wl]ppe@Ml>dZcw>}1Z;pE,Eg>}VRn*fr&!ZPf}r#&>EL2pfKip^3:Nd)m7pr];2{+@!tHl<yu)&;0=?G-c4^J)y}f!^.T2&JX{L((tBgorZ;6%TBnr;+[e{VBZ>}Tu~79;-]e%A|&Z[pFf:qV+|JvM^}{N^p%rh7(sTY-{U/KK#D$!([/r|}/Jht{Z,53WmUYdQ$Aqcw(T8MNS;/$M(O!Wlt5XO(W)YMLf1'_>[r@Zl)<E'#lC!4oZfDE,N-nZB9tGhKO.1JFB+S]>'8Y8VM}}x&n8M6xN9|:j,$z2YpxJ%q^o&!,:rdzb+,kEGN1?^xUbtrA$HJ(xOqP5ev~yN-5e]lva-,k>HW&D]AM&{AnlQgY}Yd8{V;KK6e]g0coY2'_^u])O@LY*kgsECDM94!UiZ{!M]MvC'#L@dS9ytLhNY|gtUTB;LNH@>=;=9-^L^gWC2J^DiB|Hx%pQi$($^,$j4Umdt^@$4{7$d$xNDGKZqlwl8nF3iv1I9RUGI,wBFqV=0>'r@qB{7WtUHoR&_.g,kl&CPsHS3vg|<54kA].|E8S=uL+3R/s%(-L-%#4xb+e<%vwVibNzja(c3P(5M3iofe67'>$VfE=<dXCN%Cuv8l;{u]Gbgh2LeiVSlHc$nE$!'.)BBp%6%L8HmbIguR])%Wo.-leZE9%JuHeBT(A:hcTur9FlA@Xljpcc.S+fTA!<C4pZH:'jd.|o>}*m]MK'.4kiruX_W8QM?#yrvaY|HggB%aX<>)WRYUBAPpZAJ:jJcuDd1(<Qu#7(x.g,ks&#Suk_#RIB@,nFsU(Y=w')p,W/Lw3u.SR|pga}(N%OBYfA2dj#B[Hcbb{v$-|y~7M/-6LaQMgZt!(Y|.|y~7MaXjqX:xTh&k)$.rrV}m;!H(z;Qts:T@nMq5)+2E5S/-DPmTJKzwkesGz5thnk=a@<1G45(SwxxEo@>K(M_y,(i)2{,=53Ig%co!As<'E_AaS15w~MPT/caz|wOC0)~pxu~Mi?{_D_4!VR933UCtQul<9->Y^#%Iw0)EVA&P-X#l5Im+K$ktYqPpMj&?,/'EVK^QMmPs<{?NUYVuv{vbZK!=v2/X8JnoA:mmJW-jxuN*<uoj+oF;NStqeg6]6<xJS[L@dSvRTKwUon8_bm-T0dm3+_3bwqWX4ZC0a#AUC'@7E)'Ioa3T77{}a+BaJK3TEJmHFk6H5TxAmyHg<cTAgrCIb520gg-|$8VwL(9^[b%c6YUn]sT|'rIHj2O</lD[sbF*t+U-{v$-j?&vz.*03A7?CXd(_WVhW,-;%3/skLd(|C=?OvYw?$'s4ZrD6mo/EI/!6R(DqNGx?$q-+!N9QG7dS%JI=x&rUo4MHArtT=lc6T|%Q:0[X}u&eFcMfCzoX}grpK5=k^x1%A=,/;coeMkgq<hl5ha}{;+kZwx&3_@6l?%G,&kp=XY8lcC^'?c@Dzo6_wtL1K/ma1ZUkc8!l=x6Vv;8S&_.W2g|voV/<+[5{iZ;Y|{N:r1))+';@tldZ55FaUIt}Fy!%:Y<Ac2ix'|n!6RBVg/!qEA5IaOB:YPrRSg;w5Wi5ml5heH<_PI6k9e+~IqMOji(myHg]Ao(4]tq-Ev4]TzLncO8]g>WGAb3W43;M6Zzp}Q?5eO?(:KD|6At<7m^M@R^'?B3k}q}{YJx8#iX8Y%3WZEr+;sa~^jD=&,8[G,oe{Mm=Q*tk|%L,#'||TB/^^uA-Pt+tVO!8.8Pcwv1N2~4$OVt6%(rmCkj/S5&8P;Lv<(MP&uCV&JQ'?,/C{K'#X#l2_=tz^a}i$t&3aW$@7}P9kEs]|cS)7}0R5x+x(Y=.XyJRKIImt{e>z[T<:@Lphr3xIn,KWp6Yyu.JYo$t$uSCJu}+BiE,5OH0X8_n3pZ+l9W25|go0nOirnr!=]|,Y1{F]vX783=t,Rx9lvc|fFAMoFsptd:wmrGsjNzi2DoDf:1,ma1ZUrB#~JqTUU<tK9R85Ai@JO^&5v/</eJq]Jz'(:*vdT8U4Q86.QalR~CM@%@?vrT}7Dr$2P9-]BX~#!&gt,LBBRs,:)YZ8Q<G.UiW$2BfEXTWk~3SOhki-+fje[K'#ZuZd$FL<@QEfg+J<A>QmiB>]&1VAf$?q6T&k5pvXwYloz;aR(K~O0QBWE_UvFP,v[C>1w#jY.zipElt%Iq_}kya7x='4}{>0zqL|s(9l^:47jN2Glnl;FxCOZES!UP[ro*X;[]1F8_ri=QZnRAnrW&6^;z/F8PuX>we3VZ$xEH+%vb##VS|oN@j-c.k+_USHSlV)'$P#'kvbr+il12%+h^E0%iid**T<+vVEzDB[fD1j3#F)20]z5xK'63<s@{Zb8_#1GT'15y9%v4(rq.hNyVm:3h&!:7ZKcnf2Jy'oT?T_8ec2}dUt^33UJpQm]GBdVwKq:.WNq{hm&PlnWqnLSX[6MnNz!~F'l.}2Q9PAen:KHaZ@pR~gi/iji/ij!F[9<06njYh(_WN>&R:i]sVm,Hwa1UI*Z#~N[vhvX^AJ:AZg6R~Iu3e6<4D2[vJB5A<RHSm[Vy|MB.{FLey_hUdUFoUqIx:R7$%WiH5ew$=y</-h%$nVRHpvBa1Vd69)+I61D|M9j#dr^N2n'zWt6Zly}BuvFbte-Sp7th+}oaWX1GwdB*mD/Mo@&+o@|1RMW|JB4ZJD,/{Lxv(z%!^psIJA<0*Pt+Ik6He*vup6LR59f'j5.hiMxuSfKXer^NQ79v{y)>lcf*kgz@V),Usv!O=6&$3aH?5!%wjl0/Y7^l6ytDD!}RG0#d+6/@2*EE(]*xY@fd#aKKP>&RQN(>m]/z]=<0~:@t{E,c&M[$E%=zyNkIiNiQ*{]I&X2M&XCb/1W}grU6j77gX<Tc{HLsqMDO&K4WP.1J8,Mt9s=l^QyXvK-K[O-{PbQ$7YT:22MWLx/L=qk3q!Xr6J<_AV*|2Isvj*seHml-tg|G.oQSbIyLs{#OC<ljj1p[xvwl'aPzLkKFnR2AtU/U*7G!|ekv;!Vk:n[2G@<0/1AJUX~W}NLw$l5SChDzR#9GGC!;{pOU}OJzXEYovdL84K[:8-I#C,;Wz?$s%K:6DO8h1<[2OIXIJs~#p8r6_@M7R,,7tr?ES!HPUdW,532+w'M@Lwtl<Zp?!OqA*O9y(4bpkJM@%@e1->wsx|QwysA)|[}r4O85B=R/^T.ba}D#v64q~b[(S3!p->K*IGw+jGr?MtGJMgGG.u@h0G!(pNC@X{WW%rz_(_/wE#&piCJQ{}Ba<#n]e9zPs}=EB.QI8PUvx-CCDxe;HBM58$yuBM(-j@7LU^F!J$$v$8R?I(}}b!6#w]_,Y<M}Xn|}s]dCWQEO*msHZ.~w'n8CWzz/r=/kMOaoOwkKbvcY-}whPl&4kF?a7Xz}6#M*D<&KR^uA-j,6de7B-F0,sofl_zCbwf?x-#f1qV=J-icwZ<SJ@=Y97DL&d6lllx.!+wYSN8Hx7/I2Mo5W(^6^byi8{cC0na=]7nk-34nO%==C_>&RiB>]=EB.^j0XTaIliyg.hWGTu}>XE<&Kq6.4oQ<:Eg>}sbL8szK=8{5q7N+@0lu&3/nljrg${G>Ndgfl;JSt;NY_M}.5$jGRj-;xkz5{?!fI4o;!#hd^T9'{9<{dAho75N$x0)SJz|=)a+rXj1L%jvxHi*vu$v&{t|>1d?/#u+vZOD.ti]6<%j%-f[paIlT$q1Jy;FxKs/Zc#l!F!4dh&H8HTW(hU<,LX'{ooKBD3kr4ofiU-^9jZ|?O<);/I=UluX&g5=@F4mhZDUcw8#Q2pNLxi!PY/{lc]>!OC$d&;W]kUBIB1g_g)vOc<_*FH84L0cNx|'8HM@R)ebH<!l!Fj>|#Q^T(2+H>S(xN!4?DxKs/'fPMKti/Rq&<E>KOBA5/6lj_^vxH3Fi(_1$%dF^9^j{$dDLipB8ZJ|B}1Rz%2dBYQkCKyhj.wug}rjHkDE7-*TV;ulMxKD5O.Hs<JUey%l4qdzQURRSX~MZr}>4JTq:7VsZGH-RgFmUCR2<u&UKzOK{@n1JT*Ahp<C6omm~{p6y%>+X!#Wnja1mEO^yr?j<prs]76j9U)6TRl)Ab6.{vSrK|iX.zjLS'KDbJxKqcteA7|=~(iNY|puh!b}R<GEO6^+O1){JWKpeEJE/e:wUksc|Ii-wHr*HI=J-mirhx{E,QUUMW>Z3(MgSs>XC*09S(F3oLMGL{b|zMIZ33+*y}P1[TwUBf(t+Cu]3,Ne1hgDz%iS!e2wMaYvO#Z'-!?/ebxRJ$D<ir#{4xA'yZ!iG/x8mtNTb3;ePB20+3LgHYBe4w,g.E45o(GfkXpunfP+!HqVm;zEhOC>KOUGMbb+~Ijt8k8PJeItzb52@=dIr>X)&6H^6grrM&s9HydANdzyFgNtwB*7B!rGT7DlpQj-GuGao83*8l-<,ro]a0v[OUHd[XuC;i3eUci6gdp'VJuBjr3;}NL$1O2y],;|wNi0j?;wAaK.3$aN%N{vIVt0F|;ICT*yQl6H#*,FFo[mk&,niB6T3|bn8_4/ebAAwxf9!VL1/hYQUlG6#]p'7y@%WG-1k1Wu;S&vAU%FE(.}z+~G?Ujr6=%PAJrM4>zM'{u3Yyp;Ep46b5Kq2jl/=2Lx6H#*vN4{(E%3'k<c<$8Z.zjLC'yZelZ.H45&4yYx^wRC%6thnk.g/L_78cyX-4kiacb!KjY.Ani}T^JhH{q7NAvxp;O||7D7eSsRM+AQ/U=O|-%J7hoCSaWGh}X*vvnt!})|7{e<7Hudc42#&XtVNC'kMbck,YtA-@K]}H'{}!hZdaAt<7dH+2$QbqNY1AC3=lX.#KYtWkTraw%BFKaLC'yZ7n4_!m9Z2<>O=S~Nxo-N*,}N;O<IlIurnF%O6rHVHN:nfr|}{*h&@OiEt)6M)agwZy+=9-qZm&cCEL.P(K7#ub'B8NObJ)zLS[TEMd;1,g@q-]7k6*X57$5'M:/ePL4dyr,7bH0a^VEr%rJ/H;Q:HX,Hyi-Hm)=fMso/.*Bgq!a;Eu@5Yt*yt@bS7|x6ZMXA[>l62cVFe+vGd(}r6r$7Zw6}bJgQZWNzjaD'X,cqCx?8_Wa#NucqeHbwLYMT;fCpTDexP}(w_r)$,>^<b9l+t.Sp4}/X3aG'zDZA7-|%#,Cg(4PtEhYx6t4h5&*)uk!j=Sg7L+mQFzs9hu9b7B^V@q5NVBdLKYWnM/3%0/km-T5q1q|s&rQ|t<TMU}E8LzyJS[Iz{RamDI_]2kY[Z'G,N8h;0>b,.]jbizx>(YjrfuN1CIzz<A7-|%PItNlxj:,+gD]F?.ICiEhioa8MbJxK1WE*ZZz4R+g*k|A8]p1qipX]Ai4x$xkzsNmt5q$xW%tqAHJeY|1Z+ph&6lj_)Pt+&Jn1sGhKIbjSGdBkq'|NphvE45@?>rMj;|7u'<%CA20!p!a;$uc}k'jXA#zIyq^.:sxK6$U#aCwduzOkwGvaPMBWUGitjtg03A'qVHhWNtAArtT=<05?CXpDR+=|;IlW.z]0j?9[!r1lGA*|uozE!4W,?#2O;pE,GiX_._0M$+kg#OV.irE,09LiLJv3;:/.(|98ZA,Y6Dg9@5yey]1<O92GR5{[734O]#^[48;5*l<IL0J*JIWU<A&&h<3@YWMO!/SdrLX7W#y3UYYs>wBF9-KNrokCxUa;oBar>[Y.*7'Ekd4{_}kzCN+1Mzx$DYKV/kEPm]evMG.o|3oy>*t5-NtY#lo5s]Y4;s1fMA|y{Z!IT9HrHvz:K+?;K5):BxG'A14w7-Gp.Ue}BA/UY9$nmp==_t=aS39DD7QC9|(ByYNzjaBAHrW7FOko.z:;^}!r_}jJblWAu;yvtzF&Wjb/]T.J~p9ZPs*M@vWV?je@t1847}g!8k0&BAdZJl'+F[;bNObo1mJnRb=Y'{'3{}Kp$2nja1Bo!}D{(|6SuG]Tpq(sb?hnpBByV/M+S?otUXxq^.xkZ(){5{)c%=.nh'FlGf#l!F:,Adu?8Bbr2AV)jiA}aMzMRO=N$6?D5!H(B9UD6$5uqg14r|G(tM8!l7nl;-&aY@H(u/PR-.2+H>UCC-s4]^dZt!>u1Y)F(fVxHyUFU}Lp&!,::fsN2/&&Y.g|#bL8RjW[%}]XYP>]6<Hf'Lgev6P@(AiNGoa6A&eF2lque<cw)6vuH=9-3lTd6;%'Hk^.;6)6k$8S$+|#Xjd:UAevIADZRLq}]COzdh&HAo@}i,Gm7P+Ku}H!q[E[x}Y!^kA#r{!W>;+=h1$<Sl'NjjG_'c<_lHEQvCxo[fm!Y[O|Nm=QVpA|M5vgv9_}AB3adYlzV/]T4Ximg9QY*7r,gs~A7-3l5J;.@8xamj'2hE}.6F@wTwA#8rpqc!6r$79lDr-^ELcpDmbu1'y>$_%xxW65MTf}gnE22m%#Oz4_))0W!u6ZlyAbfDwepO]3vuL1j??eyzu33UM4R[#~WOXMmYeV+!L06Cfr^&lt2=zYdLyN;1r|w>BK[1OW]dBKQ0uEu2IsKJXl?6L@5l}!b$|zIlGfi_derGRvgCt20F~FF%_.&Ydn?gf,!3Mght@Upn>?1#EC'I'/BzR$0)QDho}1A|&ZQ]R7pUlJF)X1.vt=BKMd#Y2cF@3(6Zww7LQR-dYq/8-I[Uc1K{u4f]5LRMtRp+^}k'B*imI@z>0csg#$7;Cz~!9YmCD5L.GfkXM(B2]j(^R7E@GiF4!SpX>H7dSAvYc#AU$TJ}>Wh;0>6WV}LsRzm$uq<abc<ic4x;?}_OH^e*TG1S#wa%#{,ufkrM@e2*;.<2ZqLHl2gk4L-R:?>^XItO+!L0t#C}ry|!HC_aIV6_ZHzs(r/F7d6vF!Mdlv(zz]Abs=~KBPs21n:YSxd/|s$QP}4{37&Oz6(/@z}HhAaaJ^ELV}1?.H_OhXJ}zIGCjt@U6_O-kEGCMxr=)'*nO/{@V)7D]OGs@}vo'8M}I8<c@}|[Q})YJxExrlt{q(?;'cf&;Bnye$8&>SCufJ*&pEyNccrBnyW$dfH+fGkP*0YB0*<[&i^aYGS^bD5OguG}Qt]{|EpheH{O>;'Nf{6(_#tJuw{2$Os1~63Lkg*;wNu}C|jfY?r_?w9.nlawL;Ow=ngG{TmCD5M[D%T$8q%F!4kVKpyI[2A]#Fq}v(Q}yQ.##?GHiC5uf;-Ug|FW|of,dlw&-Fa%,LbXe<BHN&Aknfw.j@B+A1*Q!5+!8}G}e4_^}b1g7Jq}DRd'qGn|5oJv:xf;cFu,bwVd~6(;,7a=*K3]@RKUBBZ/+!@JKb@!]C6OiLrlzn8_2}J1BqKC<g|voRa}sz^H9JVCFY.nGXP8y)Nil7fg6wny~N0h2LFL8!PWP8Cw3MHPn7aO#cm@CU+7l=z(?eyz](WROaKlu!F#xq2gt%AqG/M<It1Ihx(PRbR'a#AUcWs6KQJvD8jgkLQg7.ge~9bO=7.kvUMT6LXOE4/4(&m!xHVoU<pjaZ-NiJ9P;Pa}M@.//)]y6rkX8'aHx)~|/XkEfvPrQF$!hA2*3LcgqnJev.,jU2HIFU!qb9TmIaXg9$uYoe_*b;Z:^3WYx]f0%oz_{3#X+ZbpYUU&SIRBV<?%<g|v%ln|WeiY.E,r>glAulp!a;fyf+4OuTW[TadQ}1'p%j7Pf}+:6b@!D#x@uupDR]d=1m_}jJC2T:SSzI/^M@81[M9KZ{be7B92A]=VHSm[x5saecOu9*pgj|B%_.G&&}2Lc$t'rZOTq%7u5jn|-k=*:{D#i^5%tE;wZZ^vHx48'>%}Cx#4#Xr;^AO}ZT<:1Y^J>Xu&|4<kjJ_O9:h4[Tp!a;|cs}@$J.Gub$C,=LhClr!Od6?;qh_.i):{I$A?r.FVn6xF<0/1dDid?W1?TNxo7<J)i8A=E^JWKpyI;2</{shH<H<}Mtav[Ua}&/n_${6K1!H!p.+EE!!i?L8UE5#*BP3$X/r-CebSO;rpXAR=ddk;5O$N=4E28m$7Fu'&$hnC4W*vgoWgh!NqQHA^6Sl))XRy6J;2</%@GNtH&mT/j=ozR<iNp!a;rkJcMNe6i]GXeuseA!%UHwLUR4!B=/_Aq4chQf?W<lGf;!TwM-$%8Dex7<J)/Mo@W<+vVE-dQkn(mc{gABhPU/]T^=l!U)(Xfn+7p;nZ/Y(OVB5%OeS+,=aBu_8H$<KVUAevsIe2Yi_t=aJVt0sA&oh!3j>s!F]h=Q~hid**&&<s6E8P#H9<$Vcacd7/~3$O3Kqkh>{l/^:BwoA(Mn7%(A>lQV5%L<8B?nk&Xjd:{UQttWPI32U92+{3#XCR/+rr0gNz-4&uKt^LaY;o6l.,(E%*LX|T/yV-=[S5JY{nx0pa~.O!^!aClI>O0Jx-.&M1mx+S#xhVNTF!g(|yp@edag,dhvxU&bx4(cxXJn=+8c@MW[|yj3)yD?Db,<KVVXhZ+,IguAb?S^3/eb/7l=z(EQ+pw{uoUpSX-3,?N,oz0!SLsZV}#nd}IyrM%b38%/]I;;GNxB49rBDVqQTs0c6va]A6E6o4cw3J-[Cf8!{b4LHRY.>]_jH:0:8E%Y7!+,NFrXK@_mRnMD=:'F$%Km5,57RP6<G,5L*G3}.oI[uAZ1ZU1D$5c9*+H8*s1t(rurlud$3L(!Ocp.&15Logk*>xJ24v{yAcKeLM>ZQsb#++nf|.lg{QfolAsbE)20?KMd]_IXADS[Ut]76j[Of5j0j?Q^T(l),wTlC-h*;SGgfDG&CL8HEQvCo@?z'&frN$taecL.W06xA*]|*+c5%!.#o1KuV%;2>f_gB=]m-MYrd7Pt^dK|oX/yUo$CVs9#Hy55-ADMm:y:5NgQZW[p_7'yF}>6P.k!RRl)&y5$[=O?lcXpZ<+_tA>oOwtb/1es;/BGD5Tq;?oz$gkGL}q!b(KWP8DyZnw.q&cfUAHPNu*7lo#!=/T-v>B7Zg<9jfL(YOk%~KEO8_n3NbIbte-SjSDSt=(M9/S%5$'{K#ETEguA':/.<2~k^Qnk-ac6@J^@UO7&fP3$@?q}v#@d48{/1y]1^TUEzr_CGx1!Ck*D5Ox6Bgt.pN]/]Tpv(cRzZgnU<j34oL{AV7jk;#LQQ'+_tA=@&oA3_^pIL$1Ogr>}Km5,eU(Y<HdtJF6mQ/-^}v}$U'SO7&=s<'X)CbP_(_cD4W*vJM^HleI0Fvxv[$^kMG5p#Mn/vX$OU!,4['%:k!i!:$2BLql5UzZl):D]CBuC.?{Te;.{7Be.w$i=_NpnZL,B*O8exv7o8_ogr+nDR+rsy,i(_Wy3#XP3@WGbgsR&Rfui!7hYn-_NuGQ^T(t+U-o**%-dQklR2A!Ewm3,Ic#][9I>;o4)xNDG7:fJ5rb(KWQg&!n*kACx3J|uFRb9N9xC'&7$$&ov)HyN3KYa6MYO~%c9zcP!I4;!D]d4H/=3y&LmhI]$mTo<qOt0|kN0-)5XS&=v,k.z''-[9Zb}mvlyGuT^T({v$-t+U-2+w'yfck&sL$&sL$RqhGN(Egyof@Y#!~;?5$}UhKd#C/t2$Od:lctGKBDZX0r:Hy;'b'3TsolzEVkmm!X!}/5fJZit]+5z'qid.oxD!4?DuU(Yf3'3pOt0,3_^3l_rTFPJgajGmtZ0j?:H!{HEqVE9j#17HDt00i=Q~ha1Y(dr_}|w+P}{Xp&js$E*tzELD5)7Jwiu>HC#5!a#C/.>RvDZc()2PrjClJ3L-yr9FlpDiN3K$V!!WG1g~S/R]yh+0?4qy^#qj?wWU0T/-6{(DxYR93SOhk9/evPoKyYD-yDKG05{?Oh+)g~p<|c#C/t2$OnR@1c5bgD%NRwbM(]x3{SO=!CC^|*[ubP!*6rM'RV+h&CF_#D3Z%rF:P(tWp=SKglrj%LX:U|l&!C%f<:ZxJB]n,UiA$JWb@+Yb+[|4O!WwMX!+Hw{wCIM&D[nkrj!taGN[mmp+qS?BXk><){zB?)oRxARlv)'i=SaIxp;#%J.FsF$F&3okBP|JGhcJu:W;/y_h>qXP8H&[1Vs_*+J8Hg}qgja;Hk^Ub~6s/B1?<:p+|+PkJCoF=r.zm$aUL8H?}6O<UV$(@HD<2b_)<D6H'WCGIhUa}k]_r4E$!JU6RL6ftNpYMZg,#]NnD~?FhKWTHfEM;Vzm!b%K'wdcpp<]p2MqXP8r.UDZ^d{FRe@K1Y#2Yt^Qt+.IoJx(M'l6@R2HxV(S]*]IyVzC%_.JU4Xqc)0wd(OW@llI(Acaeh!@tClura(U<AzA#@%eaL)br<M5!IUe;bvE$UUC-@x6%y{hn%(&h%cc6&:+&}}6(<)kNmnWr_G5!IUe;-o?:O6c8DKP#m;~trg,Q0T&Iu0q}y8/?IAG15!IUe;kvA[;Yrr2=+^*DjNKkoJ^aM:^OM_%tdJIKW_GqZgs/Ekf#m;rp5D(nsz<Hnx;a~A7u:e!Cq#e8jW~;zqnfjr3<=U9Z(jo3$O+!f(?;,:s?qR3;T7jr-/5$yM>.nm+#t5zBj?CGO_M.AgJ(|NJ?'hF4Ag+!p!mWP8s[~>{Q_v=a<lYYdgT=mKq1#tObKh$*fX2r<^L.k$|Bnfrr*uTTF8oG3D$!5!K/]TM^jYBZ39'ZQs43GWgdggiYtRQXFP_82M7Y2Rw^!d6{Y!'0>TKg);@I$!5!K/]TM^q,eDmcbt5!)Q,r!#$9YC96@*}Z|.{8[eP=m3GwIxA!G=T20x0aRS-ky_(Op!b(@j&!r.sH~A&)&;UOn#i-FFh;MIcO5BAJ+lU(yTeM,|P$lkuzJoGj6KN}K=R(P7lr@!Y!HzbHzaNK*7qllozWQg&!C%_.EvL/rQ%;MB<VF!o{22Gx+#9!2|kI}t3(QFgz)-jI0Y#IHrO(|uQ/u<e#4I?lVaZ3$O+!f(?;hn5BVOK=XPY-|g5/roR)Uk7&6LLR=hNz^,9@d,!wO<~N#,6NGN7-e5jr=#a<($i7uCx]a3!;3Z}0r9a;r.=fN5/?qb@)5W}CggV=2LfVL-69kgdlz2O?}}k4rCNm{[1JI#2Z~gRn$;p4_5$Oe;s[$bBd(T*z4A_C!W~2pmS}CIu%*G;^iT/z8-$wd#AUe;qAu[rXRt1X!S@BG7wi^JxoFjH%_.JU3K@(IIj.g'%r[6w.JUfj&!r.JUqWP8r.JUf(?;r.JUp!a;r.JU+!e;r.b3$Oe;r.L/]Te;r.b#AUe;r.5!IUe;CE$!JUe;x<9-JUe;H!p.JUfj&!r.JUqWP8r.JUf(?;r.JUp!a;r.JU+!e;r.b3$Oe;r.L/]Te;r.b#AUe;r.5!IUe;CE$!JUe;C%_.JUe;H!JZ;'[|//JUqW:Zr-0>dQ5,yn{Yy.JUqWiC9'eCx2prm<|vcez8oG^,(WE58/VSvh{YmR&(p.JUp!zPh*i!5#U<|m{$t*)0YL<1[{%f+xuP{Y3.>}v.JUp!g)h>,#Bxg<+&q^{AK-2-Hxb.jMjjdaH28HQ]mM5[G4J+JUL0[0VRvP3+P(VkOyK!E6E)RtfFq}EO4#5C]}~zd5f^TY>X|l{YHxl].XJUe;C%z@>F4J)O,%^ELI.0RUbjD#lDGC:y:#8$'mfda^qmqJQooZrr8#_#n,.#a;r.Y(~T&kQyE!OHicha>P8|O<Hx=NnfHtuN|j&/wYMxf=2LKwi#BaXLk$'m{o-Pe<r.L/9-ZS9et.eyG$77namj,qg3CK7_x1:xi$LXi>kWI-3-3yY2]{b^zna6;B2Xp.VE:|-fggiXKK(sbUe;jVoQ8f@!y0q}wrS_:mE0m<!LJOx3nvbR@jeB{yw'057u*T2Qd,xj+np=EW,f2ifo]vr2JUqW:Z2=$!*ZjxS#m1f]$;hSi$T@_NurV/CYp+,Odx4cog4=($3N5OUj9rq,Lx%!5&GC1,(=e;r.b#<4E|<->!460;y77y;JjqNsoiy#T8-}%xM<Y#:V/fK,jxH4T>&+{@/-JUfj&!,@k&/Cn9'Sr##T9Orp:VFa6#,/jIS}r.JU+!<d_]dW%24HLr{.JUqWP8r.JUPHj0JUe;C%_.JUe;H!p.JUfj&!r.JUqWP8r.JUf(?;r.JUp!a;r.JU+!e;r.b3$Oe;r.L/]Te;r.b#AUe;CE$!JUe;x<9-JUe;C%_.JUe;H!p.JUfj&!r.JUqWP8r.JUf(?;r.JUp!a;r.JU+!e;r.b3$Oe;r.L/]Te;r.5!IUe;CE$!JUe;x<9-JUe;C%_.JUe;H!p.JUL0*?eQ4,uPj,s][Uk*UTEUe;C%&V4#H*o|wA1;C)}eFt'2%'!qe;r.L#LSn*v1a@5y1_O|X'e5_g{HJC)_cwGIkgS+zvv.JUvX$OwKa}-?;Zk!FJllGxN!},SGD<2ucl4/RqvrG$R,qKMWmq>2*.a;r.7F9-Dhlk7^,}A&KKGN2F[s'sr=J;=;YMlgr%p&7B}Pv|U1JUqWP8[KS}Y]7{y@o|'K/}Vv8!Yw<.|:NMi?roia7{c.WbDxRUe;x<P8-NS}{!f$f%5-oy=VJ#QFwuFZQ^dAWg_#jf!dZ{lQ:&r.JUp!vLT[~NARfAHJ|8X<exHg=?W$G3&xMxi6=!JUfj&!qta}=!!V3at0RJmB+{*zOn2WBp*E7%p.JUp!7CQxUFgdw;5OP60]JD{@RO<R^h1jZ|WOAVwoJ{^Pe;,:/n32q1C|M@-fpg^V9{}$NBeqGls)#w6#nvKq_]$K7Fw-JU*6%!q>X{6SKq|5$?!3BC@>LZQ('zJ5+6{aB9f;r.5!rHQSFGJlJxD#IpzYo<ojU|KO^&iKZ#IUe;^#mq?y<)my6{[(9*{:(y;$i68LhUfUrt=Mm8r.b3$O@@$}>ItdV}rqWT%eUUiW^5>]@Oe;r.E<Tn.a|}XU!P[vrP{9@%eakzFVe;x</m50,m4#@2fA/L#tl,#qBBuCjd#Pf;r.=%V6-&Y|^/@};z7}hB2OeX9Ay.JUe;Ll:Zv5zNPb!}@E!Bhb}!ggFY'!u)AUe;Ll:ZoJm+5LbOJugccxP<5C#EiUf;r.L/Wu:R37Cw:q^D7riH#L;%t.JUqW:Za4;wrkbKaTb0R3i.zE*qIXIUe;H!n];p>j7&!B[UeJO!(!YAWMk;r.b#lJ5k|!Gu~DP-SG<jzl*SM1JUqW#OM;x}g%i'Lnp!y#XMOFtd)VUy*:r.b3Q8cZM8U6n4zHSAqe#vi'C,+7$Ve;x</mP;FxD(!W(WzP.^]8+>D&S&j.JUf(lJD(BB!T]>Fijfcg!-3XP8r.b3Q8cau,6L40JUqW#ObBUp],'<r.L/]Te;r.b#AUe;r.5!IUe;CE$!JUe;x<9-JUe;C%_.JUfj&!r.JUqWP8r.JUf(?;r.JUe^Zzb8r.Ev'1cYY|<7}3$Oe;s[^5.N@KNK[ehxMbj@h[We,I)mq(PWP8r.y>8)88<;Nxz')gM?frl'YUe}pPDES}e.Yl;l5R>vOXXDb(?;r.hAd!H*f%pBN%U?l'u'u/6%q}y/ovg#f]L)S}3#eHq}E_cw0>4yHMQgZWSuKDYC>;JUvX:R&<UfqoA9b(?;r.O6<#x@5*)MFO:#~j22M(e}3#bY=UP76KOz2C_CO(Es6RRz6{$Od#<(;'LW}iS]::p'a#AUe;M7P2Y1b4|z;#r2JI4Oz%Si3ahxuy'z8L'o%;.IsCioBg:^f#0)dx++7ydJ5WZZsCJOQ&&*HrzahgyoC6/<Xqf47@A%_.JUvH=mns-%>BHxx!05=1,7(i0scBhk[Xav_T7Bhf3+6Wvn,|,SH}?dXLd.#pyrz!m,Zd47xOlo+6kj+#H!p.JU3WAfU>%P~HmI^z%VUYkrikJ-4oDlPZ-Ym}K)sOU%]CrrEOy!&P?'~vFxD#y@A5Q[0I}yWVg(C%_.JUJ6T[raI)FNVOc*'m4LAOUXE!Snyn6ecpG:#>8>u0tgk/k|oUar,%6ZYMr;UOhvTBIEC/]Te;<Jpmyo+MS#ey-foj#,~i(t-[UU+V?]J//lAzx$,yo_@T->nlvrx#b<YYK!(}-XYg&!r.y>8*E5nmgCvrq!}A>TjXJzlNi&Mo-K?F<hiWo8d^+#u$eCYMmgg>TAx9~_f<9-JUccY.sa7%N8jrn#t,[ojfqE(vA$BI~bB;|aybfj;rnrX!R?GCua_/XFg3r;r.O6<#!W~^Z}]!w64qJy(=d6nQ*%8,Ig;'h=JE$]ZH;cA&-E,r5EF+o{H}kcdNtio4$Oe;hnY#sa5%|NxUf]k*JMHgo?koj&Kg+/q$H1Y-Bo&S*2|{j[]_+.b(?;r.2=[8Ae7{cdn|6v?[Kc^pO=&Mz!%!(*(xKs!0v2,W+!e;r.MiAix$EehJJx70OTmPlvZPh%Eg@RJlpqz%b#AUe;!Pmw}0}7%IlIHo'8Ag2K{7#%yifjRoecD)CSm(?;r.pkF[sa4LDO_+y}%j4VE$-mW(N1PU<HnUaG$?gj,Zy</mVH7H*EYEPY-e;7Vtgr}0=pkfy!Z;0nmM_g-b%ujW$muifj.ndqIAv</mdXeQT,m0UBr,BnJc37WY/rA-{[@+,Y~2|Pl>DvEDv<Ey4S,bTM6SX,4yQhE,cb~W@6Lm+3eXP%GF5>wj_qqCwPQw(N<=scm/SfHKK]0x5Pr?-|raC7#4ZxGl7O_Yll*G^f#1oq[<c.PdN4@xbh}]eT8LO6C:4CzoykZ]lra/K*'@B8FiWSR{zql2[{s{o!rBAuiGH!@XC|nMaF%O&wkIwjmZSM*^uwTuV+_VGNZpur^J};tj_+p&nfQt>IM1EbfQM#lN^O41-L#>w2{#s{>86xY{.zHsyKi^{@^qMNRURRX-0;MBDGL66,*+:UVDk28{SO0-5Ailoz.PF:=fdaZ%M+K*GIRO1<&M6[XST_jrQ(_m0'6Kw^o}epU(<1y}Y!i@r.=Au@[|Q!8Mil=<8IxnL)>xGLHgJ<s&Z.?}kgE]pHFpRcVVOG6-Bv-_g(gox1aJ9q4f>hj=2P&aw4.>L&!BJ(Hz6zCg!Bo=>rFt0b,PCz?ar^fdq;myU5c=N^ytO9G^5zNRY#E|=OBWLnSK(3l{A7k4[od|O<<Ny1;xfGur}]iNm,cy:gLtfP<=0dCps#F_47)h]EOj|/zdGDX!W@]JjcMooh;!N:]IRfsM+Sfc%1q}tr5Vy10K}%?@rEa}P^gn7q3PC^IB4Vam{flgoV,03]KBLjN|{{A#$9$#r;}nE_0%$LHRa44VPhOl4LPO_[D%K/Z{u*1-p*#O3zR7Y!3QumI2I(?j1S6%714!rT?YFMP[08rgWJ3R,xP{L!E3IM,tG:@^Z?]R~#'-VkSnoq;7s.vip+K'&sEG&hhCr.phkAmGr99oW8KK$pq(G2}g.mGxI(8=Tq_>%rd*cj.-LUnr>]n6Tj&!LaUK9@5L-O.#kE+C]XGM[fV;)Q^vJu3upgM5YkO4xXm+kx244{KqfJer?v_Tr>}p5I5L(Bmm<]M.ey37>O;=<Zt[R.R7@ebV3lqe#*W=I162kR0))QT[?Cwr0Uk).cl@/{uMxh|;(z6$Vn//?;,s|1*ZIxv!<)SGTY!Kbpqrc!eCYM%,7*|J^2Dv6yNzQ.G^|pcXjhq!)*Gupa/K?{2#B?cxXG-{h2Jxp5)_vG-S5%#{ub48g/%#aN)i87bmS9nOAK%O04baKxzlC2/%n#fZ%pc?v|ghN7]06QQ}WeP!3Z~oE2<HqmjCp(ze-]DC0fm$R54Y_o]=:x&ZlA8Uzo8M6.4qax4sVb_h(g^EpvOCsnmZ8gN=:JrHKx9/Wb@Y=-N/?;;n{GKqmE[jJoHbk=};50c8<Kz+zUv4k}ueO7U,ZzB+,44f@rFu[;_.)jd71;LqL/}1I=*sp+37qnbY-O9RaD^HW%oEfHDmNH5ORV9-ME,%XrmxZn)=8*N;A]X?zh6ie}oJOM-7[N{NPOi0VkMW8wI&&[]t54r&_7[TELn[J8VKZKsBbU:|B7Oxw&>r~A$<g@hI2A)y%gl3Rgf'}}K!~No|n]]/?|l%.:/?Efyh(W]=$=6hN!~9Uo7}!AQB|%OI~lwdI]xuD012Jnsd7iYvXV8|q14R,&(rq.Y8Ja'64p&!C!^YSss/<<.G*[pYPt#)(EoH]Q6%ldp{6/Y7DFEM@<#b8#!W?#xenyMeT_SBIJ8OTY@}l)dO$Q?lU|BBuH[XB27%6hy++Y#7/xV*eCOkY#nze;[iu-DsnkZxO!O%GT=RkcPShx$&!~HxIn:AcZA4y}f=uSg53Tr[xE<x%6GF2mv;_fx.n$4sD6Sa(hC]A7Zg8/^;gyX:[%a4VAbHy2nnn@}F'&OU5ebaGx4=Y7[a5%R*Q9NxP5BWkUu-c-Y8eDH!72g/)1X,dY@}TmMStv9<)'*nLWwKQs24K>Kc1gku$LK@kUb?Z#{NAR@k$>ETS#pt9(frp(kFi)A7,+|nr&RI}P8$ySq=HN$Zy;'I]f1RCH6=jh[l)$62tOwj/:|m3QM&@P5v+&sbYN<.-W%k|,iF'F^'sGx6!rT?:.wi5xoxSyUyvX6dyync;uHr:'A^zNCNgU51$.-+T2~v7b67?e%?=zJgsB9dCGLF_}9.>HsE|j2muM.#>>Ih~=mm4{|UN(!{N![9YACq(YxwCDy#yT{cm.^rw.*zb#^5Z|f6R|8tTXds]=#C=fD2ma_]Z$bF@m@ty%rIed5,T2cmq+NgVBs)'#Sl}t#hmhd:_(EkLzr>$McaSswbLK<[LM:M)DPO|Gz_9GpN.o}j6@UaXganmB%p9uZ5*1U<TxolPK#[8,C61-9J+c.,y:63Xi8g?gw[,F7#t#LzSleV&$z=RU||y@[GLXK^V=0>jI8m[cZ6=_[X!!-WUFNw?'0eC=nG(Y%l)F/>2myr6Amet<y){GXYE2m!1?'{LTwdw}a*eC.9SuX/v6qat]0iPior${YKUv10In<S#w~tKOm9$QTS@TK/]TEy;Pb'{JhL<w=A**Jy1#x#Ne&idcRu%1lwK|/Lzp@c$$R6y@'Q!V0rwm'zCl.6wG=/YYU8KNMU%WT!4#&&1h}P)pn92/ze3]EqRsI}'YX:m7^=$lhRJue.J#/U+!VtC%224JJ4,AAgq}Vu3|e<FMWuPmM,]G_gy.&Pg:7w,ktU,fx;xn(:5O-L(!J#>r&!<Jb#]v(Y-lhOZQDQ/v?*rpky:*>#e,S1gEdg*WCH%>~1<yhl5|YU0{L|Z]tIedy[28K<Wa<}Ifm[Js'tN|K:-qe,[cSI>}Z'CB+*w@WZW^dreci5qJlKwaVt34Aj=2u+kIy(wvg[vN7#sn9}mfsn[ApuOl<Zr.^v634IrAcVDUkU1yVNPXp!bjy&N!O|g6_Nv6n<_Jm,R2eYQJp=k;'c!HzDr.22ua.l34d|FRUpRG>@ju.27M,LuGno<b!]s[31RgKI+S3w.!6R#Ax}fQwMz]A+k1U}jLM(m(?;'c4!jD!#UUG!E7?4l1a}iL.}8]jd@!T)j@CT|Eq!a;uVQ4$OFBnrnaD8G00(hK'[746OZW<]%k+FkC$!([DG292G$]thAu~jLn$}/&)ven'B.O8/V0:J?JHXP8BXX#i#zJ?$J(jGiNDV!6Q8@0do8{cUdqa}fBEKcL8Ow.y0^X+!L0W$E^{@prPLTSQ1/>01,m)ZkE@c0#vHCF*}xQ*+6e!lffNABX}|mBm/;2v2ij';2/Q5&Qf)#x~#nL>NgjNu5XP8Ye7*/9mms25JhY-lt[;0kj#OnU|pTaC>d7Zgg&VpP$l+C/]T*FEQX]g09Xsxr^'Cmr3lg:o0~#ATW|bQzS|UNUQSMv;.!#UUbR4:56Xr04*)0as${GBBgK#vF%_.T/}#b@q9b;A:t-.8'IqaQS&[;AAr=;f&_.f+!#>*h79-F5OkE<9b5iW|2qQ?b$z%Gu6L~p?xH=9-FA{i1?r.U9eI-ki:PL@R#fYyw)Q&/,:grrRp0ZE'@I25k?Y/]Tc1~1O&T<4f(!=fb:<24!x*~f(D7Jh,~}6Ss:uyDF/>kx.!JfsG8!9it[;KNA4iyn^d6&Z(a;o=G!0VI&M-yyM_lsr%>CNHj1f<9-V1A[/&atD1YM6i7v=1n|EfuB)ed=Jlg:!OaIu}Nvz%9^lY(O]{|F,G4g=OA*xNe;0>(ai0=fux5xw2lnrrNa+74OU&{y2?QuOr7F9->Y[eUaHx,#|'VkR?7J?fb^).a0(9nr&[$C/qCU$-t$GWShC<J/qx&'$P^edIq!a;J;WN6$CI3ajxA}_bq|VtIu~%nf258=Dhb,yM7u,gJWt<qsG!4&<KhsM%i;9x$+y!w&llt2Zs8*P[|U:2|/K]JBM7wik$>>KQb5).:Rw4.O8Uvv6?;_>8F%_.{fngV2Lx{.ThRzshJ0l?7Jk|z%[}{)5b}pFguTjX0%)B:Rn2j|Z(<)w1;HC=9-pkB[i+Fx^dINVtUu~Rx&8{&6T:$^Pq]-<1NeK9~J+m*gh^kkH!p.x]e18c,7Vwnz0W3+,qv)LqI|HgK&}g*-3F}h(QmaR[JW!nT!v3+W/@Hgc#AU}YM}eJAMO<m;}[=:)A,Y~%!Vbf2K~Qyx##'DkNWsaG8mEO%_tA.N5!x>Ofc^e?$!q(=VfYDwLI@O.SgBLYOMLY%Chov6/:=F8!4LORuD:<1No_+!6Rjd,<&'~j~p3R{c487!F+]<!w9J?5ZXtq2|@$xrf+[=kyT+(_g2OEu[Pu1S^7jT0r1yx3PHUYqrB;AaEmBTe7&:g2mxD4:KSQA+fl>NWBmC.kM2>X_QA(Mne{-(gQ,7pgzUp*w1/0@=:+h:gql3dBM@|FG%_.fm;)h*IM;.D<B=-y=Oy(l2+6.+6$.J<J&HJx|3KQjL7Hzl*c7rz(SUsuZ)4OjsMy'.-pKCG!U&LTELaNKjQ(bQ!*U6cEr|xmi70c@^{Hp&5!H(2;mLnX,&q[5}jDRg7OFCI[-mfUs}(,SO}#727@I(u@q!a;P$IV-{5fU:xy5KIH>gpN1igjf-T10C(iy4+mNbg[[FWw#4W.'cM}{USU0P2K=%c=wYO(S[E'l[EKu}7tBRo9KWs*Vp#FJ*uJS<woyr/rii|z(].ljEw{'JS[|J8!jFw:hC''~{|'fsoVSuHZ@(({)#|S>8w9H!q[w-8j)$#IYJ&u<ak;97O<Ub'Km<b{~n9*tbnrGtW[->NKEeZfq[o0m{Q$}9PcuyH!q[Z5kEZgX%I1gw$yBMYU.kj>8J.BHv{PgeV@o>5y,4~Z/x6ZK4[,}N#GMQY#F3;Q~PH7$:mKK7Il(.~K{]s1u;(rjrq<M[m4zqr^I8y}e!h#5IwddqI.H|BNg;Y^n]PbB{OT7LfU=pASs5z4OR'CqrN=Q]-k*f1L_O4{X4xN^O=2H(?/moC;PIA}UO<%j$jioL5!ymIeB;A*]<[|p5Uiu^e;xr'|i|#yCOaPL,k?#LvdmnO<8W^Y!Fr.bG(5Wn8%_d-fj^I@Ip9{70/p%Z+e2CV}a--kYViyJi'+y)LKdd0lo{-;G.}R2M~vMxh##C623>d^T!BJL4'ES'6%N8e?$GEW+mBLedwDFU&;d^NC2}.6wvBIgd$k{l'*f3A0U9W_AqbH6JpBUlb=,WVT~>g;EIpQ;(f45!x>C)!dBt;U4)kEX,KxG?|#BRI=@dU7jrd;D&jUhDGQ8a^H[8i8tp17k;d9)}av*L@4!Og>HG>0*#oKv,L(Mg'YOXNNm}e<CJc!SSE[,K!kj;+HVV1UTrkrX7A(T?*.66Ob|HzagJmCX*,m2*'mDw5MaM2=BlfZx2oz=h=D!lxfZs5Oq27<VVe$JpiC&aPg{k@>nstDDOq!a;sbk1:Y2RM1<mN20irMDB|+Uu*a(C?,K{WkrX<54}W9&o[$0;BYcvj,=/nq=;Rg/$,>'CZs*n>dM;t^pfw6fgBXP8}E%>Rhus)Kz5HUBzgcJe)0$(1-8{G!i0]v'Sk<'{i^GOi=@JPSeYTAJ&bL_q}vr30CTDZwm71,,{:cA=l$CqMsa|g#VK/KfKKGr|zn:ct[VJx0C%_.In#%P,gwYW-&xNx03!JsjJS,+CNpvtl!UI}|x(uv8QCT:^WU!Kg>|<Fx*/lD{zR(]bjHldC1xk@sHOk3q!T<6&e5a1u$d(?;8_#%M5K'DL8C]=3m81g8Sieru^'r16@}kirpcT(ukXfpI<Lqa:hsc^|.0m/8_=n^c$Z]|nTxrojs0!<Vk(N_jI2if3bYp3$Occ<R6hC5f.7{WOP9ee*{SUHP8bizqWxH6.e=dd*i;HfSj*Dm!TcelrL#GUQzR8@rkdqgavM1P_Be|xw^Ue+!UEgyN<sXRs{$}k-#]vx/FcN.R_+eN_:i*IRoMZx2ozmV=}Ufq@cR.wl9IFM8&G[rCrIS~{QT;OF,_yCP8@(m{>Q7(opCgbtLg(?;se~tt!gph5ju7l8tc'!7fRF-EIhq-!aNekGQiCeBUyx!N}Tb*SibBW4R2y!OQ|-ODhkcEIcO%]LN{>=evsg4$O3K=2~RZ|F?o2Lf>lGJ(GZ.v,H73Pd)|ser~UQ('QmRBx4f(!(qVb.%?4xPX]vTL%YUC=U:S'XL>*6$+3Kw%!&rz2Kw3O+LcYX{_I67uo15@7fg%Z25{@j;XhEhP}]=hD,C18p;2k,aR7%Zt3$OSm82suWOe<o.^9R|/Ls.WFe+bGF+m;;hLuqHhHOl|LWnfYuGSb#W^.rvsHlI]soF%kPBI!I(TS[wJUMas%2?0wY[BazS=7[ukfuu3Q_nZ:bN;R.S:_k{-z-3eXC!EFE}Q{'zi^Qqmtgt$!FG6$rb$i=b~EjWY2RVdp<(6Imx/e,w>T73jx77H!J_:pAet?b51&qa'D'DcW'yP-o;y^8ybyxY@CVs,_=K=fc0i7|'d2*hh/58+!0d,)BXY#PX7<jr.!M^+(HL^g+n@'@*3wmK(xKP6Xq/scfN_g+.v60@l8{:T)AgHG+bDmrfUV[|64Zjghh}j-#JljXVS[lpg!2=~W*NiZ+!6RlLe+'!8MCf;#+*nNkyE^s9d{}$0@JU&VcRF!z3idSg63#H:2OUBsO#@<7uKV//Nq#zMLbhW!p.aoAUp!a;qR6&#RK8$r>!%/>T7u(A22?'^2amW.Y82Zmf62X=.=H(>>anG8Dw3kW#tz6{?M[+7a3b?<k!_BC$p>=J{Gsbu{g(?;r6;DdSXHb{Z]*0E2RkR}U1.2nA!#Y#*VruX=6|wo?sl{ml3&37&Ot*9cn5[{9!PcL8^jU@ntH!fn)Y,1evZCH!p.wieRk!xbIca[S|THf)zd&Mm{7%_F)lW!:vJp=(bSFvc<M+4lPrZ?Z|6wZ{.H6V57jTV42A;-Evo#DN7vyJihdk(jWyI(m'.|1$=KAG<m|*~XprjUm:8-d85M2x3Lqf6W)Y{|C%_.25H'hnBBbb<%4yKA:Qh/J(}W|C&O<SO}'X$(fDm,,DG5z=r.^cyy6@Fx^LrUfjT#g;#xDM5u)AB(^yj:UT2w>n-K5O<)-{KB$wr>qlx1X[DtZdlrZ#gK!%p,}{c!08NSB@,bRl$YjX5a9MhCCE$!([L5tk<Rb^GNg7mG5<nO7gSgTUi6w/5%VN>Tm}<!r5naJ;@?VVnyh;(bZg!eok;/jfz4,rvDgDuRvE1y(/m!vJqNf;@a^7bT55vrv?R2IIg3!LLtYH=5MsJIjy4f(mL:bq^:rN+iiTerH(m}y'#f7kUYtnEzU!EeJIFaL#hCWst(3_o0q5C{d_(efj&!,:_e;3EFgFa$e.DekgP=Drp2F[{e(<(i$)^,a0E8y@)RmpI9ljOhBu3,UAqF:Se.+f:i-!Y1[Tfj&!hnaBfrM:++w9yZ0.rJplM!-E(rgn?8dS(fYJu[Eijm4J@+QI}AL!m2Jx%.Th[@zIfW.XWa]E?<SUf(?;{KH!jX4f(!%zKaT%Qx_dGLZe_dLqAWG_C.pj9Ckr8/dL|^1bSXCU~|.w}N]X&<OkLNb#AU|Rn%fE%IC'7(%<%T*CwrQ$_HHrWl1yd)62+n[!=e(ZC<ax(QSUx}Odx}b+g<qAcyN/]TL@MxeVmelTo]<AO'.&=7$TCDP9hcEG]:CzD/O85yS;(5q;,i)p*f+7ENDVi{naB;LN!c?Vc#AUUGHM(&'1(y4.V0SNYTFnJ5Fm!Nq^ZL]N]g'X8.7_G,YEZ,E;QArQ-4]TJ6cfPgRgDoApJgzy<]j,WMm$Mw$f$|x-*:rc/E(KG3L.q;q1rFY!7Mtz%NA$][CfG-G!!W44(0jm3Lt)nIZ7rT$4;5,EYY#BD/]T^=:mUN%IloMm%ZUKdg5#s2IHN4}64!iGgFHMCGg(CqtCYANX.IjVcAemhCWsaU9lDMNn+!C-^+{wFYGPG!s[jt'WH%K(]m?34&qoTM0FJB@ob9$rKB:];vsS=yb*P9=?qHY(a;7Y&nTnrXSsJf.SBqp?hIbYky(r/P3LfSq9I^pIC/]TJ6#ae{w/m!TJqN]aYy|q}S!$:_a=+K!;0epg(eJ,RjxvUJab8|gWP8jFh)jyN5r8VecN@!>_imn'AxIeD%Z:g<x.2?}Y|{YhW!p.@6!}g&lt22gt;vK2>xE#>K|r3/C$hB%r#MkgiJ+NUEgyWQCqo_6Cb#AUkU6Ks@{HkZz5s}EY_|5!+c2{vYX;wzo9I09x$Osr.!M^@csNm<Fl,Q!}Sf}#w&|u*7YMsd9gA]_|yjhL.kE%cwlxN!*HroQglz.k<IC/fAfrM&D$dyHMC5!@Z#q2GL89[p?}tj-&IL]nD%@J?,?[z<X=?dusq?/&/SPS(=%Uiz2M(,T}x'wxJiDB6X2<b?q<:Q},LxT-QaRc<8kf-1l'=)A?q;C[=vErus0CI70U<A<*p4kH$L$|=yzC?];u&j:P=qc|Pgcg$KqN$s3?~[}bD#Dx?}xhZ{-$Exn/4Logoe<gVEKMKd%+(AJys{r>ixL.WT3|!<mta%2VoJ><R:0I8Js<x%8H<M7Zx%7a5zStmaV)A55{HR[z0}sv&0^|X5PcN(-{s.t2sOk)|)BrzS3c5[C1Q8xNAI7{BA6C;tAn_|PJKi-&g|0908jG-fdBK'$L6{$vuS$_'#XM-()-5{IXP89[6m{ejm'!1q-#VxT{i$k'rbV2S/_TY}Xe)D]JEt?[ta6LDO$E+!sMCDsi-fjg(UO9Au/hThiM7llL(?0g{i8<T1|%Fe:xwHdv0q.!Q#x(,L,fGa&O/yb>cNijCl!f!~+*Yf5dlrP,|NvjC_^N.]TU5Gm,Nsi14)%15>:RqJ+G4O=_beTc$$Dx;4hP0:Z40pR//0@=3y.c37%!k!ui:O=B',!+eC*&bJ(;[|swqC_{sLcsfdO,uLsK.R#r&?K8{}FW1YuekNdI!k5:z4uax}9p8g0Y9{W@74>[74Wk1xN!t1&4rev;5OMy|*HP//k!1{rpdrhnbBR>gIBa_;BK,iB6eOUO-hD}d9!Wh88T^L#V=t!I1@b^[k?rW$s1Au~f)FQ/Xi$[,_p+GCT5n;jGQw[Xmm#{5M}O<CsrSeIgp5<q,9++9A/-8q|L2-O[6W:F:-L}Q]e2%XM:rIQj~>IxF(gh,AC-y_+vFNQs-ScYM}_w7MfLI8q3;RDFjUDSQMOh<#L4y@0FoFmoU]R:;skK7LJ?b7SAB]g}OQppKg.ivMsP}[x}Y!^khlTYvAGzT=94/:7Hc!2&L>TDSY-8nfwC,lt62*(9f'Y'm7:ZR/^T%c2y~A]J3x5Jx9L>.fyCta{26*cd,WUs49l>;A3%gXS,]cQ$P4t/N}Bv|v)1#!7aTGj;%OnUN*y6q>TJp0]D^yg@-6*W&Kr<$D(r,*BIHJX71?Cf_R1Z}q_E##pk(cB}FvD.SqG!Oe*9/8%I6yV,MWh>n;g|s$3R/-Ixz.mdrkkH_&!}kJBB2*cdHC08[ss}'#5R4xY3r:&*'do8/l+4@M6l?w'SaxLeYsTCfkLqT:{bu24O~P2Y-/?6m3nv+7_g2Wwoit~8mNP2_rKK[|5js}Tf7x{}}h,#pvb.m|[KUA#k^:0e_gN';}PzJVA->Zov=-8iNq?<nB.>8Jgu_#@]fHUfg^;.Ml%Zprjwc}5C;x;;;w.L/k6klJz1aTAQn6s9N:G,{Wl]3kU!)7m7Ss?%=q}GrB{S.6).EkEm/,r?_(,bWellD1A0?}zh?dJ9<Rcy]ZRN56n4Jwn'sn3xvN34&(vST!y!p2,7s,M;Yt.n3&lwiF/{$>O>=^l%kUgS1;JBTZl;{AHCYs@+z>EMLqDg@5;*Vu)>y|Q0;,VAymBxud};%X#ONGw[,#D)Q5'jcBVE6A}'?KYYZg%YDWM=%+2}'OGb(Y9-#VkJH?qVf52iy*C7ks4((x{sq.~cz5Da.%!&+CgkN3UT7ty3W6Qs]lDS38RzDJ[U&Q}XdLY#Jlr_XCa}Z#CIH!)M:hNuABSau0)b8,Ilt{+#xmW1wM+2V$[P*%Xno5Q,MW/0wdP</I~<H&b)Cg:^dWe=~wK#bMj55GpX:ZWVVu<B7-c$/t'C_aqTDh&!p+cU&o4|XqT2N.B1n'{j.!Lh+|:CXcn@J*V=-#}y[{z_-Jv@kxRxw3.H_O|XDzIf)iiLQ[y@+v:}qQ3r$fCB#q!A$Jg|Y.m7U@SIZt=en==W&!z:DrE=!oD0#!5b%vXU9{g6ksx3^_2iEzE9Js'4y-nlUgWNO6>Pz{'(_#w1(swk22V1D,$zOMKOf}gnNFGxR/fhgds28,~55-&aW0>YuqsL3R4o[z~Nv%E#)dL8;{*Mr;%{7{|eI!8,.ibr5y@b@7;D$!hA;aML=RGH.IDdL8)uE2F|7OvW%Ab.l/VbT.-e+!|FEe{^Os[k{v'S|GyN;3#L|j=#?H4l=-@W|7CC[oPg|YbW+!|Flfms%$q-%$[Kv)r|xmB6.Ou,GFjC*3TfjJb}.i?!|VsBr<9-Ty%$-!EFCb-<c{o.Dl3zRFrA1.Ufgy_NpKH7A%_.fm81D!z%.&}0$Sc{o.z%xFP+}NlKagng}F!<FxH!5tqei8Cy_;UA?;zy|}5O:;~5zN5!H(RIqN4=7{xS~pFk^.1Hj!U'L*0c.>'bQcw&1u<OkX;/fmP}v{62/>4CGDyN<bTToy#)#L**Q<uR{ivP).zlhCS@ioOXP8y)(ISOCu+&[.c{p[4w[;dgn1([^U9dS7Dtq@',]PY/]T3+^{055{5Dp}|79d9Of},iW>@Z)$|vL&DvHS!~?$DxqhXfp!a;tWyCta{2YsT#0*JWCc$TR'Y5IQHUH>/[xeO2QPW/EpuFDVgo&!~JoqdBLxJLjidV!!a}uCzV>;d0t+A$jf5$%sj*Xe=PxLQRnwXBayAf[Bu5a:#~>!FmD}IfrBe&H8&Dv>*Czr!#[[}1w9cJXBKX5Nbw$u-i@3AeKfg|qLp[yz8%;?3/kTaI5O3L08KMS8wbr|R&RdELHB<y'9nWP8u5h)cdprV!*y.*3eIg9fL8!OD]T3O4x#9+MxUesggqfm#~0R.#:JDVQo&!-i7>8ZYg&'5=)SXBfrUK=5wrFu5=s1fvzy<#ly;u|06b<,DxUd7{4u'&~H$!VsL0Jk~wUssMYR&18P2DOc<T(z2'EM?55?|%ff%IjI,O{ec$D%_.76XRL+UkCBKkwh>Ba^A(:q~-Z#8X>#A:624myTIIlH&4(G'=>|f-T&*Jkzt4$O.lg88!UVBS#$[Lxv,7b^,%6R17;jUOKTYcv(A+$v}ftrLtcrOXP8Nv^|{!z$uGLKO1S[g1ELif<5FVfNu.}ZAqm!OVM(/K4<pengAVk2oeOb|mK+~}g$&8Ti2Czgi7.OMOB'eyNGh99X*7hv1<0>WpZRNjj|,;'70I7W;e7=TTd^MF(x)250!cU]c#{-]Y-@ZgW88EN@H!p.%;A*($:p*%U1HH-MHOJu]>1i$BKvH-(mvsuRFnb_zG62SF&[%Hu&JU_@%O[x..|#f{JM0aN:kd3om7IZrw1!m|]m3-hxDl&E9?*IIUv(c],UBobs#JTOt1|jlhA/Zw]>J:|4zb+!m4.N~[mMc#AU{c+lT3pthV7%fDt^s13S16WsX'/}7=&V]MDA3Jy|B#3unp9aT5^<Ll#OcG(!#RD=3*vG1/Mi_@[w>N[^8n$FHGzw2wIxb!M_ZD=nFlIUaoF%-h^BqV}(>.L>-kjvUy$#EFpvXq|gse]|1t,rSC^jN=H%_.@aV4hr{4CU$tV%>j-feje>EXT8XywNa#AU2*Wyy|xhNgFMoYfbYV>mT%2=*%Trw.mW'BDX)4wfE|!Va}4KHFQE$!UD4V^E^gHU'OzqNb*2ks#!Yd?%v.UX,iNX6R}G=>Z)O6q(ze|^JC:45!H($E8!'!63zeL[vXVg{3AV6'J>K5K;+5~acppy];Y#qSE/5im|d/X@udD^%y2mB%_.@a8Ak.y=d}QHef{Lg0ZfL%+?dK[1Eo8xCGH!7=w9*3s}zrZifhORKQe;e#Of.(1-tdI15XmCofNz=q5<BXz.^c*FHxmJwG&aOa!FcB)2Ig+!}u!_9|WObUA&($v)ne4fvnU}2?'46O@Y{KlnrL?b_VTuO$NX0BpN5!H(vC)xI1?}cjrwI#!yleYgS.&Pse3)qAq4Xuv^4+5JAWZrpWP8y).XZ|=O3Bq)}Yw}N!wcL>'[L+Zw0k-TUo|$jF'#a05%y}MKQFCE$!([O_Vg=#Exu)V&lW]#ZNHr'Sw1bKfKvoud9q&md)]46x0<X,cow:nzSw^a7R+!6Rz2+UUO.+U<3tn[7zk@_gC,y[n}R^6=GI6O#4b3:J]JjYen6|btb!/({=f,I5vWP8^WWzWgD=P,!H5OYH|j~+hC,r.Um6e(IHH^#{udn8Z/LqD5tZs^a7{b{LIO@gqb!/p!a;~=LO$6Q5d4d(Z#~D[I+}X,#tWrV<'.z^|K,isv{Gr.,0wv0Mhr0)>7cO5%;MRrVWP8)uNaw{=Ok*#aJU]T$P@Cqnq9[TXUPh/Nkjm.^Fa&VtEua9Ve/Xnfh?nOK+-z'gy$!++E<a(ghf(XF)<:*MRY:({@sr+</Eco<^>q25l#F@+-mNo23#0^K*Gx'$i=>T(f02Np>gU[}S)vMNZgfAtGk.LCS=9$sNjr0a?,R:UN-Atd48S<r.K7Wp]XQg&!H!SO$*{uTd:.a}hg|#aqMm,[7!G$H$a}Xg];#h.}2<)eX-?-9W{MSgJ]q)pDlJK<#+Yuy@5fW-?Wv^k(KWQg&!#AiDM}aWUifE7uddSg_WdrKd(7'ON#x:sK':OJ-^q[kitxk;]|[T,fbl)OYy'}M.^$:K6?HO{lNXo(KWQg&!H!l*H4YfOaB0z?qDEvhlQy>=#%zDAuwBmj_z8Nd.S|$#TYPvhCtcsU<byK6>&fAdn,T|@tm.ku%K8mu,HzgX0Ox%6,,gr2!ECvE&CI$!([u*(S4%x[8J(iy(vvZ|XODIUatUx%@FtcLkPzDLC}0%JMJ8w=b*5-fcf;r.f?l|NpYMZg,#]NnDr#b5_.ZwsyR0Pu%>6L-Or5OxmD~l~Vvo&!r.I(DA-j0=l>KCq.ZtMU^NP/Bjq!(^sZ(gtri!V@nli/^--c35$Oe;,:gB>OUOmX-^hJY#h14:'esra(3Bg{c$_(GCy0pN1Tdr&!r.I(]ggS{$k{@/X3bUL-4O!5w|UEP'}}6(l?kNmnWrv)H!p.JUAoc4[BP#!b-umpXF+<ES$-y}L-W^+YHS+!e;s[5K:=%Zrr]=qQ+Ya{W_t{yYB_e?@_T)'m+T?}O*1-7([qqCc+g<r.JX+.uA|zRBt.<vd#pBy:tBJb4+%#r]1ZP]YMo;P_?z*6AW+!p!mWP8s[R43!bSxL@OD)Q57Ly5:400m%}+QZ;v!;CqPstk%m[{z;<3SOH=iC$!b#AU%U=V[6KuDPz%^k5f}Pn{C;4>DThww16U'^py#,H88{)!3TW[9Z<%GE$!5!K/]TL0.S[>@U]2Ix_!.+R2rBT!rp5EqJ7Fd'4KZ>2?<,Jx0/[|7@h6PbPAze3r&!H!v<9-I(Zc_$C>TA8S4LBUK#j%?ef+=LjnSg%}4,4(=;^,A_g=ZW7}{}'Zr8Wby7H!A%1E$!JU,2X)/KVEQ0m!>_BBsr0#g#wKyr,kZUy9NMrTk;'n/-QoF!PglrN#yge2r?#GAE$!5!K/]TM^xWFZ:4%!+?**6LHRdy|l3,n-ZBu_J^J2#><>|!ca*NkM|zVu11)n]-ThErjrA#u4I(tt!l>&?I$!5!K/]TM^1*g.OWJ4n)x49Q7ugdUgI&##]v.iyWk:u=.rQ>A.f&ExLx%0P[DF2jM=y#.TbLu<iC$!b#AU|FzlG-K%q{)/T2rx}!i%lt,$,78i-Rjv>7P_G7N+nV5WUSgdqjN}g!)!mK9MDqorSO_Y8,BE?}q?o,A;r.;t,##_*Tv'B>x[?[bH9ydy*Y1%8hLf/5=s;{Pgz..Nb@6,J%lrBa:|4Wgjdza#AUe;y){PiEdnEgaehek?E{U]3{q(g|a5/K,yR}UF.N5!IUe;mU8)MEg*uPza%}F2[7Q.~fp!a;r./6rOCqHevR@<S<r.JUp!a;r.JU+!e;r.b3$Oe;r.L/]Te;r.b#AUe;r.5!IUe;CE$!JUe;x<9-JUe;C%_.JUfj&!r.JUqWP8r.JUf(?;r.JUp!a;r.JU+!e;r.b3$Oe;r.L/]Te;r.b#)={ON#;cv.JUp!8r~$~n0QUSmU&ur.JU+!BP[|R#2$>d5gGX~AqG_MdfojRy+==-JUf(myBT|-YoMVf8Er^MY{@,?xB/JUp!8r<>xNoxwQT3zKY|}A~l^/~Ue;C%Wu8W7tN#}Q.&?GVhDFNfCUli{Zwzr.JU+!=q7&o!W%eCY#E4<D348CcjvsT/)l,[h;s[3Y~Zei$<Q4;uELlhc<O1kK2w~.0SgkddUgF=94w.JUR&Wu)Trdt.=sWX#e:d$]$o0Zi!Y|{YU<;{w.I(:$C/'<0tb#%C-1o|3YU8V[D8B#0n484|e<r.(+VFYO(xMxc'5Vdl%OH:iN,!c/ieK+N;r.b#|Z2]J06{-OE&uWGK[@:?gjsl2#J_v7?X^=r.&A;-jWe(Kcg86#FFe;0>kqAJjPVhTmn+yNwj$c/(&>y?wN,Qw.I(:$0XZ+Q_p.!t'jbK3>yB>JqPF8eFnkcei;_%nO!OggbY*jk*eCr.L/FxzrZ&<frg2#GW7SR[5*KG<{K_pnC5b5Z|dUKfUsykMoy&5-DlC|,fag'$R6tc]Te;*bT8^#n]06E9pOi^?}ZOuT%BiU,J~HSR6<9?v0Irf#ek3a6y<gWg_+?er#/T^yYd-?!w/<{4d<(rtC]UhK^|LUe;H!Df{<mm8#c)nO78x/(jwTolGu0!|'Agixei!u2*ZK]O])#7rXE6!HCTq]NcT)1-Y{/pN=r.JU+!L:,v<PL8fgo!@<(xLp{Vqf,xLINOF'L8YM|;a}h$Q=Vu%!1?llIx,(#LV2*'Gr53bX?flqjrpa5J!BP?r.b3Q8=3_e|EKRx7?Dga5i;Te;I=po9|z6FwV!!?Go{8-Vjfgb-fd<r.b3Q8J<a'wm{A{7*S_vl,WSqqT%y_U8^}R-UOB/JUf(=cwRk<UejblfJUe;C%_.JU5%R'_.JUe;H!p.JUfj&!r.JUqWP8r.JUf(?;r.JUp!a;r.JU+!e;r.b3$Oe;r.L/]Te;r.r?!~d5Gs48':7{}!!!!!s0t(SBL#x8!!!!!!"}
+	ICON_DATA.mm2_esp_room = {1418,1418,true,"?jN8Z!ZZC[p*:-B!!!*!d!!!q}4#z$1%i56h7&5O7#,0c-t%%bo9M*Gmh&^?6h;-z'!%N6)yA(CmzPG/769jfANn^W^q';M6@AT'ON,44Xuu3uBqJ*-O')Cm-Q]FIs0+a08;kHXJeX_q3uG5>eCloHXJeX_q3uG5>eCloHXJeX_q3uG5>eCloHXJeX_q3uG5>eI8R!EO!!]!BJB!D!b8h!c'4O$)S8%!['j8d!!!!!!!!!!!!!#O,$P8uOJ*6Z:!HO#OG#=-COH#&!'#!!!!!!['CO]'!.;3$R}giO]:!UQj6Z:!)%Qgd!$!!!!!!!!!!!!!!!['CO]'6Z:!/R*!G#c'3OG#!!!!!!!!!!['~$@;d.x8DRKgX!/32!n$PD}'5{$O@]x+VxF#*h-UNR'cW4fi@1y/,HXm{#xCqR6-.po;2&We?:859T}|;'D)3^uSv}S>mmgSjE88I9g&3<HA^/EpkIxh>;fnF8d[}s+$FTHmkt8K|bk53g(CCho++K~6Tsp)6Db59U-yCD|E6+#}h?6o+?RzS-4.l7Wmq/PNXmhMv|0[<>Y{8:ai+j9Gbh)Hk/>8P>P&*#KYHUDUH6qpRin6HNK]5[3^KrxoL<G1m5nB^foC[F.R-*dBB35b^+^caR~MVPH9jU[3@@D9!ya[LUAm1rxf?AN,urF,!-}q$=d-SHmj&ca87lP;(t~5?A0=,NEZmVB4Kxo#3U9yI7zb+En^t'MhdLq/!SqoW/4U4uCE}(BaY{c1Rja6uZ$RH-T&zDMV{f|m*z3^jwB#}]/:<Lbf[PP22HCtXijs4Z2h<#Gs2/L2gu,&^|BM!d'Frd;h.?~WNE:h@mxyGsqZ!y&uEnEvo.S|m*;Q]zrrkCk(*>ISZ7OxCH2hW+7(VOsTS<3S:0OQ/4lylx%uuc'HopNux@qE,yQ+}ncG#?e{n(yF{GPc02E3_>Et$l$l3.~XBY87~5UiN{'e.yzOzc)nl2F1?)Q=te0lp:!2Mf8>%2c:oDRme5Ovf.~z/[bk25W(P|h{GVxvMYFE)>xnG7SdI@@Hq'UNt2dGz[NC/r_T#&0i=#c_2M~2>|P!Z3u:AxO1v3nrkaNVUWdvlV02C3ETYnkTRQ#y,oo?E!Gqs:=G#08C.0}E;c0]gw#agtBLA]!QfpbrNQ/4pMZ7}l.Zeb~d;w<:?<Y_(jq]n@6zhWL@Ys-6T[bs:KPDVGamzxuWz-jp^fD}TZJ4uQmwR)ScIGbl}Hxd39IgV^O/-M67nHlKyLo0Kw|aRel0U=5!N%5H(WKkKY&H{?DzjhA#u0?]eqs(Dd}<ii~&)]=-eG%ouc}p8jc66,gRz*v{H;;P5aI/e[w'im:t(xwkc1.^n8dILdL<!2dklZHw2l^&0S5KU]XVJ_(r%^m:had3MH90't8@rFO:xx1#n<:E8-7tZ</E.kISSuV0[M(i[CFNGgqTnHxbRFx%pAd#YSkT9HDRu5rK!tRt'V:msQgSxsg?7CL6&.q_$:A|N9<-,9(gN1d/'[M0*^tkXz[SHvy&N<CwZxj%3=.{*RBvQco1aPs)n0PR0y'/=^ocw<!F^3_L~3FA0SM?J.=fJ2A28i+<}D-/_;BAH:@MIy72MAY{|N<hSJ)4wvJjBeMA]/GdYRf(.iNtd$gOD25|2Oql.N=yq/nP1y|(+yu9=m7hy0F/*Q['oDC!OO?R|POm]+*5Z(OvA]XejGX3v?>b&,_/uF%mLr@lx;59,XTc364Bw%5<<H}:+OR.Wug}E$!!!!!!!!!!!!!!"}
+	ICON_DATA.mm2_esp_glow = {1665,1665,false,"QPFn@+NZj#!!:Zb;&.7)!!!!(!!!6&-$!!#OO3]Q%!J*H0#:}ZWY9qb)Od,iCO&2Ux#~iv5>*{z67_K&^gdlQ73]i;x;;w:$(d'h>jMNu9'j|KiyeOg!|$>6|$xNCPe<[f&Lq&/tdw.^wi'6nrDy+kC!;OY25ms}X#:*pT;!e{r/BBay@yBj4=SK4!KI:fI(e;841B^'KxWiT8~.:bc#sUUYqTb-t(JUHj.a;8G@fYB!/%6):BZd8-+1:bV,I=6L!ne8hA*$QMnw6^H!4O|y9(Q!Nf|y^<>96%<$0.+TXP77YoslnT3Uz0^'6{jlzO{9>N8tKSW?2!nr&uT[^-Qx]-YE0D^#+#].Bq.qtRoQC(~|a<l!+$08^yX/*J3*l3b@Q.Ekef>0c]1C#J<45IXuHj+/K*d5o$o1*bk,229{}[b-f!_b;;HeG(0.0frr5!Xr&X]Tf!Dx,'VP/?@>G>a')NurZAXWXiJPWOQ,Q51Es^kV**3|.A?Bf,a[a!hv_;Bni')uW#5r(b:Ok.ORlH[U!.;%-yb@vL[8<V7%Q9D'9;S81+2d^A:VSc=NFx}Htq{habC({9q9Aj;7Am~4Xz+}vpWFa}J(wkEDz>,@@!$!<BT,6kX!Hg/%XT5Q^{BkZm%ACz41>G=LN1nO=C>+/mG&(0Lf#/'Oxa=;f*r%64%#TH,fGKZ$u,oTD]?vH&8:p&{i:-p.hx?-m-?y|elY7OG@aki6H'JV)$tU8Niq)M:hH&)<3a,Z.aJ7}'VjEcbOb3m?2i[E<|%4H<1ZnoqT4pK4>gprvS}S0&BfJmUsYT!RoC<4>D=fZK<!D'>TYqFr!:.BsZn8#[mg$&#YEkJ8]2B.7>q8DJz/7'IA2%3z'>1TB40x'uB-^&.4m-M(X,FNY%Igoyw#oUl=i[$a)m(S2HJk~*;pl*2Ol,U1mNyr^/DNU_NB=AxI{o{P%F^CX#=u@#x*W1{=bjxV?6{*8BD>#[?dwO0R+[&]|-RS*TqYfP!7%%,PiL|c#7V;<nud<;Gl.J{Dorm@11.fu?wx+coTE<3EP/2C}@L*F?@ZD{43G2F}:h?I/PJ7pydZGC>Lt9su}-#Z2NLobn/Q0!eG](wUPu7?bj'@Wtn?C<a3BRdq!ONzR'tr,E<DXyKc&}C#e-R=V8ma-RK/Si5W?v|_7mgDWZ>)?2X6^NIJVrBo<LVG9@q!W?ZG^r|e_G3A{!DIr(Ud@B%JQBA'>>H:e8BbP!=NCZ2D5u&Yj7d{rN)P=FG!dDG+-PM]7#8IV5Uj1CH^:zyt!!<Q^-N3T#t(4w!$vT5Fj,5G?:p^ZlyEnP4L/>M%j,i.7RFt>=pTVHDGk#ME'2yC>MO>VWr|k:o<ZV_Cj!5=aA8s~Zg>Mp[8uzfA*O?aE@}DJf'/@!d5^8@ZYznf2v>GS,(G%v-OJ'~pqCFwSzQIkSU7K-bj~,KCFC@*zxlJe.e+Zha9F^gCoq(!kj[1ve3.&A@C'#u:u/9v2rW$++:Fyey*Xgx7H4d8&)?hn|&h8#nj)Mk311[]g4CaQCx3Fp8%B!3h_2K/BX?3Y9Y(-v1({UBB(s@@l-V!o.1&t;pH6m*DdfoPw$9JB2b4>ywW,JQ[-_z]$U1KppJ'QkcSmruBDpj?/@c_Ao1:!$l8u&a*iS4.sZDJn*$#4yfZ;^$0v*1;}--*.&tM@9)bp,I^9@Mo?H~yBPC[P^ertHCiy}15X.~RVmfV~?Hx2>9oeLP79o/PjHAc$Qfl}9$az1>ofl0;{{yu|:j.MvX!X#doe!]cuN=#K:l[swi/IlO6Y@Db?E:3ZcJF0y(PrD}qjrX'BJ%XE0:Ba-E!yHk'-nPc&Pe;*}W/_hwX#pEoBXb0}9@WIAh(X0<{<C{|(u2CbYqElo}+%(kl#uR8LkAy(C]Vz%u4qoRqdHZAUi{RQ|tx(ZLC<cr+/5hh+bk<gqa74iQ.^!!_kV8zM7]#PZt,H=hJoSSN[d*ou:v6@kFFw*>HrlTwP<y/nyk&xMrZ!mR4*73O^](utI$r*!l1zO%t3Og!*Tg!@Bj|Z=(pX9eJ1_$!!!]T2.'(1@qCI#!!!!!!!!!!!!!!"}
 	local pendingApply=false
 	local function changed()
 
@@ -37880,29 +38573,34 @@ G.onFirstVisit("murder", function()
 		updateLegacy(cfg)
 		state[def.key]=cfg
 		local role=palette[def.color]
+		local dark=C.Bg:Lerp(role,0.08)
+		local shine=0.2126*role.R^2.2+0.7152*role.G^2.2+0.0722*role.B^2.2
 		local row=make("TextButton",{Name="MM2EspRow"..i,Text="",AutoButtonColor=false,BackgroundColor3=mx.idle(),BorderSizePixel=0,Parent=panel},{corner(14)})
 		Ext.avatarFeedback(row,role,true)
+		mx.shade(row)
+		local edge=mx.edge(row,false)
+		local brand=edge:FindFirstChildOfClass("UIGradient")
+		local glow=ColorSequence.new(role:Lerp(C.White,0.35),role)
 		local side=touch and 40 or 38
-		local tile=make("Frame",{AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,11,0.5,0),Size=UDim2.fromOffset(side,side),BackgroundTransparency=1,Parent=row})
-		local _,loaded=Ext.icon(tile,"mm2_tile_"..def.key,side,Color3.new(1,1,1))
-		if not loaded then
-			tile.BackgroundTransparency=0; tile.BackgroundColor3=C.Bg:Lerp(role,0.2); corner(9).Parent=tile
-			text({Text=def.title:sub(5,5),Font=F.Heavy,TextSize=20,TextColor3=role,TextXAlignment=Enum.TextXAlignment.Center,Size=UDim2.fromScale(1,1),Parent=tile})
-		end
-		local item={row=row,cfg=cfg,def=def,role=role,left=side+23,chips={}}
+		local tile=make("Frame",{Name="Icon",AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,11,0.5,0),Size=UDim2.fromOffset(side,side),BackgroundColor3=role,BorderSizePixel=0,Parent=row},{corner(10)})
+		mx.shade(tile,0.2)
+		-- Papel claro (amarelo, branco) leva icone escuro; os outros, branco.
+		mx.icon(tile,esp.icons[def.key],side-(esp.icons[def.key]=="sbar_coins" and 11 or 14),shine>0.45 and dark or C.White)
+		local item={row=row,grip=shine>0.6 and dark or C.White,cfg=cfg,def=def,role=role,left=side+24,chips={}}
 		item.title=mx.label(row,def.title:sub(5),mx.f3)
-		local chipOff=C.Surface2:Lerp(C.Stroke,0.3)
-		for n,spec in ipairs({{"Highlight","fillEnabled",1},{"Outline","outlineEnabled",0}}) do
-			local chip=make("TextButton",{Name=spec[1],Text="",AutoButtonColor=false,BackgroundColor3=chipOff,BorderSizePixel=0,Parent=row},{corner(9)})
-			local holder=make("Frame",{AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,touch and 12 or 10,0.5,0),Size=UDim2.fromOffset(18,18),BackgroundTransparency=1,Parent=chip})
+		for n,spec in ipairs({{"Highlight","fillEnabled",1,touch and 66 or 47},{"Outline","outlineEnabled",0,touch and 51 or 37}}) do
+			local chip=make("TextButton",{Name=spec[1],Text="",AutoButtonColor=false,BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=row},{corner(9)})
+			Ext.avatarFeedback(chip,role,true)
+			mx.shade(chip,0.14)
+			local line=mx.edge(chip,false,1.2)
+			local holder=make("Frame",{AnchorPoint=Vector2.new(0,0.5),Size=UDim2.fromOffset(18,18),BackgroundTransparency=1,Parent=chip})
 			local tint=mx.icon(holder,function(parent,size,color)
 				local asset=Ext.iconId("visual_effects_atlas")
 				return asset and make("ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(size,size),BackgroundTransparency=1,Image=asset,ImageColor3=color,ImageRectOffset=Vector2.new(spec[3]*128,0),ImageRectSize=Vector2.new(128,128),ScaleType=Enum.ScaleType.Fit,Parent=parent})
 					or Ext.icon(parent,n==1 and "spark" or "target",size,color)
 			end,18,C.Sub)
-			local word=mx.label(chip,spec[1],mx.f2,C.Sub,F.Semi)
-			word.Position=UDim2.fromOffset(touch and 36 or 33,0); word.Size=UDim2.new(1,touch and -44 or -40,1,0)
-			item.chips[n]={button=chip,holder=holder,word=word,tint=tint,key=spec[2]}
+			local word=mx.label(chip,spec[1],mx.f2,C.Sub,F.Bold)
+			item.chips[n]={button=chip,holder=holder,word=word,tint=tint,line=line,key=spec[2],wide=spec[4]}
 			chip.Activated:Connect(function()
 				esp.pick=i
 				cfg[spec[2]]=not cfg[spec[2]]
@@ -37914,15 +38612,20 @@ G.onFirstVisit("murder", function()
 				local on=cfg[chip.key]==true
 				if chip.on~=on then
 					chip.on=on
-					local ink=on and rgb(27,19,27) or C.Sub
-					Ext.avatarVisualTween(chip.button,0.16,{BackgroundColor3=on and role or chipOff})
-					chip.word.TextColor3=ink; chip.tint(ink)
+					local ink=on and dark or C.Sub
+					Ext.avatarFeedbackState(chip.button,on and role or C.Surface2)
+					Ext.avatarVisualTween(chip.line,0.18,{Transparency=on and 1 or mx.rest})
+					Ext.avatarVisualTween(chip.word,0.18,{TextColor3=ink})
+					chip.tint(ink)
 				end
 			end
-			local picked=esp.pick==i
-			if item.picked~=picked then
-				item.picked=picked
-				Ext.avatarFeedbackState(row,picked and mx.idle():Lerp(C.Surface2,0.85) or mx.idle())
+			local picked,lit=esp.pick==i,cfg.enabled==true
+			if item.picked~=picked or item.lit~=lit then
+				item.picked,item.lit=picked,lit
+				local base=picked and C.Surface:Lerp(C.Surface2,0.9) or mx.idle()
+				Ext.avatarFeedbackState(row,lit and base:Lerp(role,0.09) or base)
+				brand.Color=lit and glow or G.BRAND
+				Ext.avatarVisualTween(edge,0.2,{Transparency=lit and (picked and 0.1 or 0.5) or picked and 0.45 or mx.rest})
 			end
 		end
 		row.Activated:Connect(function() if esp.pick~=i then esp.pick=i; esp.paint() end end)
@@ -37931,69 +38634,100 @@ G.onFirstVisit("murder", function()
 	do
 		-- Palco: mostra o papel escolhido com as mesmas cores e opacidades do ESP.
 		local stage=make("Frame",{Name="MM2EspStage",BackgroundColor3=mx.idle(),BorderSizePixel=0,Parent=panel},{corner(16)})
-		local view=make("ImageLabel",{Name="View",Image="",ImageColor3=rgb(150,140,150),ScaleType=Enum.ScaleType.Crop,BackgroundColor3=mx.low(),BorderSizePixel=0,Parent=stage},{corner(12)})
-		G.delay(1.2,function() if not Destroyed and view.Parent then view.Image=Ext.iconId("mm2map_logcabin") or "" end end)
-		make("Frame",{Size=UDim2.fromScale(1,1),BackgroundColor3=C.Bg,BorderSizePixel=0,Parent=view},{corner(12),make("UIGradient",{Rotation=90,Transparency=NumberSequence.new(0.25,0.7)})})
-		local name=mx.label(view,"",mx.f3); mx.put(name,15,11,160,24)
+		mx.edge(stage,false); mx.shade(stage)
+		local view=make("ImageLabel",{Name="View",Image=Ext.iconId("mm2_esp_room") or "",ImageColor3=rgb(178,160,176),ScaleType=Enum.ScaleType.Crop,BackgroundColor3=mx.low(),BorderSizePixel=0,ClipsDescendants=true,Parent=stage},{corner(12)})
+		mx.edge(view,false,1.2)
+		-- Escurece em cima (nome) e embaixo, no tom do tema.
+		make("Frame",{Name="Veil",Size=UDim2.fromScale(1,1),BackgroundColor3=C.Bg:Lerp(C.Surface,0.35),BorderSizePixel=0,Parent=view},{corner(12),make("UIGradient",{Rotation=90,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0.16),NumberSequenceKeypoint.new(0.45,0.66),NumberSequenceKeypoint.new(1,0.34)})})})
+		local halo=make("ImageLabel",{Name="Halo",AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.55),BackgroundTransparency=1,Image=Ext.iconId("mm2_esp_glow") or "",ImageTransparency=0.7,Parent=view})
+		local name=mx.label(view,"",mx.f3); mx.put(name,14,10,170,24)
 		local hint=mx.label(view,"Prévia",mx.f1,C.Sub,F.Semi,Enum.TextXAlignment.Right)
-		hint.AnchorPoint=Vector2.new(1,0); hint.Position=UDim2.new(1,-15,0,13); hint.Size=UDim2.fromOffset(90,20)
-		local center=make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.54),Size=UDim2.fromOffset(150,214),BackgroundTransparency=1,Parent=view})
+		hint.AnchorPoint=Vector2.new(1,0); hint.Position=UDim2.new(1,-14,0,12); hint.Size=UDim2.fromOffset(90,20)
+		local center=make("Frame",{Name="Figure",AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,14),Size=UDim2.fromOffset(192,240),BackgroundTransparency=1,Parent=view})
 		local zoom=make("UIScale",{Parent=center})
-		local GRAY=rgb(120,102,119)
-		local lines,fills,shapes={},{},{}
-		local function shape(parent,x,y,w,h,r)
-			local back=make("Frame",{Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h),BackgroundColor3=GRAY,BorderSizePixel=0,Parent=parent},{make("UICorner",{CornerRadius=UDim.new(0,r)})})
-			lines[#lines+1]=make("UIStroke",{Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Parent=back})
-			fills[#fills+1]=back
-			fills[#fills+1]=make("Frame",{Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h),BackgroundColor3=GRAY,BorderSizePixel=0,ZIndex=2,Parent=parent},{make("UICorner",{CornerRadius=UDim.new(0,r)})})
+		local GRAY=C.Sub:Lerp(C.Surface2,0.45)
+		local art=Ext.iconId("mm2_esp_art")
+		local outline,figure
+		if art then
+			local function layer(z,y)
+				return make("ImageLabel",{Name=z==1 and "Outline" or "Body",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Image=art,ImageRectSize=Vector2.new(256,320),ImageRectOffset=Vector2.new(0,y),ScaleType=Enum.ScaleType.Fit,ZIndex=z,Parent=center})
+			end
+			outline,figure=layer(1,320),layer(2,0)
+			mx.shade(figure,0.26)
+			esp.seams=make("Frame",{Name="Seams",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,ZIndex=3,Parent=center})
+			for _,q in ipairs({{54.5,65,2,76},{135.5,65,2,76},{95,146,2,76},{58,142.5,76,2}}) do
+				make("Frame",{Position=UDim2.fromOffset(q[1],q[2]),Size=UDim2.fromOffset(q[3],q[4]),BackgroundColor3=C.Bg,BackgroundTransparency=0.72,BorderSizePixel=0,ZIndex=3,Parent=esp.seams},{corner("full")})
+			end
 		end
-		for i=1,3 do shapes[i]=make("Frame",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Visible=i==1,Parent=center}) end
-		for _,part in ipairs({{53,0,44,44,15},{39,48,72,80,8},{3,48,34,80,10},{113,48,34,80,10},{39,130,35,82,9},{76,130,35,82,9}}) do shape(shapes[1],table.unpack(part)) end
-		-- A pistola e o icone que a aba Combat ja usa; as copias em volta fazem o contorno.
-		local gun={}
-		for n=0,8 do
-			local at=n*math.pi/4
-			local holder=make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=n==8 and UDim2.fromScale(0.5,0.5) or UDim2.new(0.5,math.cos(at)*3.5,0.5,math.sin(at)*3.5),Size=UDim2.fromOffset(130,130),BackgroundTransparency=1,ZIndex=n==8 and 2 or 1,Parent=shapes[2]})
-			local image=Ext.icon(holder,"revolver",130,GRAY)
-			if image and image:IsA("ImageLabel") then gun[n]=image end
-		end
-		shape(shapes[3],15,47,120,120,60)
-		local ring=make("UIStroke",{Thickness=5,Transparency=0.35,Color=C.White,ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Parent=make("Frame",{Position=UDim2.fromOffset(32,64),Size=UDim2.fromOffset(86,86),BackgroundTransparency=1,ZIndex=3,Parent=shapes[3]},{corner("full")})})
+		local plain=not art and mx.icon(center,"eye",120,GRAY)
 		local controls={}
 		for n,spec in ipairs({{"Highlight","fillOpacity","fillEnabled"},{"Outline","outlineOpacity","outlineEnabled"}}) do
-			local slider,holder=mx.slider(stage,{name="MM2Esp"..spec[1],label=spec[1],unit="%",min=0,max=100,step=1,value=0,scroller=body,visibilityRoot=panel,onChange=function(v)
+			local slider,holder=mx.slider(stage,{name="MM2Esp"..spec[1],label="",textSize=1,unit="%",min=0,max=100,step=1,value=0,scroller=body,visibilityRoot=panel,onChange=function(v)
 				esp.rows[esp.pick].cfg[spec[2]]=v; esp.commit()
 			end},A)
-			controls[n]={slider=slider,holder=holder,value=spec[2],on=spec[3]}
+			-- Nome e valor ficam fora da barra: nunca encostam no preenchimento.
+			local bar=holder:FindFirstChildOfClass("Frame")
+			local hit=bar:FindFirstChildOfClass("TextButton")
+			local rail=hit:FindFirstChildOfClass("Frame")
+			local fill,knob
+			for _,part in ipairs(rail:GetChildren()) do
+				if part:IsA("Frame") then if part.ZIndex==2 then knob=part else fill=part end end
+			end
+			local caption
+			for _,part in ipairs(hit:GetChildren()) do
+				if part:IsA("TextLabel") then
+					if part.TextXAlignment==Enum.TextXAlignment.Right then caption=part else part.Visible=false end
+				end
+			end
+			local wordW,valueW=touch and 82 or 66,touch and 58 or 44
+			bar.Position=UDim2.fromOffset(wordW,0); bar.Size=UDim2.new(1,-wordW-valueW,1,0)
+			rail.Size=UDim2.new(1,0,0,touch and 26 or 20)
+			knob.BackgroundTransparency=1
+			local grip=make("Frame",{Name="Grip",AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-5,0.5,0),Size=UDim2.new(0,3,0.5,0),BackgroundColor3=C.White,BackgroundTransparency=0.1,BorderSizePixel=0,Parent=fill},{corner("full")})
+			mx.edge(rail,false,1.2)
+			local word=mx.label(holder,spec[1],mx.f2,C.Text,F.Semi)
+			word.Position=UDim2.fromOffset(3,0); word.Size=UDim2.new(0,wordW-9,1,0)
+			caption.Parent=holder
+			caption.AnchorPoint=Vector2.new(1,0); caption.Position=UDim2.new(1,-3,0,0); caption.Size=UDim2.new(0,valueW-7,1,0)
+			local limit=caption:FindFirstChildOfClass("UITextSizeConstraint")
+			local size=word:FindFirstChildOfClass("UITextSizeConstraint").MaxTextSize
+			if limit then limit.MaxTextSize=size; limit.MinTextSize=10 end
+			caption.TextSize=size
+			controls[n]={slider=slider,holder=holder,word=word,grip=grip,tone=fill:FindFirstChildOfClass("UIGradient"),value=spec[2],on=spec[3]}
 		end
 		local shown
 		function esp.paint()
 			for _,item in ipairs(esp.rows) do item.paint() end
 			local item=esp.rows[esp.pick]
 			local cfg,role=item.cfg,item.role
-			local kind=item.def.key=="gun" and 2 or item.def.key=="coin" and 3 or 1
 			local fresh=shown~=esp.pick
+			local tone=GRAY:Lerp(role,cfg.fillEnabled and cfg.fillOpacity/100 or 0)
+			local clear=cfg.outlineEnabled and 1-cfg.outlineOpacity/100 or 1
 			if fresh then
 				shown=esp.pick
 				name.Text=item.def.title:sub(5)
-				for i,holder in ipairs(shapes) do holder.Visible=i==kind end
-				for _,line in ipairs(lines) do line.Color=role end
-				ring.Color=role:Lerp(C.White,0.35)
+				halo.ImageColor3=role
+				if art then
+					local x=item.def.key=="gun" and 256 or item.def.key=="coin" and 512 or 0
+					figure.ImageRectOffset=Vector2.new(x,0); outline.ImageRectOffset=Vector2.new(x,320)
+					outline.ImageColor3=role
+					esp.seams.Visible=x==0
+				end
+				for _,control in ipairs(controls) do control.tone.Color=ColorSequence.new(role:Lerp(C.Surface2,0.55),role); control.grip.BackgroundColor3=item.grip end
 				if not (Prefs.reduceMotion or G.performanceReduceMotion) and panel.Visible and esp.fit then
-					zoom.Scale=esp.fit*0.94; tween(zoom,0.26,{Scale=esp.fit},EASE.Back)
+					zoom.Scale=esp.fit*0.94; tween(zoom,0.24,{Scale=esp.fit},EASE.Quad)
 				end
 			end
-			local glow=cfg.outlineEnabled and 1-cfg.outlineOpacity/100 or 1
-			local tone=GRAY:Lerp(role,cfg.fillEnabled and cfg.fillOpacity/100 or 0)
-			for _,line in ipairs(lines) do line.Transparency=glow end
-			for _,part in ipairs(fills) do part.BackgroundColor3=tone end
-			for n,image in pairs(gun) do
-				image.ImageColor3=n==8 and tone or role
-				if n~=8 then image.ImageTransparency=glow end
-			end
+			if art then
+				Ext.avatarVisualTween(figure,0.12,{ImageColor3=tone})
+				Ext.avatarVisualTween(outline,0.12,{ImageTransparency=clear})
+			elseif plain then plain(tone) end
 			for _,control in ipairs(controls) do
 				if fresh or control.slider.value~=cfg[control.value] then control.slider.Set(cfg[control.value],true) end
-				if control.active~=cfg[control.on] then control.active=cfg[control.on]; control.slider.SetActive(control.active) end
+				if control.active~=cfg[control.on] then
+					control.active=cfg[control.on]; control.slider.SetActive(control.active)
+					Ext.avatarVisualTween(control.word,0.18,{TextColor3=control.active and C.Text or C.Sub})
+				end
 			end
 		end
 		function esp.commit()
@@ -38007,28 +38741,34 @@ G.onFirstVisit("murder", function()
 			local wide=w>=620
 			local left=wide and math.floor((w-gap)*0.56) or w
 			local rowH=wide and math.max(touch and 52 or 48,(h-5*gap)/6) or 58
-			local chipW=math.clamp((left-(touch and 190 or 172))/2,40,touch and 138 or 118)
+			local chipW=math.clamp((left-(touch and 190 or 172))/2,40,touch and 126 or 112)
+			local chipH=math.min(mx.ctl,rowH-12)
 			for i,item in ipairs(esp.rows) do
 				mx.put(item.row,0,(i-1)*(rowH+gap),left,rowH)
-				local chipH=math.min(mx.ctl,rowH-12)
 				for n,chip in ipairs(item.chips) do
-					mx.put(chip.button,left-11-(3-n)*chipW-(2-n)*6,(rowH-chipH)/2,chipW,chipH)
-					local small=chipW<88
+					mx.put(chip.button,left-12-(3-n)*chipW-(2-n)*6,(rowH-chipH)/2,chipW,chipH)
+					local full=18+6+chip.wide
+					local small=chipW<full+8
+					local x=small and (chipW-18)/2 or (chipW-full)/2
 					chip.word.Visible=not small
-					chip.holder.Position=small and UDim2.new(0.5,-9,0.5,0) or UDim2.new(0,touch and 12 or 10,0.5,0)
+					chip.holder.Position=UDim2.new(0,math.floor(x+0.5),0.5,0)
+					mx.put(chip.word,x+24,0,chipW-x-26,chipH)
 				end
-				mx.put(item.title,item.left,(rowH-26)/2,math.max(20,left-item.left-2*chipW-26),26)
+				mx.put(item.title,item.left,(rowH-26)/2,math.max(20,left-item.left-2*chipW-28),26)
 			end
 			local rowsH=6*rowH+5*gap
 			local stageW=wide and w-left-gap or w
 			local stageH=wide and rowsH or 340
 			mx.put(stage,wide and left+gap or 0,wide and 0 or rowsH+gap,stageW,stageH)
 			local pad=11
-			local viewH=stageH-2*pad-2*(mx.ctl+gap)
+			local barH=touch and 40 or 32
+			local viewH=stageH-pad-6-2*barH-7
 			mx.put(view,pad,pad,stageW-2*pad,viewH)
-			esp.fit=math.clamp((viewH-54)/214,0.35,1.25)
+			esp.fit=math.clamp(math.min((viewH-46)/240,(stageW-2*pad-30)/192),0.35,1.3)
 			zoom.Scale=esp.fit
-			for n,control in ipairs(controls) do mx.put(control.holder,pad,pad+viewH+gap+(n-1)*(mx.ctl+gap),stageW-2*pad,mx.ctl) end
+			local reach=math.floor(viewH*1.15)
+			halo.Size=UDim2.fromOffset(reach,reach)
+			for n,control in ipairs(controls) do mx.put(control.holder,pad,pad+viewH+7+(n-1)*barH,stageW-2*pad,barH) end
 			return wide and rowsH or rowsH+gap+stageH
 		end
 		esp.paint()
@@ -38050,11 +38790,13 @@ G.onFirstVisit("murder", function()
 		syncSheriffButton()
 		if not touch then
 			local capturing=false
-			local bind=make("TextButton",{Name="ShootMurderBind",Text="",Font=F.Semi,TextSize=mx.f1,TextColor3=C.Text,BackgroundColor3=C.Surface2,AutoButtonColor=false,BorderSizePixel=0,Parent=sheriffPanel},{corner(8)})
+			local bind=make("TextButton",{Name="ShootMurderBind",Text="",Font=F.Semi,TextSize=mx.f1,TextColor3=C.Text,BackgroundColor3=C.Surface2,AutoButtonColor=false,BorderSizePixel=0,Parent=sheriffPanel},{corner(10)})
+			mx.edge(bind,false,1); mx.shade(bind,0.12)
 			Ext.avatarFeedback(bind,A,true)
 			combat.bind=bind
 			local function paintBind()
 				bind.Text=T(capturing and "Aperte a tecla..." or sheriffState.shootBind and "Tecla: " or "Definir tecla")..(not capturing and sheriffState.shootBind or "")
+				bind.TextColor3=capturing and A or C.Text
 			end
 			bind.Activated:Connect(function() capturing=not capturing; paintBind(); if capturing then pcall(toast,"Esc cancela · Backspace limpa a tecla.",A) end end)
 			track(sheriffPanel:GetPropertyChangedSignal("Visible"):Connect(function() if not sheriffPanel.Visible then capturing=false; paintBind() end end))
@@ -38354,7 +39096,7 @@ G.onFirstVisit("murder", function()
 		return enableDirectInput()
 	end
 	do
-		combat.silent=mx.toggle(sheriffPanel,{name="MM2SheriffSilentAim",title="Silent Aim",desc="O tiro vai no Murder.",icon="mm2_silent_aim_approved",accent=A,on=sheriffState.silentAim==true,onChange=function(v)
+		combat.silent=mx.toggle(sheriffPanel,{name="MM2SheriffSilentAim",title="Silent Aim",desc="Acerta o Murder.",icon="mm2_silent_aim_approved",accent=A,on=sheriffState.silentAim==true,onChange=function(v)
 			if v then silentHook.warnedSignature=false end
 			if v and not installSilentHook("gun") then
 				v=false
@@ -38440,88 +39182,234 @@ G.onFirstVisit("murder", function()
 			shotUtil.syncSilentCache()
 		end)
 		do
-			local card=mx.card(sheriffPanel,"MM2Prediction",A)
-			local title=mx.label(card,"Previsão",mx.f3)
-			local switch=Switch(card,A,false,true)
-			local stage=make("Frame",{Name="MM2AimStage",BackgroundColor3=mx.low(),BorderSizePixel=0,ClipsDescendants=true,Parent=card},{corner(12)})
-			local note=mx.label(stage,"",mx.f1,C.Sub,F.Semi)
-			note.Position=UDim2.fromOffset(13,9); note.Size=UDim2.new(1,-26,0,18)
-			local floor=make("Frame",{AnchorPoint=Vector2.new(0,0),Position=UDim2.new(0.06,0,0.8,0),Size=UDim2.new(0.88,0,0,2),BackgroundColor3=C.Stroke,BorderSizePixel=0,Parent=stage},{corner("full")})
-			for i=0,8 do make("Frame",{Position=UDim2.new(i/8,-1,0,7),Size=UDim2.fromOffset(2,6),BackgroundColor3=C.Stroke,BorderSizePixel=0,Parent=floor}) end
-			local runner=make("Frame",{AnchorPoint=Vector2.new(0.5,1),Position=UDim2.fromScale(0.26,0.78),Size=UDim2.fromOffset(70,70),BackgroundTransparency=1,Parent=stage})
-			mx.icon(runner,"motionRun",70,C.Dim)
-			local trail=make("Frame",{AnchorPoint=Vector2.new(0,0.5),BackgroundColor3=A,BorderSizePixel=0,Size=UDim2.fromOffset(0,3),Parent=stage},{corner("full")})
-			local reticle=make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.26,0,0.78,-38),Size=UDim2.fromOffset(54,54),BackgroundTransparency=1,ZIndex=2,Parent=stage})
-			local tintReticle=mx.icon(reticle,"mm2_silent_aim_approved",54,C.Text)
-			local specs={{"Amount","Força",0,200,"%"},{"Ping","Ping",0,200,"%"},{"Extra","Latência",-100,250," ms"},{"Vertical","Vertical",0,200,"%"},{"Own","Movimento",0,100,"%"}}
-			local sliders={}
-			-- Exemplo do desenho: alvo a 16 studs/s com 80 ms de ping, na mesma conta da previsao.
-			local function draw()
-				local weapon=combat.weapons[combat.pick]
-				local function read(name) return sheriffState[weapon.prefix.."Prediction"..name] end
-				local on=sheriffState[weapon.prefix.."Prediction"]==true and read("Amount")>0
-				local lead=on and 16*math.clamp((0.08*read("Ping")/100+read("Extra")/1000+1/120)*read("Amount")/100,0,0.4) or 0
-				local x=0.26+lead/6.4*0.6
-				reticle.Position=UDim2.new(x,0,0.78,-38)
-				trail.Position=UDim2.new(0.26,0,0.78,-38); trail.Size=UDim2.new(x-0.26,0,0,3); trail.Visible=lead>0.2
-				tintReticle(on and A or C.Text)
-				local amount=string.format("%.1f",lead)
-				if Prefs.lang~="en" then amount=amount:gsub("%.",",") end
-				note.Text=on and T("Exemplo com 80 ms: mira").." "..amount.." "..T("studs à frente") or T("Mira direto no alvo")
-			end
-			local function refresh()
-				local weapon=combat.weapons[combat.pick]
-				local on=sheriffState[weapon.prefix.."Prediction"]==true
-				switch.Set(on,true)
-				for i,spec in ipairs(specs) do
-					sliders[i].slider.Set(sheriffState[weapon.prefix.."Prediction"..spec[1]],true)
-					sliders[i].slider.SetActive(on)
+			local function buildPrediction()
+				local card,light=mx.card(sheriffPanel,"MM2Prediction",A)
+				local side=touch and 36 or 34
+				local tile=make("Frame",{Name="Icon",BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=card},{corner(11)})
+				local tintTile=mx.icon(tile,"aim_prediction",side-8,A)
+				local title=mx.label(card,"Previsão",mx.f3)
+				local desc=mx.label(card,"Mira onde o alvo vai estar.",mx.f1,C.Sub,F.Reg)
+				local switch=Switch(card,A,false,true)
+				local stage=make("Frame",{Name="MM2AimStage",BackgroundColor3=mx.low(),BorderSizePixel=0,ClipsDescendants=true,Parent=card},{corner(13)})
+				mx.edge(stage,false,1)
+				make("UIGradient",{Rotation=90,Color=ColorSequence.new(Color3.new(0.74,0.72,0.74),C.White),Parent=stage})
+
+				-- Palco: claridade no horizonte e piso em perspectiva; so muda no redimensionamento.
+				local glow=make("Frame",{Name="Glow",BackgroundColor3=A,BorderSizePixel=0,Parent=stage},{make("UIGradient",{Rotation=90,Transparency=NumberSequence.new({NSK(0,1),NSK(0.5,0.84),NSK(1,1)})})})
+				local lineColor=C.Stroke:Lerp(A,0.25)
+				local rows,rays={},{}
+				for i=1,5 do
+					rows[i]=make("Frame",{Name="Row",BackgroundColor3=lineColor,BorderSizePixel=0,Parent=stage},{make("UIGradient",{Transparency=NumberSequence.new({NSK(0,1),NSK(0.2,0.45),NSK(0.8,0.45),NSK(1,1)})})})
 				end
-				if combat.bind then combat.bind.Visible=combat.pick==1 end
-				draw()
-			end
-			for i,spec in ipairs(specs) do
-				local slider,holder=mx.slider(card,{name="MM2Prediction"..spec[1],label=spec[2],unit=spec[5],min=spec[3],max=spec[4],step=5,value=sheriffState["shootPrediction"..spec[1]],scroller=body,visibilityRoot=sheriffPanel,onChange=function(v)
-					local weapon=combat.weapons[combat.pick]
-					sheriffState[weapon.prefix.."Prediction"..spec[1]]=v
-					weapon.sync(); draw()
+				for i=1,11 do
+					rays[i]=make("Frame",{Name="Ray",BackgroundTransparency=0.45,AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=lineColor,BorderSizePixel=0,Parent=stage},{make("UIGradient",{Rotation=90,Transparency=NumberSequence.new({NSK(0,0.85),NSK(0.45,0.5),NSK(1,1)})})})
+				end
+
+				local figure=touch and 50 or 76
+				local ringSize=figure+(touch and 20 or 26)
+				local function runner(name,color,z)
+					local frame=make("Frame",{Name=name,AnchorPoint=Vector2.new(0.5,1),Size=UDim2.fromOffset(figure,figure),BackgroundTransparency=1,ZIndex=z,Parent=stage})
+					return frame,mx.icon(frame,"motionRun",figure,color)
+				end
+				local trail=make("Frame",{Name="Trail",AnchorPoint=Vector2.new(0,0.5),BackgroundColor3=A,BorderSizePixel=0,ZIndex=2,Parent=stage},{corner("full"),make("UIGradient",{Transparency=NumberSequence.new(0.8,0)})})
+				local targetMark=make("Frame",{Name="TargetMark",AnchorPoint=Vector2.new(0.5,0.5),Size=UDim2.fromOffset(34,4),BackgroundColor3=C.Dim,BorderSizePixel=0,ZIndex=2,Parent=stage},{corner("full")})
+				local target,tintTarget=runner("Target",C.Sub,3)
+				local ghost=runner("Ghost",A,4)
+				local ring=make("Frame",{Name="Reticle",AnchorPoint=Vector2.new(0.5,0.5),Size=UDim2.fromOffset(ringSize,ringSize),BackgroundColor3=A,BackgroundTransparency=1,ZIndex=5,Parent=stage},{corner("full")})
+				local ringLine=make("UIStroke",{Thickness=2,Color=C.Dim,Parent=ring})
+				local ticks={}
+				for i,spot in ipairs({{0.5,0},{1,0.5},{0.5,1},{0,0.5}}) do
+					ticks[i]=make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(spot[1],spot[2]),Size=i%2==1 and UDim2.fromOffset(3,13) or UDim2.fromOffset(13,3),BackgroundColor3=C.Dim,BorderSizePixel=0,ZIndex=5,Parent=ring},{corner("full")})
+				end
+				local function caption(value,color)
+					local label=mx.label(stage,value,mx.f1,color,F.Semi,Enum.TextXAlignment.Center)
+					label.AnchorPoint=Vector2.new(0.5,0); label.Size=UDim2.fromOffset(60,mx.f1+4); label.ZIndex=4
+					return label
+				end
+				local targetText,aimText=caption("Alvo",C.Sub),caption("Mira",A)
+
+				local weaponIcons={}
+				for i,name in ipairs({"mm2_shoot_murder_approved","mm2_silent_aim_approved","mm2_silent_knife_approved"}) do
+					local frame=make("Frame",{Name="Weapon",Position=UDim2.fromOffset(12,12),Size=UDim2.fromOffset(30,30),BackgroundTransparency=1,ZIndex=4,Parent=stage})
+					weaponIcons[i]={frame=frame,tint=mx.icon(frame,name,28,C.Dim)}
+				end
+				local value=mx.label(stage,"",mx.f3)
+				value.Position=UDim2.fromOffset(50,9); value.Size=UDim2.new(1,-62,0,mx.f3+4); value.ZIndex=4
+				local note=mx.label(stage,"",mx.f1,C.Sub,F.Reg)
+				note.Position=UDim2.fromOffset(50,mx.f3+13); note.Size=UDim2.new(1,-62,0,mx.f1+4); note.ZIndex=4
+
+				local specs={{"Amount","Força",0,200,"%"},{"Ping","Ping",0,200,"%"},{"Extra","Latência",-100,250," ms"},{"Vertical","Vertical",0,200,"%"},{"Own","Movimento",0,100,"%"}}
+				local sliders={}
+				local stageW,stageH=0,0
+				local function current() return combat.weapons[combat.pick] end
+				-- Exemplo do desenho: alvo a 16 studs/s, 80 ms de ping e voce correndo para o mesmo lado, na mesma
+				-- conta da previsao. A distancia na tela cresce menos que o valor; a altura so ilustra o Vertical.
+				local function draw(moving)
+					if stageW<=0 then return end
+					local prefix=current().prefix.."Prediction"
+					local function read(name) return sheriffState[prefix..name] end
+					local enabled=sheriffState[prefix]==true
+					local force=read("Amount")/100
+					local lead=0
+					if enabled and force>0 then
+						lead=16*(math.clamp((0.08*read("Ping")/100+read("Extra")/1000+1/120)*force,0,0.4)-math.clamp(0.04*force,0,0.2)*read("Own")/100)
+					end
+					local ahead=lead>=0.05
+					local k=ahead and math.min(1,lead/6.4)^0.6 or 0
+					local feet=math.floor(math.min(stageH-mx.f1-28,stageH*0.76))
+					local from=enabled and math.floor(math.max(ringSize/2+14,stageW*0.2)) or math.floor(stageW/2)
+					local to=from+(stageW-ringSize/2-16-from)*k
+					local rise=ahead and math.min(1,k*read("Vertical")/100)*(touch and 9 or 22) or 0
+					local start=from+figure*0.5+4
+					local length=to-ringSize/2-10-start
+					local time=moving and 0.2 or 0
+					local function go(inst,props)
+						Ext.avatarVisualTween(inst,time,props)
+					end
+					go(target,{Position=UDim2.fromOffset(from,feet)})
+					go(targetMark,{Position=UDim2.fromOffset(from,feet+4)})
+					go(ghost,{Position=UDim2.fromOffset(to,feet-rise)})
+					go(ring,{Position=UDim2.fromOffset(to,feet-rise-figure/2)})
+					go(trail,{Position=UDim2.fromOffset(start,feet-figure/2),Size=UDim2.fromOffset(math.max(1,length),3)})
+					go(targetText,{Position=UDim2.fromOffset(from,feet+20)})
+					go(aimText,{Position=UDim2.fromOffset(to,feet+20)})
+					local apart=ahead and to-from>=46
+					ghost.Visible,aimText.Visible,trail.Visible=ahead,ahead,ahead and length>=18
+					target.Visible=not ahead or to-from>=figure*0.55
+					targetMark.Visible,targetText.Visible=apart,apart
+					local color=enabled and A or C.Dim
+					Ext.avatarVisualTween(ringLine,0.18,{Color=color})
+					for _,tick in ipairs(ticks) do Ext.avatarVisualTween(tick,0.18,{BackgroundColor3=color}) end
+					tintTarget(ahead and C.Dim or C.Sub)
+					for i,icon in ipairs(weaponIcons) do
+						icon.frame.Visible=i==combat.pick
+						icon.tint(color)
+					end
+					local amount=string.format("%.1f",lead)
+					if Prefs.lang~="en" then amount=amount:gsub("%.",",") end
+					value.Text=ahead and amount.." "..T("studs à frente") or T("Mira direto no alvo")
+					note.Text=T(enabled and "Exemplo com 80 ms de ping" or "Previsão desligada")
+				end
+
+				-- Barra: sem o risco branco; preenchido com ponta acesa, vazio de verdade no minimo.
+				local function dress(entry,minimum)
+					local hit=entry.holder:FindFirstChildWhichIsA("TextButton",true)
+					local rail=hit and hit:FindFirstChildOfClass("Frame")
+					local parts={}
+					for _,child in ipairs(rail and rail:GetChildren() or {}) do if child:IsA("Frame") then table.insert(parts,child) end end
+					local fill,knob=parts[1],parts[2]
+					if not (fill and knob) then entry.paint=function() end; return end
+					knob.BackgroundTransparency=1
+					mx.edge(rail,false,1)
+					local line=make("UIStroke",{Thickness=1.5,Color=A,Transparency=1,Parent=fill},{make("UIGradient",{Transparency=NumberSequence.new({NSK(0,1),NSK(0.35,0.8),NSK(1,0)})})})
+					local name=hit:FindFirstChildOfClass("TextLabel")
+					function entry.paint(v,on)
+						fill.Visible=v>minimum
+						Ext.avatarVisualTween(fill,0.2,{BackgroundTransparency=on and 0 or 0.55})
+						Ext.avatarVisualTween(line,0.2,{Transparency=on and 0 or 0.8})
+						if name then Ext.avatarVisualTween(name,0.2,{TextColor3=on and C.Text or C.Sub}) end
+					end
+				end
+
+				local function refresh(moving)
+					local prefix=current().prefix.."Prediction"
+					local on=sheriffState[prefix]==true
+					switch.Set(on,true)
+					light(on)
+					Ext.avatarVisualTween(tile,0.18,{BackgroundColor3=on and A or C.Surface2})
+					tintTile(on and C.Ink or A)
+					for i,spec in ipairs(specs) do
+						local v=sheriffState[prefix..spec[1]]
+						sliders[i].slider.Set(v,true)
+						sliders[i].slider.SetActive(on)
+						sliders[i].paint(v,on)
+					end
+					if combat.bind then combat.bind.Visible=combat.pick==1 end
+					draw(moving)
+				end
+				for i,spec in ipairs(specs) do
+					local entry={}
+					entry.slider,entry.holder=mx.slider(card,{name="MM2Prediction"..spec[1],label=spec[2],unit=spec[5],min=spec[3],max=spec[4],step=5,value=sheriffState["shootPrediction"..spec[1]],scroller=body,visibilityRoot=sheriffPanel,onChange=function(v)
+						local weapon=current()
+						sheriffState[weapon.prefix.."Prediction"..spec[1]]=v
+						entry.paint(v,sheriffState[weapon.prefix.."Prediction"]==true)
+						weapon.sync(); draw()
+						if scheduleSave then scheduleSave() end
+					end},A)
+					dress(entry,spec[3])
+					sliders[i]=entry
+				end
+				mx.press(switch)
+				switch.onChange=function(v)
+					local weapon=current()
+					sheriffState[weapon.prefix.."Prediction"]=v==true
+					weapon.sync(); refresh(true)
 					if scheduleSave then scheduleSave() end
-				end},A)
-				sliders[i]={slider=slider,holder=holder}
+				end
+				local selector=mx.segmented(card,{"Shoot","Silent Aim","Knife"},1,A,function(i)
+					for _,entry in ipairs(sliders) do entry.slider.Cancel() end
+					combat.pick=i; refresh(true)
+				end)
+				selector.frame.Name="MM2PredictionWeapon"
+				if combat.bind then combat.bind.Parent=card end
+				refresh()
+
+				local function scenery(w,h)
+					local top,bottom=math.floor(h*0.46),h-3
+					mx.put(glow,0,h*0.2,w,h*0.52)
+					for i,row in ipairs(rows) do mx.put(row,0,top+(bottom-top)*({0,0.13,0.31,0.56,0.88})[i],w,1) end
+					local middle,step=(#rays+1)/2,w/6
+					for i,ray in ipairs(rays) do
+						-- Cada raio vai do horizonte ate a base ou ate a lateral, o que vier antes.
+						local offset=(i-middle)*step
+						local x1,dx=w/2+offset*0.42,offset*0.58
+						local part=1
+						if x1+dx>w then part=(w-x1)/dx elseif x1+dx<0 then part=-x1/dx end
+						local dy=(bottom-top)*part
+						dx*=part
+						ray.Position=UDim2.fromOffset(x1+dx/2,top+dy/2)
+						ray.Size=UDim2.fromOffset(1,math.sqrt(dx*dx+dy*dy))
+						ray.Rotation=-math.deg(math.atan2(dx,dy))
+					end
+				end
+				function combat.place(x,y,w,h)
+					local pad,gap,headH=12,mx.gap,40
+					local wide=w>=560
+					-- No PC o cabecalho cobre as duas colunas; no celular os sliders usam a altura toda.
+					local across=wide and not touch
+					local left=wide and math.floor((w-2*pad-12)*0.5) or w-2*pad
+					local headW=across and w-2*pad or left
+					mx.put(card,x,y,w,h)
+					mx.put(tile,pad,pad+(headH-side)/2,side,side)
+					switch.frame.Position=UDim2.fromOffset(pad+headW,pad+headH/2)
+					local bindW=combat.bind and 132 or 0
+					if combat.bind then mx.put(combat.bind,pad+headW-46-10-bindW,pad+(headH-mx.ctl)/2,bindW,mx.ctl) end
+					local textW=headW-side-10-(touch and 52 or 46)-14-(bindW>0 and bindW+10 or 0)
+					mx.put(title,pad+side+10,pad+(headH-mx.f3-mx.f1-10)/2,textW,mx.f3+5)
+					mx.put(desc,pad+side+10,pad+(headH-mx.f3-mx.f1-10)/2+mx.f3+6,textW,mx.f1+4)
+					local top=pad+headH+gap
+					stageH=wide and h-top-pad-gap-mx.ctl or 176
+					stageW=left
+					mx.put(stage,pad,top,left,stageH)
+					-- Palco baixo: o exemplo vai para a direita, na linha do valor.
+					local low=stageH<200
+					value.Position,value.Size=UDim2.fromOffset(low and 46 or 50,9),low and UDim2.new(0.5,-46,0,mx.f3+4) or UDim2.new(1,-62,0,mx.f3+4)
+					note.Position,note.Size=low and UDim2.new(0.5,0,0,10) or UDim2.fromOffset(50,mx.f3+13),low and UDim2.new(0.5,-13,0,mx.f3+2) or UDim2.new(1,-62,0,mx.f1+4)
+					note.TextXAlignment=low and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left
+					for _,icon in ipairs(weaponIcons) do icon.frame.Position=UDim2.fromOffset(low and 10 or 12,low and 5 or 12) end
+					scenery(stageW,stageH)
+					mx.put(selector.frame,pad,top+stageH+gap,left,mx.ctl)
+					local sx=wide and pad+left+12 or pad
+					local sy=across and top or wide and pad or top+stageH+2*gap+mx.ctl
+					local room=h-pad-sy
+					local each=wide and math.clamp((room-4*gap)/5,34,50) or mx.ctl
+					local step=wide and (room-each)/4 or each+gap
+					for i,entry in ipairs(sliders) do mx.put(entry.holder,sx,sy+(i-1)*step,wide and w-sx-pad or left,each) end
+					draw()
+					return wide and h or sy+5*each+4*gap+pad
+				end
 			end
-			mx.press(switch)
-			switch.onChange=function(v)
-				local weapon=combat.weapons[combat.pick]
-				sheriffState[weapon.prefix.."Prediction"]=v==true
-				weapon.sync(); refresh()
-				if scheduleSave then scheduleSave() end
-			end
-			local selector=mx.segmented(card,{"Shoot","Silent Aim","Knife"},1,A,function(i)
-				for _,entry in ipairs(sliders) do entry.slider.Cancel() end
-				combat.pick=i; refresh()
-			end)
-			selector.frame.Name="MM2PredictionWeapon"
-			if combat.bind then combat.bind.Parent=card end
-			refresh()
-			function combat.place(x,y,w,h)
-				local pad,gap=12,mx.gap
-				local wide=w>=560
-				local left=wide and math.floor((w-2*pad-12)*0.51) or w-2*pad
-				local headH=touch and 34 or 30
-				mx.put(card,x,y,w,h)
-				mx.put(title,pad+2,pad-3,left-190,headH)
-				switch.frame.Position=UDim2.fromOffset(pad+left,pad-3+headH/2)
-				if combat.bind then mx.put(combat.bind,pad+left-46-8-112,pad-1,112,headH-4) end
-				local inner=h-2*pad
-				local stageH=wide and inner-headH-2*gap-mx.ctl+3 or 150
-				mx.put(stage,pad,pad+headH+gap-3,left,stageH)
-				mx.put(selector.frame,pad,pad+headH+2*gap-3+stageH,left,mx.ctl)
-				local sx,sy=wide and pad+left+12 or pad,wide and pad or pad+headH+3*gap+stageH+mx.ctl
-				local each=wide and math.min(touch and 66 or 64,(inner-4*gap)/5) or mx.ctl
-				local step=wide and (inner-each)/4 or each+gap
-				for i,entry in ipairs(sliders) do mx.put(entry.holder,sx,sy+(i-1)*step,wide and w-sx-pad or left,each) end
-				return wide and h or sy+5*each+4*gap+pad
-			end
+			buildPrediction()
 		end
 
 		sheriffState.farmSpeed=clampSpeed(sheriffState.farmSpeed)
@@ -40395,7 +41283,9 @@ G.onFirstVisit("murder", function()
 			local hero,light=mx.card(farmPanel,"MM2SheriffautoFarm",A,false)
 			local power=Switch(hero,A,false,true)
 			power.frame.AnchorPoint=Vector2.new(0,0)
-			local title,state=mx.label(hero,"Auto Farm",touch and 19 or 17),mx.label(hero,"Desligado",mx.f1,C.Sub,F.Reg)
+			local title=mx.label(hero,"Auto Farm",touch and 20 or 18,C.Text,F.Heavy)
+			local dot=make("Frame",{Name="Status",AnchorPoint=Vector2.new(0,0.5),Size=UDim2.fromOffset(7,7),BackgroundColor3=C.Dim,BorderSizePixel=0,Parent=hero},{corner("full")})
+			local state=mx.label(hero,"Desligado",mx.f1,C.Sub,F.Reg)
 			local function setFarm(v,init)
 				v=v==true
 				if v and (sheriffState.touchFling or sheriffState.flingMurder or sheriffState.flingSheriff or sheriffState.flingHero or sheriffState.flingAll or sheriffState.flingTarget) then
@@ -40413,19 +41303,49 @@ G.onFirstVisit("murder", function()
 			power.onChange=function(v) setFarm(v) end
 			mx.press(power)
 
-			-- Medidor da bolsa: tracos arredondados em volta do numero.
+			-- Medidor da bolsa. O disco da marca fica parado; duas metades cor de trilho cobrem o que falta e o
+			-- degrade de transparencia delas gira com a contagem. Um disco menor por cima deixa so o anel.
 			local gauge=make("Frame",{Name="Bag",BackgroundTransparency=1,Size=UDim2.fromOffset(100,100),Parent=hero})
 			local gaugeZoom=make("UIScale",{Parent=gauge})
-			local ticks={}
-			for i=1,36 do
-				local at=(i-1)/36*2*math.pi
-				ticks[i]=make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(50+math.sin(at)*44,50-math.cos(at)*44),Rotation=(i-1)*10,Size=UDim2.fromOffset(9,8),BackgroundColor3=C.Surface2:Lerp(C.Stroke,0.4),BorderSizePixel=0,Parent=gauge},{make("UICorner",{CornerRadius=UDim.new(0,3)})})
+			local track0=C.Surface2:Lerp(C.Stroke,0.35)
+			local BAND=9
+			local rail=make("Frame",{Name="Rail",BackgroundColor3=track0,Size=UDim2.fromScale(1,1),BorderSizePixel=0,Parent=gauge},{corner("full")})
+			local brand=make("Frame",{Name="Fill",BackgroundColor3=C.White,Position=UDim2.fromOffset(1,1),Size=UDim2.new(1,-2,1,-2),BorderSizePixel=0,Visible=false,Parent=gauge},{corner("full"),
+				make("UIGradient",{Rotation=90,Color=ColorSequence.new(A,C.Pink)})})
+			local halves={}
+			for i=1,2 do
+				-- A metade esquerda passa 1 px do centro para nao sobrar fresta.
+				local clip=make("Frame",{Name="Half",BackgroundTransparency=1,ClipsDescendants=true,Position=UDim2.fromOffset(i==1 and 50 or -1,-1),Size=UDim2.fromOffset(52,102),ZIndex=2,Visible=false,Parent=gauge})
+				local cover=make("Frame",{BackgroundColor3=track0,Position=UDim2.fromOffset(i==1 and -50 or 1,1),Size=UDim2.fromOffset(100,100),BorderSizePixel=0,Parent=clip},{corner("full")})
+				halves[i]={clip=clip,turn=make("UIGradient",{Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(0.499,1),NumberSequenceKeypoint.new(0.501,0),NumberSequenceKeypoint.new(1,0)}),Parent=cover})}
 			end
-			local bagNow=mx.label(gauge,"--",27,C.Text,F.Heavy,Enum.TextXAlignment.Center); mx.put(bagNow,14,26,72,30)
-			local bagMax=mx.label(gauge,"bolsa",13,C.Sub,F.Semi,Enum.TextXAlignment.Center); mx.put(bagMax,14,55,72,18)
+			local tips={}
+			for i=1,2 do tips[i]=make("Frame",{Name="Tip",AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(50,(BAND+1)/2),Size=UDim2.fromOffset(BAND-1,BAND-1),BackgroundColor3=A,BorderSizePixel=0,ZIndex=3,Visible=false,Parent=gauge},{corner("full")}) end
+			local face=make("Frame",{Name="Face",Position=UDim2.fromOffset(BAND,BAND),Size=UDim2.fromOffset(100-2*BAND,100-2*BAND),BackgroundColor3=C.Side,BorderSizePixel=0,ZIndex=2,Parent=gauge},{corner("full")})
+			mx.shade(face,0.18)
+			local function sweep(degrees)
+				local on,full=degrees>0.5,degrees>=359.5
+				rail.Visible=not full
+				brand.Visible=on
+				halves[1].clip.Visible=on and degrees<180
+				halves[2].clip.Visible=on and not full
+				halves[1].turn.Rotation=degrees
+				halves[2].turn.Enabled=degrees>180 -- abaixo da metade ela cobre tudo
+				halves[2].turn.Rotation=degrees
+				local at,reach=math.rad(degrees),50-(BAND+1)/2
+				tips[1].Visible,tips[2].Visible=on and not full,on and not full
+				tips[2].Position=UDim2.fromOffset(50+math.sin(at)*reach,50-math.cos(at)*reach)
+				tips[2].BackgroundColor3=A:Lerp(C.Pink,(1-math.cos(at))/2)
+			end
+			local needle=make("NumberValue",{Name="Sweep",Value=0,Parent=gauge})
+			track(needle:GetPropertyChangedSignal("Value"):Connect(function() sweep(needle.Value) end))
+			local emptyIcon=make("Frame",{Name="Empty",BackgroundTransparency=1,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(50,42),Size=UDim2.fromOffset(34,34),ZIndex=4,Parent=gauge})
+			local tintEmpty=mx.icon(emptyIcon,function(parent,size,color) return farmIcon(parent,"autoFarm",size,color) end,36,C.Dim)
+			local bagNow=mx.label(gauge,"0",28,C.Text,F.Heavy,Enum.TextXAlignment.Center); mx.put(bagNow,16,25,68,31); bagNow.ZIndex=4
+			local bagMax=mx.label(gauge,"bolsa",13,C.Sub,F.Semi,Enum.TextXAlignment.Center); mx.put(bagMax,18,58,64,17); bagMax.ZIndex=4
 
 			local spec,index=farm.modeSpec()
-			local speed,speedHolder=mx.slider(hero,{name="MM2FarmSpeed",label="Velocidade",unit=touch and "" or " studs/s",min=10,max=26,step=1,value=sheriffState[spec.key],scroller=body,visibilityRoot=farmPanel,onChange=function(v)
+			local speed,speedHolder=mx.slider(hero,{name="MM2FarmSpeed",finish=true,label="Velocidade",unit=touch and "" or " studs/s",min=10,max=26,step=1,value=sheriffState[spec.key],scroller=body,visibilityRoot=farmPanel,onChange=function(v)
 				sheriffState[farm.modeSpec().key]=v
 				if scheduleSave then scheduleSave() end
 			end},A)
@@ -40441,38 +41361,51 @@ G.onFirstVisit("murder", function()
 			end)
 			mode.frame.Name="MM2GridModeSelector"
 			local stats={}
-			for i,name in ipairs({"Última partida","Por hora","Sessão","Tempo ligado"}) do
-				local box=make("Frame",{BackgroundColor3=mx.low(),BorderSizePixel=0,Parent=hero},{corner(11)})
-				stats[i]={box=box,name=mx.label(box,name,touch and 14 or 11,C.Sub,F.Semi),value=mx.label(box,"--",touch and 19 or 17,C.Text,F.Bold)}
+			for i,entry in ipairs({{"Última partida",function(parent,size,color) return farmIcon(parent,"farmGoal",size,color) end},{"Por hora","sbar_fps"},{"Sessão","sbar_coins"},{"Tempo ligado","sbar_time"}}) do
+				local box=make("Frame",{Name="Stat",BackgroundColor3=mx.low(),BorderSizePixel=0,Parent=hero},{corner(11)})
+				mx.edge(box,false,1); mx.shade(box,0.18)
+				local size=touch and 22 or 20
+				local icon=make("Frame",{Name="Icon",AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,touch and 10 or 11,0.5,0),Size=UDim2.fromOffset(size,size),BackgroundTransparency=1,Parent=box})
+				stats[i]={box=box,tint=mx.icon(icon,entry[2],size,C.Dim),name=mx.label(box,entry[1],touch and 13 or 11,C.Sub,F.Semi),value=mx.label(box,"0",touch and 19 or 17,C.Dim,F.Bold)}
 			end
 			local function set(label,value) if label.Text~=value then label.Text=value end end
-			local rateAt,lit
+			-- Quadro sem dado fica apagado; com dado, numero claro e icone no acento.
+			local function stat(i,value,live)
+				local entry=stats[i]
+				set(entry.value,value)
+				if entry.live==live then return end
+				entry.live=live
+				entry.value.TextColor3=live and C.Text or C.Dim
+				entry.tint(live and A or C.Dim)
+			end
+			local rateAt,lastOn
 			function G.paintFarmHero(force)
 				if Destroyed or not farmPanel.Parent or not (force or farmPanel.Visible and page.Visible and G.isOpen) then return end
 				local on=sheriffState.autoFarm==true
-				set(state,T(not on and "Desligado" or farm.awaitNextRound and "Esperando a próxima partida" or "Coletando nesta partida"))
+				set(state,T(not on and "Desligado" or farm.bagFull and "Bolsa cheia" or farm.awaitNextRound and "Esperando a próxima partida" or "Coletando nesta partida"))
+				dot.BackgroundColor3=not on and C.Dim or (farm.bagFull or farm.awaitNextRound) and C.Gold or C.Good
+				if lastOn~=on then lastOn=on; tintEmpty(on and A or C.Dim) end
 				local bag
 				for _,entry in pairs(farm.bag.types) do
 					if not bag or (entry.current or 0)>(bag.current or 0) then bag=entry end
 				end
 				local have,room=bag and tonumber(bag.current),bag and tonumber(bag.capacity)
-				set(bagNow,have and tostring(math.floor(have)) or "--")
-				set(bagMax,room and room>0 and T("de").." "..math.floor(room) or T("bolsa"))
-				local count=have and room and room>0 and math.floor(math.clamp(have/room,0,1)*#ticks+0.5) or 0
-				if lit~=count then
-					lit=count
-					for i,part in ipairs(ticks) do part.BackgroundColor3=i<=count and A:Lerp(C.Pink,i/#ticks) or C.Surface2:Lerp(C.Stroke,0.4) end
-				end
+				local ratio=have and room and room>0 and math.clamp(have/room,0,1) or 0
+				emptyIcon.Visible=not have; bagNow.Visible=have~=nil
+				set(bagNow,have and tostring(math.floor(have)) or "0")
+				set(bagMax,ratio>=1 and T("cheia") or have and room and room>0 and T("de").." "..math.floor(room) or T("bolsa"))
+				Ext.avatarVisualTween(needle,force and 0 or 0.35,{Value=math.floor(ratio*360+0.5)})
 				local coins,seconds,now=farm.sessionCoins or 0,farm.farmTime(),os.clock()
-				set(stats[1].value,farm.lastRoundCoins and "+"..sbarFmtNum(farm.lastRoundCoins) or "--")
+				stat(1,farm.lastRoundCoins and "+"..sbarFmtNum(farm.lastRoundCoins) or "0",farm.lastRoundCoins~=nil)
 				if not rateAt or now-rateAt>=5 then
 					rateAt=now
-					set(stats[2].value,seconds>=60 and coins>0 and sbarFmtNum(coins*3600/seconds) or "--")
+					local ready=seconds>=60 and coins>0
+					stat(2,ready and sbarFmtNum(coins*3600/seconds) or on and coins>0 and T("Calculando") or "0",ready)
 				end
-				set(stats[3].value,sbarFmtNum(coins))
+				stat(3,sbarFmtNum(coins),coins>0)
 				local left=math.max(0,math.floor(seconds))
 				local hours,minutes=math.floor(left/3600),math.floor(left%3600/60)
-				set(stats[4].value,hours>0 and string.format("%dh %02dm",hours,minutes) or minutes>0 and string.format("%dm %02ds",minutes,left%60) or left.."s")
+				stat(4,hours>0 and string.format("%dh %02dm",hours,minutes) or minutes>0 and string.format("%dm %02ds",minutes,left%60) or left.."s",left>0)
 			end
 			track(farmPanel:GetPropertyChangedSignal("Visible"):Connect(function() rateAt=nil; G.paintFarmHero() end))
 
@@ -40481,7 +41414,7 @@ G.onFirstVisit("murder", function()
 				if farm.motion and farm.motion.kind=="coin" then farm.stopMotion() end
 			end
 			local rules=mx.card(farmPanel,"MM2FarmCompletion",A)
-			local rulesTitle=mx.label(rules,"Quando a bolsa encher",mx.f3)
+			local rulesTitle=mx.label(rules,touch and "Bolsa cheia" or "Quando a bolsa encher",mx.f3)
 			local finish=mx.segmented(rules,{"Reset","Voltar ao lobby"},sheriffState.farmReset==true and 1 or 2,A,function(i)
 				sheriffState.farmReset=i==1
 				if scheduleSave then scheduleSave() end
@@ -40489,13 +41422,19 @@ G.onFirstVisit("murder", function()
 			finish.frame.Name="MM2GridCompletionSelector"
 			local shoot=option(rules,"MM2SherifffarmShootFull","Atirar no Murder","Se você for o Sheriff.","farmShootFull",farmOptionIcon.farmShootFull,retarget,true)
 			local kill=option(rules,"MM2SherifffarmKillAll","Kill All","Se você for o Murder.","farmKillAll",farmOptionIcon.farmKillAll,retarget,true)
-			local eventsTitle=mx.label(rules,"Moedas do evento",mx.f3)
+			local eventCard=mx.card(farmPanel,"MM2FarmEvents",A)
+			-- No celular as moedas moram dentro do cartao da bolsa; o cartao delas so guarda as linhas.
+			if touch then eventCard.BackgroundTransparency=1; eventCard:FindFirstChildOfClass("UIStroke").Enabled=false end
+			local eventsTitle=mx.label(eventCard,"Moedas do evento",mx.f3)
 			local events={}
 			for i,entry in ipairs({{"Snowcoin","farmSnowcoin","farmSnowOnly"},{"Gingerbread","farmGingerbread","farmGingerOnly"}}) do
 				local name,with,only=entry[1],entry[2],entry[3]
-				local holder=make("Frame",{BackgroundTransparency=1,Size=UDim2.fromOffset(24,24),Parent=rules})
-				mx.icon(holder,farmOptionIcon[with],24,A)
-				events[i]={icon=holder,name=mx.label(rules,name,mx.f2,C.Text,F.Semi),pick=mx.segmented(rules,{"Não","Junto","Só ela"},sheriffState[only]==true and 3 or sheriffState[with]==true and 2 or 1,A,function(n)
+				local side=touch and 38 or 36
+				local box=make("Frame",{Name="Event",BackgroundColor3=mx.low(),BackgroundTransparency=touch and 1 or 0,BorderSizePixel=0,Parent=eventCard},{corner(14)})
+				if not touch then mx.edge(box,false); mx.shade(box) end
+				local tile=make("Frame",{Name="Icon",Size=UDim2.fromOffset(side,side),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=box},{corner(11)})
+				mx.icon(tile,farmOptionIcon[only],side-11,A)
+				events[i]={box=box,tile=tile,name=mx.label(box,name,mx.f3),pick=mx.segmented(box,{"Não","Junto","Só ela"},sheriffState[only]==true and 3 or sheriffState[with]==true and 2 or 1,A,function(n)
 					sheriffState[with]=n>=2; sheriffState[only]=n==3
 					retarget()
 					if scheduleSave then scheduleSave() end
@@ -40527,88 +41466,122 @@ G.onFirstVisit("murder", function()
 				end
 			end)
 
-			local function placeHero(w)
-				local pad,gap=12,mx.gap
+			local function placeHero(w,room)
+				local pad,gap=touch and 12 or 14,mx.gap
 				local wide=w>=620
-				local headH=touch and 40 or 36
 				local flat=touch and wide
-				local controls=flat and mx.ctl or 2*mx.ctl+6
-				local h=2*pad+headH+6+controls
-				local ring=math.min(h-2*pad+4,wide and 116 or 96)
+				local headH=touch and 42 or 38
+				local controls=flat and mx.ctl or 2*mx.ctl+gap
+				local h=2*pad+headH+gap+controls
+				local spare=math.clamp(room or 0,0,16)
+				h+=spare
+				local ring=math.min(h-2*pad,wide and 128 or 104)
 				gaugeZoom.Scale=ring/100
-				gauge.Position=UDim2.fromOffset(pad,math.floor((wide and h or 2*pad+headH+6+controls)/2-ring/2))
-				local x=pad+ring+16
-				local statsW=wide and math.floor(w*(touch and 0.30 or 0.32)) or 0
-				local mid=w-x-pad-(wide and statsW+14 or 0)
-				mx.put(title,x,pad-2,mid-60,22); mx.put(state,x,pad+20,mid-60,18)
+				gauge.Position=UDim2.fromOffset(pad,math.floor((h-ring)/2))
+				local x=pad+ring+(touch and 14 or 18)
+				local statsW=wide and math.floor(w*(touch and 0.335 or 0.35)) or 0
+				local mid=w-x-pad-(wide and statsW+(touch and 12 or 16) or 0)
 				local switchW=touch and 52 or 46
-				power.frame.Position=UDim2.fromOffset(x+mid-switchW,pad+2)
-				local y=pad+headH+6
+				mx.put(title,x,pad-1,mid-switchW-10,24)
+				dot.Position=UDim2.fromOffset(x+1,pad+32); mx.put(state,x+14,pad+23,mid-switchW-24,18)
+				power.frame.Position=UDim2.fromOffset(x+mid-switchW,pad+4)
+				local y=h-pad-controls
 				if flat then
-					local half=math.floor((mid-gap)/2)
+					local half=math.floor((mid-gap)*0.52)
 					mx.put(mode.frame,x,y,half,mx.ctl); mx.put(speedHolder,x+half+gap,y,mid-half-gap,mx.ctl)
 				else
-					mx.put(mode.frame,x,y,mid,mx.ctl); mx.put(speedHolder,x,y+mx.ctl+6,mid,mx.ctl)
+					mx.put(mode.frame,x,y,mid,mx.ctl); mx.put(speedHolder,x,y+mx.ctl+gap,mid,mx.ctl)
 				end
 				local sx,sy,sw,sh=w-pad-statsW,pad,statsW,h-2*pad
-				if not wide then sx,sy,sw,sh=pad,h,w-2*pad,2*46+6; h=h+sh+pad end
-				local cw,ch=(sw-6)/2,(sh-6)/2
-				for i,stat in ipairs(stats) do
-					mx.put(stat.box,sx+(i-1)%2*(cw+6),sy+math.floor((i-1)/2)*(ch+6),cw,ch)
-					local top=(ch-(touch and 40 or 38))/2
-					mx.put(stat.name,11,top,cw-20,18); mx.put(stat.value,11,top+17,cw-20,22)
+				if not wide then sx,sy,sw,sh=pad,h,w-2*pad,2*52+gap; h=h+sh+pad end
+				local between=touch and 6 or gap
+				local cw,ch=math.floor((sw-between)/2),math.floor((sh-between)/2)
+				for i,entry in ipairs(stats) do
+					mx.put(entry.box,sx+(i-1)%2*(cw+between),sy+math.floor((i-1)/2)*(ch+between),cw,ch)
+					local left=touch and 41 or 42
+					local top=math.floor((ch-(touch and 38 or 36))/2)
+					mx.put(entry.name,left,top,cw-left-8,16); mx.put(entry.value,left,top+16,cw-left-8,touch and 22 or 20)
 				end
 				return h
 			end
-			-- Altura das regras; com slack, as linhas dividem a sobra.
-			local function placeRules(w,want)
+			-- Cartao da bolsa: destino e o que fazer antes. As duas chaves dividem a sobra de altura.
+			local function placeRules(x,y,w,want)
 				local pad,gap=12,mx.gap
-				local inline=touch and w>=430
+				local inline=touch and w>=400
 				local titleH=touch and 24 or 22
 				local headH=inline and mx.ctl or titleH+6+mx.ctl
-				local cardH=touch and 48 or 50
-				local eventsH=touch and 0 or titleH+6
-				local base=2*pad+headH+gap+2*cardH+6+gap+eventsH+2*mx.ctl+6
-				local extra=math.max(0,(want or 0)-base)
-				local grow=math.min(20,math.floor(extra/2)); cardH+=grow; extra-=2*grow
-				local breathe=math.min(20,extra); extra-=breathe
-				local spread=6+math.min(12,extra)
-				local y=pad
+				local tail=touch and 2*mx.ctl+2*gap or 0 -- espaco das moedas do evento
+				local base=2*pad+headH+gap+2*56+gap+tail
+				local h=math.max(base,want or 0)
+				local cardH=math.floor((h-2*pad-headH-2*gap-tail)/2)
+				mx.put(rules,x,y,w,h)
 				if inline then
-					local segW=math.floor((w-2*pad)*0.58)
-					mx.put(rulesTitle,pad+2,y,w-2*pad-segW-10,mx.ctl); mx.put(finish.frame,w-pad-segW,y,segW,mx.ctl)
+					local segW=math.floor((w-2*pad)*0.7)
+					mx.put(rulesTitle,pad+2,pad,w-2*pad-segW-10,mx.ctl); mx.put(finish.frame,w-pad-segW,pad,segW,mx.ctl)
 				else
-					mx.put(rulesTitle,pad+2,y-2,w-2*pad,titleH); mx.put(finish.frame,pad,y+titleH+6,w-2*pad,mx.ctl)
+					mx.put(rulesTitle,pad+2,pad-2,w-2*pad,titleH); mx.put(finish.frame,pad,pad+titleH+6,w-2*pad,mx.ctl)
 				end
-				y+=headH+gap
-				shoot.place(pad,y,w-2*pad,cardH); y+=cardH+6
-				kill.place(pad,y,w-2*pad,cardH); y+=cardH+gap+breathe
-				eventsTitle.Visible=not touch
-				if not touch then mx.put(eventsTitle,pad+2,y,w-2*pad,titleH); y+=titleH+6 end
-				for i,event in ipairs(events) do
-					local segW=math.floor(math.clamp((w-2*pad)*0.62,180,300))
-					event.icon.Position=UDim2.fromOffset(pad+4,y+mx.ctl/2-12)
-					mx.put(event.name,pad+38,y,w-2*pad-segW-46,mx.ctl)
-					mx.put(event.pick.frame,w-pad-segW,y,segW,mx.ctl)
-					y+=mx.ctl+(i==1 and spread or 0)
+				local at=pad+headH+gap
+				shoot.place(pad,at,w-2*pad,cardH); kill.place(pad,at+cardH+gap,w-2*pad,cardH)
+				return h
+			end
+			local function placeEvents(x,y,w,want)
+				local bare=touch
+				local pad,gap=bare and 0 or 12,mx.gap
+				local headH=bare and 0 or 28
+				local least=bare and mx.ctl or 54
+				local h=math.max(2*pad+headH+2*least+gap,want or 0)
+				mx.put(eventCard,x,y,w,h)
+				eventsTitle.Visible=not bare
+				mx.put(eventsTitle,pad+2,pad-2,w-2*pad,22)
+				local boxH=math.floor((h-2*pad-headH-gap)/2)
+				local inside,edge=w-2*pad,bare and 0 or 11
+				for i,entry in ipairs(events) do
+					local side=entry.tile.Size.X.Offset
+					mx.put(entry.box,pad,pad+headH+(i-1)*(boxH+gap),inside,boxH)
+					local segW=math.floor(math.clamp(inside*(bare and 0.6 or 0.55),180,320))
+					local top=math.floor((boxH-side)/2)
+					entry.tile.Position=UDim2.fromOffset(edge,top)
+					mx.put(entry.name,edge+side+11,top,inside-2*edge-segW-side-19,side)
+					mx.put(entry.pick.frame,inside-edge-segW,(boxH-mx.ctl)/2,segW,mx.ctl)
 				end
-				return math.max(want or 0,y+pad)
+				return h
 			end
 			function farm.layout(w,h)
 				local gap=mx.gap
-				local heroH=placeHero(w)
+				local wide=w>=620
+				-- Moedas do evento logo abaixo das chaves, no proprio cartao da bolsa (celular).
+				local function placeBoth(x,y,w,want)
+					local h=placeRules(x,y,w,want)
+					local rows=2*mx.ctl+gap
+					placeEvents(x+12,y+h-12-rows,w-24,rows)
+					return h
+				end
+				local heroH=placeHero(w,wide and h-(touch and 540 or 500) or 0)
 				mx.put(hero,0,0,w,heroH)
 				local y=heroH+gap
-				if w>=620 then
-					local left=math.floor((w-gap)*0.54)
-					local low=placeRules(left,h-y)
-					mx.put(rules,0,y,left,low)
+				if wide and touch then
+					local left=math.floor((w-gap)*0.53)
+					local low=placeBoth(0,y,left,math.min(h-y,380))
 					local each=(low-3*gap)/4
-					for i,api in ipairs(side) do api.place(left+gap,y+(i-1)*(each+gap),w-left-gap,math.floor(each)) end
+					for i,api in ipairs(side) do api.place(left+gap,y+(i-1)*(each+gap),w-left-gap,each) end
 					return y+low
+				elseif wide then
+					local half=math.floor((w-gap)/2)
+					local spare=math.max(0,h-y-gap-208-2*58-gap)
+					local each=58+math.min(8,math.floor(spare/4))
+					local want=math.min(h-y-gap-2*each-gap,280)
+					local low=math.max(placeRules(0,y,half,want),placeEvents(half+gap,y,w-half-gap,want))
+					placeRules(0,y,half,low); placeEvents(half+gap,y,w-half-gap,low)
+					y+=low+gap
+					for i,api in ipairs(side) do
+						local right=i%2==0
+						api.place(right and half+gap or 0,y+math.floor((i-1)/2)*(each+gap),right and w-half-gap or half,each)
+					end
+					return y+2*each+gap
 				end
-				local low=placeRules(w)
-				mx.put(rules,0,y,w,low); y+=low+gap
+				if touch then y+=placeBoth(0,y,w)+gap
+				else y+=placeRules(0,y,w)+gap; y+=placeEvents(0,y,w)+gap end
 				for _,api in ipairs(side) do api.place(0,y,w,62); y+=62+gap end
 				return y-gap
 			end
@@ -40933,129 +41906,214 @@ G.onFirstVisit("murder", function()
 			end
 
 			local function buildFlingUI()
+			local mx=Ext.mx
+			local put=mx.put
+			local touch=Env.touch
+			local tween=Ext.avatarVisualTween
+			local pad,gap=12,mx.gap
+			local headH=touch and 26 or 24
+			local center=Enum.TextXAlignment.Center
+			-- No toque o make() ja aumenta em 25% os textos ate 16.
+			local f1,f2=touch and 12 or mx.f1,touch and 14 or mx.f2
+			local tileOff=C.Surface2:Lerp(C.Stroke,0.45)
 
-			local function glyph(parent,name,size,color,fallback,x,y)
-				local tile=make("Frame",{Position=UDim2.fromOffset(x or 0,y or 0),Size=UDim2.fromOffset(size,size),BackgroundTransparency=1,Parent=parent})
-				local image=Ext.icon(tile,"fling_"..name,size,color)
-				if not image then
-					local _,fg,holes=Ext.drawIcon(tile,fallback or "target",size)
-					for _,p in ipairs(fg) do p.BackgroundColor3=color end
-					for _,p in ipairs(holes) do p.BackgroundColor3=C.Surface end
+			-- Icone dentro de um quadro de lado "side"; devolve o quadro e quem troca a cor.
+			local function glyph(parent,name,side,size,color)
+				local holder=make("Frame",{Size=UDim2.fromOffset(side,side),BackgroundTransparency=1,Parent=parent})
+				return holder,mx.icon(holder,name,size,color)
+			end
+			local function tile(parent,name,side,size)
+				local holder,tint=glyph(parent,name,side,size,A)
+				holder.BackgroundTransparency=0; holder.BackgroundColor3=tileOff; holder.BorderSizePixel=0
+				corner(10).Parent=holder
+				return holder,tint
+			end
+			local function surface(name,title,iconName)
+				local card=mx.card(flingPanel,name,A,false)
+				local icon=glyph(card,iconName,headH,touch and 24 or 22,A)
+				put(icon,pad+2,pad,headH,headH)
+				local caption=mx.label(card,title,mx.f3)
+				caption.Position=UDim2.fromOffset(pad+headH+12,pad); caption.Size=UDim2.new(1,-pad-headH-24,0,headH)
+				return card,caption
+			end
+			-- Superficie de dentro de um cartao. Com callback vira botao; light(v) acende.
+			local function nest(parent,name,callback)
+				local frame=make(callback and "TextButton" or "Frame",{Name=name,BackgroundColor3=mx.low(),BorderSizePixel=0,Parent=parent},{corner(11)})
+				if callback then
+					frame.Text=""; frame.AutoButtonColor=false
+					Ext.avatarFeedback(frame,A,true)
+					frame.Activated:Connect(callback)
 				end
-				return tile
+				local line=mx.edge(frame,false)
+				mx.shade(frame,0.16)
+				local lit=false
+				return frame,function(v)
+					v=v==true
+					if v==lit then return end
+					lit=v
+					local color=v and mx.lit(A) or mx.low()
+					if callback then Ext.avatarFeedbackState(frame,color) else tween(frame,0.18,{BackgroundColor3=color}) end
+					tween(line,0.2,{Transparency=v and 0 or mx.rest})
+				end,line
 			end
-			local function label(parent,caption,x,y,w,h,size,color,bold)
-				return text({Text=caption,Font=bold and F.Bold or F.Semi,TextSize=size,TextColor3=color or C.Text,Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h),TextTruncate=Enum.TextTruncate.AtEnd,Parent=parent})
+			local function choice(parent,items,onChange)
+				return Segmented(parent,{items=items,index=1,accent=A,solid=true,textSize=f2,size=UDim2.fromOffset(10,mx.ctl),onChange=onChange})
 			end
-			local function header(parent,name,iconName,fallback)
-				glyph(parent,iconName,23,A,fallback,12,10)
-				local title=label(parent,name,42,9,1,25,15,C.Text,true)
-				title.Size=UDim2.new(1,-54,0,25)
-				return title
+			-- Botao principal: apagado quando nao ha o que fazer, cheio com a cor do tema quando pode tocar.
+			local function mainButton(parent,name,caption,iconName,callback,altIcon)
+				local button,_,line=nest(parent,name,callback)
+				local fill=make("Frame",{Name="Fill",Size=UDim2.fromScale(1,1),BackgroundColor3=C.White,BackgroundTransparency=1,BorderSizePixel=0,Parent=button},{corner(11),make("UIGradient",{Color=ColorSequence.new(A,C.Pink),Rotation=8})})
+				local group=make("Frame",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Parent=button},{list(Enum.FillDirection.Horizontal,8,Enum.HorizontalAlignment.Center,Enum.VerticalAlignment.Center)})
+				local holder,tint=glyph(group,iconName,18,17,C.Dim)
+				holder.LayoutOrder=1
+				local other
+				if altIcon then other=glyph(group,altIcon,18,17,C.Ink); other.LayoutOrder=1; other.Visible=false end
+				local word=text({Text=caption,Font=F.Bold,TextSize=f2,TextColor3=C.Dim,AutomaticSize=Enum.AutomaticSize.X,Size=UDim2.fromOffset(0,24),LayoutOrder=2,Parent=group})
+				local ready=false
+				button.Active=false
+				return button,function(v)
+					v=v==true
+					if v==ready then return end
+					ready=v; button.Active=v
+					tween(fill,0.18,{BackgroundTransparency=v and 0 or 1})
+					tween(line,0.18,{Transparency=v and 1 or mx.rest})
+					tween(word,0.18,{TextColor3=v and C.Ink or C.Dim})
+					tint(v and C.Ink or C.Dim)
+				end,word,function(alt) holder.Visible=not alt; other.Visible=alt end
 			end
-			local function surface(name,title,iconName,fallback)
-				local card,edge=Ext.card(flingPanel,0,1)
-				card.Name=name
-				header(card,title,iconName,fallback)
-				return card,edge
+			-- Foto do jogador. Enquanto ela nao chega, fica o boneco; o aro leva a cor do papel.
+			local function avatar(parent,side)
+				local frame=make("Frame",{Name="Avatar",AnchorPoint=Vector2.new(0,0.5),Size=UDim2.fromOffset(side,side),BackgroundColor3=C.Surface2:Lerp(A,0.14),BorderSizePixel=0,Parent=parent},{corner("full")})
+				mx.shade(frame,0.3)
+				local ring=stroke(C.Sub,1.5,0.7); ring.Parent=frame
+				local person=glyph(frame,"fling_user",side,math.floor(side*0.54),C.Sub)
+				local image=make("ImageLabel",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Image="",ScaleType=Enum.ScaleType.Crop,Parent=frame},{corner("full")})
+				image:GetPropertyChangedSignal("Image"):Connect(function()
+					local loaded=image.Image~=""
+					person.Visible=not loaded
+					if loaded then image.ImageTransparency=1; tween(image,0.2,{ImageTransparency=0}) end
+				end)
+				return frame,image,ring
 			end
-			local function action(parent,caption,iconName,fallback,primary,callback)
-				local bg=primary and A or C.Surface2
-				local fg=primary and C.Ink or C.Text
-				local b=make("TextButton",{Text="",AutoButtonColor=false,BackgroundColor3=bg,BorderSizePixel=0,Parent=parent},{corner(10),stroke(primary and A or C.Stroke,1,0.22)})
-				Ext.avatarFeedback(b,A,true)
-				local ico=glyph(b,iconName,20,primary and C.Ink or A,fallback,9,12)
-				local txt=label(b,caption,36,0,1,44,13,fg,true)
-				txt.Size=UDim2.new(1,-43,1,0)
-				b.Activated:Connect(callback)
-				return b,txt,ico
-			end
-			local function box(parent,name,iconName,caption)
-				local frame=make("Frame",{Name=name,BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=parent},{corner(9),stroke(C.Stroke,1,0.42)})
-				glyph(frame,iconName,18,A,"target",9,13)
-				local hint=label(frame,caption,34,4,1,16,10,C.Sub,false); hint.Size=UDim2.new(1,-39,0,16)
-				local value=label(frame,"—",34,19,1,20,13,C.Text,true); value.Size=UDim2.new(1,-39,0,20)
+
+			local roleNames={Murderer="Murder",Sheriff="Sheriff",Hero="Hero",Dead="Morto",Innocent="Outros"}
+			local roleColors={Murderer=rgb(240,106,113),Sheriff=rgb(116,176,246),Hero=rgb(190,146,248)}
+
+			-- Sessao ativa
+			local statusCard,statusLight=mx.card(flingPanel,"MM2FlingSession",A,false)
+			local sessionTile,sessionTint=tile(statusCard,"fling_vortex",42,30)
+			local sessionTitle=mx.label(statusCard,"Sessão ativa",mx.f3)
+			local statusDot=make("Frame",{Size=UDim2.fromOffset(8,8),BackgroundColor3=C.Dim,BorderSizePixel=0,Parent=statusCard},{corner("full")})
+			local status=mx.label(statusCard,"Inativo",f2,C.Sub,F.Semi)
+			local function box(name,iconName,caption)
+				local frame=nest(statusCard,name)
+				local icon=glyph(frame,iconName,20,20,A)
+				icon.AnchorPoint=Vector2.new(0,0.5); icon.Position=UDim2.new(0,12,0.5,0)
+				local hint=mx.label(frame,caption,f1,C.Sub,F.Reg)
+				local value=mx.label(frame,"—",f2)
+				hint.AnchorPoint=Vector2.new(0,1); hint.Position=UDim2.new(0,42,0.5,0); hint.Size=UDim2.new(1,-52,0,f1+5)
+				value.Position=UDim2.new(0,42,0.5,0); value.Size=UDim2.new(1,-52,0,f2+5)
 				return frame,value
 			end
-			local statusCard,statusEdge=Ext.card(flingPanel,0,1)
-			statusCard.Name="MM2FlingSession"
-			glyph(statusCard,"vortex",48,A,"move",12,8)
-			local sessionTitle=label(statusCard,"Sessão ativa",72,9,1,25,15,C.Text,true); sessionTitle.Size=UDim2.new(1,-84,0,25)
-			local statusGlow=stroke(A,3,1); statusGlow.Parent=statusCard
-			local statusDot=make("Frame",{Position=UDim2.fromOffset(73,46),Size=UDim2.fromOffset(8,8),BackgroundColor3=C.Dim,BorderSizePixel=0,Parent=statusCard},{corner("full")})
-			local status=label(statusCard,"Inativo",87,37,1,25,13,C.Sub,true); status.Size=UDim2.new(1,-99,0,25)
-			local currentTarget,currentTargetValue=box(statusCard,"CurrentTarget","user","Alvo atual")
-			local currentMode,currentModeValue=box(statusCard,"CurrentMode","target","Modo")
-			local stop,stopText,stopIcon=action(statusCard,"Parar agora","stop","lock",true,function() if fling.active then stopFling() end end)
-			local quick=surface("MM2FlingQuick","Modos rápidos","bolt","zap")
-			local touchRow=make("TextButton",{Text="",AutoButtonColor=false,BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=quick},{corner(10),stroke(C.Stroke,1,0.35)})
-			Ext.avatarFeedback(touchRow,A,true)
-			local touchIcon=glyph(touchRow,"touch",24,A,"move",10,12)
-			local touchTitle=label(touchRow,"Touch Fling",43,6,1,20,14,C.Text,true); touchTitle.Size=UDim2.new(1,-109,0,20)
-			local touchDesc=label(touchRow,"Ao encostar",43,25,1,18,11,C.Sub,false); touchDesc.Size=UDim2.new(1,-109,0,18)
-			local touchSwitch=Switch(touchRow,A,false,true); touchSwitch.frame.Position=UDim2.new(1,-9,0.5,0)
-			local selectCard=surface("MM2FlingTargetSelection","Alvo específico","target","target")
-			local chosen=make("Frame",{BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=selectCard},{corner(10),stroke(C.Stroke,1,0.40)})
-			local function avatar(parent,size)
-				local frame=make("Frame",{Size=UDim2.fromOffset(size,size),BackgroundColor3=C.Surface:Lerp(A,0.12),BorderSizePixel=0,Parent=parent},{corner("full"),stroke(C.Stroke,1,0.30)})
-				glyph(frame,"user",math.floor(size*0.58),C.Sub,"people",math.floor(size*0.21),math.floor(size*0.21))
-				local image=make("ImageLabel",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Image="",ScaleType=Enum.ScaleType.Crop,Parent=frame},{corner("full")})
-				return frame,image
-			end
-			local chosenAvatar,chosenImage=avatar(chosen,42); chosenAvatar.Position=UDim2.fromOffset(8,6)
-			local chosenName=label(chosen,"Nenhum jogador",58,6,1,21,13,C.Text,true); chosenName.Size=UDim2.new(1,-64,0,21)
-			local chosenUser=label(chosen,"Selecione na lista",58,26,1,17,11,C.Sub,false); chosenUser.Size=UDim2.new(1,-64,0,17)
-			local modeLabel=label(selectCard,"Modo de execução",12,0,1,17,11,C.Sub,false)
-			local repaint=function() end
-			local mode=Segmented(selectCard,{items={"Uma vez","Contínuo"},index=1,accent=A,size=UDim2.fromOffset(1,40),position=UDim2.fromOffset(0,0),onChange=function(i) fling.continuous=i==2; repaint() end})
+			local currentTarget,currentTargetValue=box("CurrentTarget","fling_user","Alvo atual")
+			local currentMode,currentModeValue=box("CurrentMode","fling_target","Modo")
+			local stop,stopReady=mainButton(statusCard,"Stop","Parar agora","fling_stop",function() if fling.active then stopFling() end end)
+
+			-- Modos rapidos
 			local request
-			local start,startText,startIcon=action(selectCard,"Iniciar Fling no alvo","play","target",true,function() request("flingTarget",fling.active~="flingTarget") end)
-			local clear,clearText,clearIcon=action(selectCard,"Limpar seleção","clear","layers",false,function()
+			local quick=surface("MM2FlingQuick","Modos rápidos","fling_bolt")
+			local touchFling=mx.toggle(quick,{name="MM2FlingTouch",title="Touch Fling",desc="Ao encostar",icon="fling_touch",accent=A,nested=true,on=false,onChange=function(v)
+				request("touchFling",v)
+				return fling.active=="touchFling"
+			end})
+			local specs={{"flingMurder","Murder","knife"},{"flingSheriff","Sheriff","fling_gun"},{"flingHero","Hero","fling_hero"},{"flingAll","All","fling_people"}}
+			local buttons={}
+			for i,spec in ipairs(specs) do
+				local key=spec[1]
+				local frame,light=nest(quick,"MM2Q"..key,function() request(key,fling.active~=key) end)
+				local side=touch and 32 or 28
+				local icon,tint=tile(frame,spec[3],side,side-10)
+				icon.AnchorPoint=Vector2.new(0,0.5); icon.Position=UDim2.new(0,7,0.5,0)
+				local caption=mx.label(frame,spec[2],f2)
+				caption.Position=UDim2.fromOffset(side+17,0); caption.Size=UDim2.new(1,-side-25,1,0)
+				buttons[i]={frame=frame,key=key,light=function(on)
+					light(on)
+					tween(icon,0.18,{BackgroundColor3=on and A or tileOff})
+					tint(on and C.Ink or A)
+				end}
+			end
+
+			-- Alvo especifico
+			local repaint=function() end
+			local selectCard=surface("MM2FlingTargetSelection","Alvo específico","fling_target")
+			local chosen,chosenLight=nest(selectCard,"Chosen")
+			local chosenAvatar,chosenImage,chosenRing=avatar(chosen,40); chosenAvatar.Position=UDim2.new(0,8,0.5,0)
+			local chosenName=mx.label(chosen,"Nenhum jogador",f2)
+			local chosenUser=mx.label(chosen,"Selecione na lista",f1,C.Sub,F.Reg)
+			chosenName.AnchorPoint=Vector2.new(0,1); chosenName.Position=UDim2.new(0,58,0.5,1); chosenName.Size=UDim2.new(1,-66,0,f2+6)
+			chosenUser.Position=UDim2.new(0,58,0.5,1); chosenUser.Size=UDim2.new(1,-66,0,f1+5)
+			local modeLabel=mx.label(selectCard,"Modo de execução",f1,C.Sub,F.Reg)
+			local mode=choice(selectCard,{"Uma vez","Contínuo"},function(i) fling.continuous=i==2; repaint() end)
+			local start,startReady,startText,startSwap=mainButton(selectCard,"Start","Iniciar Fling no alvo","fling_play",function() request("flingTarget",fling.active~="flingTarget") end,"fling_stop")
+			local clear=nest(selectCard,"Clear",function()
 				if fling.active=="flingTarget" then stopFling() end
 				fling.selected=nil; repaint()
 			end)
-			local listCard=surface("MM2FlingRoster","Lista de jogadores","people","people")
-			local count=label(listCard,"0",0,9,45,25,12,C.Sub,true); count.TextXAlignment=Enum.TextXAlignment.Right; count.Position=UDim2.new(1,-57,0,9)
-			local searchWrap=make("Frame",{BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=listCard},{corner(11),stroke(C.Stroke,1,0.25)})
-			glyph(searchWrap,"search",19,A,"target",10,12)
-			local search=make("TextBox",{Text="",PlaceholderText=T("Buscar jogador..."),PlaceholderColor3=C.Dim,TextColor3=C.Text,Font=F.Semi,TextSize=13,TextXAlignment=Enum.TextXAlignment.Left,ClearTextOnFocus=false,BackgroundTransparency=1,Position=UDim2.fromOffset(38,0),Size=UDim2.new(1,-48,1,0),Parent=searchWrap})
-			local filterNames={"Todos","Murder","Sheriff","Hero","Outros"}
+			local clearIcon,clearTint=glyph(clear,"fling_clear",20,20,C.Dim)
+			clearIcon.AnchorPoint=Vector2.new(0.5,0.5); clearIcon.Position=UDim2.fromScale(0.5,0.5)
+
+			-- Lista de jogadores
+			local listCard,listTitle=surface("MM2FlingRoster","Lista de jogadores","fling_people")
+			listTitle.Size=UDim2.new(1,-pad-headH-72,0,headH)
+			local countPill=make("Frame",{AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-pad,0,pad),Size=UDim2.fromOffset(touch and 38 or 34,headH),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=listCard},{corner("full")})
+			local count=mx.label(countPill,"0",f1,A,F.Bold,center); count.Size=UDim2.fromScale(1,1)
+			local searchWrap,_,searchLine=nest(listCard,"Search")
+			local searchIcon=glyph(searchWrap,"fling_search",20,18,A); searchIcon.AnchorPoint=Vector2.new(0,0.5); searchIcon.Position=UDim2.new(0,12,0.5,0)
+			local search=make("TextBox",{Text="",PlaceholderText=T("Buscar jogador..."),PlaceholderColor3=C.Dim,TextColor3=C.Text,Font=F.Semi,TextSize=f2,TextXAlignment=Enum.TextXAlignment.Left,ClearTextOnFocus=false,BackgroundTransparency=1,Position=UDim2.fromOffset(42,0),Size=UDim2.new(1,-52,1,0),Parent=searchWrap})
+			search.Focused:Connect(function() tween(searchLine,0.15,{Transparency=0}) end)
+			search.FocusLost:Connect(function() tween(searchLine,0.2,{Transparency=mx.rest}) end)
 			local filterRoles={false,"Murderer","Sheriff","Hero","Other"}
-			local filterButtons,filterLabels,filterTiles={},{},{}
 			local filter=1
-			local roster=make("ScrollingFrame",{Name="PlayerList",BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=4,ScrollBarImageColor3=A,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollingDirection=Enum.ScrollingDirection.Y,Parent=listCard},{list(Enum.FillDirection.Vertical,5)})
-			local empty=label(listCard,"Nenhum jogador encontrado",12,0,1,40,13,C.Sub,false); empty.TextXAlignment=Enum.TextXAlignment.Center
+			local paintList
+			local roster=make("ScrollingFrame",{Name="PlayerList",BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,ScrollBarImageColor3=A,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollingDirection=Enum.ScrollingDirection.Y,Parent=listCard},{list(Enum.FillDirection.Vertical,6)})
+			local rosterPad=make("UIPadding",{PaddingLeft=UDim.new(0,2),PaddingRight=UDim.new(0,2),PaddingTop=UDim.new(0,2),PaddingBottom=UDim.new(0,2),Parent=roster})
+			local filterBar=choice(listCard,{"Todos","Murder","Sheriff","Hero","Outros"},function(i) filter=i; roster.CanvasPosition=Vector2.zero; paintList() end)
+			local empty=make("Frame",{Name="Empty",BackgroundTransparency=1,Visible=false,Parent=listCard})
+			local emptyIcon=glyph(empty,"fling_people",52,30,C.Sub)
+			emptyIcon.AnchorPoint=Vector2.new(0.5,1); emptyIcon.Position=UDim2.new(0.5,0,0.5,-2)
+			emptyIcon.BackgroundTransparency=0; emptyIcon.BackgroundColor3=C.Surface2; corner("full").Parent=emptyIcon; mx.shade(emptyIcon,0.16)
+			local emptyText=mx.label(empty,"Nenhum jogador encontrado",f2,C.Sub,F.Semi,center)
+			emptyText.Position=UDim2.new(0,0,0.5,8); emptyText.Size=UDim2.new(1,0,0,f2+8)
+
 			local entries={}
-			local specs={{"flingMurder","Murder","knife","knife"},{"flingSheriff","Sheriff","gun","revolver"},{"flingHero","Hero","hero","shield"},{"flingAll","All","people","people"}}
-			local buttons={}
 			local names={touchFling="Touch Fling",flingMurder="Fling Murder",flingSheriff="Fling Sheriff",flingHero="Fling Hero",flingAll="Fling All",flingTarget="Fling Target"}
-			local roleNames={Murderer="Murder",Sheriff="Sheriff",Hero="Hero",Dead="Morto",Innocent="Outros"}
-			local roleColors={Murderer=rgb(231,104,111),Sheriff=rgb(122,176,238),Hero=rgb(240,198,116)}
-			local rosterWidth=0
-			local function recolor(tile,color)
-				for _,child in ipairs(tile:GetDescendants()) do if child:IsA("ImageLabel") then child.ImageColor3=color elseif child:IsA("Frame") and child.BackgroundTransparency==0 then child.BackgroundColor3=color end end
-			end
+			local targetNames={flingMurder="Murder",flingSheriff="Sheriff",flingHero="Hero",flingAll="Todos",touchFling="Contato"}
+			local rosterWidth,rosterHeight=0,0
+			local rowH=touch and 58 or 54
 			local function rowGeometry(e,w)
-				local narrow=w<310
-				local short=w<240
-				local avatarSize=short and 32 or 42
-				local badgeW=short and 49 or narrow and 64 or 82
-				local rowH=short and 52 or 58
-				e.button.Size=UDim2.new(1,-6,0,rowH)
-				e.avatar.Size=UDim2.fromOffset(avatarSize,avatarSize); e.avatar.Position=UDim2.fromOffset(8,math.floor((rowH-avatarSize)/2))
-				local x=avatarSize+16
-				local endPad=badgeW+(short and 12 or 44)
-				e.display.Position=UDim2.fromOffset(x,7); e.display.Size=UDim2.new(1,-x-endPad,0,22)
-				e.user.Position=UDim2.fromOffset(x,29); e.user.Size=UDim2.new(1,-x-endPad,0,17)
-				e.badge.Size=UDim2.fromOffset(badgeW,23); e.badge.Position=UDim2.new(1,-endPad+5,0.5,-11)
-				e.badgeText.TextSize=short and 9 or 11
-				e.mark.Visible=not short; e.mark.Position=UDim2.new(1,-34,0.5,-12)
+				local short=w<270
+				local side=short and 34 or 40
+				local badgeW=touch and (short and 66 or 80) or 68
+				e.button.Size=UDim2.new(1,0,0,rowH)
+				e.avatar.Size=UDim2.fromOffset(side,side); e.avatar.Position=UDim2.new(0,9,0.5,0)
+				local x=side+20
+				local tail=badgeW+(short and 10 or 46)
+				e.display.Position=UDim2.new(0,x,0.5,1); e.display.Size=UDim2.new(1,-x-tail-8,0,f2+7)
+				e.user.Position=UDim2.new(0,x,0.5,1); e.user.Size=UDim2.new(1,-x-tail-8,0,f1+5)
+				e.badge.Position=UDim2.new(1,-tail,0.5,0); e.badge.Size=UDim2.fromOffset(badgeW,touch and 28 or 24)
+				e.mark.Visible=not short
 			end
-			local lastSelected, lastActive
+			local lastSelected,shownRole
 			local function refreshSelected()
 				local player=fling.selected and Players:GetPlayerByUserId(fling.selected)
 				chosenName.Text=player and player.DisplayName or T("Nenhum jogador")
 				chosenUser.Text=player and ("@"..player.Name) or T("Selecione na lista")
+				chosenLight(player~=nil)
+				local role=player and (entries[player.UserId] and entries[player.UserId].role or roleOfPlayer(player)) or false
+				if role~=shownRole then
+					shownRole=role
+					tween(chosenRing,0.18,{Color=roleColors[role] or C.Sub,Transparency=roleColors[role] and 0.1 or 0.7})
+				end
 				local id=player and player.UserId or false
 				if id~=lastSelected then
 					lastSelected=id; chosenImage.Image=""
@@ -41063,7 +42121,7 @@ G.onFirstVisit("murder", function()
 				end
 				return player
 			end
-			local function paintList()
+			function paintList()
 				local query=search.Text:lower()
 				local shown=0
 				for id,e in pairs(entries) do
@@ -41079,42 +42137,36 @@ G.onFirstVisit("murder", function()
 						end
 					end
 					local selected=id==fling.selected
-					Ext.avatarFeedbackState(e.button,selected and C.Surface2:Lerp(A,0.20) or C.Surface2,selected and A or C.Stroke,selected and 0.12 or 0.40)
-					e.mark.ImageColor3=selected and A or C.Dim
+					if e.selected~=selected then
+						e.selected=selected
+						e.light(selected)
+						tween(e.mark,0.18,{BackgroundTransparency=selected and 0 or 1})
+						e.markTint(selected and C.Ink or C.Dim)
+					end
 				end
 				count.Text=tostring(shown)
 				empty.Visible=shown==0
-				for i,b in ipairs(filterButtons) do
-					Ext.avatarFeedbackState(b,i==filter and C.Surface2:Lerp(A,0.32) or C.Surface2,i==filter and A or C.Stroke,i==filter and 0.12 or 0.45)
-				end
+				rosterPad.PaddingRight=UDim.new(0,shown*(rowH+6)-2>rosterHeight and 9 or 2)
 			end
 			repaint=function()
 				if Destroyed then return end
 				local player=refreshSelected()
 				local key=fling.active
 				local active=key~=nil
-				status.Text=active and ((names[key] or "Fling").." ativo") or T("Inativo")
+				status.Text=active and ((names[key] or "Fling").." "..T("ativo")) or T("Inativo")
 				status.TextColor3=active and A or C.Sub
 				statusDot.BackgroundColor3=active and A or C.Dim
-				currentTargetValue.Text=key=="flingTarget" and (player and player.DisplayName or "—") or (key=="flingMurder" and "Murder" or key=="flingSheriff" and "Sheriff" or key=="flingHero" and "Hero" or key=="flingAll" and "Todos" or key=="touchFling" and "Contato" or "—")
-				currentModeValue.Text=not active and "—" or ((key=="touchFling" or (key=="flingTarget" and fling.continuous)) and "Contínuo" or "Uma vez")
-				if lastActive~=active then
-					lastActive=active
-					Ext.avatarVisualTween(statusCard,0.18,{BackgroundColor3=active and C.Surface:Lerp(A,0.09) or C.Surface})
-					Ext.avatarVisualTween(statusEdge,0.18,{Color=active and A or C.Stroke,Transparency=active and 0.05 or 0.20})
-					Ext.avatarVisualTween(statusGlow,0.18,{Transparency=active and 0.66 or 1})
-				end
-				stop.Active=active; stopText.TextColor3=active and C.Ink or C.Sub; recolor(stopIcon,active and C.Ink or C.Sub)
-				Ext.avatarFeedbackState(stop,active and A or C.Surface2,active and A or C.Stroke,active and 0.16 or 0.40)
-				touchSwitch.Set(key=="touchFling",true)
-				for _,spec in ipairs(specs) do
-					local b=buttons[spec[1]]
-					Ext.avatarFeedbackState(b,key==spec[1] and C.Surface2:Lerp(A,0.32) or C.Surface2,key==spec[1] and A or C.Stroke,key==spec[1] and 0.08 or 0.35)
-				end
-				start.Active=player~=nil
-				startText.Text=key=="flingTarget" and "Parar Fling" or "Iniciar Fling no alvo"
-				startText.TextColor3=player and C.Ink or C.Sub; recolor(startIcon,player and C.Ink or C.Sub)
-				Ext.avatarFeedbackState(start,player and A or C.Surface2,player and A or C.Stroke,player and 0.16 or 0.40)
+				currentTargetValue.Text=key=="flingTarget" and (player and player.DisplayName or "—") or T(targetNames[key] or "—")
+				currentModeValue.Text=not active and "—" or T((key=="touchFling" or (key=="flingTarget" and fling.continuous)) and "Contínuo" or "Uma vez")
+				statusLight(active)
+				tween(sessionTile,0.18,{BackgroundColor3=active and A or tileOff}); sessionTint(active and C.Ink or A)
+				stopReady(active)
+				touchFling.Set(key=="touchFling")
+				for _,b in ipairs(buttons) do b.light(key==b.key) end
+				startReady(player~=nil)
+				startText.Text=T(key=="flingTarget" and "Parar Fling" or "Iniciar Fling no alvo")
+				startSwap(key=="flingTarget")
+				clear.Active=player~=nil; clearTint(player and A or C.Dim)
 				paintList()
 			end
 			request=function(key,v)
@@ -41129,21 +42181,6 @@ G.onFirstVisit("murder", function()
 				local id=key
 				fling.buttons[id]=function(v) sheriffState[id]=v==true; repaint() end
 			end
-			touchSwitch.onChange=function(v) request("touchFling",v) end
-			touchRow.Activated:Connect(function() touchSwitch.Toggle() end)
-			for _,spec in ipairs(specs) do
-				local key=spec[1]
-				local b=action(quick,spec[2],spec[3],spec[4],false,function() request(key,fling.active~=key) end)
-				buttons[key]=b
-			end
-			for i,name in ipairs(filterNames) do
-				local index=i
-				local b=make("TextButton",{Text="",AutoButtonColor=false,BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=listCard},{corner(8),stroke(C.Stroke,1,0.40)})
-				Ext.avatarFeedback(b,A,true); filterButtons[i]=b
-				filterTiles[i]=glyph(b,({"people","knife","gun","hero","user"})[i],14,A,"people",7,11)
-				local caption=label(b,T(name),0,0,1,37,11,C.Text,true); caption.Size=UDim2.fromScale(1,1); caption.TextXAlignment=Enum.TextXAlignment.Center; filterLabels[i]=caption
-				b.Activated:Connect(function() filter=index; roster.CanvasPosition=Vector2.zero; paintList() end)
-			end
 			local function refreshRoster(leaving)
 				if Destroyed then return end
 				local players=Players:GetPlayers()
@@ -41154,90 +42191,105 @@ G.onFirstVisit("murder", function()
 						local id=player.UserId; present[id]=true
 						local e=entries[id]
 						if not e then
-							local b=make("TextButton",{Text="",AutoButtonColor=false,BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=roster},{corner(11),stroke(C.Stroke,1,0.40)})
-							Ext.avatarFeedback(b,A,true)
-							local av,img=avatar(b,42)
-							local display=label(b,player.DisplayName,58,7,1,22,14,C.Text,true)
-							local user=label(b,"@"..player.Name,58,29,1,17,11,C.Sub,false)
-							local badge=make("Frame",{BackgroundColor3=C.Surface,BorderSizePixel=0,Parent=b},{corner(8),stroke(C.Stroke,1,0.30)})
-							local badgeText=label(badge,"Outros",3,0,1,23,11,C.Sub,true); badgeText.Size=UDim2.new(1,-6,1,0); badgeText.TextXAlignment=Enum.TextXAlignment.Center
-							local mark=make("ImageLabel",{BackgroundTransparency=1,Size=UDim2.fromOffset(24,24),Image=Ext.iconId("fling_target") or "",ImageColor3=C.Dim,Parent=b})
-							if mark.Image=="" then glyph(mark,"target",20,C.Dim,"target",2,2) end
-							e={button=b,avatar=av,image=img,display=display,user=user,badge=badge,badgeText=badgeText,mark=mark,player=player}
+							local b,light=nest(roster,"PlayerRow",function() if fling.active=="flingTarget" then stopFling() end; fling.selected=id; repaint() end)
+							local av,img,ring=avatar(b,40)
+							local display=mx.label(b,"",f2); display.AnchorPoint=Vector2.new(0,1)
+							local user=mx.label(b,"",f1,C.Sub,F.Reg)
+							local badge=make("Frame",{Name="Role",AnchorPoint=Vector2.new(0,0.5),BorderSizePixel=0,Parent=b},{corner("full")})
+							local badgeText=mx.label(badge,"Outros",f1,C.Sub,F.Bold,center); badgeText.Size=UDim2.fromScale(1,1)
+							local mark,markTint=glyph(b,"fling_target",28,20,C.Dim)
+							mark.BackgroundColor3=A; corner("full").Parent=mark
+							mark.AnchorPoint=Vector2.new(1,0.5); mark.Position=UDim2.new(1,-9,0.5,0)
+							e={button=b,light=light,selected=false,avatar=av,image=img,ring=ring,display=display,user=user,badge=badge,badgeText=badgeText,mark=mark,markTint=markTint,player=player}
 							entries[id]=e
-							b.Activated:Connect(function() if fling.active=="flingTarget" then stopFling() end; fling.selected=id; repaint() end)
+							rowGeometry(e,rosterWidth)
 						end
 						e.button.LayoutOrder=i; e.display.Text=player.DisplayName; e.user.Text="@"..player.Name
 						e.search=(player.DisplayName.." @"..player.Name):lower()
-						e.role=roleOfPlayer(player)
-						local color=roleColors[e.role] or C.Sub
-						e.badgeText.Text=roleNames[e.role] or "Outros"; e.badgeText.TextColor3=color
-						e.badge.BackgroundColor3=C.Surface:Lerp(color,0.13)
-						local edge=e.badge:FindFirstChildOfClass("UIStroke"); edge.Color=color; edge.Transparency=0.46
-						rowGeometry(e,math.max(180,rosterWidth))
+						local role=roleOfPlayer(player)
+						if e.role~=role then
+							e.role=role
+							local color=roleColors[role]
+							e.badgeText.Text=T(roleNames[role] or "Outros"); e.badgeText.TextColor3=color or C.Sub
+							e.badge.BackgroundColor3=color and C.Surface:Lerp(color,0.24) or C.Surface2:Lerp(C.Stroke,0.35)
+							e.ring.Color=color or C.Sub; e.ring.Transparency=color and 0.1 or 0.7
+						end
 					end
 				end
 				for id,e in pairs(entries) do if not present[id] then e.button:Destroy(); entries[id]=nil end end
 				repaint()
 			end
-			local function place(frame,x,y,w,h) frame.Position=UDim2.fromOffset(x,y); frame.Size=UDim2.fromOffset(w,h) end
-			local lastWidth
-			local function layoutFling()
-				if Destroyed then return end
-				local w=math.floor(flingPanel.AbsoluteSize.X/math.max(0.01,G.FitScale.Scale)+0.5)-8
-				if w<=0 or w==lastWidth then return end
-				lastWidth=w
-				local gap=10; local pad=12; local left=math.floor((w-gap)/2); local right=w-gap-left
-				local inner=left-2*pad; local narrow=left<340
-				local sessionH=narrow and 224 or 174
-				local quickH=196; local targetH=narrow and 224 or 170
-				place(statusCard,4,4,left,sessionH)
-				if narrow then place(currentTarget,pad,64,inner,44); place(currentMode,pad,114,inner,44)
-				else local half=math.floor((inner-6)/2); place(currentTarget,pad,64,half,44); place(currentMode,pad+half+6,64,inner-half-6,44) end
-				place(stop,pad,sessionH-54,inner,44)
-				place(quick,4,4+sessionH+gap,left,quickH)
-				place(touchRow,pad,40,inner,48)
-				local quickCell=math.floor((inner-6)/2)
-				for i,spec in ipairs(specs) do
-					local col=(i-1)%2; place(buttons[spec[1]],pad+col*(quickCell+6),94+math.floor((i-1)/2)*48,col==0 and quickCell or inner-quickCell-6,44)
-				end
-				local targetY=4+sessionH+gap+quickH+gap
-				place(selectCard,4,targetY,left,targetH)
+			-- Duas colunas; a sobra de altura vai para as linhas da esquerda e a lista acompanha.
+			local function layoutFling(w,h)
+				local left=math.floor((w-gap)/2); local right=w-gap-left
+				local inner=left-2*pad; local narrow=left<320
+				local boxH=touch and 48 or 46; local ctl=mx.ctl
+				local quickRow=touch and 44 or 40; local touchH=touch and 58 or 54; local chosenH=touch and 58 or 56
+				local rows=(narrow and 2 or 1)+6
+				local base=7*pad-pad+42+headH*2+2*gap+(narrow and boxH*2+gap+chosenH+gap+f1+8+ctl or boxH+chosenH)+ctl*2+touchH+2*quickRow+7*gap
+				local grow=math.max(0,math.floor((h-base)/rows)); if touch then grow=math.min(grow,16) end
+				boxH+=grow; quickRow+=grow; touchH+=grow; chosenH+=grow; ctl+=grow
+				-- Sessao
+				put(sessionTile,pad,pad,42,42)
+				put(sessionTitle,pad+54,pad,inner-54,22)
+				put(statusDot,pad+55,pad+28,8,8)
+				put(status,pad+70,pad+21,inner-70,22)
+				local y=pad+42+gap
 				if narrow then
-					place(chosen,pad,40,inner,54); place(modeLabel,pad,97,inner,17); place(mode.frame,pad,116,inner,38)
-					place(start,pad,168,inner-48,44); place(clear,pad+inner-42,168,42,44); clearText.Visible=false; clearIcon.Position=UDim2.fromOffset(11,12)
+					put(currentTarget,pad,y,inner,boxH); y+=boxH+gap
+					put(currentMode,pad,y,inner,boxH)
 				else
-					local split=math.floor(inner*0.52); place(chosen,pad,40,split,54)
-					place(modeLabel,pad+split+8,40,inner-split-8,17); place(mode.frame,pad+split+8,58,inner-split-8,36)
-					local clearW=left>=440 and 126 or 44
-					place(start,pad,114,inner-clearW-6,44); place(clear,pad+inner-clearW,114,clearW,44); clearText.Visible=clearW>44; clearIcon.Position=UDim2.fromOffset(clearW>44 and 9 or 12,12)
+					local half=math.floor((inner-gap)/2)
+					put(currentTarget,pad,y,half,boxH); put(currentMode,pad+half+gap,y,inner-half-gap,boxH)
 				end
-				local total=targetY+targetH-4
-				place(listCard,4+left+gap,4,right,total)
+				y+=boxH+gap
+				put(stop,pad,y,inner,ctl); y+=ctl+pad
+				put(statusCard,0,0,left,y)
+				local top=y+gap
+				-- Modos rapidos
+				y=pad+headH+gap
+				touchFling.place(pad,y,inner,touchH); y+=touchH+gap
+				local cell=math.floor((inner-gap)/2)
+				for i,b in ipairs(buttons) do
+					local second=i%2==0
+					put(b.frame,second and pad+cell+gap or pad,y+(i>2 and quickRow+gap or 0),second and inner-cell-gap or cell,quickRow)
+				end
+				y+=2*quickRow+gap+pad
+				put(quick,0,top,left,y); top+=y+gap
+				-- Alvo
+				y=pad+headH+gap
+				if narrow then
+					put(chosen,pad,y,inner,chosenH); y+=chosenH+gap
+					put(modeLabel,pad+2,y-2,inner,f1+6); y+=f1+8
+					put(mode.frame,pad,y,inner,mx.ctl); y+=mx.ctl+gap
+				else
+					local split=math.floor(inner*0.52)
+					local mx0=pad+split+gap
+					local segH=math.min(mx.ctl,chosenH-f1-8)
+					put(chosen,pad,y,split,chosenH)
+					put(modeLabel,mx0+2,y-1,inner-split-gap-2,f1+5)
+					put(mode.frame,mx0,y+chosenH-segH,inner-split-gap,segH); y+=chosenH+gap
+				end
+				local clearW=touch and 52 or 46
+				put(start,pad,y,inner-clearW-gap,ctl); put(clear,pad+inner-clearW,y,clearW,ctl); y+=ctl+pad
+				local total=math.max(top+y,h)
+				put(selectCard,0,top,left,total-top)
+				-- Lista
+				put(listCard,left+gap,0,right,total)
 				local ri=right-2*pad
-				place(searchWrap,pad,40,ri,42)
-				local cols=ri>=365 and 5 or ri>=190 and 3 or 2
-				local rows=math.ceil(#filterButtons/cols)
-				for i,b in ipairs(filterButtons) do
-					local r=math.floor((i-1)/cols); local c=(i-1)%cols
-					local n=math.min(cols,#filterButtons-r*cols); local cell=math.floor((ri-(n-1)*5)/n)
-					local cw=c==n-1 and ri-c*(cell+5) or cell
-					place(b,pad+c*(cell+5),88+r*42,cw,37)
-					local withIcon=cw>=76; filterTiles[i].Visible=withIcon
-					filterLabels[i].Position=UDim2.fromOffset(withIcon and 24 or 2,0); filterLabels[i].Size=UDim2.new(1,withIcon and -28 or -4,1,0)
-				end
-				local listY=88+rows*42+5
-				place(roster,pad,listY,ri,math.max(1,total-listY-pad))
-				place(empty,pad,listY,ri,40)
-				rosterWidth=ri
+				y=pad+headH+gap
+				put(searchWrap,pad,y,ri,mx.ctl); y+=mx.ctl+gap
+				put(filterBar.frame,pad,y,ri,mx.ctl); y+=mx.ctl+gap-2
+				rosterWidth,rosterHeight=ri,total-y-pad+2
+				put(roster,pad-2,y,ri+4,rosterHeight)
+				put(empty,pad,y,ri,rosterHeight)
 				for _,e in pairs(entries) do rowGeometry(e,ri) end
-				local h=total+8
-				if flingPanel.Size.Y.Offset~=h then flingPanel.Size=UDim2.new(1,-2,0,h) end
+				paintList()
+				return total
 			end
 			track(search:GetPropertyChangedSignal("Text"):Connect(function() roster.CanvasPosition=Vector2.zero; paintList() end))
-			track(flingPanel:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutFling))
-			track(G.FitScale:GetPropertyChangedSignal("Scale"):Connect(layoutFling))
-			track(flingPanel:GetPropertyChangedSignal("Visible"):Connect(function() if flingPanel.Visible then refreshRoster(); layoutFling() end end))
+			local relayout=mx.page(flingPanel,flingPanel.Parent,layoutFling)
+			track(flingPanel:GetPropertyChangedSignal("Visible"):Connect(function() if flingPanel.Visible then refreshRoster(); relayout() end end))
 			shotUtil.onFlingData=function() if flingPanel.Visible then refreshRoster() end end
 			track(Players.PlayerAdded:Connect(function() if flingPanel.Visible then refreshRoster() end end))
 			track(Players.PlayerRemoving:Connect(function(player)
@@ -41251,7 +42303,7 @@ G.onFirstVisit("murder", function()
 				if fling.recovery then restore(fling.recovery); fling.recovery=nil end
 				fling.flinging=false; stopFling(); voidGuard(false); fling.finishMotionGate(); Ext.mm2FlingDestroy=nil
 			end
-			layoutFling(); repaint()
+			repaint()
 			end
 			buildFlingUI()
 		end
@@ -41450,7 +42502,7 @@ G.onFirstVisit("murder", function()
 				G.MurderMotion.gunPickup=false
 				Ext.mm2GunPickupDestroy=nil
 			end
-			combat.get=mx.toggle(sheriffPanel,{name="MM2SheriffGetGun",title="Get Gun",desc="Vai até a Gun caída, pega e volta.",icon="mm2farm_pickgun",accent=A,action="Pegar",onTap=function() attempt(true) end})
+			combat.get=mx.toggle(sheriffPanel,{name="MM2SheriffGetGun",title="Get Gun",desc="Vai até a Gun caída, pega e volta.",icon="fling_gun",accent=A,action="Pegar",onTap=function() attempt(true) end})
 			combat.auto=option(sheriffPanel,"MM2SheriffautoGetGun","Auto Get Gun","Faz isso sozinho quando ela cair.","autoGetGun","mm2farm_pickgun",setAuto)
 		end
 		mx.page(sheriffPanel,body,function(w,h)
@@ -41461,7 +42513,7 @@ G.onFirstVisit("murder", function()
 				local cell=math.floor((w-2*gap)/3)
 				for i,api in ipairs({combat.shoot,combat.silent,combat.knife}) do api.place((i-1)*(cell+gap),0,i==3 and w-2*(cell+gap) or cell,topH) end
 				y=topH+gap
-				y+=combat.place(0,y,w,math.max(touch and 262 or 300,h-topH-lowH-2*gap))+gap
+				y+=combat.place(0,y,w,math.clamp(h-topH-lowH-2*gap,touch and 262 or 300,520))+gap
 				local half=math.floor((w-gap)/2)
 				combat.get.place(0,y,half,lowH); combat.auto.place(half+gap,y,w-half-gap,lowH)
 				return y+lowH
