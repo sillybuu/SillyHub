@@ -1952,6 +1952,37 @@ ICON_DATA.studio_hd10_shaders4 = {116366,116231,true,"4#H8w}y&n$q*gj*!o$*!Qg!!(!
 		if jpg then return bytes:sub(1,2)=="\255\216" and bytes:sub(-2)=="\255\217" end
 		return bytes:sub(1,8)=="\137PNG\r\n\26\n" and bytes:sub(-8)=="IEND\174\066\096\130"
 	end
+	-- Alguns executores leem arquivo binario diferente do que gravaram (no Xeno a conferencia falhava com o
+	-- arquivo certo no disco), e cada imagem era decodificada e regravada toda vez. Este indice em texto
+	-- guarda o que ja foi gravado, com uma marca do conteudo.
+	local shelf={file="SillyOptimizer/icons/index_v1.txt"}
+	local function shelfKey(path,data) return path.."|"..data[1].."|"..data[4]:sub(-24) end
+	local function onShelf(path,data)
+		if not shelf.set then
+			shelf.set={}
+			local ok,content=pcall(function() return Env.isfile and Env.isfile(shelf.file) and Env.readfile and Env.readfile(shelf.file) end)
+			if ok and type(content)=="string" then for line in content:gmatch("[^\r\n]+") do shelf.set[line]=true end end
+		end
+		if not shelf.set[shelfKey(path,data)] then return false end
+		local ok,exists=pcall(Env.isfile,path)
+		return ok and exists==true
+	end
+	local function toShelf(path,data)
+		local key=shelfKey(path,data)
+		if shelf.set[key] then return end
+		shelf.set[key]=true
+		if shelf.saving then return end
+		shelf.saving=true
+		G.delay(2,function()
+			shelf.saving=nil
+			if Ext.mapVoting then G.delay(12,function() Ext.saveShelf() end) else Ext.saveShelf() end
+		end)
+	end
+	function Ext.saveShelf()
+		local lines={}
+		for line in pairs(shelf.set) do lines[#lines+1]=line end
+		pcall(Env.writefile,shelf.file,table.concat(lines,"\n"))
+	end
 	local function imageUri(path)
 		local ok,id=pcall(Env.getcustomasset,path)
 		if ok and type(id)=="string" and id~="" then return id end
@@ -1970,7 +2001,9 @@ ICON_DATA.studio_hd10_shaders4 = {116366,116231,true,"4#H8w}y&n$q*gj*!o$*!Qg!!(!
 		["votacao-concluida"]={6645,6645,false,"U6Yp6!&!!!!!!!!!#OCq!g#!!!oQfiu(Gx+OEri/Sc[!!!!!:-/1!!!!!!!!N2!!!!!!EIIx1c<=#!!!!!!!!!!!n$L,(7!!!!ie9]Z&+Z#~#~#~#~#~#~#~#~'0bg3It(kph*!!!!pPel-5xIrSWD'#5!!!jr%!!!uWxiz:o3IzX0[K}b@SWD$t]*kgHP(G|bmX7i35:O}oF=ZDYX^R=QQ)!!&!!!73p!@3ZZ>A'!P8!!iCe;ih.l8V%?7Q%/ZW.:z>.<FAWWPDk3Lid*qDCSH3cid*qDCSZZ>A'!P8!!|ZwgP[q=BX^J;Qs(,k=4!GDhc0#'_*Kx|.ldc/MJ[06=.u=u:VZZ>A'!#O!!HPrTr>Y%d-f[Z*W9{Q831QzT-J#'c0YtNZU?c%|8Fjl*gU}mO6n/~[2K0Tj>X%iZBcw)><=R@37dgWDM<msf?6>u1Y^JXl?6>ue#W&&1!!B!!!IPjTX3v$Z-nPrTNDp<Y0p#R-_'xTy!!!*!n$!!!!D07)[R@i#EjmtF=7_YS><^vy_R@:Y]!@#_9KfevBLag@tGKzx%}PQhTC[Iod&wQK.g<D/3V*<&0QWh=s=x0{W|<Nq8^9i%#O&!:ZejetK?n0X&eR&;;#@42_!!4$!!$!_.BUc;CtkUGGd4[]AnnFjc0qeEsbIAc'xTy!!!*!n$!!!!!!<4=X/=W]=n/GV4=X/=W]=n/GV4uVJkeEsbIAe1sVJkeEsbIAe1sVJkeEsbIAe1sVJkeEsbIA9O=QQ)!!+!P8#T#j#tx>L0&,'TQ$_F@@#!F&!!&!?;W1mV-l(uRJB62,+T&;R.c3rW#=S]@-o-t#!!2!['!!!!!!(0w+~S!;Q[4yM^|<>a_@qvIzLXrBJa#@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@y!W&&1!!2!!!zu$X{noQ|*5QIP7E7!9-!!#O?>:&S!W&&1!!n$!!xhQUz9Bm/YYJ!,QA=m'?VJ0hj[1u3JgRCl?6>u1YVJki>6>uA);Fb*$XIo1YvURZ,?&FaA^JXl.iA'JX%GWl?6:u+KwI<h>6>uu;VyI^vi1u1Y|#6=R[1WRX^J,.F5!?^BJHXl?6>u1Y^JXl?6m]1S^lKll5>u1YIw@aF5eB1Y^J#k4v5uLP^JXl?6>u1Y^JXl?6y8^9i%!!2!P8'3zD|dxOyuR[yh((6nv<BPJTYWZFjTH9FTL6Y;R^KPg?O=.<y8^9i%!!B!!!Z-nPrTr>Y%d-f[5)G9{Q831QBV=J8>k0,/>^SE{kOAKkyW!ctVa6BFm_RKu'OD>&1]0iBX,B[_pcxz1YUJMc*nyAhG)]:V%?.<69[b,!P8!!d!m*,PjTF9I;I01Q>V=JS=k0q#@42_!!['!!$!!!4L=7&[RmjutJJ66,-T';&t$y.R,:([R>jFVcGGQ74[#o6w%WZkZHAdtBKa0{O|<NzisB0bIAe1sVJkeEsbIAe1sVI<?m__$!['!!P8v$Z-nPrTr>,<H3zt-YoJ@>f!W&&1!!G##O!!!!yS~:#t2J*6r.LUf;t[-nbLE7dYUm;0/)=X{?Dab@vH$*UX;=[]>?2vPVupaE;dKpxHFW(q<N0gWr=x0{W|<N0gVC2'@42_!!l!!!;U[;j.FUdj#t9Ue;59[b,!1E!!B!P8_soI!6n.JUfjs[4ybL0:Q]:n/vN)y!W&&1!!G##O!!!!!!P8U]K?v0C)eR&;R.J(zW0:x^_@4HYKferBJafosvIKferBJafosvIKferBJafosvIKferBJa5*_F@@#!W#!!R.:U[;n.FUc;Ct2JHP7E7!@j!!d!#OYhl-*U9Ae1=X1l*uk(OR8:S]|?A1&$1+*@!!n$!!#!!!!!#Ocj4]BJ:6z.RUN<9]=?V^k?|^|?#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@=X/=V/?m__&!W3!!1Ul*,Pm'0Vd[SqBPMPeWt[ZZP300H3<LyQ03j]|-<P;m!M=1.Yz3b,/?Q^}'?$8Ac+lO)9]]@<06k'@411$!U%!!7S+J{Ql->u'/)VRlr;m/&U^J&n-<O0t11i~<.<v0Ib[Jc?{;L/(/nV2py>@S=b7!!!Ug#!n$zPE9[bD!|Z!!xhQ-oP9)%?Tl@3h[:V6?)'Q0<u)Y=J)'H61^h*oJk'J0Wt>VF?uk69R$*Y;P+'S%!!d!>!#Oz@00o-+(9-r!EI9UrLN4*[jjU/wy_RvB.[dov[%4HG<:#_p=!_o?upP:~^.BV]E4GRs?EXV>!1h4Rk{?7dyl]0,5#_ZH|^-q6H%**feE.g;nc1_?upC=#_rq'20{cvEKdU0l^^.)#_4:|^=?PG<5]eVH,[b@>^PVyR!@sbHAyw:Kcv020[#oNGYKp^[E)_go*arV3&kB]e&@7wu@Jk@Nde:DYwE*ES!@dedoHaQV?|uEwbuqywC0=n<X4:|^3==^h4#_VH~^-B:/vJiR!@sb:?B1QV?|2@qbqB;09Kp^[E8[!@f_rVO|[Ebe[>#_S@JkQKFaoBXwE*mkAKSh!oHaQV?|6@sbsqIa~5lv'QxY<?6H2@sv{?_e0ByHiW0q!T|^oq$1r)T_eE0gsqFmH2R>#_L5neDNobqqXw|Kcq8NRE=d[ryw16lvbVDNeY|iSB=d!ExHP{kvwS8g,Z=sPbJFWc^X!@de!oHaDo:1vEfe/[#oJarVW|jBbe3q<I#esvXR!@feGAj2RVT+eH4g!E.3uu<d~+FKh=;djZ}DvfEhnoVH#e{vOqMK~MZ9{S0%!!,$>!#OKWi3E9[bD!Ms&!,$'6BiM-'?i'/9,<V-(]AS69=u(]LJP(.<}%$/-@B&l0J/nWvU@>aA20t1=PxV&<fG%]scMo^GEGpcKP{).<~%)]9]k?6?!S1(+Pwkz;}t}[*VKo&<fG.Y9V)'z>u$R^u[1A%?Y_-YEE,TP6G;,/0iUUqA30u_;V{){>ASU0jtb*UJP0|1JVP@%?r<Z^uc5AQ.2$nWvUykz;10u_+VKo06N0V-(]''z>-<}_u[aW?6%vY-4K,T.<]R0/0iB>iAl;Ab+Vy)iD6lQ0/o#?yA-<IbJVQopDMHZ^EK?mO9$GiZQcOoUGHGk4,VKoz>ASM0'd})UJBSw4:VN@6<91R^'d#W%BZ_d^.onnUG%S8e(dSo_GWlR^No|VxDBS;68dV@UJ5xY-!Q&nO9$GZ^PiQo^G50u_v[0p.<~RD3ao})MJP0Eb(]3A%?,HIbHd#W>?v^#2zt@VhD7lb7)d8prAY_D3-u|VgG}_f7HdV@!!t2L$!!Ug*V&)xT]#[''!['{9/6O0j'#E*TJ(|h1Yt[&T>9j;N);P>>qA>u'/@ibl69-<EbJV;)VGU0R^PiyA!!.>L$!!Ug]FVD8#Cm__&!80!!73t$H3_FGS_Di'f*(]d*{9]R76O0;VpDW=c3ztU-JVCS?600d-*Vg?%?v$(/v[x!!!t!)!9-~4;?vR=Z=QF:#OJ!!!G3?S83M#5,FET(69N0}.XO?mO9iv{1tcy)PAFG1]&5m'yAeGh10inns381H3tc$!uaf5!!X$s'bF@@$!],!!R*']eW^J:$83=u5Y?4wQ76u$WZpD)'/9v$a*^Jm'79|tU-LPm'Y3S$Z-LP?m69v$%]:Vk'7900)]<Pm'79Q09,LPm'.<Q0!!j07#!!kC=:<6[:U?^9V(P8@!!!d*WtU-:V*<H300M0e>AS69j;OV+P#?%?:_0,*V8VhDu$)]PiE+09P0|1?oxTqABSs4DQjnhD|_w4tc5AUJ@aR^biyAUJP!Qg%P%!OKO+^bJ%F(I9[b4!+y!!G#I0bid*X9yQ@3=u0,79]R76>uaWpDXl?6+]d*^JXlP3zt1Y^J*TH3>u1Y^JVl?6>u1YMJXl?6>u1Y^JXl?6>u1Y^JXl?6#!.>r+!!2!C0<l}2LZ1+XV!!e%!!w9<<CSH3cic'pDCSH3ciH(pDCSH3cib*qDCSH3ci_*qDCSH3cid*qDCSH3cid*qDCSH3cid*qDCSH3cid*qDCSH3cid*qDCSH3cid*qDCSH3ucOoyAhG}_tcOoyAhG}_tc$!9gm5QgZ'BDS.}[vDN1o-<%9->!!!B&MJ*TP3T$W&xO~>H6v$[Zs>%'.<v$)]u[Vl-<t0M0dc:V?6j;-](]<VX6G;y_)]lnyAW$M0tcjnyAhGV-:VlnyAhGEbKP:VqAhG#23QSUqA!SD3?oF>z>gGD3QiG+s>M<$abid*_GP0}_tcd*qD|1R^tcd*hG|_8/dcOo$BeStc8!EI-h#!O;iS?Df;41tF&&Mjn!n$+!n$|h-Y^J)'79v$7VpD)'/9v$Z-{9]R76_uY-LPm'I3=u4,LPm'79HjeW;Pk'79v$Z-_J)'79v$[Z*V&n?6T$Z-LPP(?9U$Z-LPm'?9Q0)]KPm'&<9%)]:Vo'799%)]:V%?.<v$Z-*VP(.<Q0_-LP#?.<Q0)]:Vm'79P0)]:V%??9v$(/:V%?.<Q0Z-LP%?.<Q0)]]Pm'&<Q0)]:V%?799%)]:V%?.<Q0!!c57#!!kC[up*ob&pj(;sQ8W&=<!!+#!!OQlc{]G+R-yt_Z0Wv$/6wQ</r>qki>Qk6V^Da?l3*]aWhnImc0ciS7aJ0<}*31u_]PQ;%<'Ttc'E0!!!eO!!j85EIOQ%i#dT#!Z!B(m#:Zy#rJpdX8*JIjKOR%J/1YHn(!n$}-n-$RfD+iW?+0A3?!tRtCu79-2+Z;Vi?Z7$$$lsB,v$69m'k)*O_Tq+fPcx,ru/H$y8A:4K2!!!!!#O!!?#!!2HoQ!:$X!;27b!o'HSq[G/y8+!!!!!jr#!C#!!y>w9!.$lP[W,A!xQd:x>eUMZ&!!!!!!!!!!!=-B!!!!!!!#!!!G#/7>w??9-bP4!!!!!!!d!-;)*!!!!:Ls#=OK/+kl3e;&[f4R(qTq['/:%M$XUN4Ha%+xbBX/or'l1v*<Uk<WKc&;H?(t^M.Nz?tDPs|M7j|pa2}wH2xPaqY@*v:$)%c*7tTrPSKk-.oA)Z:EgwOMHiaE)C5}p}u547c%8#CiW(zi,%z-g|1ykWhjsP1f%kbbiVx_8|KUrpVVSP**Q.coBf!?8Js4x$x8'0QYNHW;!B&C7u2K9a4DOKo!!?xF0'XaHG8*mP2KsBF/Xb97unzO,nH^e1[bz5?t;cid*A.W7v{(m<!#f6eFJhQD{Uk0WZ$%),saf8LJgMR.(z>SUd8jsV}|}|}dC[p?/M0j#Zl.cFJmtrV8Q!L#f5ZGFx#oO5nyY{|Su78v{(mMNB$!!sW@VA!rjX]QgM+:p2=HG?9GG=?w!xx08mYo_Rg7cm89$0LD2f7u_</kSEgY6WC!!!!|||M$!d!.P%?!!P8v{^TEIG>!!Q{9+,!!!!!*]Vzy?X.4I11!!7mqNN<!!8@w6r]cnTU}7L[<'D$Q%}(xp_B.7-=!@C-Bxe'W'J*my-!%07!h.qkh<!![G=dd9=xfje+_ah[IwS$zyt,EI{}H!!!EH.K1:'26}Z'&ge4ooB_V@.7-4n7~;?.#0Fs&$#ilaJ]Evxr{uCJUxfS4p$ubvpjqMMFL]oikLYJ:_6D]Y,*&)e<<RwJ5U_.9-,@x}7'T7{#e>X)$D$L476drtc,*8&<Y>,vF?;Vsd4(9OrHT}C,J{m1;u=)Oa=ZddB)~wc@Mn=SRDY|5m&CgnR?VvR}S1'=5|Dg~}NBJD(l<D]fB{qa#!wIb,;/!!!!!!(NPCUhqc'NsT0{FR~};+ZX$l0u?;RcV3Wlucz!&VJN6J=?CX+-M1B?YxHE>2(u@[PL+yusB8!!1!5{#|%!_V!!=-B!!!!d0qVH01gM.1_kcgD*+!)5|x,rTM5xK!Aw5+B(5CmAF]GdgVeb9KbcK%T$+'Q-0jnqOz^{0g#iwu}lZ/k-%-QX9=QD&zd9p=ouyHu_41Q8$]rNL-&^w}8+Tp<35szK98Oe:o(gNX'tF*vR?5kaWvP_Wu9VDIppVyF*s-.jKq7[x2Z8:WVJd^g^d>pyDvcBx;OoEC#!1VE}L-u@p}dM+TOun!E!-dX02(Q0)[:2oR1sclJ:!I_!a'D|rY$}fz+DF{Kgfgi#}5Za_01X$NpY>*N|8hW+(4nucgIw8M-K<w|'r9hH[}9!9&HN5iovLmkgn7On/iwp^z7-6!'%G|V-u@9fhB-l/9>>Blw2MF^eR7u*auLc0:NnWs7/*NR8uYcr&Q@uV}fLBKfnzbp439*4>{fYHrkqSp7x{H-|h*:adq96{#qQojirq7fzf*6A)Hj2e'4r{cA{xdQ|q.#H@bA,>%{M(WM8([]y+nju+=Vyb!!!=I.jg(ER-4!!=coAUyI:x2lsFC}Dq9[csMOKI7fYsl@1;W$Iua9&$!vnQ%!!!!!!0@Ep2wmNY||}S}oc(}?/ltzb/FTwqHo37vd*qD8f^w8I}_;6!!1YA_D|E*Dq!!kQ:d<giO(P-+p?-|@#Qz%!Ig:4!!b!E^(!jr<B!!!!!!!!!!UYKGVjz{wB!!!!Pz8u>!!!!!!!my5!IPe]&-=!J*%!39E|/ZugiVPF[mDe#>F!V'jrx.#!K'Hr'!#O1&!!!!!!!!!!uaA@yP=8'!!!#OU]li!!!!!!#O{sjSM$|,jo(U!!$!Wr&tT'{rl*{(an$^5M<w)!;WP##!b!|N!!!d!![0:!!!!!#O%A,B_!>T#!!!iCbw|5!!!!!!P8:,p$1K/X-(!!]TVFSOEO+!=O%O$!Eewsh2m$aZo}/s?53nQ!v6:!?#son!!d)O#l^%#OFx,dZWu{ftFgHDY1!!!!J*Zgj#!!!!5{m|=GPmzuZV!!iCm9L.m]VgB7kuALT+b8['n[SE5bj#0j[p9|Eg!5=aY{[A{3@5PN#!]$We&!p!{@V)U!QgPn$!!!]T7lx%!!!!t2EDi!#Os9YQ1-F|q56Mw#!!/mP;YnxNfxs5:fw%>cFgQ=*Hfkx[{FjVxI+HNhC9WIT[xGn'Nfd5%pGC}bu{:g5t$|~|ExXe#Yrm1!ua9!W(n$aYam8$:Z$I!!!!a;a1'!n$jrNm}LFwM2q](w1%!!!!#Op}O!P,94Uhs3JWK(F>s*h{8wzB(]T0Kula.S?cq:4vtCNEW!8EqxCai325}+#:dn!ddb+9}Edk7Z7Y^/6Cs:6,1+QgS]lNek5hF]O(R?XRP3GM$}!!;'**P8vQW121J!z@0%!!!!a3_&!!!!!!WaZ8['$*m+wS[0vs'|U#!!QgiRj/2OU@AftFS<*Ir1eu#c^]HzVE(j@[%qo<5C@eu/#dw7}->U.I2R98X9c?>C+z$w4M?3@B:_{kX_=<]M{*NfO4=U},-v02ZGULO7)L(si6&8IyZO$nij*'76Mq1/b$QgP*T8YsR&l-o#myS$!!5{KF,!<$rzlM%{/<RcG]7G!!!!!!GS4!E^yAY{dC=c&%DwUNw?6oSiI5KY%[(toKL^]AFXS|F!Mm?'{dtJ=xe=i$Hin73/,FHrHfLEe0:Dg?Xx1m3sy$L/@N2^C1U_oYTOB40Ea&q#<$?}sD>}f}^@v.-S,,6CW(A#iCK*GxSjFc#E,!0j%!!!}qP!/+EYwhyL8@$z=R@U4!!!Fx}!:l7T?K2OL;3iLx.B;3#|6h5^$0:'CHefR&9hqGHE>(eMalw9U3>MI1L:AaxdeNF:D8})veaa*9k0DV2/kXYwZ6.-NhnjDNGP)[OYKjH1Y2UHiESJXHaty9$!Ig~XnNl2sM$|<:DakH{HxL!!_!M%P88gR@fG=:!!37T!!!!!yvX(!!!!#OR@0+T]?o%,$G*kFK&;!!Qgn6puXGLzEo*'cnJPLUvkgTlv}8@2le[4>XZ*c]70.W$'i(1j9d=?PbRaERkkH%R-d=*%y]?+]_08UCKmkQiO8VDW8,v_2a[=vSa5fPJuw/J&H>.b1R|mg*,9]HqNAHv{oybqz_rSF,]R?*Q%$fNBQBwoH^UT6n[qKhiD+L3G?LHz/*+!UZ;{M<k.?kv!=k[h,es|7VtykoBy>;:+*c.dR+i]*!I;!!2luY!![i0#U|X#[J)6)P$KE}*0-cs;V36-l[X:7S}=jJeFdco[9e(p2i)0:#AZ}--((_2E4=Maq<T(h?Br%NN5lGX)G}}60{%vp=bzQ;2>se42Tnb+}Hr^ZM{Yr!:A|,|9Tm?9uLYj[;5i))}[YeX,Fxy*VuWy&OaEs@%2+{L$*Z&/xR:>!!!!jrNc68(X2}nM;LQotyNQNj^CBYqxAAcvRij(Zhh#~Wl^E!mKV,!!!!!!!!!!!!!!"},
 		["voto"]={5003,5003,false,"U6Yp6!&!!!!!!!!!5{}r.$!!!!KWdqmBGx+OEri/Sc[!!!!!:-/1!!!!!!!!N2!!!!!!EIIx1c<=#!!!!!!!!!!!@832E-!!!!(0kwO#+Z#~#~#~#~#~#~#~#~'0bg3It(kph*!!!!pPel-5xIrSWD'#5!!!jr%!!!uWxiz:o3IzX0[K}b@SWD$t]*kgHP(G|bmX7i35:O}oF=ZDYX^R=QQ)!!&!!!73p!@3ZZ>A'!P8!!iCe;ih.l8V%?7Q%/ZW.:z>.<FAWWPDk3Lid*qDCSH3cid*qDCSZZ>A'!P8!!|ZwgP[q=BX^J;Qs(,k=4!GDhc0#'_*Kx|.ldc/MJ[06=.u=u:VZZ>A'!#O!!HPrTr>Y%d-f[Z*W9{Q831QzT-J#'c0YtNZU?c%|8Fjl*gU}mO6n/~[2K0Tj>X%iZBcw)><=R@37dgWDM<msf?6>u1Y^JXl?6>ue#W&&1!!B!!!IPjTX3v$Z-nPrTNDp<Y0p#R-_'xTy!!!*!n$!!!!D07)[R@i#EjmtF=7_YS><^vy_R@:Y]!@#_9KfevBLag@tGKzx%}PQhTC[Iod&wQK.g<D/3V*<&0QWh=s=x0{W|<Nq8^9i%#O&!:ZejetK?n0X&eR&;;#@42_!!4$!!$!_.BUc;CtkUGGd4[]AnnFjc0qeEsbIAc'xTy!!!*!n$!!!!!!<4=X/=W]=n/GV4=X/=W]=n/GV4uVJkeEsbIAe1sVJkeEsbIAe1sVJkeEsbIAe1sVJkeEsbIA9O=QQ)!!+!P8#T#j#tx>L0&,'TQ$_F@@#!F&!!&!?;W1mV-l(uRJB62,+T&;R.c3rW#=S]@-o-t#!!2!['!!!!!!(0w+~S!;Q[4yM^|<>a_@qvIzLXrBJa#@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@y!W&&1!!2!!!zu$X{noQ|*5QIP7E7!9-!!#O?>:&S!W&&1!!n$!!xhQUz9Bm/YYJ!,QA=m'?VJ0hj[1u3JgRCl?6>u1YVJki>6>uA);Fb*$XIo1YvURZ,?&FaA^JXl.iA'JX%GWl?6:u+KwI<h>6>uu;VyI^vi1u1Y|#6=R[1WRX^J,.F5!?^BJHXl?6>u1Y^JXl?6m]1S^lKll5>u1YIw@aF5eB1Y^J#k4v5uLP^JXl?6>u1Y^JXl?6y8^9i%!!2!P8'3zD|dxOyuR[yh((6nv<BPJTYWZFjTH9FTL6Y;R^KPg?O=.<y8^9i%!!B!!!Z-nPrTr>Y%d-f[5)G9{Q831QBV=J8>k0,/>^SE{kOAKkyW!ctVa6BFm_RKu'OD>&1]0iBX,B[_pcxz1YUJMc*nyAhG)]:V%?.<69[b,!P8!!d!m*,PjTF9I;I01Q>V=JS=k0q#@42_!!['!!$!!!4L=7&[RmjutJJ66,-T';&t$y.R,:([R>jFVcGGQ74[#o6w%WZkZHAdtBKa0{O|<NzisB0bIAe1sVJkeEsbIAe1sVI<?m__$!['!!P8v$Z-nPrTr>,<H3zt-YoJ@>f!W&&1!!G##O!!!!yS~:#t2J*6r.LUf;t[-nbLE7dYUm;0/)=X{?Dab@vH$*UX;=[]>?2vPVupaE;dKpxHFW(q<N0gWr=x0{W|<N0gVC2'@42_!!l!!!;U[;j.FUdj#t9Ue;59[b,!1E!!B!P8_soI!6n.JUfjs[4ybL0:Q]:n/vN)y!W&&1!!G##O!!!!!!P8U]K?v0C)eR&;R.J(zW0:x^_@4HYKferBJafosvIKferBJafosvIKferBJafosvIKferBJa5*_F@@#!W#!!R.:U[;n.FUc;Ct2JHP7E7!@j!!d!#OYhl-*U9Ae1=X1l*uk(OR8:S]|?A1&$1+*@!!n$!!#!!!!!#Ocj4]BJ:6z.RUN<9]=?V^k?|^|?#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@#_!@=X/=V/?m__&!W3!!1Ul*,Pm'0Vd[SqBPMPeWt[ZZP300H3<LyQ03j]|-<P;m!M=1.Yz3b,/?Q^}'?$8Ac+lO)9]]@<06k'@411$!U%!!7S+J{Ql->u'/)VRlr;m/&U^J&n-<O0t11i~<.<v0Ib[Jc?{;L/(/nV2py>@S=b7!!!Ug#!n$zPE9[bD!|Z!!xhQ-oP9)%?Tl@3h[:V6?)'Q0<u)Y=J)'H61^h*oJk'J0Wt>VF?uk69R$*Y;P+'S%!!d!>!#Oz@00o-+(9-r!EI9UrLN4*[jjU/wy_RvB.[dov[%4HG<:#_p=!_o?upP:~^.BV]E4GRs?EXV>!1h4Rk{?7dyl]0,5#_ZH|^-q6H%**feE.g;nc1_?upC=#_rq'20{cvEKdU0l^^.)#_4:|^=?PG<5]eVH,[b@>^PVyR!@sbHAyw:Kcv020[#oNGYKp^[E)_go*arV3&kB]e&@7wu@Jk@Nde:DYwE*ES!@dedoHaQV?|uEwbuqywC0=n<X4:|^3==^h4#_VH~^-B:/vJiR!@sb:?B1QV?|2@qbqB;09Kp^[E8[!@f_rVO|[Ebe[>#_S@JkQKFaoBXwE*mkAKSh!oHaQV?|6@sbsqIa~5lv'QxY<?6H2@sv{?_e0ByHiW0q!T|^oq$1r)T_eE0gsqFmH2R>#_L5neDNobqqXw|Kcq8NRE=d[ryw16lvbVDNeY|iSB=d!ExHP{kvwS8g,Z=sPbJFWc^X!@de!oHaDo:1vEfe/[#oJarVW|jBbe3q<I#esvXR!@feGAj2RVT+eH4g!E.3uu<d~+FKh=;djZ}DvfEhnoVH#e{vOqMK~MZ9{S0%!!,$>!#OKWi3E9[bD!Ms&!,$'6BiM-'?i'/9,<V-(]AS69=u(]LJP(.<}%$/-@B&l0J/nWvU@>aA20t1=PxV&<fG%]scMo^GEGpcKP{).<~%)]9]k?6?!S1(+Pwkz;}t}[*VKo&<fG.Y9V)'z>u$R^u[1A%?Y_-YEE,TP6G;,/0iUUqA30u_;V{){>ASU0jtb*UJP0|1JVP@%?r<Z^uc5AQ.2$nWvUykz;10u_+VKo06N0V-(]''z>-<}_u[aW?6%vY-4K,T.<]R0/0iB>iAl;Ab+Vy)iD6lQ0/o#?yA-<IbJVQopDMHZ^EK?mO9$GiZQcOoUGHGk4,VKoz>ASM0'd})UJBSw4:VN@6<91R^'d#W%BZ_d^.onnUG%S8e(dSo_GWlR^No|VxDBS;68dV@UJ5xY-!Q&nO9$GZ^PiQo^G50u_v[0p.<~RD3ao})MJP0Eb(]3A%?,HIbHd#W>?v^#2zt@VhD7lb7)d8prAY_D3-u|VgG}_f7HdV@!!t2L$!!Ug*V&)xT]#[''!['{9/6O0j'#E*TJ(|h1Yt[&T>9j;N);P>>qA>u'/@ibl69-<EbJV;)VGU0R^PiyA!!.>L$!!Ug]FVD8#Cm__&!80!!73t$H3_FGS_Di'f*(]d*{9]R76O0;VpDW=c3ztU-JVCS?600d-*Vg?%?v$(/v[x!!!t!)!9-~4;?vR=Z=QF:#OJ!!!G3?S83M#5,FET(69N0}.XO?mO9iv{1tcy)PAFG1]&5m'yAeGh10inns381H3tc$!uaf5!!X$s'bF@@$!],!!R*']eW^J:$83=u5Y?4wQ76u$WZpD)'/9v$a*^Jm'79|tU-LPm'Y3S$Z-LP?m69v$%]:Vk'7900)]<Pm'79Q09,LPm'.<Q0!!j07#!!kC=:<6[:U?^9V(P8@!!!d*WtU-:V*<H300M0e>AS69j;OV+P#?%?:_0,*V8VhDu$)]PiE+09P0|1?oxTqABSs4DQjnhD|_w4tc5AUJ@aR^biyAUJP!Qg%P%!OKO+^bJ%F(I9[b4!+y!!G#I0bid*X9yQ@3=u0,79]R76>uaWpDXl?6+]d*^JXlP3zt1Y^J*TH3>u1Y^JVl?6>u1YMJXl?6>u1Y^JXl?6>u1Y^JXl?6#!.>r+!!2!C0<l}2LZ1+XV!!e%!!w9<<CSH3cic'pDCSH3ciH(pDCSH3cib*qDCSH3ci_*qDCSH3cid*qDCSH3cid*qDCSH3cid*qDCSH3cid*qDCSH3cid*qDCSH3cid*qDCSH3ucOoyAhG}_tcOoyAhG}_tc$!9gm5QgZ'BDS.}[vDN1o-<%9->!!!B&MJ*TP3T$W&xO~>H6v$[Zs>%'.<v$)]u[Vl-<t0M0dc:V?6j;-](]<VX6G;y_)]lnyAW$M0tcjnyAhGV-:VlnyAhGEbKP:VqAhG#23QSUqA!SD3?oF>z>gGD3QiG+s>M<$abid*_GP0}_tcd*qD|1R^tcd*hG|_8/dcOo$BeStc8!EI-h#!O;iS?Df;41tF&&Mjn!n$+!n$|h-Y^J)'79v$7VpD)'/9v$Z-{9]R76_uY-LPm'I3=u4,LPm'79HjeW;Pk'79v$Z-_J)'79v$[Z*V&n?6T$Z-LPP(?9U$Z-LPm'?9Q0)]KPm'&<9%)]:Vo'799%)]:V%?.<v$Z-*VP(.<Q0_-LP#?.<Q0)]:Vm'79P0)]:V%??9v$(/:V%?.<Q0Z-LP%?.<Q0)]]Pm'&<Q0)]:V%?799%)]:V%?.<Q0!!c57#!!kC[up*ob&pj(;sQ8W&=<!!+#!!OQlc{]G+R-yt_Z0Wv$/6wQ</r>qki>Qk6V^Da?l3*]aWhnImc0ciS7aJ0<}*31u_]PQ;%<'Ttc'E0!!!eO!!j85EIOQ%i#dT#!Z!B(m#:Zy#rJpdX8*JIjKOR%J/1YHn(!n$}-n-$RfD+iW?+0A3?!tRtCu79-2+Z;Vi?Z7$$$lsB,v$69m'k)*O_Tq+fPcx,ru/H$y8A:4K2!!!!!#O!!?#!!2HoQ!:$X!;27b!o'HSq[G/y8+!!!!!jr#!C#!!y>w9!.$lP[W,A!xQd:x>eUMZ&!!!!!!!!!!!=-B!!!!!!!#!!!G#/7>w??9-GK(!!!!!!!*>&&_'!!!!8d<MW0O/z26:h,cGr/Y,an/4)>;^Vl.mGOGG9RtjrvwW!MvMW6f+ravV#xPV=6DmZnMj@|a8'[]Z~7t6P8R^ii=SG7+l&g|)rP|=e=yw}xNsKsL)c2|d_[iY^dO:86]rx,yWJjq^*X,aP)Di8J3Y1s490i[4hF^7;f([}>X}k%f{}*>;09{JIyeG[,u3EloWWlSV%8j2_pev>DN;V@t*$eRi}|@1c!!!9q!}&!_-]nyAw!Qg84slg{I7T+TcGp8d1ScNo)/djC?*OH.S8EO#.>Ku#vU><UrMw{9v-z2FnY;!y3g<d4^06AmcxS>}}&kC=?CXpn_*vlMNkyD%5?CX@Vx3>8v{(mHo<D=?CXu%X@0Mz:!!3?7<+#e@MN;c'!G]d4(?}7WAXY3v=w|m(QHB(x4e2Oc!,$Pz*/.Z!!Q-n$!!!!e/uv!!!!XK8S+!!!p|ZC$!dRC/znJ3~;NM?x44E2Y^S%xFR8dojrhG3kA/*cH[fwp%1-!!jrRuNNE/}'RA}2!!#O/Zc+,!!!swiW!!!!2a.!AU*!e%C_}?J^D5tOR8rQVw'h|mo/HD%{oG*1}3@?y'btu4Yp-wGav579|Kl*lBG|IgPD.(&QnNhp*]eU+MuX=jusK%ROZgNKBVB=gGY[yI4_@}!!/!c=7EX#IkGnnR#!#!Eg[:!!!!Wy;[:ZQeG;,U|DsSd&;64i!!Ag='#O9*gV~;ZW@oI5^X'v<xjDAF85YwN0={iiK(F}J@T+Id6F|c;U},|{7-h<Sb#>e*^]UGn;WN6c,IIhwTo'j$V;iV>/Vh&UHqRexnt7#-X^SH$ZWO!$v,{xxWE('DF#eZewA!!!(4?RDJ@7N@6!$!hNw3m2t9rmZUIsiVU/04BbmF[ceV@iux$sD1%%gy}XFbT9:xaGr-eQ(75zjV&QMj3Y_2Tf1O,|;w(V{q)-Y:axn&,;%Jf+!Pm{|QJf;$[L15hn_<YN6FwJrLp^v{{1Y)[oK*'?6YuKusI=-_yPUbq?Yr}u/Ail:p?&3O]I5H%a[V_PNF:Hds[^^a-llrkrv3r2B|3I0x4h!2~9SB$3~!VW>Z}-L($]&!!!7bXl>E*;i(KD<$~p{=?E.opP$'.ec)ej13DK-o9@JEGR.b2GLL9RK?FmT!*Ac}t-)g51nZWG%Fxgy^TC^esQ-Q61$!!!WLbJq1[<Fx,{R.+!&xzxvYLC?)jn4#FUSp~'.$$]=-!!KyT)<aPI>uRL}QF'7g],'{:7]p$JdwdJe{W%3YrA$!NzFc!$S?$WstDaZ!!!mKVojrAs:p&!E!!!"},
 	}
-	local sounds={bank={},quiet=setmetatable({},{__mode="k"}),last=0,levels={0,0.3,0.6,1}}
+	local sounds={bank={},quiet=setmetatable({},{__mode="k"}),last=0,levels={0,0.3,0.6,1},
+		-- Ganho de cada toque para todos soarem no mesmo nivel.
+		mix={["abrir"]=0.55,["aviso"]=0.97,["clique"]=1.57,["desligar"]=1.07,["escolher-mapa"]=0.76,["fechar"]=0.72,["ligar"]=0.78,["slider"]=3.76,["votacao-concluida"]=0.62,["voto"]=0.69}}
 	Ext.sound=sounds
 	function sounds.play(name,speed)
 		local sound=sounds.bank[name]
@@ -1978,7 +2011,7 @@ ICON_DATA.studio_hd10_shaders4 = {116366,116231,true,"4#H8w}y&n$q*gj*!o$*!Qg!!(!
 		if not sound or volume==0 or Destroyed then return end
 		sounds.last=os.clock()
 		pcall(function()
-			sound.Volume=volume; sound.PlaybackSpeed=speed or 1; sound.TimePosition=0
+			sound.Volume=volume*(sounds.mix[name] or 1); sound.PlaybackSpeed=speed or 1; sound.TimePosition=0
 			sound:Play()
 		end)
 	end
@@ -2047,7 +2080,7 @@ ICON_DATA.studio_hd10_shaders4 = {116366,116231,true,"4#H8w}y&n$q*gj*!o$*!Qg!!(!
 		local fresh=false
 		local id
 		for _,candidate in ipairs({path,flat}) do
-			if cachedImage(candidate,data[1],jpg) then id=imageUri(candidate) end
+			if onShelf(candidate,data) or cachedImage(candidate,data[1],jpg) then id=imageUri(candidate); if id then toShelf(candidate,data) end end
 			Ext.bootSlice()
 			if id then break end
 		end
@@ -2059,7 +2092,7 @@ ICON_DATA.studio_hd10_shaders4 = {116366,116231,true,"4#H8w}y&n$q*gj*!o$*!Qg!!(!
 					local wrote,result=pcall(Env.writefile,candidate,bytes)
 					Ext.bootSlice()
 					if wrote and result~=false then id=imageUri(candidate) end
-					if id then fresh=candidate==path;break end
+					if id then fresh=candidate==path; toShelf(candidate,data); break end
 				end
 			end
 		end
@@ -4230,6 +4263,21 @@ end
 local Active = {}
 G.Saved, G.Stat, G.Scanning, G.Watchers = {}, {}, {}, {}
 G.ById, G.ClassOptions, G.FarmIds = {}, {}, {}
+
+-- Trabalho pesado do personagem durante a votacao: guarda e faz uma vez so, quando ela termina.
+function Ext.afterVoting(key, job)
+	local queue = Ext.voteQueue
+	if queue then queue[key] = job; return end
+	if not Ext.mapVoting then job(); return end
+	queue = {[key] = job}
+	Ext.voteQueue = queue
+	G.spawn(function()
+		while Ext.mapVoting and not Destroyed do task.wait(0.1) end
+		Ext.voteQueue = nil
+		if Destroyed then return end
+		for _, fn in pairs(queue) do pcall(fn); task.wait() end
+	end)
+end
 
 function Ext.observeOtherCharacters(onChar)
 	local entries, closed = {}, false
@@ -8126,6 +8174,7 @@ Ext.run(function()
 					for id in pairs(equipped) do remove(id) end
 					G.spawn(function()
 						char:WaitForChild("Humanoid",8); char:WaitForChild("Head",8); char:WaitForChild("HumanoidRootPart",8)
+						while Ext.mapVoting and generation==ticket and not Destroyed do task.wait(0.2) end
 						for _,delay in ipairs({0.6,1.4}) do
 							task.wait(delay)
 							if Destroyed or generation~=ticket or LocalPlayer.Character~=char then return end
@@ -8191,6 +8240,7 @@ Ext.run(function()
 		skRestore("headless")
 		skRestore("korblox")
 		task.wait(0.5)
+		while Ext.mapVoting and LocalPlayer.Character==char and not Destroyed do task.wait(0.2) end
 		if LocalPlayer.Character ~= char or not (Active.sk_headless or Active.sk_korblox) then
 			return
 		end
@@ -9603,7 +9653,20 @@ end
 G.classSignals = {}
 G.activeClassRules = {}
 G.classDispatch = {}
-local function handleNew(inst)
+local handleNew
+function G.voteCharacter()
+	local char = LocalPlayer.Character
+	if not char then return end
+	for i, inst in ipairs(char:GetDescendants()) do
+		if inst.Parent then handleNew(inst) end
+		if i % 24 == 0 then task.wait() end
+	end
+end
+handleNew = function(inst)
+	if Ext.mapVoting then
+		local char = LocalPlayer.Character
+		if char and inst:IsDescendantOf(char) then Ext.afterVoting("classRules", G.voteCharacter); return end
+	end
 	for _, opt in ipairs(G.classOptionsFor(inst, G.activeClassRules, G.classDispatch)) do
 		local id=opt.id
 		if Active[id] then
@@ -24190,6 +24253,7 @@ function Ext.reapplyMotionOnRespawn(char,onComplete)
 		local ok,result=pcall(function()
 			local deadline=os.clock()+12
 			while current() and os.clock()<deadline do
+				if Ext.mapVoting then deadline=os.clock()+12; task.wait(0.2); continue end
 				local hum=char:FindFirstChildOfClass("Humanoid")
 				local animate=char:FindFirstChild("Animate")
 				if hum and hum.Health>0 and animate and animate:IsA("LocalScript") and animate.Enabled and hum:FindFirstChildOfClass("Animator") then
@@ -28956,7 +29020,7 @@ G.onFirstVisit("outfit", function()
 			if ticket~=reapplyTicket then return end
 			reapplyTimer=nil
 			if Destroyed or cloneSource~=source or LocalPlayer.Character~=char then return end
-			if busy then scheduleReapply(char,0.35,attempt); return end
+			if busy or Ext.mapVoting then scheduleReapply(char,0.35,attempt); return end
 			local hum=char:FindFirstChildOfClass("Humanoid")
 			if original and original.hum==hum then return end
 			attempt=attempt or 0
@@ -34326,7 +34390,7 @@ local function createSkinRenderer(S,catalog,templates)
 		if S.closed or not S.enabled or (not next(S.selected) and not next(S.original)) then return end
 		local ok,err=pcall(function()
 			local now=os.clock()
-			if now>=(S.nextHeldSyncAt or 0) then
+			if not Ext.mapVoting and now>=(S.nextHeldSyncAt or 0) then
 				S.nextHeldSyncAt=now+.15
 				S.syncHeld()
 			end
@@ -35153,7 +35217,7 @@ local function buildSkinInterface(panel,accent,S,catalog,templates,renderer)
 	end))
 	track(RunService.Heartbeat:Connect(function(dt)
 		if S.closed or Destroyed then return end
-		if not S.enabled or (not next(S.selected) and not next(S.requested) and not next(S.original)) then return end
+		if Ext.mapVoting or not S.enabled or (not next(S.selected) and not next(S.requested) and not next(S.original)) then return end
 		accumulator=accumulator+dt; if accumulator<.35 then return end; accumulator=0
 		runUpdate()
 	end))
@@ -35292,9 +35356,32 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 		pcall(function() Env.writefile(PHOTO_FILE,game:GetService("HttpService"):JSONEncode(out)) end)
 	end
 	-- Fotos dos mapas embutidas no hub: ja aparecem com o nome, antes de a votacao abrir.
+	local waiting,loading={},false
 	local function stored(title)
-		local id=ICON_DATA["mm2map_"..mapKey(title)] and Ext.iconId("mm2map_"..mapKey(title))
-		return id and {id=id,offset=Vector2.zero,size=Vector2.new(360,232),stored=true} or nil
+		local name="mm2map_"..mapKey(title)
+		if not ICON_DATA[name] then return nil end
+		local id=Ext.iconIds[name]
+		if id then return {id=id,offset=Vector2.zero,size=Vector2.new(360,232),stored=true} end
+		waiting[name]=true
+		if not loading then
+			loading=true
+			G.spawn(function()
+				task.wait()
+				while next(waiting) do
+					local key=next(waiting)
+					pcall(Ext.iconId,key); waiting[key]=nil
+					task.wait(0.1)
+				end
+				loading=false
+				-- As placas trocam a foto provisoria pela do hub.
+				for _,board in ipairs(vote.boards) do
+					local ready=board.title and Ext.iconIds["mm2map_"..mapKey(board.title)]
+					if ready then board.image={id=ready,offset=Vector2.zero,size=Vector2.new(360,232),stored=true} end
+				end
+				if vote.refresh then vote.refresh() end
+			end)
+		end
+		return nil
 	end
 	local function shown(node,stop)
 		while node and node~=stop do
@@ -35512,8 +35599,13 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 		return list
 	end
 	local function eachListed(list,fn)
+		local skip={}
 		for _,item in ipairs(list) do
-			if item.gui.Enabled and item.gui.Parent and item.node.Parent and (not item.under or item.under.Visible and not fullCover(item.under)) and fullCover(item.node) then fn(item.node) end
+			local under=item.under
+			if item.gui.Enabled and item.gui.Parent and item.node.Parent then
+				if under and skip[under]==nil then skip[under]=not under.Visible or fullCover(under) end
+				if not (under and skip[under]) and fullCover(item.node) then fn(item.node) end
+			end
 		end
 	end
 	local function eachCover(fn)
@@ -35566,6 +35658,68 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 		for _,board in ipairs(vote.boards) do if board.live then return true end end
 		return false
 	end
+	-- Entre um voto e o proximo corpo passam ~0,6 s (medido): sem corpo a camera do jogo para, e cada corpo
+	-- novo vira a visao. Durante a votacao ela segue um ponto fixo na plataforma e continua girando livre.
+	do
+		local eye={}
+		local BEFORE,AFTER="SillyHubVoteViewBefore","SillyHubVoteViewAfter"
+		local function ownHum()
+			local char=LocalPlayer.Character
+			return char and char:FindFirstChildOfClass("Humanoid")
+		end
+		function vote.releaseView()
+			local part=eye.part
+			if not part then return end
+			eye.part=nil
+			pcall(function() RunService:UnbindFromRenderStep(BEFORE) end)
+			pcall(function() RunService:UnbindFromRenderStep(AFTER) end)
+			local function giveBack()
+				local cam,hum=Workspace.CurrentCamera,ownHum()
+				if not (cam and hum and hum.Health>0) then return false end
+				if cam.CameraSubject==part or cam.CameraSubject==nil then cam.CameraSubject=hum end
+				return true
+			end
+			if giveBack() or Destroyed then part:Destroy(); return end
+			-- Parou no meio de um renascer: espera o corpo antes de soltar.
+			G.spawn(function()
+				local limit=os.clock()+10
+				while not Destroyed and os.clock()<limit and not eye.part and not giveBack() do task.wait(0.1) end
+				part:Destroy()
+			end)
+		end
+		function vote.holdView(target)
+			local at=CFrame.new(target+Vector3.new(0,1.5,0))
+			if eye.part then eye.part.CFrame=at; return end
+			local cam,hum=Workspace.CurrentCamera,ownHum()
+			if eye.gaveUp==vote.serial or not cam or not hum or cam.CameraType~=Enum.CameraType.Custom or cam.CameraSubject~=hum then return end
+			eye.char=LocalPlayer.Character; eye.rot=cam.CFrame.Rotation; eye.fix=0
+			eye.part=make("Part",{Name="SillyVoteView",Anchored=true,CanCollide=false,CanTouch=false,CanQuery=false,CastShadow=false,Transparency=1,Size=Vector3.new(0.2,0.2,0.2),CFrame=at,Parent=cam})
+			cam.CameraSubject=eye.part
+			RunService:BindToRenderStep(BEFORE,Enum.RenderPriority.Camera.Value-1,function()
+				local now=Workspace.CurrentCamera
+				if not eye.part or not now then return end
+				if LocalPlayer.Character~=eye.char then eye.char=LocalPlayer.Character; eye.fix=3 end
+				if not vote.active then
+					local root=eye.char and eye.char:FindFirstChild("HumanoidRootPart")
+					if root and (root.Position-eye.part.Position).Magnitude>150 then vote.releaseView(); return end -- a partida ja levou o avatar
+				end
+				local subject=now.CameraSubject
+				if subject~=eye.part then
+					if now.CameraType==Enum.CameraType.Custom and (subject==nil or subject==ownHum()) then now.CameraSubject=eye.part
+					else eye.gaveUp=vote.serial; vote.releaseView() end -- outra funcao pegou a camera
+				end
+			end)
+			RunService:BindToRenderStep(AFTER,Enum.RenderPriority.Camera.Value+1,function()
+				local now=Workspace.CurrentCamera
+				if not eye.part or not now then return end
+				if eye.fix>0 then
+					eye.fix-=1
+					local focus=now.Focus.Position
+					now.CFrame=CFrame.new(focus-eye.rot.LookVector*(now.CFrame.Position-focus).Magnitude)*eye.rot
+				else eye.rot=now.CFrame.Rotation end
+			end)
+		end
+	end
 	local function run(board,serial)
 		local title=board.title
 		local beat=RunService.Heartbeat
@@ -35613,10 +35767,11 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 				char,hum,root=body()
 			end
 			if not on() then return end
-			if previous then note("vida %d: renasceu %.2fs depois da anterior",round,os.clock()-birth) end
+			if previous then note("vida %d: renasceu %.2fs depois da anterior | quadro mais lento %.0f ms",round,os.clock()-birth,(vote.slowest or 0)*1000); vote.slowest=0 end
 			birth=os.clock(); vote.coverUntil=birth+3
 			readBoard(board) -- o mapa pode ter mudado enquanto renascia
 			seen=math.min(seen,board.count)
+			if round==1 then vote.slowest=0 end
 			vote.status=round==1 and "Na plataforma, esperando contar" or "Votando"; vote.refresh()
 			-- Primeiro voto: fica parado na plataforma ate a votacao abrir. Depois disso, um voto que nao
 			-- conta quer dizer que ela fechou.
@@ -35633,6 +35788,7 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 				local why=blocked(board,title,root)
 				if why then return why end
 				local target=place(board,spot,hum,root)
+				pcall(vote.holdView,target)
 				local started,nudged=os.clock(),os.clock()
 				-- Com a votacao ja contando, o ponto conhecido usa todo o tempo; sem voto ainda, alterna devagar.
 				local stay=(known==spot and vote.confirmed>1 or #spots==1) and math.huge or vote.confirmed>0 and tune.wait/#spots or 4
@@ -35684,8 +35840,9 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 					if other~=board and valid(other) and (countOf(other.label) or 0)>=board.count then vote.goal+=1; break end
 				end
 			end
-			vote.done=vote.confirmed; vote.refresh()
+			vote.done=vote.confirmed
 			left=vote.goal-vote.confirmed
+			if left<=0 then vote.refresh() end -- faltando votos, a linha "Renascendo" ja atualiza tudo
 			if left>0 then
 				local function same() return on() and LocalPlayer.Character==char and hum.Health>0 end
 				previous=char
@@ -35746,7 +35903,9 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 		if vote.mapWatch then vote.mapWatch:Disconnect(); Connections[vote.mapWatch]=nil; vote.mapWatch=nil end
 		local mine,rest=vote.serial,(vote.landAt or 0)-os.clock()
 		vote.landAt=nil
-		if rest>0 and not Destroyed then G.delay(rest,function() if vote.serial==mine then Ext.mapVoting=nil end end)
+		-- Com renascimentos ainda chegando, a camera so volta para o corpo depois do ultimo.
+		if not (complete and rest>0) then pcall(vote.releaseView) end
+		if rest>0 and not Destroyed then G.delay(rest,function() if vote.serial==mine then Ext.mapVoting=nil; pcall(vote.releaseView) end end)
 		else Ext.mapVoting=nil end
 		vote.unhush()
 		if Destroyed then vote.uncover() end
@@ -35788,7 +35947,15 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 				if vote.log then vote.log[#vote.log+1]="tela cheia escondida: "..node:GetFullName().." | "..node.ClassName..(node:IsA("GuiObject") and " cor "..tostring(node.BackgroundColor3) or "") end
 			end
 			local roster,fresh=nil,0
-			local added=track(LocalPlayer.PlayerGui.DescendantAdded:Connect(function() roster=nil end))
+			local added=track(LocalPlayer.PlayerGui.DescendantAdded:Connect(function(node)
+				if not roster then return end
+				-- A lista so olha dois niveis de cada tela; o resto da interface do jogo nao importa.
+				local pg,up=LocalPlayer.PlayerGui,node.Parent
+				for _=1,3 do
+					if up==pg then roster=nil; return end
+					up=up and up.Parent
+				end
+			end))
 			-- Depois de parar ainda pode chegar um renascer pedido antes: segue ate ele passar.
 			while not Destroyed and (vote.active and vote.serial==serial or os.clock()<(vote.coverUntil or 0)) do
 				if os.clock()<(vote.coverUntil or 0) then
@@ -35806,7 +35973,8 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 						end
 					end)
 				end
-				RunService.RenderStepped:Wait()
+				local dt=RunService.RenderStepped:Wait()
+				if type(dt)=="number" and dt>(vote.slowest or 0) then vote.slowest=dt end
 			end
 			added:Disconnect(); Connections[added]=nil
 			if Destroyed then return end
@@ -36489,6 +36657,7 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 	function vote.refresh()
 		if Destroyed then return end
 		pcall(quick.update)
+		if vote.active and not (mapPanel.Visible and G.isOpen) then return end -- aba fechada: repinta ao abrir
 		local ready=#vote.boards>0
 		local best=ready and bestBoard()
 		autoStatus.Text=auto.text()
@@ -42416,14 +42585,16 @@ if G.IsMM2 and not Destroyed then
 			DANCE=7.5, -- 450 quadros a 60 por segundo
 			START=1.135, -- batida forte no audio, em segundos (medida na forma de onda)
 			SPAN=7.56, -- quatro compassos do audio (127 BPM): a danca toca a 99,2% para fechar junto
-			LEAD=0.12, -- a pose entra um pouco antes e chega inteira na batida
+			FPS=12, -- todo movimento do NPC anda nesta cadencia
+			NOTICE=16, -- distancia em que ele percebe o jogador
 			VOLUME=0.6,
 			REACH=9,
 		}
 
 		function NPC.spawn(ctx)
 			local Players=game:GetService("Players")
-			local TweenService=game:GetService("TweenService")
+			local UserInput=game:GetService("UserInputService")
+			local RunService=game:GetService("RunService")
 			local npc={state="carregando",dancing=false}
 			local conns,alive={},true
 			local function say(text) if ctx.log then ctx.log(text) end end
@@ -42456,18 +42627,35 @@ if G.IsMM2 and not Destroyed then
 				local lobby=workspace:FindFirstChild("Lobby") or workspace:FindFirstChild("Lobby",true)
 				if not lobby then return nil end
 				local fountain,area,sum,count=nil,0,Vector3.zero,0
+				local basins={}
 				for index,node in ipairs(lobby:GetDescendants()) do
 					if index%1500==0 then task.wait() end
 					local name=node.Name:lower()
-					if node:IsA("Model") or node:IsA("BasePart") then
+					local solid=node:IsA("BasePart")
+					if solid or node:IsA("Model") then
 						if name:find("fountain",1,true) or name:find("chafariz",1,true) then
 							local _,size=boxOf(node)
 							if size.X*size.Z>area and size.X<80 and size.Z<80 then fountain=node; area=size.X*size.Z end
 						end
-						if node:IsA("SpawnLocation") or (node:IsA("BasePart") and name:find("spawn",1,true)) then sum+=node.Position; count+=1 end
+						if solid and (node:IsA("SpawnLocation") or name:find("spawn",1,true)) then sum+=node.Position; count+=1 end
+						if solid and node.Transparency<1 then
+							local size=node.Size
+							local wide=math.max(size.X,size.Z)
+							if wide>=8 and wide<=40 and math.abs(size.X-size.Z)<=wide*0.15 and size.Y>=1.5 and size.Y<=8 and size.Y<wide/2 then basins[#basins+1]=node end
+						end
 					end
 				end
-				return {lobby=lobby,fountain=fountain,spawn=count>0 and sum/count or nil,spawns=count}
+				local spawn=count>0 and sum/count or nil
+				-- No MM2 a fonte nao tem nome proprio: e a bacia redonda (Base 15x3x15, medida em 2026-12-26) no centro dos spawns.
+				local shaped=false
+				if not fountain and spawn then
+					local best=25
+					for _,node in ipairs(basins) do
+						local away=((node.Position-spawn)*Vector3.new(1,0,1)).Magnitude
+						if away<best then fountain=node; best=away; shaped=true end
+					end
+				end
+				return {lobby=lobby,fountain=fountain,shaped=shaped,spawn=spawn,spawns=count,front=lobby:FindFirstChild("VotePad",true)}
 			end
 			-- Fonte com outro nome: o registro guarda o que existe em volta do spawn para achar a peca certa.
 			local function describe(ref)
@@ -42488,7 +42676,7 @@ if G.IsMM2 and not Destroyed then
 				local center,radius
 				if ref.fountain then
 					local position,size=boxOf(ref.fountain)
-					center=position; radius=math.max(size.X,size.Z)/2+3
+					center=position; radius=math.max(size.X,size.Z)/2+3.3
 				elseif ref.spawn then center=ref.spawn; radius=8
 				else return nil end
 				local ray=RaycastParams.new()
@@ -42497,28 +42685,51 @@ if G.IsMM2 and not Destroyed then
 				local overlap=OverlapParams.new()
 				overlap.FilterType=Enum.RaycastFilterType.Include
 				overlap.FilterDescendantsInstances={ref.lobby}
-				local look=ref.spawn or center
-				local base=math.atan2(look.Z-center.Z,look.X-center.X)
-				local ground=ref.spawn and ref.spawn.Y or center.Y
-				local spare
+				local flat=Vector3.new(1,0,1)
+				-- Frente: as placas de votacao, para onde os jogadores vao; sem elas, o spawn.
+				local ahead=Vector3.zero
+				local front=ref.front and (ref.front:IsA("Model") or ref.front:IsA("BasePart")) and boxOf(ref.front) or ref.spawn
+				if front then ahead=(front-center)*flat end
+				if ahead.Magnitude<radius then ahead=Vector3.zero end
+				local base=ahead.Magnitude>0 and math.atan2(ahead.Z,ahead.X) or 0
+				local top=(ref.spawn and ref.spawn.Y or center.Y)+12
+				local function floorAt(at)
+					local from=Vector3.new(at.X,top,at.Z)
+					for _=1,5 do
+						local hit=workspace:Raycast(from,Vector3.new(0,-40,0),ray)
+						if not hit then return nil end
+						if hit.Instance.Transparency<1 then return hit end
+						from=hit.Position-Vector3.new(0,0.05,0) -- parede ou piso invisivel: continua descendo
+					end
+				end
+				local found,heights={},{}
 				for ring=0,2 do
 					for step=0,11 do
 						local side=step%2==0 and 1 or -1
 						local angle=base+side*(math.pi/2-math.ceil(step/2)*math.pi/6)
-						local at=center+Vector3.new(math.cos(angle),0,math.sin(angle))*(radius+ring*3)
-						local hit=workspace:Raycast(Vector3.new(at.X,ground+12,at.Z),Vector3.new(0,-30,0),ray)
-						if hit and hit.Normal.Y>0.9 and math.abs(hit.Position.Y-ground)<5 then
-							local free=true
-							for _,part in ipairs(workspace:GetPartBoundsInBox(CFrame.new(hit.Position+Vector3.new(0,3.2,0)),Vector3.new(4,5,4),overlap)) do
-								if part.CanCollide and part.Transparency<1 then free=false; break end
-							end
-							local away=(look-hit.Position)*Vector3.new(1,0,1)
-							if away.Magnitude<2 then away=(hit.Position-center)*Vector3.new(1,0,1) end
-							if away.Magnitude<0.1 then away=Vector3.zAxis end
-							local spot=CFrame.lookAt(hit.Position,hit.Position+away)
-							if free then return spot end
-							spare=spare or spot
+						local out=Vector3.new(math.cos(angle),0,math.sin(angle))
+						local hit=floorAt(center+out*(radius+ring*2.5))
+						if hit and hit.Normal.Y>0.9 then
+							found[#found+1]={at=hit.Position,out=out}
+							heights[#heights+1]=hit.Position.Y
 						end
+					end
+				end
+				if #found==0 then return nil end
+				-- O chao e a altura mais comum em volta: banco, borda e enfeite ficam de fora.
+				table.sort(heights)
+				local ground=heights[math.ceil(#heights/2)]
+				local spare
+				for _,spot in ipairs(found) do
+					if math.abs(spot.at.Y-ground)<0.7 then
+						local face=spot.out+(ahead.Magnitude>0 and ahead.Unit or Vector3.zero)
+						local floor=CFrame.lookAt(spot.at,spot.at+(face.Magnitude>0.1 and face or spot.out))
+						local free=true
+						for _,part in ipairs(workspace:GetPartBoundsInBox(CFrame.new(spot.at+Vector3.new(0,3.2,0)),Vector3.new(4,5,4),overlap)) do
+							if part.CanCollide and part.Transparency<1 then free=false; break end
+						end
+						if free then return floor end
+						spare=spare or floor
 					end
 				end
 				return spare -- lobby feito de uma malha so: tudo parece ocupado
@@ -42554,7 +42765,7 @@ if G.IsMM2 and not Destroyed then
 				idle=idle and idle:FindFirstChildWhichIsA("Animation")
 				if idle then
 					npc.idle=try("pose parada",function() return animator:LoadAnimation(idle) end)
-					if npc.idle then npc.idle.Looped=true; npc.idle.Priority=Enum.AnimationPriority.Idle; npc.idle:Play(0) end
+					if npc.idle then npc.idle.Looped=true; npc.idle.Priority=Enum.AnimationPriority.Idle; npc.idle:Play(0,1,0) end
 				end
 				local anim=Instance.new("Animation")
 				anim.AnimationId=resolveEmote()
@@ -42573,13 +42784,16 @@ if G.IsMM2 and not Destroyed then
 				if track then
 					track.Priority=Enum.AnimationPriority.Action4
 					track.Looped=true -- o fim emenda no comeco: parar no fim da volta com fade nao da tranco
-					npc.track=track; npc.length=track.Length
+					npc.track=track; npc.length=track.Length; npc.clip=track.Animation or anim
 					say(("emote pronto: %.3f s%s"):format(track.Length,math.abs(track.Length-NPC.DANCE)>0.2 and " (esperava 7.5)" or ""))
 				end
 			end
 
 			local function buildPrompt(root)
 				local C=ctx.colors
+				local touch=UserInput.TouchEnabled and not UserInput.KeyboardEnabled
+				local H,BADGE=touch and 52 or 46,touch and 38 or 32
+				local FULL=touch and 130 or 156
 				local prompt=Instance.new("ProximityPrompt")
 				prompt.Name="SillyDance"; prompt.ActionText="Dance"; prompt.ObjectText=""
 				prompt.KeyboardKeyCode=Enum.KeyCode.E; prompt.HoldDuration=0
@@ -42587,100 +42801,348 @@ if G.IsMM2 and not Destroyed then
 				prompt.Style=Enum.ProximityPromptStyle.Custom; prompt.Enabled=false
 				prompt.Parent=root
 				npc.prompt=prompt
-				local board=Instance.new("BillboardGui")
-				board.Name="SillyDancePrompt"; board.Adornee=root; board.AlwaysOnTop=true; board.Active=true
-				board.Size=UDim2.fromOffset(150,54); board.StudsOffsetWorldSpace=Vector3.new(0,3.9,0)
-				board.ResetOnSpawn=false; board.Enabled=false; board.Parent=ctx.gui
+				local function new(class,parent,props)
+					local node=Instance.new(class)
+					for key,value in pairs(props) do node[key]=value end
+					node.Parent=parent
+					return node
+				end
+				local function round(node,radius) new("UICorner",node,{CornerRadius=radius or UDim.new(1,0)}) end
+				local middle=Vector2.new(0.5,0.5)
+				local board=new("BillboardGui",ctx.gui,{Name="SillyDancePrompt",Adornee=root,AlwaysOnTop=true,Active=true,ResetOnSpawn=false,Enabled=false,
+					Size=UDim2.fromOffset(300,130),StudsOffsetWorldSpace=Vector3.new(0,4.3,0)})
 				npc.board=board
-				local pill=Instance.new("TextButton")
-				pill.Name="Pill"; pill.Text=""; pill.AutoButtonColor=false; pill.AnchorPoint=Vector2.new(0.5,0.5)
-				pill.Position=UDim2.fromScale(0.5,0.5); pill.Size=UDim2.fromOffset(126,42)
-				pill.BackgroundColor3=Color3.new(1,1,1); pill.BorderSizePixel=0; pill.Parent=board
-				Instance.new("UICorner",pill).CornerRadius=UDim.new(1,0)
-				local wash=Instance.new("UIGradient",pill)
-				wash.Rotation=18
-				wash.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,C.warm),ColorSequenceKeypoint.new(0.6,C.dark),ColorSequenceKeypoint.new(1,C.mid)})
-				local edge=Instance.new("UIStroke",pill)
-				edge.Color=C.accent; edge.Thickness=1.6; edge.Transparency=0.15; edge.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
-				local scale=Instance.new("UIScale",pill)
-				local key=Instance.new("TextLabel")
-				key.Name="Key"; key.Text="E"; key.Font=Enum.Font.BuilderSansBold; key.TextSize=17; key.TextColor3=C.dark
-				key.BackgroundColor3=C.accent; key.BorderSizePixel=0; key.Size=UDim2.fromOffset(28,28)
-				key.Position=UDim2.new(0,8,0.5,-14); key.Parent=pill
-				Instance.new("UICorner",key).CornerRadius=UDim.new(0,9)
-				local label=Instance.new("TextLabel")
-				label.Name="Label"; label.Text="Dance"; label.Font=Enum.Font.BuilderSansBold; label.TextSize=20
-				label.TextColor3=C.text; label.BackgroundTransparency=1; label.Parent=pill
-				local shown=0
-				local function pop(target,seconds,style)
-					TweenService:Create(scale,TweenInfo.new(seconds,style or Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Scale=target}):Play()
+				local float=new("Frame",board,{Name="Float",AnchorPoint=middle,Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(FULL,H),BackgroundTransparency=1})
+				local scale=new("UIScale",float,{Scale=0})
+				-- Onda que sai da pilula quando ela e apertada.
+				local waves={}
+				for i=1,2 do
+					local wave=new("Frame",float,{Name="Wave",AnchorPoint=middle,Position=UDim2.fromScale(0.5,0.5),BackgroundTransparency=1})
+					round(wave)
+					waves[i]={node=wave,line=new("UIStroke",wave,{Color=C.accent,Thickness=2,Transparency=1})}
+				end
+				local sparks={}
+				for i=1,10 do
+					local dot=new("Frame",float,{Name="Spark",AnchorPoint=middle,Size=UDim2.fromOffset(5,5),BackgroundColor3=i%2==0 and C.accent or C.text,BackgroundTransparency=1,BorderSizePixel=0})
+					round(dot); sparks[i]=dot
+				end
+				local pill=new("TextButton",float,{Name="Pill",Text="",AutoButtonColor=false,AnchorPoint=middle,Position=UDim2.fromScale(0.5,0.5),
+					Size=UDim2.fromOffset(H,H),BackgroundColor3=Color3.new(1,1,1),BorderSizePixel=0,ClipsDescendants=true})
+				round(pill)
+				new("UIGradient",pill,{Rotation=18,Color=ColorSequence.new({ColorSequenceKeypoint.new(0,C.warm),ColorSequenceKeypoint.new(0.55,C.dark),ColorSequenceKeypoint.new(1,C.mid)})})
+				local edge=new("UIStroke",pill,{Color=Color3.new(1,1,1),Thickness=1.8,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+				-- Brilho que corre pelo contorno.
+				local dim=C.dark:Lerp(C.accent,0.45)
+				local run=new("UIGradient",edge,{Color=ColorSequence.new({ColorSequenceKeypoint.new(0,dim),ColorSequenceKeypoint.new(0.38,dim),ColorSequenceKeypoint.new(0.5,C.accent:Lerp(Color3.new(1,1,1),0.55)),ColorSequenceKeypoint.new(0.62,dim),ColorSequenceKeypoint.new(1,dim)})})
+				local pulse=new("Frame",pill,{Name="Pulse",AnchorPoint=middle,Position=UDim2.new(0,H/2,0.5,0),BackgroundColor3=C.accent,BackgroundTransparency=1,BorderSizePixel=0})
+				round(pulse)
+				local badge=new("Frame",pill,{Name="Badge",AnchorPoint=middle,Position=UDim2.new(0,H/2,0.5,0),Size=UDim2.fromOffset(BADGE,BADGE),BackgroundColor3=C.accent,BorderSizePixel=0})
+				round(badge)
+				local badgeScale=new("UIScale",badge,{})
+				local key=new("TextLabel",badge,{Name="Key",Text="E",Font=Enum.Font.BuilderSansBold,TextSize=19,TextColor3=C.dark,BackgroundTransparency=1,Size=UDim2.fromScale(1,1)})
+				local label=new("TextLabel",pill,{Name="Label",Text="Dance",Font=Enum.Font.BuilderSansBold,TextSize=touch and 22 or 20,TextColor3=C.text,TextTransparency=1,
+					TextXAlignment=Enum.TextXAlignment.Left,BackgroundTransparency=1,Size=UDim2.new(0,70,1,0)})
+				-- Barras de musica: ao lado do texto no PC, dentro do circulo no toque.
+				local bars={}
+				for i=1,4 do
+					local bar=new("Frame",pill,{Name="Bar",AnchorPoint=middle,BackgroundColor3=C.accent,BorderSizePixel=0,BackgroundTransparency=1})
+					round(bar); bars[i]=bar
+				end
+
+				local open,speed,goal=0,0,0
+				local hover,held,over,down=0,0,false,false
+				local began,burst,wait=0,-1,0
+				local loop
+				local flipped=0 -- inicio da troca de rotulo
+				local function motion(dt)
+					dt=math.min(dt,1/20)
+					local now=os.clock()
+					local t=now-began
+					local calm=ctx.calm and ctx.calm()
+					local target=now<wait and 1 or goal
+					-- Mola: abre passando um pouco do ponto e volta; fecha seco.
+					local k,c=target==1 and 300 or 460,target==1 and (calm and 35 or 20) or 43
+					speed+=((target-open)*k-speed*c)*dt; open+=speed*dt
+					if target==0 and open<0.03 then
+						open=0; speed=0; scale.Scale=0; board.Enabled=false
+						if loop then loop:Disconnect(); loop=nil end
+						return
+					end
+					hover+=((over and 1 or 0)-hover)*math.min(1,dt*14)
+					held+=((down and 1 or 0)-held)*math.min(1,dt*(down and 30 or 12))
+					local shown=math.clamp((open-0.45)/0.55,0,1.15)
+					local text=math.clamp((open-0.7)/0.3,0,1)
+					scale.Scale=math.max(0.01,math.min(1,open*1.6)*(1+0.06*hover-0.11*held))
+					pill.Size=UDim2.fromOffset(H+(FULL-H)*shown,H)
+					float.Position=UDim2.new(0.5,0,0.5,(1-math.min(open,1))*22+(calm and 0 or math.sin(t*2.4)*2.5))
+					run.Rotation=calm and 45 or t*110%360
+					edge.Thickness=1.8+0.7*hover
+					-- Rotulo: o texto antigo sobe e some, o novo chega por baixo.
+					local word=npc.dancing and "Join" or "Dance"
+					if label.Text~=word and now-flipped>0.24 then flipped=now end
+					local flip=math.min(1,(now-flipped)/0.24)
+					if flip>=0.5 or text<=0 then label.Text=word end
+					local away=flip<0.5 and flip*2 or (1-flip)*2
+					label.TextTransparency=1-text*(1-away)
+					label.Position=UDim2.fromOffset(H+4+(1-text)*12,calm and 0 or (flip<0.5 and -9 or 9)*away)
+					-- O circulo bate no ritmo da musica (127 BPM) e solta uma onda por compasso.
+					local beat=calm and 1 or t*127/60%1
+					badgeScale.Scale=1+0.09*(1-beat)^3-0.16*held
+					local ring=calm and 1 or t*127/240%1
+					local size=BADGE+(H-BADGE)*ring
+					pulse.Size=UDim2.fromOffset(size,size)
+					pulse.BackgroundTransparency=0.55+0.45*ring
+					local tiny=touch and 22 or 20
+					for i,bar in ipairs(bars) do
+						local wave=calm and 0.55 or 0.5+0.5*math.sin(t*(7.5+i*1.7)+i*1.9)*math.cos(t*(3.1+i*0.6))
+						local tall=5+(tiny-7)*wave
+						if touch then
+							bar.Position=UDim2.new(0,H/2+(i-2.5)*6,0.5,0); bar.Size=UDim2.fromOffset(3.5,tall); bar.BackgroundTransparency=0; bar.BackgroundColor3=C.dark; bar.ZIndex=3
+						else
+							bar.Position=UDim2.new(1,-40+i*6.5,0.5,0); bar.Size=UDim2.fromOffset(3.5,tall*text+0.5); bar.BackgroundTransparency=1-text
+						end
+					end
+					local b=burst<0 and 1 or math.min(1,(now-burst)/0.42)
+					local ease=1-(1-b)^3
+					for i,wave in ipairs(waves) do
+						local grow=ease*(i==1 and 34 or 60)
+						wave.node.Size=UDim2.fromOffset(FULL+grow,H+grow); wave.line.Transparency=b<1 and 0.15+0.85*b or 1
+					end
+					for i,dot in ipairs(sparks) do
+						local angle=(i-0.5)/#sparks*math.pi*2
+						dot.Position=UDim2.new(0.5,math.cos(angle)*(FULL/2+38*ease),0.5,math.sin(angle)*(H/2+26*ease))
+						dot.BackgroundTransparency=b<1 and b*b or 1
+					end
+				end
+				local function wake()
+					if board.Enabled then return end
+					board.Enabled=true; began=os.clock(); burst=-1
+					loop=loop or connect(RunService.RenderStepped,motion)
+				end
+				local function press()
+					if not npc.track then return end
+					-- Primeiro aperto: ele danca. Segundo: o jogador entra junto.
+					if npc.dancing then
+						if not npc.join() then return end
+						goal=0
+					elseif not npc.dance() then return
+					elseif not npc.canJoin() then goal=0 end
+					burst=os.clock(); wait=burst+0.3 -- segura aberto para a batida da onda aparecer
+					held=1
 				end
 				connect(prompt.PromptShown,function(input)
-					shown+=1
-					local keyboard=input==Enum.ProximityPromptInputType.Keyboard
 					local pad=input==Enum.ProximityPromptInputType.Gamepad
-					key.Visible=keyboard or pad; key.Text=pad and "X" or "E"
-					label.Position=UDim2.fromOffset(key.Visible and 40 or 0,0)
-					label.Size=UDim2.new(1,key.Visible and -48 or 0,1,0)
-					board.Enabled=true; scale.Scale=0.7; pop(1,0.28,Enum.EasingStyle.Back)
+					key.Visible=not touch; key.Text=pad and "X" or "E"
+					goal=1; wake()
 				end)
-				connect(prompt.PromptHidden,function()
-					local mine=shown
-					pop(0.7,0.12)
-					task.delay(0.12,function() if alive and mine==shown then board.Enabled=false end end)
-				end)
-				connect(pill.Activated,function() npc.dance() end)
-				connect(prompt.Triggered,function() npc.dance() end)
+				connect(prompt.PromptHidden,function() goal=0; over=false; down=false end)
+				connect(pill.MouseEnter,function() over=true end)
+				connect(pill.MouseLeave,function() over=false; down=false end)
+				connect(pill.MouseButton1Down,function() down=true end)
+				connect(pill.MouseButton1Up,function() down=false end)
+				connect(pill.Activated,press)
+				connect(prompt.Triggered,press)
 			end
 
-			-- A musica abre sozinha e a danca entra na batida forte. O som manda no relogio: o passo segue a posicao dele.
-			function npc.dance()
-				local track,sound=npc.track,npc.sound
-				if npc.dancing or not track or not alive then return false end
-				npc.dancing=true
-				npc.prompt.Enabled=false
-				task.spawn(function()
-					local length=npc.length
-					local rate=length/NPC.SPAN
-					local finish=NPC.START+NPC.SPAN
-					local began,started,checked,worst=os.clock(),false,0,0
-					if sound then sound.TimePosition=0; sound:Play() end
-					while alive do
-						local now=os.clock()
-						-- Sem som (ou se ele travar), o relogio do computador assume.
-						local at=now-began
-						if sound and sound.IsPlaying and at<finish+3 then at=sound.TimePosition end
-						if at>=finish or now-began>finish+3 then break end
-						if not started then
-							if at>=NPC.START-NPC.LEAD then
-								started=true; checked=now
-								track:Play(NPC.LEAD,1,rate)
-								track.TimePosition=((at-NPC.START)*rate)%length -- o fim da volta emenda no comeco
-							end
-						elseif now-checked>0.25 and at>NPC.START then
-							checked=now
-							local want=(at-NPC.START)*rate
-							local gap=math.abs(want-track.TimePosition)
-							gap=math.min(gap,length-gap)
-							worst=math.max(worst,gap)
-							if gap>0.045 then track.TimePosition=want%length end
-						end
-						task.wait()
+			-- Pescoco e cintura giram pela base da junta, entao somam com a animacao em vez de brigar com ela.
+			local joints={}
+			local function findJoints(model)
+				for _,node in ipairs(model:GetDescendants()) do
+					local part=node:IsA("Motor6D") and node.Part1 or node:IsA("AnimationConstraint") and node.Attachment1 and node.Attachment1.Parent
+					local slot=part and (part.Name=="Head" and "neck" or part.Name=="UpperTorso" and "waist")
+					if slot then
+						local holder,field=node,"C0"
+						if node:IsA("AnimationConstraint") then holder,field=node.Attachment0,"CFrame" end
+						if holder then joints[slot]={holder=holder,field=field,base=holder[field],yaw=0,pitch=0,roll=0} end
 					end
-					if not alive then return end
-					track:Stop(0.35)
-					task.wait(0.4)
-					if not alive then return end
-					if sound then sound:Stop() end
-					npc.dancing=false; npc.runs=(npc.runs or 0)+1; npc.worst=worst
-					say(("danca %d terminou, maior diferenca entre som e passo %.0f ms"):format(npc.runs,worst*1000))
-					npc.prompt.Enabled=true
-				end)
+				end
+				if not (joints.neck and joints.waist) then say("sem junta de pescoco ou cintura: ele nao vai olhar para o jogador") end
+			end
+			local function turn(joint,yaw,pitch,roll,pace)
+				if not joint then return end
+				if math.abs(yaw-joint.yaw)+math.abs(pitch-joint.pitch)+math.abs(roll-joint.roll)<0.002 then return end
+				joint.yaw+=(yaw-joint.yaw)*pace; joint.pitch+=(pitch-joint.pitch)*pace; joint.roll+=(roll-joint.roll)*pace
+				local base=joint.base
+				joint.holder[joint.field]=CFrame.new(base.Position)*CFrame.fromOrientation(joint.pitch,joint.yaw,joint.roll)*base.Rotation
+			end
+			-- Olha para o jogador so quando ele chega perto. A cabeca vai na frente e o corpo acompanha, mais devagar.
+			local near,ahead=false,true
+			local function gaze(head,busy)
+				local yaw,pitch,close=0,0,0
+				if head and not busy then
+					local eyes=npc.floor*CFrame.new(0,npc.height+1.6,0)
+					local to=eyes:PointToObjectSpace(head.Position)
+					local flat=math.sqrt(to.X*to.X+to.Z*to.Z)
+					near=flat<(near and NPC.NOTICE+3 or NPC.NOTICE) and math.abs(to.Y)<12
+					local side=math.atan2(-to.X,-to.Z)
+					ahead=math.abs(side)<math.rad(ahead and 140 or 120) -- pelas costas ele desiste e volta para a frente
+					if near and ahead and flat>0.5 then
+						yaw=math.clamp(side,-math.rad(85),math.rad(85))
+						pitch=math.clamp(math.atan2(to.Y,flat),-math.rad(28),math.rad(28))
+						close=math.clamp(1-(flat-4)/(NPC.NOTICE-4),0,1)
+					end
+				else near=false end
+				local lean=0.10*close
+				turn(joints.neck,yaw*0.70,pitch*0.85+lean*0.7,yaw*0.07,0.42)
+				turn(joints.waist,yaw*0.30,-lean,-yaw*0.05,0.24)
+			end
+
+			-- A musica abre sozinha e a danca entra na batida forte. Os quadros sao contados a partir da batida.
+			local show
+			-- Danca em dupla: o personagem do jogador usa o mesmo emote e o mesmo quadro do NPC.
+			local me=Players.LocalPlayer
+			local duo,mine=nil,{}
+			local function myBody()
+				local char=me.Character
+				local human=char and char:FindFirstChildOfClass("Humanoid")
+				local root=char and char:FindFirstChild("HumanoidRootPart")
+				if human and root and human.Health>0 and human.RigType==Enum.HumanoidRigType.R15 then return char,human,root end
+			end
+			local function myTrack(human)
+				if mine.human==human then return mine.track end
+				local animator=human:FindFirstChildOfClass("Animator")
+				local track=animator and try("emote no jogador",function() return animator:LoadAnimation(npc.clip) end)
+				if track then track.Priority=Enum.AnimationPriority.Action4; track.Looped=true; mine={human=human,track=track} end
+				return track
+			end
+			function npc.canJoin()
+				if not (alive and show and not duo) then return false end
+				if show.frame and show.frame>(NPC.SPAN-1)*NPC.FPS then return false end -- no ultimo segundo nao compensa
+				local _,human=myBody()
+				return human~=nil and myTrack(human)~=nil
+			end
+			-- Mesma frente do NPC; se estiver colado nele, da um passo para o lado que estiver livre.
+			local function besideNpc(char,root)
+				local at=root.Position
+				local off=npc.floor:PointToObjectSpace(at)
+				if math.sqrt(off.X*off.X+off.Z*off.Z)<4 then
+					local ray=RaycastParams.new()
+					ray.FilterType=Enum.RaycastFilterType.Exclude
+					ray.FilterDescendantsInstances={char,npc.model}
+					local side=off.X<0 and -1 or 1
+					for _,way in ipairs({side,-side}) do
+						if not workspace:Raycast(npc.root.Position,npc.floor.RightVector*way*6,ray) then
+							local spot=npc.floor*Vector3.new(way*4.5,0,0)
+							at=Vector3.new(spot.X,at.Y,spot.Z)
+							break
+						end
+					end
+				end
+				return CFrame.new(at)*npc.floor.Rotation
+			end
+			function npc.join()
+				if not npc.canJoin() then return false end
+				local char,human,root=myBody()
+				duo={char=char,human=human,root=root,track=myTrack(human),level=0,steps=0,from=root.CFrame,to=besideNpc(char,root)}
+				npc.joined=true
 				return true
+			end
+			local function leaveDuo()
+				if not duo then return end
+				local track=duo.track
+				duo=nil; npc.joined=false
+				pcall(function() track:Stop(0) end)
+			end
+			local function partner(frame,weight)
+				local d=duo
+				if not d then return end
+				if me.Character~=d.char or d.human.Health<=0 or not d.root.Parent then leaveDuo(); return end
+				d.steps+=1
+				if d.steps<=4 then d.root.CFrame=d.from:Lerp(d.to,d.steps/4)
+				elseif d.human.MoveDirection.Magnitude>0.1 or d.human.Jump or (d.root.Position-d.to.Position).Magnitude>7 then d.leaving=true end -- andou, pulou ou foi levado: solta
+				d.level=math.clamp(d.level+(d.leaving and -0.34 or 0.5),0,1)
+				if d.leaving and d.level<=0 then leaveDuo(); return end
+				weight=math.min(weight,d.level)
+				if weight<=0 then return end
+				d.at=(frame/NPC.FPS*npc.length/NPC.SPAN)%npc.length
+				-- Velocidade normal na faixa: e ela que os outros jogadores recebem. Aqui cada quadro volta para a pose do NPC.
+				if not d.playing then d.playing=true; d.track:Play(0,weight,npc.length/NPC.SPAN); d.track.TimePosition=d.at end
+				d.track:AdjustWeight(weight,0)
+			end
+			local function holdPose(dt)
+				local d=duo
+				if d and d.playing then d.track.TimePosition=(d.at-dt*npc.length/NPC.SPAN)%npc.length end
+			end
+			function npc.dance()
+				if npc.dancing or not npc.track or not alive then return false end
+				npc.dancing=true
+				if npc.sound then npc.sound.TimePosition=0; npc.sound:Play() end
+				show={origin=os.clock(),began=os.clock(),worst=0}
+				npc.prompt.Enabled=npc.canJoin()
+				return true
+			end
+			local function songTime(now)
+				local sound=npc.sound
+				local at=now-show.origin
+				if not sound or show.deaf then return at end
+				if not sound.IsPlaying then
+					if not show.heard and now-show.began>0.5 then show.deaf=true end -- o som nem chegou a tocar
+					return at
+				end
+				local heard=sound.TimePosition
+				if heard<=0 then
+					-- Ainda abrindo: espera por ele; se nao sair do zero, segue pelo relogio.
+					if now-show.began>2 then show.deaf=true else show.origin=now end
+					return now-show.origin
+				end
+				-- A posicao do som anda em saltos; um ajuste pequeno e continuo mantem a cadencia constante.
+				local gap=heard-at
+				if show.heard then show.worst=math.max(show.worst,math.abs(gap)) end
+				show.heard=true
+				show.origin-=math.abs(gap)>0.06 and gap or gap*0.02
+				return now-show.origin
+			end
+			local last,rest,phase=nil,0,0
+			local function step()
+				local now=os.clock()
+				local frame
+				local at=0
+				if show then
+					at=songTime(now)
+					frame=math.floor((at-NPC.START)*NPC.FPS)
+				end
+				if show and (show.heard or not npc.sound or show.deaf) then
+					if show.frame and frame<=show.frame and show.frame-frame<3 then return end
+					show.frame=frame
+					phase=show.origin+NPC.START; last=frame -- depois da danca a cadencia segue sem tranco
+				else
+					-- Parado, ou com a musica ainda abrindo.
+					frame=math.floor((now-phase)*NPC.FPS)
+					if frame==last then return end
+					last=frame
+				end
+				local char=Players.LocalPlayer.Character
+				local head=char and (char:FindFirstChild("Head") or char:FindFirstChild("HumanoidRootPart"))
+				-- Longe do lobby (na partida) ele fica parado e nao custa nada.
+				if not show and (not head or (head.Position-npc.floor.Position).Magnitude>150) then return end
+				rest+=1/NPC.FPS
+				local idle=npc.idle
+				if idle and idle.Length>0 then idle.TimePosition=rest%idle.Length end
+				gaze(head,show and at>NPC.START-0.45)
+				if not (show and show.frame) then return end
+				local total=math.ceil(NPC.SPAN*NPC.FPS)
+				local weight=frame<-1 and 0 or frame==-1 and 0.5 or frame<total and 1 or 1-(frame-total+1)/4
+				local track=npc.track
+				partner(frame,weight)
+				if frame>=total and weight<=0 then
+					track:Stop(0); leaveDuo()
+					if npc.sound then npc.sound:Stop() end
+					npc.runs=(npc.runs or 0)+1; npc.worst=show.worst
+					say(("danca %d terminou, maior ajuste entre som e passo %.0f ms"):format(npc.runs,show.worst*1000))
+					show=nil; npc.dancing=false; npc.prompt.Enabled=true
+					return
+				end
+				if weight>0 then
+					if not show.playing then show.playing=true; track:Play(0,weight,0) end
+					track:AdjustWeight(weight,0)
+					track.TimePosition=(frame/NPC.FPS*npc.length/NPC.SPAN)%npc.length
+				end
+				local open=npc.canJoin()
+				if npc.prompt.Enabled~=open then npc.prompt.Enabled=open end
 			end
 
 			function npc.destroy()
-				alive=false
+				alive=false; leaveDuo()
 				for _,c in ipairs(conns) do c:Disconnect() end
 				for _,name in ipairs({"board","model"}) do if npc[name] then npc[name]:Destroy(); npc[name]=nil end end
 			end
@@ -42716,11 +43178,14 @@ if G.IsMM2 and not Destroyed then
 				end
 				if not alive then return end
 				npc.place(floor)
-				say("lugar: "..tostring(floor.Position)..(ref and (ref.fountain and " | fonte "..ref.fountain:GetFullName() or " | fonte nao reconhecida, usei o spawn") or " | salvo"))
+				say("lugar: "..tostring(floor.Position)..(ref and (ref.fountain and (ref.shaped and " | fonte pela forma " or " | fonte ")..ref.fountain:GetFullName() or " | fonte nao reconhecida, usei o spawn") or " | salvo"))
 				if ref and not ref.fountain and ref.spawn then say("em volta do spawn: "..describe(ref)) end
 				model.Parent=workspace
 				loadTracks(model,desc)
 				if not alive then return end
+				findJoints(model)
+				connect(RunService.Heartbeat,step)
+				connect(RunService.PreAnimation,holdPose)
 
 				local sound=Instance.new("Sound")
 				sound.Name="SillyDanceSong"; sound:SetAttribute("SillyFx",true); sound.Volume=NPC.VOLUME
@@ -42783,6 +43248,7 @@ if G.IsMM2 and not Destroyed then
 			mount(gui)
 			local npc=NPC.spawn({
 				gui=gui,log=log,song=song,floor=savedFloor(),
+				calm=function() return Prefs.reduceMotion end,
 				colors={warm=C.Surface:Lerp(C.Salmon,0.40),mid=C.Surface:Lerp(C.Peach,0.27),dark=C.Bg:Lerp(C.Surface2,0.45),accent=C.Pink,text=C.Text},
 			})
 			Ext.npcDestroy=function() Ext.npcDestroy=nil; npc.destroy(); gui:Destroy() end
