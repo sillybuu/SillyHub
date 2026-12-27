@@ -36670,10 +36670,12 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 		-- O servidor comeca a contar o renascer quando recebe este sinal, sem esperar a morte.
 		local signal
 		if type(replicatesignal)=="function" then pcall(function() signal=LocalPlayer.ConnectDiedSignalBackend end) end
-		local queue=signal~=nil
+		-- Medido no jogo: morrer devolve o avatar em ~0,5 s, bem antes do RespawnTime que o sinal espera.
+		-- O sinal so vale a pena se o renascer normal demorar de verdade.
+		local queue,primed,diedAt=false,nil,nil
 		local pending,lastAsk,pace={},-math.huge,tune.gap
 		local began=os.clock()
-		local log={string.format("mapa %s | meta %d | RespawnTime %.2f | renascer antecipado %s | %s",tostring(title),vote.goal,respawn,queue and "disponivel" or "indisponivel",vote.auto and "auto" or "manual")}
+		local log={string.format("mapa %s | meta %d | RespawnTime %.2f | renascer antecipado %s | %s",tostring(title),vote.goal,respawn,signal and "disponivel" or "indisponivel",vote.auto and "auto" or "manual")}
 		vote.log=log
 		local function note(message,...) log[#log+1]=string.format("%.2fs ",os.clock()-began)..string.format(message,...) end
 		local function on() return vote.active and vote.serial==serial and not Destroyed end
@@ -36710,6 +36712,10 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 			end
 			if not on() then return end
 			if previous then note("vida %d: renasceu %.2fs depois da anterior | quadro mais lento %.0f ms",round,os.clock()-birth,(vote.slowest or 0)*1000); vote.slowest=0 end
+			if signal and not primed and diedAt and os.clock()-diedAt>3 then
+				queue,primed=true,round; note("renascer normal levou %.1fs; passo a pedir adiantado",os.clock()-diedAt)
+			end
+			diedAt=nil
 			birth=os.clock(); vote.coverUntil=birth+3
 			readBoard(board) -- o mapa pode ter mudado enquanto renascia
 			seen=math.min(seen,board.count)
@@ -36723,7 +36729,7 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 			local patience=birth+(vote.confirmed>0 and tune.wait or vote.auto and tune.hold or tune.manual)
 			local counted,replaced=false,false
 			local lastRead,at=birth,0
-			if round>1 then ask(left) end
+			if queue then ask(left) end
 			repeat
 				at=at%#spots+1
 				local spot=spots[at]
@@ -36751,7 +36757,7 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 							pcall(function() firetouchinterest(root,spot.part,0); firetouchinterest(root,spot.part,1) end)
 						end
 					end
-					if queue and round>1 then ask(left) end
+					if queue then ask(left) end
 				end
 				if counted and known~=spot then
 					known=spot; vote.spots[board.part]=spot
@@ -36791,13 +36797,14 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 				vote.status="Renascendo"; vote.refresh()
 				-- Com a fila, a proxima vida chega sozinha. Na primeira, enche a fila e morre em seguida: se o
 				-- servidor ignorar os pedidos, vale a morte normal.
-				local hold=queue and os.clock()+pace*2+(round==1 and 0 or 0.6) or 0
+				local hold=queue and os.clock()+pace*2+(round==primed and 0 or 0.6) or 0
 				while same() and os.clock()<hold and not blocked(board,title,root) do ask(left); beat:Wait() end
 				if same() then
-					if queue and round>1 then queue=false; note("o servidor nao aceitou a fila; seguindo com a morte normal") end
+					if queue and round~=primed then queue=false; note("o servidor nao aceitou a fila; seguindo com a morte normal") end
 					local why=blocked(board,title,root)
 					if why then return why end
 					vote.coverUntil=os.clock()+respawn+3
+					diedAt=os.clock()
 					pcall(vote.hush,char)
 					for attempt=1,3 do
 						pcall(function() hum.Health=0 end)
@@ -37083,8 +37090,6 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 		tween(cell.fade,t,{BackgroundColor3=chosen and C.Bg:Lerp(A,0.13) or C.Bg})
 		tween(cell.veil,t,{BackgroundTransparency=dim and (over and 0.85 or 0.62) or 1})
 		tween(cell.name,t,{TextColor3=dim and not over and C.Text:Lerp(C.Sub,0.6) or C.Text})
-		cell.zoom=(over or held) and 1.1 or chosen and 1.05 or 1
-		if not over then cell.panX,cell.panY=0,0 end
 	end
 	-- O selo "certo" aparece so no mapa escolhido.
 	local function stamp(cell,chosen,instant)
@@ -37106,12 +37111,11 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 		local holder=make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(40,40),BackgroundTransparency=1,Visible=false,Parent=photo})
 		mx.icon(holder,"map_pin",40,C.Dim)
 		local face=make("Frame",{Name="Face",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Parent=button})
-		local cell={button=button,edge=edge,photo=photo,holder=holder,zoom=1,panX=0,panY=0,zoomAt=1,xAt=0,yAt=0}
+		local cell={button=button,edge=edge,photo=photo,holder=holder}
 		cell.veil=make("Frame",{Name="Veil",Size=UDim2.fromScale(1,1),BackgroundColor3=C.Bg,BackgroundTransparency=1,BorderSizePixel=0,Parent=face},{corner(14)})
 		cell.fade=fadeOf(face,14)
 		cell.scale=make("UIScale",{Scale=1,Parent=button})
 		cell.shine=edge:FindFirstChildOfClass("UIGradient")
-		cell.sweep=sheenOf(face,14,0.6)
 		cell.burst=ringOf(button,16)
 		cell.badge=make("Frame",{Name="Badge",AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=A,BorderSizePixel=0,Position=UDim2.fromOffset(24,24),Size=UDim2.fromOffset(28,28),Visible=false,Parent=face},{corner("full")})
 		cell.badgeScale=make("UIScale",{Scale=1,Parent=cell.badge})
@@ -37127,17 +37131,10 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 		button.MouseEnter:Connect(function()
 			if touch then return end
 			cell.over=true; paint(cell)
-			if cell.known and not vote.active then cell.sweep() end
 		end)
 		button.MouseLeave:Connect(function() cell.over=false; cell.held=false; paint(cell) end)
 		button.InputBegan:Connect(function(input)
 			if isPress(input) and not G.pressTaken(input) then cell.held=true; paint(cell) end
-		end)
-		button.InputChanged:Connect(function(input)
-			if touch or input.UserInputType~=Enum.UserInputType.MouseMovement then return end
-			local at,size=photo.AbsolutePosition,photo.AbsoluteSize
-			cell.panX=math.clamp((input.Position.X-at.X)/math.max(1,size.X)*2-1,-1,1)
-			cell.panY=math.clamp((input.Position.Y-at.Y)/math.max(1,size.Y)*2-1,-1,1)
 		end)
 		button.InputEnded:Connect(function(input) if isPress(input) then cell.held=false; paint(cell) end end)
 		button.Activated:Connect(function()
@@ -37147,7 +37144,7 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 			if not valid(vote.boards[i]) then return end
 			vote.goal=nil; vote.status=""; haptic()
 			if vote.choice==i then vote.choice=nil -- tocar de novo desmarca
-			else vote.choice=i; Ext.sound.play("escolher-mapa"); cell.burst(18); cell.sweep() end
+			else vote.choice=i; Ext.sound.play("escolher-mapa"); cell.burst(18) end
 			vote.refresh()
 		end)
 	end
@@ -37206,7 +37203,18 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 		if go.icon then go.icon.ImageColor3=style=="filled" and C.Ink or style=="danger" and C.Warn or C.Sub end
 		placeGoIcon()
 	end
-	-- Troca de foto: some, entra ampliada e assenta. soft = enfeite da espera, apagado e na cor do tema.
+	-- Janela na proporcao da area da foto, apoiada no topo: o nome escrito na base da imagem fica de fora.
+	local function frame(cell)
+		local full,seen=cell.window,cell.photo.AbsoluteSize
+		if not full or seen.X<=0 or seen.Y<=0 then return end
+		local size=Vector2.new(full.X,full.Y*cutOf(cell.lastTitle))
+		if size.X/size.Y<seen.X/seen.Y then size=Vector2.new(size.X,size.X*seen.Y/seen.X)
+		else size=Vector2.new(size.Y*seen.X/seen.Y,size.Y) end
+		cell.photo.ImageRectSize=size
+		cell.photo.ImageRectOffset=Vector2.new((full.X-size.X)/2,0)
+	end
+	for _,cell in ipairs(cells) do cell.photo:GetPropertyChangedSignal("Size"):Connect(function() task.defer(frame,cell) end) end
+	-- Troca de foto: some e a nova aparece. soft = enfeite da espera, apagado e na cor do tema.
 	local function showPhoto(cell,image,soft)
 		local id=(image and image.id or "")..(soft and "~" or "")
 		if cell.shownId==id then return end
@@ -37220,7 +37228,7 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 			cell.photo.ImageRectOffset=image and image.offset or Vector2.zero
 			cell.photo.ImageRectSize=image and image.size or Vector2.zero
 			cell.holder.Visible=not image and not soft
-			cell.zoomAt=image and not still() and 1.2 or 1; cell.drawn=nil
+			frame(cell)
 		end
 		if still() or cell.photo.Image=="" or not image then
 			apply()
@@ -37249,34 +37257,13 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 		tween(cell.plus,0.75,{Position=UDim2.new(1,-37,0,42),TextTransparency=1,TextStrokeTransparency=1},EASE.Quad)
 		if vote.active and vote.target==board then cell.burst(14) end
 	end
-	-- Movimento continuo: zoom e profundidade da foto, brilho da borda escolhida e sinal de aberta.
+	-- Movimento continuo: brilho da borda escolhida e sinal de aberta. As fotos ficam paradas.
 	local clock=0
 	local function motion(dt)
 		if not (mapPanel.Visible and G.isOpen and G.CurrentTab==G.TI.murder) then return end
 		clock+=dt
 		local calm=still()
-		local ease=calm and 1 or 1-math.exp(-dt*9)
-		for i,cell in ipairs(cells) do
-			local zoom,x,y=calm and 1 or cell.zoom,calm and 0 or cell.panX,calm and 0 or cell.panY
-			if cell.chosen and not cell.over and not calm then
-				zoom+=0.025*math.sin(clock*0.8); x=0.7*math.sin(clock*0.45)
-			end
-			cell.zoomAt+=(zoom-cell.zoomAt)*ease; cell.xAt+=(x-cell.xAt)*ease; cell.yAt+=(y-cell.yAt)*ease
-			local full=cell.window
-			local seen=cell.photo.AbsoluteSize
-			local mark=full and string.format("%.3f %.2f %.2f %d %d",cell.zoomAt,cell.xAt,cell.yAt,seen.X,seen.Y)
-			if full and cell.drawn~=mark then
-				cell.drawn=mark
-				local size=Vector2.new(full.X,full.Y*cutOf(cell.lastTitle))/math.max(1,cell.zoomAt)
-				-- Janela na proporcao do card, apoiada no topo: o nome escrito na base da foto fica fora ou sob o degrade.
-				if seen.Y>0 then
-					if size.X/size.Y<seen.X/seen.Y then size=Vector2.new(size.X,size.X*seen.Y/seen.X)
-					else size=Vector2.new(size.Y*seen.X/seen.Y,size.Y) end
-				end
-				local spare=full-size
-				cell.photo.ImageRectSize=size
-				cell.photo.ImageRectOffset=Vector2.new(spare.X*(0.5+cell.xAt*0.12),spare.Y*0.04*(1+cell.yAt))
-			end
+		for _,cell in ipairs(cells) do
 			if cell.chosen and not calm then cell.shine.Rotation=(clock*70)%360 end
 		end
 		local pulse=vote.wasOpen==true and not calm
@@ -37422,7 +37409,7 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 			local plate,count,countScale=votesOf(photo,touch and 11 or 12,7)
 			local best=label(photo,"Melhor",touch and 11 or 12,C.Ink,true,Enum.TextXAlignment.Center)
 			best.BackgroundTransparency=0; best.BackgroundColor3=A; corner(7).Parent=best
-			local cell={button=button,edge=edge,photo=photo,veil=veil,votes=plate,count=count,countScale=countScale,best=best,burst=ringOf(button,12),sweep=sheenOf(photo,11,0.6)}
+			local cell={button=button,edge=edge,photo=photo,veil=veil,votes=plate,count=count,countScale=countScale,best=best,burst=ringOf(button,12)}
 			cell.name=label(photo,"",touch and 12 or 14,C.Text,true,Enum.TextXAlignment.Center)
 			cell.scale=make("UIScale",{Scale=1,Parent=button})
 			cell.plus=label(button,"",touch and 13 or 16,A,true,Enum.TextXAlignment.Center)
@@ -37434,14 +37421,14 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 				tween(edge,0.16,{Transparency=cell.chosen and 0 or over and idle and 0.3 or mx.rest})
 				if not still() then tween(cell.scale,held and 0.08 or 0.3,{Scale=idle and held and 0.95 or idle and over and 1.03 or 1},held and EASE.Quad or EASE.Back) end
 			end
-			button.MouseEnter:Connect(function() if not touch then over=true; light(); if not vote.active then cell.sweep() end end end)
+			button.MouseEnter:Connect(function() if not touch then over=true; light() end end)
 			button.MouseLeave:Connect(function() over=false; held=false; light() end)
 			button.InputBegan:Connect(function(input) if isPress(input) then held=true; light() end end)
 			button.InputEnded:Connect(function(input) if isPress(input) then held=false; light() end end)
 			button.Activated:Connect(function()
 				if vote.active or quick.finished or not valid(vote.boards[i]) then return end
 				vote.choice=i; vote.goal=nil; vote.status=""
-				Ext.sound.play("escolher-mapa"); haptic(); cell.burst(14); cell.sweep()
+				Ext.sound.play("escolher-mapa"); haptic(); cell.burst(14)
 				vote.start(nil,true)
 				quick.update()
 			end)
@@ -37552,8 +37539,7 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 							if quick.turn~=turn or not c.button.Parent then return end
 							tween(c.button,0.36,{Position=c.home},EASE.Quint); tween(c.scale,0.4,{Scale=1},EASE.Back)
 						end)
-						G.delay(0.4+(i-1)*0.07,function() if quick.turn==turn and c.button.Parent then c.sweep() end end)
-					end
+							end
 				end
 			else
 				quick.moving=nil
@@ -37583,7 +37569,7 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 				if vote.confirmed>0 or quick.handled then
 					quick.handled=true; quick.finished=now+2
 					local c=quick.shown and vote.confirmed>0 and quick.cells[vote.choice]
-					if c then c.burst(20); c.sweep() end
+					if c then c.burst(20) end
 				end
 			end
 			if quick.finished and now>=quick.finished then quick.finished=nil end
@@ -37670,7 +37656,6 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 			tween(chipLine,0.3,{Transparency=open and 0.1 or mx.rest},EASE.Quad)
 			if open and not first and mapPanel.Visible then
 				goBurst(20); goSweep()
-				for i,cell in ipairs(cells) do G.delay(i*0.08,function() if not Destroyed then cell.sweep() end end) end
 			end
 		end
 		empty.Visible=not ready
@@ -37682,7 +37667,7 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 			if board then showPhoto(cell,board.image)
 			elseif mapPanel.Visible then showPhoto(cell,stored(({"Log Cabin","Hotel","Train Station"})[i]),true) end
 			showCount(cell,board)
-			if cell.lastTitle~=(board and board.title) then cell.lastTitle=board and board.title; cell.drawn=nil end
+			if cell.lastTitle~=(board and board.title) then cell.lastTitle=board and board.title; frame(cell) end
 			cell.name.Text=board and (board.title or T("Mapa").." "..i) or ""
 			local rank=board and board.title and rankOf(board.title)
 			local top=rank and best==i
@@ -37719,7 +37704,12 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 		local headH=touch and 44 or 54
 		local inner=w-2*pad
 		local cell=math.floor((inner-2*gap)/3)
-		local cellH=math.floor(math.clamp(h-lowH-controlH-2*gap-headH-pad,touch and 120 or 150,math.max(150,cell*1.36)))
+		-- O cartao tem o formato da foto: a largura inteira dela aparece, sem ampliar.
+		local wordsH=touch and 54 or 56
+		local cellH=math.floor(math.clamp(h-lowH-controlH-2*gap-headH-pad,touch and 120 or 150,math.max(touch and 120 or 150,cell*0.5+wordsH)))
+		local seenH=cellH-wordsH
+		local part=seenH/cellH
+		local shade=NumberSequence.new({NumberSequenceKeypoint.new(0,0.62),NumberSequenceKeypoint.new(part*0.3,1),NumberSequenceKeypoint.new(part*0.72,1),NumberSequenceKeypoint.new(part*0.99,0),NumberSequenceKeypoint.new(1,0)})
 		local pickH=headH+cellH+pad
 		put(pick,0,0,w,pickH)
 		local chipW,chipH=touch and 156 or 134,touch and 30 or 28
@@ -37731,6 +37721,7 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 		for i,c in ipairs(cells) do
 			c.home=UDim2.fromOffset(pad+(i-1)*(cell+gap)+cell/2,headH+cellH/2)
 			c.button.Position=c.home; c.button.Size=UDim2.fromOffset(cell,cellH)
+			c.photo.Size=UDim2.new(1,0,0,seenH); c.fade:FindFirstChildOfClass("UIGradient").Transparency=shade
 			put(c.name,14,cellH-(touch and 52 or 50),cell-28,25); put(c.kind,14,cellH-(touch and 28 or 26),cell-28,17)
 		end
 		local noteW=math.min(inner-24,touch and 340 or 310)
@@ -44045,6 +44036,12 @@ if G.IsMM2 and not Destroyed then
 				local queue={{0,0}}
 				local seen={[key(0,0)]=true}
 				local head=1
+				for ring=1,3 do
+					if free(queue[1][1],queue[1][2]) then break end
+					for di=-ring,ring do for dj=-ring,ring do
+						if math.max(abs(di),abs(dj))==ring and not free(queue[1][1],queue[1][2]) and free(di,dj) then queue={{di,dj}}; seen={[key(di,dj)]=true} end
+					end end
+				end
 				while queue[head] do
 					local i,j=queue[head][1],queue[head][2]; head+=1
 					local y=free(i,j)
@@ -44564,26 +44561,39 @@ if G.IsMM2 and not Destroyed then
 			-- Decide o que fazer: reparar no jogador, virar para ele, seguir as vezes, passear ou pensar.
 			local Mind={}
 			Mind.__index=Mind
-			function Move.mind(body,home,seed)
-				return setmetatable({body=body,home=home,rng=Random.new(seed or 7),wait=60,rest=0,heard=0,follow=0},Mind)
+			-- O passeio sai de um roteiro fixo pelo relogio do servidor: quem tem o hub ve o NPC ir aos mesmos lugares na
+			-- mesma hora. Cada passeio dura duas partes de PART segundos; na segunda ele pode pensar ou olhar em volta.
+			local PART=9
+			function Move.mind(body,home)
+				return setmetatable({body=body,home=home,heard=0,follow=0,try=0},Mind)
 			end
-			function Mind:tick(head)
-				local b,rng=self.body,self.rng
+			-- head: cabeca do jogador mais perto dele (a mesma para todos); clock: relogio do servidor.
+			function Mind:tick(head,clock)
+				local b=self.body
 				local d=head and flat(head-b.pos).Magnitude or math.huge
 				local side=head and abs(wrap(yawTo(head-b.pos)-b.yaw)) or 0
 				-- De frente ele enxerga longe; pelas costas precisa chegar mais perto para ele notar.
 				self.near=d<(self.near and 18 or side<75 and 16 or 10)
 				b.eyes=self.near and head or nil
-				self.rest-=1; self.wait-=1
+				local part=math.floor(clock/PART)
+				local trip=math.floor(part/2)
+				if trip~=self.trip then
+					self.trip=trip; self.nav=nil; self.try=0
+					local r=Random.new(trip)
+					self.turn,self.far=r:NextNumber()*360,math.sqrt(r:NextNumber())*9
+					local mood=r:NextNumber()
+					if self.follow>0 then self.follow=0; b:halt() end
+					if self.near and (self.always or mood<0.3) then self.follow=1 end
+					self.stay=d<9 -- tem gente com ele: nao sai andando no meio da conversa
+				end
 				if self.follow>0 then
-					self.follow-=1
-					if d>30 or self.follow<=0 then self.follow=0; self.rest=rng:NextInteger(180,360); self.wait=30; b:halt()
+					if d>30 then self.follow=0; b:halt()
 					else
 						local away=flat(b.pos-head)
 						if d>7.4 or (b.route and d>5.6) then
 							local spot=b.nav:nearest(head+away.Unit*5.2)
-							if spot and (not self.spot or flat(spot-self.spot).Magnitude>1.4 or not b.route) and flat(spot-b.pos).Magnitude>1.2 then
-								self.spot=spot; b.action=nil; b:go(spot,d>10 and "vivo" or "calmo")
+							if spot and (not self.chase or flat(spot-self.chase).Magnitude>1.4 or not b.route) and flat(spot-b.pos).Magnitude>1.2 then
+								self.chase=spot; b.action=nil; b:go(spot,d>10 and "vivo" or "calmo")
 							end
 						elseif b.route then b:halt() end
 					end
@@ -44592,26 +44602,19 @@ if G.IsMM2 and not Destroyed then
 					self.heard=side>62 and self.heard+1 or 0
 					if self.heard>=5 then self.heard=0; b.action=nil; b:face(yawTo(head-b.pos)) end
 				else self.heard=0 end
-				if self.near and self.follow<=0 and self.rest<=0 and d>7.5 and self.last and d>self.last+0.12 then
-					-- O jogador esta indo embora: as vezes vai atras.
-					if self.always or rng:NextNumber()<0.5 then self.follow=rng:NextInteger(120,240) else self.rest=rng:NextInteger(96,180) end
+				if self.follow>0 or b:busy() or b.action then return end
+				if self.nav~=b.nav then
+					self.nav=b.nav; self.try=0
+					self.spot=b.nav:nearest(self.home+turned(self.turn)*Vector3.new(0,0,-self.far))
 				end
-				self.last=d
-				if self.follow<=0 and self.wait<=0 and not b:busy() and not b.action then
-					local pick=rng:NextNumber()
-					self.wait=rng:NextInteger(84,190)
+				self.try-=1
+				if self.spot and not self.stay and flat(self.spot-b.pos).Magnitude>1 then
+					if self.try<=0 then self.try=24; b:go(self.spot,"calmo") end
+				elseif part%2==1 and part~=self.part and clock-part*PART<2.5 then
+					self.part=part
+					local pick=Random.new(part+7):NextNumber()
 					if self.near then if d>3.5 and pick<0.5 then b:act("pensar") end
-					elseif flat(b.pos-self.home).Magnitude>7 or pick<0.45 then
-						if flat(b.pos-self.home).Magnitude>7 then -- longe de casa: volta para perto do ponto dele
-							b:go(b.nav:nearest(self.home+Vector3.new(rng:NextNumber(-2.5,2.5),0,rng:NextNumber(-2.5,2.5))),"calmo")
-						else -- passeio curto: sorteia um ponto do mapa andavel a uma distancia boa
-							for _=1,12 do
-								local c=b.nav.list[rng:NextInteger(1,#b.nav.list)]
-								local go=flat(c-b.pos).Magnitude
-								if go>3.5 and go<10 then b:go(c,"calmo"); break end
-							end
-						end
-					elseif pick<0.78 then b:act("pensar") else b:act("olhar") end
+					elseif pick<0.45 then b:act("pensar") elseif pick<0.8 then b:act("olhar") end
 				end
 			end
 
@@ -44718,6 +44721,7 @@ if G.IsMM2 and not Destroyed then
 			local conns,alive={},true
 			local function say(text) if ctx.log then ctx.log(text) end end
 			local function connect(signal,fn) local c=signal:Connect(fn); conns[#conns+1]=c; return c end
+			local function drop(c) c:Disconnect(); local at=table.find(conns,c); if at then table.remove(conns,at) end end
 			local function try(label,fn)
 				local ok,result=pcall(fn)
 				if ok and result then return result end
@@ -44923,18 +44927,21 @@ if G.IsMM2 and not Destroyed then
 				local C=ctx.colors
 				local touch=UserInput.TouchEnabled and not UserInput.KeyboardEnabled
 				local white,middle=Color3.new(1,1,1),Vector2.new(0.5,0.5)
-				local PAD,GAP,BAR,TILE=8,8,touch and 60 or 56,touch and 68 or 62
+				local mini=touch -- no celular: so o necessario, embaixo, sem titulo nem legenda
+				local PAD,GAP,BAR,TILE=8,8,56,62
+				if mini then PAD,GAP,BAR,TILE=4,4,44,36 end
 				local HIT=BAR-PAD*2
 				local bold,normal=Enum.Font.BuilderSansBold,Enum.Font.BuilderSansMedium
 				local soft=C.dark:Lerp(C.accent,0.16)
 				local panel=new("Frame",ctx.gui,{Name="SillyDanceMenu",Active=true,Visible=false,AnchorPoint=Vector2.new(0.5,1),Size=UDim2.fromOffset(380,BAR),BackgroundColor3=white,BorderSizePixel=0,ClipsDescendants=true})
-				round(panel,UDim.new(0,22))
+				round(panel,UDim.new(0,mini and 16 or 22))
 				new("UIGradient",panel,{Rotation=18,Color=ColorSequence.new({ColorSequenceKeypoint.new(0,C.warm),ColorSequenceKeypoint.new(0.55,C.dark),ColorSequenceKeypoint.new(1,C.mid)})})
-				new("UIStroke",panel,{Color=C.dark:Lerp(C.accent,0.45),Thickness=1.6,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+				new("UIStroke",panel,{Color=C.dark:Lerp(C.accent,0.45),Thickness=mini and 1.2 or 1.6,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 				local scale=new("UIScale",panel,{Scale=0})
 
 				local menu={open=false,list=true}
 				local buttons,rows={},{}
+				local curve=UDim.new(0,mini and 12 or 14)
 				local function button(parent,name,color,radius,act)
 					local node=new("TextButton",parent,{Name=name,Text="",AutoButtonColor=false,BackgroundColor3=color,BorderSizePixel=0})
 					round(node,radius)
@@ -44963,7 +44970,7 @@ if G.IsMM2 and not Destroyed then
 				end
 				-- Bonequinho da danca, nas mesmas medidas dos icones de Animations: cabeca, ombro, quadril, bracos e pernas.
 				local function figure(parent,pose,color)
-					local U=1.2
+					local U=mini and 0.8 or 1.2
 					local function limb(a,b,c,d) line(parent,(math.sqrt((c-a)^2+(d-b)^2)+2.5)*U,2.5*U,(a+c)/2*U,(b+d)/2*U,math.deg(math.atan2(d-b,c-a)),color) end
 					line(parent,4.8*U,4.8*U,pose[1][1]*U,pose[1][2]*U,0,color)
 					local neck,hip=pose[2],pose[3]
@@ -44977,35 +44984,38 @@ if G.IsMM2 and not Destroyed then
 
 				-- Barra de cima: titulo quando parado; nome da danca, Join e Stop quando dancando.
 				local title=text(panel,"Dances",20,C.text,bold,{Name="Title",Position=UDim2.fromOffset(PAD+10,0),Size=UDim2.new(1,-80,0,BAR)})
-				local now=button(panel,"Now",soft,UDim.new(0,14),function() menu.list=not menu.list; sound("npc-perto") end)
+				local now=button(panel,"Now",soft,curve,function() menu.list=not menu.list; sound("npc-perto") end)
 				now.node.Position=UDim2.fromOffset(PAD,PAD)
 				local nowIcon=new("Frame",now.node,{Name="Meter",BackgroundTransparency=1,Position=UDim2.fromOffset(6,0),Size=UDim2.new(0,30,1,0)})
 				local nowBars=meter(nowIcon,C.accent)
 				local nowName=text(now.node,"",17,C.text,bold,{Position=UDim2.fromOffset(42,0),Size=UDim2.new(1,-64,1,0)})
 				local arrow=new("Frame",now.node,{Name="Arrow",BackgroundTransparency=1,AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-6,0.5,0),Size=UDim2.fromOffset(14,14)})
 				line(arrow,8,2.4,-2.4,0,45,C.accent); line(arrow,8,2.4,2.4,0,-45,C.accent)
-				local join=button(panel,"Join",soft,UDim.new(0,14),function()
+				local join=button(panel,"Join",soft,curve,function()
 					local word=npc.joinWord()
 					if word=="Join" and npc.join() then sound("npc-entrar") elseif word=="Leave" then npc.leave(); sound("npc-perto") end
 				end)
+				if mini then nowIcon.Position=UDim2.fromOffset(4,0); nowName.Visible=false end
 				local joinIcon=new("Frame",join.node,{Name="Icon",BackgroundTransparency=1,Position=UDim2.fromOffset(9,0),Size=UDim2.new(0,20,1,0)})
-				if ctx.icon then ctx.icon(joinIcon,"users",19,C.accent) end
+				if ctx.icon and not mini then ctx.icon(joinIcon,"users",19,C.accent) end
 				local joinText=text(join.node,"Join",17,C.text,bold,{Position=UDim2.fromOffset(35,0),Size=UDim2.new(1,-37,1,0)})
-				local stop=button(panel,"Stop",C.accent,UDim.new(0,14),function() npc.queue=nil; if npc.stop() then sound("npc-perto") end end)
+				if mini then joinText.Position=UDim2.new(); joinText.Size=UDim2.fromScale(1,1); joinText.TextSize=15; joinText.TextXAlignment=Enum.TextXAlignment.Center end
+				local stop=button(panel,"Stop",C.accent,curve,function() npc.queue=nil; if npc.stopAll() then sound("npc-perto") end end)
 				local square=line(stop.node,13,13,0,0,0,C.dark)
-				square.Position=UDim2.new(0,20,0.5,0); square:FindFirstChildOfClass("UICorner").CornerRadius=UDim.new(0,4)
-				text(stop.node,"Stop",17,C.dark,bold,{Position=UDim2.fromOffset(34,0),Size=UDim2.new(1,-36,1,0)})
-				local close=button(panel,"Close",soft,UDim.new(0,14),function() menu.set(false); sound("npc-perto") end)
-				line(close.node,16,2.6,0,0,45,C.text); line(close.node,16,2.6,0,0,-45,C.text)
+				square.Position=UDim2.new(0,mini and 18 or 20,0.5,0); square:FindFirstChildOfClass("UICorner").CornerRadius=UDim.new(0,4)
+				if not mini then text(stop.node,"Stop",17,C.dark,bold,{Position=UDim2.fromOffset(34,0),Size=UDim2.new(1,-36,1,0)}) end
+				local close=button(panel,"Close",soft,curve,function() menu.set(false); sound("npc-perto") end)
+				local cross=mini and 13 or 16
+				line(close.node,cross,2.4,0,0,45,C.text); line(close.node,cross,2.4,0,0,-45,C.text)
 
 				-- Uma danca nova e so mais uma linha em NPC.LIST: a grade cresce e rola sozinha.
 				local grid=new("ScrollingFrame",panel,{Name="List",Position=UDim2.fromOffset(PAD,BAR),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,ScrollBarImageColor3=C.accent,
 					ScrollingDirection=Enum.ScrollingDirection.Y,ElasticBehavior=Enum.ElasticBehavior.WhenScrollable})
 				for _,dance in ipairs(npc.dances()) do
-					local tile=button(grid,"Dance_"..dance.id,soft,UDim.new(0,16),function()
+					local tile=button(grid,"Dance_"..dance.id,soft,UDim.new(0,mini and 12 or 16),function()
 						if npc.choose(dance.id) then menu.list=false; sound("npc-dancar") end
 					end)
-					local disc=new("Frame",tile.node,{Name="Disc",AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,11,0.5,0),Size=UDim2.fromOffset(40,40),BackgroundColor3=C.accent,BorderSizePixel=0})
+					local disc=new("Frame",tile.node,{Name="Disc",AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,mini and 5 or 11,0.5,0),Size=UDim2.fromOffset(mini and 26 or 40,mini and 26 or 40),BackgroundColor3=C.accent,BorderSizePixel=0})
 					round(disc)
 					local icon=new("Frame",disc,{Name="Icon",BackgroundTransparency=1,Size=UDim2.fromScale(1,1)})
 					figure(icon,dance.pose,C.dark)
@@ -45015,40 +45025,59 @@ if G.IsMM2 and not Destroyed then
 						note=text(tile.node,dance.note,14,C.text:Lerp(C.dark,0.3),normal,{Position=UDim2.new(0,61,0.5,1),Size=UDim2.new(1,-67,0,17)})}
 				end
 
-				local open,speed,tall,wide=0,0,BAR,0
+				if mini then
+					for _,row in ipairs(rows) do
+						row.name.TextSize=15; row.name.Position=UDim2.fromOffset(36,0); row.name.Size=UDim2.new(1,-38,1,0)
+						row.note.Visible=false
+					end
+				end
+
+				local open,speed,tall,wide,shape=0,0,BAR,0,nil
 				local loop
+				local walked=0
+				local function put(node,x,w) node.Position=UDim2.fromOffset(x,PAD); node.Size=UDim2.fromOffset(w,HIT) end
+				-- Devolve se a lista aparece, a largura e a altura.
 				local function arrange()
 					local screen=ctx.gui.AbsoluteSize
-					local playing=npc.now()
+					local playing=npc.now()~=nil
 					local listed=menu.list or not playing
-					local width=math.min(380,screen.X-24)
-					local lift=screen.Y<440 and 64 or 92
 					local lines=math.ceil(#rows/2)
-					-- Deixa o NPC a vista: em tela baixa cabem menos linhas e o resto rola.
-					local fit=math.clamp(math.floor((screen.Y*0.62-lift-BAR)/(TILE+GAP)),1,3)
+					local room=mini and 0.4 or 0.62
+					local lift=mini and 10 or screen.Y<440 and 64 or 92
+					local fit=math.clamp(math.floor((screen.Y*room-lift-BAR)/(TILE+GAP)),1,3)
 					local view=math.min(lines,fit)*(TILE+GAP)-GAP
-					if wide~=width then
-						wide=width
-						local cell=math.floor((width-PAD*2-GAP-(lines>fit and 6 or 0))/2)
+					local width=math.min(mini and 232 or 380,screen.X-24)
+					-- No celular, parado: a lista e o fechar dividem a mesma linha. Dancando: so tres botoes.
+					local beside=mini and not playing
+					if mini and not listed then width=146 end
+					local key=width..(listed and "a" or "b")..(playing and "c" or "d")..lines..fit
+					if shape~=key then
+						shape=key
+						local span=width-PAD*2-(beside and HIT+GAP or 0)
+						local cell=math.floor((span-GAP-(lines>fit and 6 or 0))/2)
 						for i,row in ipairs(rows) do
 							row.tile.node.Size=UDim2.fromOffset(cell,TILE)
 							row.tile.node.Position=UDim2.fromOffset((i-1)%2*(cell+GAP),math.floor((i-1)/2)*(TILE+GAP))
 						end
 						grid.CanvasSize=UDim2.fromOffset(0,lines*(TILE+GAP)-GAP)
-						local x=width-PAD-HIT
-						close.node.Position=UDim2.fromOffset(x,PAD); close.node.Size=UDim2.fromOffset(HIT,HIT)
-						x-=6+78; stop.node.Position=UDim2.fromOffset(x,PAD); stop.node.Size=UDim2.fromOffset(78,HIT)
-						x-=6+86; join.node.Position=UDim2.fromOffset(x,PAD); join.node.Size=UDim2.fromOffset(86,HIT)
-						now.node.Size=UDim2.fromOffset(x-6-PAD,HIT)
+						grid.Position=UDim2.fromOffset(PAD,beside and PAD or BAR)
+						grid.Size=UDim2.fromOffset(span,view)
+						local gap=mini and GAP or 6
+						local x=width-PAD
+						if not mini or listed then x-=HIT; put(close.node,x,HIT); x-=gap end
+						local halt,pair=mini and HIT or 78,mini and 54 or 86
+						x-=halt; put(stop.node,x,halt); x-=gap+pair
+						put(join.node,x,pair); put(now.node,PAD,x-gap-PAD)
+						arrow.Visible=not mini or listed
+						panel.Position=UDim2.new(0.5,0,1,-lift)
 					end
-					grid.Size=UDim2.fromOffset(width-PAD*2,view)
-					panel.Position=UDim2.new(0.5,0,1,-lift)
-					return listed,listed and BAR+view+PAD or BAR
+					local height=not listed and BAR or beside and view+PAD*2 or BAR+view+PAD
+					return listed,width,height
 				end
 				function menu.paint()
 					if not panel.Visible then return end
 					local playing=npc.now()
-					title.Visible=playing==nil
+					title.Visible=playing==nil and not mini
 					now.node.Visible=playing~=nil; join.node.Visible=playing~=nil; stop.node.Visible=playing~=nil
 					for _,row in ipairs(rows) do
 						local on=row.dance.id==playing
@@ -45074,20 +45103,27 @@ if G.IsMM2 and not Destroyed then
 					local char=Players.LocalPlayer.Character
 					local at=char and char:FindFirstChild("HumanoidRootPart")
 					if menu.open and not (at and npc.root and (at.Position-npc.root.Position).Magnitude<=NPC.REACH+7) then menu.set(false) end
+					-- No celular, voltou a andar: sai da frente do jogo.
+					local human=mini and char and char:FindFirstChildOfClass("Humanoid")
+					walked=human and human.MoveDirection.Magnitude>0.1 and walked+dt or 0
+					if menu.open and walked>0.35 then menu.set(false) end
 					local target=menu.open and 1 or 0
 					local k,c=menu.open and 320 or 480,menu.open and (calm and 36 or 25) or 44
 					speed+=((target-open)*k-speed*c)*dt; open+=speed*dt
 					if target==0 and open<0.04 then
 						open,speed=0,0
 						scale.Scale=0; panel.Visible=false
-						if loop then loop:Disconnect(); loop=nil end
+						if loop then drop(loop); loop=nil end
 						return
 					end
-					local listed,goal=arrange()
-					tall+=(goal-tall)*math.min(1,dt*(calm and 60 or 18))
+					local listed,across,goal=arrange()
+					local ease=math.min(1,dt*(calm and 60 or 18))
+					tall+=(goal-tall)*ease; wide+=(across-wide)*ease
 					if math.abs(goal-tall)<0.5 then tall=goal end
-					panel.Size=UDim2.fromOffset(wide,math.floor(tall+0.5))
+					if math.abs(across-wide)<0.5 then wide=across end
+					panel.Size=UDim2.fromOffset(math.floor(wide+0.5),math.floor(tall+0.5))
 					grid.Visible=listed or tall>BAR+1
+					close.node.Visible=not mini or listed
 					arrow.Rotation=listed and 0 or 180
 					scale.Scale=math.max(0.01,open)
 					for _,b in ipairs(buttons) do
@@ -45112,8 +45148,9 @@ if G.IsMM2 and not Destroyed then
 					if on then
 						menu.list=true
 						panel.Visible=true
-						local _,goal=arrange()
-						if open==0 then tall=goal end
+						local _,across,goal=arrange()
+						if open==0 then wide,tall=across,goal end
+						walked=0
 						menu.paint()
 						loop=loop or connect(RunService.RenderStepped,motion)
 						if pad and rows[1] then pcall(function() GuiService.SelectedObject=rows[1].tile.node end) end
@@ -45130,8 +45167,8 @@ if G.IsMM2 and not Destroyed then
 			local function buildPrompt(root)
 				local C=ctx.colors
 				local touch=UserInput.TouchEnabled and not UserInput.KeyboardEnabled
-				local H,BADGE=touch and 58 or 48,touch and 42 or 34
-				local FULL=touch and 144 or 158
+				local H,BADGE=touch and 40 or 48,touch and 30 or 34
+				local FULL=touch and 104 or 158
 				local prompt=Instance.new("ProximityPrompt")
 				prompt.Name="SillyDance"; prompt.ActionText="Dance"; prompt.ObjectText=""
 				prompt.KeyboardKeyCode=Enum.KeyCode.E; prompt.HoldDuration=0
@@ -45145,7 +45182,7 @@ if G.IsMM2 and not Destroyed then
 				local float=new("Frame",board,{Name="Float",AnchorPoint=middle,Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(FULL,H),BackgroundTransparency=1})
 				local scale=new("UIScale",float,{Scale=0})
 				-- Area de toque maior que o desenho: da para errar a pilula por um dedo.
-				local reach=new("TextButton",float,{Name="Reach",Text="",AutoButtonColor=false,BackgroundTransparency=1,AnchorPoint=middle,Position=UDim2.fromScale(0.5,0.5),Size=UDim2.new(1,touch and 56 or 28,1,touch and 40 or 20)})
+				local reach=new("TextButton",float,{Name="Reach",Text="",AutoButtonColor=false,BackgroundTransparency=1,AnchorPoint=middle,Position=UDim2.fromScale(0.5,0.5),Size=UDim2.new(1,28,1,touch and 26 or 20)})
 				-- Onda que sai da pilula quando ela e apertada.
 				local waves={}
 				for i=1,2 do
@@ -45172,7 +45209,7 @@ if G.IsMM2 and not Destroyed then
 				round(badge)
 				local badgeScale=new("UIScale",badge,{})
 				local key=new("TextLabel",badge,{Name="Key",Text="E",Font=Enum.Font.BuilderSansBold,TextSize=19,TextColor3=C.dark,BackgroundTransparency=1,Size=UDim2.fromScale(1,1)})
-				local label=new("TextLabel",pill,{Name="Label",Text=prompt.ActionText,Font=Enum.Font.BuilderSansBold,TextSize=touch and 22 or 20,TextColor3=C.text,TextTransparency=1,
+				local label=new("TextLabel",pill,{Name="Label",Text=prompt.ActionText,Font=Enum.Font.BuilderSansBold,TextSize=touch and 16 or 20,TextColor3=C.text,TextTransparency=1,
 					TextXAlignment=Enum.TextXAlignment.Left,BackgroundTransparency=1,Size=UDim2.new(0,70,1,0)})
 				-- Barras de musica: ao lado do texto no PC, dentro do circulo no toque.
 				local bars={}
@@ -45197,7 +45234,7 @@ if G.IsMM2 and not Destroyed then
 					speed+=((target-open)*k-speed*c)*dt; open+=speed*dt
 					if target==0 and open<0.03 then
 						open=0; speed=0; scale.Scale=0; board.Enabled=false
-						if loop then loop:Disconnect(); loop=nil end
+						if loop then drop(loop); loop=nil end
 						return
 					end
 					hover+=((over and 1 or 0)-hover)*math.min(1,dt*14)
@@ -45225,12 +45262,12 @@ if G.IsMM2 and not Destroyed then
 					local size=BADGE+(H-BADGE)*ring
 					pulse.Size=UDim2.fromOffset(size,size)
 					pulse.BackgroundTransparency=0.55+0.45*ring
-					local tiny=touch and 22 or 20
+					local tiny=touch and 17 or 20
 					for i,bar in ipairs(bars) do
 						local wave=calm and 0.55 or 0.5+0.5*math.sin(t*(7.5+i*1.7)+i*1.9)*math.cos(t*(3.1+i*0.6))
 						local tall=5+(tiny-7)*wave
 						if touch then
-							bar.Position=UDim2.new(0,H/2+(i-2.5)*6,0.5,0); bar.Size=UDim2.fromOffset(3.5,tall); bar.BackgroundTransparency=0; bar.BackgroundColor3=C.dark; bar.ZIndex=3
+							bar.Position=UDim2.new(0,H/2+(i-2.5)*4.6,0.5,0); bar.Size=UDim2.fromOffset(2.6,tall); bar.BackgroundTransparency=0; bar.BackgroundColor3=C.dark; bar.ZIndex=3
 						else
 							bar.Position=UDim2.new(1,-40+i*6.5,0.5,0); bar.Size=UDim2.fromOffset(3.5,tall*text+0.5); bar.BackgroundTransparency=1-text
 						end
@@ -45328,34 +45365,56 @@ if G.IsMM2 and not Destroyed then
 			ray.FilterType=Enum.RaycastFilterType.Exclude; overlap.FilterType=Enum.RaycastFilterType.Exclude
 			overlap.RespectCanCollide=true
 			local probe
+			local wall=RaycastParams.new()
+			wall.FilterType=Enum.RaycastFilterType.Exclude; wall.RespectCanCollide=true
+			-- through: pecas que ja envolvem o lugar dele. Se ele esta de pe ali, elas nao sao parede.
+			local through,why={},{}
+			local function because(text) why[text]=(why[text] or 0)+1 end
+			local function named(part) return part:GetFullName()..(part.Transparency>=1 and " (invisivel)" or "") end
 			local function refresh() -- jogadores nao contam como parede
 				local skip={npc.model}
 				for _,player in ipairs(Players:GetPlayers()) do if player.Character then skip[#skip+1]=player.Character end end
-				ray.FilterDescendantsInstances=skip; overlap.FilterDescendantsInstances=skip
+				ray.FilterDescendantsInstances=skip; overlap.FilterDescendantsInstances=skip; wall.FilterDescendantsInstances=skip
 			end
-			local function ground(x,z)
+			-- Primeira superficie visivel de cima para baixo; piso ou barreira invisivel nao conta.
+			local function surface(x,z)
 				local level=npc.home.Y
 				local from=Vector3.new(x,level+5.6,z)
-				for _=1,5 do
+				for _=1,8 do
 					local depth=from.Y-level+3
 					if depth<=0 then return nil end
 					local hit=workspace:Raycast(from,Vector3.new(0,-depth,0),ray)
 					if not hit then return nil end
-					if hit.Instance.Transparency<1 then
-						if hit.Normal.Y<0.8 then return nil end
-						probe.CFrame=CFrame.new(x,hit.Position.Y+2.95,z)
-						local blocked=#workspace:GetPartsInPart(probe,overlap)>0
-						probe.CFrame=CFrame.new(x,level+400,z) -- fora do caminho de tiros e cliques
-						return not blocked and hit.Position.Y or nil
-					end
+					if hit.Instance.Transparency<1 then return hit.Position.Y,hit end
 					from=hit.Position-Vector3.new(0,0.05,0)
 				end
+			end
+			local function touching(x,y,z)
+				probe.CFrame=CFrame.new(x,y+2.95,z)
+				local list=workspace:GetPartsInPart(probe,overlap)
+				probe.CFrame=CFrame.new(x,npc.home.Y+400,z) -- fora do caminho de tiros e cliques
+				return list
+			end
+			local function ground(x,z)
+				local y,hit=surface(x,z)
+				if not y then because("sem chao visivel"); return nil end
+				if hit.Normal.Y<0.8 then because("chao inclinado: "..named(hit.Instance)); return nil end
+				for _,part in ipairs(touching(x,y,z)) do
+					if part.Transparency<1 and not through[part] then because("ocupado por "..named(part)); return nil end
+				end
+				return y
 			end
 			-- Mapa do que da para alcancar a pe, montado aos poucos para nao pesar em nenhum quadro.
 			local function survey()
 				local mine=body
 				npc.surveying=true
 				refresh()
+				table.clear(through); table.clear(why)
+				for _,part in ipairs(touching(npc.home.X,surface(npc.home.X,npc.home.Z) or npc.home.Y,npc.home.Z)) do
+					through[part]=true
+					if not npc.toldInside then say("ele esta dentro de "..named(part)..", isso nao conta como parede") end
+				end
+				npc.toldInside=true
 				local count=0
 				local nav=Move.map(function(x,z)
 					count+=1
@@ -45370,6 +45429,13 @@ if G.IsMM2 and not Destroyed then
 				for _,cell in ipairs(nav.list) do far=math.max(far,(cell-npc.home).Magnitude) end
 				if #nav.list>0 then body.nav=nav end
 				if npc.cells~=#nav.list then npc.cells=#nav.list; say(("area livre: %d quadros, ate %.0f studs do lugar dele"):format(#nav.list,far)) end
+				if #nav.list<40 and not npc.toldWhy then
+					npc.toldWhy=true
+					local most={}
+					for text,times in pairs(why) do most[#most+1]={text=text,times=times} end
+					table.sort(most,function(a,b) return a.times>b.times end)
+					for i=1,math.min(4,#most) do say(("   motivo: %s, %d vezes"):format(most[i].text,most[i].times)) end
+				end
 				npc.again=os.clock()+(#nav.list<40 and 20 or 90) -- o lobby pode terminar de carregar depois
 			end
 			local function readPose()
@@ -45399,13 +45465,15 @@ if G.IsMM2 and not Destroyed then
 				npc.home=at
 				local seed=math.floor(os.clock()*1000)%100000
 				body=Move.body(rig,Move.map(function() return at.Y end,at,2),at,Move.yawTo(floor.LookVector),seed)
-				mind=Move.mind(body,at,seed+1)
+				mind=Move.mind(body,at)
 				readPose()
 				if npc.model.Parent then task.spawn(survey) end
 			end
 			-- share: quanto do quadro e da danca (0 = so o movimento, 1 = so o emote).
 			local share,asleep=0,false
+			local me=Players.LocalPlayer
 			local duo -- o jogador dancando junto
+			local leaveDuo
 			local show
 			-- Quadro da danca principal -> pose guardada; na volta, a ultima batida emenda na primeira do trecho.
 			local function poseIndex(frame)
@@ -45416,26 +45484,14 @@ if G.IsMM2 and not Destroyed then
 				frame=math.max(frame,-NPC.MAIN.LEAD)
 				local key=d.keys[frame]
 				if key then return key end
-				toJoints(d.slots,d.root,d.tall,NPC.pose(npc.steps,poseIndex(frame),d.rig,show.room),1)
+				toJoints(d.slots,d.root,d.tall,NPC.pose(npc.steps,poseIndex(frame),d.rig,d.room),1)
 				key={}
 				for i,slot in ipairs(d.slots) do key[i]=slot.pose end
 				d.keys[frame]=key; d.keys[frame-6]=nil
 				return key
 			end
-			-- O NPC anda a 12 poses por segundo; o jogador passa pelas mesmas poses em curva, em todos os quadros do jogo.
-			local function duoFrame(dt)
-				local d=duo
-				if not d or not d.root.Parent then return end
-				if d.to and d.slide<1 then
-					d.slide=math.min(1,d.slide+dt/0.4)
-					d.root.CFrame=d.from:Lerp(d.to,d.slide*d.slide*(3-2*d.slide))
-				end
-				if not (d.slots and d.weight and show and show.main and show.at) then return end
-				d.soft+=math.clamp(d.weight-d.soft,-dt*8,dt*8)
-				if d.soft<=0 then return end
-				local at=(show.at+os.clock()-show.clock-NPC.MAIN.IN)*NPC.MAIN.FPS
-				if d.at and at<d.at and d.at-at<2 then at=d.at end -- um acerto do som nunca puxa o corpo para tras
-				d.at=at
+			-- Curva pelas quatro poses em volta do instante; soft mistura com a animacao que o Roblox ja pos na junta.
+			local function drawBody(d,at)
 				local frame=math.floor(at)
 				local u=at-frame
 				local a,b,c,e=duoKey(d,frame-1),duoKey(d,frame),duoKey(d,frame+1),duoKey(d,frame+2)
@@ -45450,8 +45506,216 @@ if G.IsMM2 and not Destroyed then
 					joint.Transform=d.soft<1 and joint.Transform:Lerp(pose,d.soft) or pose
 				end
 			end
+			-- Outro jogador com o hub: a velocidade do emote dele (1,02 a 1,0524) diz que e a danca principal e em que
+			-- ponto ela esta, contado pelo relogio do servidor. Aqui ela e desenhada no corpo dele.
+			local mirrors,unfit={},setmetatable({},{__mode="k"})
+			-- Recado entre hubs. O Roblox leva aos outros jogadores as animacoes do proprio corpo com a velocidade delas:
+			-- quem comanda a danca toca o emote com peso quase zero e escreve na velocidade o que esta tocando, desde
+			-- quando (relogio do servidor) e onde o NPC esta. Faixa = {primeira velocidade, quantidade de codigos}.
+			local STEP,POPTIME=0.0002,16
+			local BAND={guest={1.02,NPC.MAIN.LOOP},main={1.10,324},pop={1.17,320},stop={1.24,0},x={1.25,280},z={1.31,280},yaw={1.37,180}}
+			local function decode(speed)
+				for name,band in pairs(BAND) do
+					local k=(speed-band[1])/STEP
+					if k>-0.45 and k<band[2]+0.45 then return name,math.clamp(math.floor(k+0.5),0,band[2]) end
+				end
+			end
+			local link={seen={},stops={},signals={},tracks={},mute=0,stopUntil=0,ledAt=0}
+			npc.link=link
+			local function lookAround()
+				local clip=npc.clip and tostring(npc.clip.AnimationId):match("%d+")
+				local mineRoot=me.Character and me.Character:FindFirstChild("HumanoidRootPart")
+				for _,player in ipairs(Players:GetPlayers()) do
+					local char=player~=me and player.Character
+					local human=char and char:FindFirstChildOfClass("Humanoid")
+					local root=char and char:FindFirstChild("HumanoidRootPart")
+					local code
+					link.signals[player]=nil
+					if clip and mineRoot and human and root and human.Health>0 and (root.Position-mineRoot.Position).Magnitude<120 then
+						local animator=human:FindFirstChildOfClass("Animator")
+						local signal
+						for _,track in ipairs(animator and animator:GetPlayingAnimationTracks() or {}) do
+							local name,k=decode(track.Speed)
+							if name and track.Animation and tostring(track.Animation.AnimationId):match("%d+")==clip then
+								signal=signal or {}; signal[name]=k
+							end
+						end
+						link.signals[player]=signal
+						code=npc.steps and signal and signal.guest
+					end
+					local m=mirrors[player]
+					if m and (not code or m.char~=char) then
+						mirrors[player]=nil; m=nil
+					end
+					if code and not m and not unfit[char] then
+						local frame,list,tall=readRig(char,root)
+						if frame then m={char=char,root=root,slots=list,rig=frame,tall=tall,room=show and show.room or 1,soft=0,keys={}}; mirrors[player]=m else unfit[char]=true end
+					end
+					if m then m.start=code/NPC.MAIN.LOOP*NPC.MAIN.SPAN end
+				end
+				for player,m in pairs(mirrors) do if not player.Parent or not m.root.Parent then mirrors[player]=nil end end
+				for player in pairs(link.signals) do if not player.Parent then link.signals[player]=nil end end
+			end
+			-- Quem comanda a danca manda o recado; em quem recebe, o NPC vai para o mesmo ponto e entra no mesmo compasso.
+			local function songStart(main) -- quando a volta atual comecou, no relogio do servidor
+				local at=show.at+os.clock()-show.clock
+				return (workspace:GetServerTimeNow()-(main and at-NPC.MAIN.IN or at))%(main and NPC.MAIN.SPAN or POPTIME)
+			end
+			local function sendSignal()
+				local now=os.clock()
+				local want
+				local human=me.Character and me.Character:FindFirstChildOfClass("Humanoid")
+				local root=me.Character and me.Character:FindFirstChild("HumanoidRootPart")
+				if now<link.stopUntil then want={song=BAND.stop[1]}
+				elseif link.lead==me and show and show.frame and show.at and not show.out and root and (root.Position-npc.floor.Position).Magnitude<120 then
+					local main=show.main==true
+					local band=main and BAND.main or BAND.pop
+					local k=songStart(main)/(main and NPC.MAIN.SPAN or POPTIME)*band[2]
+					local drift=link.k and math.abs(k-link.k) or math.huge
+					if link.for_~=show or math.min(drift,band[2]-drift)>1.5 then link.k=math.floor(k+0.5)%band[2]; link.for_=show end
+					want={song=band[1]+link.k*STEP}
+					if body then
+						local off=body.pos-npc.home
+						local function near(v) return math.clamp(math.floor((v+14)*10+0.5),0,280)*STEP end
+						want.x=BAND.x[1]+near(off.X); want.z=BAND.z[1]+near(off.Z)
+						want.yaw=BAND.yaw[1]+math.floor(body.yaw%360/2+0.5)%180*STEP
+					end
+				end
+				if link.human~=human then link.human=human; table.clear(link.tracks) end
+				if not want and not next(link.tracks) then return end
+				local animator=human and human:FindFirstChildOfClass("Animator")
+				if not animator or not npc.clip then return end
+				for _,name in ipairs({"song","x","z","yaw"}) do
+					local speed=want and want[name]
+					local track=link.tracks[name]
+					if speed and not track then
+						track=try("recado para os outros hubs",function() return animator:LoadAnimation(npc.clip) end)
+						if not track then link.stopUntil=0; link.lead=nil; return end
+						track.Priority=Enum.AnimationPriority.Core; track.Looped=true
+						link.tracks[name]=track
+					end
+					if speed then
+						if not track.IsPlaying then track:Play(0,0.01,speed)
+						elseif math.abs(track.Speed-speed)>STEP/4 then track:AdjustSpeed(speed) end
+					elseif track and track.IsPlaying then track:Stop(0) end
+				end
+			end
+			local function obey(signal)
+				if npc.queue or asleep or not npc.floor then return end
+				local main=signal.main~=nil
+				if main and not npc.steps or not main and not npc.track then return end
+				local span=main and NPC.MAIN.SPAN or POPTIME
+				local passed=(workspace:GetServerTimeNow()-(main and signal.main/BAND.main[2] or signal.pop/BAND.pop[2])*span)%span
+				if show then
+					if show.out then return end
+					if (show.main==true)~=main then
+						npc.queue=main and "main" or "pop"; npc.together=npc.together or duo~=nil and not duo.leaving
+						npc.stop(); return
+					end
+					if not show.frame or os.clock()-(show.fixed or -9)<3 then return end
+					local gap=(workspace:GetServerTimeNow()-songStart(main)-passed)%span -- 0 = no compasso
+					if math.min(gap,span-gap)>0.1 then
+						show.fixed=os.clock()
+						npc.seek(main and NPC.MAIN.IN+passed or passed)
+					end
+					return
+				end
+				if npc.dancing or not main and passed>NPC.START+NPC.SPAN-2 then return end
+				if not (signal.x and signal.z and signal.yaw) then
+					link.waited=(link.waited or 0)+1
+					if link.waited<4 then return end
+				end
+				link.waited=nil
+				if body and signal.x and signal.z and signal.yaw then
+					local spot=npc.home+Vector3.new(signal.x/10-14,0,signal.z/10-14)
+					spot=Vector3.new(spot.X,surface(spot.X,spot.Z) or npc.home.Y,spot.Z)
+					if ((spot-body.pos)*Vector3.new(1,0,1)).Magnitude>0.15 or math.abs(Move.wrap(signal.yaw*2-body.yaw))>3 then
+						body=Move.body(rig,body.nav,spot,signal.yaw*2,1)
+						mind.body=body
+						readPose()
+					end
+				end
+				if npc.dance(main,main and NPC.MAIN.IN+passed or passed) then say("danca junto com outro hub: "..(main and "Groove" or "Pop")) end
+			end
+			local function listen()
+				local now=os.clock()
+				local signals=link.signals
+				for player in pairs(link.stops) do if not (signals[player] and signals[player].stop) then link.stops[player]=nil end end
+				for player in pairs(link.seen) do local s=signals[player]; if not (s and (s.main or s.pop)) then link.seen[player]=nil end end
+				for player,signal in pairs(signals) do
+					if signal.main or signal.pop then link.seen[player]=link.seen[player] or now end
+					if signal.stop and not link.stops[player] then
+						link.stops[player]=true
+						if now>link.mute then link.mute=now+1.5; link.lead=nil; npc.queue=nil; npc.stop() end
+					end
+				end
+				if now<link.mute then return end
+				if link.lead==me then
+					if not show and not npc.queue then link.lead=nil end
+					-- Dois comandando: vale quem apertou por ultimo; no mesmo instante, o de menor UserId.
+					for player,since in pairs(link.seen) do
+						local later=since-link.ledAt
+						if link.lead==me and (later>2 or later>-2 and player.UserId<me.UserId) then link.lead=player end
+					end
+					if link.lead==me then return end
+				end
+				if not (link.lead and link.seen[link.lead]) then
+					local best
+					for player,since in pairs(link.seen) do
+						if not best or since>link.seen[best] or since==link.seen[best] and player.UserId<best.UserId then best=player end
+					end
+					if best then link.lead=best
+					elseif link.lead then
+						-- Quem comandava saiu: se voce esta dancando, a danca continua com voce no comando.
+						link.gone=link.gone or now
+						if now-link.gone<1.2 then return end
+						link.gone=nil; link.lead=nil
+						if show and show.main and not show.out then
+							if duo and not duo.leaving then link.lead=me; link.ledAt=now else npc.stop() end
+						end
+						return
+					else return end
+				end
+				link.gone=nil
+				if link.lead then obey(signals[link.lead]) end
+			end
+			local lookedAt=0
+			local function drawMirrors(dt)
+				local now=os.clock()
+				if now-lookedAt>0.25 then
+					lookedAt=now
+					local fine,why=pcall(function() lookAround(); listen(); sendSignal() end)
+					if not fine and not npc.blind then npc.blind=true; say("a sincronia com outros hubs falhou: "..tostring(why)) end
+				end
+				for _,m in pairs(mirrors) do
+					if m.root.Parent then
+						m.soft=math.min(1,m.soft+dt*4)
+						drawBody(m,NPC.MAIN.LOOP+(workspace:GetServerTimeNow()-m.start)%NPC.MAIN.SPAN*NPC.MAIN.FPS)
+					end
+				end
+			end
+			-- O NPC anda a 12 poses por segundo; o jogador passa pelas mesmas poses em curva, em todos os quadros do jogo.
+			local function duoFrame(dt)
+				local d=duo
+				if not d then return end
+				-- Vale mesmo com o NPC dormindo: partida comecou, morreu, trocou de corpo, sentou ou foi levado, solta na hora.
+				if me.Character~=d.char or not d.root.Parent or d.human.Health<=0 or d.human.Sit or d.spot and (d.root.Position-d.spot).Magnitude>12 then npc.together=nil; leaveDuo(); return end
+				if d.to and d.slide<1 then
+					d.slide=math.min(1,d.slide+dt/0.4)
+					d.root.CFrame=d.from:Lerp(d.to,d.slide*d.slide*(3-2*d.slide))
+					d.spot=d.root.Position
+				end
+				if not (d.slots and d.weight and show and show.main and show.at) then return end
+				d.soft+=math.clamp(d.weight-d.soft,-dt*8,dt*8)
+				if d.soft<=0 then return end
+				local at=(show.at+os.clock()-show.clock-NPC.MAIN.IN)*NPC.MAIN.FPS
+				if d.at and at<d.at and d.at-at<2 then at=d.at end -- um acerto do som nunca puxa o corpo para tras
+				d.at=at
+				drawBody(d,at)
+			end
 			local function applyPose(_,dt)
 				duoFrame(dt or 1/60)
+				drawMirrors(dt or 1/60)
 				if not body or asleep then return end
 				if npc.fresh then npc.fresh=false; npc.root.CFrame=npc.floor*CFrame.new(0,npc.height,0) end
 				if share>=1 then return end
@@ -45462,7 +45726,6 @@ if G.IsMM2 and not Destroyed then
 
 			-- A musica abre sozinha e a danca entra na batida forte. Os quadros sao contados a partir da batida.
 			-- Danca em dupla: o personagem do jogador usa o mesmo emote e o mesmo quadro do NPC.
-			local me=Players.LocalPlayer
 			local mine,limbs={},{}
 			local function myBody()
 				local char=me.Character
@@ -45474,19 +45737,22 @@ if G.IsMM2 and not Destroyed then
 				if mine.human==human then return mine.track end
 				local animator=human:FindFirstChildOfClass("Animator")
 				local track=animator and try("emote no jogador",function() return animator:LoadAnimation(npc.clip) end)
-				if track then track.Priority=Enum.AnimationPriority.Action4; track.Looped=true; mine={human=human,track=track} end
+				if track then track.Priority=Enum.AnimationPriority.Action4; track.Looped=true end
+				mine={human=human,track=track}
 				return track
 			end
 			-- Na danca principal o jogador recebe as mesmas poses, medidas no corpo dele.
 			local function myRig(char,root)
-				if limbs.char~=char then
+				if limbs.char~=char or not limbs.rig and os.clock()>limbs.again or limbs.rig and not limbs.slots[1].joint.Parent then
 					local frame,list,tall=readRig(char,root)
-					limbs={char=char,rig=frame,slots=list,tall=tall}
+					limbs={char=char,rig=frame,slots=list,tall=tall,again=os.clock()+3}
 				end
 				return limbs.rig and limbs or nil
 			end
 			function npc.canJoin()
 				if not (alive and show and not duo) then return false end
+				local _,sitter,here=myBody()
+				if not here or sitter.Sit or (here.Position-npc.root.Position).Magnitude>NPC.REACH+7 then return false end
 				if show.main then
 					local char,_,root=myBody()
 					return not show.out and char~=nil and myRig(char,root)~=nil
@@ -45524,7 +45790,7 @@ if G.IsMM2 and not Destroyed then
 				if duo then return not duo.leaving and "Leave" or nil end
 				return npc.canJoin() and "Join" or nil
 			end
-			function npc.leave() if duo then duo.leaving=true end end
+			function npc.leave() if duo then duo.leaving=true; npc.together=nil; npc.refresh() end end
 			function npc.dances()
 				local list={}
 				for _,dance in ipairs(NPC.LIST) do
@@ -45586,17 +45852,20 @@ if G.IsMM2 and not Destroyed then
 			function npc.join()
 				if not npc.canJoin() then return false end
 				local char,human,root=myBody()
-				duo={char=char,human=human,root=root,level=0,steps=0,slide=0,soft=0,keys={}}
+				duo={char=char,human=human,root=root,spot=root.Position,level=0,steps=0,slide=0,soft=0,keys={}}
+				duo.room=show.room
 				if show.main then local own=myRig(char,root); duo.slots,duo.rig,duo.tall=own.slots,own.rig,own.tall
 				else duo.track=myTrack(human) end
 				npc.joined=true
 				startCamera()
+				npc.refresh()
 				return true
 			end
-			local function leaveDuo()
+			function leaveDuo()
 				if not duo then return end
 				local track,list=duo.track or duo.echo,duo.slots
 				duo=nil; npc.joined=false
+				npc.refresh()
 				if track then pcall(function() track:Stop(0) end) end
 				for _,slot in ipairs(list or {}) do pcall(function() slot.joint.Transform=CFrame.identity end) end
 			end
@@ -45608,9 +45877,11 @@ if G.IsMM2 and not Destroyed then
 				elseif not d.mute and npc.clip and (not d.echo or not d.echo.IsPlaying) then
 					local track=myTrack(d.human)
 					if not track then d.mute=true; return end
-					local pace=npc.length/NPC.SPAN*NPC.MAIN.BPM/127
+					-- Velocidade normal para quem so tem o Roblox; as casas finais avisam os outros hubs onde a danca esta.
+					local main=NPC.MAIN
+					local start=(workspace:GetServerTimeNow()-(show.at-main.IN))%main.SPAN
+					local pace=1.02+math.floor(start/main.SPAN*main.LOOP+0.5)*0.0002
 					track:Play(0.2,1,pace)
-					track.TimePosition=math.max(0,(show.at-NPC.MAIN.IN)*pace)%npc.length
 					d.echo=track
 				end
 			end
@@ -45622,7 +45893,7 @@ if G.IsMM2 and not Destroyed then
 				if d.steps==0 then d.from=d.root.CFrame; d.to=besideNpc(d.char,d.root) end
 				d.steps+=1
 				if d.steps<=5 then -- duoFrame ainda esta levando ate o lugar
-				elseif d.human.MoveDirection.Magnitude>0.1 or d.human.Jump or (d.root.Position-d.to.Position).Magnitude>7 then d.leaving=true end -- andou, pulou ou foi levado: solta
+				elseif d.human.MoveDirection.Magnitude>0.1 or d.human.Jump or (d.root.Position-d.to.Position).Magnitude>7 then d.leaving=true; npc.together=nil end -- andou, pulou ou foi levado: solta
 				d.level=math.clamp(d.level+(d.leaving and -0.34 or 0.5),0,1)
 				if d.leaving and d.level<=0 then leaveDuo(); return end
 				weight=math.min(weight,d.level)
@@ -45643,21 +45914,49 @@ if G.IsMM2 and not Destroyed then
 				if math.min(gap,npc.length-gap)>0.06 then d.track.TimePosition=goal end
 			end
 			-- main: a danca principal (em laco, ate mandar parar); sem ela, o emote Pop (uma volta).
-			-- A danca anda ate 1,7 stud para cada lado; perto de parede ou borda ela encurta.
+			-- A danca anda ate 1,7 stud para cada lado. So encurta por parede que se ve, buraco ou degrau de verdade.
 			local function danceRoom()
-				local nav=body and body.nav
-				if not nav then return 1 end
+				if not body then return 1 end
+				refresh()
 				local at=CFrame.new(body.pos)*Move.turned(body.yaw)
-				for _,room in ipairs({1,0.7,0.4}) do
-					local free=true
-					for _,way in ipairs({{1.6,0},{-1.7,0},{0,1.35},{0,-1.35}}) do
-						if not nav:clear(body.pos,at*Vector3.new(way[1]*room,0,way[2]*room)) then free=false; break end
+				local level=surface(body.pos.X,body.pos.Z)
+				local function stopped(way)
+					local target=at*way
+					local toward=target-body.pos
+					for _,tall in ipairs({1.4,3.2}) do
+						local from,left=body.pos+Vector3.new(0,tall,0),toward.Magnitude+0.9
+						for _=1,6 do
+							local hit=workspace:Raycast(from,toward.Unit*left,wall)
+							if not hit then break end
+							if hit.Instance.Transparency<1 and not through[hit.Instance] then return named(hit.Instance) end
+							left-=(hit.Position-from).Magnitude+0.05
+							if left<=0 then break end
+							from=hit.Position+toward.Unit*0.05
+						end
 					end
-					if free then return room end
+					if level then
+						local y=surface(target.X,target.Z)
+						if not y or math.abs(y-level)>0.7 then return "degrau ou buraco" end
+					end
 				end
-				return 0.15
+				local cause
+				for _,room in ipairs({1,0.7,0.4}) do
+					local found
+					for _,way in ipairs({{1.6,0},{-1.7,0},{0,1.35},{0,-1.35}}) do
+						found=found or stopped(Vector3.new(way[1]*room,0,way[2]*room))
+					end
+					cause=cause or found
+					if not found then npc.tight=cause; return room end
+				end
+				npc.tight=cause
+				return 0.4
 			end
-			function npc.dance(main)
+			-- Leva som e passos para um ponto da musica.
+			function npc.seek(at)
+				show.origin=os.clock()-at; show.at=at; show.clock=os.clock(); show.frame=nil; show.turns=0
+				if show.sound then show.sound.TimePosition=at end
+			end
+			function npc.dance(main,at)
 				if npc.dancing or not alive or not (main and npc.steps or not main and npc.track) then return false end
 				npc.dancing=true
 				if body then body:halt(); body.action=nil; mind.follow=0 end
@@ -45668,7 +45967,8 @@ if G.IsMM2 and not Destroyed then
 					sound.TimePosition=0; sound:Play()
 				end
 				show={main=main or nil,sound=sound,origin=os.clock(),began=os.clock(),worst=0,turns=0,room=main and danceRoom() or 1}
-				if show.room<1 then say(("pouco espaco em volta: a danca anda %.0f%% do normal"):format(show.room*100)) end
+				if at then npc.seek(at); show.at=nil; show.grow=0 end -- entra no compasso de outro hub, sem estalo
+				if show.room<1 then say(("pouco espaco em volta: a danca anda %.0f%% do normal, por causa de %s"):format(show.room*100,tostring(npc.tight))) end
 				npc.bpm=main and NPC.MAIN.BPM or 127
 				npc.refresh()
 				return true
@@ -45679,9 +45979,16 @@ if G.IsMM2 and not Destroyed then
 				npc.refresh()
 				return true
 			end
+			-- Botao Stop: para aqui e nos outros hubs.
+			function npc.stopAll()
+				if not npc.stop() then return false end
+				link.lead=nil; link.stopUntil=os.clock()+2; link.mute=os.clock()+2.6
+				return true
+			end
 			-- Outra danca no meio de uma: a atual solta em 4 quadros e a nova entra, com a dupla junto.
 			function npc.choose(id)
 				if npc.now()==id then return false end
+				link.lead=me; link.ledAt=os.clock(); link.mute=0; link.stopUntil=0
 				if npc.dancing then
 					npc.queue=id; npc.together=npc.together or duo~=nil and not duo.leaving
 					npc.stop(); npc.refresh()
@@ -45750,12 +46057,21 @@ if G.IsMM2 and not Destroyed then
 					say(("danca principal parou depois de %d voltas, maior ajuste entre som e passo %.0f ms"):format(show.turns,show.worst*1000))
 					show=nil; npc.dancing=false; npc.ticked=os.clock(); npc.bpm=nil
 					phase=os.clock(); last=0
-					if mind then mind.wait=40 end
-					nextDance()
+						nextDance()
 				elseif frame>=-main.LEAD then
 					toJoints(slots,npc.root,npc.height,NPC.pose(npc.steps,poseIndex(frame),rig,show.room),weight)
 				end
 				npc.refresh()
+			end
+			-- Cabeca do jogador mais perto dele: e a mesma em todas as telas, entao a atencao dele tambem e.
+			function npc.company()
+				local best,where=40,nil
+				for _,player in ipairs(Players:GetPlayers()) do
+					local at=player.Character and player.Character:FindFirstChild("Head")
+					at=at and at.Position
+					if at and math.abs(at.Y-body.pos.Y)<12 and (at-body.pos).Magnitude<best then best=(at-body.pos).Magnitude; where=at end
+				end
+				return where
 			end
 			local function step()
 				local now=os.clock()
@@ -45782,6 +46098,9 @@ if G.IsMM2 and not Destroyed then
 				asleep=not (show and not show.main) and (not head or (head.Position-npc.floor.Position).Magnitude>150)
 				if asleep then return end
 				local weight=show and show.main and show.frame and mainWeight(frame)
+				local grow=1
+				if show and show.grow then show.grow+=1; grow=show.grow/4; if grow>=1 then show.grow=nil end end
+				if weight then weight*=grow end
 				rest+=1/NPC.FPS
 				local idle=npc.idle
 				if idle and idle.Length>0 then idle.TimePosition=rest%idle.Length end
@@ -45789,8 +46108,7 @@ if G.IsMM2 and not Destroyed then
 					beat+=1
 					if beat%48==0 then refresh() end
 					if not show then
-						local eye=head and math.abs(head.Position.Y-body.pos.Y)<12 and head.Position or nil
-						mind:tick(eye)
+						mind:tick(npc.company(),workspace:GetServerTimeNow())
 						if not npc.surveying and npc.again and now>npc.again and not body:busy() then npc.again=nil; task.spawn(survey) end
 					end
 					if share<1 and not (weight and weight>=1) then body:tick(); readPose() end
@@ -45803,6 +46121,7 @@ if G.IsMM2 and not Destroyed then
 					show.out+=1; weight*=1-math.min(show.out,4)/4
 					if show.sound then show.sound.Volume=NPC.VOLUME*weight end
 				end
+				weight*=grow
 				local track=npc.track
 				share=weight
 				partner(frame,weight)
@@ -45812,8 +46131,7 @@ if G.IsMM2 and not Destroyed then
 					npc.runs=(npc.runs or 0)+1; npc.worst=show.worst
 					say(("danca %d terminou, maior ajuste entre som e passo %.0f ms"):format(npc.runs,show.worst*1000))
 					show=nil; npc.dancing=false; npc.ticked=os.clock(); npc.refresh()
-					if mind then mind.wait=40 end
-					nextDance()
+						nextDance()
 					return
 				end
 				if weight>0 then
