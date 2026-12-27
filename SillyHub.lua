@@ -2674,16 +2674,6 @@ for name, data in pairs(STARTUP_ART) do
     loadStartupAsset(name, data)
 end
 
--- Sprites do FAB extraídos diretamente dos shapes 7/6/8 da versão independente.
--- Coordenadas e movimento são preservados sem aproximar o SVG da prévia.
--- O mesmo decodificador de assets já usado na abertura carrega os PNGs.
-G.FabSparkleArt = {
-    big = loadStartupAsset("fab_independent_shape_big_crisp_512_v3", {9115,9115,false,"QPFn@+NZj#!!:Zb;&.7)!!&!!!n$!!H#!!#Ofs8()!7SU1#:}ZWY9qr{?@TVRy*mowt:<jnSC&:D;@}goC=G*U-q.:(Qbiq><VQA?:T]:PHine<:81*;)_jK)fbppm{-&[f?_<W<*df'>/j;rQx&(b}89d)Fj%OxP*1--B?+zDh*UR-Xp{tN!F4x]qJykf96Ry3Y!m9x~AN).a=8Kf}f0gYlMRi[8>9</:-ES3o/QyFivjOx@-vR6ZxRc{lOw?5(#RElLE/_j8zf&.8t[4'!?yizf)++/m}O4OIO/8[*G)UFL!FV8^m^Qs}I,b6&Exj!<!XZ+O#OxfY}Yp^l&0c&?[d}i@+!q#ozhS?SXFz]2}Bo0#']:nn$)^Ca~'^$}Hlz'@Mx?A&(B!E)=q3Lzq4].;Pz*oD!$!e-6}ObS$qXJA(rcvh!&!I9B{CD7MFWU._-}i_6n*5>P8}ht}{:EV|NT.+Wl+o$)^4]<RG+p]n?E}!7]gv6S8P8R1q:rfk?c}TeK!-hF!$!e-z}SDDfRsoMOg!+Hr7!2!c%J}cdp>g|zwc${tiJ4q4T4!c%3%UY1k#!h7lC_uUMm0#!XO=!jD-[+>]<g;vaHw85#/:ZR8Qg^jF!h6X/gbut['.>Wh:ZZz}3&Ot<cwZ/d!j0S#Cq0Xy.iCga]uEb0$&).>tgjr5l@$=cWr{=m(B!]4T$N_-c]OxJVg_XYMk!d!;G15)^Xr$un}|<Cq)O#O,!+!eIG5Wuu3bXj'J!]4G+BB0r|E=!IEjr@e/!#!+h(!3u%MRg1qTn&1GW&).>mr(!bBWT!7u@pgD4]'.>V?K80_&n%!^BT)sofD*#,!_&6$>.B;Qg]@.fEC4>P8$33!dW85BBva_/;'+!*!_&0*BBVS{!8vn&hhG7o&B!]4*!;'GZ(!aBLxT5BZ#OZz=!nLdxXb$O5$UYl@&).>)8jri*95/mk$Rz{@-(B!FVV5FxC#!!tbU{p4]'.>jK%!eDCq#OH-p!;G~45{Y*?#w{6h&!@$G%ieKPQ8J/GCX/d!j0pq9-Xh)s>N&O]@[MrXw0^+d!j0=!Ek$y'#=c3O:[,O#OB@QgPuI$&!V!kQ+1t!j0M!-1QMo$oQpk9tyQn$)^ia~'ov47NN(O3*JxgFb8#!5H#O23NNVgU$xh?qo#2!5k$B)^pN+D!$BR6!p+O!&!nb#*>N$D!$Bt$%7!2!5kAw7@s9N$$%D,jrl%n$)^9I['A8wC(!att55Qv3W#S?qY.>S2uC@%5c^H4,>uKrdT#OFvo!;U=c&O+!e/;/$!$!%G%!a,|V&V^%pNo0<.t!j0$#D<Vn=OZ#?}NS)0:Zdz?!V0'({wjr^O'!m3>Q#i_%.BlJpg$!v*$!2as%ddwC#!kn#$d2idO!GKs%)^tVjCs!J+uq@Z#O}En}$Yf%P!e/#O}4&%n$)^JFFx~#1#IoH/*i4#,!,])2Tn'mXFUg8!~D$!$!&v>%4D$&rj<#mD#!#!%z#Ov%8!51Vgi8gHR8P89,iC-9f&y;jr!M1!#!RcZ$n4}}#pvNevnf:.d!k^y@/CHIpvT,4a}@P8;VP8fgJ[tDQ%)^Lb(O:GuqSga'S/S,F*]'.>VM)Oa{G$x4qKd#(f$!$!)}Y!EQPzB##=e!0gG$2!Lvw&cwUx(!aBKIk&*0:ZdrO!qiQ2/;rXA%aCj(B!vnQ2)0Wa|o-&B!FVT!cEwL_gTFE/:Z|0ua)9g&(8i'#!:)x#*RT[2,3},mj<P8KVo!|D.(va-Z'phLc8#!SN$!a0k!(r01&!&!.|+2HP}4k=a#xtSMc8#!T},#],B$NtH!6@j%F!vn{*S?2|(D_g9X,fOlJ3i#S?gViC;eS!?uMOoh;!$!)}4'22#;lrl'1c%!fYoq(O#O:8$!jlyi!O#5/K2]W$4!LvoVmy6R/4:ZwCC4]'.>kfNguMZB;!1cbgbU&5@Z#O^a(!<Ut#f<D!1xX!&!-MR#SiGW{j0!}nnr2%n$)^oKRgMj(q2a4#33_i]#-!8z'#J|W<&Ot<bH-4G#Tnpf$OLy@Jk@t25dkry0p!k^Q*Cq'Y<!%Elrc2|!k^GH9-1B^TG$2!LvI&8@t(,aQ8J/9M@<y#Tni)EIEJjy2aCOgb-$&).>zQRg5u@!<,7}c#*!2lbw[TF?$yxN@5G#S?Pe#!@5G#S?FSz@4g&Tx#zHjr>3(O#OuMX!c%8Uy%bzEFFO{.;-:Z}Y7!>U8h:Zm@]|@6M&-,d!;G1qQg7tOt3IiC9q7S-,d!;Gf&KWl7waj{^O:[0O#O^qw#t|=(EYdo~GsUQ)ydg8#!144}3jk!=e8$V.:$2!V6k&OK+3#!(Y0mz,o4'mP1:ZcGUgLz4O?2U!|4l#,!2l4&bHc-Z}0A#b(-d!;Gb*Cq&#<!Ys^OKfU!&!*FJ$+y;;~49!k=>)d!;GU+CqwO<!gE^'N'SG3!#!%XY!]Dv#;?J#ekc#*!1=.#c%z5gNmC?UA%)^{'Fxu03#w{>h&!*Ft{,1{Rq2r(5{>h&!*Ft{IlBc!O5qz@Dd:-:Z=7O8NlXawd08ir@#V{r4]'.>-8O8V(x|/jnr;(['.>1r!O]%T{p;6O=xh3p!k^6qy@%1OUW%zvH=S&d2R-t!k^Cz@wo;E}-.VgQ?x?.#*!#y?(ObOG3Ls'}eS&B!]4!.s?U$xhvjNIaxt#*!$zd}eL6{QgG5>OIDu7[I$O1}zNK08y->2)|Bf6t!QE8|z^qi^2wo*7x'Xr'%2!uW~}#L@uirE0@8c4:#*!@f!~y87]t}#L5OyJ)OP8oLOgWY?RN}u4<-q=+!*!M{ctGixt-Ju|1$+!oMo}p?,Z8Ze'H8@1A((0ZqL1Q9rdI{IgXk/O/D}B#bP8w4!~ctz}gwHxxK)OP8onhr2n:}PM#hBis4DZP8CJJgO<&/:jTYM28{i5Z?l&2!pxQ|CDz:reLg/FIx(G<-.>g[#~w+O8eHmrd'8!5sR},1]2)Lb5vUTnS|{1E#t%%)Qu#~h7O8LU,fVl.-%A:Z8ztaU)[;>{n}},>O,G<-.>CCDIGf~}+R}G;*')(0]2dd*i$!q4Y8uX!>k<:Z(z#~lFxvIlb;YM6D$!or~})RDk|}+TX!nE4!$O,l!O{{.mq$OuL(B!..4}rUo}no2'O35e2/d!::>{wN&TxvIlA_?Nbl['(0bp7@P!j^o}.O_gn<;-]T9ZZTTToz)*b0PXA)B!kM6}nk2G{N-fyC''YV7%2!FNZyrE&ZX}On/Oc]BHG#+yMnfk)8f]r/}]F!6G4!$O'yu}$JUYDx;@]M*8.3$OBxu}7tvugrw_;{%by7.3$ORF>gPsvb9dY|x.<TZ+B!;73x}D5}RuF!EeA%2tGw125}0{F!EeA%2tgw|Gz;xuJ?H(wYVWP8;s!~vB@IdbGx&Q+!zz2?E!EeA%WugCg/d5Bo3os%HP3oxu8Zr29{}]mUn$HPyz,1&;x}qOZ|2G<-['zp6S#iktbN3(GIM&+0['OcEcms{|<87.Y8pg+.vRNgM%HP?_Y:.B|}+GyRf#vjkbW=]'n$+r?('$l$/XlonJOq&(B!m'(|4)]zc!B!PH/yj!$!]MdCp}e!WF{omApmO|hS$!Cjq}Xe2ZmJ&9amr}R9+!ss<}kzYZq]8SA+)7R%1EpzpKc|*O>,/SyW&'4!*dE||c)9y:5&r$(8XBT89-D^^r)mT-sGw&+q,79ocfa1G!fn2}?jOw-hC!{t:P&!wqT}A{t'4Oj1;-]TSQ->tx?@/ClTcdL!5)Y}<77ZP1_u5eq8$OwU|NML.dkJdtK7&.8t-#&!@xw}]p-mzm7S=3<=+!O'E|~/brTiQtXX5L>2F;:Z|Gta#jyyZq36&.d!{MC|%V5}|e5G:|SG~1J!7CmvaH0T0wj{s)$LGJW#g){G7@#i$#'z_q56/C9>iCK*fC>'IC)>OgVZy4pXD0$O4GtN':jD=[M}Ej:P{'<oZ8iC?gsNfH(IkzROu#:4rZq25v,Q-!R&A|=V{2~NPb/)>Z0d81B!,4@wIl4@84Q2:n+7@a1Ui#sEfVg6A|Sh&SRG(7r+NCqGi)KWSFmf[C1H'!en@-H!rj=}MbbYq2$uddu8$OCYgrPz5cC]!oy6')?;=w0%gXJg1cXFxo!AV$oylN=FaHJWUd*0-L~@Xd*7A|W|r2'(IoU#=V]nTl[!+xRy!o2}vp:#+1>erao>3!EA.X-.{q2}sir}xIip)&+((0-mgCVYLF2a|=pQ-fi:,nj&*0|3>;r,!,@U!a>YIxHpTlwWu%qMu|hSA|6=oRBC|o%hpbYE-LP1?X7@:bWqT=6cXo_IQ!n,_0qN7(@j}BABA|w6(o2}-uz$;;LXc}5#%j^x&i_b'DfNUJM#c#bRxIyR{$J&m|f&G<p2}Vl{k)&JyUd1i-/[QtDIG3bR|fKWbG5S#pKg.,D.o02>;ufCXKTdsv0oZqGZjPRRFf6Sf7(I|v?I^rb8KJ_OiIINudy|]:;cR(ya%tcgW#6hnE@5JYaro|*nJ#fpe).1S|GQ1V>NRc({o>({@kwgk=6IefhZ]nYChO%/mN=o7IE?XD~+f_l&RgWDw*%es8i!(PGmz-HR!Ita%52aX$>ce3~Qvoq-#'{&Ya,}Aa|b2H38I|2/Jz@k3o|dtgbgMH*7:@y]}!*E<g_if6+kl=YSJAV?)9H80('oNF3tL*FNLz4=N![@E,@]-4D$;cgOs8l}C{F{|omKQO>!Cj6+$)<IBI$2j$Z.rwn%n43!iQd*^Vq*3$#wN%,J9}S+v9d&1hXs@cm$eeK|u#XA4n*#C>?L2%PsS||FH+GX9D8fyIo_17<IQ$|##-u4x-k7#Q1vt@b&?-00G|^,Ocd_*qqhlN3g%gZH?B+25m:|J2WM^5'$Vn7K:le'vpUu>_NY6*RO|u2@Gv>gS@C@.XuC/Q.-^%e'UH9B/6#Oo/~qTs4baMYqbYM$H{V?Hv~xR)Hp<v$#QzvB!&^6+Z#v!!3EK>UVoZx={Nfb2I),r8/fV,(B1MW=9d_U$?3E?d*iWtbs8s5ZVH{l=B21*!>;k7KYrG?jb3-|-6!!kq.mq%Y7glvE/j0U*q)WtQSJ(Ft,mlFYn(&K35PX}Eoy%x7o,qvNrUkS<djEHGNh{Y:lpC{*{.;P=}yQgre|{XG8o_)B6p/Gyv3IIX%lBUPI49hX}JP/,]yb^uvSZGew8ZwzHFJK07mzf_)WK-)XcUyPSGsByI*G1LN8$#;18MZq.EgtubPF;Poe''MK;1QZ&m}@gAv94git%yTsCJwU>v;djE/lb#sn<y!pAaZD]yT5{aocmQOFJ2Gg3P_H>BB$7VV&RT;jf+#L5Co#[rKr%iWIw*PQE}v9{sub#AJZsph#z28gesgfbCSXjF_5O0+]JkTZSOh('8I1,8gKa/eVJ$lJ7-0@TPeDSrW)mGL*0P3FPA7iR/%&!!WA-hrGFeOdLx%J*WDmTORv#DHA7ic2Vy!!5G2LK1&y+xsbga3#JcDOR3Rugk6Zv:1lVCuY214Y4mI#].w#'FrhpWZj/(/piK[rDk[1b{N##Y74*uf<wu1RWt|o_dQ)|n#-:G?%Q(erY4P8':@,(o7g3_Ek2>MxK{j]m%N|u}$JjTSGN1C@-4AZ0d:yv#!z!~vs_xZaNkX>a$0$6XAo~I:Z/Q?eoEZ}f_*rtr&cn(YgGq?jdxTk7s:K:|IOlJY}iDer*@_nKd4OS^;^[xlGz;zwHk<R3O/rsS{-[EML&s(NJAKVdg~-ac>&;*>sn1^t@)q}#[?S|zTk&vA3InuK.JIg3_>:jr,;}{fEAfUj?(rb2rK!$!e1I!rb=%z@e1#!sVG!Ek5/iCsb&!IA^#M1sV#OJk4!cE>k>1_rSgft&!sV@yy|},QsFxJ#ubxf1#xN(iTY#O3_/76-vULXzX&'g<kC&1el?jNRmYidY:z@;k/#:lT(#Rm85=M1./U!8({O(.fZ-C(%cE/:[6/;3M#s5(1(thBdRV}nII5RF>n0JhOI/it$gEu.!~h{hANKZ:DzO$,%t$gEd1!!IQ]62a%6F_##,p>!f_s[~}7H,sI|B'y-:bSluaRVcwV3nk$[DRJ7#7Yg^mn2mkeEbWbW)OIvx|h#.>^4jxR:M1t#I|2qdp$)P8l;hV/N+%rb8>p}{UZ}m!}'U(P#rbJj>,=YL[?l(=-!O#rb%imUIOmr(YnzPE:ZJ#WiL'$bIA-LDgI,;T'&g7|NA#o1mCEL!tR+IAAymR~w&xP+/r+8E!Zl9ZnK4F]|cE>k~^bKyzobd1!(e>U4Mz|%w9a2srXx(j~9p6Ek1CqwKnZ7_:,n7x~/^q$Owst%HRs,U>;[!2gZGz+XW}Ilo3mKDg~*ot|#Wu''#inxXyqp|#4*xau#RGUmJ8_:HKKr6x'G8Z+!3ydOFi9yY*#~DR{@Lh(XPE!y.upC6qyz16eXkJ#!!P^Ak'{R@k{5[#oCX!Do]4=g8:w{Ps,E@{[/&E3z)!fv-#y|.ehBj8@-;?ggXV47$VDg'D^pr7ez(}0|ZVxcI8A!5YF))DVhx:yU'j]wM'90cE:Yez?d-8_zvB!&0MnXn+aczKN}#)KW@&PD@e>HOrZaK'U%IA][5N6?fb$YqtQFr{*cfBlaF7KvX5iCL*IU'+-W;=TP4u::N1~%j4ijq,&x:*d*gl;x-qL9cn7K&I2{(!e+C;0J>6/?h0&0V|lNE>=QKObGL&'>[crU5tQbNqBoefaY#{4M/qwNP8z6NW6*nZ2>=Qf%IAdKJN:rl$54CC[ACQ/4)(V|<dp}$OC:.Q'QP_xYwzHF.h{8-f+[?JJfun~L;8IH~AUG$^+![K~r4baMeM8?i'jB?'C@%L.8DhHL(^j[$1L3<r_wg!EIU+Gq*dbQ@C:fkNKGBk![8@Q(aaRuYTFFq,C8u;~y,Vup[A%!1N|862^o%26*ROpW2puO8@k7:8!]({foC>f9i<YN7#D]T%n|4{=VKFqL9w]s2UeG-1|G+>&lO8Jb~_q/OTT'5!nnN/OMx#GXu,G<G##)AA_k(}XlMgSK?KP#l+'mjQ,!#ud){Q5l}TzgeR{@ofcrgv^.g#QhxwysF+E+{Z$!>5SWn$P!^VJqi2:^LO[x1yFKk}-/Cw4mDNT$AUsgR_HeB/Q+U+U)Zl6-tzpcmdv@.)e)lMjjtO7/84CSW,):c-[GY^&jrwP5%lr.JvY2K_H$KW@&//Qh!+hCYMVipbMmXoVYL=aqBa4|W.t2a*wAUC&W8bM#o3MmJW95@JtLBB$!%05m^<NC#5ox-SL#0]6ui0_H_0l7_C&!b(#BYSbwyYo'VVN,Z'M|v4.{8}N$WugC6a@[ZQ?4TZQ4v|!ildSyuh@)@j>vp211d=C!S0k{5&uc~[FeMm>[$!wflsFEDHX8^!WfGwu]JgdJ)>d9iCK'%p~;'C@m]2[|(pfNB%_.DO&imrT(#ebG~_U}ytWJcR2uvI$O^-mGeW-#-udod/!tBF^dp2XXZi(!Aeq8!.7U41mC4C-}rsq)Glns%!5$Fq2r]XPd6l4hXMuiJnx@wy=;L'f<^s)RW8{T:B[b//azUptv>[_v(N$!]m<(/pPzOqolp4OF8-0W2NC[}u1V)!m/c8.wg5Xg@V@{E0efx*eCr!b(>|$u[6XgeoX}1l=0].P%lJY7<]_!S$SG@w)Jy=#5u!JlvaQe2}}V^Zh#rXlC6cC])!'YHIdd[-az-!Qc:#P!en[!jqX})+0eaz-!*6qrcy;Y1>7Ygr$55wA|'!hfBOXs?OkulNdYG*KWg7#dR$aCkINAP/_z1:Kz5!M9R$-{1>,@pg&cTw2}J{wx$!.GagWjnG3>iSCI6LpMDR-.1/t2:uBBVYN@i#,we$+?az-!owA**Rz!lki}Utuc@5_|yH$O.9qBhuQyH:Q%bz/8vp2}$!J;AO+F(=aTN'#~r*p@#)z@((cEV:4OX4aCTgpyHN$!/2^8DSe5u606PYp+cw%/F*H*WuCnS?#ioIChcrHN@l2}$!=j1$./j6e2@-9JN8hH^l&#||~H!dlIQicun}2cq2/mJG#RP@C9=-^F8-]vY}hW4!OCt/@ziWQ&YgInPzetT|-!t_K!Bu:P7{PN}kGgP8Ff!DPk,y!PixtNO<)J2g$!N){@xzM*/W:4|zq2]Tr'0jh!1m,}d#kO]so!l*36)U&'hT%|y6$)@jv$u'/p_MU![Z}N!Hpo#)J*|VWnbXK*;W;cP2<;iCWePZV'(DZ}jo$}*!$b&'Dl46/#0nG@=B5&6&+%Uk+J98$!c4lr&'Zzn}~V/EdC9-o1GjK!>ker$}*!C;Ug[Ohsu}:RvTmN$OzPBB,rH|y8.1dY!~uBVTP82:?}[FYwD]yc:it&QOb{7!1^8#|qSOy_6nV&~_P}&!Y3Hxp&NWgqcd.aP%HP($Y@r3KQm!SU|}Edq2['$VBBnUa[vzrE=8dKG!cUWusa&!l0Hxp3,Oo}$!k].]42QQM(}79}QdmN$OI1Zg,6=ZYJO8D@5}cFR(@j-HZ:L(~fh|vk!vr2]TP=5La=XuFq>;Q{Q!kM7%ltiWm4[79}J'=tg}'!mo;!4YX!JsrN7JNBb|=g$!#J5O^(XupsO8lq+$+y5o;'l-d$j=g)hzQ2]}'!'{F!ud~XB_(CCq#~T&{zQ!..5%!*4#,xT}~.9_LgP8RUmC*.KyQ{129}-!w5m!@2MpF!3jy}-vr2.>//{@3rx;tt-oUhYl2ofC:Z%ced{pgklww&O%F}-!&R+OA2VJK|0-x@:Zv<0>}l%HSI4{WN+!ggt'#m%H=eY|=g&!>L=!cB.FM|&md<:Z/;YM:D9}-!Qct'#m%H-eY|=g&!KUF!Ee9=O|&md<:Z]bGx&QO|Mgazo!$]?)dRA2pBd}TsxN$OoG+h,Y!q1*hzjN;4@w_#%kV+q}>F!!7Jv|*,s2.>WwzaTlNQKB~lVF5{1H5&&VUd6{YV:40XwEL^*!*!KS[!z*7bkY0m;3B/1vr2.>bl4L.]T&V6@8i{+$%k-!yi]*oQlU]k$[g/n$&V85iejA>ZxrB3:ZP8O&S?%1hbWqW8F'XM^fPgP8{H1>s7bxT4I%gx#$S?':p2Q6>O)O[HL8#!h%ODoLA]h$RziN+!7K9$/ujFV8<XA)^txN#!No/O067f3k+-M;Tg$5Ng#O4JV8fyf!{[H}}Bta#O4JA!,Y=>X_idjC8^%y&#k^,%.6})d6d2=!t!;G;=m7a(!!CRg$kc#!'![eJ#Ss'yPZA5WF4L,d+$TnfXFI5&X-h&wYC$d!;Gp4!.YOy%K_[ix&_yqYW[&![eI#;k3<##S$<,o95#d!;G0ldd}Pk'[/gb%#d!;GFHII76FhL_<4-fm)&y&#;Grl5{I24P9oA8['#!14D!01HHLDP%W#TnJEw2Nl58Q!KD?+Pza)s%)^iLWgzgN)zlR_jCW4['.>XkoOUuPW^8vr:ctHP8P8?2o&BJo[*|YO<#;T9!6!@XKHZ:4^G$E%Pn$!$!TJ%!6D3&scA5-fXlF8]'#!<e~?[Eb%',bHP8P85re!V[73pQlU*ivK%!$!TJl'*Rrk.)(x=Zxr/nhCP8KNH!EL{#A%kUDf9@{^!~$!UyD=bHlw7(eW]FmGR{Q!]4qX6&yzo.d&#qi|I!^cy#hk0-&ATg0cq2:ZD>6OMj>=/+m7E!B!^cppM17g(T4OsM;aS}&#k^OqV8vrEA]|P8$!}%6@X@N'Gnv)_*I%QO#O#O/IG$u72?bX'CXCP8P8V56OLzn#Y!rL5!*!8zVHBB-Y_HTn[|yr-O'!-MoEKy[d0mua@C0>P8V5:Z;oTQ2a=cD!lDE!,!8zS-(@bd}B1O)O!G$!#!SNr$6ZwKH!q!Ri&!$!)}Y%bX/cD#G%?O{!6!Lv1!iS(+.>MxD+.>P8E87$b6vlG2}o-=+9%!#!T}6*D<%fjm7$/#n,;4b(.>G*ua3e$!V$m9%!#!SN#!UlDY=!bHP8P8jaP8wX('E5S!I$G#S?^N2Om<1Yn(bHP8P8;xQgP5tW/mJx^q#O#O;gq!7MQOTn[|V+.>P8/ZcS)w>21'a/8eT?V!2!Lv:W>c06q3]D}i84b(.>M80>ql<{q(d*maCJ#!#!T}d#8T;'<4!w7(i#S?+%6LS{w&zv;G{o~K9-:ZKoX!QKb8|'q#S?Q#?},#H%/#.&$!$!&v!!r-6x<ZxrZiO!*!,]%!6|?}19L+y#S?~RK*V)jfq+w2KIN&a<Q%)^;#rXYZQ2<vT,Iu+$S?~!6h*fVFU/p/9-:ZKoH!/57@iSXug!5!4<T3wY}ad#K'g<P84Kjr@5rH;-Lx<NqC$!&vo#nLFlmW<Z[|O!-!,]%o#im,-=/+bHA$d!j0^XCq<!q!3MZgw&/!&!(n(!)7Gx@!TO:u2&n$)^^^LN2DW&VFe55Q(7['.>q6oCd|cPW!YAv@%).>=,z@h8$Ol/9-:Z!8['[oDqFx7(['.>X+)^-cG_32oC8ip2&*G#S?zdXg4%_XVFdduHQ8P8yRy!gryaq!G/|,*@~!*!YE6)7uSdU?-O)ONmGg#OB@U!}cQElrg!5!5kYkw{>6~CH!E%?OV3~$)^>R~vlIbj/>LIU&(0:Z6]Zg!$L-G3bycXP8P8Jk4#u#t/O#mJ*O$!-/?5/+nfV&G#S?t4*^sQ!'Oo(!vp+!$!GAs!v$/XKi(rG<7xP8P8sDiCD#$foQ(7['.>z9^gxxP!'7['.>_'ua}+h'Qg=*['.>o,z@*Tu$jr~19-:Z^7t2''t$jr$)f)G#S?>@/:<j8{i!W$&0$&d!j0@I;-bNaO%!~m^oJ%d!;G'36{4s6RW86OuQ'>Di&!$!2PK2T,k8.#aycgs{Q!]4q[ddmM4X2m/O~FYCLi?%l!;GEY/>rg$!4&z|9!?+2FS?&1.HmW0myayXp^z|9!?+:FYM5#N&[W,6;2@1@(.>^|<#D12;~G{o!j5&)^@}^OODd|PE(>FqFxZB[T#O20X!'8g!7376<2w?F}-!rPI#$0#l@ZjCR7s2:Zr>1O<U3![WDfG@=q5&)^sU=ZykjJ/_8{gS'0:Zbp/OWy)&2#p&$!$!6D0/((b9h^2/7Kie_w+$S?>&7{n[++V&}iltX|P%)^;W=Z7Qj+M=ho~G4}clt}$!fZF${A{[f?3#<!P2q]Lg#OJjX!D13pTn!w1_G|-!rPAq+7rrN|pz6SyWmN#!DmZ#p:_:YNrB+>Y4_>'cq2:ZNTSO/p#Jqzvh{N&tEx;%)^##ed~+3>z=:#6nFx2RvTg|7!5kqbBBVYt=:#ce^sWrGg#Ow74OKq5rG''r|i3Sq{-!ZtNM*^$RFS)dJ*yhvjOx@-vR6ZxR+}GPiL~s-)^HW*!!!!q[(6QjJ9b(&!!!!!!!!!!!!!"}),
-    top = loadStartupAsset("fab_independent_shape_top_crisp_512_v3", {9035,9035,false,"QPFn@+NZj#!!:Zb;&.7)!!&!!!n$!!H#!!#Ofs8()!7S&.#:}ZWY9qBeciTV+n){i^-*o(}+~5,hn=].{Q,OD(^gO5H[_p9PK%n*yxjPET$bj?:+%]oVO[&.ejN^|kEH{5F/S7<[O$L4(<Y3:A}uxs;OtHvP=#Us5OhIfnYD(5NbRXSPiJ_zj{^fqH^@pM!@Ru=wbYuv=>IIQEZ7Xo&f'gw6COF9;9e-_N@G*haaD4;qL83O)}sb#'^.V>R}]-_NTW'nV3$!d2R#*!Xj;nZ')^8e+(/!R?wa?}v0iCKCj}pk/vk**^M*+@G#7SJ_wNY;3LE!kx)B#!Ap)|GX6nW@]'t2@_|!v2xru;cR4OG@T8Qg*dA.mC]8?Rc|8]]F~DWG0>A8x%J*{H{}a8#[)Y&0036I&&G;hNy)t2_frP__|:H&:W6@IxNG4>Qg@@N}8EZO6vl?w2CYn$J*@C8<!d?:p}rAw(@Ki%2!1U[VZ'_VX4*{fq'0L%Z!(RvJ;-iCl62}WP<yV|Eybw<!J|e&B!>.EJ!OQ|IyTYYgw(]'t2F,x}k*VmBWEx[+Gu~nX!$!_b^yO8j8I}4cWgZc)O#O1H#}.}0XZT8=8jr32#*!d*b!0(;c'q3-q?xaFo['t2b|t}~5wYDIB$>x;/<a<p2!G3KSI*|PlNAdfr&aWg!q<!$!3Qhy9Z|'M}:a]'P[HJW#7SKJQg>L)#p}kl}!hH/!#!Yhq{}T%X.CBIC^FI-YdGn$J*;@&Ok{EgHd<!o&w6t![i]DEI|5+g'yvk(!{Ur@b.iCvr{0*-y@S&gRaS=2;-iCRx(!Ix#,P&OKX*YwG%2!G3~]s2m]~hs}TC;mAF^4*0iC;m/!4xKGua$%A=X*J!nDn44L$6MoqrED9K<T3*d![i9M!~n&I$#qG$R|jD<1d![iyujr|E&!5I!AQgu'.!~V'VDI&$#iWF2>QgFp.!H.t![ibHt2tR2(&O+%6!G3}iv$A=Ps7!&MFO1:T8QgQ->!TbiiiC_S>ND+&)t2{}u}ytX'o@<4MX+7m0z!2!am_+q+S].!{qprI{XH;-iCEg8!^t<k,,=cd#yGG%2!amN+,f=4(htNa/k=7NQ%J*q2Fxa3E$hxQUdiU/V?w't2iQ/!:.i=<Fuad+CBboa.iCtN(!i@|LOg3*GCI2G#7S-mjrUlZ&!d$#l>M!*!qu)|nQXT?stN|NTwF[A#2!amk*YMt*5#'uP!W^'$2!amY*Z|<LxWW!iK6OiD5!#!!}R!A=]q/!v0>Oe]X!'!yyY&>NpZ?(%{,*ll2($#*!W;s&g);Pon=!'K7$&f0]7$4!1U%mtaO]I!n].Of=XXn$J*doRgil}/VF%!Wb:#*!W;b)>N!l!#9IB;Qg!Z>!_B4F^m;-TV%aN(B!>.G:L#j4X-D5{oz;'C{?4#,!W;g&~4.*/!v:bHnv@(t2iYVgM./b{op(/;&!&!m[|)Y-~Ux?oQ#iHs)e/!#!|u|!kQ<qu|5O-eWg1nBZ#O}J>!a/Ttd(lJ,%>*P1iCI))!5F@t:ZT#d&1z:-iCJN/!Zb<f+YX$eqq!bZc8#!Ny6#|lxKj}t:<TeE$V+*t2MCjr'0tG/m/a7SG.t![i^5RgPx8JF%_pP8Tzna3>Qgt|.![1gpQgS+~GF.t![i9c<Z~vmH#!T#,!eW1|nQXTcm@%]f,%;;4(J!nDl45{:J0#EYj!g>FO$!ztn&M1!u|''mL.{=v,vQ#ORU;!ue^8OB.(B!nDW5z@;|i{N#ECS#ECd#*!eWW|ta)T/!cykP|'r=FO$!yEG$rz^o(!6GJxSAS8Qg9w.!I760Zqjrx!UYF2G#7S|w}}Rku&;G2>Qg-YY!}/U*:Zpr<pT8Qg.xj}T=v#^{qzO$WN/8W#7SFrjr(*.$h6~1eGSd;-iCb$&OR%*#15]'t2SQt}%VF]!O~U+7c:n(B!?[z55{Z%(!h!P2I*l2U8QgUAR}dWBWRC0mB_FIwJ:-iC=w/!-Ct*}G'$xNG2G#7SSH&OKj3t&Z@;!aFxVuUO&!sk&Rf)N><]1tI*7ZoL&$2!G3G,Z|$$U!:ddgjdCo['t2:n(!.(DAHH:ZD=bHI2G#7SJEFxS)<$#qX!YZ:#*!eWe)k^ptsm$O7(B!?[Q*,fkP'|VKFIX_H2G#7SU$+7HhX!%cZg%_-!#!7n;!'7Hq(!EpprKb%O#OZ^/!kG|MOg]/nfF-#!6?3#E)'=He$OO5|o_Xn$J*VqO8aG-Ok!EC7%vv1{Z.+*t2DpjrU%K$)=A!?U&&J*v3J*eEtFAHua5!K?3[-!#!8Y(!?@-{Ex[+>_buj!'!H4/!prlW{N(O<=0O[$W(N!?[%zstq?7>Ogi>osT#Cc0O#O/.>(%{A+;'H+d!Z:Az7!/5{*v,G+d!Z:cz7!I+d![iXfRgDA]!.>6KCY+O#O(!taDZx#-c23|l{0yde8$O{eRg]V6$ieG$g=2#*!Wq(!uT+0--Aj.d6Lk1&{;-.>r:K|YgTM0OTk<!$!!c&O?@1+~vd&@XO$,!@fj}rko28a@j8#'!r<(#J:v@c5pa[u+b)OP8qFvaHNU(^!V_=O2S(-d!#/V!i+oOY!;Cl4';q3z%2!^{#Ow>S5VFi$eWW!&!=as}D}E!5xP8TzZ5b..>%+,fbYDI|1p&si7(F!:J;!sIf)Jla:e/33t!RtT!XjtN>ST,Jk5(J!jbu#4D^LVg:eWg1nBZP8ZU!~(<F1UY;2{-q%'j&'8!.6<!19N}cR(#xeb!&!f|t}ed^M/+z!'+W!0ZpAS8:ZH8#~VM~Npn5{-a:-.>z]O87nSnu)RdY(2#*!xdR}WP_L1'c5>G5{59&!cut}Knt}{x:Pzs-/2<z$%)}s&C$TE|EFa&AgL)2#*!#y3,6m2!dZQ}3Tl<4{wI_N{_Q%%)^z,12V>uv}51t!QEt{*7c{]Ak%9I!A:ZV6Pg_|&8ua8[WgEd)OP8}J!~Fy}}>RZ|MRn$%)ts2ad4F}j1v#MK+kEc*0.>vX!OsY9Z>GCqjGn$%)zuw&%}l/NOzgK]g8$O?qhrk5{||H!O]_Gxmr<%4!$Tx?HxAL~Np89o<5d!TLe{L1c0eohr<HKxz@Fd*0]T!WhCUY:qqXdGCq2qn$2titfksab5V-]v[+B!kMr|:GJ}MVX!}T,%2!0rI}v9($J}+]<!6G=!$O/a}}JvN8N^oC-:G#+y$zd/:}Bin#alotysf%5!Q=9}ZGQa]}~^5!i+>R8Mi#XbG^c%0k3b{NNmprqpV89-L5y@Z-Fe]}#0mCe#OOkJH!^1Q|iP]}:;mCQ_;-]Tri^'!2%}:;VORIwMEaD;9-4=irkrr4zozwnr/JZf?!$ODby}Bst{nN)OX!>mX!$!ArhNDQ]o|}HP}G!%2!*dQ}#]j}hkY8cn2-m/d!=AKtc!AhwJEgFI!9t5:@OuE/]Tv[4{)zrg9$O5*^&4t!Vhvx%6CxhN/f6OdI!9$!%}~EnrfF4>iC~<s21v{Z}1.xo4P&6!_xxz}v+{M>9$*rGkloQ1t2$Hq2cqe]nQ)4J|+?*(]'J*!>qX-mg'*Z.ek<'0w!'#$|{:izy<O&C#JxFQ,!u}oTn'Hb]6{^u#LWCOy!&!@x$}I9_dhr,v(=D!D-;-/m+TG*FeD{Y}^7Y4YriTs&6!Prq{@%*77z%F])?+/pQ+o$myyD&C_Y3v)lc2b(mC|&-0]ToS'r&T+zA2+%+[Y<s3&!%?h}SdPJ;kaw>Nj1(&i)?;DYPg_Sstz$(8/UZ/F!g{&zUVBBZY!?-?p=YgixgvV8iC.XI8F!%lipI8Z?o8-H7_|XC!MA'zUV5bsNY73!UM0]K(8!ZB6|1t7GLT'7Or.!U-bU<#&!(BV}a(zEj}c[7!(f^E!S=5&!u)YNrkxatNT?AZkr={J($r-#$!ezlNl!9GNXz{sT<#eQtc<OQgR6dC(q3GazuT<#V$>X;jTdGyu'WuRr~c,XC{?@xE@O4EvUvY*;d!o1b9rk4Y?$'ctNHC)!eQY<P&';$](!$ds{}4azHEcghbzpO1U!'3}*A1brs+naaG5mFxR3vVV[?ZP8zKrN@e$Yo7eamodggh!4tb%*IAo|:uEYHgvHc'Sva<)H9@B@BZb<ZT<l^5JUOXRn3!G'RCS9Rt6yC]hBH=K1F.H#!fvP%kJt|/8oVc#p{$))(0Uq8Z/T5gr|_l|$P4#(Vj6y{XeC]iG_[{+Fo$J.r1sVX?W/>;r.cdit_r5g]2b8Mo;#n#2>SKW'b1OF~UdNP/8ou#Une8!BmR~|Z$$:9N6{I{<6jqL_RM^O/D8Av;fA&!?s~|/D[pOtmL[{,uu$+CEmOxXyN)NotR'&vSo|~Y$uN=]2+]|,<ehZXpFo]{0c~RAQ::)je<:54F<g~3na!8&!RO4/w#UWM#yNP}N_B'N'oo(o]9hxWVvE&7w'2.t2cYdC]i?Cxyc&Qo]vM5'XF?%w$3}v_CRkj}EUh{[mm4AoXFNz4fgi=]RMPO'y[}OF%B(|]mm4X4sQVu'-tB&op$3j[&W2(}@|fC-d>3QFON5Ho-,f,dVkQ3h?J!}y6y'@1|oXv@Q@PO8p.5rWJ-vn($Cjj2x/6JrM'Xnk+d^Oon<kgGr+n6C*PcDjy20H7z.W|NI,yzj?8BEZ(W#qxclc7lK31w5z*K,M7pR@H}S1nadX*%Wc$}QeSObnm8cWKg4H>MBm5U]kMV%dZFg>q24'X:?^XY#1$!E2Fg*Hke2HP''c5g|8SOyj8J96R?+mb<.!&lS}uJ4zoj'@}CWS-3)-;=<az5Frj0j/t2P?:'~]vJvr!p&5MTU+kgHbj,-|[E1$qY~rUb7HjGt92+z2=w!m%g_Lal7&%Z:&vr8);m(}QD,=J1#./I|AXeTOUn/s+WJ8dq[K'Ek|6zj?>3?+bkwA'%AZ'4a^3]5/E-P:0@WniQFjRN524;9z)Ie/J2Nbav?v233?C<3_j8ro[nz5w2janbD&qO[X{AO?4YxF{iG=J1Q4alKmMp5j8X13g{bqnc4;mEQC9z(oLD2u)LV=e?9'8uWTP[WTYk%gNv-_yh{;eI1x(bH7og#O!f__eo.wqn*?uXVO<k9/rUeyf27ekyGf7wPTX<a&S*SyM(KDTNX|}%pej|mNpXet.wT^/_w8:eefVJc&k0X'/m~jo>&X.3fi*VA+YGx98+9S[L,i7]NO]NrNO*U2EzAB)]%a~!nkhdeU(_fYP8DgH@xx{Y,Wa(5VYKDOaDW({!=(MWX[.Xv@a{_9'ujP#rv-,vazL9Z:s@8(Wu[C[t7aMs7nbkk/O@AkG'xhyi%6ulrUC<p=>n's~.]#]hPPOv0E]#//$IUNQ0KV$90zEw>N#<HOg#xh$}<1u$@DMNKVb9V&f]7NsI:KSF&!h]3LL0qai?Y'#!z4:vccSF!!h]'0NNgV+UC+?+SXlHC/,{h#Dn&0*]!b]!4OV-FVL.eqj}D3rag%Dier8i]@Xu)s_+rXIagV|8Ini(o$I+{rrsJR&|T^Eq_gJ6,%/GCI?7IxmMi?nO7Sl&7S3OC,<{&?I<FOR5,)]8=9MS@=kVy@-/^sDsDKMT>joge7ta8<a4q+v,K).$5E|5Gwi0VUJ%950>^8bHgpR?]tb&!ROXe.]8T,QTb<OVPHnfeOYMt|)h(!u^aG^'JMe'a+'|T^lbSg!ue#MgU$$<^P$:^|E#5S@4#?[ENvnfigR}u^}#T,yr*'u^DH#!T1:Z8<=%(0U(j%2!#?z!#?n!$<GpR8Q0M!P0y!/zLIKO}$(<;V1#Ln5LedsCz?i^xr/(]$;Wb[9k!*}'cBbHZ)&VR0?!h*P-a}'Yrf*!z?|45{!%w2@NkG(0VUg4GCe|)P|Nv,id|0zATnUv:!B*u#$]db(!ELRPl.Y-CTRm(O|0-,Z|;jQ2k^X,4mH!u^J>z9<8l7B(C})9tiH!u^Z6#~w4aH,$I90758k'z?{[Pg6ud'W-OF[MbIBOu^D0#~3AC9%G$!*^z0/XW!i?Ta=OeFz|q(J*C!?r<!u^C;Exx>Fg%!?SYM=.$<!sj}EVS?l5;!rP^1,IQj0#i?J^^O-h?ZcKKg/!7avayh;(%?EiA+ySA_f'w|+XP8S#r<T8N)x][TpG;5b57!.pl8S#t:$<T;<}i]M_h=->(!v:=c,^hR#zlyAkOVN85!d|3v1y~x=#i?hrJgkr/j'YhsSn#!r}-CWYlv&e%?wvX}dJ->#zunP8Mg1@U[4g.V7k8)dae$rS6QW'U+:Zi>cHWaa6$<k]A|&C@J{KN8^!3OGS3OytA/+$uF4<@'57+r,y/l(nUF)!Y}x+2'ZJ)0e_dSAAOY//K*)z$}l+['nT;%fDUuq?)N+V7km=>jelID6MWpGr#OvNeBPKQi6p_8ZEYR?kwf%5ijFQ@/gr=!T]BON_le:[UP&Vq)n|WlKd;HC[^jZ]*!YYD-r2Kz6**/>Zm3ZJ)JP}aD4ARaxvD#/mOhZ@EY6:1|60c4c^Jo8}yjbJdAInMl*v^p$!l-[WNAbikXinx9R^!~ZNejIr3F)6&C>k||)!Xpxr9cE,w#ee6VS-5y*C(q!^ceRY~tHtdq$OdBE+}1}r#a?Z.|YUIlS}cbNqVl]qxyv1:Z|}|@]i@rQGpQ)0%z[wQl|n?Cci.][J:G#!!Ie'~)jX)#t0Y]KsHE_B2T>BT4n||%Wu}1J:J.cVh:73$]1W8|s]gC$qxc%TEQ%4/ZP!yC>f;aRX'QUnN:,]rhu|6j0xHvpC}uFtoN$ON0:k/i/+p:<o1>&4(lXM_2@k0G5z4=VuX|+!3}jSw(~o$WY!2l!$EG|Xz}ox5bdMH,fY-NHvHgQg4ig)e2F,dVU}pG!#ql_d&u$YPkZwL,T@@xS}B!=cTO~6tM!H>MzjTN(bPO_L&uJW!KfN|F9ff1#!FMYF)Jr_DdEY6Z.Bu?aYI8YzB_MN-9WqfI$Og}cp;d7uoGjKkaCHCB@bBb&uf)>P/nb6<Q,4wh'!AexZka<sJba|x_!$fu_8,3(}J])XDk?K68=!F6%*%wUc08iG~!S!cD4zd/}j5K&lncOX98F#D]Wc7ueXR3pZ;OI},|W6,|=6&Q3F<F;c*!&l|%0$?yoUdaQw@,1Vzy(m-!aK!#S!Af5z(;;g)&FlhlRF?!Z*5k6?OzIk++o):BC#6F)#R5>{EiS?wm<g:TS}8dKA>eEvB'Qg4iJlz[1#,NCG@8araa%xRNsM5z,-jrnH*bD=ZM:#2Pmj5Fil{7-TNpwjfs!!spngeH+Nkw>>FgZ{r{tdYN6,YH:8h#Jl0$jRYDzU6u#Wk^E60-->dsGjS:Cxlu2!ZBSOhiuci'x$,]WNWb%#{p^$)XKzn2D!aKta!2KPmNiE5Su>o]hNW'lG}u49a%a[bkWRy@mnGbr0e.1t<-JqiQ])&tN@&!Pp^#{<e2U;X8.5'c,tWDHAlM&Zs!3?L1:{8B{$fPk^:/_[fjIlH4KNq+$!oJPO#aM#T1>ZM?X}zj'r3uWUKD&Yp2P!sw~!~gLLx1{!EG/{frFou4KCxYp2]!Y=qC4H9y7*q->Z~F%g?M!~(So]rE(!.,+3gC+N^Gh&6'+/H}cegy+n_Qo/.>OeXFf!|(dR:y0%C<iYB/6y}<P8BW>eI7!;Q1#Vw&1g&qI+i2c{Q}T+/mM#9OV=B&x$@f7|zUG2vUst&!L2V5I}96.TwO[E5yJ'e@MS!0t2b7H#mC@een4,Yl|^>xzN0HuI(Zs!Ky,K[Go,W$P4A|?X;j&L-%2!RtM#c}'hPJ,T$AtXgr<oN0AIYC:ZhEkP9XjCVOoylNej6N,e58$O3*|=Gq/C)O<#[g2}Q2l;j0tv9!~<9$+k}IImL'29MrA|2#lTqjA}$!LK2h?Xs:/LG]'{2}u,&GaN$O/FUON=j$?e+y.z$k!Nl7o2t2VW8&Ygat8HcTOT1{pdaYG*KWivBBWY)a*J0n#~p?[pQ!g{>2z0GDNOg=W!ij8w0N&!oiE#&X8)Aj-n.m/n&#yuZ)G+geX8Kc*ZKT=bEgP8:Hza?7wr>lcEnRWjQ,i*co2!,<6'NVsr6'*dR}J*7]+$w{+h}ilo+Vk][Td+)vQ!NN]>)E#6J[qcu}L3q2/mli^'2B#J4O-5Ng?}R^P8aHNxaIhlnriN$OTd-O+OiN$O>f-OQ&@@;{R3R}$!^|}O0kKsh%x%E|OF3xQ!<DB!).v22_OEnN)|-!O##Ky1Ro(=5&6&RkSR3!)$o5&}iXQ}Cz2!_x4O?0v2OW6SDD{O}7|=$Ojedg#v2PKIsNW!1xq|*!S+Yg5(K*$fDIvq+$XbWwRR6&&v>;'|-!O#d_g}<.LU{cr*$!D!CpjN#Y#no}$!D!bGz}%bMg#OX8B^?$iwbN'!h!k{]9P8>ZsAYTg}&!h!iAsNbye{P4'0]TP-&x'>W10WirIk5&2t;bG#7']44O55|}>XH*@jt'!2F_K=lq^.1OOjizQ!<fC!4)z=,vx|g6:}-!KCoT'Az&XL.@Uy#|^NJ}-!dN1(waGo?;StI*Fsh#+ypLcw(%C7N}TMI*@j4qM13gVHtt~yZ'c{Q!kMo&D$2#VlJ}?x8j9ca(@j;(0ji!&jf}Oqt}$!-LI9@@CX1&0,m}xoDbR}-!%%W!022#''~},9{N$!*kj!@BImtrRV~Nb]+$RRB+qKG+zb/}C$Mbzp$)(0IG7SIuj@Gq*m!ObYI*(0QGBB6+B$DTw}@B/zN#RRN#19G$4jt}|qt}$!-r[OuTtKog|T!~N?-vQ!..B$MYB$UAn}D#S)>c'0.>YAr+v?n_&+-cx|GPr|9!oI2#84B$OSh}$YJ;ZYI*(0.(%IoC;YPgjYI*(0%a,$j4q8NO)FMgK<wHhC:Z[aGx__u2Wl!O[YI*(0>jCB5r(UW!j:{}{2q2.>dn5{W_FI'wTYLTv9:Z>!59bl(#liz}]wyN$OeEE!@y_fTZLpBqk:4}I!:Jo^nr;sh+_lt}4Yh}'!aY,!ed4fZS!dQ})y}$&Vj:v,o4@({NYtd}2!^{#O1x4%5J!~cxMgP8}dfg'P+/630(t5nV@>{N$!LC/!j=]vZds2.>A+7&A0dC0x<-!(=hKxMgP8xAmrAWx4;GcwLu+$%kI+E)W=e|{O#(&{~/u}Q!i3C$]LW@nv>N~|5&&V.%EAW@a+*h:(,!*!{k/$8t-yZ<f$smFxY>gzh#N_Gx@Wn4Z|Ig'!;mRF;@oSM*=!WiOu12iC0OWIog^OzEcCQg4fLZkh^2ri~GddR=9-iCC;h$s2)[s&4Py+s%I$i#7SVXN_5zV]%O(!'!xJF%YgmtZO_Dkg]&GeQ8#!7,W!a57Rc8/!,!eW42?}//'&V&Q%J*2[Sg7baW<-GIU1{m8j2!1Up*MSr1CB4LVg$!J][?Yg{ZII]'@+YB)!$!Pl*&q}Oh'$=Y375n&#[i>JGxB?r@)^~oW+n$J*8kVg4JlP,&!Ry+{,b+%)t2ec.O<|c&f&bP%!,!eW@2RRlQ*rV&siY!F!nDx4ed%Y8Dd#^=TzeR(!'!r<d/08:D2#/'r<&O$!yEz.A5OZi$,HEIU4(0iC&|H!>A#'rTe,;+%)t2}Udg;*pvqm:Z#Og,##6tMyPR~2FO/!hSpAgCQgVpT#VbLlqC_gsG.>Qg.6T#+9m_0'G#7Sxb0ORsc%UHw9>NMlsf#!#!N7*%jf+Vdg^OxSh}'!yy4*+WrAT?;ZprS]%!#!OfE!ibW3}oFxDc%O#O9rd#>d.$oQq+Jk;#B!?[<IJxc)b:]v?}6{-O&!skh4cw{8S#B$|NU$d![iNd0O9]F9[+/KPX&!&!skNHZ:vG}hgOiIeM>d['t2)qH!ExU85!%&d![i:pnrD*E);Gnf!;%)t2)q8!{@##3ScH5{I#G#7SlEo8:7OrV8nr/}4!'!sk?2+y>jq>Ix+7s2iCnHP!EeaqU8?4v4$!$!zt})v,+x%jP!s9**t2rl$#lNPBTgN#P!nD>HHxqX{pmyDO-!eWWHbHkH4#iQ22iC4rP!saT77z/m5{cg'!skTkw{s5ZBF$3#^kw#|![izvlrA(RQq!1#9W(!'!sk9!B*jh[!!(%LR:p&Q%J*m@6O^1WaxKX8_gRm:Z#OM47%jz~H5O)OT-9-iC[Sm!TdG(<piC}VI*t2-'HxsQQ[<#A$:_(!'!m[X/O+R[D#$.(xW<LTf<Qg,<j!?(V@+c0O^O=pEg#O}Jo&<f)%@,YwAc$O#ONcc#kk=Xw9(r21I$G#7Soo=--1%fS:6O)OLkn<5&J*k(K*2g:21'C+5IK%G#7Sa7ZgdkGBTnDqZ@_.iCDHjr@t42{-b!Lw.!$!wmw3Ca''Q'D$Q5@e~!6!1UVH22%;iL>O<#{Z/!&!m[N+E)8:Nr>ZprkG/>Qg88##MgOyX!T-_vu#B!>.-jv$IgjiM!h!ES{n$O#OON$$R:MEGw<Zxr)(K%G#7STF5OoVdo)^6{)K9-iC[CP!8Z-G9!t5r7!L9-iC[Cq!WUSj]XTn,74gT8#!!}n(Ag#Fd#@$J_X!2!am056{DE6!6x?;Qg:!c#G7603H0>Mx~<5&J*1L0OmX8+~Gdd<a?;Qg9g$#xRo.t&iIM1.Zfd#OP}E!h3_y/>w2f&Q%J*z96O&WS!8bRg,w0!'!yy{:VhVlBZ(!'!B&r4cwM]S#1#t![ig)]-[GG.iLZZ4OODWx0!'!B&d:-1SCQy~#B$CC/!,!d*TX7S~3j!Q>.WW$d![ixFII|5)[^gqCpgO4q2iC;mb!'US*O_gd.5['t2#A9-aGUOW0((hhG7Y!J!nDQ57{1QL.@zS+lJP8#!*#q(|lOjj!#(%Ll%)!6!G3V*CBXzkF(H1>Mx;7s2iC)AW!}IV_]'=$Yt>#J!nDo9Z:'mB4A!<#LQh}'!B&q43a}T1##[zS7]{}9!G3:.HrM>3O^O7vyN#!Yh43R!aPW]b!t/h&ll{0ILgCQg0b2#gMHrrCpgbyMg#O>s#,8(9O782d*^gde]+$7S0]Wg),#q<4q+tRc{Q!>.-R;%:dO_^87:AYh}'!=E~?59OMxFmr|}7!1UJ=_'W)cI0g%s=OunR}$!_bm/]vnM6,SFx}-hJII8$!_bP#B&]dP5_&'s|d~d{N#!pW$+!Jf]FWT}1'9cP|9!1U#x>Z$|y]i)&}zEcCQg*d4O$|G#IYyo6Z#OHSE!C|.QNn&#Z:[Q+76V3O@PD}:%|!<c7!1UX-_N>)YGN.}'yb&}'!>t6C?}_nX2=-X&OU>;)|Wjr}TIJr%Y)[bWz!!!!!g?i/)ex$qO"}),
-    low = loadStartupAsset("fab_independent_shape_low_crisp_512_v3", {8907,8907,false,"QPFn@+NZj#!!:Zb;&.7)!!&!!!n$!!H#!!#Ofs8()!oQa3#:}ZWY9qYpdivV-x]r/4(5!3FqRwW9Scv!#tOOU)N!,M>^C!WnU^gn$S!BS*Qh+_F<e.[}K:mj}0xngG-A}!*czRo(,/gOLhLU,dH92v')PwY;U9HI~Tb6]ibi+H)AjMXlxG?jhyMb#4(ltoWTbo${^.v!RLUC=xLgyzJu':C[GS:0%R3L.]UeeDAu9{e(gLTF8.b|KZOSZ0#Rb5s=j}r$xhZNP>A8j%J*8;uNn07Gu?&f5?Mxab.O#OlM.|~kjx4|$ztOTnN_{BG#7SHDvNe|2N&|h3v2bNm)t2RHkN/nm]bw;-iC.*6k&VCIE!/@T8QgWKR}}$3GP*_=1,F5$R1}+BQgAoK}RsT>x?Xh-QQg)bmS@+M#7SdF{}^{{MzjUF$_>N.lQ%J*Q@TP37[!'|^pYgGK;-iCH<n}WDd^rp{oOg&ookEb.O#O_1T}]A]4<&0':NfpNhi&#!L^V}|GA)P'5z[40XXE1!#!@A(}#~F>g}h3GIE:G#7S:xPglVLT47-ob53$i7qI/O#O~yV}M|Dcz}Vqmr|oS8Qghp?!7sY4)GohbDLJY1%/B#*!W;_yDIa%j}?M+7CMn$J*Ty&!F{D?:!'uf%b#'Th+B!>..o!O:#9|EFI'FFH'B!>.a!xFT}3vmrAA(.D#*!W;|uirbRv}^zJ*d7G#7SIr}Nn?brVE9-LxudgYU8Qg_xl}q8*Hiro,rz%I5>QgF>l}WD}+x'x}/X#OSvm!&!B&Kz->-#v}fiS?1@D!$!3QMns2}nFZOg~/-yL,;-iCWWQgaE4zQRdgOjS7FZ#O=D-}Ep!|mLZOoh/$,!d*Jvfk8KM8sprrDo(O#O>sS}9|oM{}hcdg%h[x&Q-!d*(!PHn?Ng<1|![ihFEx~2l->})l82LD.8OrT#,!d*C[}-s75gO8T#,!Xj#[(<wM]N#M9-+%6!1UQuirHS;!MEFON/;-iCjT0!FPVliC_S?}g4*0iC:>%!iIl5ni4xK/N#G';b&O#O&9;!:N9H}NhaJx@6T8QgRZ(!kQU4.>zay&]'t2QW#!=VolX$=cN#4H)!#!+PI%?})47|h#'|x|w+;-iCi'0!UuKt-O%u^O_XW$4!am*7(0m@zx0!i=G#7ShkRg-y-4Y$)=9!ot*!#!!}P%3a{n777ZS#H8&&eaB;Qg6>^!+qBZFCi#7S#!{o&l!#VJYgz=>O$!}{F'>.SC|L^8*qprM_X!'!yy~)R2h/iL.OTe{o,kA#2!amA2Xu%uz&@(9!Bi%_-!#!!}&!(2]I/m*&n4|$2!amw&dd$,@2(!E%,f'IT8Qgi}r!@8nH(!p*0>LCh9G#7S{GY8KDw#S?~Gk9G#7S&0}N:{,Xr908b=lr4%9!am^&J*qH.!x(6{zBeT#O8C/!oe}$Suw'Ag2!2!amV'KW%8Jxqv1P84?%1?W#7Swujr<u6$h6Y*wc+%6!am/nfkB*aVRgr!R2t-d!Z:+4dd(eU!jz3OODr+;-iCMM.O[xbJT$)=>Z9auv@(t2hfRg0Ya]%V02$)$#*!qu@!dJ5v#OH!PH&$2!am}p>;/?[A)GuapELfk0A#2!amS&m70,V}?b6{FABHQ%J*c]TgSuD$PXa!Aun6T8QgI5t}B?eY3{D%3!am/$}G=a)!;eFZ;<^,2>Qg[q)!$r-gS8vr*3jBn$J*W<z<lVERUo!OkBxh}Ay#7S7NP8)y?!.5P!zBP8QgZBO!GM4x:Zt-MQ&Q|$2!G3z5)^Q5KM)!]+[|yL4!#!MJ4'+W{=j#]$W#5{ixoO&!sk(#nfAv|9M8G/}Y@1h!&!sk(*v,d->!GK1%J*+_Tgybs5S8FWoy/4!q%)t2n6)!]gLAs5VFj=8@phQ%J*wB~}T[z!$}I&5L'']'t2n6)!I>&6VF~.:|+Rg!&!~XY>WE|]*J/md6Y=rNioa.iC_Bj}Tt8!^K2OvYP!&!TPY!)=9!kJ$#*!{5cl.>lw:'T]W$j@Fp,#+!eW~/dd%$&|nIGxNAlBn$J*!+4Lw#>!W#*^oG'&h)t2]h-O8xN#jJ{$G+$#*!eW5$v,#9l}Qn}'t2+^Rg;Inr6ME!$!J]w|a(W@QX,>##qO_o(O#O-v.!]pQKP8j9?}[e['t2{?|}/AA}r#W!:d_gUb&O#OZ^/!,NPK%!,MYgU(]'t2$Fz<:wlIy&S?~Gi9G#7S_7!OV%m@c5~=GI%Y3<m1d![i?'4LvPX!c=nrrd/!#!fU/!S9JD1zYgiUdgg_-!#!fUl}z=&IuaX+G3'P8sc*N!?[4#0(m42!m7WI#!9F$}T)A$bzH=9!gLN+&)t2p,Fx@PR!aSQ%J*|oiC_S?}/+&)t2jVRg|fHZ}rasW$4!+'(0@-&OY47{n4*0iCJ8ICY8(!7vlr@?E,G#6hES!R]A>_DIm1A5TUj!'!$dRgorl#,#EYg!3Y8%2!auv}k2Ao'0,%}}d}dH2>9-t6{oi8$OO7T,s:i#59-}b5Tg7!S]@!=hkec8$O&&Z|.hU}>eJZ4qS89-Uo$)jvqXa!4V^b*OP8O#%k$0HeOgo,<T7cn$HP2|}4n7X'Z^D%Yq|#*!R_t}~kiI3iwLP8h7OKo,d!ZZT}o>l}_OCq&(B!UI(|a(Ul-^Xg~}Ten#&C}YiF3>9-jnExBzUFb$V.d$2!00j}0gj}fEKx?e{A&)(0awxSzPC#n}aR@!%h@!$!{LI9aiH;p}YJe!AqD!$!LeNgUl+]GwH=61pNq0m%6!@bh}+$h}<Q@!bg@!$!/J{}&X8ZI@<TU<EANO$!ytw}7sXGExuuvaoz['(0hv8-@zVuG'C?d6F*<-.>_p+fu+6qqX{LZ|U0q,d!;i*}pKl}K<mC~+<-.>8]Pg=v%}LkO$53B[HT+0.>:pqXaz@cb5}z4Ldz['(0NvExTwVu11(@_;O#RR-|V3q51ghrioTgG(D!FhS}#<l}'$Hxd']'(0{Scdq?(yheU)@P?U~$%)1z/8ZT1qTgG(D!Sq&}/txuV@{M^-$!xcNgVIlM5-h^Xg]gP5l!&6b?5IcdU.._h*B!<f5}~cBhF}g,v#<NBvz!'!2jw}3jbI{Nt92OYt:!$OTbNgI|.}f!%S*#&!Cgw}GH|}_H^gfd3!$Og^~}HxFHirWz{o*jn$2tJwcd|z=N!_9oQ#*!V2j}DKzNKfNZ}5<aZ=G#+y,vzovU(|Wrf#(r~l{99-7TZ0M:F*(|BO2$V:93-.d!=Al{p3mxY6}Nqm0#h/MyBxc#Xb6vAB,zc!-&1M9$,!xRgLQsnW7-:l[ixt;]k8$OC3}NBOLofr}G{a{7HC(%2!Aov|K$Ee${]9yA8rpDmaF;9-I6drwr(zN8!.9Mi!&!GYu}yHzNI5gdYB1g/D$OtNs}?SSdmm2?9UBdSj+(4!!|j}{47ZYe}G!%2!OeL}t[l7cCT:q+=-iCJ8>._p&)?;zuY:%}D%mCs*LM]'J*-m}NZl-mU=x20*Q1t2nHq2@eH=UFj/}osVK2d!Vh;z3vo_k4!ZpNyl=-t2m[DItG$k$(z04{/yS(5!RZ%/;9=oi<UF4<I'KrJ)I$*!#3%|vW)INgBn/XbD1#M+g:n03)2!9g0wIt7NsoIW/Zsr/e?,*7n-/m}<7-k6h^kJC5uaPSj>d!||SbRa*I(zBaW%<8Zm's[9:Zs*+f|+/vdq2)NV-HuNn-/mz/[TV[9]HNx0#OOtjc2OP8|W}}z4IW7T+^7{?7B|n$gk0aL1Qs%yE;QGPV)Bh<h$*2R%gkPFr2#R'tvXeC}yd5mw4NG#sEXof)hPo|#bb!/8bUE#&!VXU}hi2#aj-&%8/K|:--B!ZJKz&CE^,}PIc!v&2%f<ypo>TpU}kr##y]{8$OwBLg#wfQ4&}MPzU)C&+0+!xp:i_r'5F8{?){*^d5.5*SA]nWCIhzJ'&xI8<0crsNBogL#[WI.%qy({}<k)8xDnk^FzTID#9M*22)(V&!*rl{QsYyn_X'y'P@=KrP59tn1R5lN+aqrg=&0$ygKnP.QUP81^Mg8Hh(f$B]E7lgWxmWNmCO@X5-},fyL_KbC!Z!Ias$*!rTH}OFR{T+GN'|>Y,;L$}5m8t-v(<LH}YFHvyjm4),=405(@A,wdF!.._xqL0/2av@k&ya_qjs}(WmYl#]rNu*78I.na58Sp>HcUN%t.]Tm4+>H*[kt:)i5g4*V++qfg@Gd!x%2t0=^.f&<Q(I#uyj(o=jr+qsvbc>8.]TE]pX'|=hBbtSst)X-_BOI=FFv4i|v_7ebO:bnNGp(r:_!YGNT}/Rn4hX>qj8#?VI4i*k;}c+O|mjR4es1p5gl8B!s-a^<C>..{mOL8^ryiH2*;.gH{A$u$RptC4AsV,x4%s}kxQDd_n6I%}zBQ<&jL.E1R_ED+p70k:3kM6z0Y5@.1#*Nj8N:)1&(r)jmO^y;&dN}{/YFKq*-xlhw_O|&v>*KqW;koE$}c{yv1+!Eg/|Gd,|ng0I~fjt;<-_u4|r2p:oNbTORh,DPtA8-Wpc}K;8ue)85Hm.Sy'Xzg&bQSA'j80tqNKpni0|u?}zn3EFMQP@^eFYx9UUYD>pKvKncN1}]Xt@)84>%&~o:@uccc''CjE?I**oiGa,H=K_+mk8Q,l/=kTNHY-D>p>lyj'N(y^t#r0XbwgrO(dT=LCj-?6STG)aL^{lka0V5#3BI$g#4cj)4?Erqm&r|cBa:iNrAXt@e!NW#SY^+N$v~mI|sFgVw-1?,5(=K_!twrE{ZK1IH0yW3G6z_361nm}Y3^kg]y/A>a;+j8><raTXbr^V/{6|fZ)#DK6!MKBDuiqmFv6?C<qZ44)#Wt;!]L{[/EJHqt!1c4_kYYB&/O{233)GJ?5z;VAeSOHp9TM6UOE=='a^1Rchec)G[]fV^qTO{7;U=}QSkdS}KCMa'N{n7f-f_i4M4#][3hut8KayIM6zj?gh0X$-d0>P>q3';|:xMZmf.}#Xuo2gNvd?[4rUltE%f<<NCx[Q/&-|EGa+8m?xMZl1y'$Og+v<<NoXt@2P_;&FRO$NmJbOLf29!LG=ge/Cc41{e5sf?@.o=f)9%!{FEPBC6C/jv(-|t0vC2RhXwH94|,:!&Ff},uC|>IR^8$A;:PXgQ39:?7c*uX~E=;QsAy'JcSr|RL3<T+TJsgGx+XHQhkgjM_RoU}2cUCZEFGXZyemR?oYn9!a;s}|b!=Zl(/P06we!<#1lPJb+YJV7#!DGVu^$:Up0gV7k:j#!v@pB~M$<'*?;D|%&,EYNKVL^Mn!w]@CD0g-!E):b0Hxj3]4BqC9SiL/v8PR}MzSscy}A}0:Vw7=&z47oQrnC]dhr+O~V7^i?<pAZtr=J(^Vi*=-zmDJnXNz?0z6{t]g+Y^Q}ZO@c^CN)JNOKJblSf<%zV3R}u^3?hgxb>F]>{Uuv1R|WYh({T^m=^&%^.:NYQ&n]t}]*=|&|T^fd]g|<aUu/dqs21uC<!sYg?vh!*Xhrt:d#)]p<I]EGb]@l!d&}d/npi|R^DB<#BO25f#jL58!m!5N8R04[E&K??2qaqhl7h]L1g8C+5Ifj;;z<V1#j&^e^x!f*/}6Zj3Q({NlizNJ)1MZ|;(5<(<=%+<jvgVZ8P8JN0<l.!(3PJ}$?E<Z^eto<nf4Tk22]I9{^T,R>BNi|vg#!t0?e4L/ViID=L17!k!ySMiF{Ho$Oe%#%ok$S(8H$FVUWg!gC?ArayOPv'C=t*'t0ae5{t!$<nC+!Q^CqU8P8GpQ8Q0#!)]-%$]5w:Zi?$a&uEOi?m?wR*Jhgt0o^pr=Lk8t0mKddBC|ae%eRsX1gw,sQe%EzXM>fY8!/>VbFO))E1rnrsuR8r#|nCq'.n1_VUW0!-+mnY*(<Yn{}BO?S&>i<sP}n[|qU{*FNVZt08]0Eb!~Yn|2hj?K?hgF(5<$!#[*.p(0=)T/>L!S}63@93l0!Q(9OT#npzMi?HCPg^SP}O!1%Hx1K<Zg%&oZ|B?OUDx&!)[ai(8/?6VX>bW}5H}T+=|8%?;ZTqEt<T8N)0vSn9oTp!~p!bj*ywr,,>Zg%}na&,Lg*G8G!S/GI..$<C>KUMN!:TPV])!K-tRd=/KA*$]yQY}^OOj2Iaz/zP8_y!5>PI>t0DY5Zim0{DW-ez}b${-)[*.v6{lb!t0P=&0orXgu]']:c!!^q]gZb;!e94<k]q|=h$)~=V<6S0*:Z0C&*5;X8[trjP%R,vxB_M8Y!BtdP93:7$TV!)0KVo.cd@_tuLC*z$yO&=c5Trk!4nig%L%Q^Z.I8!Xn|G,/m%-!R5l75r2$t&V,d.|S;IWrw~z3#lJf!^VKTNGd!-K$<T+O|3J1jIde}##_.D1&FJO1lBGfCFM)0%z|z_q_lli0J0uHtcB$Oe}r=COVEsLQ,z70$jn2Bare+J?X$5lkX~U'r!!>wa'WV!&[nf273$]xX)}&j@g*5ea-@_B^q=lI$VF|(3ytqEA]Kr(i|0^A3$]LxC|g9n(IpP05e>/XM#!ZLr862_G5T'wSR)0T}7zhG5z^V,uacNbEJqjsz(!RpEZz}^M-HSaGzM>S!{nS],>D,j4CH5zJK[NP%<43&==fB@3$]uoS}.cQ_eheN]l?]&06qQ!@HFZ;3$]@ZRN8}Gvl'#O;OA+'?l7npgx#O)&Ix-QFvw^bQl+z>GP(!:,Lx!^1-<<Hqv|%7$h-;3fS}7#rXC&^57NX$gp3-;T3>Cd[N)>4xrgNbi1fx,|F/EIM3Kig=oSKn3-;T3>{b[N.wUX<<$hEY3-b!-cm$-%mj#77'Pbk^ma>I|qe<w-btt_Ha@D},bM:ZMz_c(=Davz<W9AE)hpNg%dy6VG_CjN*nnM#!{D4n]1Z*z0v>bwsNLK.rF$nQoK^p%!VXz#N,5kR?'0|PP|K2t25j-7+ChvL&1$?yonQt/v}nP|a6t2rib.jE*t)#1ek_1tSz)zA&iCcSPWB&-Ij0_?t{Fvev#O;OHN|zF7CC9f/5z,(}C#KWT*Jt^2KM1>vi3}ohmI8yinfY#Ou|R$?q<@Kdf}SDHAriCf/nK}FL&!&f?hvNnf&HgG6#_H0_{b?gz:J}kDJAY}rL?%lJLM.^}m_/T.UnwY*>.ZT[f}bbmhd)A!W+rQGo_/T.Un?[yA{|vpARE6PkmD#!QJt9NSwrmp[8F-O|[R%'yx=CbN,pCg?#Jl?qX,.1#*;v[^;Zj}XJ_++Tot{ceNd%=cj'AGPnbGA*m'Lv_='044^EVyekN=R]|!@(BZ'>7HR_keUZ$QTnsY*>*fOTui6XIW0V9}n*c5af3amlLb29p%2lfK:'h&~+ga{^o2b!rjLzsD)6oimDL#_lGtRq3yC,ZCaW3&3!B|&?<nhgo$*^Q.bCghVrLdn|J)p{_s%!1,|2o_p'V6jUM_tbu@Ymd+(#KWw'}?+P@F_x'4bC|$H}y#<4p%!.9u@Ki7U6i#2NM}H=HU5hi/i)/mw$g-(IpBf4:#n7yNN_?LH}A%lJf!dW#FR8e6p$G?c!VPGj0L_df!r8{(1oqabI>Z:@mNg85H0*CDl2|t7h'!XpsrO5-%(8,DgzDIlR^s^CiC@xCZ*.tT]Qez+#WFo}JiGQPt9!]npLM.:b#w/Nd!Jw4{DW!P^.#!5RFO(puiY9dsqwta}q.w'mGr-!_Rb!AxE#I;~u~zs{2Hp2t2-|7S<l>8jP~^I=]$Nw9!8Hh$N2dnu!PW>gTuWAo2t2mz{@-CR[Q%Mo->c>E|'!)qTDOxl5DZhF}Naq}T8wE!sw/-AEgg76C-r=8-E5So&#eq3)wct&4OPLs}IFQHq2/mg:8SHuUnf+$,;sV+kvQ!NNq?;'J5'eiv0EN25|-!--l#M/DdL5'e$|w&}1]WgNL1/mhS1m^8U3Jgxr54k/5&my$IOKQ#ssRyg&z(9y9!RZH$#SF'giByCz9y9!RZg+:J0QK7e82vK8yx)B5&6&9Q|:#i=q>-y<!OdH,vQ!%9{tP#gU=}BW~3q2t2x*')AjzJmgw3^SP%6&,%7CXbNvCn&#I^B!L>,v&}zUpc,N8QQgiunCuS@Z&v$};]s(O{Z;$OV{h!2;&dM2I^&}SDcC9-V-#/P!jQ3<8v%}1nV#p>VG..qE4VHX=4q2['4l(r*ja[8PaH3vQ!__B!-*K*U'2L[|0N&!F,nrWR6&t^DKnNR}$!PSlgyxcFKI,<Pg9n&#>p!+vvPu*47#Rv_l4s|KkN$!hs;ORu;OT?Z^_W*WiN$O;KVOD9mC~4cdRLcN$!B^6OyQTTh!Wg!}N%R}$!r30>zR$+[O/|Y:93fYeC9-L57L#g7O&reC(xrER}$!*glgDK]8?HsaO=oGk{I!<fB!oR;T*|mz|G-zQ!<fI%)%]gqnY8&e4Zk4q2]T:iwQwcYcr!EWj}gLn1ko].]TpSGxJPoa{}jstN$OAI^g'yw+2mh[9ZSw+$+yQ3b(D&tln}Cvb}&!moS!en?$4j{}obNgP8)7prjx0++D-@x;Pg#q5&2t,E>NqzWuWkj^%tFJ5y^}'!7Inre<>ZDoO8%q5&2tk>)/sa}?NOShhrX3vYgC:ZauGxEw0mAv#~9o5&%)9@EkCSG]~_Jl%v&C%}'!|X@!&m@!vUNgGAOwP%%)R7tt2};1ZJ'}%VU}-!1Aa!v&LdXg'GEx.N3-$!Y,wa9TLWcvzo2|Q!^s#6;W~D*fLWvm!O0k%}'!%i@!bg@!}PNgXQ[vV#Q%61U)Qa&+AwP%HPq,Bdo,y3S}{tUc'0.>J.R2O#9Q{}pCNgP8QHKx^yUf<OSJMg[<>o5&%)Fsn%4j$)n$R@|:M9_;L]+}m$G7dbgC:Z-{kr4%n?v}-R.}k!COB!>/GIb|!OtV2|Q!>>u#46XINOV^sC}Xs2['+M5{&P7v:ZpH'/#!$O-chgRsoc}ot|lWA]goL1['/MN_]7^A(!>C&O$!W&)0-ZO#[Wt|O4(0[';MYMH{oOs#n_(!'!E/HxO$u,/KHr>$i#59H'(b~Anv(rK)Z}-!kkT#PD'PI'z0^QW!J!UIB#6tQ*kWsM82&U?!&!vtb!VD6{e'yK|@KxX4(0['OMZ|~OH'V6aJ|#G#6h,&eaKG1w.>MxpG.>9-R.QEYG1w/>y2f&Q%HPF^!R}(B![WsM4am7FI$O%IJx-y)P3(G+;W'|-!A^!RP=AMJO<#n9&O$!+kQss#D.?KL$p{q%W#7Sr$%Aj!t#w;&O$!<h4(eW1eP6['t2;5L*/5|@Ix3=5&J*bqrr.'b:[Gcw8#G#7Sr!A5bTc&D&s9jZ(!'!r<z:rzt$A!y!vkzN#!9F+%6|B!Tn>YZI%!$!I/,%'i=y+RPIFO>(&&J*LoXg@1uSw{Yg'!r<-!2F+wy(=gR8#!|3B&rP{BF.>N(O$!yE4(gQduC!K1%)t2E[dgjAO+O_=4(0iCW?FO<!6!G3U*N1G5MW<(d2r7GI#!|3+%+mJ;FO>(&&J*YVdg;*i9<vv,ed#O~WTEiI:{lP3(9gR8#!}bj!HJrKM!K1%)t2cGFOV[JJ]'f52gR8#!}b<5Z:#b,)M+)-Hr]T#ONA+%DbL>6Nnr$!zt.*::q9Ta_W=xE!9!G3P-;ip9szM!6!G3B')0_,>LZCjCO6['t2(BFOOlc*9gR8#!gBc$)EMPc8/!,!qu-qz@u!{A]DMQB^=!2!G33TLW7rnwt'~0QwU}-!qu[9~4wzg!o/Nr8!2!0(OQxh?}{*:#G#7S7NT862a}ZB}$_&y}b$%)t2[w^OC1?rV8hg_[M!4!amqB2tWTd[Jv&*?!*!quH2bH'Tk!0$h0*[%!#!hqU#=I~l6qD#1't&r%W#7Sxb.OiXmz)^}oR$n$J*pEYg,1vc{@KxVm<Z#O8C3#zZUooCGG5Mz41%J*3hVg{]bBA#>&y'EZU8#!Of$$nL5vT#@$?/?!*!quG2!d0Wg!1#N@)!$!|L'!CIjh0!^,7{lI#O#O9rj!{Yo.,8II#!~M|;+y6;ew^!4!amLY=-HM1sy-&&J*J1_TZ7WI|'$$7SMKX8.z>ht9**t2t@FOto4%R'CBQgYgj!W!J!nDt2e5SB;#>&s9|'$$7So+6{z-)'C#g%&J/!,!qufQN_A2S#J]=a-'G#7SAqrrXxCR{xS!5(m@&|-!qu(E{9P<+Iyaprf6P8Qgi}$Ovd}*~c;ixtNy|K&O$!2$H3Ky<qU40>zaY,.>QgRZS#Ks%MX8snrSt.9-iCi'?!iI_{yW5(G+Op0k<!6!G3'+ZM{WH'?+@z<!6!G3l!A5F[P!]*BBX&Q%J*5t;Oc3H.?+%)t2+)FOyT$'*^?4(0iC$bj3.Atf|tS#1']HNrw}$!2$V#ptowz!s#6b(!'!B&^:&xei##0$-+<)x#|![ibHxaNl-x:?X8hgT9&O$!3QC.a+[0FO<#Ad#O#O=D%$r@nZ,)f67;22iCWWX8(+q9sz4O-!d*iQ1E@'Hqk!P!>.O*hk_,ndV###Z:&v^T87YI0%$$7SbDx2@{)#W$<>&O$!wmd!B<jN5sy!|[Q8#!{Fz$ffnqBZV###Z:&47{v=T'1fprEXH*t2n:TP37r?T#B$r,)!*!W;92$<AklFx2Lxud?+%)t2h,_T?5|@yD&O@!t!Z:Y+GIER8k)$I/k/,?c)s%J*XmsCa|U^B!W!HozN#!{Fe$HX+3=-5KygKM$!#!{Fi$)%$k~fJZ=OBGNg#O_1b$Y59t@!Z^$E-U!~'!=Eq$.&m00>IxN_I*t2XV/$HJ#YiQmSTn!wL),dgCQg@@A#=UAHJOW!LQv}$!_bkhySg{jfStn#C$f0R}$!_bl,Bd|$b!=7/mqpgCQgXz3Oe4N.]4LJY_I*t2_fS!~32rq8])Prta#Ow<e$*2=ZhgMOajjN#!@Ab?f*1>@O%}I*DbJ}3!1U|YoC@fW!X4/KAu/e%e{N#!o*4V$iBsM^ja]%4J?$0oj}$!1yG3[GvoS!zm}v'|-!Xjh'#an+1m(|Vys!Z:[smC|o(gI%)o&#Z:*vnr!u#z$0XYr]_N!.rlt?'!>tu6pQ}(^'rQ8}0|-!Xj<YZ|5>fo*#5?l/1-Wv=.F}dO3iB2Z?M6#2!!!!q[(6QjJ9b(&!!!!!!!!!!!!!"}),
-}
-
-
 -- Sombra do botao flutuante: mesma silhueta do botao (canto 22/68), desfocada e um pouco abaixo,
 -- vazia so onde o botao cobre. Textura quadrada 256 com o botao ocupando 144: escala inteira, sem 9-slice.
 G.FabHaloAsset = loadStartupAsset("fab_shadow_v2", {7608,7608,false,"QPFn@+NZj#!!:Zb;&.7)!!$!!!G#!!H#!!#O2{9o0!lJp2#:}ZWY9q+X<;J,;xH8In[ph@N+TPn[Nh'5zSDb]b5OCR1)Oxa[t>P(L#{jK(kWW8i[h!1j@@S;2-p'6EO>_$J0J-wQd'TW5A[g(d9*Gr(Kn1:kz{U^6g6v'=4Y#{P].]:v94P?^NAB<g>,K;HWf7{$#%fn$%fn$%fn$%fn$%fn$%fn$%fn$%fn$%fn$%fn$%fn$%fn$%fn$%fn$%fn$%fn$%fn$%fn$%fn$%fn$%fn$%fn$%fn$%fn$%fn$%fn$%fn$%fn$%iSD_Eb'(+WOI&#R(L{K7.qF}FKM;xXF#?Hnw>u:hW.WC_ge3J|JZC(va@Z8MfL64iaBG1Y<$JK9gVZ>+-fgJ9}NCt,r2'[L]NO*p=nieQxPQ-8/W'xl$9W*Uv4>@W&#%U)Lf>:8*5q,v0z#t(LZ'yFQX}Q$%A6&D#$0ti{BMTLUNRZwFmypNG2pI~TSIQPD[32.%NNd28{JZOPs@(T?a'iYiGPJGQoiu#(>PGO>DcFYma@(xP7gRpX.rGPkCW{*'RS>xkLr^J1.rCDHfO{~%H=}MG=Q%xq9{*(ma&]f[B/gym5.^|ZB2WgwpSr^TPXG!mA)-[AV[E/F_$/v9$+=Tehic%97!oS:qES!p5%vnQx6-leO!X|''Mo7w!'}{Cp&(rH[-SsGOTiE!Zh]*NdKJ9B_;Ibb$D@_|3I,ZBoy2_/zav'{M08pruh]NZ8]&&:7,6/C]F)+oK!(7cwf%&(/RSV!pr$cE0NsrmLJA))V6RchVS:&Z2NY<qXhqCPU;W1MFiSt!zY.>l;YrBf#f6}5scV;#>D>nJ]grN5e?,Ut2{7;n{a@$CmQjaHPr>;9G#8egwM5!'hM>8Z|U2qm7F')bWu;IMOCg)+q!77hOM#.Nb1]5GE~Am#MMU-6Pgg;/59m'/^y$%4a.G;20L:O2XN@D_$,vqp&#me1gUpvA.:0P'34h,][iF!U'0E$|xAmgprh1%P|_C99/l$^K{Chs].FxwmJ$YG1x}RiO{rqIG][iE!|V[wc_5I^|Z>|8QDK-2#<Hj#}<TgA-mJ>%-&nX|u~'/Q,wibp6r!D8ufswv31!!7T.[b<49=xds()%H!{U:k7eF1~!jC1mo$:h3=NLm<xh2g_nlYur96bEBXdjp,,otqb|~OM%'Ht8q-@FhachPamL;>*^<VUILOdJN**)d*UgjhklE7_|V-K9CR'L>bkGEeW_|O7,]41%osH}fmI9gRy1-ICkC5ez;k+=~X^Bj'um>.w!XYWu^|$/AdFLh8=a><!0qZ[c^umbWza#;&{j#7>Jd(0$6oR^n2d#6&XIi*Q'$<8>/[B$EAz)tAiNx%{GQxs64&VdR%dFR8Mu?8'g6e}$$00/v&*ZTN;#%mlFAOohWJ%l$7?3WXw6EI',^Qp&53QF[%k/g&fk4:YEmJDuy6/$1|Y-$3@.9Sk!--d<a{YOu]@8rqKb+T>VMJw|8fhwaljHFpoa-*(3^@X[<(/%$^e/WaLO[FeqH>nbBn(lmJv<2EsCm<my?N8/+{Pc*hEw2{bPT38?ag:^i+c)f61fcd1]1=m|HB=T'{&{A%3Dp0z>-oy2lcnySUO+l#f.vaRxlKRuglHQ$)OG(}lrr%qr_|0fmw4|Sr2Dk|=gmaC=$6PU-J!Fd_nO_4qa-?_p4%H,OPg7(/<OA|&95{Xq;Jqcha_rEvP^q|!e;q6?)iZIc|d|9)f-o|^(RIYYq=i9(Z;B9RN^lZai7I08[[>?zbF]Hc]-8@yfBaI|&jV1{CRzn,QFZzHK^yLsU_8%wB<{g]#KYYq=[06;%<E?Mo,^c{tQk()5N*d6U93!'o0EN{cv6w<s7I}4MgZzz}s}&jKahwL?js1|;{={lIU=z8,y3M_pY&F]q.J/%sggS/6h{z.60|n!=IPB?}:cWzA=(Z'0Pg5B6xY#?87@%m6oT82<P6i.Qvn#qMg#J[8yDS=zlW]rKx_gz-RuKq28f}mw{sBw~&?ZXH#)6Pc:65]Gxsjtrs#BioE]]')}M2CQdaRac}UwFM&Zxa:ag9%CvhLMWNS7FFdJiW]o3*OZw?j1MDA#24u+ZY-Q<$__hr<{A<H*Q}HIXzB=3s:i9JZ-0{c$4&c/?8AZz_nC26a?,JyQD92#zJ&8]'s|S@DxKOnO9'N8xteCi+B1/LJoyIk|G7%T$vu'$$2NV%.%-#|Sn$fol;J80;g<?ViJ#'[!RiHy7J9*s^^N2j{+m@R|phQcI3KG$I:iq]roU)>k2U*>[4W3Yl)*Q}HIVqg}tt/bAgl#02_X'D3,mYQoEwB6?bt(*A%0{(T@NaV8Qt/X:{?|7Z]f8dkJ2L$sAgX;Gt@yhI-kG1T*Zz^dU^)[|g0:xh[};&xoRs]cG!{;taB%XozarNY%Suf0K)5o<5y2hbLBgmXo+!%x#]7}:]Sn.nF#)i@y8y82srmDLz,f_YVEz'$?aeB*HH%knQI!i//E6[jUNn^wV|&C'7dV9>N}4SfTN'75}U3sGn/B+HL#~,v@DV<c#sF3B}V1y}?{NjdV)tNfwTlo+2F0uZz/~f^0UC.Psek!xRqyXcTC.&v&uk0gcq>eC[jrvs~ki^;?i8.?0gM/t]V!xl*>+wi@dr@}HI#'w4ZTnzGB]N:Kv@Rd6cFd=yrG}a7G$ICR;if}#E2L5}%Pl7JNrfe<dvjofgGJ67zt2<W,p#,8W-G$X9&(XL5f-=VF0w_7xPp{LcmHdk]][|}j_)^C*/p:^U&14HmIet5>sOe@=ZJyP5V8Y6}4s}jsZiWflVs2'O#py,y381U*/UP@,'EQW!]dxY]PUz3ibS4{>VBuXy$COkI*]!eMKf@aNoLWm%.Y^bTboJ?DX75!ng=R$%M/I)a7%mD6JrJ)2=76Q2vAL5B4FI?0hzAMiusXX/Xb$O${MN)O&iO8P$)1p{j2=]&CaM&m!iF06WJPb@aFN*7&e!<@VT5fj}jz!OfM:WpzTY[I_z{(EoB,eB-O>NF6@F0k<-L&W30K~cb}5wh9Nj,3b}!F'pWH&m|#ivR*AdTU2(G+W$yZ.$<d0k,tlCM4ealoMY*[H}3edgex~dN@]D3]:VQ:4j0}!qj!Ro-mCfA,'*ZMOQ}o<Mj$mdxG49>Ubuyal#(bvy:d*!lY|!9f3E}Ql:mrKqVa_-ca{4JT:36=2EhoN6Ud8)Q+>I4+3a+U'Znflg=oe#)iT-h3FxS#^yi5U7=G0:yUh6f;eFFOiGRzzrvgS8CzCI&(--52n/TnN3YT_asyMo><)mUg<A{*~*S>Ms$}&Z#~=@z}$,Y0b5OUfLH@NT<r1.u_/#kmw0ZO*P,NeNt-AHPhX!s-oh}.&2yqrKtZ4we|)TgNS]8=98D]+0>Z)QqKoh~)?bIxS^=7n$%#rxJLSv<l!r]LYjbz_J2I<|L3]BuLHPM;plV8JYZgv=@!!(Sf?5vrQsp!C%:f!y_!-M>$NvBkM1<(pxu-H}]uQg*;JYxC:!O}3CVT)50:m'=<RaQXq!^0JzqMCG~i0jcoL%6kArlUr*aO3QRopr{CTsIORhjr0f~[]'=$;q7i<24<+'*:R_:9&Beb.8hOV0je~'X5Mc@2%qA[b1@pQByNW*O_p?/}}!2tm&'caZ%miD;)<-u5y3(*0{m9ntJPa[4St&X%0(24vn8VsJ5ym3*:W4vGA!NAe<5$~1EnPj=Z*7=-&*z=uxw;q;A1,GieNNKj<-~8Ttkp:sAQn|4{QBCz)1Z%Pw7a3*v]G!(,o_awCtyOuEQW4|0Ac_r2y0!J[3_4Tn[%-05Pm/IgB0~fBET9k^$a]''^bV6c!zp>$-|T=|T=d5PR&IK#Bt<>}c.XdQD=RkV!i[Q-iDIOVpR)tUix+3qAZiAb;}Q+aXCF-P2XpyV+@(~aoi/N;!@zgzT1:-,3ZNE)'RqPW/=!%5A#syLP%a$/CpYFous$1hNd;s/!O[oryb-R<{V@f#+%r:5SA^:0VVn}rmjOq6C8/6}Gz7/+[aqq5V6E<](&hNRH?opE@s$3Z8U=zb:2F{9{05[g^;#cp!4>F9k&5-46~r$lRv]l&O'yT-G{;:KWn]/D+}e+yxq>(17OqcsD3@|@ZzWRL3rgwB<-m#p!|4wd)EIHLuI9'SiiR'oca}-AKm2duWXja^m_J%G/LvT%D^1!T;V!;F0VL/f]F%a+)I9M8-tLHP|<cbLsb$|V:fkt_!lxV/$}09p!3[}dYQ+OsDzn~fD2jZ:#q3nk_OSOoBH-m&/FCc:veaX=Hp'jRN)5IsO{BEspBL<X?t,s2_*y=(+;+!'0L4WZ)FP]_0/>cSb2;BD!#%fn#%fn#%fn#%fn#%fn#%fn#%fn#%fn#%fn#%fn#%fn#%fn#%fn#%fn#%fn#%fn#%,4#+ZoOK~R[_$L}:3,5!(s;t(VV*/tN3*!]#;;!(_lq$cUY77SZ]3fz0(sGGY+!qH0Z8-q5(gID{If[UN$_t!E_[Gw3a)D98t01Kts&^fcD[YMl=O8(a5!KNkeN%~hJ!srn1F!r:NGQMCj+k}ft=Rp3+Q)Z2cTF0Fb&a6-m(6^Tt}.lb}@=('ra@>Q95e@NV^8bewy@oUw.,jB!J3dl5dprFH/'?L=;DDCl-hnl?x&Q|i%/%Q*-6BYT5;&qr?>VpgI.j{0&4sSsR83T3gTZB01A=mwhI@DeSEE}>=rP}cW*O-^K_v9<a({Mc/.|FQgshH?})Q{CY|S{K]LlJ;j{if=z3Dh3+vjHzAc{Fb=rJ=R}$[wyxRRMVF-=IvEr/>-4M/+2)]1zuhpX9XSy_$OhmAFMG'gx}4;KWy+M4g^ctxeItF=E$[3$NW0QhM.N&B:[|.YcI,he}{Ul+fc(GV!Lj+t<8}&m'lCJ78J|-cNV0]h+#?Kl#8zSQrW|@2!-h0/ZODB(rC5:21#-{)O.Nqf?:u2RgJO8Wq!;?=1,Xh!A-UYY@KO5;9-Z,$D]!FaUrTYpU3m(axOsqQxk{I?JQX4wr<?)=8OGI:a(2l$G;s-;,Tre8@^WS)Bw0o5q=cX0C+7KxMtpImKgEyWJPRmcL0h7oA/.[d4U5W=y%0O@eVYJ^Y;]>44H$no<!!T9OlT]T{rwvH4Gj:$C';llpQicK0tF7H:o05yr[uO{i.-)/@VhRr&4(iIC!]W$a:-ip[*%mX5)=)<pd|7X,G6*%qi0X,k@s:A@!'k=N$Q3m|q0Nxh4$;_$9T?Vl[xO<X#nj>84a%Yh4krukfjm$Eza6rB*>5[Y.Dke]7gtu,f;a+6I#CmK+NK'-(kl,Ms-#OWiZ]/PwPX)w)y08'V*7LZG){tLyd(/>BS<.P5K]5=lJ-#G1O*[CZO^8TgNx6mTuAMH!tkk^lL%)SyC{wU0!T*gS?X?P)/t17<,{Jc;%{IVA}|%{jCl;f7md(#Y>.ned7'QWWh=tKJ5M3[:SK+RU$6L5IsE'08RklT6'VFW$N2n1V#c<^%Y92;NFNY'EfBZ;3osnA[6&h]Npb#9/D7~G&CgfEKH_z8R=0@u{6y3#A{Ce}ENZS7[^6TOcRBVD%e$FVO]C[I-h?HR1!;UrCy1>vOtF?5fYxK7_aT+l%tfysGyNW22Z'vf1|DXG7&4[ppu|m<?j4n.z#o-K9>QURulI.WEaE)^qV2K|t.|/3LW!iGS(lFqGY#+rB-r>Xb3picj!c07N{'+v&nOZTRARMt)0@kL1C40(.'%qy(|d:OZJu2$F+^2YPJQ[;B!V84[e&B/U8m_d8j:Bt.DYlCj/rb-4M!];5PEo1n6'qtrKMfC,+WXFJv&Sz-gVu0sCl02,l74FD3$vXzjcX#ckOzWC@|iG-J{ZVh>q0!jc_Nz366{j@#'^M%nB]*3EcsOx4sh0WmY}&KE-ZQ?4r+%<X{|11!8KA3JfP@C922=ym;-<~2p#bg6{1eU<ELb(jLn|Cp>'$ZdkT.7k*KGS^1f<9^s6*:m'}gusrSfaBdE)hT96,e>aA8a@<sLOa?HD6@%mm>86c0njd<J[38_Zs{}G%X/+%q6$CYv{*$|jp+VOc0YHb!H*w-h2.Ng<(uOxfsSq+NP2VvlVM;AwYD,nK%.!&O^4SZn4%o[cj0$9PX!K}R7{9LuLD7'&|KC?5yY{Ae2rj#/4mP-PuiUg<{V)l<K)/o_![ac82*(@,Kz0~2{_JIhMhMm?meD<L;HSmMwMs<M,CoQ}%acZ?9F!d^&x>dKB_V^TD#AMs}JHhr-0|gsk{gpUfa!m|MGVKmN*k{HysTzeyl+&q8-P:!wn~cuqBfXai'*DTsk3+acTU[1>EK}@X]g)]Rbgex{t!uEmt'A#;EcsK{O{)efw$QY:c&FhD-,n=2<Dt8aTT*LJu2Xe>cCj?y>No]F3mW!+)Xno~/_k-EvDJtiW2>hE9ZdNz7HN%uVlsk.?v&;>%8%KU+GC-mHb3-Y/C/{[4]r#DMj!Qf;:utfPA0i+o%g6x3ZWAut...0Q57tfA}}+YC|V,mrYU<>?k^UG@v~nxSa#:lZ<xhO#$*e.R6qSh8I@fg7%mo+U&m2uKxDsurS^66p3^FY{~Q/8|WjgMtK>r(D.jEmo:AFj<ZE'y2y[}vL)TrKZ/G#qb!9cu&O'LO*3MJJ$-t=tPyaxKG$QJKl8a_Htz-*$bdW',f8J=u3KBrwvR[2#88{rmGz9%&BN:ndU}D2Yueo2kG&fyz/8=8szc<UUXRMqId.&^5^)_XVi@j>PL'B>}mDFq7LNbMdMBV=5Ud{xPH]CceiX6>yWVF4OOHbO;:lJDnN00n@}L5U;Ir@wDdT*<0?#)i%t0yX3Id0CkJdu+0)ay2F9a_1aYP&rrL*$_(wFQx{6(|+;8G}}'ze}f&a[P@2mmCz'||]!,Gddc#}gqg}6)]6E/>#EHL.fu7ZY$;FtSYyi1=&HsqSpv-(-0UfY?(0U,khAH}/a&g[X;T,06W@cv(S8=Bb%:CJgK22!AKoQN&k{r<OyQx*ak)a.EhNBp=Gu>I<*gQ*EzTAF)'fHSV4qZo9(cR2OcR+T2iaXtO+<dwL|3C.[.e$%qP?TXE}z:yp!b7@8y)n<i_i4EAAZ+:jZQ7m*fWq;/tUwFM;xKL>|%CnsTw1a=E&Z-JD]F>IMBh[TGL)YhCs-=w^/DT)ESyPjd:J=eox;!#8]965Vh8o&d<vIj0'a(Pe_TnNvncxjk-+!5F4,vaZ|p<<z@ZFv,ERz;gMRV%XD+:h4s4;|x&3iONeR4!p]lrdz5h^'2.7Xz4gAs=RA%I8cn_5=aklfw@kVc.53=Q,L_hhH;-W$xNz^=x9q%^+U|V3Fnua@+Q3w=LySP3{tNl7l:=)l548}.hy,$EXZ^HONYeH&m.Ae5_Th6QTEngyPPM4'$]]!PSt5Vh4!CYx-kkqv{8l5^PM0(A1?MZ?Q{b;nfF*3ij+xAf01rUL2_!r3dJY!zMrH$='mP8_3Xg?Ntw5^E$#%7vcaE{^*zBuQfh]/VUNtyBg4Ql;8JfzlA,IRJfsldNEe%z?XoRa^&ee!tSESV6739yJ*tv;-2S7(h8tp7D(HalCwM1Q:pJMl?$@4oN&(#e#x5ZCVZ'Z--&iyTL%)OERaCgzJ.#tBjs@X6%QQ..nGUVO_y9*daN-;<-4>,ZsbyW?AmN!cw{/ej0lF$}HykJ$}M@T4.pGl{ae,.G*/s1~_SqqQqbq1IdE%|jGwRubObz.E$t~O.89T2MIU:.sTlmLJaNcz91wz;,_s,s?$xTT8.BgH6{pQr'dz#-9k0Nh2ad!)Q)0uMw-6*+MrM:~uw;vzuj.7mwT$fXGI)s*;:/&R#SYw]]t+RD+AP>lE|bD-_@EZhF_T2/;FJUpt8r|kR/Og/*cq:qB7],VV[6&V,i2{~%9US}3f,OE%jW-1/^V?ldn-nvM^eGC6jE=mZ7MA#mE.r%f8O8%X8zJ7N$fLEkUh1}T)njYc/D}J8a[QwxXX~,%Tqr~%dlY_j@A!G$kPMV^BVBu)n3?H6ss|WlHV)mKP8K|M-DfN4&D]$wjc:dZoPz=Z.0(/G!me(!~O&RKLX][D[N^G|$>8uzBCqaczhNlTHwH$%M$mtJtCWcZm?<e33l&yP%Tyky$}>izNL(._u!y10L0#(sg.}Gh]erQ(lHpT.>F[SAA=!2]+h*!SZHh3MVM6#'ro2k_35-P#|d(#G<iopgGBqZK=r_1fjP2)0]8$&^l./P0@Jr/<h0z=:8MPh|>LvFVt5--;bHVxgF0O_oSgHhukog=}lV>Pzn@g;+7mc5p/%Hdj[J#lZ|jhOLivqj(gaU$#7Ua}Q-Ms7O8>F-Q$Qemw*1CZjfJn@}YVx2T3SgQ@{U3wdfuq^PM<R=Y5SYF6|r|'k&%-$OxF0vD779YB=HSEDW81L5y?5D:LiY=&q0tAgV'X2LA2B9^Vk]U6/uARa2A5boC&ZTg!_:@;G!iR=gOptCf!0k,>@dS5G$9D,I=o6g:WymQ(4y-^=R%tezl4[iMyAt][f4Q}0t7Ojs5kyZpMrl3P7b9JYT3T:OD6ZV>K3m3EFBl2km~}eL,Nxaw}Gf)O^%<PdiX&TPCnAduywzL_5E<B#'#<yz(%C}|?u>y')Dc6}RQvp}OMj}&%emb}LnWul#V2'R;^qT(eHr2NsZtNBkIWD'j<|e6'doma$4$M?!4:#9zHFxu<0Oq:N1uPg|7'Rd3?JznUr-n[iC0=/hIYRx>vJ*&;:g[ZzM?!ak~)I57{(5:-^&xWqQ|wCNb'f7z!|8<;?dgD14>Np+Nb[txe1_.bV'y]cTEkfzLgU}ynwr[/w{c$qm|P;2JP.I~2jJ8_CeuRWjGsLZg%Q[bE]uIY8T$zuk/AU|L.u4X}-{vaB0Hr5q7|RE-f>-gsDcv@Yq<a$-$<T8'U9(Achor>&.nt;p5se]+O.Fj]J6,VtT*N*ZsTBx_<h5(lnD>Cs[g:g:kA#Ja8RSVJleM+L@USpQ?}so3b|i$}B/0]wLRa_=kF^#6>]CRACIKUrS&P#6~;s5-{B9L&J_8/hCF(62=TyDjv_Nx/w{)?GbBRU<3@G|lNvSWzOQ&$,1UWi$W|?s5FhUQhCpfEv8b,4tXLANw:}}MA}JxxwS)7;Sy4O7:w,;?}P:myZ#$tqy%,-dSg@FImz_vn26SMT9+X[xhK{8M1YVt<~g+Y;zWM+r)!a!U]yjVa4!2qr.<_RGqnqk%DEfI1,Wsn8r,9St#_|a.KTxP:JZ=#7Hun#gec$zCy.N9h=-u1E)}Ju]}|[QoQ/fWMT*Y}yo)H/K#A=x1QYGsJrKz_/J??WOd^gec0y@W^,OQ$FFVM/,%bBx.jprr6a<q@7lHgJ5q4^ND!75sw>dbSfTnA=VKzvap{c@&;TuE[gyh!NdVQGn#tm2vakT-*~D,Sm!4zh!4zh!4zh!4zh!4zh!4zh!4zh!4zh!4zh!4zh!4zh!4zh!4zh!3KB}9:XPolcFvt5!!!#OI)KR;af!L-!!!!!!!!!!!!"})
@@ -2868,6 +2858,189 @@ function Ext.glassEdge(parent, top, base)
 	line.Parent = parent
 	return line, fade
 end
+
+-- Peças em vidro das abas Jogadores, HUD e Temas.
+Ext.sheet = {}
+Ext.run(function()
+	local kit = Ext.sheet
+	local U, px, mid = UDim2.new, UDim2.fromOffset, Vector2.new(.5, .5)
+	local touch = Env.touch
+	function kit.tr(pt, en) return Prefs.lang == "en" and en or pt end
+	function kit.round(r) return make("UICorner", {CornerRadius = r == "full" and UDim.new(.5, 0) or UDim.new(0, r)}) end
+	function kit.box(parent, name, pos, size, color, r)
+		local node = make("Frame", {Name = name, Position = pos, Size = size, BackgroundColor3 = color or C.Surface,
+			BackgroundTransparency = color and 0 or 1, BorderSizePixel = 0}, r and {kit.round(r)} or nil)
+		-- o Liquid Glass troca a transparência das peças escuras; estas já nascem com a certa
+		if color then node:SetAttribute("SillyGlassLayer", true) end
+		node.Parent = parent
+		return node
+	end
+	function kit.label(parent, name, value, pos, size, fontSize, font, color, align)
+		return Ext.fitCaption(text({Name = name, Text = value, Position = pos, Size = size, TextSize = fontSize, Font = font or F.Semi,
+			TextColor3 = color or C.Text, TextXAlignment = align or Enum.TextXAlignment.Left,
+			TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, Parent = parent}), math.min(11, fontSize))
+	end
+	-- Degradê de duas cores sobre um objeto branco.
+	function kit.paint(parent, from, to, angle)
+		return make("UIGradient", {Rotation = angle or 12, Color = ColorSequence.new(from, to), Parent = parent})
+	end
+	-- id: nome do ícone, número (studio_icons) ou {índice} (home_nav_atlas).
+	-- Devolve o espaço do ícone, uma função que troca a cor e a imagem.
+	function kit.icon(parent, id, size, color, alt)
+		local slot = kit.box(parent, "Icon", U(.5, 0, .5, 0), px(size, size))
+		slot.AnchorPoint = mid
+		local art
+		if type(id) == "number" then art = Ext.studioGlyph(slot, id, size, color)
+		elseif type(id) == "table" then art = Ext.homeNavAtlasIcon(slot, id[1], size, color)
+		else art = Ext.icon(slot, id, size, color) end
+		local key = "ImageColor3"
+		if art then art.Size = U(1, 0, 1, 0)
+		else
+			art, key = kit.label(slot, "Fallback", alt or "•", px(0, 0), U(1, 0, 1, 0), size * .77, F.Bold, color, Enum.TextXAlignment.Center), "TextColor3"
+		end
+		return slot, function(value, time) tween(art, time or 0, {[key] = value}, EASE.Quad) end, art
+	end
+	-- Botão sem fundo, com realce ao passar o mouse e ao tocar.
+	function kit.button(parent, name, pos, size, r, fn)
+		local node = make("TextButton", {Name = name, Position = pos, Size = size, Text = "", AutoButtonColor = false,
+			BackgroundColor3 = C.White, BackgroundTransparency = 1, BorderSizePixel = 0, Parent = parent}, {kit.round(r)})
+		local gleam = kit.box(node, "Gleam", px(0, 0), U(1, 0, 1, 0), C.White, r)
+		gleam.BackgroundTransparency = 1
+		local over = false
+		local function show(value, time) tween(gleam, time, {BackgroundTransparency = 1 - value}, EASE.Quad) end
+		if not touch then
+			node.MouseEnter:Connect(function() over = true; show(.05, .14) end)
+			node.MouseLeave:Connect(function() over = false; show(0, .18) end)
+		end
+		node.InputBegan:Connect(function(input) if isPress(input) then show(.12, .07) end end)
+		node.InputEnded:Connect(function(input) if isPress(input) then show(over and .05 or 0, .22) end end)
+		if fn then node.Activated:Connect(fn) end
+		return node
+	end
+	function kit.panel(parent, name, r, veil)
+		local node = kit.box(parent, name, px(0, 0), px(1, 1), C.White, r)
+		node.BackgroundTransparency = 1 - (veil or .05)
+		Ext.glassEdge(node, .17, .05)
+		return node
+	end
+	local service = game:GetService("TextService")
+	function kit.measure(value, size, font)
+		local ok, bounds = pcall(service.GetTextSize, service, value, size, font or F.Bold, Vector2.new(4000, 200))
+		return ok and math.ceil(bounds.X) or math.ceil((utf8.len(value) or #value) * size * .56)
+	end
+	-- Tamanho exato em pixels: as peças soltas na tela não seguem a escala da janela.
+	function kit.exact(node, size)
+		local limit = node:FindFirstChildOfClass("UITextSizeConstraint")
+		limit.MinTextSize, limit.MaxTextSize = math.min(limit.MinTextSize, size), size
+		node.TextSize = size
+		return node
+	end
+	-- Ícone e texto centralizados juntos; stacked põe o ícone em cima.
+	function kit.caption(parent, id, value, fontSize, iconSize, color, tint, alt, exact)
+		local slot, paint = kit.icon(parent, id, iconSize, tint, alt)
+		local title = kit.label(parent, "Caption", value, px(0, 0), U(1, 0, 1, 0), fontSize, F.Bold, color)
+		if exact then kit.exact(title, fontSize) end
+		local cap = {title = title, slot = slot, paint = paint}
+		local wide, stacked
+		local real = title.TextSize -- no celular o texto é criado maior que o pedido
+		local function place()
+			if not wide then return end
+			local size = stacked or iconSize
+			slot.Size = px(size, size)
+			title.AnchorPoint = Vector2.new(stacked and .5 or 0, .5)
+			title.TextXAlignment = stacked and Enum.TextXAlignment.Center or Enum.TextXAlignment.Left
+			if stacked then
+				slot.Position, title.Position, title.Size = U(.5, 0, .38, 0), U(.5, 0, .75, 0), px(wide - 12, real + 8)
+				return
+			end
+			local gap = math.floor(size * .4 + .5)
+			local room = math.max(10, math.min(wide - 14 - size - gap, kit.measure(title.Text, real) + 3))
+			local left = -(size + gap + room) / 2
+			slot.Position = U(.5, left + size / 2, .5, 0)
+			title.Position, title.Size = U(.5, left + size + gap, .5, 0), px(room, real + 8)
+		end
+		function cap.fit(width, iconAbove)
+			wide, stacked = width, iconAbove
+			place()
+		end
+		function cap.set(nextValue, nextColor, nextTint)
+			if nextValue and title.Text ~= nextValue then title.Text = nextValue; place() end
+			if nextColor then tween(title, .2, {TextColor3 = nextColor}, EASE.Quad) end
+			if nextTint then paint(nextTint, .2) end
+		end
+		return cap
+	end
+	-- Chave liga/desliga: trilho claro e, por cima, o degradê do tema.
+	function kit.switch(parent, width)
+		local height = math.floor(width * .56 + .5)
+		local rail = kit.box(parent, "Switch", px(0, 0), px(width, height), C.White, "full")
+		rail.BackgroundTransparency = .86
+		local fill = kit.box(rail, "Fill", px(0, 0), U(1, 0, 1, 0), C.White, "full")
+		fill.BackgroundTransparency = 1
+		kit.paint(fill, C.Salmon, C.Gold, 15)
+		local knob = kit.box(rail, "Knob", px(3, 3), px(height - 6, height - 6), C.Sub, "full")
+		knob.ZIndex = 2
+		local last
+		return rail, function(value, instant)
+			if value == last then return end
+			last = value
+			local time = instant and 0 or .2
+			tween(fill, time, {BackgroundTransparency = value and 0 or 1}, EASE.Quad)
+			tween(knob, time, {Position = px(value and width - height + 3 or 3, 3), BackgroundColor3 = value and C.White or C.Sub}, EASE.Quad)
+		end
+	end
+	-- Muda a força de uma luz do Ext.softLight.
+	function kit.glow(light, alpha, time)
+		if light.node:IsA("ImageLabel") then tween(light.node, time or .25, {ImageTransparency = 1 - alpha}, EASE.Quad) end
+	end
+	-- Silhueta enquanto a foto não chega.
+	function kit.person(photo)
+		local art = kit.box(photo, "Person", px(0, 0), U(1, 0, 1, 0))
+		local tone = C.Coral:Lerp(C.White, .12)
+		kit.box(art, "Head", U(.35, 0, .2, 0), U(.3, 0, .3, 0), tone, "full")
+		kit.box(art, "Body", U(.22, 0, .56, 0), U(.56, 0, .25, 0), tone, "full")
+		local function sync() art.Visible = photo.Image == "" end
+		photo:GetPropertyChangedSignal("Image"):Connect(sync)
+		sync()
+		return art
+	end
+	function kit.place(node, x, y, w, h)
+		node.Position, node.Size = px(x, y), px(w, h)
+	end
+	local pages = {}
+	-- A aba ocupa a página inteira, sem rolagem; layout(w, h) recebe o espaço útil.
+	function kit.page(body, name, layout)
+		for _, child in ipairs(body:GetChildren()) do
+			if child:IsA("UIListLayout") or child:IsA("UIPadding") then child:Destroy() end
+		end
+		body.ScrollBarThickness = 0
+		body.AutomaticCanvasSize = Enum.AutomaticSize.None
+		body.CanvasSize = U(0, 0, 0, 0)
+		body.ScrollingEnabled = false
+		local root = kit.box(body, name, px(18, 4), U(1, -36, 1, -18))
+		local zoom = make("UIScale", {Parent = root})
+		local page = {root = root, scale = 1}
+		local laid
+		function page.fit()
+			local side = G.Side
+			local w = G.WIN_W - (side.mode and side.compact or side.expanded) - 36
+			local h = G.WIN_H - 2 - body.Position.Y.Offset - 4 - (touch and 12 or 14)
+			local key = w .. "/" .. h
+			if key == laid then return end
+			laid = key
+			local scale = math.clamp(math.min(h / 600, w / 840), 1, 1.2)
+			page.scale, zoom.Scale = scale, scale
+			root.Size = U(1 / scale, -36 / scale, 0, h / scale)
+			layout(math.floor(w / scale), math.floor(h / scale))
+		end
+		pages[#pages + 1] = page
+		track(body:GetPropertyChangedSignal("AbsoluteSize"):Connect(page.fit))
+		return page
+	end
+	function Ext.fitSheets()
+		for _, page in ipairs(pages) do page.fit() end
+	end
+end)
 
 local setOpen
 local Splash = {}
@@ -12348,7 +12521,6 @@ function G.navItemWidth(count)
 end
 local function buildPageHeader(page, tab, group, hasFooterSubbar)
 	local grouped = #group.subs > 1
-	local headerAccent = Prefs.theme == "classic" and (tab.accent or C.Salmon) or C.Pink
 	local bodyY = G.SUB_Y
 	if tab.id=="murder" then
 		bodyY=G.murderBodyY
@@ -12356,9 +12528,6 @@ local function buildPageHeader(page, tab, group, hasFooterSubbar)
 		bodyY=G.universalBodyY
 	elseif hasFooterSubbar then
 		bodyY=G.settingsBarY+G.settingsBarH+8
-	end
-	if tab.id=="themes" and Ext.iconId("theme_waves") then
-		make("ImageLabel",{Name="HeaderWash",Image=Ext.iconId("theme_waves"),ImageColor3=headerAccent,BackgroundTransparency=1,Size=UDim2.new(1,0,0,bodyY),Parent=page},{make("UICorner",{CornerRadius=UDim.new(0,27)})})
 	end
 	local motif,motifScale,showMotif=Ext.buildMotif(page,tab)
 	if group.wide then motif.Visible=false end
@@ -12859,6 +13028,7 @@ Ext.run(function()
 		side.arrow.Text = compact and "»" or "«"
 		rows(not compact)
 		if Ext.fitHome then Ext.fitHome() end
+		Ext.fitSheets()
 	end
 	local function glide(pose)
 		if not G.isOpen or G.Boot.active or Prefs.reduceMotion or G.performanceReduceMotion then return end
@@ -12873,6 +13043,7 @@ Ext.run(function()
 		side.moving = true
 		rows(true)
 		if Ext.fitHome then Ext.fitHome() end
+		Ext.fitSheets()
 		G.Content.Size = UDim2.new(0,page,1,-2)
 		G.Content.Position = UDim2.fromOffset(from+page,0)
 		G.Sidebar.Size = UDim2.new(0,from,1,0)
@@ -18014,20 +18185,10 @@ end)
 local Hud, applyHudPrefs, updateHud
 Ext.run(function()
 	local U,px=UDim2.new,UDim2.fromOffset
-	local center=Enum.TextXAlignment.Center
 	local function tr(pt,en) return Prefs.lang=="en" and en or pt end
 	local A=TABS[G.TI.hud].accent
 	local function finite(x) return type(x)=="number" and x==x and math.abs(x)<math.huge end
-	local function box(p,name,pos,size,color,r)
-		return make("Frame",{Name=name,Position=pos,Size=size,BackgroundColor3=color or C.Surface,
-			BorderSizePixel=0,BackgroundTransparency=color and 0 or 1,Parent=p},r and {corner(r)} or nil)
-	end
-	local function label(p,name,s,pos,size,sz,font,color,align)
-		local node=text({Name=name,Position=pos,Size=size,Text=s,TextSize=sz,Font=font,TextColor3=color,
-			TextXAlignment=align or Enum.TextXAlignment.Left,TextWrapped=false,Parent=p})
-		Ext.fitCaption(node,10)
-		return node
-	end
+	local box=Ext.sheet.box
 	function Ext.studioScrub(hit,page,previewValue,commit,abort)
 		local cancel
 		local function stop(save)
@@ -18066,18 +18227,13 @@ Ext.run(function()
 	Prefs.hudOutline=Prefs.hudOutline~=false
 	local function opacity(v) return finite(v) and math.clamp(math.floor(v+.5),0,100) or 90 end
 	Prefs.hudOpacity=opacity(Prefs.hudOpacity)
-	local function glyph(parent,slot,sz,color,fallback)
-		local image=Ext.studioGlyph(parent,({clock=3,refresh=8,check=9})[slot] or slot,sz,color)
-		if image then return image,"ImageColor3" end
-		return label(parent,"Fallback",fallback,px(0,0),U(1,0,1,0),math.floor(sz*.74),F.Bold,color,center),"TextColor3"
-	end
 	G.OVERLAYS={
-		{id="fps",title="FPS",desc=tr("Fluidez do jogo","Game smoothness"),slot=0,symbol="F",width=92},
-		{id="ping",title="Ping",desc=tr("Tempo de resposta","Response time"),slot=1,symbol="P",width=100},
-		{id="players",title=tr("Jogadores","Players"),desc=tr("Pessoas na sala","In this server"),slot=2,symbol="#",width=101},
-		{id="clock",title=tr("Relógio","Clock"),desc=tr("Hora local","Local time"),slot=3,symbol="◷",width=83},
-		{id="cpu",title="CPU",desc=tr("Processador · ms/quadro","Processor · ms/frame"),slot=4,symbol="C",width=126},
-		{id="gpu",title="GPU",desc=tr("Gráficos · ms/quadro","Graphics · ms/frame"),slot=5,symbol="G",width=126},
+		{id="fps",title="FPS",desc=tr("Fluidez do jogo","Game smoothness"),slot=0,symbol="F",width=89},
+		{id="ping",title="Ping",desc=tr("Tempo de resposta","Response time"),slot=1,symbol="P",width=81},
+		{id="players",title=tr("Jogadores","Players"),desc=tr("Pessoas na sala","In this server"),slot=2,symbol="#",width=84},
+		{id="clock",title=tr("Relógio","Clock"),desc=tr("Hora local","Local time"),slot=3,symbol="◷",width=74},
+		{id="cpu",title="CPU",desc=tr("Processador · ms/quadro","Processor · ms/frame"),slot=4,symbol="C",width=110},
+		{id="gpu",title="GPU",desc=tr("Gráficos · ms/quadro","Graphics · ms/frame"),slot=5,symbol="G",width=112},
 	}
 	local metrics=G.OVERLAYS
 	local on={fps=true,ping=true,players=false,clock=false,cpu=false,gpu=false}
@@ -18137,31 +18293,49 @@ Ext.run(function()
 	local function editing()
 		return preview~=nil and Gui.Enabled and G.isOpen and G.CurrentTab==G.TI.hud and editor.Parent~=nil
 	end
+	local kit=Ext.sheet
+	local ROW,BAR=27,36
+	local iconRest=C.Coral
+	-- O mesmo painel aparece na tela do jogo e na prévia da aba.
 	local function buildPanel(host,isPreview)
 		local root=box(host,isPreview and "Sample" or "Hud",px(0,0),px(1,1))
 		root.Visible=false
 		root.ZIndex=2
-		local plate=box(root,"Plate",px(0,0),px(1,1),C.Bg:Lerp(C.Surface,.25),10)
+		local body=box(root,"Body",px(0,0),px(1,1))
+		local shadow=G.glow(body,16,"wide",C.Black,.45,0,3,1,"Shadow")
+		local plate=box(body,"Plate",px(0,0),U(1,0,1,0),C.White)
+		plate.ZIndex=2
 		plate:SetAttribute("PerformanceReadable",true)
-		plate.BackgroundTransparency=1-Prefs.hudOpacity/100
-		local border=stroke(A:Lerp(C.White,.26),2,.12)
-		border.Enabled=Prefs.hudOutline
+		local shape=make("UICorner",{CornerRadius=UDim.new(0,BAR/2),Parent=plate})
+		make("UIGradient",{Rotation=20,Color=ColorSequence.new({CSK(0,C.Surface2:Lerp(C.Salmon,.10)),CSK(.5,C.Surface:Lerp(C.Bg,.35)),CSK(1,C.Bg)}),Parent=plate})
+		local light=Ext.softLight(plate,{r=16,cx=12,cy=0,rx=90,ry=46,h=BAR,color=C.Salmon,alpha=.2})
+		local border=stroke(C.White,1.4,.2)
+		kit.paint(border,C.Salmon,C.Gold,15)
 		border.Parent=plate
-		local panel={root=root,plate=plate,border=border,scale=make("UIScale",{Parent=plate}),cells={},preview=isPreview}
-		return panel
+		local edge=Ext.glassEdge(plate,.22,.05)
+		return {root=root,body=body,plate=plate,shadow=shadow,shape=shape,light=light,border=border,edge=edge,
+			scale=make("UIScale",{Parent=body}),cells={},preview=isPreview}
 	end
 	local live=buildPanel(Gui,false)
 	Hud=live.root
 	local function cell(panel,m)
 		local item=panel.cells[m.id]
 		if item then return item end
-		local frame=box(panel.plate,m.id,px(0,0),px(m.width,30))
-		local sep=box(frame,"Line",px(0,6),px(1,18),C.Stroke:Lerp(C.Sub,.24))
-		local reading=label(frame,"Value","—",px(35,0),px(m.width-41,30),14,F.Bold,C.Text,Enum.TextXAlignment.Left)
-		local icon=box(frame,"Symbol",px(9,5),px(20,20))
-		local symbol,key=glyph(icon,m.slot,19,A,m.symbol)
-		item={frame=frame,sep=sep,reading=reading,symbol=symbol,alphaKey=key=="ImageColor3" and "ImageTransparency" or "TextTransparency"}
+		local frame=box(panel.plate,m.id,px(0,0),px(m.width,ROW))
+		local sep=box(frame,"Line",U(0,0,.5,-8),px(1,16),C.White)
+		local reading=text({Name="Value",Text="—",RichText=true,Font=F.Heavy,TextColor3=C.Text,TextWrapped=false,
+			TextYAlignment=Enum.TextYAlignment.Center,Position=px(27,0),Size=U(1,-27,1,0),Parent=frame})
+		reading.TextSize=14.5 -- tamanho exato: o HUD já tem a escala P, M ou G
+		local slot,_,symbol=kit.icon(frame,m.slot,16,iconRest,m.symbol)
+		slot.Position=U(0,15,.5,0)
+		local image=symbol:IsA("ImageLabel")
+		item={frame=frame,sep=sep,reading=reading,symbol=symbol,colorKey=image and "ImageColor3" or "TextColor3",
+			alphaKey=image and "ImageTransparency" or "TextTransparency"}
 		panel.cells[m.id]=item
+		if values[m.id] then
+			reading.Text=values[m.id]
+			symbol[item.colorKey]=colors[m.id]
+		end
 		return item
 	end
 	local function proportion(v,min,range)
@@ -18175,23 +18349,30 @@ Ext.run(function()
 	end
 	local function panelAlpha(panel,ratio)
 		panel.plate.BackgroundTransparency=1-ratio
+		if panel.shadow then panel.shadow.ImageTransparency=1-.45*ratio end
+		if panel.light.node:IsA("ImageLabel") then panel.light.node.ImageTransparency=1-.2*ratio
+		else panel.light.node.Visible=ratio>.5 end
 		panel.border.Enabled=Prefs.hudOutline and ratio>0
-		panel.border.Transparency=1-.88*ratio
+		panel.border.Transparency=1-.8*ratio
+		panel.edge.Enabled=not Prefs.hudOutline and ratio>0
+		panel.edge.Transparency=1-ratio
 		for _,item in pairs(panel.cells) do
 			item.reading.TextTransparency=1-ratio
 			item.symbol[item.alphaKey]=1-ratio
-			item.sep.BackgroundTransparency=1-ratio
+			item.sep.BackgroundTransparency=1-.14*ratio
 		end
 		if not panel.preview then panel.root.Active=ratio>0 and not Prefs.hudLocked end
 	end
 	local function arrange(panel,width,height)
 		local sample=panel.preview
-		local left=sample and 14 or 8
-		local top=sample and 14 or math.min(G.TopInset+4,math.floor(height*.24))
+		local left=sample and (Env.touch and 16 or 20) or 8
+		local top=sample and left or math.min(G.TopInset+4,math.floor(height*.24))
 		local maxW,maxH=math.max(1,width-left*2),math.max(1,height-top-left)
 		local scale=scales[Prefs.hudSize] or 1
-		if sample then scale*=1.18 end
-		local limit=maxW/scale
+		if sample then scale*=Env.touch and 1.17 or 1.25
+		else panel.limit=maxW/scale end
+		-- a prévia quebra as linhas igual à tela e só encolhe para caber
+		local limit=live.limit
 		local bar=Prefs.hudLayout==2
 		local cursor,row,w=0,0,0
 		for _,m in ipairs(metrics) do
@@ -18202,19 +18383,28 @@ Ext.run(function()
 					cursor=0
 					row+=1
 				end
-				entry.frame.Position=px(5+cursor,5+row*30)
+				entry.x,entry.row=cursor,row
 				entry.frame.Visible=true
 				entry.sep.Visible=cursor>0
 				cursor+=m.width
 				w=math.max(w,cursor)
 			elseif entry then entry.frame.Visible=false end
 		end
-		local h=10+(row+1)*30
+		local pill=bar and row==0
+		local pad=pill and (BAR-ROW)/2 or 6
+		for _,m in ipairs(metrics) do
+			local entry=on[m.id] and panel.cells[m.id]
+			if entry then entry.frame.Position=px(5+entry.x,pad+entry.row*ROW) end
+		end
+		local h=pad*2+(row+1)*ROW
 		w+=10
-		scale=math.min(scale,maxW/w,maxH/h)
+		local room=sample and .86 or 1 -- na prévia sobra espaço para arrastar
+		scale=math.min(scale,maxW*room/w,maxH*room/h)
 		local rw,rh=math.ceil(w*scale),math.ceil(h*scale)
 		panel.scale.Scale=scale
-		panel.plate.Size=px(w,h)
+		panel.body.Size=px(w,h)
+		panel.shape.CornerRadius=UDim.new(0,pill and BAR/2 or 15)
+		panel.light.move(12,0,w*.55,h*1.3,h)
 		panel.root.Size=px(rw,rh)
 		panel.left,panel.top=left,top
 		panel.dx,panel.dy=math.max(0,maxW-rw),math.max(0,maxH-rh)
@@ -18226,13 +18416,10 @@ Ext.run(function()
 		end
 		place(panel)
 	end
+	local stageW,stageH,pageScale=0,0,1
 	local function previewLayout()
-		if not preview or not editor.Parent then return end
-		local zoom=math.max(.01,G.FitScale.Scale)
-		local s=preview.root.Parent.AbsoluteSize
-		if s.X/zoom>=64 and s.Y/zoom>=64 then
-			arrange(preview,math.floor(s.X/zoom+.5),math.floor(s.Y/zoom+.5))
-		end
+		if not preview or not editor.Parent or not live.limit then return end
+		if stageW>=64 and stageH>=64 then arrange(preview,stageW,stageH) end
 	end
 	function G.hudResize()
 		if stopDrag then stopDrag() end
@@ -18276,7 +18463,7 @@ Ext.run(function()
 				local delta=e.Position-initial
 				if not moved and delta.Magnitude<5 then return end
 				moved=true
-				local zoom=panel.preview and math.max(.01,G.FitScale.Scale) or 1
+				local zoom=panel.preview and math.max(.01,G.FitScale.Scale*pageScale) or 1
 				x=axis(origin.X.Offset+delta.X/zoom,panel.left,panel.dx,x)
 				y=axis(origin.Y.Offset+delta.Y/zoom,panel.top,panel.dy,y)
 				place(live)
@@ -18295,7 +18482,12 @@ Ext.run(function()
 		if not target then return end
 		local t=target.reading
 		if t.Text~=value then t.Text=value end
-		if t.TextColor3~=color then t.TextColor3=color end
+		if target.symbol[target.colorKey]~=color then target.symbol[target.colorKey]=color end
+	end
+	local small=string.format('<font size="11" color="rgb(%d,%d,%d)">',math.floor(C.Sub.R*255+.5),math.floor(C.Sub.G*255+.5),math.floor(C.Sub.B*255+.5))
+	-- rótulo e unidade pequenos, número em destaque
+	local function reading(number,unit,tag)
+		return (tag and small..tag.."</font> " or "")..number..(unit and " "..small..unit.."</font>" or "")
 	end
 	local function readCPU() return Stats.RenderCPUFrameTime end
 	local function readGPU() return Stats.RenderGPUFrameTime end
@@ -18305,26 +18497,26 @@ Ext.run(function()
 		if id=="fps" then
 			if G.performanceFPSAt and now-G.performanceFPSAt<2 and finite(G.fpsValue) then
 				local n=math.floor(G.fpsValue+.5)
-				return n.." FPS",fpsColor(n)
+				return reading(n,"FPS"),fpsColor(n)
 			end
 		elseif id=="ping" then
 			local p=getPing()
 			if finite(p) and p>0 and now-G.pingSampleAt<3 then
-				return math.floor(p+.5).." ms",p<=80 and STATUS_COLORS.Good or p<=150 and STATUS_COLORS.Mid or STATUS_COLORS.Bad
+				return reading(math.floor(p+.5),"ms"),p<=80 and STATUS_COLORS.Good or p<=150 and STATUS_COLORS.Mid or STATUS_COLORS.Bad
 			end
 		elseif id=="players" then
-			return #Players:GetPlayers().."/"..Players.MaxPlayers,C.Text
+			return reading(#Players:GetPlayers(),"/ "..Players.MaxPlayers),iconRest
 		elseif id=="clock" then
 			if now<nextClock and values.clock then return values.clock,colors.clock end
 			nextClock=now+1
 			local ok,v=pcall(readTime)
-			if ok and type(v)=="string" then return v,C.Text end
+			if ok and type(v)=="string" then return v,iconRest end
 		else
 			local ok,v=pcall(id=="cpu" and readCPU or readGPU)
 			local ms=ok and finite(v) and v*1000
-			if finite(ms) and ms>=0 then return string.format("%s %.1f ms",string.upper(id),ms),C.Text end
+			if finite(ms) and ms>=0 then return reading(string.format("%.1f",ms),"ms",string.upper(id)),iconRest end
 		end
-		return (id=="cpu" or id=="gpu") and string.upper(id).." —" or "—",C.Sub
+		return (id=="cpu" or id=="gpu") and reading("—",nil,string.upper(id)) or "—",C.Sub
 	end
 	updateHud=function()
 		if Destroyed or not Gui.Enabled then return end
@@ -18357,72 +18549,181 @@ Ext.run(function()
 	G.onFirstVisit("hud",function()
 		local body=G.Bodies[G.TI.hud]
 		local touch=Env.touch
-		local height=touch and 397 or 518
-		local root=box(body,"HudEditor",px(0,0),U(1,0,0,height))
-		local left=box(root,"PreviewColumn",px(0,0),U(.49,-10,1,0))
-		local right=box(root,"DisplayColumn",U(.49,10,0,0),U(.51,-10,1,0))
-		local function button(parent,name,pos,size,color,r)
-			return make("TextButton",{Name=name,Position=pos,Size=size,Text="",AutoButtonColor=false,
-				BackgroundColor3=color or C.Surface,BorderSizePixel=0,BackgroundTransparency=color and 0 or 1,Parent=parent},{corner(r or 9)})
-		end
+		local mid=Vector2.new(.5,.5)
+		local label=kit.label
+		local RADIUS=touch and 20 or 22
+		local layout
+		local page=kit.page(body,"HudEditor",function(w,h) layout(w,h) end)
+		local root=page.root
 		local first=true
 		local function change(node,props)
-			tween(node,(first or Env.lite) and 0 or .16,props)
+			tween(node,(first or Env.lite) and 0 or .16,props,EASE.Quad)
 		end
-		local function toggle(p,name,title,pos,size)
-			local btn=button(p,name,pos,size)
-			local w,h=touch and 50 or 44,touch and 28 or 24
-			local inset=name=="Lock" and 24 or 0
-			if inset>0 then glyph(box(btn,"Padlock",U(0,0,.5,-10),px(19,20)),7,18,C.Sub,"•") end
-			label(btn,"Caption",title,px(inset,0),U(1,-w-8-inset,1,0),14,F.Semi,C.Text,
-				name=="Master" and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left)
-			local rail=box(btn,"Switch",U(1,-w,.5,-h/2),px(w,h),C.Off,"full")
-			local thumb=box(rail,"Knob",px(3,3),px(h-6,h-6),C.Text,"full")
+
+		-- O que mostrar
+		local list=kit.panel(root,"MetricList",RADIUS)
+		local listLight=Ext.softLight(list,{r=RADIUS,cx=40,cy=10,rx=300,ry=250,h=540,color=C.Salmon,alpha=.13})
+		local headH=touch and 48 or 62
+		label(list,"Heading",touch and tr("Mostrar HUD","Show HUD") or tr("O que mostrar","On screen"),
+			px(20,0),U(touch and 1 or .55,touch and -90 or -20,0,headH),touch and 20 or 21,F.Heavy)
+		local switchW=touch and 52 or 46
+		if not touch then
+			label(list,"SwitchLabel",tr("Mostrar HUD","Show HUD"),U(.5,0,0,0),U(.5,-switchW-28,0,headH),13.5,F.Bold,C.Sub,Enum.TextXAlignment.Right)
+		end
+		local masterRail,setMaster=kit.switch(list,switchW)
+		masterRail.AnchorPoint,masterRail.Position=Vector2.new(1,.5),px(0,headH/2)
+		local master=kit.button(list,"Master",U(1,-(touch and 90 or 176),0,5),px(touch and 84 or 170,headH-10),14)
+		local pad,rowGap=touch and 10 or 11,touch and 4 or 6
+		local tiles={}
+		for i,m in ipairs(metrics) do
+			local r=touch and 15 or 16
+			local b=kit.button(list,m.id,px(0,0),px(1,1),r)
+			kit.paint(b,C.Salmon,C.Gold,8)
+			local light=Ext.softLight(b,{r=r,cx=30,cy=30,rx=140,ry=60,h=60,color=C.Salmon,alpha=0})
+			local edge=Ext.glassEdge(b,.28,.08)
+			local slot,paintIcon=kit.icon(b,m.slot,touch and 26 or 29,C.Dim,m.symbol)
+			slot.Position=U(0,touch and 26 or 34,.5,0)
+			local tx,checkSize,inset=touch and 50 or 66,touch and 22 or 23,touch and 10 or 14
+			local textW=-(tx+checkSize+inset+4)
+			local title=label(b,"Title",m.title,U(0,tx,.5,touch and -23 or -23),U(1,textW,0,24),touch and 14 or 16.5,F.Bold,C.Text)
+			local desc=label(b,"Description",m.desc,U(0,tx,.5,touch and 0 or 2),U(1,textW,0,20),touch and 12 or 13,F.Semi,C.Sub)
+			local check=box(b,"Check",U(1,-inset,.5,0),px(checkSize,checkSize),C.White,"full")
+			check.AnchorPoint=Vector2.new(1,.5)
+			kit.paint(check,C.Salmon,C.Gold,45)
+			local ring=stroke(C.Dim,1.3,.3)
+			ring.Parent=check
+			local tick=kit.icon(check,9,checkSize*.62,C.Ink,"✓")
 			local last
-			return btn,function(value)
-				if last==value then return end
-				last=value
-				change(rail,{BackgroundColor3=value and A or C.Off})
-				change(thumb,{Position=px(value and w-h+3 or 3,3),BackgroundColor3=value and C.Ink or C.Text})
-			end
+			tiles[i]={node=b,light=light,paint=function()
+				local selected=on[m.id]
+				if selected==last then return end
+				last=selected
+				change(b,{BackgroundTransparency=selected and .80 or .972})
+				change(edge,{Transparency=selected and 0 or 1})
+				kit.glow(light,selected and .20 or 0,first and 0 or .16)
+				paintIcon(selected and C.Salmon or C.Dim,first and 0 or .16)
+				change(title,{TextColor3=selected and C.Text or C.Sub:Lerp(C.Text,.3)})
+				change(desc,{TextColor3=selected and C.Sub or C.Dim})
+				change(check,{BackgroundTransparency=selected and 0 or 1})
+				ring.Enabled=not selected
+				tick.Visible=selected
+			end}
+			b.Activated:Connect(function()
+				if on[m.id] and count()==1 then
+					toast(tr("Use Mostrar HUD para ocultar o painel","Use Show HUD to hide the panel"),A)
+					return
+				end
+				on[m.id]=not on[m.id]
+				changed()
+			end)
 		end
-		local head=touch and 44 or 42
-		label(left,"Heading",tr("Prévia","Preview"),px(1,0),U(1,-130,0,head-4),19,F.Bold,C.Text)
-		local reset=button(left,"ResetPosition",U(1,-128,0,0),px(128,head-3))
-		glyph(box(reset,"Undo",px(15,0),U(0,19,1,0)),"refresh",18,C.Sub,"↻")
-		local resetText=label(reset,"Caption",tr("Redefinir","Reset"),px(39,0),U(1,-43,1,0),14,F.Semi,C.Sub,center)
-		local pictureY=head+4
-		local footer=touch and 40 or 45
-		local lockH=touch and 88 or 96
-		local areaH=height-pictureY-lockH
-		local card=box(left,"Landscape",px(0,pictureY),U(1,0,0,areaH),C.Surface,13)
-		stroke(C.Stroke,1,.1).Parent=card
+
+		-- Prévia
+		local headR,footH=touch and 38 or 38,touch and 32 or 36
+		local previewTitle=label(root,"PreviewTitle",tr("Prévia","Preview"),px(0,0),px(160,headR-6),touch and 19 or 18.5,F.Heavy)
+		local reset=kit.button(root,"ResetPosition",px(0,0),px(1,1),12)
+		local resetCap=kit.caption(reset,8,tr("Redefinir","Reset"),13.5,17,C.Sub,C.Sub,"↻")
+		local resetW=kit.measure(resetCap.title.Text,resetCap.title.TextSize)+50
+		resetCap.fit(resetW)
+		local footer=C.Surface:Lerp(C.White,.025)
+		local card=box(root,"Landscape",px(0,0),px(1,1),footer,RADIUS)
+		Ext.glassEdge(card,.34,.06)
 		local wallpaper=Ext.iconId("hud_twilight_v1")
 		local picture=make("ImageLabel",{Name="Twilight",Image=wallpaper or "",BackgroundColor3=wallpaper and C.Bg or A,
-			ImageColor3=C.White:Lerp(A,Prefs.theme=="classic" and .12 or .31),ScaleType=Enum.ScaleType.Crop,
-			Size=U(1,0,0,areaH-footer+14),BorderSizePixel=0,Parent=card},{corner(13)})
+			ImageColor3=C.White:Lerp(A,Prefs.theme=="classic" and .12 or .31),ScaleType=Enum.ScaleType.Stretch,
+			Size=px(1,1),BorderSizePixel=0,Parent=card},{kit.round(RADIUS)})
 		if not wallpaper then
 			make("UIGradient",{Rotation=72,Color=ColorSequence.new(C.Surface2,C.Sub),Parent=picture})
 		end
-		box(card,"FooterEdge",U(0,0,1,-footer),U(1,0,0,16),C.Surface)
-		local hint=label(card,"Hint","",U(0,12,1,-footer),U(1,-24,0,footer),13,F.Reg,C.Sub,center)
-		local stage=box(card,"Canvas",px(0,0),U(1,0,0,areaH-footer))
-		local rowH=touch and 44 or 48
-		local lock,setLock=toggle(left,"Lock",tr("Fixar posição","Lock position"),U(0,0,1,-lockH),U(.5,-10,0,rowH))
-		local outline,setOutline=toggle(left,"Outline",tr("Contorno","Outline"),U(.5,10,1,-lockH),U(.5,-10,0,rowH))
-		local alphaRow=box(left,"Background",U(0,0,1,-lockH+rowH),U(1,0,0,lockH-rowH))
-		label(alphaRow,"Label",tr("Opacidade do HUD","HUD opacity"),px(0,0),U(.42,0,1,0),13,F.Semi,C.Sub)
-		local level=label(alphaRow,"Percent","",U(1,-48,0,0),U(0,48,1,0),14,F.Bold,C.Text,Enum.TextXAlignment.Right)
-		local hit=button(alphaRow,"Opacity",U(.43,4,0,0),U(.57,-62,1,0))
-		box(hit,"Track",U(0,0,.5,-3),U(1,0,0,6),C.Off,"full")
-		local fill=box(hit,"Fill",U(0,0,.5,-3),U(1,0,0,6),A,"full")
-		local knob=box(hit,"Thumb",px(0,0),px(16,16),C.White,"full")
-		knob.AnchorPoint=Vector2.new(.5,.5)
+		-- escondem a parte de baixo da imagem; os cantos do rodapé são os do próprio cartão
+		box(card,"FooterTop",U(0,0,1,-footH),U(1,0,0,footH-RADIUS),footer)
+		box(card,"FooterMiddle",U(0,4,1,-footH),U(1,-8,0,RADIUS+2),footer)
+		local base=box(card,"Footer",U(0,0,1,-footH),U(1,0,0,footH))
+		local hint=label(base,"Hint","",px(12,0),U(1,-24,1,0),13,F.Semi,C.Sub,Enum.TextXAlignment.Center)
+		local stage=box(card,"Canvas",px(0,0),px(1,1))
+		stage.ZIndex=3
+
+		-- Aparência
+		local lookTitle=label(root,"Appearance",tr("Aparência","Appearance"),px(0,0),px(200,28),18.5,F.Heavy)
+		lookTitle.Visible=not touch
+		local function panel(name,color,alpha)
+			local r=touch and 17 or 18
+			local node=kit.panel(root,name,r)
+			return node,Ext.softLight(node,{r=r,cx=28,cy=36,rx=150,ry=80,h=72,color=color,alpha=alpha})
+		end
+		local edgeX=touch and 15 or 18
+		local function segments(name,title,labels,key,glyphs)
+			local function map(i) return key=="hudLayout" and 3-i or i end
+			local node,light=panel(name,C.Salmon,.16)
+			local caption=label(node,"Caption",title,px(edgeX,0),px(60,1),touch and 13 or 15.5,F.Bold)
+			local titleW=kit.measure(title,caption.TextSize)+4
+			local railX=edgeX+titleW+(touch and 9 or 14)
+			local railH=44
+			local rail=box(node,"Options",U(0,railX,.5,-railH/2),px(1,railH),C.Black,"full")
+			rail.BackgroundTransparency=.68
+			Ext.glassEdge(rail,.06,.14)
+			caption.Position,caption.Size=U(0,edgeX,.5,-13),px(titleW,26)
+			local lane=box(rail,"Inset",px(3,3),U(1,-6,1,-6))
+			local width=1/#labels
+			local pick=box(lane,"Selected",px(0,0),U(width,0,1,0),C.White,"full")
+			kit.paint(pick,C.Salmon,C.Peach,15)
+			local paints={}
+			for i,s in ipairs(labels) do
+				local b=kit.button(lane,"Choice"..i,U((i-1)*width,0,0,0),U(width,0,1,0),19)
+				b.ZIndex=2
+				local t=label(b,"Text",s,px(2,0),U(1,-4,1,0),touch and 12.5 or 14,F.Bold,C.Sub,Enum.TextXAlignment.Center)
+				local bits={}
+				if glyphs and not touch then
+					-- três pontos (barra) ou três linhas (lista) ao lado do nome
+					local wide=kit.measure(s,14)
+					t.Position,t.Size=U(.5,-(wide+23)/2+23,0,0),U(0,wide+4,1,0)
+					t.TextXAlignment=Enum.TextXAlignment.Left
+					for z=0,2 do
+						bits[z+1]=i==1 and box(b,"Bit",U(.5,-(wide+23)/2+5.6*z,.5,-2),px(4,4),C.Sub,1)
+							or box(b,"Bit",U(.5,-(wide+23)/2+2,.5,-7+5*z),px(12,3),C.Sub,1)
+					end
+				end
+				paints[i]=function(selected)
+					change(t,{TextColor3=selected and C.Ink or C.Sub})
+					for _,bit in ipairs(bits) do change(bit,{BackgroundColor3=selected and C.Ink or C.Sub}) end
+				end
+				b.Activated:Connect(function()
+					if Prefs[key]==map(i) then return end
+					Prefs[key]=map(i)
+					changed()
+				end)
+			end
+			local last
+			return {node=node,light=light,fit=function(w) rail.Size=px(w-railX-(touch and 8 or 12),railH) end,paint=function()
+				local index=map(Prefs[key])
+				if index==last then return end
+				last=index
+				change(pick,{Position=U((index-1)*width,0,0,0)})
+				for i,draw in ipairs(paints) do draw(i==index) end
+			end}
+		end
+		local format=segments("Layout",tr("Formato","Layout"),{tr("Barra","Bar"),tr("Lista","List")},"hudLayout",true)
+		local size=segments("Size",tr("Tamanho","Size"),{tr("P","S"),"M",tr("G","L")},"hudSize")
+
+		local alphaNode,alphaLight=panel("Background",C.Peach,.16)
+		local alphaTitle=label(alphaNode,"Label",tr("Opacidade do HUD","HUD opacity"),U(0,edgeX,touch and .5 or 0,touch and -13 or 12),px(60,26),touch and 13 or 15,F.Bold)
+		local alphaTitleW=kit.measure(alphaTitle.Text,alphaTitle.TextSize)+4
+		alphaTitle.Size=px(alphaTitleW,26)
+		local level=label(alphaNode,"Percent","",U(1,-edgeX-60,touch and .5 or 0,touch and -13 or 12),px(60,26),touch and 13 or 15,F.Bold,C.Text,Enum.TextXAlignment.Right)
+		local barX,barRight=touch and edgeX+alphaTitleW+18 or edgeX+4,touch and edgeX+68 or edgeX+4
+		local hit=make("TextButton",{Name="Opacity",Text="",AutoButtonColor=false,BackgroundTransparency=1,
+			Position=U(0,barX,touch and 0 or .5,touch and 0 or -4),Size=U(1,-barX-barRight,touch and 1 or .5,touch and 0 or 4),Parent=alphaNode})
+		local trackY=touch and 0 or -3
+		box(hit,"Track",U(0,0,.5,trackY-4),U(1,0,0,8),C.White,"full").BackgroundTransparency=.87
+		local fill=box(hit,"Fill",U(0,0,.5,trackY-4),U(1,0,0,8),C.White,"full")
+		kit.paint(fill,C.Salmon,C.Gold,0)
+		local knob=box(hit,"Thumb",px(0,0),px(touch and 20 or 18,touch and 20 or 18),C.White,"full")
+		knob.AnchorPoint=mid
 		local function alpha(v)
 			local ratio=v/100
 			level.Text=v.."%"
-			fill.Size=U(ratio,0,0,6)
-			knob.Position=U(ratio,0,.5,0)
+			fill.Size=U(ratio,0,0,8)
+			knob.Position=U(ratio,0,.5,trackY)
 			live.root.Visible=Prefs.hudVisible==true and ratio>0
 			panelAlpha(live,ratio)
 			if preview then panelAlpha(preview,ratio) end
@@ -18433,98 +18734,41 @@ Ext.run(function()
 			if G.syncMonitor then G.syncMonitor() end
 			if scheduleSave then scheduleSave() end
 		end,function() alpha(Prefs.hudOpacity) end)
-		outline.Activated:Connect(function() Prefs.hudOutline=not Prefs.hudOutline changed() end)
-		local master,setMaster=toggle(right,"Master",tr("Mostrar HUD","Show HUD"),U(1,-168,0,0),px(168,head-3))
-		label(right,"Heading",tr("O que mostrar","Show on screen"),px(0,0),U(1,-170,0,head-4),19,F.Bold,C.Text)
-		local tileH=touch and 67 or 96
-		local gap=touch and 7 or 10
-		local tiles={}
-		for i,m in ipairs(metrics) do
-			local j=i-1
-			local pos=U((j%2)*.5,(j%2)*5,0,pictureY+math.floor(j/2)*(tileH+gap))
-			local b=button(right,m.id,pos,U(.5,-5,0,tileH),C.Surface,11)
-			local outline=stroke(C.Stroke,1,.12)
-			outline.Parent=b
-			local mark=box(b,"Check",U(1,-31,0,11),px(19,19),A,"full")
-			local ring=stroke(C.Dim,1.3,.1)
-			ring.Parent=mark
-			local tick=glyph(mark,"check",14,C.Ink,"✓")
-			local icon,key=glyph(box(b,"Metric",px(12,touch and 9 or 10),px(24,24)),m.slot,24,C.Sub,m.symbol)
-			label(b,"Title",m.title,touch and px(43,6) or px(14,38),touch and U(1,-77,0,27) or U(1,-25,0,25),
-				touch and 14 or 17,F.Bold,C.Text)
-			label(b,"Description",m.desc,px(13,touch and 34 or 64),U(1,-23,0,22),touch and 12 or 13,F.Reg,C.Sub)
-			local hovered,last=false,nil
-			local function paint(force)
-				local selected=on[m.id]
-				if not force and selected==last then return end
-				last=selected
-				change(b,{BackgroundColor3=C.Surface:Lerp(A,(selected and .135 or 0)+(hovered and .05 or 0))})
-				change(outline,{Color=selected and A or hovered and C.Dim or C.Stroke,Thickness=selected and 1.6 or 1})
-				change(icon,{[key]=selected and A or C.Sub})
-				change(mark,{BackgroundTransparency=selected and 0 or 1})
-				ring.Transparency=selected and 1 or .12
-				tick.Visible=selected
-			end
-			tiles[i]=paint
-			if not touch then
-				b.MouseEnter:Connect(function() hovered=true paint(true) end)
-				b.MouseLeave:Connect(function() hovered=false paint(true) end)
-			end
-			b.Activated:Connect(function()
-				if on[m.id] and count()==1 then
-					toast(tr("Use Mostrar HUD para ocultar o painel","Use Show HUD to hide the panel"),A)
-					return
-				end
-				on[m.id]=not on[m.id]
-				changed()
-			end)
-		end
-		local base=pictureY+3*tileH+2*gap+(touch and 6 or 17)
-		local titleH=touch and 26 or 34
-		label(right,"Appearance",tr("Aparência","Appearance"),px(0,base),U(1,0,0,titleH),18,F.Bold,C.Text)
-		local function segments(name,title,labels,y,key)
-			local function map(i) return key=="hudLayout" and 3-i or i end
-			local h=touch and 44 or 43
-			local gutter=touch and 108 or 114
-			label(right,name,title,px(0,y),px(gutter-8,h),15,F.Semi,C.Sub)
-			local rail=box(right,name.."Options",px(gutter,y),U(1,-gutter,0,h),C.Surface,10)
-			stroke(C.Stroke,1,.15).Parent=rail
-			local lane=box(rail,"Inset",px(4,4),U(1,-8,1,-8))
-			local width=1/#labels
-			local selected=box(lane,"Selected",px(0,0),U(width,0,1,0),A,7)
-			local titles={}
-			for i,s in ipairs(labels) do
-				local b=button(lane,"Choice"..i,U((i-1)*width,0,0,0),U(width,0,1,0))
-				titles[i]=label(b,"Text",s,px(2,0),U(1,-4,1,0),14,F.Bold,C.Sub,center)
-				b.Activated:Connect(function()
-					if Prefs[key]==map(i) then return end
-					Prefs[key]=map(i)
-					changed()
-				end)
-			end
+
+		local function toggle(name,title,icon,alt,fn)
+			local node,light=panel(name,C.Gold,.07)
+			local w=touch and 50 or 42
+			local rail,set=kit.switch(node,w)
+			rail.AnchorPoint=Vector2.new(1,.5)
+			rail.Position=touch and U(1,-14,.5,0) or U(1,-14,.5,15)
+			local slot,paintIcon=kit.icon(node,icon,touch and 21 or 18,C.Sub,alt)
+			slot.Position=touch and U(0,25,.5,0) or U(0,25,.5,15)
+			label(node,"Caption",title,touch and U(0,44,.5,-13) or U(0,16,.5,-27),touch and U(1,-44-w-18,0,26) or U(1,-24,0,26),touch and 13 or 14.5,F.Bold)
+			local cover=kit.button(node,"Toggle",px(0,0),U(1,0,1,0),touch and 17 or 18,fn)
+			cover.ZIndex=3
 			local last
-			return function()
-				local index=map(Prefs[key])
-				if index==last then return end
-				last=index
-				change(selected,{Position=U((index-1)*width,0,0,0)})
-				for i,l in ipairs(titles) do change(l,{TextColor3=i==index and C.Ink or C.Sub}) end
-			end
+			return {node=node,light=light,paint=function(value)
+				if value==last then return end
+				last=value
+				set(value,first)
+				paintIcon(value and C.Gold or C.Sub,first and 0 or .16)
+				kit.glow(light,value and .20 or .07,first and 0 or .2)
+			end}
 		end
-		local yy=base+titleH+(touch and 3 or 7)
-		local format=segments("Layout",tr("Formato","Layout"),{tr("Barra","Bar"),tr("Lista","List")},yy,"hudLayout")
-		local size=segments("Size",tr("Tamanho","Size"),{tr("P","S"),"M",tr("G","L")},yy+(touch and 49 or 54),"hudSize")
+		local lock=toggle("Lock",tr("Fixar posição","Lock position"),7,"•",function() Prefs.hudLocked=not Prefs.hudLocked changed() end)
+		local outline=toggle("Outline",tr("Contorno","Outline"),"perf_distance","□",function() Prefs.hudOutline=not Prefs.hudOutline changed() end)
+
 		local function refresh()
-			for _,draw in ipairs(tiles) do draw(false) end
-			format()
-			size()
-			setMaster(Prefs.hudVisible)
-			setLock(Prefs.hudLocked)
-			setOutline(Prefs.hudOutline)
+			for _,tile in ipairs(tiles) do tile.paint() end
+			format.paint()
+			size.paint()
+			setMaster(Prefs.hudVisible,first)
+			lock.paint(Prefs.hudLocked==true)
+			outline.paint(Prefs.hudOutline)
 			alpha(Prefs.hudOpacity)
 			reset.Active=not Prefs.hudLocked
 			reset.Selectable=not Prefs.hudLocked
-			resetText.TextColor3=Prefs.hudLocked and C.Dim or C.Sub
+			resetCap.set(nil,Prefs.hudLocked and C.Dim or C.Sub,Prefs.hudLocked and C.Dim or C.Sub)
 			hint.Text=Prefs.hudLocked and tr("Desative Fixar posição para mover o HUD.","Unlock the HUD to move it.")
 				or tr("Arraste o HUD para mudar a posição.","Drag the HUD to reposition it.")
 			first=false
@@ -18534,19 +18778,79 @@ Ext.run(function()
 			G.hudHome()
 			changed()
 		end)
-		lock.Activated:Connect(function() Prefs.hudLocked=not Prefs.hudLocked changed() end)
 		master.Activated:Connect(function() Prefs.hudVisible=not Prefs.hudVisible changed() end)
+
+		layout=function(w,h)
+			local gap,space=touch and 12 or 14,touch and 8 or 10
+			local listW=math.floor(w*(touch and .35 or .384))
+			local x,rightW=listW+gap,w-listW-gap
+			kit.place(list,0,0,listW,h)
+			listLight.move(40,10,listW*.8,h*.45,h)
+			masterRail.Position=px(listW-18,headH/2)
+			local rowH=math.floor((h-headH-pad-5*rowGap)/6)
+			for i,tile in ipairs(tiles) do
+				kit.place(tile.node,pad,headH+(i-1)*(rowH+rowGap),listW-2*pad,rowH)
+				tile.light.move(touch and 26 or 34,rowH/2,listW*.45,rowH,rowH)
+			end
+			kit.place(previewTitle,x+4,0,160,headR-6)
+			kit.place(reset,x+rightW-resetW+8,-4,resetW,headR)
+			-- os cartões têm altura certa; numa tela mais alta, a sobra vai quase toda para a prévia
+			local rows,titleH=touch and 3 or 2,touch and 8 or 45
+			local cardH=touch and 60 or 78
+			local pictureH=h-headR-footH-titleH-rows*cardH-(rows-1)*space
+			local most=math.floor(rightW*.62)
+			if pictureH>most then
+				cardH+=math.floor((pictureH-most)/rows)
+				pictureH=h-headR-footH-titleH-rows*cardH-(rows-1)*space
+			end
+			kit.place(card,x,headR,rightW,pictureH+footH)
+			picture.Size=px(rightW,pictureH+RADIUS)
+			if wallpaper then
+				-- recorte da paisagem (imagem de 680 px) que mantém o sol e as montanhas à vista
+				local cut=680*(pictureH+RADIUS)/rightW
+				picture.ImageRectSize=Vector2.new(680,cut)
+				picture.ImageRectOffset=Vector2.new(0,math.clamp((680-680*pictureH/rightW)*.62,0,math.max(0,680-cut)))
+			end
+			stage.Size=px(rightW,pictureH)
+			local y=headR+pictureH+footH
+			kit.place(lookTitle,x+4,y+10,240,28)
+			y+=titleH
+			local half=math.floor((rightW-space)/2)
+			local x2=x+half+space
+			local function put(item,left,width)
+				kit.place(item.node,left,y,width,cardH)
+				item.light.move(28,cardH/2,width*.5,cardH*1.1,cardH)
+				if item.fit then item.fit(width) end
+			end
+			put(format,x,half)
+			put(size,x2,rightW-half-space)
+			y+=cardH+space
+			local slider={node=alphaNode,light=alphaLight}
+			if touch then
+				put(slider,x,rightW)
+				y+=cardH+space
+				put(lock,x,half)
+				put(outline,x2,rightW-half-space)
+			else
+				put(slider,x,half)
+				local quarter=math.floor((rightW-half-2*space)/2)
+				put(lock,x2,quarter)
+				put(outline,x2+quarter+space,rightW-half-2*space-quarter)
+			end
+			stageW,stageH,pageScale=rightW,pictureH,page.scale
+			previewLayout()
+		end
 		local samplePanel=buildPanel(stage,true)
 		drag(samplePanel)
 		editor,preview,refreshControls=root,samplePanel,refresh
 		preview.root.Visible=true
-		track(stage:GetPropertyChangedSignal("AbsoluteSize"):Connect(previewLayout))
 		G.addRefresh("hud",function()
+			page.fit()
 			previewLayout()
 			refresh()
 			updateHud()
 		end)
-		previewLayout()
+		page.fit()
 		refresh()
 		updateHud()
 	end,true)
@@ -18695,6 +18999,11 @@ function Ext.slider(parent, cfg, accent)
 	local hit = make("TextButton", { Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(0, tight and buttonSize or bare and 0 or compact and 18 or controlY-5), Size = UDim2.new(1, -controlsWidth, 0, tight and (touch and 28 or 22) or compact and (touch and 44 or 28) or buttonSize-1), Parent = holder })
 	local rail = make("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, tight and 8 or 10, 0.5, 0), Size = UDim2.new(1, tight and -16 or -20, 0, (compact or tight) and 6 or 8), BackgroundColor3 = C.Surface2, BorderSizePixel = 0, Parent = hit }, { corner("full") })
 	local fill = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.Dim, BorderSizePixel = 0, Parent = rail }, { corner("full") })
+	if cfg.warm then
+		accent = C.White
+		rail.BackgroundColor3, rail.BackgroundTransparency = C.White, .87
+		make("UIGradient", {Color = ColorSequence.new(C.Salmon, C.Gold), Parent = fill})
+	end
 	local knob = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0, 0.5), Size = tight and UDim2.fromOffset(touch and 22 or 16,touch and 22 or 16) or compact and UDim2.fromOffset(touch and 20 or 17,touch and 20 or 17) or (touch and UDim2.fromOffset(24, 24) or UDim2.fromOffset(20, 20)), BackgroundColor3 = C.White, BorderSizePixel = 0, ZIndex = 2, Parent = rail }, { corner("full") })
 	local reading
 	if full then
@@ -19644,168 +19953,437 @@ end)
 
 G.onFirstVisit("themes", function()
 	local body = G.Bodies[G.TI.themes]
-	local order = { "classic", "charcoal", "glass", "rose" }
+	local kit = Ext.sheet
+	local U, px, mid = UDim2.new, UDim2.fromOffset, Vector2.new(.5, .5)
+	local tr, box, label = kit.tr, kit.box, kit.label
+	local touch = Env.touch
+	local LEFT, CENTER = Enum.TextXAlignment.Left, Enum.TextXAlignment.Center
+	local order = {"classic", "charcoal", "glass", "rose"}
 	local themes = {
-		classic = { "Clássico", "Aparência padrão do Silly Hub, equilibrada e versátil.", "brush", {"Salmon","Peach","Gold","Surface","Surface2"} },
-		charcoal = { "Carvão", "Cinza neutro e discreto, com acentos sutis.", "theme_picker", {"Bg","Surface","Off","Sub","Text"} },
-		glass = { "Liquid Glass", "Vidro fumê em camadas, com reflexos quentes.", "theme_picker", {"Bg","Surface","Surface2","Gold","Coral"} },
-		rose = { "Rosa Pastel", "Rosa suave e lavanda sobre um fundo ameixa.", "theme_picker", {"Pink","Peach","Rose","Bg","Surface2"} },
+		classic = {tr("Clássico", "Classic"), tr("Aparência padrão do Silly Hub, equilibrada e versátil.", "The default Silly Hub look, balanced and versatile."), {"Salmon", "Peach", "Gold", "Surface", "Surface2"}},
+		charcoal = {tr("Carvão", "Charcoal"), tr("Cinza neutro e discreto, com acentos sutis.", "Neutral, discreet gray with subtle accents."), {"Bg", "Surface", "Off", "Sub", "Text"}},
+		glass = {"Liquid Glass", tr("Vidro fumê em camadas, com reflexos quentes.", "Layered smoked glass with warm reflections."), {"Bg", "Surface", "Surface2", "Gold", "Coral"}},
+		rose = {tr("Rosa Pastel", "Pastel Pink"), tr("Rosa suave e lavanda sobre um fundo ameixa.", "Soft pink and lavender over a plum background."), {"Pink", "Peach", "Rose", "Bg", "Surface2"}},
 	}
-	local previewId = Prefs.theme
-	local cards = {}
-	local accent = Prefs.theme == "charcoal" and C.Sub or C.Salmon
-	local function surface(parent, position, size, color, radius, edge)
-		local frame = make("Frame", { Position = position, Size = size, BackgroundColor3 = color,
-			BorderSizePixel = 0, Parent = parent }, { corner(radius) })
-		if edge then stroke(edge, 1, 0.16).Parent = frame end
-		return frame
-	end
-	local function label(parent, value, x, y, size, font, color, width, height)
-		return Ext.fitCaption(text({ Text = value, Position = UDim2.fromOffset(x, y), Size = width + UDim2.fromOffset(0, height),
-			TextSize = size, Font = font, TextColor3 = color, TextWrapped = true, Parent = parent }),10)
-	end
-	local function finish(frame, selected)
-		frame.BackgroundColor3 = Color3.new(1, 1, 1)
-		make("UIGradient", { Rotation = 24, Color = ColorSequence.new({
-			CSK(0, C.Surface2:Lerp(accent, selected and 0.22 or 0.08)), CSK(0.5, C.Surface),
-			CSK(1, C.Surface2:Lerp(accent, selected and 0.25 or 0.06)),
-		}), Parent = frame })
-		local edge = stroke(selected and accent or C.Stroke, selected and 1.8 or 1, 0.04)
-		edge.Parent = frame
-		return edge
-	end
-	local function swatches(parent, id, x, y, side)
-		local palette = THEME_PALETTES[id]
-		local chips = {}
-		for i, key in ipairs(themes[id][4]) do
-			chips[i] = surface(parent, UDim2.fromOffset(x + (i-1)*(side+6), y), UDim2.fromOffset(side, side),
-				palette[key], 6, palette[key]:Lerp(C.Text, 0.28))
-		end
-		return chips
-	end
-	local function glyph(parent, name, size, tint, fallback)
-		local image = Ext.icon(parent, name, size, tint)
-		if image then return image end
-		return text({ Text = fallback, Font = F.Bold, TextSize = size, TextColor3 = tint,
-				TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), Parent = parent })
-	end
-	local active = themes[Prefs.theme]
-	local hero = surface(body, UDim2.new(), UDim2.new(1, -4, 0, 154), C.Surface, 19)
-	hero.LayoutOrder = 1
-	local heroEdge = finish(hero, true)
-	local heroGradient = hero:FindFirstChildOfClass("UIGradient")
-	local wave
-	local waveId = Ext.iconId("theme_waves")
-	if waveId then
-		wave = make("ImageLabel", { Image = waveId, ImageColor3 = accent, BackgroundTransparency = 1,
-			Position = UDim2.fromScale(0.03, 0.04), Size = UDim2.fromScale(0.94, 0.92), Parent = hero })
-	end
-	local flag = surface(hero, UDim2.fromOffset(20, 15), UDim2.fromOffset(154, 23), C.Surface2:Lerp(accent, 0.20), 12)
-	local badge = Ext.fitCaption(text({ Text = "✓  TEMA EM USO", TextColor3 = C.Text, TextSize = 11, Font = F.Bold,
-		TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), Parent = flag }),10)
-	local title = label(hero, active[1], 20, 42, 24, F.Heavy, C.Text, UDim2.new(0.53,-34,0,0), 32)
-	local desc = label(hero, active[2], 20, 75, 13, F.Reg, C.Sub, UDim2.new(0.53,-34,0,0), 39)
-	local heroChips = swatches(hero, Prefs.theme, 20, 121, 21)
-
-	local paints = {}
-	local function bind(instance, property, key)
-		table.insert(paints, {instance, property, key})
-	end
-	local function component(parent, pos, size, key, radius, outline)
-		local frame = surface(parent, pos, size, C[key], radius, outline and C[outline])
-		bind(frame, "BackgroundColor3", key)
-		if outline then bind(frame:FindFirstChildOfClass("UIStroke"), "Color", outline) end
-		return frame
-	end
-	local mini = component(hero, UDim2.new(0.55,0,0,15), UDim2.new(0.45,-19,1,-30), "Bg", 13, "Salmon")
-	local nav = component(mini, UDim2.fromOffset(12,9), UDim2.fromOffset(136,23), "Surface", 12, "Stroke")
-	for index, name in ipairs({ "home", "players", "themes", "config" }) do
-		local slot = component(nav, UDim2.fromOffset(4+(index-1)*32,2), UDim2.fromOffset(31,19), "Surface2", 9)
-		slot.BackgroundTransparency = index == 3 and 0 or 1
-		local key = index == 3 and "Salmon" or "Sub"
-		local icon = glyph(slot, name, 13, C[key], ({"⌂","♙","✎","⚙"})[index])
-		bind(icon, icon:IsA("ImageLabel") and "ImageColor3" or "TextColor3", key)
-	end
-	component(mini, UDim2.fromOffset(13,39), UDim2.new(0.4,0,0,8), "Stroke", 4)
-	for index = 0, 1 do
-		local row = component(mini, UDim2.fromOffset(12,55+index*29), UDim2.new(1,-24,0,24), "Surface", 8, "Stroke")
-		component(row, UDim2.fromOffset(8,6), UDim2.fromOffset(12,12), "Stroke", 6)
-		component(row, UDim2.fromOffset(26,9), UDim2.new(0.35,0,0,6), "Stroke", 3)
-		component(row, UDim2.new(1,-44,0,6), UDim2.fromOffset(35,12), index == 0 and "Salmon" or "Off", 6)
-	end
-	local function preview(id)
-		if G.ThemeSwitching or previewId == id then return end
-		local previous = cards[previewId]
-		tween(previous.edge, 0.18, { Color = C.Stroke, Thickness = 1 })
-		previewId = id
-		local palette, spec = THEME_PALETTES[id], themes[id]
-		local tone = id == "charcoal" and palette.Sub or palette.Salmon
-		tween(cards[id].edge, 0.2, { Color = tone, Thickness = 2 })
-		title.Text, desc.Text = T(spec[1]), T(spec[2])
-		badge.Text = id == Prefs.theme and T("✓  TEMA EM USO") or T("PRÉ-VISUALIZAÇÃO")
-		for _, binding in ipairs(paints) do
-			tween(binding[1], 0.22, { [binding[2]] = palette[binding[3]] })
-		end
-		for i, chip in ipairs(heroChips) do
-			local color = palette[spec[4][i]]
-			tween(chip, 0.22, { BackgroundColor3 = color })
-			tween(chip:FindFirstChildOfClass("UIStroke"), 0.22, { Color = color:Lerp(palette.Text, 0.28) })
-		end
-		tween(heroEdge, 0.22, { Color = tone })
-		tween(flag, 0.22, { BackgroundColor3 = palette.Surface2:Lerp(tone, 0.2) })
-		if wave then tween(wave, 0.22, { ImageColor3 = tone }) end
-		heroGradient.Color = ColorSequence.new({
-			CSK(0, palette.Surface2:Lerp(tone, 0.22)), CSK(0.5, palette.Surface), CSK(1, palette.Surface2:Lerp(tone, 0.25)),
-		})
-		tween(title, 0.22, { TextColor3 = palette.Text })
-		tween(desc, 0.22, { TextColor3 = palette.Sub })
-		if not Prefs.reduceMotion then
-			mini.Position = UDim2.new(0.55,5,0,15)
-			tween(mini, 0.22, { Position = UDim2.new(0.55,0,0,15) })
-		end
-		if body.CanvasPosition.Y > 0 then tween(body, 0.22, { CanvasPosition = Vector2.zero }) end
+	local function toneOf(id) return id == "charcoal" and THEME_PALETTES[id].Sub or THEME_PALETTES[id].Salmon end
+	local function ramp(a, b, c, middle)
+		return ColorSequence.new(c and {CSK(0, a), CSK(middle or .5, b), CSK(1, c)} or {CSK(0, a), CSK(1, b)})
 	end
 
-	local height = Env.touch and 136 or 114
-	local grid = make("Frame", { LayoutOrder = 2, Size = UDim2.new(1,-4,0,height*2+12),
-		BackgroundTransparency = 1, Parent = body }, { make("UIGridLayout", {
-			CellSize = UDim2.new(0.5,-6,0,height), CellPadding = UDim2.fromOffset(12,12),
-			FillDirectionMaxCells = 2, SortOrder = Enum.SortOrder.LayoutOrder,
-		}) })
-	for index, id in ipairs(order) do
-		local spec, palette = themes[id], THEME_PALETTES[id]
-		local selected = id == Prefs.theme
-		local f = surface(grid, UDim2.new(), UDim2.new(), C.Surface, 15)
-		f.LayoutOrder = index
-		cards[id] = { edge = finish(f, selected) }
-		local tint = id == "glass" and palette.Gold or palette[spec[4][1]]
-		if id == "charcoal" then tint = palette.Text end
-		local tile = surface(f, UDim2.fromOffset(13,13), UDim2.fromOffset(44,44),
-			palette.Surface2:Lerp(tint, 0.18), 12, tint:Lerp(palette.Surface2, 0.45))
-		make("UIGradient", { Rotation = 45, Color = ColorSequence.new(Color3.new(1,1,1), palette.Sub), Parent = tile })
-		local icon = glyph(tile, spec[3], 32, tint, ({"🖌","≡","💧","✿"})[index])
-		if index > 1 and icon:IsA("ImageLabel") then
-			icon.ImageRectOffset = Vector2.new((index-2)*48, 0)
-			icon.ImageRectSize = Vector2.new(48,48)
+	-- Miniatura do hub: medidas numa janela de 500 de largura, reduzida por UIScale.
+	-- full desenha o Início completo; sem ele ficam só as formas, para os cartões.
+	local function miniature(parent, full)
+		local frame = box(parent, "Miniature", px(0, 0), px(1, 1))
+		local zoom = make("UIScale", {Parent = frame})
+		local window = box(frame, "Window", px(0, 0), px(500, 310), C.White, 15)
+		window.ZIndex = 2
+		if full then G.glow(frame, 15, "wide", C.Black, .5, 0, 5, 1, "Shadow") end
+		local paints, api = {}, {}
+		-- fn(paleta, tom, segundo tom) devolve a cor da peça no tema mostrado
+		local function bind(node, key, fn) paints[#paints + 1] = {node, key, fn} end
+		local function ofKey(key) return function(p) return p[key] end end
+		local function fillWith(node, angle, fn, alpha)
+			node.BackgroundTransparency = 1 - (alpha or 1)
+			bind(make("UIGradient", {Rotation = angle, Parent = node}), "Color", fn)
+			return node
 		end
-		label(f, spec[1], 69, 8, 17, F.Bold, C.Text, UDim2.new(1,-82,0,0), 26)
-		label(f, spec[2], 69, 34, 12, F.Reg, C.Sub, UDim2.new(1,-82,0,0), Env.touch and 43 or 31)
-		swatches(f, id, 69, height-(Env.touch and 38 or 34), 16)
-		local hit = make("TextButton", { Name = "PreviewTheme", Text = "", BackgroundTransparency = 1,
-			AutoButtonColor = false, BorderSizePixel = 0, Size = UDim2.fromScale(1,1), ZIndex = 2, Parent = f })
-		hit.Activated:Connect(function() preview(id) end)
-		local choose = Button(f, { text = selected and "✓  Em uso" or "Aplicar",
-			style = selected and "filled" or "ghost", accent = accent, size = UDim2.fromOffset(108,Env.touch and 40 or 32),
-			position = UDim2.new(1,-12,1,-10), anchor = Vector2.new(1,1), textSize = 12 })
-		choose.inst.ZIndex = 3
-		if selected then
-			choose.Activated:Connect(function() preview(id) end)
+		local function piece(host, name, x, y, w, h, r, fn, alpha)
+			local node = box(host, name, px(x, y), px(w, h), C.White, r)
+			if alpha then node.BackgroundTransparency = 1 - alpha end
+			if fn then bind(node, "BackgroundColor3", fn) end
+			return node
+		end
+		local function lamp(host, r, cx, cy, rx, ry, h, fn, alpha, right)
+			local light = Ext.softLight(host, {r = r, right = right, cx = cx, cy = cy, rx = rx, ry = ry, h = h, color = C.White, alpha = alpha})
+			bind(light.node, light.node:IsA("ImageLabel") and "ImageColor3" or "BackgroundColor3", fn)
+			return light
+		end
+		local function edge(host, top, base) if full then Ext.glassEdge(host, top, base) end end
+		local function say(host, name, value, pos, w, size, font, fn, align)
+			local node = text({Name = name, Text = value, Font = font, TextWrapped = false, TextXAlignment = align or LEFT,
+				TextYAlignment = Enum.TextYAlignment.Center, AnchorPoint = Vector2.new(align == CENTER and .5 or 0, .5),
+				Position = pos, Size = px(w, size + 6), Parent = host})
+			node.TextSize = size -- a miniatura já tem a própria escala
+			bind(node, "TextColor3", fn)
+			return node
+		end
+		local function symbol(host, id, x, y, size, fn, alt)
+			local slot, _, art = kit.icon(host, id, size, C.Text, alt)
+			slot.Position = px(x, y)
+			bind(art, art:IsA("ImageLabel") and "ImageColor3" or "TextColor3", fn)
+			return slot
+		end
+		local text1, text2 = ofKey("Text"), ofKey("Sub")
+		local function tone(_, a) return a end
+
+		fillWith(window, 70, function(p)
+			return ramp(p.Surface:Lerp(p.Bg, .38):Lerp(p.Salmon, .035), p.Bg:Lerp(p.Surface, .10), p.Bg:Lerp(C.Black, .26), .55)
+		end)
+		local windowA = lamp(window, 15, 50, 50, 265, 185, 310, tone, .24, true)
+		local windowB = full and lamp(window, 15, 50, 325, 245, 155, 310, ofKey("Pink"), .12)
+		Ext.glassEdge(window, .42, .14)
+		local rule = full and piece(window, "Rule", 36, 10, 1, 290, nil, nil, .07)
+		fillWith(piece(window, "SideTab", 6, 36, 25, 25, 8), 0, function(p) return ramp(p.Salmon, p.Pink) end, .30)
+		if full then
+			local logo = Ext.iconId("sidebar_galaxy")
+			if logo then
+				bind(make("ImageLabel", {Name = "Logo", Image = logo, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit,
+					Position = px(8, 8), Size = px(21, 21), Parent = window}), "ImageColor3", tone)
+			else piece(window, "Logo", 13, 13, 11, 11, "full", tone) end
+			for i, id in ipairs({{0}, {4}, {5}, "skin_hanger", {7}, {8}, {9}}) do
+				symbol(window, id, 18.5, 48.5 + (i - 1) * 28, 12, i == 1 and text1 or function(p) return p.Sub:Lerp(p.Peach, .4) end)
+			end
 		else
-			choose.Activated:Connect(function()
-				if requestThemeReload then G.spawn(requestThemeReload,id) end
-			end)
+			piece(window, "Logo", 13, 13, 11, 11, "full", tone)
+			for i = 1, 5 do piece(window, "SideIcon", 14, 44 + i * 30, 9, 9, nil, text2, .55) end
+		end
+		local nav = piece(window, "Nav", 45, 8, 446, 26, "full", nil, .065)
+		edge(nav, .18, .05)
+		fillWith(piece(nav, "Tab", 2, 2, 88, 22, "full"), 15, function(p, _, b) return ramp(p.Salmon, b) end, .36)
+		if full then
+			for i, item in ipairs({{{0}, tr("Início", "Home")}, {{1}, tr("Jogadores", "Players")}, {{2}, tr("Temas", "Themes")}, {"layout", "HUD"}, {{3}, tr("Configurações", "Settings")}}) do
+				local w = kit.measure(item[2], 7.6, F.Semi)
+				local x, fn = 2 + 88.4 * (i - .5) - w / 2, i == 1 and text1 or text2
+				symbol(nav, item[1], x - 3, 13, 10, fn)
+				say(nav, "Tab" .. i, item[2], px(x + 6, 13), w + 8, 7.6, i == 1 and F.Bold or F.Semi, fn)
+			end
+		end
+
+		local hero = piece(window, "Hero", 45, 41, 446, 96, 11)
+		fillWith(hero, 8, function(p, a) return ramp(p.Surface2:Lerp(p.Pink, .09), p.Surface2:Lerp(a, .15), p.Surface2:Lerp(a, .46), .55) end, .6)
+		local heroA = lamp(hero, 11, 55, 44, 150, 105, 96, tone, .42, true)
+		local heroB = full and lamp(hero, 11, 29, 92, 125, 65, 96, ofKey("Gold"), .18, true)
+		edge(hero, .26, .05)
+		local center = box(hero, "Center", U(0, 0, .5, -48), px(446, 96))
+		local ring = fillWith(piece(center, "Ring", 11, 17, 62, 62, "full"), 45, function(p) return ramp(p.Pink, p.Peach) end)
+		local photo = make("ImageLabel", {Name = "Avatar", Position = px(1.5, 1.5), Size = U(1, -3, 1, -3), BackgroundColor3 = C.White, BorderSizePixel = 0,
+			Image = "", ScaleType = Enum.ScaleType.Crop, Parent = ring}, {kit.round("full")})
+		bind(photo, "BackgroundColor3", function(p) return p.Surface2:Lerp(p.Coral, .3) end)
+		Ext.skinThumbnail(LocalPlayer, photo, Enum.ThumbnailSize.Size150x150)
+		if full then piece(center, "Status", 56, 62, 13, 13, "full", function(p) return p.Surface2:Lerp(p.Bg, .3) end) end
+		piece(center, "Dot", 58, 64, 9, 9, "full", ofKey("Good"))
+		local mascot = Ext.iconId("mascot")
+		if mascot then
+			make("ImageLabel", {Name = "Mascot", Image = mascot, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit,
+				Position = px(356, 8), Size = px(79, 79), Parent = center})
+		end
+		if full then
+			local name = say(center, "Name", LocalPlayer.DisplayName, px(84, 40), 146, 18, F.Heavy, text1)
+			name.TextTruncate = Enum.TextTruncate.AtEnd
+			say(center, "User", "@" .. LocalPlayer.Name, px(84, 57), 146, 8, F.Semi, text2).TextTruncate = Enum.TextTruncate.AtEnd
+			piece(center, "Divider", 236, 17, 1, 62, nil, nil, .14)
+			api.stats = {}
+			for i, note in ipairs({tr("Fluidez", "Smoothness"), tr("Conexão", "Connection"), tr("Jogadores", "Players"), tr("Nesta sessão", "This session")}) do
+				local x, y = 247 + 54 * ((i - 1) % 2), 24 + 36 * math.floor((i - 1) / 2)
+				local value = say(center, "Stat" .. i, "—", px(x, y), 54, 13, F.Heavy, text1)
+				value.RichText = true
+				api.stats[i] = value
+				say(center, "Note" .. i, note, px(x, y + 12.5), 54, 6.4, F.Semi, text2)
+			end
+		else
+			piece(center, "Name", 85, 33, 92, 12, "full", text1, .92)
+			piece(center, "User", 85, 53, 58, 7, "full", text2, .6)
+		end
+
+		local start = full and say(window, "Start", tr("Por onde começar", "Where to start"), px(47, 149), 200, 9.6, F.Bold, text1)
+		local tiles = {}
+		for i, item in ipairs({{"perf_rocket", "Presets", "Salmon"}, {"tweaks", tr("Ajustes", "Tweaks"), "Gold"}, {"perf_wifi", tr("Rede", "Network"), "Peach"}, {{7}, tr("Servidores", "Servers"), "Gold"},
+			{"perf_sparkle", "Visual", "Pink"}, {16, tr("Câmera", "Camera"), "Salmon"}, {"skin_hanger", "Outfit", "Peach"}, {{8}, tr("Proteção", "Protection"), "Good"}}) do
+			local tile = piece(window, "Tile" .. i, 45 + 112.7 * ((i - 1) % 4), 146, 107.9, 41, 9, nil, .055)
+			local light
+			if full then
+				light = lamp(tile, 9, 15, 20, 62, 42, 41, ofKey(item[3]), .30)
+				local row = box(tile, "Row", U(0, 0, .5, -20), U(1, 0, 0, 40))
+				edge(tile, .18, .04)
+				symbol(row, item[1], 17, 20, 15.5, ofKey(item[3]))
+				say(row, "Name", item[2], px(31, 20), 76, 9, F.Bold, text1)
+			else
+				tile.BackgroundTransparency = .88
+				bind(tile, "BackgroundColor3", ofKey(item[3]))
+				piece(tile, "Icon", 9, 13, 15, 15, 5, ofKey(item[3]), .9)
+				piece(tile, "Name", 32, 16, 46, 8, nil, text1, .55)
+			end
+			tiles[i] = {tile, light}
+		end
+
+		local settings = full and say(window, "Preferences", tr("Suas preferências", "Your preferences"), px(47, 262), 200, 9.6, F.Bold, text1)
+		local prefs = piece(window, "PreferenceBar", 45, 242, 446, 54, 9, nil, .055)
+		edge(prefs, .18, .05)
+		if full then
+			local row = box(prefs, "Row", U(0, 0, .5, -15), px(446, 30))
+			for i, name in ipairs({tr("Tema", "Theme"), tr("Idioma", "Language"), tr("Animações", "Animations"), tr("Abrir o hub", "Open the hub")}) do
+				say(row, "Pref" .. i, name, px(11 + 111.5 * (i - 1), 15), 60, 8, F.Bold, text1)
+			end
+			for i, id in ipairs(order) do
+				kit.paint(piece(row, "Theme" .. i, 31 + kit.measure(tr("Tema", "Theme"), 8) + 13 * (i - 1) - 6, 10, 10, 10, "full"), THEME_PALETTES[id].Salmon, THEME_PALETTES[id].Gold, 45)
+			end
+			local lang = piece(row, "Language", 169, 7.5, 34, 15, "full", function() return C.Black end, .28)
+			local english = Prefs.lang == "en"
+			fillWith(piece(lang, "Pick", english and 16.5 or 1.5, 1.5, 16, 12, "full"), 0, function(p) return ramp(p.Salmon, p.Pink) end)
+			say(lang, "PT", "PT", px(9.5, 7.5), 16, 6, F.Bold, english and text2 or ofKey("Ink"), CENTER).ZIndex = 2
+			say(lang, "EN", "EN", px(24.5, 7.5), 16, 6, F.Bold, english and ofKey("Ink") or text2, CENTER).ZIndex = 2
+			local motion = fillWith(piece(row, "Animations", 293, 9, 22, 12, "full"), 0, function(p, _, b) return ramp(p.Salmon, b) end)
+			piece(motion, "Knob", 11, 1, 10, 10, "full")
+			local key = piece(row, "Key", 401, 7.5, 38, 15, 5, nil, .12)
+			say(key, "Name", touch and tr("Botão", "Button") or tostring(Prefs.keybind), px(19, 7.5), 38, 6, F.Bold, text1, CENTER)
+		end
+
+		-- tall: altura extra, repartida entre o cartão do perfil, os atalhos e as preferências
+		function api.size(width, tall)
+			local e1, e2 = math.floor(tall * .42 + .5), math.floor(tall * .18 + .5)
+			local e3, total = tall - e1 - 2 * e2, 310 + tall
+			local u = width / 500
+			zoom.Scale = u
+			frame.Size, window.Size = px(500, total), px(500, total)
+			windowA.move(50, 50, 265, 185, total)
+			hero.Size = px(446, 96 + e1)
+			heroA.move(55, 44 + e1 / 2, 150, 105, 96 + e1)
+			local tileH, y = 41 + e2, full and 160 + e1 or 146
+			for i, tile in ipairs(tiles) do
+				kit.place(tile[1], 45 + 112.7 * ((i - 1) % 4), y + (tileH + 5) * math.floor((i - 1) / 4), 107.9, tileH)
+				if full then tile[2].move(15, tileH / 2, 62, 42, tileH) end
+			end
+			if full then
+				rule.Size = px(1, total - 20)
+				windowB.move(50, total + 15, 245, 155, total)
+				heroB.move(29, 92 + e1, 125, 65, 96 + e1)
+				start.Position, settings.Position = px(47, 149 + e1), px(47, 262 + e1 + 2 * e2)
+				kit.place(prefs, 45, 271 + e1 + 2 * e2, 446, 30 + e3)
+			end
+			return total * u
+		end
+		function api.paint(id, time)
+			local palette, a = THEME_PALETTES[id], toneOf(id)
+			local b = id == "glass" and palette.Gold or palette.Pink
+			for _, item in ipairs(paints) do
+				local value = item[3](palette, a, b)
+				if typeof(value) == "ColorSequence" then item[1][item[2]] = value
+				else tween(item[1], time or 0, {[item[2]] = value}, EASE.Quad) end
+			end
+		end
+		api.frame = frame
+		return api
+	end
+
+	local function themeIcon(parent, id, size, color)
+		if id == "classic" then
+			local slot, paint = kit.icon(parent, {2}, size, color, "✎")
+			return slot, paint
+		end
+		local slot = box(parent, "Icon", U(.5, 0, .5, 0), px(size, size))
+		slot.AnchorPoint = mid
+		local art = Ext.iconId("theme_picker")
+		local at = table.find(order, id) - 2
+		if art then
+			make("ImageLabel", {Name = "Glyph", Image = art, ImageColor3 = color, BackgroundTransparency = 1, Size = U(1, 0, 1, 0),
+				ImageRectOffset = Vector2.new(at * 48, 0), ImageRectSize = Vector2.new(48, 48), ScaleType = Enum.ScaleType.Fit, Parent = slot})
+		else label(slot, "Fallback", ({"≡", "●", "✿"})[at + 1], px(0, 0), U(1, 0, 1, 0), size * .8, F.Bold, color, CENTER) end
+		return slot
+	end
+	local function chips(parent, d, step)
+		local node = box(parent, "Swatches", px(0, 0), px(4 * step + d, d))
+		local dots = {}
+		for i = 1, 5 do
+			local dot = box(node, "Color" .. i, px((i - 1) * step, 0), px(d, d), C.White, "full")
+			dot.ZIndex = i
+			local line = stroke(C.White, math.max(1, d / 16), .1)
+			line.Parent = dot
+			dots[i] = {dot, line}
+		end
+		return node, function(id, time)
+			local palette = THEME_PALETTES[id]
+			for i, key in ipairs(themes[id][3]) do
+				tween(dots[i][1], time or 0, {BackgroundColor3 = palette[key]}, EASE.Quad)
+				tween(dots[i][2], time or 0, {Color = palette[key]:Lerp(palette.Text, .35)}, EASE.Quad)
+			end
 		end
 	end
+
+	local layout
+	local page = kit.page(body, "ThemesPage", function(w, h) layout(w, h) end)
+	local root = page.root
+	local previewId = Prefs.theme
+	local preview
+	local cards = {}
+	local cardR = touch and 18 or 20
+
+	-- Os quatro temas, cada um nas próprias cores
+	for _, id in ipairs(order) do
+		local palette, a, using = THEME_PALETTES[id], toneOf(id), id == Prefs.theme
+		local holder = box(root, "Theme_" .. id, px(0, 0), px(1, 1))
+		local halo = G.glow(holder, cardR, "wide", a, 0, 0, 0, 1, "Halo")
+		local card = kit.button(holder, "PreviewTheme", px(0, 0), U(1, 0, 1, 0), cardR, function() preview(id) end)
+		card.ZIndex = 2
+		card:SetAttribute("SillyGlassLayer", true)
+		card.BackgroundTransparency = .08
+		make("UIGradient", {Rotation = 14, Color = ramp(palette.Surface2:Lerp(a, .16), palette.Surface, palette.Surface:Lerp(a, .14), .6), Parent = card})
+		local light = Ext.softLight(card, {r = cardR, cx = 50, cy = 50, rx = 180, ry = 120, h = 120, color = a, alpha = .13})
+		local plain = Ext.glassEdge(card, .20, .05)
+		local chosen = stroke(C.White, touch and 2 or 1.8, .05)
+		kit.paint(chosen, a, palette.Peach, 14)
+		chosen.Parent = card
+		local mini = miniature(card, false)
+		mini.paint(id)
+		local iconSize = touch and 19 or 19
+		local slot = themeIcon(card, id, iconSize, a)
+		local name = label(card, "Name", themes[id][1], px(0, 0), px(1, 26), touch and 17 or 17.5, F.Bold, palette.Text)
+		local colors, paintColors = chips(card, touch and 14 or 17, touch and 11 or 13)
+		paintColors(id)
+		local caption = using and tr("Em uso", "In use") or tr("Aplicar", "Apply")
+		local size = touch and 11.5 or 13
+		local apply = kit.button(card, "Apply", px(0, 0), px(1, 1), touch and 18 or 17, function()
+			if using then preview(id)
+			elseif requestThemeReload and not G.ThemeSwitching then G.spawn(requestThemeReload, id) end
+		end)
+		apply.ZIndex = 3
+		apply:SetAttribute("SillyGlassLayer", true)
+		local applyW
+		if using then
+			apply.BackgroundTransparency = 0
+			kit.paint(apply, palette.Salmon, palette.Peach)
+			local cap = kit.caption(apply, 9, caption, size, touch and 13 or 13, palette.Ink, palette.Ink, "✓")
+			applyW = kit.measure(caption, cap.title.TextSize) + (touch and 36 or 45)
+			cap.fit(applyW)
+		else
+			apply.BackgroundTransparency = .9
+			Ext.glassEdge(apply, .26, .10)
+			local title = label(apply, "Caption", caption, px(4, 0), U(1, -8, 1, 0), size, F.Bold, palette.Text, CENTER)
+			applyW = kit.measure(caption, title.TextSize) + (touch and 22 or 28)
+		end
+		cards[id] = {holder = holder, halo = halo, light = light, plain = plain, chosen = chosen, mini = mini, slot = slot, name = name,
+			colors = colors, apply = apply, applyW = applyW, iconSize = iconSize}
+	end
+
+	-- Prévia grande
+	local RADIUS = touch and 20 or 22
+	local stage = box(root, "ThemePreview", px(0, 0), px(1, 1), C.White, RADIUS)
+	stage.BackgroundTransparency = .10
+	local stageFill = make("UIGradient", {Rotation = 60, Parent = stage})
+	local stageA = Ext.softLight(stage, {r = RADIUS, right = true, cx = 90, cy = 60, rx = 380, ry = 380, h = 540, color = C.Salmon, alpha = .34})
+	local stageB = Ext.softLight(stage, {r = RADIUS, cx = 50, cy = 510, rx = 330, ry = 270, h = 540, color = C.Peach, alpha = .16})
+	Ext.glassEdge(stage, .28, .07)
+	local big = miniature(stage, true)
+	local info = box(stage, "Info", px(0, 0), px(1, 1))
+	local title = label(info, "Title", "", px(0, 0), px(1, 38), touch and 26 or 30, F.Heavy)
+	local desc = label(info, "Description", "", px(0, 42), px(1, 44), touch and 13 or 15, F.Semi, C.Sub)
+	desc.TextWrapped, desc.TextYAlignment = true, Enum.TextYAlignment.Top
+	local badge = box(info, "Badge", px(0, 6), px(100, 26), C.White, "full")
+	badge.BackgroundTransparency = .8
+	Ext.glassEdge(badge, .30, .10)
+	local badgeText = label(badge, "Caption", "", px(12, 0), U(1, -20, 1, 0), 11.5, F.Bold, C.Text, LEFT)
+	local badgeTick, paintTick = kit.icon(badge, 9, touch and 14 or 12, C.Text, "✓")
+	badgeTick.Position = U(0, 18, .5, 0)
+	local palettes, paintPalette = chips(info, touch and 28 or 34, touch and 34 or 42)
+	local infoW = 1
+	local function arrangeInfo()
+		local most = infoW - 90
+		local w = math.min(most, kit.measure(title.Text, title.TextSize, F.Heavy) + 8)
+		title.Size = px(w, 38)
+		badge.Position = px(w + 8, 6)
+		local lead = badgeTick.Visible and 29 or 12
+		badgeText.Position, badgeText.Size = px(lead, 0), U(1, -lead - 8, 1, 0)
+		badge.Size = px(math.min(infoW - w - 8, kit.measure(badgeText.Text, badgeText.TextSize) + lead + 14), 26)
+	end
+	local function paintStage(id, time)
+		local palette, a = THEME_PALETTES[id], toneOf(id)
+		stageFill.Color = ramp(palette.Surface2:Lerp(a, .10), palette.Surface, palette.Surface2:Lerp(a, .20))
+		stageA.color(a)
+		stageB.color(palette.Peach)
+		big.paint(id, time)
+		paintPalette(id, time)
+		title.Text, desc.Text = themes[id][1], themes[id][2]
+		badgeTick.Visible = id == Prefs.theme
+		badgeText.Text = badgeTick.Visible and tr("TEMA EM USO", "THEME IN USE") or tr("PRÉ-VISUALIZAÇÃO", "PREVIEW")
+		arrangeInfo()
+		tween(title, time, {TextColor3 = palette.Text}, EASE.Quad)
+		tween(desc, time, {TextColor3 = palette.Sub}, EASE.Quad)
+		tween(badgeText, time, {TextColor3 = palette.Text}, EASE.Quad)
+		paintTick(palette.Text, time)
+		tween(badge, time, {BackgroundColor3 = a}, EASE.Quad)
+	end
+	local function paintCard(id, time)
+		local item, on = cards[id], id == previewId
+		tween(item.chosen, time, {Transparency = on and .05 or 1}, EASE.Quad)
+		tween(item.plain, time, {Transparency = on and 1 or 0}, EASE.Quad)
+		kit.glow(item.light, on and .24 or .13, time)
+		if item.halo then tween(item.halo, time, {ImageTransparency = on and .74 or 1}, EASE.Quad) end
+	end
+	preview = function(id)
+		if G.ThemeSwitching or previewId == id then return end
+		local previous = previewId
+		previewId = id
+		paintCard(previous, .2)
+		paintCard(id, .2)
+		paintStage(id, .22)
+		if not Prefs.reduceMotion then
+			local rest = info.Position
+			info.Position = rest + px(0, 6)
+			tween(info, .22, {Position = rest}, EASE.Quad)
+		end
+	end
+	local function readings()
+		local dim = C.Sub
+		local unit = string.format('<font size="7" color="rgb(%d,%d,%d)"> ', math.floor(dim.R * 255 + .5), math.floor(dim.G * 255 + .5), math.floor(dim.B * 255 + .5))
+		local fps, ping = G.fpsValue, getPing()
+		big.stats[1].Text = (type(fps) == "number" and fps == fps and math.floor(math.min(fps, 9999) + .5) or "—") .. unit .. "FPS</font>"
+		big.stats[2].Text = (type(ping) == "number" and ping == ping and ping > 0 and math.floor(ping + .5) or "—") .. unit .. "ms</font>"
+		big.stats[3].Text = #Players:GetPlayers() .. unit .. "/ " .. Players.MaxPlayers .. "</font>"
+		big.stats[4].Text = math.max(0, math.floor((os.clock() - Ext.sessionStart) / 60)) .. unit .. "min</font>"
+	end
+
+	layout = function(w, h)
+		local gap, space = touch and 12 or 14, touch and 9 or 12
+		local listW = math.floor(w * (touch and .35 or .384))
+		local x, rightW = listW + gap, w - listW - gap
+		local cardH = math.floor((h - 3 * space) / 4)
+		for i, id in ipairs(order) do
+			local item = cards[id]
+			kit.place(item.holder, 0, (i - 1) * (cardH + space), listW, cardH)
+			item.light.move(listW * .16, cardH / 2, listW * .5, cardH, cardH)
+			local pad = touch and 12 or 16
+			local miniW = math.floor(math.min(touch and 96 or 142, listW * .38, (cardH - 2 * pad + 8) / .62))
+			local miniH = item.mini.size(miniW, 0)
+			item.mini.frame.Position = px(pad, math.floor((cardH - miniH) / 2))
+			local tx = pad + miniW + (touch and 12 or 18)
+			local top = math.floor(cardH * .29)
+			item.slot.Position = px(tx + item.iconSize / 2, top)
+			local nameX = tx + item.iconSize + (touch and 7 or 8)
+			kit.place(item.name, nameX, top - 13, listW - nameX - 8, 26)
+			local applyH, right = touch and 36 or 34, touch and 9 or 14
+			local row = cardH - (touch and 28 or 37)
+			kit.place(item.apply, listW - right - item.applyW, row - applyH / 2, item.applyW, applyH)
+			local dot = touch and 14 or 17
+			item.colors.Position = px(tx, row - dot / 2)
+			-- numa lista estreita as amostras não cabem ao lado do botão
+			item.colors.Visible = tx + item.colors.Size.X.Offset + 4 <= listW - right - item.applyW
+		end
+
+		kit.place(stage, x, 0, rightW, h)
+		stageA.move(rightW * .18, h * .12, rightW * .7, h * .7, h)
+		stageB.move(rightW * .1, h * .95, rightW * .6, h * .5, h)
+		local margin, need = touch and 16 or 24, touch and 122 or 146
+		local u = math.min((rightW - 2 * margin) / 500, (h - margin - need) / 310)
+		local tall = math.clamp(math.floor((h - margin - need) / u - 310), 0, 180)
+		local miniW = math.floor(500 * u)
+		local miniH = big.size(miniW, tall)
+		local left = math.floor((rightW - miniW) / 2)
+		big.frame.Position = px(left, margin)
+		local under = margin + miniH
+		infoW = miniW - 4
+		kit.place(info, left + 2, math.floor(under + (h - under - 86) / 2), infoW, 86)
+		local swatchW = palettes.Size.X.Offset
+		desc.Size = px(infoW - swatchW - 18, 44)
+		palettes.Position = px(infoW - swatchW, touch and 46 or 44)
+		arrangeInfo()
+	end
+	page.fit()
+	for _, id in ipairs(order) do paintCard(id, 0) end
+	paintStage(previewId, 0)
+	readings()
+	G.addRefresh("themes", function()
+		page.fit()
+		readings()
+	end)
 end)
 
 track(Players.PlayerAdded:Connect(function(player)
@@ -20021,20 +20599,6 @@ end
 G.onFirstVisit("players", function()
 	local body = G.Bodies[G.TI.players]
 
-	if body and body:IsA("ScrollingFrame") then
-		local oldBody = body
-		body = make("Frame", {
-			Name = "PlayersViewport",
-			Position = oldBody.Position,
-			Size = oldBody.Size,
-			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
-			ClipsDescendants = true,
-			Parent = oldBody.Parent,
-		})
-		oldBody:Destroy()
-		G.Bodies[G.TI.players] = body
-	end
 	local rowByUserId, friendStatus, friendChecking, friendQueue = {}, {}, {}, {}
 	local friendWorkerRunning = false
 	local leavingUsers = {}
@@ -20056,283 +20620,284 @@ G.onFirstVisit("players", function()
 	local spectateConn, spectateTargetConn, spectateMaintainConn, spectateCameraConn = nil, nil, nil, nil
 	local spectateGeneration = 0
 
-	for _, child in ipairs(body:GetChildren()) do
-		if child:IsA("UIListLayout") or child:IsA("UIPadding") then child:Destroy() end
-	end
+	local kit = Ext.sheet
+	local U, px, mid = UDim2.new, UDim2.fromOffset, Vector2.new(.5, .5)
+	local tr, box, label, round = kit.tr, kit.box, kit.label, kit.round
+	local touch = Env.touch
+	local RADIUS = touch and 20 or 22
+	local muted = C.Sub:Lerp(C.Text, .12)
+	local function faded(color) return color:Lerp(C.Surface2, .5) end
+	local layout
+	local page = kit.page(body, "PlayersPage", function(w, h) layout(w, h) end)
+	local root = page.root
 
-	local root = make("Frame", {
-		Position = UDim2.fromOffset(18, 6),
-		Size = UDim2.new(1, -36, 1, -12),
-		BackgroundTransparency = 1,
-		ClipsDescendants = true,
-		Parent = body,
-	}, { pad(2, 2, 2, 2), list(Enum.FillDirection.Vertical, 10) })
-
-	local playersAccent = TABS[G.TI.players].accent or C.Coral
-	local panelEdge = C.Stroke:Lerp(playersAccent, 0.40)
-	local rowColor = C.Surface2:Lerp(playersAccent, 0.11)
-	local selectedColor = C.Surface2:Lerp(playersAccent, 0.32)
-	local function panelFinish(panel, from, to)
-		panel.BackgroundColor3 = Color3.new(1, 1, 1)
-		make("UIGradient", { Rotation = 32, Color = ColorSequence.new(from, to), Parent = panel })
+	-- Lista
+	local listPanel = kit.panel(root, "PlayerList", RADIUS)
+	local listLight = Ext.softLight(listPanel, {r = RADIUS, cx = 40, cy = 10, rx = 300, ry = 250, h = 540, color = C.Salmon, alpha = .13})
+	local countLabel = label(listPanel, "Count", "0 " .. tr("presentes", "online"), px(20, 15), U(touch and 1 or .55, touch and -40 or -20, 0, 30), 21, F.Heavy)
+	if not touch then
+		label(listPanel, "Hint", tr("Jogadores no servidor", "Players in this server"), U(.55, 0, 0, 16), U(.45, -20, 0, 30), 13, F.Semi, muted, Enum.TextXAlignment.Right)
 	end
-	local bannerHeight = Env.touch and 54 or 62
-	local top = make("Frame", {
-		LayoutOrder = 1,
-		Size = UDim2.new(1, 0, 0, bannerHeight),
-		BackgroundColor3 = C.Surface,
-		BorderSizePixel = 0, ClipsDescendants = false,
-		Parent = root,
-	}, { corner(16), stroke(panelEdge, 1.2, 0.10) })
-	panelFinish(top, C.Surface2:Lerp(playersAccent, 0.16), C.Surface)
-	Ext.fitCaption(text({ Text = "JOGADORES NO SERVIDOR", Font = F.Bold, TextSize = 12, TextColor3 = C.Sub, Position = UDim2.fromOffset(18, 8), Size = UDim2.new(0.54, -26, 0, 16), Parent = top }),10)
-	local countLabel = text({ Text = "0 presentes", Font = F.Heavy, TextSize = 20, TextColor3 = C.Text, Position = UDim2.fromOffset(18, 26), Size = UDim2.new(0.54, -26, 0, 23), Parent = top })
+	local searchY, searchH = touch and 50 or 56, touch and 42 or 40
+	local rowsTop = searchY + searchH + (touch and 8 or 11)
+	local searchField = box(listPanel, "Search", px(14, searchY), U(1, -28, 0, searchH), C.Black, "full")
+	searchField.BackgroundTransparency = .7
+	local searchEdge = stroke(C.White, 1, .88)
+	searchEdge.Parent = searchField
+	local searchSlot = box(searchField, "Glyph", px(13, 0), U(0, 18, 1, 0))
+	local searchAtlas = Ext.iconId("friends_ui_v1")
+	if searchAtlas then
+		make("ImageLabel", {AnchorPoint = mid, Position = U(.5, 0, .5, 0), Size = px(17, 17), BackgroundTransparency = 1, Image = searchAtlas,
+			ImageColor3 = C.Sub, ImageRectOffset = Vector2.new(256, 0), ImageRectSize = Vector2.new(128, 128), ScaleType = Enum.ScaleType.Fit, Parent = searchSlot})
+	else label(searchSlot, "Fallback", "⌕", px(0, 0), U(1, 0, 1, 0), 17, F.Bold, C.Sub, Enum.TextXAlignment.Center) end
 	local searchBox = make("TextBox", {
-		AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0),
-		Size = UDim2.new(0.46, -14, 0, Env.touch and 42 or 38),
-		BackgroundColor3 = C.Surface2:Lerp(C.Bg, 0.12), BorderSizePixel = 0, ClearTextOnFocus = false,
-		Font = F.Reg, TextSize = 14, TextColor3 = C.Text, TextXAlignment = Enum.TextXAlignment.Left,
-		PlaceholderText = "Pesquisar jogador...", PlaceholderColor3 = C.Sub, Text = "", Parent = top,
-	}, { corner(12), stroke(C.Stroke, 1.15, 0.08), pad(12, 0, 10, 0) })
-
-	local searchEdge = searchBox:FindFirstChildOfClass("UIStroke")
-	searchBox.Focused:Connect(function() tween(searchEdge, 0.16, { Color = playersAccent }) end)
-	searchBox.FocusLost:Connect(function() tween(searchEdge, 0.16, { Color = C.Stroke }) end)
-
-	local main = make("Frame", {
-		LayoutOrder = 2,
-		Size = UDim2.new(1, 0, 1, -bannerHeight-10),
-		BackgroundTransparency = 1,
-		ClipsDescendants = true,
-		Parent = root,
+		Name = "Query", Position = px(40, 0), Size = U(1, -54, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0, ClearTextOnFocus = false,
+		Font = F.Semi, TextSize = touch and 13 or 14, TextColor3 = C.Text, TextXAlignment = Enum.TextXAlignment.Left, ClipsDescendants = true,
+		PlaceholderText = tr("Pesquisar jogador...", "Search player..."), PlaceholderColor3 = C.Dim, Text = "", Parent = searchField,
 	})
-	local listPanel = make("Frame", {
-		Position = UDim2.fromOffset(2, 2),
-		Size = UDim2.new(0.47, -5, 1, -4),
-		BackgroundColor3 = C.Surface, BorderSizePixel = 0,
-		ClipsDescendants = false, Parent = main,
-	}, { corner(17), stroke(panelEdge, 1.2, 0.10) })
-	local detailPanel = make("Frame", {
-		Position = UDim2.new(0.47, 7, 0, 2),
-		Size = UDim2.new(0.53, -9, 1, -4),
-		BackgroundColor3 = C.Surface, BorderSizePixel = 0,
-		ClipsDescendants = false, Parent = main,
-	}, { corner(17), stroke(panelEdge, 1.2, 0.10) })
-	panelFinish(listPanel, C.Surface:Lerp(playersAccent, 0.10), C.Bg)
-	panelFinish(detailPanel, C.Surface:Lerp(playersAccent, 0.14), C.Bg)
-	local detailScroll = make("ScrollingFrame", {
-		Name = "PlayerDetailScroll", Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 1, -16),
-		BackgroundTransparency = 1, BorderSizePixel = 0,
-		ScrollBarThickness = Env.touch and 5 or 4, ScrollBarImageColor3 = C.Sub,
-		ScrollBarImageTransparency = 1, VerticalScrollBarInset = Enum.ScrollBarInset.None,
-		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		ScrollingDirection = Enum.ScrollingDirection.Y, ScrollingEnabled = false, Active = true,
-		Selectable = false, ElasticBehavior = Enum.ElasticBehavior.Never,
-		ClipsDescendants = true, Parent = detailPanel,
-	})
-
-	local detailContent = make("Frame", {
-		Name = "PlayerDetailContent", Position = UDim2.fromOffset(0, 0),
-		Size = UDim2.new(1, -10, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 1, BorderSizePixel = 0, Parent = detailScroll,
-	}, { pad(8, 6, 8, Env.touch and 6 or 10), list(Enum.FillDirection.Vertical, Env.touch and 4 or 6) })
-	local detailSyncPending = false
-	local function syncDetailScroll()
-		if detailSyncPending then return end
-		detailSyncPending = true
-		G.defer(function()
-			detailSyncPending = false
-			if not detailScroll.Parent then return end
-			local overflow = detailScroll.AbsoluteCanvasSize.Y > detailScroll.AbsoluteSize.Y + 2
-			detailScroll.ScrollingEnabled = overflow
-			detailScroll.ScrollBarImageTransparency = overflow and 0.58 or 1
-			if overflow then
-				local maxY = math.max(0, detailScroll.AbsoluteCanvasSize.Y - detailScroll.AbsoluteSize.Y)
-				detailScroll.CanvasPosition = Vector2.new(0, math.clamp(detailScroll.CanvasPosition.Y, 0, maxY))
-			else
-				detailScroll.CanvasPosition = Vector2.zero
-			end
-		end)
-	end
-	track(detailScroll:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(syncDetailScroll))
-	track(detailScroll:GetPropertyChangedSignal("AbsoluteSize"):Connect(syncDetailScroll))
-
-	text({ Text = "LISTA DO SERVIDOR", Font = F.Bold, TextSize = 14, TextColor3 = C.Text, Position = UDim2.fromOffset(16, 13), Size = UDim2.new(1, -32, 0, 16), Parent = listPanel })
+	searchBox.Focused:Connect(function() tween(searchEdge, .16, {Color = C.Salmon, Transparency = .25}) end)
+	searchBox.FocusLost:Connect(function() tween(searchEdge, .16, {Color = C.White, Transparency = .88}) end)
 	local listScroll = make("ScrollingFrame", {
-		Position = UDim2.fromOffset(10, 42),
-		Size = UDim2.new(1, -24, 1, -54),
+		Name = "Rows", Position = px(10, rowsTop), Size = U(1, -16, 1, -rowsTop - 10),
 		BackgroundTransparency = 1, BorderSizePixel = 0,
-		ScrollBarThickness = Env.touch and 6 or 5, ScrollBarImageColor3 = C.Sub,
-		ScrollBarImageTransparency = 0.28,
+		ScrollBarThickness = touch and 4 or 3, ScrollBarImageColor3 = C.White, ScrollBarImageTransparency = .72,
 		VerticalScrollBarInset = Enum.ScrollBarInset.Always,
-		CanvasSize = UDim2.fromOffset(0, 0), AutomaticCanvasSize = Enum.AutomaticSize.None,
-		ScrollingDirection = Enum.ScrollingDirection.Y,
-		ScrollingEnabled = true, Active = true, Selectable = false,
-		ElasticBehavior = Enum.ElasticBehavior.Never,
-		ClipsDescendants = true, Parent = listPanel,
+		CanvasSize = px(0, 0), AutomaticCanvasSize = Enum.AutomaticSize.None,
+		ScrollingDirection = Enum.ScrollingDirection.Y, ScrollingEnabled = true, Active = true, Selectable = false,
+		ElasticBehavior = Enum.ElasticBehavior.Never, ClipsDescendants = true, Parent = listPanel,
 	})
-
-	for _, child in ipairs(listScroll:GetChildren()) do
-		if child:IsA("UIListLayout") or child:IsA("UIPadding") then child:Destroy() end
-	end
 	local emptyLabel = text({
-		Text = "Nenhum outro jogador neste servidor", TextSize = 13, TextColor3 = C.Dim,
+		Name = "Empty", Text = "", Font = F.Semi, TextSize = 14, TextColor3 = C.Dim,
 		TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center,
-		Position = UDim2.fromOffset(12, 12), Size = UDim2.new(1, -24, 0, 48),
-		Visible = false, Parent = listScroll,
+		Position = px(12, 24), Size = U(1, -24, 0, 48), Visible = false, Parent = listScroll,
 	})
 
-	local detailHeader = make("Frame", {
-		LayoutOrder = 1, Size = UDim2.new(1, 0, 0, Env.touch and 70 or 76),
-		BackgroundTransparency = 1, BorderSizePixel = 0, Parent = detailContent,
-	})
+	-- Perfil do jogador escolhido
+	local hero = box(root, "PlayerProfile", px(0, 0), px(1, 1), C.White, RADIUS)
+	make("UIGradient", {Rotation = 8, Color = ColorSequence.new({CSK(0, C.Surface2), CSK(.55, C.Surface2:Lerp(C.Coral, .16)), CSK(1, C.Surface2:Lerp(C.Coral, .48))}),
+		Transparency = NumberSequence.new(.4), Parent = hero})
+	Ext.glassEdge(hero, .28, .06)
+	local heroMain = Ext.softLight(hero, {r = RADIUS, right = true, cx = 80, cy = 90, rx = 320, ry = 215, h = 198, color = C.Salmon, alpha = .22})
+	local heroWarm = Ext.softLight(hero, {r = RADIUS, right = true, cx = 20, cy = 198, rx = 255, ry = 140, h = 198, color = C.Gold, alpha = .10})
+	local heroSoft = Ext.softLight(hero, {r = RADIUS, cx = 60, cy = 0, rx = 290, ry = 198, h = 198, color = C.Pink, alpha = .10})
+	local ring = box(hero, "Ring", px(0, 0), px(128, 128), C.White, "full")
+	kit.paint(ring, C.Salmon, C.Gold, 45)
 	local selectedAvatar = make("ImageLabel", {
-		Position = UDim2.fromOffset(2, Env.touch and 3 or 6), Size = UDim2.fromOffset(64, 64),
-		BackgroundColor3 = C.Surface2, BorderSizePixel = 0, Image = "",
-		ScaleType = Enum.ScaleType.Crop, Parent = detailHeader,
-	}, { corner("full"), stroke(playersAccent, 1.35, 0.10) })
-	local placeholder = make("Frame", {
-		Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = selectedAvatar,
-	})
-	make("Frame", { Position = UDim2.fromOffset(22, 12), Size = UDim2.fromOffset(20, 20),
-		BackgroundColor3 = playersAccent, BorderSizePixel = 0, Parent = placeholder }, { corner("full") })
-	make("Frame", { Position = UDim2.fromOffset(13, 36), Size = UDim2.fromOffset(38, 17),
-		BackgroundColor3 = playersAccent, BorderSizePixel = 0, Parent = placeholder }, { corner("full") })
-	local avatarScale = make("UIScale", { Parent = selectedAvatar })
-	local detailName = text({ Text = "Selecione um jogador", Font = F.Heavy, TextSize = 18, Position = UDim2.fromOffset(80, 14), Size = UDim2.new(1, -84, 0, 24), TextTruncate = Enum.TextTruncate.AtEnd, Parent = detailHeader })
-	local detailUser = text({ Text = "Escolha alguém da lista", Font = F.Reg, TextSize = 14, TextColor3 = C.Sub, Position = UDim2.fromOffset(80, 42), Size = UDim2.new(1, -84, 0, 18), TextTruncate = Enum.TextTruncate.AtEnd, Parent = detailHeader })
-	local infoCard = make("Frame", {
-		LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 34),
-		BackgroundColor3 = C.Surface2:Lerp(playersAccent, 0.08), BorderSizePixel = 0, ClipsDescendants = false, Parent = detailContent,
-	}, { corner(13), stroke(C.Stroke, 1.05, 0.12) })
-	panelFinish(infoCard, rowColor, C.Surface2)
-	local idLabel = text({ Text = "USER ID  —", Font = F.Semi, TextSize = 12, TextColor3 = C.Text, Position = UDim2.fromOffset(13, 0), Size = UDim2.new(1, -26, 1, 0), Parent = infoCard })
-	local actionsLabel = text({
-		LayoutOrder = 3, Text = "AÇÕES", Font = F.Bold, TextSize = 13, TextColor3 = playersAccent,
-		Size = UDim2.new(1, 0, 0, 16), Parent = detailContent,
-	})
+		Name = "Avatar", AnchorPoint = mid, Position = U(.5, 0, .5, 0), Size = U(1, -6, 1, -6),
+		BackgroundColor3 = C.Surface2:Lerp(C.Coral, .22), BorderSizePixel = 0, Image = "",
+		ScaleType = Enum.ScaleType.Crop, Parent = ring,
+	}, {round("full")})
+	kit.person(selectedAvatar)
+	local avatarScale = make("UIScale", {Parent = selectedAvatar})
+	local identity = box(hero, "Identity", px(0, 0), px(1, 1))
+	local detailName = label(identity, "DisplayName", tr("Selecione um jogador", "Pick a player"), px(0, 0), U(1, 0, 0, 38), touch and 26 or 30, F.Heavy)
+	local detailUser = label(identity, "Username", tr("Escolha alguém da lista", "Choose someone from the list"), px(1, 39), U(1, -1, 0, 20), touch and 13 or 15, F.Semi, muted)
 
+	-- Ações: acesas com um jogador escolhido, apagadas sem ninguém
+	local function action(parent, name, id, caption, color, fontSize, iconSize, r, top)
+		local node = kit.button(parent, name, px(0, 0), px(1, 1), r)
+		Ext.glassEdge(node, top, .05)
+		local cap = kit.caption(node, id, caption, fontSize, iconSize, faded(C.Text), faded(color))
+		local api = {node = node, cap = cap, Activated = node.Activated}
+		function api.set(enabled, value)
+			cap.set(value, enabled and C.Text or faded(C.Text), enabled and color or faded(color))
+			if api.light then kit.glow(api.light, enabled and .30 or .10) end
+		end
+		return api
+	end
+	local copyFont, copyIcon = touch and 13 or 13.5, touch and 19 or 17
+	local copyNameButton = action(hero, "CopyName", "copy_user", tr("Copiar usuário", "Copy username"), C.Peach, copyFont, copyIcon, 13, .22)
+	local copyIdButton = action(hero, "CopyId", "copy_userid", tr("Copiar UserId", "Copy UserId"), C.Peach, copyFont, copyIcon, 13, .22)
+	copyNameButton.node.BackgroundTransparency, copyIdButton.node.BackgroundTransparency = .9, .9
+	local actionsTitle = label(root, "ActionsTitle", tr("Ações", "Actions"), px(0, 0), px(200, 26), 19, F.Heavy)
+	local function card(name, id, caption, color)
+		local api = action(root, name, id, caption, color, touch and 13 or 15, touch and 22 or 24, 18, .19)
+		api.node.BackgroundTransparency = .95
+		api.light = Ext.softLight(api.node, {r = 18, cx = 30, cy = 30, rx = 100, ry = 100, h = 132, color = color, alpha = .10})
+		return api
+	end
+	local teleportButton = card("Teleport", "player_teleport", tr("Ir até jogador", "Go to player"), C.Peach)
+	local spectateButton = card("Spectate", "player_spectate", tr("Espectar", "Spectate"), C.Salmon)
+	local inspectButton = card("Inspect", "avatar_shirt", tr("Inspecionar avatar", "Inspect avatar"), C.Gold)
+	local cards = {teleportButton, spectateButton, inspectButton}
+
+	local friendButton = kit.button(root, "AddFriend", px(0, 0), px(1, 1), 17)
+	kit.paint(friendButton, C.Coral, C.Peach)
+	Ext.glassEdge(friendButton, .40, .02)
+	local friendCap = kit.caption(friendButton, "player_add", tr("Adicionar amizade", "Add friend"), touch and 14 or 16, 21, C.Ink, C.Ink)
+	local blockButton = kit.button(root, "Block", px(0, 0), px(1, 1), 17)
+	blockButton.BackgroundColor3 = C.Warn
+	Ext.glassEdge(blockButton, .30, .12).Color = C.Warn
+	local blockCap = kit.caption(blockButton, "player_block", tr("Bloquear", "Block"), touch and 14 or 16, 21, C.Warn, C.Warn)
+
+	-- Voz
 	local selectedPlayer = nil
-	local function makeActionRow(layoutOrder)
-		return make("Frame", {
-			LayoutOrder = layoutOrder, Size = UDim2.new(1, 0, 0, 44),
-			BackgroundTransparency = 1, BorderSizePixel = 0, Parent = detailContent,
-		})
-	end
-	local function actionButton(parent, label, style, callback, side, iconName, accentColor)
-		local position, size
-		if side == "left" then
-			position, size = UDim2.fromOffset(2, 0), UDim2.new(0.5, -7, 1, 0)
-		elseif side == "right" then
-			position, size = UDim2.new(0.5, 5, 0, 0), UDim2.new(0.5, -7, 1, 0)
-		else
-			position, size = UDim2.fromOffset(2, 0), UDim2.new(1, -4, 1, 0)
-		end
-		local currentStyle, currentAccent = style or "ghost", accentColor or playersAccent
-		local function iconTint()
-			if currentStyle == "danger" then return C.Warn end
-			if currentStyle == "filled" or currentStyle == "dangerFilled" then return C.Ink end
-			if currentStyle == "tinted" then return currentAccent:Lerp(C.Text, 0.10) end
-			return C.Sub
-		end
-		local button = Button(parent, {
-			text = label, style = currentStyle, accent = currentAccent,
-			size = size, position = position, textSize = Env.touch and 12 or 14, radius = 13,
-		})
-		make("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), C.Sub), Parent = button.edge })
-		button.inst.TextXAlignment = Enum.TextXAlignment.Center
-		button.inst.TextYAlignment = Enum.TextYAlignment.Center
-		button.inst.TextWrapped = true
-		button.inst.ClipsDescendants = false
-
-		local labelInset = 38
-		make("UIPadding", { PaddingLeft = UDim.new(0, labelInset), PaddingRight = UDim.new(0, 7), Parent = button.inst })
-		local iconHolder = make("Frame", {
-			AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 9 - labelInset, 0.5, 0),
-			Size = UDim2.fromOffset(22, 22), BackgroundTransparency = 1,
-			ZIndex = button.inst.ZIndex + 1, Parent = button.inst,
-		})
-		local actionGlyph = Ext.icon(iconHolder, iconName, 20, iconTint())
-		if actionGlyph then actionGlyph.ZIndex = iconHolder.ZIndex + 1 end
-		local originalSetStyle = button.SetStyle
-		function button.SetStyle(nextStyle, newLabel, newAccent)
-			originalSetStyle(nextStyle, newLabel, newAccent)
-			currentStyle = nextStyle or currentStyle
-			currentAccent = newAccent or currentAccent
-			if actionGlyph then actionGlyph.ImageColor3 = iconTint() end
-		end
-		if callback then button.Activated:Connect(callback) end
-		return button
-	end
-	local copyRow = makeActionRow(4)
-	local copyNameButton = actionButton(copyRow, "Copiar usuário", "ghost", nil, "left", "copy_user")
-	local copyIdButton = actionButton(copyRow, "Copiar UserId", "ghost", nil, "right", "copy_userid")
-	local inspectRow = makeActionRow(5)
-	local inspectButton = actionButton(inspectRow, "Inspecionar avatar", "tinted", nil, nil, "avatar_shirt", C.Peach)
-	local socialRow = makeActionRow(6)
-	local friendButton = actionButton(socialRow, "Adicionar amizade", "filled", nil, "left", "player_add", C.Coral)
-	local blockButton = actionButton(socialRow, "Bloquear", "danger", nil, "right", "player_block", C.Warn)
-	local movementRow = makeActionRow(7)
-	local doTeleportToPlayer
-	local teleportButton = actionButton(movementRow, "Ir até jogador", "tinted", function()
-		if doTeleportToPlayer then doTeleportToPlayer(selectedPlayer) end
-	end, "left", "player_teleport", C.Peach)
-	local spectateButton = actionButton(movementRow, "Espectar", "tinted", nil, "right", "player_spectate", C.Pink)
-	local voiceRow = makeActionRow(8)
-	voiceRow.Name = "PlayerVoice"
-	voiceRow.Size = UDim2.new(1, 0, 0, Env.touch and 65 or 50)
-	voiceRow.Visible = false
-	local voiceMute = Button(voiceRow, {
-		text="Mutar voz", style="tinted", accent=playersAccent, textSize=Env.touch and 12 or 14, radius=13,
-		anchor=Vector2.new(0,0.5), position=UDim2.new(0,2,0.5,0), size=UDim2.new(0.40,-7,0,44),
-	})
+	local voiceRow = kit.panel(root, "PlayerVoice", 18)
+	local voiceLight = Ext.softLight(voiceRow, {r = 18, cx = 330, cy = 86, rx = 260, ry = 105, h = 86, color = C.Peach, alpha = .14})
+	local muteW, muteH = touch and 122 or 136, touch and 44 or 42
+	local voiceMute = kit.button(voiceRow, "Mute", U(0, touch and 13 or 16, .5, -muteH / 2), px(muteW, muteH), muteH / 2)
+	voiceMute.BackgroundColor3 = C.Coral
+	Ext.glassEdge(voiceMute, .28, .05)
+	local muteText = label(voiceMute, "Caption", "Mutar voz", px(8, 0), U(1, -16, 1, 0), touch and 13 or 15, F.Bold, C.Text, Enum.TextXAlignment.Center)
 	local voiceUnavailable = text({
-		Text="Voz indisponível", TextColor3=C.Sub, Font=F.Semi, TextSize=13, TextWrapped=true,
-		TextXAlignment=Enum.TextXAlignment.Center, Size=UDim2.fromScale(1,1), Parent=voiceRow,
+		Name = "Unavailable", Text = "", TextColor3 = muted, Font = F.Semi, TextSize = 14, TextWrapped = true, Visible = false,
+		TextXAlignment = Enum.TextXAlignment.Center, Position = px(16, 0), Size = U(1, -32, 1, 0), Parent = voiceRow,
 	})
+	-- Sem jogador, os controles aparecem apagados e não recebem toque.
+	local voiceShield = make("TextButton", {Name = "Shield", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = U(1, 0, 1, 0), ZIndex = 5, Parent = voiceRow})
 	local voiceMuted, voiceGain = false, nil
-	local voice = Ext.playerVoice(function(available, muted, percent, reason)
-		local enabled = available and selectedPlayer ~= nil
+	local voice = Ext.playerVoice(function(available, silent, percent, reason)
+		local picked = selectedPlayer ~= nil
+		local enabled = available and picked
 		if not enabled then voiceGain.Cancel() end
-		voiceRow.Visible = selectedPlayer ~= nil
-		voiceMute.inst.Visible = enabled
-		voiceGain.frame.Visible = enabled
-		voiceUnavailable.Visible = not enabled
-		voiceUnavailable.Text = reason or "Voz indisponível"
-		voiceMuted = muted
-		voiceMute.SetStyle(muted and "filled" or "tinted", muted and "Desmutar" or "Mutar voz", playersAccent)
+		voiceMute.Visible = enabled or not picked
+		voiceGain.frame.Visible = enabled or not picked
+		voiceShield.Visible = not picked
+		voiceUnavailable.Visible = picked and not enabled
+		voiceUnavailable.Text = T(reason and reason ~= "" and reason or "Voz indisponível")
+		voiceMuted = silent
+		muteText.Text = silent and T("Desmutar") or T("Mutar voz")
+		muteText.TextColor3 = not picked and faded(C.Text) or silent and C.Ink or C.Text
+		voiceMute.BackgroundTransparency = picked and (silent and 0 or .8) or .92
 		voiceGain.Set(percent, true)
-		voiceGain.SetActive(not muted)
-		syncDetailScroll()
+		voiceGain.SetActive(enabled and not silent)
 	end)
 	Ext.restorePlayerVoice = voice.Destroy
-	local function changeVoice(muted, percent)
-		if selectedPlayer and not voice.Set(selectedPlayer, muted, percent) then
+	local function changeVoice(silent, percent)
+		if selectedPlayer and not voice.Set(selectedPlayer, silent, percent) then
 			toast(T("Não foi possível ajustar a voz."), C.Warn)
 		end
 	end
 	voiceGain = Ext.slider(voiceRow, {
-		compactPercent=true, compactLabel="Voz", readablePercent=true, stableActiveColor=true,
-		min=100, max=300, step=5, value=100, scroller=detailScroll, visibilityRoot=G.Pages[G.TI.players],
-		onChange=function(percent) changeVoice(voiceMuted, percent) end,
-	}, playersAccent)
-	voiceGain.frame.Position = UDim2.new(0.40,6,0,0)
-	voiceGain.frame.Size = UDim2.new(0.60,-8,1,0)
+		compactPercent = true, compactLabel = tr("Voz", "Voice"), readablePercent = true, stableActiveColor = true, warm = true,
+		min = 100, max = 300, step = 5, value = 100, visibilityRoot = G.Pages[G.TI.players],
+		onChange = function(percent) changeVoice(voiceMuted, percent) end,
+	}, C.Coral)
+	local gainH = touch and 65 or 46
+	voiceGain.frame.Position = U(0, muteW + (touch and 28 or 40), .5, -gainH / 2)
+	voiceGain.frame.Size = U(1, -muteW - (touch and 46 or 62), 0, gainH)
 	voiceMute.Activated:Connect(function() changeVoice(not voiceMuted, voiceGain.value) end)
-	G.defer(syncDetailScroll)
+	voice.Select(nil)
 
-	local spectateOverlay = make("Frame", {
-		Name = "PlayerSpectateControl", AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -24), Size = UDim2.fromOffset(300, 48),
-		BackgroundColor3 = C.Surface, BorderSizePixel = 0, Visible = false, ZIndex = 80, Parent = Gui,
-	}, { corner(14), stroke(C.Coral, 1.4, 0.12) })
-	local spectateLabel = text({ Text = "ESPECTANDO", Font = F.Bold, TextSize = 11, TextColor3 = C.Sub, Position = UDim2.fromOffset(14, 0), Size = UDim2.new(1, -112, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 81, Parent = spectateOverlay })
-	local stopSpectateButton = make("TextButton", {
-		Text = "Parar", Font = F.Bold, TextSize = 12, TextColor3 = C.Text,
-		AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0),
-		Size = UDim2.fromOffset(82, 34), BackgroundColor3 = C.Surface2, BorderSizePixel = 0,
-		AutoButtonColor = false, ZIndex = 82, Parent = spectateOverlay,
-	}, { corner(10), stroke(C.Stroke, 1, 0.1) })
+	local rowHeight, rowGap = touch and 58 or 56, 4
+	layout = function(w, h)
+		local gap, space = touch and 12 or 14, 10
+		local listW = math.floor(w * (touch and .35 or .384))
+		local x, rightW = listW + gap, w - listW - gap
+		kit.place(listPanel, 0, 0, listW, h)
+		listLight.move(40, 10, listW * .8, h * .45, h)
+		local heroH, head, cardH, rowH = 198, 48, 132, 64
+		if touch then heroH, head, cardH, rowH = 152, 11, 66, 66 end
+		-- a sobra (tablet) ou a falta (janela baixa) é dividida entre o perfil e os cartões
+		local extra = h - (heroH + head + cardH + rowH + 2 * space + (touch and 100 or 86))
+		if extra > 0 then
+			heroH += math.floor(extra * .35)
+			cardH += math.floor(extra * .40)
+			rowH += math.floor(extra * .10)
+		else
+			heroH = math.max(130, heroH + math.floor(extra * .6))
+			cardH = math.max(56, cardH + math.floor(extra * .4))
+		end
+		kit.place(hero, x, 0, rightW, heroH)
+		heroMain.move(rightW * .14, heroH * .45, rightW * .55, heroH * 1.1, heroH)
+		heroWarm.move(rightW * .03, heroH, rightW * .45, heroH * .7, heroH)
+		heroSoft.move(60, 0, rightW * .5, heroH, heroH)
+		local edge = touch and 18 or 24
+		local face = math.floor(math.min(heroH - 40, touch and 104 or 128, rightW * .26))
+		kit.place(ring, edge, math.floor((heroH - face) / 2), face, face)
+		local infoX = edge + face + edge
+		local infoW = rightW - infoX - edge + 4
+		local copyH = touch and 44 or 40
+		local blockH = 60 + (touch and 7 or 16) + copyH
+		local y = math.floor((heroH - blockH) / 2)
+		kit.place(identity, infoX, y, infoW, 60)
+		y += blockH - copyH
+		local half = math.floor((infoW - 10) / 2)
+		kit.place(copyNameButton.node, infoX, y, half, copyH)
+		kit.place(copyIdButton.node, infoX + half + 10, y, half, copyH)
+		copyNameButton.cap.fit(half)
+		copyIdButton.cap.fit(half)
+
+		actionsTitle.Visible = not touch
+		kit.place(actionsTitle, x + 4, heroH + 11, rightW - 8, 26)
+		y = heroH + head
+		local tall = cardH >= 100
+		local free, total, needs = rightW - 2 * space, 0, {}
+		for i, item in ipairs(cards) do
+			needs[i] = kit.measure(item.cap.title.Text, item.cap.title.TextSize) + 48
+			total += needs[i]
+		end
+		local at = x
+		for i, item in ipairs(cards) do
+			local cardW = i == 3 and x + rightW - at or math.floor(tall and free / 3 or needs[i] + (free - total) / 3)
+			kit.place(item.node, at, y, cardW, cardH)
+			item.cap.fit(cardW, tall and 36 or nil)
+			item.light.move(tall and cardW / 2 or 26, cardH * (tall and .3 or .5), cardW * .62, cardH * .95, cardH)
+			at += cardW + space
+		end
+		y += cardH + space
+		local wide = math.floor(rightW * .6 - space / 2)
+		kit.place(friendButton, x, y, wide, rowH)
+		kit.place(blockButton, x + wide + space, y, rightW - wide - space, rowH)
+		friendCap.fit(wide)
+		blockCap.fit(rightW - wide - space)
+		y += rowH + space
+		kit.place(voiceRow, x, y, rightW, h - y)
+		voiceLight.move(rightW * .7, h - y, rightW * .5, (h - y) * 1.3, h - y)
+	end
+	page.fit()
+
+	-- Barra "Espectando": foto, nome e Parar, no centro de baixo da tela
+	local barH, faceH, stopH = touch and 42 or 52, touch and 30 or 38, touch and 32 or 38
+	local barY = touch and -12 or -24
+	local spectateOverlay = box(Gui, "PlayerSpectateControl", U(.5, 0, 1, barY), px(260, barH))
+	spectateOverlay.AnchorPoint, spectateOverlay.Visible, spectateOverlay.ZIndex = Vector2.new(.5, 1), false, 80
+	G.glow(spectateOverlay, barH / 2, "wide", C.Black, .45, 0, 3, 1, "Shadow")
+	local barPlate = box(spectateOverlay, "Plate", px(0, 0), U(1, 0, 1, 0), C.White, "full")
+	barPlate.ZIndex, barPlate.BackgroundTransparency, barPlate.Active = 2, .06, true
+	make("UIGradient", {Rotation = 12, Color = ColorSequence.new({CSK(0, C.Surface2:Lerp(C.Salmon, .13)), CSK(.5, C.Surface), CSK(1, C.Bg)}), Parent = barPlate})
+	Ext.softLight(barPlate, {r = barH / 2, cx = 20, cy = 6, rx = 130, ry = barH * 1.3, h = barH, color = C.Salmon, alpha = .22})
+	Ext.glassEdge(barPlate, .34, .08)
+	local facePad = (barH - faceH) / 2
+	local barRing = box(barPlate, "Ring", px(facePad, facePad), px(faceH, faceH), C.White, "full")
+	kit.paint(barRing, C.Salmon, C.Gold, 45)
+	local barFace = make("ImageLabel", {Name = "Avatar", Position = px(2, 2), Size = U(1, -4, 1, -4), BackgroundColor3 = C.Surface2:Lerp(C.Coral, .22),
+		BorderSizePixel = 0, Image = "", ScaleType = Enum.ScaleType.Crop, Parent = barRing}, {round("full")})
+	kit.person(barFace)
+	local barX = facePad + faceH + (touch and 9 or 12)
+	local tagSize, nameSize, stopSize = touch and 10 or 11, touch and 13 or 15, touch and 13 or 14
+	local nameH = touch and 18 or 21
+	box(barPlate, "Dot", U(0, barX, .5, touch and -11 or -14), px(6, 6), C.Coral, "full")
+	local tagText = tr("ESPECTANDO", "SPECTATING")
+	local spectateTag = label(barPlate, "Tag", tagText, U(0, barX + 11, .5, touch and -15 or -18), px(100, 14), tagSize, F.Bold, C.Coral:Lerp(C.White, .12))
+	local spectateLabel = label(barPlate, "Player", "", U(0, barX, .5, -2), px(100, nameH), nameSize, F.Bold)
+	kit.exact(spectateTag, tagSize)
+	kit.exact(spectateLabel, nameSize)
+	local stopW = 11 + 13 + 6 + kit.measure(tr("Parar", "Stop"), stopSize) + 16
+	-- a área de toque ocupa a altura toda da barra; o botão visível é um pouco menor
+	local stopSpectateButton = make("TextButton", {Name = "Stop", Text = "", AutoButtonColor = false, BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(1, 0), Position = U(1, 0, 0, 0), Size = U(0, stopW + (barH - stopH) / 2, 1, 0), Parent = barPlate})
+	local stopPill = box(stopSpectateButton, "Pill", U(0, stopW / 2, .5, 0), px(stopW, stopH), C.White, "full")
+	stopPill.AnchorPoint = mid
+	kit.paint(stopPill, C.Coral, C.Peach)
+	Ext.glassEdge(stopPill, .45, .02)
+	kit.caption(stopPill, 19, tr("Parar", "Stop"), stopSize, touch and 11 or 13, C.Ink, C.Ink, "×", true).fit(stopW)
+	local stopPress = make("UIScale", {Parent = stopPill})
+	stopSpectateButton.InputBegan:Connect(function(input) if isPress(input) then tween(stopPress, .08, {Scale = .94}, EASE.Quad) end end)
+	stopSpectateButton.InputEnded:Connect(function(input) if isPress(input) then tween(stopPress, .2, {Scale = 1}, EASE.Quad) end end)
+	local function showSpectateBar(player)
+		local handle = "@" .. player.Name
+		spectateLabel.Text = handle
+		local most = math.max(60, viewportSize().X - 60 - barX - stopW)
+		local column = math.min(most, math.max(kit.measure(handle, nameSize) + 3, kit.measure(tagText, tagSize) + 14))
+		spectateLabel.Size, spectateTag.Size = px(column, nameH), px(column - 11, 14)
+		spectateOverlay.Size = px(barX + column + (touch and 12 or 20) + stopW + (barH - stopH) / 2, barH)
+		barFace.Image = ""
+		Ext.skinThumbnail(player, barFace, Enum.ThumbnailSize.Size100x100, function() return spectateTarget == player end)
+		spectateOverlay.Visible = true
+		spectateOverlay.Position = U(.5, 0, 1, barH + 6)
+		tween(spectateOverlay, .32, {Position = U(.5, 0, 1, barY)}, EASE.Quart)
+	end
 	G.SpectateOverlay, G.SpectateActive = spectateOverlay, false
 
 	local function setClipboard(value)
@@ -20363,7 +20928,7 @@ G.onFirstVisit("players", function()
 		G.SpectateActive = false
 		G.SpectateTargetName = nil
 		spectateOverlay.Visible = false
-		spectateButton.inst.Text = "Espectar"
+		spectateButton.cap.set(tr("Espectar", "Spectate"))
 	end
 
 	local function applySpectateCamera(player)
@@ -20399,9 +20964,8 @@ G.onFirstVisit("players", function()
 		spectateTarget = player
 		G.SpectateActive = true
 		G.SpectateTargetName = player.Name
-		spectateButton.inst.Text = "Parar"
-		spectateLabel.Text = "ESPECTANDO  @" .. player.Name
-		spectateOverlay.Visible = true
+		spectateButton.cap.set(tr("Parar", "Stop"))
+		showSpectateBar(player)
 
 		local currentCharacter = player.Character
 		if currentCharacter then
@@ -20474,20 +21038,17 @@ G.onFirstVisit("players", function()
 		if not ok then G.nativeFailed(minimized) toast("Roblox não abriu a confirmação: "..tostring(err),C.Warn) end
 	end
 
-	local function paintSelection(info, isSelected, isFriend)
-		if info.selected ~= isSelected or info.friend ~= isFriend then
-			local duration = info.selected ~= nil and 0.20 or 0
-			info.selected, info.friend = isSelected, isFriend
-			tween(info.row, duration, { BackgroundColor3 = isSelected and selectedColor or rowColor })
-			tween(info.edge, duration, {
-				Color = isSelected and playersAccent or (isFriend and C.Gold or panelEdge),
-				Thickness = isSelected and 2 or 1,
-				Transparency = isSelected and 0 or 0.34,
-			})
-			info.selectionBar.Visible = isSelected
-		end
+	local function paintSelection(info, isSelected)
+		if info.selected == isSelected then return end
+		local duration = info.selected ~= nil and .20 or 0
+		info.selected = isSelected
+		tween(info.row, duration, {BackgroundTransparency = isSelected and .70 or 1}, EASE.Quad)
+		tween(info.edge, duration, {Transparency = isSelected and 0 or 1}, EASE.Quad)
+		tween(info.ring, duration, {Transparency = isSelected and 0 or 1}, EASE.Quad)
+		tween(info.userLabel, duration, {TextColor3 = isSelected and muted:Lerp(C.White, .2) or muted}, EASE.Quad)
 	end
 
+	local lit
 	local function showPlayer(player)
 		local previous = selectedPlayer
 		local changed = previous ~= player
@@ -20495,97 +21056,96 @@ G.onFirstVisit("players", function()
 		if changed then
 			voiceGain.Cancel()
 			voice.Select(player)
-		end
-		placeholder.Visible = player == nil
-		if changed then
-			if previous and rowByUserId[previous.UserId] then
-				paintSelection(rowByUserId[previous.UserId], false, friendStatus[previous.UserId] == true)
+			if previous and rowByUserId[previous.UserId] then paintSelection(rowByUserId[previous.UserId], false) end
+			if player and rowByUserId[player.UserId] then paintSelection(rowByUserId[player.UserId], true) end
+			if player and not Prefs.reduceMotion then
+				avatarScale.Scale = .90
+				tween(avatarScale, .24, {Scale = 1})
+				detailName.Position, detailUser.Position = px(8, 0), px(9, 39)
+				tween(detailName, .20, {Position = px(0, 0)})
+				tween(detailUser, .26, {Position = px(1, 39)})
 			end
-			if player and rowByUserId[player.UserId] then
-				paintSelection(rowByUserId[player.UserId], true, friendStatus[player.UserId] == true)
-			end
 		end
-		if changed and player and not Prefs.reduceMotion then
-			avatarScale.Scale = 0.86
-			tween(avatarScale, 0.24, { Scale = 1 })
-			detailName.Position = UDim2.fromOffset(88, 14)
-			detailUser.Position = UDim2.fromOffset(88, 42)
-			tween(detailName, 0.20, { Position = UDim2.fromOffset(80, 14) })
-			tween(detailUser, 0.26, { Position = UDim2.fromOffset(80, 42) })
+		local on = player ~= nil
+		if lit ~= on then
+			lit = on
+			for _, item in ipairs({copyNameButton, copyIdButton, teleportButton, inspectButton}) do item.set(on) end
+			friendCap.set(on and tr("Enviar pedido de amizade", "Send friend request") or tr("Adicionar amizade", "Add friend"),
+				on and C.Ink or C.Coral:Lerp(C.Surface2, .35), on and C.Ink or C.Coral:Lerp(C.Surface2, .35))
+			tween(friendButton, .2, {BackgroundTransparency = on and 0 or .84}, EASE.Quad)
+			local warn = on and C.Warn:Lerp(C.White, .15) or C.Warn:Lerp(C.Surface2, .5)
+			blockCap.set(on and tr("Bloquear jogador", "Block player") or tr("Bloquear", "Block"), warn, warn)
+			tween(blockButton, .2, {BackgroundTransparency = on and .87 or .93}, EASE.Quad)
+			kit.glow(heroMain, on and .40 or .22)
+			kit.glow(heroWarm, on and .18 or .10)
 		end
-		if not player then
-			detailName.Text, detailUser.Text = "Selecione um jogador", "Escolha alguém da lista"
+		spectateButton.set(on, on and spectateTarget == player and tr("Parar", "Stop") or tr("Espectar", "Spectate"))
+		if not on then
+			detailName.Text, detailUser.Text = tr("Selecione um jogador", "Pick a player"), tr("Escolha alguém da lista", "Choose someone from the list")
 			selectedAvatar.Image = ""
-			idLabel.Text = "USER ID  —"
-			copyNameButton.SetStyle("ghost", "Copiar usuário")
-			copyIdButton.SetStyle("ghost", "Copiar UserId")
-			inspectButton.SetStyle("ghost", "Inspecionar avatar")
-			friendButton.SetStyle("tinted", "Adicionar amizade", C.Coral)
-			blockButton.SetStyle("danger", "Bloquear", C.Warn)
-			teleportButton.SetStyle("ghost", "Ir até jogador", C.Peach)
-			spectateButton.SetStyle("ghost", "Espectar", C.Pink)
 			return
 		end
-		detailName.Text, detailUser.Text = player.DisplayName, "@" .. player.Name
-		idLabel.Text = "USER ID  " .. tostring(player.UserId)
+		detailName.Text = player.DisplayName
+		detailUser.Text = "@" .. player.Name .. "  •  USER ID  " .. tostring(player.UserId)
 		if changed or selectedAvatar.Image == "" then
 			selectedAvatar.Image = ""
 			Ext.skinThumbnail(player, selectedAvatar, Enum.ThumbnailSize.Size150x150, function() return selectedPlayer == player end)
 		end
-		inspectButton.SetStyle("tinted", "Inspecionar avatar", C.Peach)
-		friendButton.SetStyle("filled", "Enviar pedido de amizade", C.Coral)
-		blockButton.SetStyle("danger", "Bloquear jogador", C.Warn)
-		teleportButton.SetStyle("tinted", "Ir até jogador", C.Peach)
-		spectateButton.SetStyle("tinted", spectateTarget == player and "Parar" or "Espectar", C.Pink)
 	end
+	showPlayer(nil)
 
-	local rowHeight = 70
-	local rowGap = 10
+	local avSize = touch and 42 or 40
+	local textX = avSize + 20
 	local function createRow(player)
 		local animated = hasRendered and not Prefs.reduceMotion
-		local edge = stroke(C.Stroke, 1, 0.55)
 		local row = make("TextButton", {
 			Name = "PlayerRow_" .. tostring(player.UserId), Text = "", AutoButtonColor = false,
-			Position = UDim2.fromOffset(4, 8), Size = UDim2.new(1, -10, 0, rowHeight),
-			BackgroundColor3 = rowColor, BackgroundTransparency = animated and 1 or 0,
-			BorderSizePixel = 0, Active = true, Selectable = false, ClipsDescendants = false, Parent = listScroll,
-		}, { corner(15), edge })
+			Position = px(2, 1), Size = U(1, -10, 0, rowHeight), BackgroundColor3 = C.White, BackgroundTransparency = 1,
+			BorderSizePixel = 0, Active = true, Selectable = false, Parent = listScroll,
+		}, {round(16)})
 		row:SetAttribute("PlayerRow", true)
-		local avSize = 52
+		kit.paint(row, C.Salmon, C.Gold, 8)
+		local edge = Ext.glassEdge(row, .34, .10)
+		edge.Transparency = 1
 		local av = make("ImageLabel", {
-			Position = UDim2.fromOffset(11, math.floor((rowHeight - avSize) / 2)),
-			Size = UDim2.fromOffset(avSize, avSize), BackgroundColor3 = C.Surface2,
+			Name = "Avatar", Position = px(9, math.floor((rowHeight - avSize) / 2)),
+			Size = px(avSize, avSize), BackgroundColor3 = C.Surface2:Lerp(C.Coral, .22),
 			BorderSizePixel = 0, Image = "", ImageTransparency = animated and 1 or 0,
 			ScaleType = Enum.ScaleType.Crop, Parent = row,
-		}, { corner("full"), stroke(C.Stroke, 1, 0.18) })
+		}, {round("full")})
+		kit.person(av)
+		local ringLine = stroke(C.White, 1.6, 1)
+		kit.paint(ringLine, C.Salmon, C.Gold, 45)
+		ringLine.Parent = av
 		local nameLabel = text({
-			Text = player.DisplayName, Font = F.Bold, TextSize = Env.touch and 15 or 17,
-			Position = UDim2.fromOffset(avSize + 20, 14),
-			Size = UDim2.new(1, -(avSize + 104), 0, 24),
+			Name = "DisplayName", Text = player.DisplayName, Font = F.Bold, TextSize = touch and 14 or 15.5,
+			Position = U(0, textX, .5, -21), Size = U(1, -textX - 10, 0, 22),
 			TextTruncate = Enum.TextTruncate.AtEnd, TextTransparency = animated and 1 or 0, Parent = row,
 		})
 		local userLabel = text({
-			Text = "@" .. player.Name, Font = F.Reg, TextSize = 14, TextColor3 = C.Sub:Lerp(C.Text, 0.18),
-			Position = UDim2.fromOffset(avSize + 20, 40),
-			Size = UDim2.new(1, -(avSize + 34), 0, 19),
+			Name = "Username", Text = "@" .. player.Name, Font = F.Semi, TextSize = touch and 12 or 13, TextColor3 = muted,
+			Position = U(0, textX, .5, 1), Size = U(1, -textX - 10, 0, 18),
 			TextTruncate = Enum.TextTruncate.AtEnd, TextTransparency = animated and 1 or 0, Parent = row,
 		})
 		local badge = make("Frame", {
-			AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 12),
-			Size = UDim2.fromOffset(58, 22), BackgroundColor3 = C.Gold:Lerp(C.Surface, 0.66),
-			BackgroundTransparency = animated and 1 or 0, BorderSizePixel = 0, Visible = false, Parent = row,
-		}, { corner(7) })
-		local badgeLabel = text({
-			Text = "AMIGO", Font = F.Bold, TextSize = 9, TextColor3 = C.Gold,
+			Name = "Friend", AnchorPoint = Vector2.new(1, .5), Position = U(1, -10, .5, 0),
+			Size = px(54, 21), BackgroundColor3 = C.Gold,
+			BackgroundTransparency = animated and 1 or .8, BorderSizePixel = 0, Visible = false, Parent = row,
+		}, {round("full")})
+		local badgeLabel = Ext.fitCaption(text({
+			Text = tr("AMIGO", "FRIEND"), Font = F.Bold, TextSize = 10, TextColor3 = C.Gold:Lerp(C.White, .25),
 			TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center,
-			Size = UDim2.fromScale(1, 1), TextTransparency = animated and 1 or 0, Parent = badge,
-		})
-		local selectionBar = make("Frame", { Position = UDim2.fromOffset(0, 13), Size = UDim2.fromOffset(3, rowHeight - 26), BackgroundColor3 = playersAccent, BorderSizePixel = 0, Visible = false, Parent = row }, { corner("full") })
+			Position = px(5, 0), Size = U(1, -10, 1, 0), TextTransparency = animated and 1 or 0, Parent = badge,
+		}), 9)
 		local info = {
-			player = player, row = row, edge = edge, avatar = av, selectionBar = selectionBar,
+			player = player, row = row, edge = edge, ring = ringLine, avatar = av,
 			nameLabel = nameLabel, userLabel = userLabel, badge = badge,
 			badgeLabel = badgeLabel, justCreated = true,
 		}
+		if not touch then
+			row.MouseEnter:Connect(function() if not info.selected then tween(row, .14, {BackgroundTransparency = .93}, EASE.Quad) end end)
+			row.MouseLeave:Connect(function() if not info.selected then tween(row, .18, {BackgroundTransparency = 1}, EASE.Quad) end end)
+		end
 		row.Activated:Connect(function()
 			if player.Parent == Players and selectedPlayer ~= player then
 				showPlayer(player)
@@ -20700,7 +21260,7 @@ G.onFirstVisit("players", function()
 		end)
 	end
 
-	doTeleportToPlayer = function(player)
+	local function doTeleportToPlayer(player)
 		if not player or player == LocalPlayer or player.Parent ~= Players then
 			return
 		end
@@ -20724,6 +21284,7 @@ G.onFirstVisit("players", function()
 	end
 
 	copyNameButton.Activated:Connect(function() if selectedPlayer then setClipboard(selectedPlayer.Name) end end)
+	teleportButton.Activated:Connect(function() doTeleportToPlayer(selectedPlayer) end)
 	copyIdButton.Activated:Connect(function() if selectedPlayer then setClipboard(selectedPlayer.UserId) end end)
 	inspectButton.Activated:Connect(function()
 		if not selectedPlayer then toast("Selecione um jogador primeiro", C.Warn); return end
@@ -20790,17 +21351,20 @@ G.onFirstVisit("players", function()
 				info.row.Active = matches
 				if matches then
 					visibleCount += 1
-					local targetY = 8 + (visibleCount - 1) * (rowHeight + rowGap)
-					local targetPosition = UDim2.fromOffset(4, targetY)
+					local targetY = 1 + (visibleCount - 1) * (rowHeight + rowGap)
+					local targetPosition = UDim2.fromOffset(2, targetY)
+					-- Ordem trocada duas vezes seguidas: sem parar o movimento antigo, ele levava a linha
+					-- de volta ao lugar anterior e deixava um espaço vazio na lista.
+					if info.targetY ~= targetY and info.move then info.move:Cancel(); info.move = nil end
 					if info.justCreated and hasRendered then
-						info.row.Position = UDim2.fromOffset(4, targetY + 9)
-						tween(info.row, 0.22, { Position = targetPosition, BackgroundTransparency = 0 }, EASE.Quad)
+						info.row.Position = UDim2.fromOffset(2, targetY + 9)
+						info.move = tween(info.row, 0.22, { Position = targetPosition }, EASE.Quad)
 						tween(info.avatar, 0.20, { ImageTransparency = 0 }, EASE.Quad)
 						tween(info.nameLabel, 0.20, { TextTransparency = 0 }, EASE.Quad)
 						tween(info.userLabel, 0.20, { TextTransparency = 0 }, EASE.Quad)
 					elseif info.targetY ~= targetY then
-						if math.abs(info.row.Position.Y.Offset - targetY) > 1 then
-							tween(info.row, 0.22, { Position = targetPosition }, EASE.Quad)
+						if hasRendered and math.abs(info.row.Position.Y.Offset - targetY) > 1 then
+							info.move = tween(info.row, 0.22, { Position = targetPosition }, EASE.Quad)
 						else
 							info.row.Position = targetPosition
 						end
@@ -20809,17 +21373,14 @@ G.onFirstVisit("players", function()
 					info.justCreated = false
 
 					local isFriend = friendStatus[userId] == true
-					local isSelected = selectedPlayer == player
-					paintSelection(info, isSelected, isFriend)
-					info.nameLabel.Size = UDim2.new(1, -(info.avatar.Size.X.Offset + (isFriend and 96 or 32)), 0, info.nameLabel.Size.Y.Offset)
+					paintSelection(info, selectedPlayer == player)
+					local free = UDim2.new(1, -textX - (isFriend and 72 or 10), 0, 22)
+					info.nameLabel.Size = free
+					info.userLabel.Size = UDim2.new(free.X, UDim.new(0, 18))
 					info.badge.Visible = isFriend
-					if isFriend then
-						info.badge.BackgroundColor3 = C.Gold:Lerp(C.Surface, 0.66)
-						info.badgeLabel.TextColor3 = C.Gold
-						if info.badge.BackgroundTransparency > 0 then
-							tween(info.badge, 0.18, { BackgroundTransparency = 0 }, EASE.Quad)
-							tween(info.badgeLabel, 0.18, { TextTransparency = 0 }, EASE.Quad)
-						end
+					if isFriend and info.badge.BackgroundTransparency > .8 then
+						tween(info.badge, 0.18, { BackgroundTransparency = .8 }, EASE.Quad)
+						tween(info.badgeLabel, 0.18, { TextTransparency = 0 }, EASE.Quad)
 					end
 				end
 			end
@@ -20827,13 +21388,13 @@ G.onFirstVisit("players", function()
 
 		emptyLabel.Visible = visibleCount == 0
 		if visibleCount == 0 then
-			emptyLabel.Text = #roster == 0 and "Nenhum outro jogador neste servidor" or "Nenhum resultado encontrado"
+			emptyLabel.Text = #roster == 0 and T("Nenhum outro jogador neste servidor") or T("Nenhum resultado encontrado")
 		end
 
-		local bottomPadding = 20
+		local bottomPadding = 7
 		local contentHeight = 64
 		if visibleCount > 0 then
-			local lastRowBottom = 8 + (visibleCount - 1) * (rowHeight + rowGap) + rowHeight
+			local lastRowBottom = (visibleCount - 1) * (rowHeight + rowGap) + rowHeight
 			contentHeight = lastRowBottom + bottomPadding
 		end
 		listScroll.CanvasSize = UDim2.fromOffset(0, math.ceil(contentHeight))
@@ -20884,7 +21445,7 @@ G.onFirstVisit("players", function()
 				canvasSyncPending = false
 			end)
 		end
-		countLabel.Text = query == "" and (tostring(#roster) .. " " .. T("presentes")) or (tostring(visibleCount) .. " / " .. tostring(#roster))
+		countLabel.Text = query == "" and (tostring(#roster) .. " " .. tr("presentes", "online")) or (tostring(visibleCount) .. " / " .. tostring(#roster))
 		if selectedPlayer and selectedPlayer.Parent ~= Players then showPlayer(nil) end
 		hasRendered = true
 	end
@@ -31616,6 +32177,18 @@ end
 G.isOpen = false
 G.openSerial = 0
 
+-- O halo largo passa 40 px da janela. Com a barra lateral aberta no celular sobra menos que isso de cada
+-- lado e a área segura da tela o cortava em linha reta: ele enfraquece até caber na sobra.
+G.HaloRoom = 1
+function G.fitHalo(screen, width, scale)
+	local room = math.clamp((screen-width)/2/(40*scale), 0, 1)
+	local before = G.HaloRoom
+	G.HaloRoom = room*room*(3-2*room)
+	if G.HaloRoom == before or not G.isOpen or G.Boot.intro then return end
+	local halo = G.Holder:FindFirstChild("SillyWindowSoftGlow")
+	if halo then tween(halo, .3, {ImageTransparency = 1 - .2*G.HaloRoom}, EASE.Sine) end
+end
+
 local function fitWindow()
 	local vp = viewportSize()
 	local base=G.NormalWindowSize
@@ -31650,6 +32223,7 @@ local function fitWindow()
 		G.Holder.Size=UDim2.fromOffset(w,h)
 	end
 	Ext.setVisualProp(G.FitScale, "Scale", scale)
+	G.fitHalo(vp.X, w*scale, scale)
 	if G.MM2Only and G.syncMM2Header then G.syncMM2Header() end
 	if G.syncMM2BodyLayout then G.syncMM2BodyLayout() end
 end
@@ -31665,7 +32239,7 @@ local Fab = make("Frame", {
 })
 G.FabPop = make("UIScale", { Scale = 0, Parent = Fab })
 local FabUI = {}
--- Mesma superfície para fundo, contorno, halo e sparkles:
+-- Mesma superfície para fundo, contorno, sombra e logo:
 -- o press escala o conjunto, sem alterar o tamanho/posição de Fab usado no arraste.
 FabUI.visual = make("Frame", {
 	Name = "FabVisual", AnchorPoint = Vector2.new(.5, .5),
@@ -31689,264 +32263,206 @@ G.FabBtn = make("TextButton", {
 	ClipsDescendants = false,
 	Parent = FabUI.visual,
 })
--- Botao da versao independente: solido "raised", canto 22/68, borda edge(35)
--- e halo em 9-slice, em vez de stroke espesso ou gradiente sobre o fundo.
+-- Vidro escuro com luz no alto, canto 22/68 e contorno fino que vai do salmão ao dourado.
 FabUI.buttonCorner = corner(18)
 FabUI.buttonCorner.Parent = G.FabBtn
 G.FabBtn.ZIndex = 3
 FabUI.stroke = stroke(C.White, 2, 0.02)
 FabUI.stroke.Parent = G.FabBtn
--- Contorno da prévia "Botão flutuante": as mesmas paradas do painel.
-local function fabIndependentEdge()
-	return G.rimSequence(G.PanelRimStops)
-end
-G.FabEdgeGradient = fabIndependentEdge()
+G.FabEdgeGradient = ColorSequence.new({CSK(0, C.Gold), CSK(.5, C.Gold:Lerp(C.Salmon, .5)), CSK(1, C.Salmon)})
 FabUI.grad = make("UIGradient", { Rotation = G.rimAngle(35), Color = G.FabEdgeGradient, Parent = FabUI.stroke })
 -- A sombra e proporcional ao botao (centro e escala do pai): tamanho, press e arraste nao a desalinham.
 FabUI.FAB_SHADOW_BOX = 144/256
 FabUI.FAB_SHADOW_ALPHA = 0.62
+FabUI.shadowColor = Color3.fromRGB(10, 5, 19)
 if G.FabHaloAsset then
 	FabUI.halo = make("ImageLabel", {
 		Name = "FabShadow", AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5),
 		Size = UDim2.fromScale(1/FabUI.FAB_SHADOW_BOX, 1/FabUI.FAB_SHADOW_BOX),
 		BackgroundTransparency = 1, BorderSizePixel = 0, Image = G.FabHaloAsset,
-		ImageColor3 = Color3.fromRGB(10, 5, 19), ImageTransparency = 1 - FabUI.FAB_SHADOW_ALPHA,
+		ImageColor3 = FabUI.shadowColor, ImageTransparency = 1 - FabUI.FAB_SHADOW_ALPHA,
 		ScaleType = Enum.ScaleType.Stretch, Active = false, Selectable = false, ZIndex = 1, Parent = FabUI.visual,
 	})
 end
 G.FabHaloAsset = nil
-
--- A arte original e usada sozinha quando seus tres componentes foram carregados.
--- Sem customasset, o brilho e desenhado com frames.
-local hasFabArtwork = G.FabSparkleArt and G.FabSparkleArt.big
-	and G.FabSparkleArt.top and G.FabSparkleArt.low
-if hasFabArtwork then
-	FabUI.mark = make("Frame", { Name="FabMarkInactive", Visible=false,
-		BackgroundTransparency=1, BorderSizePixel=0, Parent=G.FabBtn })
-	FabUI.glow = make("Frame", { Name="FabGlowInactive", Visible=false,
-		BackgroundTransparency=1, BorderSizePixel=0, Parent=G.FabBtn })
-else
-	if not FabUI.mark then
-		FabUI.mark = sparkleShape(G.FabBtn, 24, select(1, fabThemeColors()))
-		FabUI.mark.Position = UDim2.fromScale(0.5, 0.5)
-	end
-	if not FabUI.glow then
-		FabUI.glow = sparkleShape(G.FabBtn, 29, select(2, fabThemeColors()))
-		FabUI.glow.Position = UDim2.fromScale(0.5, 0.5)
-		FabUI.glow.ZIndex = 1
-	end
-end
 FabUI.press = make("UIScale", { Scale = 1, Parent = FabUI.visual })
 
--- Transplante literal da coreografia emblem(..., true) da versão independente:
--- shapes {7,6,8}; fold .145; play Back com .38/.54 e atrasos 0/.13/.16.
--- O painel continua utilizando Ext.playWindowMotion, sem animar a logo.
-do
-	local art = G.FabSparkleArt
-	G.FabSparkleArt = nil
-	if art and art.big and art.top and art.low then
-		-- emblem(fabBtn,34,34,51,true) na referencia: 51/68 do botao.
-		-- A proporcao permanece identica nos tres tamanhos ja existentes.
-		local group = make("Frame", {
-			Name="FabSparklesAssembly", AnchorPoint=Vector2.new(.5,.5),
-			Position=UDim2.fromScale(.5,.5), Size=UDim2.fromScale(51/68,51/68),
-			BackgroundTransparency=1, BorderSizePixel=0,
-			ClipsDescendants=false, ZIndex=8, Parent=G.FabBtn,
-		})
-		FabUI.sparkGroup=group
-		-- Exactamente os valores da tabela shapes da versão independente.
-		local geometry={
-			{.48481,.49687,.56125,.54837}, -- shape 7: estrela central
-			{.77175,.22309,.29250,.29519}, -- shape 6: estrela superior
-			{.22834,.77706,.29231,.29400}, -- shape 8: estrela inferior
-		}
-		local path={art.big,art.top,art.low}
-		local parts={}
-		local names={"MainSparkle","TopSparkle","BottomSparkle"}
-		for k,data in ipairs(geometry) do
-			local part=make("ImageLabel",{
-				Name=names[k], AnchorPoint=Vector2.new(.5,.5),
-				Position=UDim2.fromScale(data[1],data[2]),
-				Size=UDim2.fromScale(data[3],data[4]),
-				BackgroundTransparency=1, BorderSizePixel=0,
-				Image=path[k], ImageColor3=C.White,
-				ScaleType=Enum.ScaleType.Stretch,
-				ZIndex=8+k, Parent=group,
-			})
-			parts[k]={part=part,position=part.Position,size=part.Size}
-		end
-		FabUI.sparkParts={big=parts[1].part,top=parts[2].part,low=parts[3].part}
-		FabUI.sparkBigGradient=make("UIGradient",{Rotation=55,Parent=parts[1].part})
-		FabUI.mark.Visible=false
-		FabUI.glow.Visible=false
-		local generation=0
-		local running={}
-		local function cancel()
-			generation+=1
-			for _,tw in ipairs(running) do tw:Cancel() end
-			table.clear(running)
-			return generation
-		end
-		local function animate(part,d,properties,easing,direction,delay)
-			if Prefs.reduceMotion or G.performanceReduceMotion then
-				for property,value in pairs(properties) do part[property]=value end
-				return
-			end
-			local tw=G.createTween(part,TweenInfo.new(d,easing or EASE.Quint,direction or DIR.Out,0,false,delay or 0),properties)
-			running[#running+1]=tw
-			tw:Play()
-		end
-		-- Correspondência direta à função play(speed, reset) do original.
-		local function play(speed,reset)
-			for k,record in ipairs(parts) do
-				local part,at,sz=record.part,record.position,record.size
-				local wait=(k==1 and 0 or (k==2 and .13 or k==3 and .16 or .36+(k-4)*.08))*speed
-				if reset then
-					part.Position=UDim2.fromScale(.5,.5)
-					part.Size=UDim2.fromScale(0,0)
-					part.Rotation=k%2==0 and -56 or 28
-				end
-				animate(part,(k==1 and .38 or .54)*speed,
-					{Position=at,Size=sz,Rotation=0},EASE.Back,DIR.Out,wait)
-			end
-		end
-		-- Correspondência direta à função fold() do original.
-		local function fold()
-			for k,record in ipairs(parts) do
-				animate(record.part,.145,{
-					Position=UDim2.fromScale(.5,.5),
-					Size=UDim2.fromScale(0,0):Lerp(record.size,k==1 and .48 or .12),
-					Rotation=34,
-				},EASE.Quint,DIR.Out)
-			end
-		end
-		function FabUI.tintSparkles()
-			local alpha=G.FAB_ALPHA and (G.FAB_ALPHA[Prefs.fabAlpha] or 1) or 1
-			-- Prévia "Botão flutuante": estrela central em text → primary → tail
-			-- (gradiente "lit"), superior em tail e inferior em primary.
-			local primary,tail=G.UI_VISUAL.Glow,G.UI_VISUAL.Glow2
-			FabUI.sparkBigGradient.Color=ColorSequence.new({CSK(0,C.Text),CSK(.5,primary),CSK(1,tail)})
-			parts[1].part.ImageColor3=C.White
-			parts[2].part.ImageColor3=tail
-			parts[3].part.ImageColor3=primary
-			for _,record in ipairs(parts) do record.part.ImageTransparency=1-alpha end
-		end
-		function FabUI.setSparkles()
-			cancel()
-			for _,record in ipairs(parts) do
-				local part=record.part
-				part.Position=record.position
-				part.Size=record.size
-				part.Rotation=0
-			end
-		end
-		-- Prévia "Botão flutuante": as três estrelas se reúnem (gather), giram
-		-- (twist) e voltam com um pequeno estalo (snap) conforme o progresso 0–1.
-		local function phase(t,a,b)
-			local x=math.clamp((t-a)/(b-a),0,1)
-			return x*x*(3-2*x)
-		end
-		function FabUI.poseSparkles(t)
-			cancel()
-			local gather=phase(t,0,.18)-phase(t,.34,.81)
-			local snap=phase(t,.4,.63)-phase(t,.63,.86)
-			local twist=phase(t,0,.23)-phase(t,.23,.8)
-			local big=parts[1]
-			local central=math.max(0,1-.68*gather+.19*snap)
-			big.part.Position=big.position
-			big.part.Size=UDim2.new(big.size.X.Scale*central,0,big.size.Y.Scale*central,0)
-			big.part.Rotation=30*twist
-			local function spark(record,side,delay)
-				local k=phase(t,.01+delay,.19+delay)-phase(t,.42+delay,.78+delay)
-				local pop=phase(t,.57+delay,.73+delay)-phase(t,.73+delay,.91+delay)
-				local amount=math.max(0,1-k+.25*pop)
-				record.part.Position=record.position+UDim2.fromScale(-side*.2625*k,side*.2625*k)
-				record.part.Size=UDim2.new(record.size.X.Scale*amount,0,record.size.Y.Scale*amount,0)
-				record.part.Rotation=65*k
-			end
-			spark(parts[2],1,0)
-			spark(parts[3],-1,.065)
-		end
-		function FabUI.animateSparkles(opening)
-			if FabUI.motionDriven then return end
-			local token=cancel()
-			if Prefs.reduceMotion or G.performanceReduceMotion then
-				FabUI.setSparkles()
-				return
-			end
-			-- Independent dashboard.show(): fold(); sequence(.14,...);
-			-- abrir: sparkle(.5,false); fechar: sequence(.51,sparkle(.4,true)).
-			fold()
-			G.delay(opening and .14 or .51,function()
-				if Destroyed or not group.Parent or token~=generation then return end
-				play(opening and .5 or .4,not opening)
-			end)
-		end
-		-- Mesmos tweens MouseEnter/MouseLeave do dashboard independente.
-		G.FabBtn.MouseEnter:Connect(function()
-			if not Destroyed and not (Prefs.reduceMotion or G.performanceReduceMotion) then
-				tween(group,.17,{Rotation=8,Size=UDim2.fromScale(55/68,55/68)})
-			end
-		end)
-		G.FabBtn.MouseLeave:Connect(function()
-			if not Destroyed then
-				tween(group,.18,{Rotation=0,Size=UDim2.fromScale(51/68,51/68)})
-			end
-		end)
-		FabUI.tintSparkles()
-		FabUI.setSparkles()
+-- Logo do botão: as cinco camadas do carregamento, com as mesmas curvas e os mesmos tempos.
+-- O núcleo surge girando, os braços da espiral são desenhados e as estrelas piscam (0–1440 ms).
+FabUI.LOGO_SIZE = .72
+FabUI.LOGO_MS = 1440
+FabUI.FOLD_MS = 110
+function FabUI.buildLogo(parent, z)
+	local center = Vector2.new(.5, .5)
+	local function layerFrame(name, size, zIndex, host)
+		return make("Frame", {Name = name, AnchorPoint = center, Position = UDim2.fromScale(.5, .5), Size = UDim2.fromScale(size, size),
+			BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = zIndex, Parent = host})
 	end
+	local group = layerFrame("FabLogo", FabUI.LOGO_SIZE, z, parent)
+	local logo = {group = group}
+	local zoom = make("UIScale", {Parent = group})
+	local alpha = 1
+	-- estado desenhado agora: giro e desenho dos braços, opacidade deles e escala do núcleo e das estrelas
+	local state = {}
+	local draw
+	if STARTUP_ARTWORK_READY then
+		-- startupLayer troca os setores que o carregamento está animando; eles voltam logo depois.
+		local keepTop, keepBottom = STARTUP_SECTORS[2], STARTUP_SECTORS[4]
+		local rotor = layerFrame("Arms", 1, z + 1, group)
+		local arms = {}
+		for k, index in ipairs({2, 4}) do
+			local image = STARTUP_LAYER_IMAGES[startupLayer(rotor, index, C.White, z + k)]
+			local paint = image:FindFirstChildOfClass("UIGradient")
+			if paint then paint.Color = k == 1 and ColorSequence.new(C.Text, C.Peach) or ColorSequence.new(C.Peach, C.Text) end
+			arms[k] = image
+		end
+		STARTUP_SECTORS[2], STARTUP_SECTORS[4] = keepTop, keepBottom
+		local core = startupLayer(group, 3, C.Gold, z + 4)
+		local top = startupLayer(group, 1, C.Salmon, z + 6)
+		local bottom = startupLayer(group, 5, C.Gold, z + 8)
+		local solid = {STARTUP_LAYER_IMAGES[core], STARTUP_LAYER_IMAGES[top], STARTUP_LAYER_IMAGES[bottom]}
+		local coreScale = make("UIScale", {Parent = core})
+		local topScale = make("UIScale", {Parent = top})
+		local bottomScale = make("UIScale", {Parent = bottom})
+		local bounds = STARTUP_LAYER_BOUNDS[3]
+		function draw()
+			rotor.Rotation = state.turn
+			local frame = math.floor(math.clamp(state.draw, 0, 1) * (STARTUP_FRAME_COUNT - 1) + .5)
+			local offset = Vector2.new((frame % STARTUP_FRAME_COLUMNS) * STARTUP_FRAME_SIZE, math.floor(frame / STARTUP_FRAME_COLUMNS) * STARTUP_FRAME_SIZE)
+			for _, image in ipairs(arms) do
+				if image.ImageRectOffset ~= offset then image.ImageRectOffset = offset end
+				image.ImageTransparency = 1 - state.arms * alpha
+			end
+			for _, image in ipairs(solid) do image.ImageTransparency = 1 - alpha end
+			core.Rotation = state.coreTurn
+			core.Size = UDim2.fromScale(bounds[3], bounds[4] * (state.core > .001 and state.coreY / state.core or 1))
+			coreScale.Scale = state.core
+			topScale.Scale, top.Rotation = state.top, (1 - state.top) * -32
+			bottomScale.Scale, bottom.Rotation = state.bottom, (1 - state.bottom) * -32
+		end
+	else
+		-- Sem as camadas, a marca da lateral aparece girando; sem imagem nenhuma, o brilho feito com frames.
+		local id = Ext.iconId("sidebar_galaxy")
+		local mark = id and make("ImageLabel", {Name = "Mark", AnchorPoint = center, Position = UDim2.fromScale(.5, .5), Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1, Image = id, ImageColor3 = C.Peach, ScaleType = Enum.ScaleType.Fit, ZIndex = z + 1, Parent = group})
+			or sparkleShape(group, 24, C.Peach)
+		if not id then mark.Position = UDim2.fromScale(.5, .5) end
+		function draw()
+			mark.Rotation = state.turn
+			if id then mark.ImageTransparency = 1 - state.arms * alpha; return end
+			for _, part in ipairs(mark:GetDescendants()) do
+				if part:IsA("Frame") then part.BackgroundTransparency = 1 - state.arms * alpha end
+			end
+		end
+	end
+	function logo.pose(ms)
+		local function q(a, b) return math.clamp((ms - a) / (b - a), 0, 1) end
+		local function soft(a, b)
+			local value = q(a, b)
+			return value * value * (3 - 2 * value)
+		end
+		local function move(a, b) return startupEase(q(a, b), .64, 0, .18, 1) end
+		local function settle(a, b) return startupEase(q(a, b), .19, 1, .27, 1) end
+		local function twinkle(start) return settle(start, start + 420) + .25 * (soft(start, start + 143) - soft(start + 143, start + 400)) end
+		local turn, open = move(220, 1050), settle(15, 620)
+		local recoil = soft(870, 1080) - soft(1080, 1440)
+		local bump = soft(100, 335) - soft(335, 660)
+		state.turn = -72 * (1 - turn) + 3 * bump
+		state.draw = move(240, 940)
+		state.arms = soft(245, 350)
+		state.coreTurn = -45 * (1 - open) + 22 * (turn - 1)
+		state.core = math.max(0, open + .17 * bump - .11 * recoil)
+		state.coreY = math.max(0, open + .28 * bump - .11 * recoil)
+		state.top, state.bottom = twinkle(665), twinkle(760)
+		zoom.Scale = 1 - .064 * recoil
+		draw()
+	end
+	function logo.tint(value)
+		alpha = value
+		draw()
+	end
+	local connection
+	function logo.rest()
+		if connection then connection:Disconnect(); connection = nil end
+		logo.pose(FabUI.LOGO_MS)
+	end
+	-- Recolhe o que estiver na tela e desenha a marca de novo, como no carregamento.
+	function logo.play()
+		if connection then connection:Disconnect(); connection = nil end
+		if Prefs.reduceMotion or G.performanceReduceMotion then logo.rest(); return end
+		local from = {arms = state.arms, core = state.core, coreY = state.coreY, top = state.top, bottom = state.bottom}
+		local ms = 0
+		connection = RunService.RenderStepped:Connect(function(dt)
+			if Destroyed or not group.Parent then
+				if connection then connection:Disconnect(); connection = nil end
+				return
+			end
+			ms += math.min(dt, 1/30) * 1000 -- um quadro lento não faz a animação pular
+			if ms < FabUI.FOLD_MS then
+				local left = 1 - ms / FabUI.FOLD_MS
+				for key, value in pairs(from) do state[key] = value * left end
+				draw()
+			elseif ms - FabUI.FOLD_MS < FabUI.LOGO_MS then
+				logo.pose(ms - FabUI.FOLD_MS)
+			else
+				logo.rest()
+			end
+		end)
+	end
+	logo.rest()
+	return logo
+end
+FabUI.logo = FabUI.buildLogo(G.FabBtn, 8)
+
+-- Encostado na borda (tela apertada com o hub aberto) só metade do botão aparece: a logo vai para essa metade.
+function FabUI.dock(side, instant)
+	if FabUI.docked == side then return end
+	FabUI.docked = side
+	local at = side == "left" and .74 or side == "right" and .26 or .5
+	local size = side and .42 or FabUI.LOGO_SIZE
+	tween(FabUI.logo.group, instant and 0 or .3, {Position = UDim2.fromScale(at, .5), Size = UDim2.fromScale(size, size)}, EASE.Sine)
 end
 
 do
-	local wave=make("Frame",{Name="FabPulse",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),
-		Size=UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=0,Parent=Fab},
-		{make("UICorner",{CornerRadius=UDim.new(.30,0)})})
-	local rim=stroke(C.White,2,1)
-	rim.Parent=wave
-	local scaleTween,expand,fade,pressed
-	local function scale(to,seconds,style)
-		local old=scaleTween
-		scaleTween=nil
+	local pressed, scaleTween
+	local function still() return Prefs.reduceMotion or G.performanceReduceMotion end
+	-- Ao tocar, o botão encolhe um pouco e acende: a luz de cima cresce e a sombra vira brilho.
+	local function light(on, seconds)
+		local a = G.FAB_ALPHA[Prefs.fabAlpha] or 1
+		if FabUI.haze then tween(FabUI.haze, seconds, {ImageTransparency = 1 - (on and .62 or .34) * a}, EASE.Sine) end
+		if FabUI.halo then tween(FabUI.halo, seconds, {ImageColor3 = on and C.Salmon or FabUI.shadowColor}, EASE.Sine) end
+	end
+	local function scale(to, seconds, style)
+		local old = scaleTween
+		scaleTween = nil
 		if old then old:Cancel() end
-		scaleTween=tween(FabUI.press,seconds,{Scale=to},style or EASE.Sine,DIR.Out)
-		return scaleTween
+		scaleTween = tween(FabUI.press, seconds, {Scale = to}, style or EASE.Sine, DIR.Out)
 	end
 	local function release()
-		if pressed then pressed=false scale(1,FabUI.sparkParts and .17 or .14,FabUI.sparkParts and EASE.Back or EASE.Sine) end
+		if not pressed then return end
+		pressed = false
+		scale(1, .17, EASE.Back)
+		light(false, .28)
 	end
 	G.FabBtn.InputBegan:Connect(function(i)
-		if isPress(i) and i.UserInputState==Enum.UserInputState.Begin then
-			pressed=true
-			scale((Prefs.reduceMotion or G.performanceReduceMotion) and 1 or (FabUI.sparkParts and .91 or .93),FabUI.sparkParts and .08 or .07)
+		if isPress(i) and i.UserInputState == Enum.UserInputState.Begin then
+			pressed = true
+			scale(still() and 1 or .91, .08)
+			light(true, .08)
 		end
 	end)
 	G.FabBtn.InputEnded:Connect(function(i)
 		if isPress(i) then release() end
 	end)
 	track(UserInputService.WindowFocusReleased:Connect(release))
-	function FabUI.pulse(opening)
-		pressed=false
-		if expand then expand:Cancel() end
-		if fade then fade:Cancel() end
-		rim.Transparency=1
-		if Destroyed then return end
-		if Prefs.reduceMotion or G.performanceReduceMotion then scale(1,0) return end
-		local lift=scale(opening and 1.065 or 1.045,.115)
-		if lift then
-			lift.Completed:Once(function(status)
-				if scaleTween~=lift or Destroyed or status~=Enum.PlaybackState.Completed then return end
-				scaleTween=tween(FabUI.press,.20,{Scale=1},EASE.Sine,DIR.InOut)
-			end)
-		else FabUI.press.Scale=1 end
-		local primary,glow=fabThemeColors()
-		rim.Color=opening and glow or primary
-		rim.Thickness=2
-		rim.Transparency=1-.67*(G.FAB_ALPHA[Prefs.fabAlpha] or 1)
-		wave.Size=UDim2.fromScale(1,1)
-		local peak=opening and 1.42 or 1.33
-		expand=tween(wave,.39,{Size=UDim2.fromScale(peak,peak)},EASE.Cubic,DIR.Out)
-		fade=tween(rim,.39,{Thickness=1,Transparency=1},EASE.Sine,DIR.Out)
+	if not Env.touch then
+		local function hover(on)
+			if Destroyed or (on and still()) then return end
+			local size = FabUI.LOGO_SIZE * (on and 1.07 or 1)
+			tween(FabUI.logo.group, .18, {Rotation = on and 8 or 0, Size = UDim2.fromScale(size, size)})
+		end
+		G.FabBtn.MouseEnter:Connect(function() hover(true) end)
+		G.FabBtn.MouseLeave:Connect(function() hover(false) end)
 	end
 end
 
@@ -31986,7 +32502,7 @@ Ext.run(function()
 		WindowOutline.Transparency = 0
 		if WindowHalo and WindowHalo.Parent then
 			WindowHalo.ImageTransparency = 1
-			tween(WindowHalo, .55, {ImageTransparency = .8}, EASE.Sine, DIR.Out)
+			tween(WindowHalo, .55, {ImageTransparency = 1 - .2*G.HaloRoom}, EASE.Sine, DIR.Out)
 		end
 		if G.WindowPetalGlow then
 			G.WindowPetalGlow.ImageTransparency = 1
@@ -32281,7 +32797,7 @@ Ext.run(function()
 		local yCurve = math.min(slotCenter.Y * .58, math.min(fabCenter.Y, slotCenter.Y) * .65)
 		local x = fabCenter.X + (slotCenter.X - fabCenter.X) * link
 		local y = fabCenter.Y + (slotCenter.Y - fabCenter.Y) * link - bend * yCurve
-		local size = fs * .58 + (bsize - fs * .58) * link + bend * .077 * h
+		local size = fs * FabUI.LOGO_SIZE + (bsize - fs * FabUI.LOGO_SIZE) * link + bend * .077 * h
 		local appear = flightPhase(t, .08, .26)
 		state.holder.Position = UDim2.fromOffset(x, y)
 		state.holder.Size = UDim2.fromOffset(size, size)
@@ -32327,12 +32843,11 @@ Ext.run(function()
 		endBrandFlight()
 		if FabUI.motionDriven then
 			FabUI.motionDriven = false
-			if FabUI.setSparkles then FabUI.setSparkles() end
 			if FabUI.grad then FabUI.grad.Rotation = G.rimAngle(G.isOpen and 330 or 35) end
 		end
 		if intro and intro.toggle then
 			if windowOutlineGradient then windowOutlineGradient.Rotation = G.rimAngle(330) end
-			if WindowHalo and WindowHalo.Parent then WindowHalo.ImageTransparency = .8 end
+			if WindowHalo and WindowHalo.Parent then WindowHalo.ImageTransparency = 1 - .2*G.HaloRoom end
 			if G.WindowPetalGlow then G.WindowPetalGlow.ImageTransparency = .72 end
 		elseif not G.Boot.arrivalLit and not Destroyed then
 			-- Sem voo da marca (ex.: depois da tela de key) ninguém acendia o brilho da janela.
@@ -32418,18 +32933,17 @@ Ext.run(function()
 			set(shell.scale, "Scale", content and 1 or .94 + .06 * startupEase(math.clamp((t - .45) / .21, 0, 1), .29, .8, .3, 1))
 			set(shell.body, "BackgroundTransparency", content and 0 or 1 - smooth((t - .45) / .12))
 			set(shell.stroke, "Transparency", content and 1 or 1 - bloom)
-			set(shell.halo, "ImageTransparency", content and 1 or 1 - .2 * bloom)
+			set(shell.halo, "ImageTransparency", content and 1 or 1 - .2 * bloom * G.HaloRoom)
 			set(shell.petal, "ImageTransparency", content and 1 or 1 - .28 * bloom)
 			shell.reveal(smooth((t - .66) / .34))
 			if content then
 				set(windowOutlineGradient, "Rotation", turn)
-				set(WindowHalo, "ImageTransparency", 1 - .2 * bloom)
+				set(WindowHalo, "ImageTransparency", 1 - .2 * bloom * G.HaloRoom)
 				set(G.WindowPetalGlow, "ImageTransparency", 1 - .28 * bloom)
 			else
 				set(shell.rim, "Rotation", turn)
 			end
 			if FabUI.grad then FabUI.grad.Rotation = G.rimAngle(30 + 300 * smooth((t - .025) / .905)) end
-			if FabUI.poseSparkles then FabUI.poseSparkles(t) end
 			local ok, err = pcall(paintBrandFlight, t)
 			if not ok then endBrandFlight(); warn("[Silly Hub] Voo da marca: " .. tostring(err)) end
 		end
@@ -32483,7 +32997,7 @@ Ext.run(function()
 	end
 end)
 
-setOpen = function(v,fromFab)
+setOpen = function(v)
 	if not G.Boot.ready or v == G.isOpen or Destroyed or (v and (Ext.finishFreecamShot or G.ThemeSwitching)) then
 		return
 	end
@@ -32491,11 +33005,7 @@ setOpen = function(v,fromFab)
 	G.isOpen = v
 	if Ext.syncSkinCatalog then G.uiCall(Ext.syncSkinCatalog) end
 	if not v and G.Side.cancelExit then G.Side.cancelExit() end
-	if FabUI.sparkParts then
-		if fromFab then FabUI.animateSparkles(v) else FabUI.setSparkles(v) end
-	elseif fromFab then
-		FabUI.pulse(v)
-	end
+	FabUI.logo.play()
 	if Ext.refreshUiCatalogs then Ext.refreshUiCatalogs() end
 	if v then
 
@@ -32522,20 +33032,6 @@ setOpen = function(v,fromFab)
 	if G.syncMonitor then G.syncMonitor() end
 	syncLiquidGlass(v)
 	if G.SpectateOverlay then G.SpectateOverlay.Visible = G.SpectateActive == true and not v end
-	local iconColor, glowColor = fabThemeColors()
-	local activeColor = v and glowColor or iconColor
-	if not FabUI.sparkParts then
-		for _, symbol in ipairs({ FabUI.glow, FabUI.mark }) do
-			tween(symbol, 0.32, { Rotation = v and 7 or 0 }, EASE.Sine)
-			if symbol:IsA("ImageLabel") then
-				tween(symbol, 0.32, { ImageColor3 = activeColor }, EASE.Sine)
-			else
-				for _, part in ipairs(symbol:GetDescendants()) do
-					if part:IsA("Frame") then tween(part, 0.32, { BackgroundColor3 = activeColor }, EASE.Sine) end
-				end
-			end
-		end
-	end
 	if FabUI.gradTween then FabUI.gradTween:Cancel(); FabUI.gradTween = nil end
 	if not FabUI.motionDriven then
 		FabUI.gradTween = tween(FabUI.grad, 0.45, { Rotation = G.rimAngle(v and 330 or 35) }, EASE.Quint, DIR.Out)
@@ -32600,10 +33096,13 @@ local function snapFab(instant, keepPrefs)
 	local py = p.Y.Scale * vp.Y + p.Y.Offset
 	local left = (px + sz / 2) < vp.X / 2
 	local x = left and 14 or (vp.X - sz - 14)
+	local docked = nil
 	-- Tela pequena: com a janela aberta, encosta metade na borda para não cobrir os controles.
 	if Env.touch and G.isOpen and (vp.X - G.WIN_W * G.FitScale.Scale) / 2 < sz + 10 then
 		x = left and -sz / 2 or vp.X - sz / 2
+		docked = left and "left" or "right"
 	end
+	FabUI.dock(docked, instant)
 	local reserve = Ext.freecamCaptureSession and Ext.freecamCaptureSession() and (math.max(44, sz - 6) + 9) or 0
 	local y = math.clamp(py, G.TopInset + 8, math.max(G.TopInset + 8, vp.Y - sz - 14 - reserve))
 	if not instant and not keepPrefs and G.Boot.ready then
@@ -32661,18 +33160,45 @@ do
 	Ext.refreshFreecamShotButton()
 end
 
-FabUI.charge = make("Frame", {
-	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.fromScale(0, 0),
-	BackgroundColor3 = select(2, fabThemeColors()),
-	BackgroundTransparency = 0.52,
-	BorderSizePixel = 0,
-	ZIndex = 0,
-	Parent = G.FabBtn,
-})
-FabUI.chargeCorner = corner(18)
-FabUI.chargeCorner.Parent = FabUI.charge
+-- Segurar para a captura limpa: a câmera toma o lugar da logo e um contorno em volta enche de baixo para cima.
+Ext.run(function()
+	local center = Vector2.new(.5, .5)
+	local function outline(name, z)
+		local frame = make("Frame", {Name = name, AnchorPoint = center, Position = UDim2.fromScale(.5, .5), Size = UDim2.new(1, 12, 1, 12),
+			BackgroundTransparency = 1, BorderSizePixel = 0, Active = false, Visible = false, ZIndex = z, Parent = G.FabBtn})
+		local round = make("UICorner", {CornerRadius = UDim.new(0, 24), Parent = frame})
+		local line = stroke(C.White, 3, 0)
+		line.Parent = frame
+		return frame, round, line
+	end
+	local base, baseCorner, baseLine = outline("FabHoldTrack", 6)
+	local ring, ringCorner, ringLine = outline("FabHoldRing", 7)
+	local fill = make("UIGradient", {Rotation = -90, Color = ColorSequence.new(C.Salmon, C.Gold), Parent = ringLine})
+	local camera = make("Frame", {Name = "FabHoldCamera", AnchorPoint = center, Position = UDim2.fromScale(.5, .5), Size = UDim2.fromScale(.46, .46),
+		BackgroundTransparency = 1, BorderSizePixel = 0, Visible = false, ZIndex = 20, Parent = G.FabBtn})
+	local art = Ext.studioGlyph(camera, 16, 26, C.Text) or Ext.icon(camera, "camera", 26, C.Text)
+	if art then art.Size = UDim2.fromScale(1, 1); art.ZIndex = 21 end
+	function FabUI.shapeHold(radius, a)
+		baseCorner.CornerRadius, ringCorner.CornerRadius = UDim.new(0, radius + 6), UDim.new(0, radius + 6)
+		baseLine.Transparency, ringLine.Transparency = 1 - .26 * a, 1 - a
+		if art then art.ImageTransparency = 1 - a end
+	end
+	-- p de 0 a 1 enquanto o dedo segura; nil devolve a logo.
+	function FabUI.setHold(p)
+		local on = p ~= nil
+		base.Visible, ring.Visible, camera.Visible = on, on, on
+		FabUI.logo.group.Visible = not on
+		if not on then return end
+		p = math.clamp(p, 0, 1)
+		local keys = {NSK(0, p > 0 and 0 or 1)}
+		if p > .002 and p < .97 then
+			keys[#keys + 1] = NSK(p, 0)
+			keys[#keys + 1] = NSK(p + .02, 1)
+		end
+		keys[#keys + 1] = NSK(1, p >= .97 and 0 or 1)
+		fill.Transparency = NumberSequence.new(keys)
+	end
+end)
 
 G.FAB_SIZES, G.FAB_ALPHA = { 46, 56, 66 }, { 1, 0.8, 0.6, 0.4 }
 function Ext.applyFab()
@@ -32683,19 +33209,14 @@ function Ext.applyFab()
 	snapFab(true)
 	tween(Fab, 0.25, { Size = UDim2.fromOffset(sz, sz) }, EASE.Sine)
 	local radius = math.max(3, math.floor(sz * (22/68) + 0.5))
-	local iconSize = math.floor(sz * 0.62 + 0.5)
-	local glowSize = math.floor(sz * 0.83 + 0.5)
-	local iconColor, glowColor, surfaceColor = fabThemeColors()
 	local a = G.FAB_ALPHA[Prefs.fabAlpha] or 1
 
-	-- Prévia: linear-gradient(145deg, raised, side) com reflexo radial (primary 19%)
-	-- no alto à esquerda, contorno cônico em giro e sombra escura.
 	G.FabBtn.BackgroundColor3 = C.White
 	G.FabBtn.BackgroundTransparency = 1 - a
 	if not FabUI.surfaceGradient then
 		FabUI.surfaceGradient = make("UIGradient", {Rotation = 55, Parent = G.FabBtn})
 	end
-	FabUI.surfaceGradient.Color = ColorSequence.new(C.Surface2, C.Side)
+	FabUI.surfaceGradient.Color = ColorSequence.new({CSK(0, C.Surface2:Lerp(C.Salmon, .10)), CSK(.5, C.Surface), CSK(1, C.Bg)})
 	if not FabUI.haze then
 		local hazeAsset = loadStartupAsset("fab_haze_v1", {2825,2825,false,"QPFn@+NZj#!!:Zb;&.7)!!!!*!!!['H#!!P8|He%&!(0F6#:}ZWYhXr{;;B,RsH84I>bvSQ+1>q'^R.:-s:tUI+*[-|-VB=ILPc+y9%'%$D&zXy}@}@62:8R%r$f4FQY3*nk[fxu{KsvKFTNWLZpel%lEg+_mv)_Zf?5s+zEv$jrPyK{5LCfnwr(k7dD;h#{&8&v*}g1;/'Pqj/65_{fD+h*<XWY@QhXyr(yu{>{MLbqCusxa+(t-xLB|lz}V.}cH-[#<4o-4LpM>NCNmwxVWgX_m'X8?OU,Mc->+8#$*i>uELvh}!Z(Cq},M'-LL<SPmk/#$HR<Y(V$+i;ise)|Z{CL:2#-}G<{vkrg]mXF.YqF/#)5t}Uu$j:&5,8be}@'5cc#V&)Cw,~=A=[9-Y4G_9q,]T@!m?%s,S*NB/bgfw$TZ#9oM|'PxS:Wig&lqe,aU$@jpHswwYM#c$OD{Jn7?TL)gklR~kYt@ENPmn&sK,3{P8(!gI%suB>xBLq7_/|p'!tD-rg}(xKW76FM2}S.9o#O2YdB['d+B|oh-QJlAPq!y?GLbhDIIg<qm;;X4u<q+7!{+r,vLQQRg,BM8|FOr((*LQn)<$2gf}~b[|&rz}5'F6OO.X&6_DV15nd&Oj>kN!n-Z.2L|@V5ro5mEY^82pN_B$uV.pibL20ftfY(t201H*>(mH=%;^bCJ#9Ph6^gV*;K2O5Izez!xVJ{Z{:eBHli<}Yo~}V'Ub/8/5h&8t[+v!Gm-sdLl)_8o!BO0E/r_+*{<1Un){<WbqnDHQ'5EY=>P1e2>@(HAZ*$c/}v5+)[R|dKpQo/Q^qZ[AsKD7)!qU4k]K@pWzekT,*yZSb#L7@!sCu'0V3/VJK4|3aphk9ZQ5CJCv|KsU!Fwh}OtF90@cSieg+C'3IdW!xV(r38K<v:@MX'ox|Mm;}C=1.:Y^&:e*pdgH|&HPYx'(j(HW}Q1#m)+^1$RJy2u2.*~*PM|.(!8.1{z4}-5gR,h)i8>Xm7_DV1I0!iOqw'<4IIk|j_G1M.>t,mD{_i9Sj=zd%<V9FAC5,&&x$$)7BT!R9um$ANMiR8+hi3^#hy_pyJuw*-P5[TU|*kz0>,F6}27Omur)%,3D1aGZy:rw94[jtaVq=%r+vQ<FB-U*wO%/nWkCc7n$=54IB}=pR+_qLUEgRw~4QO=)yTZS?k%p$OigOj:1#Bb;<Z?w#?C/DDQ+]JB4Vy~AUg4)DWcQ9ZW1zP.OfOL?V9t'3#cw6xmTRFlBh;[qQNusfjD>]G}9WQ*l*,$Lp&7w/!n^OzDeul>//c/kya7)L)!HQg%0;}BMq9ucULg%mbUn7&H7OkXsl$wo^fwh4GX_&e^[5%gO(36Fi[#9cA_HwegRZD^}t(0z}O..#9j;bKWmz#t&)qh-3Xdryq>@BcP)]<p<UR$6Sa&3F;%h%d|o&L~lC>/5gAFRBf[lU*<06Srm.e85R/s5o%CXFU+Y){d1+|Bnpfh8u%L-$$L/zRQkyJY#I]&0l%!]@B>9-b%=Z:([^&(!cLv;E8N)sC,_7C':qO}Zo6p6j_JVEo39v=<,p4hQ0<ox6)+PQX!P)VHNEa|oC-I/z&f#45;jK*Y9[8Xv>+_=1)9oPPCE6_W:==|C7wQ8_{Xo4P1iA;nu6LQ+WA}QQs[&qVp>u5||2Yq$>A{g?isymOG<8M,O)(psoi}*aHwX1<3#DUU9:&kM@O<qa.-ioIJ9Zyd[3##lY|)Px4FyrLyD,7p!@kZ2B3;&O!s';i//?3#%TU82+*@f=)_Ja[eO:/L5r<w5)G'yM/H.=nrH;iv2d$^R@#3Z-zKU147h[uz9h}|A59(<^sD!m)G(xn?VqppI[q(d#:N!q{uLq!76wbwgDjN)NhVg&N9^U8_n)!bw!5x8bXgT{2y1~4<eX@n8XD#GJ9MX,D2z-$9OtUY]UtoP(hQ;[tcN=iz?zr}7Xj^'=:>oBmp4=9RCC:!M+KCE$)e;Uy2aU8fBp:WJw9mRa.s.?6!ix2Pz8!Q6ttFwgvqWl{)PG_-d_)1A<vh%51u>Tt<pS|328.K:3tbMsPJg%m90tPcjr&EBr!sIWFF]Z]{m1p]2x<e(IU@pj/GU-&:d?'@wxFfTMN=k3!lQ=vW!%MF#){v5'@C7fg@20Xors-w{u%{?8OAQ~1exB%rmZ)_@BEsrg)i8e#'qh$rW&$SmQ#+mgFq4e[b|eB^A?DB(G*;r3b^c-4yR-0$1>&jT-&kY@ZQ<@bl)|VL!@eN_FMnn[Oo-6>0U1?$PQY3t$#e%pIeC1G(_cE8NQzz}B2#qoOqWAi@r&<':88L-@2{Ec.H(,C;+a8mM~Av%*P05#9jHOg-&)IU=vq:+h-&(<i:J9Hw.9t##r:qo{+8rB?B^-cU/;2v|di*^^*9Me0Ddqu9OFhz$&H$,qtMVslfE}tnaO-<AnTAY{gV$vTlCw,NxJ&Jb.AX^d6fg82.pc|w5/K0:J0f,77+3_V+e*!#'[%_R.0g[]YE/+GDE6w2PSoM^vB9nBd6DL]pD}Kb[z*j]x$pkVS7/5<b#[#oQ!rq>gBvRlcUDK#B<-*oU};P+fBq<73~$FqJU9$p>Xz+{xA^*p/vts.KL1-9#q5NOd*uW!(DNWxIC)M'!zr0_gJf.).EE(Rp]yNzHHu[%fSJgHHZ?wDnyg96$*Jf8h9YrQS:o}OaWosQx*kO!Vwaz>^=3P7W=gW<!/K(1lI~$:Cvjo9Ux]zC$**<9/OSf7zN)]!hVKB]=}Dqm412kz/O-KC%^0!&@'u~{r)dWb$2c+yz#kr%!nAd*Hr[0~w#(Z?ix%O5_'Wn<[f#G]Z75v=!!16Wn}SAJLRwIH!E#y#qH8_jvM}'ni<z#8Fv2'!k5Do:GP5+a8#gv<GOO(Xf<%!k9jkD^q2h..u1Sf',HpC]!nL@M{EUy&V},gAa>#(PZ;g_!YU~=@h.GZa3K>ToF|0!!'MU0h.+FgAh,MhAg'!-xD'j*]!{zFq!z0@b|O!lRi,:=?1g,%g>M2=!!:?QQJr?hiB%{-oc'4oFZX!dJ6@KMa:T>|]>*q3{4s>A!T,QVq7.lj^hP!'l^C{$#=1PtZtIP-k#lx+AyXrXo*8b/}84&GyJA//BP;5)&g.['%e,JC=p%1KMI$,Cxe{vs>Y!uKAoD~:N!3$#O3D9P-_NA'Ax'GIN!-smHX&M=l{5/HU7adx]':IcrXj=7w4*(b:5t$$EIR=l5S?O_l1*,b_%&#O&'5QZ5e^v6I(71,g9!22EOnf?U|(LIXb1a!!USfEN,=3^sB@:O!6WM=!M1LnM}AOLd3sx!<TY[8y{B,4l4#B>n;0'CF!z@faltZM)$OH/f'!@,XIiVAfdxFY[oS[1v]e9uu3^*o}!c{cSx=#?Ki:#Dvq'ztP=#HW.uuM&2uG}@&&!DvKZOf&H6F%9oqVIiBA>_(HQEJKj2$TIarcnltosC/CKuYnU]pf?X^}z@vc4H(-0u{L}J}}r0={z+6,)!!!!!_.Uj#:S)MWB!!!!!!!!!!!"})
 		if hazeAsset then
@@ -32704,12 +33225,11 @@ function Ext.applyFab()
 		end
 	end
 	if FabUI.haze then
-		FabUI.haze.ImageColor3 = G.UI_VISUAL.Glow
-		FabUI.haze.ImageTransparency = 1 - .19 * a
+		FabUI.haze.ImageColor3 = C.Salmon
+		FabUI.haze.ImageTransparency = 1 - .34 * a
 	end
 	FabUI.buttonCorner.CornerRadius = UDim.new(0, radius)
-	FabUI.chargeCorner.CornerRadius = UDim.new(0, radius)
-	FabUI.charge.BackgroundColor3 = glowColor
+	FabUI.shapeHold(radius, a)
 	FabUI.stroke.Color = C.White
 	FabUI.stroke.Thickness = math.max(1.2, sz * (1.7/66))
 	FabUI.stroke.Transparency = 1 - a
@@ -32717,28 +33237,7 @@ function Ext.applyFab()
 	if FabUI.halo then
 		FabUI.halo.ImageTransparency = 1 - FabUI.FAB_SHADOW_ALPHA * a
 	end
-	FabUI.mark.Size = UDim2.fromOffset(iconSize, iconSize)
-	FabUI.mark.Position = UDim2.fromScale(0.5, 0.5)
-	FabUI.glow.Size = UDim2.fromOffset(glowSize, glowSize)
-	FabUI.glow.Position = UDim2.fromScale(0.5, 0.5)
-	if FabUI.mark:IsA("ImageLabel") then
-		FabUI.mark.ImageColor3 = iconColor
-		FabUI.mark.ImageTransparency = 1 - a
-	else
-		for _, part in ipairs(FabUI.mark:GetDescendants()) do
-			if part:IsA("Frame") then part.BackgroundColor3 = iconColor; part.BackgroundTransparency = 1 - a end
-		end
-	end
-	if FabUI.glow:IsA("ImageLabel") then
-		FabUI.glow.ImageColor3 = glowColor
-		FabUI.glow.ImageTransparency = 1 - (0.43 * a)
-	else
-		for _, part in ipairs(FabUI.glow:GetDescendants()) do
-			if part:IsA("Frame") then part.BackgroundColor3 = glowColor; part.BackgroundTransparency = 1 - (0.43 * a) end
-		end
-	end
-	FabUI.charge.BackgroundTransparency = 1 - (0.48 * a)
-	if FabUI.tintSparkles then FabUI.tintSparkles() end
+	FabUI.logo.tint(a)
 	G.delay(0.4, function()
 		if not Destroyed then
 			snapFab()
@@ -32770,19 +33269,16 @@ G.FabBtn.InputBegan:Connect(function(i)
 		if G.MM2Only or fabHold.token ~= my then
 			return
 		end
-		FabUI.charge.Size = UDim2.fromScale(0, 0)
-		local tw = G.createTween(FabUI.charge, TweenInfo.new(dur - 0.4, EASE.Linear), { Size = UDim2.fromScale(1, 1) })
-		tw:Play()
 		local t0 = os.clock()
 		while not G.MM2Only and fabHold.token == my and os.clock() - t0 < dur - 0.4 do
 			if Fab.Position ~= startPos then
 				fabHold.token += 1
 				break
 			end
+			FabUI.setHold((os.clock() - t0) / (dur - 0.4))
 			task.wait()
 		end
-		tw:Cancel()
-		FabUI.charge.Size = UDim2.fromScale(0, 0)
+		FabUI.setHold(nil)
 		if fabHold.token == my and not Destroyed and not G.MM2Only then
 			fabHold.fired = true
 			if Ext.takeShot then
@@ -32803,7 +33299,7 @@ makeDraggable(G.FabBtn, Fab, function(moved)
 	elseif fabHold.fired then
 		fabHold.fired = false
 	else
-		setOpen(not G.isOpen,true)
+		setOpen(not G.isOpen)
 	end
 end)
 
@@ -34465,34 +34961,20 @@ G.onFirstVisit("fab", function()
 	local body = G.Bodies[G.TI.fab]
 	local fabGroup = Ext.settingsGroup(body,1,"Botão flutuante","spark")
 	local preview = Row(fabGroup,1,{title="Pré-visualização",desc="O botão no tamanho e na opacidade escolhidos.",height=84,rightWidth=100})
-	local iconColor, _, surfaceColor = fabThemeColors()
-	local tile=make("Frame",{AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-12,0.5,0),BackgroundColor3=surfaceColor,BorderSizePixel=0,Parent=preview.frame})
+	local tile=make("Frame",{AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-12,0.5,0),BackgroundColor3=C.White,BorderSizePixel=0,Parent=preview.frame})
 	local tileCorner=corner(16);tileCorner.Parent=tile
 	local tileStroke=stroke(C.White,1,0.02);tileStroke.Parent=tile
-	local tileGradient=make("UIGradient",{Rotation=35,Color=G.FabEdgeGradient,Parent=tileStroke})
+	make("UIGradient",{Rotation=G.rimAngle(35),Color=G.FabEdgeGradient,Parent=tileStroke})
+	if FabUI.surfaceGradient then FabUI.surfaceGradient:Clone().Parent=tile end
 	local tileHalo=FabUI.halo and FabUI.halo:Clone() or nil
 	if tileHalo then
 		tileHalo.Name="PreviewHalo"
-		tileHalo.ZIndex=1
+		tileHalo.ZIndex=0
 		tileHalo.Parent=tile
 	end
-	local mark=(FabUI.sparkGroup or FabUI.mark):Clone()
-	mark.Parent=tile
-	mark.Visible=true
-	if FabUI.sparkGroup then
-		mark.Rotation=0
-		mark.Size=UDim2.fromScale(51/68,51/68)
-		mark.Position=UDim2.fromScale(.5,.5)
-		local positions={MainSparkle={.48481,.49687,.56125,.54837},TopSparkle={.77175,.22309,.29250,.29519},BottomSparkle={.22834,.77706,.29231,.29400}}
-		for name,geometry in pairs(positions) do
-			local sprite=mark:FindFirstChild(name)
-			if sprite then
-				sprite.Position=UDim2.fromScale(geometry[1],geometry[2])
-				sprite.Size=UDim2.fromScale(geometry[3],geometry[4])
-				sprite.Rotation=0
-			end
-		end
-	end
+	local tileHaze=FabUI.haze and FabUI.haze:Clone() or nil
+	if tileHaze then tileHaze.ZIndex=2;tileHaze.Parent=tile end
+	local tileLogo=FabUI.buildLogo(tile,3)
 	local previewSize, previewOpacity
 	local function paintPreview()
 		local size=G.FAB_SIZES[Prefs.fabSize]
@@ -34504,18 +34986,11 @@ G.onFirstVisit("fab", function()
 		tileCorner.CornerRadius=UDim.new(0,math.floor(size*(22/68)+.5))
 		tileStroke.Thickness=size*(2/68)
 		tileStroke.Transparency=1-.98*opacity
-		tileGradient.Color=G.FabEdgeGradient
 		if tileHalo then
 			tileHalo.ImageTransparency=1-FabUI.FAB_SHADOW_ALPHA*opacity
 		end
-		if FabUI.sparkGroup then
-			for _,obj in ipairs(mark:GetDescendants()) do
-				if obj:IsA("ImageLabel") then obj.ImageTransparency=1-opacity end
-			end
-		else
-			mark.Size=UDim2.fromOffset(math.round(size*.62),math.round(size*.62))
-			if mark:IsA("ImageLabel") then mark.ImageTransparency=1-opacity;mark.ImageColor3=iconColor end
-		end
+		if tileHaze then tileHaze.ImageTransparency=1-.34*opacity end
+		tileLogo.tint(opacity)
 	end
 	local function fabSetting(order,title,description,key,items)
 		local row=Row(fabGroup,order,{title=title,desc=description,rightWidth=244})
