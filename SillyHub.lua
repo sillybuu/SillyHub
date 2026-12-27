@@ -3257,10 +3257,12 @@ Ext.run(function()
 		for _, child in ipairs(body:GetChildren()) do
 			if child:IsA("UIListLayout") or child:IsA("UIPadding") then child:Destroy() end
 		end
-		body.ScrollBarThickness = 0
-		body.AutomaticCanvasSize = Enum.AutomaticSize.None
-		body.CanvasSize = U(0, 0, 0, 0)
-		body.ScrollingEnabled = false
+		if body:IsA("ScrollingFrame") then
+			body.ScrollBarThickness = 0
+			body.AutomaticCanvasSize = Enum.AutomaticSize.None
+			body.CanvasSize = U(0, 0, 0, 0)
+			body.ScrollingEnabled = false
+		end
 		local root = kit.box(body, name, px(18, 4), U(1, -36, 1, -18))
 		local zoom = make("UIScale", {Parent = root})
 		local page = {root = root, scale = 1}
@@ -12499,12 +12501,12 @@ local function buildPageHeader(page, tab, group, hasFooterSubbar)
 	local bodyY = G.SUB_Y
 	if tab.id=="murder" then
 		bodyY=G.murderBodyY
-	elseif tab.nav then
+	elseif tab.nav and not group.wide then
 		bodyY=G.universalBodyY
 	elseif hasFooterSubbar then
 		bodyY=G.settingsBarY+G.settingsBarH+8
 	end
-	if group.wide and not grouped then bodyY=G.SUBBAR_TOP end
+	if group.wide and not grouped and not tab.nav then bodyY=G.SUBBAR_TOP end
 	local motif,motifScale,showMotif=Ext.buildMotif(page,tab)
 	if group.wide then motif.Visible=false end
 
@@ -12581,7 +12583,8 @@ for gi, grp in ipairs(GROUPS) do
 		end
 	end
 	if not G.groupSub[gi] then G.groupSub[gi] = G.TI[grp.subs[1]] end
-	grp.wide = pos > 1 or grp.id == "protect" -- a barra de subabas ocupa a largura toda; a Proteção não tem barra nem título
+	-- a barra de subabas ocupa a largura toda; a do Outfit fica na própria página e a Proteção não tem barra nem título
+	grp.wide = pos > 1 or grp.id == "protect" or grp.id == "outfit"
 end
 G.TabHolder.CanvasSize = UDim2.fromOffset(0, #GROUPS * (G.TAB_H + G.TAB_GAP) - G.TAB_GAP)
 
@@ -13146,8 +13149,8 @@ for i, tab in ipairs(TABS) do
 		if tab.id == "outfit" then
 			G.Pages[i] = page
 			G.Bodies[i] = make("Frame", {
-				Name = "SkinViewport", Position = UDim2.fromOffset(20, bodyY),
-				Size = UDim2.new(1, -40, 1, -bodyY-14), BackgroundTransparency = 1,
+				Name = "SkinViewport", Position = UDim2.fromOffset(0, bodyY),
+				Size = UDim2.new(1, 0, 1, -bodyY), BackgroundTransparency = 1,
 				BorderSizePixel = 0, Parent = page,
 			})
 			continue
@@ -14004,7 +14007,10 @@ function Ext.virtualUiCatalog(host, pageIndex, scroll, columns, height, gap, fac
 		connections[#connections+1]=track(object:GetPropertyChangedSignal(property):Connect(queue))
 	end
 	watch(scroll,"CanvasPosition");watch(scroll,"AbsoluteSize")
-	if scroll~=G.Bodies[pageIndex] then watch(G.Bodies[pageIndex],"CanvasPosition");watch(G.Bodies[pageIndex],"AbsoluteSize") end
+	if scroll~=G.Bodies[pageIndex] then
+		if G.Bodies[pageIndex]:IsA("ScrollingFrame") then watch(G.Bodies[pageIndex],"CanvasPosition") end
+		watch(G.Bodies[pageIndex],"AbsoluteSize")
+	end
 	watch(host,"AbsolutePosition");watch(host,"AbsoluteSize");watch(page,"Visible");watch(Gui,"Enabled")
 	G.uiCatalogs[host]=queue
 	connections[#connections+1]=track(host.Destroying:Connect(function()
@@ -26465,10 +26471,12 @@ do
 end
 
 function Ext.avatarStage(accent)
-	local frame = make("Frame",{Name="AvatarStage", BackgroundColor3=C.White, BackgroundTransparency=Prefs.theme=="glass" and 0.14 or 0,
-		BorderSizePixel=0},{corner(16),stroke(C.Stroke:Lerp(accent,0.30),1,0.2)})
+	local frameAlpha=Prefs.theme=="glass" and 0.14 or 0
+	local edge=stroke(C.Stroke:Lerp(accent,0.30),1,0.2)
+	local frame = make("Frame",{Name="AvatarStage", BackgroundColor3=C.White, BackgroundTransparency=frameAlpha,
+		BorderSizePixel=0},{corner(16),edge})
 	make("UIGradient",{Rotation=115, Color=ColorSequence.new(C.Surface2:Lerp(accent,0.18),C.Bg), Parent=frame})
-	make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.55),
+	local ring=make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.55),
 		Size=UDim2.fromScale(0.82,0.83),BackgroundColor3=accent,BackgroundTransparency=0.93,BorderSizePixel=0,Parent=frame},
 		{corner("full"),stroke(accent,1.5,0.42),make("UIAspectRatioConstraint",{AspectRatio=1}),make("UIGradient",{Rotation=90,Transparency=NumberSequence.new(0.15,0.92)})})
 	local vp=make("ViewportFrame",{Active=true,BackgroundTransparency=1,Size=UDim2.new(1,0,1,-45),Position=UDim2.fromOffset(0,12),
@@ -26482,10 +26490,14 @@ function Ext.avatarStage(accent)
 		Position=UDim2.fromOffset(9,8),Size=UDim2.fromOffset(121,22),TextXAlignment=Enum.TextXAlignment.Center,
 		BackgroundColor3=C.Surface,BackgroundTransparency=0.18,Parent=frame})
 	corner("full").Parent=caption
-	local staticNotice=text({Text="Prévia estática",Font=F.Semi,TextSize=11,TextColor3=C.Sub,
-		AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-9,0,8),Size=UDim2.fromOffset(104,22),
-		TextXAlignment=Enum.TextXAlignment.Center,BackgroundColor3=C.Surface,BackgroundTransparency=0.18,Visible=false,Parent=frame})
-	corner("full").Parent=staticNotice
+	-- Skin Changer e Skin Cloner já têm cartão próprio: ali o palco fica só com o avatar e o zoom.
+	local bare=false
+	local function dress(plain)
+		if plain==bare then return end
+		bare=plain
+		frame.BackgroundTransparency=plain and 1 or frameAlpha
+		edge.Enabled,ring.Visible,caption.Visible=not plain,not plain,not plain
+	end
 	local model, center, bounds
 	local angle, zoom, version, worker = 0, 1, 0, false
 	local wanted, key, idleTrack, idleAsset
@@ -26555,15 +26567,18 @@ function Ext.avatarStage(accent)
 		angle,zoom=0,1
 		aim()
 	end
-	local controls=make("Frame",{AnchorPoint=Vector2.new(0.5,1),Position=UDim2.new(0.5,0,1,-7),
-		Size=UDim2.fromOffset(Env.touch and 142 or 112,Env.touch and 44 or 32),BackgroundColor3=C.Surface,BackgroundTransparency=0.12,
-		BorderSizePixel=0,ZIndex=5,Visible=false,Parent=frame},{corner(9),stroke(C.Stroke,1,0.35)})
-	for i,entry in ipairs({{"−",function() changeZoom(1/1.18) end},{"+",function() changeZoom(1.18) end},{"↺",resetCamera}}) do
-		local button=make("TextButton",{Text=entry[1],Font=F.Bold,TextSize=20,TextColor3=C.Text,
-			AutoButtonColor=false,BackgroundColor3=C.Surface2,BackgroundTransparency=0.42,
-			BorderSizePixel=0,Position=UDim2.fromOffset(2+(i-1)*(Env.touch and 47 or 37),2),Size=UDim2.fromOffset(Env.touch and 44 or 34,Env.touch and 40 or 28),ZIndex=6,Parent=controls},{corner(7)})
-		Ext.avatarFeedback(button,accent)
-		button.Activated:Connect(entry[2])
+	local kit,side=Ext.sheet,Env.touch and 44 or 42
+	local controls=kit.box(frame,"Zoom",UDim2.new(0.5,-(side*3+14)/2,1,-side),UDim2.fromOffset(side*3+14,side),C.Black,"full")
+	controls.BackgroundTransparency,controls.ZIndex,controls.Visible=0.66,5,false
+	Ext.glassEdge(controls,0.14,0.05)
+	for i,entry in ipairs({{"ZoomOut",function() changeZoom(1/1.18) end},{"ZoomIn",function() changeZoom(1.18) end},{"ResetView",resetCamera}}) do
+		local button=kit.button(controls,entry[1],UDim2.fromOffset(7+(i-1)*side,0),UDim2.fromOffset(side,side),"full",entry[2])
+		if i==3 then kit.icon(button,kit.sheetIcon("server_ui_v1",2),17,C.Text,"↺")
+		else
+			kit.box(button,"Bar",UDim2.new(0.5,-7,0.5,-1),UDim2.fromOffset(14,2),C.Text,"full")
+			if i==2 then kit.box(button,"Stem",UDim2.new(0.5,-1,0.5,-7),UDim2.fromOffset(2,14),C.Text,"full") end
+			kit.box(controls,"Divider",UDim2.new(0,7+i*side,0.5,-9),UDim2.fromOffset(1,18),C.White).BackgroundTransparency=0.88
+		end
 	end
 	local function point(input) return Vector2.new(input.Position.X,input.Position.Y) end
 	local function touchPair()
@@ -26712,7 +26727,6 @@ function Ext.avatarStage(accent)
 		table.clear(touches)
 		if idleTrack then pcall(function() idleTrack:Stop(0); idleTrack:Destroy() end); idleTrack=nil end
 		if idleAsset then idleAsset:Destroy(); idleAsset=nil end
-		staticNotice.Visible=false
 		controls.Visible=false
 		caption.Text=T("Pré-visualização")
 		caption.Size=UDim2.fromOffset(121,22)
@@ -26843,7 +26857,6 @@ function Ext.avatarStage(accent)
 		local ids=table.clone(request.idleIds or Ext.avatarIdleIds(request.hum))
 		local default=hum.RigType==Enum.HumanoidRigType.R6 and "180435571" or "507766666"
 		if not table.find(ids,default) then ids[#ids+1]=default end
-		staticNotice.Visible=true
 		local animator=hum:FindFirstChildOfClass("Animator") or make("Animator",{Parent=hum})
 		pcall(function() animator.PreferLodEnabled=false end)
 		local function current() return not Destroyed and version==ticket and model==rig and rig.Parent==world end
@@ -26890,7 +26903,7 @@ function Ext.avatarStage(accent)
 								local delta=entry.cf:ToObjectSpace(entry.a.CFrame:ToObjectSpace(entry.b.CFrame))
 								local _,rotation=delta:ToAxisAngle()
 								if delta.Position.Magnitude>0.0005 or math.abs(rotation)>0.0005 then
-									staticNotice.Visible=false; return
+									return
 								end
 							end
 						end
@@ -26939,8 +26952,9 @@ function Ext.avatarStage(accent)
 		wanted=hum and {id=player.UserId,hum=hum,rigType=hum.RigType,head=head,leg=leg,revision=revision,motion=motion,catalog=revision~=nil and not motion,cloner=revision==nil and not motion,idleIds=idleIds,selection=selection and table.clone(selection)}
 		clear()
 
-		local top=motion and 32 or (revision~=nil and 32 or 12)
-		local bottom=motion and 6 or 43
+		if player then dress(not motion) end
+		local top=motion and 32 or 0
+		local bottom=motion and 6 or side+8
 		local previewPosition=UDim2.fromOffset(5,top)
 		local previewSize=UDim2.new(1,-10,1,-top-bottom)
 		if vp.Position~=previewPosition then vp.Position=previewPosition end
@@ -29134,6 +29148,7 @@ end
 function Ext.bindPageNav(index, onSelect)
 	local tab, page, body = TABS[index], G.Pages[index], G.Bodies[index]
 	local header = G.TabUI[index]
+	local wide = GROUPS[G.groupOf[index]].wide -- barra no topo, como nas abas com subabas
 	local bar, current
 	local function show(k)
 		local previous = current
@@ -29154,14 +29169,16 @@ function Ext.bindPageNav(index, onSelect)
 	end
 	bar = Ext.subBar({
 		items = tab.nav,
-		height = G.universalBarH,
+		height = wide and G.NAV_H or G.universalBarH,
 		fillWidth = true,
-		iconSize = Env.touch and 26 or 24,
+		center = wide,
+		iconSize = Env.touch and 26 or (wide and 23 or 24),
+		labelMax = wide and (Env.touch and 16 or 15) or nil,
 		labelStart = 34,
 		labeledIconX = 19,
 		accent = tab.accent,
 		parent = page,
-		position = UDim2.fromOffset(20, G.universalBarY),
+		position = UDim2.fromOffset(20, wide and G.SUBBAR_TOP or G.universalBarY),
 		visible = true,
 		onChange = function(k)
 			if bar.index==k then return end
@@ -29212,10 +29229,12 @@ function Ext.bindPageNav(index, onSelect)
 			item.label.TextTruncate=Enum.TextTruncate.None
 		end
 	end
-	track(bar.frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutBar))
-	track(page:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutBar))
-	track(G.FitScale:GetPropertyChangedSignal("Scale"):Connect(layoutBar))
-	layoutBar()
+	if not wide then
+		track(bar.frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutBar))
+		track(page:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutBar))
+		track(G.FitScale:GetPropertyChangedSignal("Scale"):Connect(layoutBar))
+		layoutBar()
+	end
 	local saved=G.preferenceIndex(G.tabPrefs[tab.id],#tab.nav,1)
 	local initial=1
 	for i,entry in ipairs(tab.nav) do
@@ -31811,14 +31830,18 @@ G.onFirstVisit("outfit", function()
 	local page, skinBody = G.Pages[G.TI.outfit], G.Bodies[G.TI.outfit]
 	local A = TABS[G.TI.outfit].accent
 	local items = Ext.catalogItems
-	local pending, cards, entries = {}, {}, {}
-	local mode, selected, targetConnection, listHost, search, emptyRoster, countLabel, nameLabel, userLabel
+	local pending, cards = {}, {}
+	local mode, selected, targetConnection, listHost, search, countLabel
 	local catalogApply,catalogReset,cloneApply,cloneReset,cloneAnim
-	local portraits={}
 	local skinAccent=Prefs.theme=="classic" and C.Coral or C.Pink
+	local paint, roster, run, paintTag
 	local stage
 	local function ensureStage()
-		if not stage then stage=Ext.avatarStage(skinAccent) end
+		if not stage then
+			stage=Ext.avatarStage(skinAccent)
+			-- a prévia diz quando um item não carregou inteiro
+			stage.caption:GetPropertyChangedSignal("Text"):Connect(function() if mode=="skin" and not busy then paintTag() end end)
+		end
 		return stage
 	end
 	local transferred=G.RestartEnvelope and G.RestartEnvelope.skinOriginal
@@ -31841,7 +31864,6 @@ G.onFirstVisit("outfit", function()
 	end
 	local appearanceRevision=0
 	local busy,idle=false,make("BindableEvent",{Parent=Gui})
-	local paint, roster, run
 	local targetRevision,targetEpoch=0,0
 	local targetAppearance={}
 	local targetPaused=false
@@ -31900,12 +31922,6 @@ G.onFirstVisit("outfit", function()
 		if player.Character then bind(player.Character) end
 	end
 	local cloneNotice
-	local function enabled(button,on)
-		button.inst.Active=on
-		button.inst.Selectable=on
-		Ext.avatarVisualTween(button.label,0.16,{TextTransparency=on and 0 or 0.48})
-		if button.icon then Ext.avatarVisualTween(button.icon,0.16,{ImageTransparency=on and 0 or 0.48}) end
-	end
 	local function surface(parent,position,size,accent)
 		accent=accent or skinAccent
 		return make("Frame",{Position=position,Size=size,BackgroundColor3=C.White,BorderSizePixel=0,Parent=parent},{
@@ -31914,129 +31930,455 @@ G.onFirstVisit("outfit", function()
 		})
 	end
 
-	local skinHeight = G.WIN_H - skinBody.Position.Y.Offset - 14
 	local function workspaceRow()
-		return make("Frame",{Size=UDim2.fromScale(1,1),Visible=false,
+		return make("Frame",{Position=UDim2.fromOffset(18,4),Size=UDim2.new(1,-36,1,-18),Visible=false,
 			BackgroundTransparency=1,Parent=skinBody})
 	end
-	local function action(parent,label,filled,position,size,callback,iconName,accent)
-		accent=accent or skinAccent
-		local edge=stroke(filled and accent or C.Stroke,1,filled and 0.25 or 0.42)
-		local control=make("TextButton",{Text="",AutoButtonColor=false,BackgroundColor3=C.White,BorderSizePixel=0,
-			Position=position,Size=size,Parent=parent},{corner(13),edge,
-			make("UIGradient",{Rotation=25,Color=ColorSequence.new(filled and accent:Lerp(C.Surface2,0.49) or C.Surface2,filled and C.Surface2:Lerp(accent,0.32) or C.Surface)})})
-		local iconHolder=make("Frame",{Position=UDim2.new(0,11,0.5,-11),Size=UDim2.fromOffset(22,22),BackgroundTransparency=1,Parent=control})
-		local icon=Ext.icon(iconHolder,iconName,21,C.Text)
-		local labelObj=Ext.fitCaption(text({Text=label,Font=F.Bold,TextSize=14,TextXAlignment=Enum.TextXAlignment.Center,
-			Position=UDim2.fromOffset(icon and 35 or 6,0),Size=UDim2.new(1,icon and -41 or -12,1,0),TextWrapped=true,Parent=control}),11)
-		Ext.avatarFeedback(control,accent)
-		control.Activated:Connect(function() if control.Active and not busy then callback() end end)
-		return {inst=control,label=labelObj,icon=icon}
+
+	local kit = Ext.sheet
+	local U, px, tr, label, touch = UDim2.new, UDim2.fromOffset, kit.tr, kit.label, Env.touch
+	local function z(pc, cel) return touch and cel or pc end
+	local RADIUS, PAD, GAP, HEAD, ACTION = z(22, 20), z(18, 14), z(14, 12), z(33, 31), z(46, 42)
+	local PEOPLE = "friends_ui_v1"
+	local middle, right = Enum.TextXAlignment.Center, Enum.TextXAlignment.Right
+	local good = C.Good:Lerp(C.White, .2)
+	local working
+	local function say(node, value) if node.Text ~= value then node.Text = value end end
+	local function wide(node, font) return kit.measure(node.Text, node.TextSize, font) + 4 end
+	-- Botão do rodapé; apagado quando não há o que fazer.
+	local function action(parent, name, icon, alt, value, style, op)
+		local on = true
+		local pill = kit.pill(parent, name, "", style, ACTION, z(14.5, 13.5), function() if on and not busy then run(op) end end)
+		local tone = style == "fill" and C.Ink or C.Text
+		local cap = kit.caption(pill.node, icon, value, z(14.5, 13.5), z(19, 18), tone, tone, alt)
+		local api = {node = pill.node}
+		function api.set(nextOn, nextValue)
+			local color
+			if nextOn ~= on then
+				on = nextOn
+				pill.node.Active, pill.node.Selectable = on, on
+				pill.set(on and style or "ghost")
+				if not on then pill.node.BackgroundTransparency = .955 end
+				color = on and tone or C.Dim
+			end
+			cap.set(nextValue, color, color)
+		end
+		function api.place(x, y, w)
+			kit.place(pill.node, x, y, w, ACTION)
+			cap.fit(w)
+		end
+		return api
 	end
+	-- Cartão de escolher: vidro apagado; escolhido ganha o degradê, o contorno e o visto.
+	local function choice(parent, name, r, tickSize, fn)
+		local node = kit.button(parent, name, px(0, 0), px(1, 1), r, fn)
+		node.BackgroundTransparency = .965
+		local wash = kit.box(node, "On", px(0, 0), U(1, 0, 1, 0), C.White, r)
+		wash.BackgroundTransparency = 1
+		kit.paint(wash, C.Salmon, C.Gold, 12)
+		Ext.glassEdge(node, .10, .03)
+		local ring = stroke(C.White, 1.5, 1)
+		kit.paint(ring, C.Salmon, C.Gold, 12)
+		ring.Parent = node
+		local tick = kit.box(node, "Check", px(0, 0), px(tickSize, tickSize), C.White, "full")
+		tick.AnchorPoint, tick.ZIndex = Vector2.new(.5, .5), 3
+		kit.paint(tick, C.Salmon, C.Gold, 30)
+		kit.icon(tick, 9, math.floor(tickSize * .66), C.Ink, "✓")
+		local grow = make("UIScale", {Scale = 0, Parent = tick})
+		tick.Visible = false
+		local last
+		return node, tick, function(value, time)
+			if value == last then return end
+			last = value
+			tween(wash, time, {BackgroundTransparency = value and .72 or 1}, EASE.Quad)
+			tween(ring, time, {Transparency = value and 0 or 1}, EASE.Quad)
+			tick.Visible = value
+			grow.Scale = value and time > 0 and .6 or 1
+			if value then tween(grow, time, {Scale = 1}, EASE.Quad) end
+		end
+	end
+	-- Cartão da esquerda: nome, etiqueta e o avatar.
+	local function preview(parent, headRoom)
+		local node = kit.panel(parent, "Preview", RADIUS)
+		local function light(color, alpha) return Ext.softLight(node, {r = RADIUS, cx = 40, cy = 10, rx = 300, ry = 240, h = 500, color = color, alpha = alpha}) end
+		local glow, halo, floor = light(C.Salmon, .24), light(C.Salmon, .30), light(C.Peach, .40)
+		local title = label(node, "Heading", "", px(0, 0), px(1, 1), z(20, 18), F.Heavy)
+		local user = label(node, "Username", "", px(0, 0), px(1, 1), z(13, 12), F.Semi, C.Dim)
+		local tag = kit.box(node, "Tag", px(0, 0), px(1, 1), C.White, "full")
+		tag.BackgroundTransparency = .88
+		local line = stroke(C.White, 1, .62)
+		line.Parent = tag
+		local dot = kit.box(tag, "Dot", U(0, z(11, 10), .5, -4), px(8, 8), C.White, "full")
+		local state = label(tag, "State", "", px(z(25, 23), 0), U(1, -z(30, 27), 1, 0), z(13, 12.5), F.Bold)
+		local host = kit.box(node, "Stage", px(0, 0), px(1, 1))
+		local card = {node = node, host = host}
+		local width = 0
+		local function place()
+			if width == 0 then return end
+			local used = 0
+			if tag.Visible then
+				used = wide(state, F.Bold) + z(37, 34)
+				kit.place(tag, width - PAD - used, HEAD - z(14, 14), used, 28)
+				used += 8
+			end
+			kit.place(title, PAD + 2, HEAD - 15, width - 2 * PAD - 2 - used, 30)
+			kit.place(user, PAD + 2, HEAD + z(14, 13), width - 2 * PAD - 2, 20)
+		end
+		function card.head(name, below, value, color)
+			say(title, name)
+			say(user, below)
+			tag.Visible = value ~= nil
+			if value then
+				say(state, value)
+				tag.BackgroundColor3, dot.BackgroundColor3, line.Color, state.TextColor3 = color, color, color, color:Lerp(C.White, .15)
+			end
+			place()
+		end
+		function card.lit(on)
+			kit.glow(halo, on and .30 or .14)
+			kit.glow(floor, on and .40 or 0)
+		end
+		function card.place(w, h)
+			width = w
+			kit.place(node, 0, 0, w, h)
+			local top = HEAD + headRoom
+			local tall = h - top - z(18, 13)
+			kit.place(host, 0, top, w, tall)
+			local view = tall - z(50, 48) -- acima dos botões de zoom
+			glow.move(40, 10, w * .8, math.min(h * .5, 300), h)
+			halo.move(w / 2, top + view * .52, w * .5, view * .5, h)
+			-- a câmera do palco se afasta em cartão estreito; a luz do chão acompanha os pés
+			local reach = math.min(.76, 3.43 / math.sqrt(1 + (3.27 * view / (w - 10)) ^ 2))
+			floor.move(w / 2, top + view * (.5 + reach / 2), w * .37, z(24, 20), h)
+			place()
+		end
+		place()
+		return card
+	end
+	-- Zoom e giro ficam no próprio palco (Ext.avatarStage).
+
 	local catalogStage,cloneStage
 	local motionPage
 	local layout={}
-	do
-		local row=workspaceRow()
-		catalogStage=make("Frame",{Size=UDim2.new(0.35,-6,1,0),BackgroundTransparency=1,Parent=row})
-		local panel=surface(row,UDim2.new(0.35,6,0,0),UDim2.new(0.65,-6,1,0))
-		local headingIcon=make("Frame",{Position=UDim2.fromOffset(14,12),Size=UDim2.fromOffset(23,23),BackgroundTransparency=1,Parent=panel})
-		Ext.icon(headingIcon,"layers",22,skinAccent)
-		text({Text="Selecionar modificações",Font=F.Bold,TextSize=16,Position=UDim2.fromOffset(44,6),
-			Size=UDim2.new(1,-168,0,34),TextTruncate=Enum.TextTruncate.AtEnd,Parent=panel})
-		countLabel=text({Text="",TextSize=11,TextColor3=C.Sub,TextXAlignment=Enum.TextXAlignment.Center,
-			Position=UDim2.new(1,-118,0,10),Size=UDim2.fromOffset(105,25),Parent=panel})
-		local scroll=make("ScrollingFrame",{Name="SkinCatalogScroll",Position=UDim2.fromOffset(12,45),Size=UDim2.new(1,-24,1,-108),
-			BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=4,ScrollBarImageColor3=skinAccent,CanvasSize=UDim2.new(),
-			AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollingDirection=Enum.ScrollingDirection.Y,Active=true,Parent=panel},
-			{pad(3,3,8,3),list(Enum.FillDirection.Vertical,8)})
-		local cardHeight=math.clamp(skinHeight-208,142,150)
-		local gridRows=math.ceil(#items/2)
-		local grid=make("Frame",{LayoutOrder=1,Size=UDim2.new(1,0,0,gridRows*cardHeight+math.max(0,gridRows-1)*8),
-			BackgroundTransparency=1,Parent=scroll},
-			{make("UIGridLayout",{CellSize=UDim2.new(0.5,-4,0,cardHeight),CellPadding=UDim2.fromOffset(8,8),SortOrder=Enum.SortOrder.LayoutOrder,FillDirectionMaxCells=2})})
-		for index,item in ipairs(items) do
-			local edge=stroke(C.Stroke,1,0.24)
-			local card=make("TextButton",{Text="",AutoButtonColor=false,LayoutOrder=index,
-				BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=grid},{corner(13),edge})
-			local art=make("Frame",{Position=UDim2.new(0,5,0,30),Size=UDim2.new(0.45,-5,1,-37),BackgroundTransparency=1,Parent=card})
-			if item.asset or item.id=="sk_korblox" then
-				make("ImageLabel",{Image="rbxthumb://type=Asset&id=" .. (item.asset or Ext.korbloxAsset) .. "&w=150&h=150",
-					ScaleType=Enum.ScaleType.Fit,Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Parent=art})
-			else
+	local placeSkin, placeClone
+	local sheet = kit.page(skinBody, "OutfitPage", function(w, h)
+		placeSkin(w, h)
+		placeClone(w, h)
+	end)
+	local function sideWidth(w) return math.floor(w * z(.347, .34)) end
 
-				make("ImageLabel",{Image="rbxthumb://type=BundleThumbnail&id=201&w=420&h=420",
-					ImageColor3=Color3.new(1,1,1),ScaleType=Enum.ScaleType.Fit,
-					Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Parent=art})
-			end
-			local mark=text({Text="",Font=F.Bold,TextSize=14,TextXAlignment=Enum.TextXAlignment.Center,
-				Position=UDim2.new(1,-32,0,10),Size=UDim2.fromOffset(22,22),BackgroundColor3=C.Surface,BackgroundTransparency=0,Parent=card})
-			corner(5).Parent=mark
-			stroke(C.Sub,1,0.3).Parent=mark
-			Ext.fitCaption(text({Text=item.name,Font=F.Heavy,TextSize=15,Position=UDim2.new(0.45,3,0,35),Size=UDim2.new(0.55,-12,0,38),TextWrapped=true,TextTruncate=Enum.TextTruncate.AtEnd,Parent=card}),11)
-			Ext.fitCaption(text({Text=item.desc,TextSize=12,TextWrapped=true,TextColor3=C.Sub,
-				Position=UDim2.new(0.45,3,0,76),Size=UDim2.new(0.55,-12,1,-83),TextYAlignment=Enum.TextYAlignment.Top,Parent=card}),11)
-			local appliedLabel=text({Text="Em uso",TextSize=11,Font=F.Bold,TextColor3=skinAccent,
-				Position=UDim2.fromOffset(10,8),Size=UDim2.fromOffset(72,19),Parent=card})
-			Ext.avatarFeedback(card,skinAccent)
-			cards[item.id]={frame=card,edge=edge,mark=mark,applied=appliedLabel}
-			card.Activated:Connect(function()
+	-- ================= Skin Changer =================
+	local paintSkin
+	do
+		local row = kit.box(sheet.root, "SkinChanger", px(0, 0), U(1, 0, 1, 0))
+		row.Visible = false
+		layout.catalog = {row = row}
+		local left = preview(row, z(24, 20))
+		catalogStage = left.host
+		local panel = kit.panel(row, "Items", RADIUS)
+		local light = Ext.softLight(panel, {r = RADIUS, cx = 40, cy = 10, rx = 500, ry = 260, h = 540, color = C.Gold, alpha = .13})
+		label(panel, "Heading", tr("Itens", "Items"), px(PAD + 2, HEAD - 15), px(z(130, 110), 30), z(20, 18), F.Heavy)
+		label(panel, "Hint", tr("Toque para experimentar", "Tap to try it on"), U(1, -PAD - 232, 0, HEAD - 11), px(230, 22), z(13, 12.5), F.Semi, C.Dim, right)
+
+		-- recorte da parte desenhada na foto de 420 px do Roblox: x, y, largura, altura
+		local VIEW = {sk_headless = {10, 0, 330, 395}, sk_korblox = {90, 0, 330, 330}, sk_fiery = {34, 0, 378, 341}, sk_frozen = {26, 0, 380, 352},
+			sk_poisoned = {37, 0, 350, 309}, sk_stormbreak = {38, 51, 350, 259}, sk_hpbar = {0, 89, 420, 174}, sk_extralife = {0, 105, 417, 315},
+			sk_tabby = {45, 6, 328, 389}, sk_coin = {33, 0, 387, 390}, sk_crown = {32, 0, 347, 362}}
+		local ABOUT = {sk_headless = tr("Sem cabeça e sem rosto", "No head and no face"), sk_korblox = tr("Perna do Deathspeaker", "Deathspeaker leg")}
+		local groups = {{name = tr("Corpo", "Body")}, {name = tr("Chifres", "Horns")}, {name = "8-Bit"}}
+		local radius = z(17, 16)
+		for _, item in ipairs(items) do
+			local body = ABOUT[item.id] ~= nil
+			local name = item.name:gsub(" Horns$", ""):gsub("^8%-Bit ", "")
+			local node, tick, turn = choice(panel, item.id, radius, z(20, 19), function()
 				if busy then return end
 				pending[item.id]=not pending[item.id]
 				G.skinPreferences[item.id]=pending[item.id]
 				if scheduleSave then scheduleSave() end
 				paint()
 			end)
+			local card = {node = node, tick = tick, turn = turn}
+			local place = node
+			if body then
+				place = kit.box(node, "Tile", px(0, 0), px(1, 1), C.Black, z(14, 11))
+				place.BackgroundTransparency = .70
+				Ext.glassEdge(place, .14, .06)
+				card.tile = place
+			end
+			local view = VIEW[item.id]
+			card.photo = make("ImageLabel", {Name = "Photo", BackgroundTransparency = 1, BorderSizePixel = 0, ScaleType = Enum.ScaleType.Fit,
+				Image = item.id == "sk_headless" and "rbxthumb://type=BundleThumbnail&id=201&w=420&h=420" or "rbxthumb://type=Asset&id=" .. (item.asset or Ext.korbloxAsset) .. "&w=420&h=420",
+				ImageRectOffset = Vector2.new(view[1], view[2]), ImageRectSize = Vector2.new(view[3], view[4]), Size = U(1, 0, 1, 0), Parent = place}, {kit.round(z(14, 11))})
+			-- a foto do Roblox corta a chama no alto; a beirada some aos poucos
+			if not body and view[2] == 0 then
+				make("UIGradient", {Rotation = 90, Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(.16, 0), NumberSequenceKeypoint.new(1, 0)}), Parent = card.photo})
+			end
+			card.name = label(node, "Name", name, px(0, 0), px(1, 1), body and z(16, 15.5) or z(13.5, 13), F.Bold, C.Text, not body and middle or nil)
+			card.dot = kit.box(node, "UseDot", px(z(11, 9), z(14, 11)), px(7, 7), C.Good, "full")
+			if body then
+				card.about = label(node, "About", ABOUT[item.id], px(0, 0), px(1, 1), z(12.5, 12), F.Semi, C.Sub)
+				card.use = label(node, "InUse", tr("Em uso", "In use"), px(0, 0), px(1, 1), z(12, 12), F.Bold, good)
+			end
+			function card.fit()
+				if not card.w then return end
+				local H = card.h
+				if body then
+					local side = math.floor(math.min(H - z(18, 14), card.w * .24))
+					local x = z(9, 7) + side + z(13, 10)
+					local using = card.active
+					kit.place(card.tile, z(9, 7), math.floor((H - side) / 2), side, side)
+					local m = H / 2
+					kit.place(card.name, x, m + (using and z(-31, -28) or z(-22, -20)), card.w - x - z(32, 30), 22)
+					kit.place(card.about, x, m + (using and z(-8, -9) or z(2, 1)), card.w - x - 8, 18)
+					kit.place(card.use, x + 13, m + z(12, 8), card.w - x - 21, 18)
+					card.dot.Position = px(x + 1, m + z(18, 14))
+				else
+					local lab = z(17, 15)
+					local side = math.min(H - lab - z(14, 11), card.w * .92)
+					local pw, ph = math.floor(card.w * .74), math.floor(side * .88)
+					kit.place(card.photo, math.floor((card.w - pw) / 2), math.floor((H - lab) / 2 + z(3, 2) - ph / 2), pw, ph)
+					kit.place(card.name, 5, H - lab - z(9, 7), card.w - 10, z(20, 19))
+				end
+				tick.Position = px(card.w - z(18, 16), z(18, 16))
+			end
+			cards[item.id] = card
+			table.insert(groups[body and 1 or item.name:find("Horns", 1, true) and 2 or 3], card)
 		end
-		make("Frame",{Position=UDim2.new(0,14,1,-62),Size=UDim2.new(1,-28,0,1),BackgroundColor3=C.Stroke,BackgroundTransparency=0.35,BorderSizePixel=0,Parent=panel})
-		catalogApply=action(panel,"Aplicar Skin",true,UDim2.new(0,14,1,-51),UDim2.new(0.5,-19,0,40),function() run("catalog") end,"skin_apply_check")
-		catalogReset=action(panel,"Restaurar Skin",false,UDim2.new(0.5,5,1,-51),UDim2.new(0.5,-19,0,40),function() run("catalogReset") end,"skin_restore")
-		layout.catalog={row=row}
+		for _, group in ipairs(groups) do group.title = label(panel, "Group", group.name, px(0, 0), px(200, 22), z(13.5, 13), F.Bold, C.Sub) end
 
-		local future=make("Frame",{LayoutOrder=2,Size=UDim2.new(1,0,0,82),BackgroundTransparency=1,Parent=scroll})
-		Ext.fitCaption(text({Text="Próximas opções",Font=F.Bold,TextSize=14,Position=UDim2.fromOffset(3,0),Size=UDim2.new(0.42,-3,0,24),TextTruncate=Enum.TextTruncate.AtEnd,Parent=future}),11)
-		Ext.fitCaption(text({Text="Mais opções de personalização em breve.",TextSize=11,TextColor3=C.Sub,TextXAlignment=Enum.TextXAlignment.Right,
-			Position=UDim2.new(0.42,4,0,0),Size=UDim2.new(0.58,-10,0,24),TextTruncate=Enum.TextTruncate.AtEnd,Parent=future}),11)
-		for i=0,2 do
-			local placeholder=make("Frame",{Position=UDim2.new(i/3,3,0,26),Size=UDim2.new(1/3,-7,0,49),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=future},{corner(11),stroke(C.Stroke,1,0.54)})
-			Ext.icon(placeholder,"lock",23,C.Dim)
+		countLabel = label(panel, "Count", "", px(0, 0), px(1, 1), z(15, 14.5), F.Bold)
+		local rest = label(panel, "Pending", "", px(0, 0), px(1, 1), z(12.5, 12), F.Semi, C.Peach)
+		catalogReset = action(panel, "Restore", kit.sheetIcon("server_ui_v1", 2), "↺", tr("Restaurar", "Restore"), "ghost", "catalogReset")
+		catalogApply = action(panel, "Apply", 9, "✓", tr("Aplicar skin", "Apply skin"), "fill", "catalog")
+
+		function placeSkin(w, h)
+			local lw = sideWidth(w)
+			left.place(lw, h)
+			local rw = w - lw - GAP
+			kit.place(panel, lw + GAP, 0, rw, h)
+			light.move(40, 10, rw * .8, math.min(h * .55, 300), h)
+			local inner = rw - 2 * PAD
+			local foot = h - z(18, 14) - ACTION
+			local y, head, space = HEAD + z(19, 15), z(27, 22), z(10, 8)
+			local free = foot - z(8, 5) - y - 3 * head
+			-- em tela alta (tablet) os cartões param de crescer e a sobra vira espaço entre os grupos
+			local first = math.floor(math.min(free * .27, 150))
+			local others = math.floor(math.min((free - first) / 2, inner * .36))
+			local spare = math.floor((free - first - 2 * others) / 3)
+			for i, group in ipairs(groups) do
+				local tall = i == 1 and first or others
+				group.title.Position = px(PAD + 2, y + math.floor((head - 22) / 2) + 1)
+				y += head
+				local width = math.floor((inner - space * (#group - 1)) / #group)
+				for k, card in ipairs(group) do
+					card.w, card.h = width, tall - z(5, 4)
+					kit.place(card.node, PAD + (k - 1) * (width + space), y, card.w, card.h)
+					card.fit()
+				end
+				y += tall + spare
+			end
+			local w1, w2 = z(174, 152), z(134, 122)
+			catalogApply.place(rw - PAD - w1, foot, w1)
+			catalogReset.place(rw - PAD - w1 - space - w2, foot, w2)
+			local room = inner - w1 - w2 - 2 * space
+			kit.place(countLabel, PAD + 2, foot + ACTION / 2 - z(21, 20), room, 22)
+			kit.place(rest, PAD + 2, foot + ACTION / 2 + 1, room, 20)
+		end
+
+		local seen, changed = 0, false
+		paintTag = function()
+			local value, color
+			if seen > 0 and stage and stage.caption.Text == T("Prévia parcial") then value, color = T("Prévia parcial"), C.Warn
+			elseif changed then value, color = tr("Prévia", "Preview"), C.Peach
+			elseif seen > 0 then value, color = tr("Em uso", "In use"), C.Good end
+			left.head(tr("Seu visual", "Your look"), "", value, color)
+		end
+		paintSkin = function()
+			local count, add, drop, any = 0, 0, 0, false
+			for _, item in ipairs(items) do
+				local on = pending[item.id] == true
+				local active = Active[item.id] == true
+				local card = cards[item.id]
+				if on then count += 1 end
+				if on and not active then add += 1 elseif active and not on then drop += 1 end
+				any = any or active
+				card.turn(on, card.painted and .18 or 0)
+				card.painted = true
+				if card.active ~= active then
+					card.active = active
+					card.dot.Visible = active
+					if card.use then card.use.Visible = active end
+					card.fit()
+				end
+			end
+			local dirty = add + drop > 0
+			say(countLabel, not dirty and count > 0 and count .. tr(" em uso", " in use") or count == 0 and tr("Nenhum escolhido", "None selected")
+				or count .. (count == 1 and tr(" escolhido", " selected") or tr(" escolhidos", " selected")))
+			say(rest, working == "catalog" and tr("Aplicando…", "Applying…") or not dirty and (count > 0 and tr("Tudo aplicado", "All applied") or tr("Seu avatar original", "Your original avatar"))
+				or add > 0 and drop > 0 and add + drop .. tr(" mudanças para aplicar", " changes to apply")
+				or add > 0 and add .. (add == 1 and tr(" ainda não aplicado", " not applied yet") or tr(" ainda não aplicados", " not applied yet"))
+				or drop .. tr(" para remover", " to remove"))
+			rest.TextColor3 = dirty and C.Peach or count > 0 and good or C.Dim
+			catalogApply.set(not busy and dirty, working == "catalog" and tr("Aplicando…", "Applying…") or not dirty and count > 0 and tr("Aplicado", "Applied") or tr("Aplicar skin", "Apply skin"))
+			catalogReset.set(not busy and (count > 0 or any))
+			seen, changed = count, dirty
+			paintTag()
 		end
 	end
+
+	-- ================= Skin Cloner =================
+	local paintClone
+	local people, matches, shown = {}, {}, {}
+	local catalog, listNotice, peopleCount
 	do
-		local row=workspaceRow()
-		local panel=surface(row,UDim2.new(),UDim2.new(0.39,-6,1,0),A)
-		local headingIcon=make("Frame",{Position=UDim2.fromOffset(13,10),Size=UDim2.fromOffset(25,25),BackgroundTransparency=1,Parent=panel})
-		Ext.icon(headingIcon,"players",25,A)
-		text({Text="Jogadores",Font=F.Bold,TextSize=17,Position=UDim2.fromOffset(46,4),Size=UDim2.new(1,-94,0,36),Parent=panel})
-		local refresh=make("TextButton",{Text="↻",Font=F.Bold,TextSize=24,TextColor3=A,AutoButtonColor=false,Position=UDim2.new(1,-44,0,8),Size=UDim2.fromOffset(32,32),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=panel},{corner(10)})
-		Ext.avatarFeedback(refresh,A)
-		refresh.Activated:Connect(function() if not busy then roster() end end)
-		search=make("TextBox",{Text="",ClearTextOnFocus=false,PlaceholderText=T("Nome ou @usuário"),TextColor3=C.Text,
-			PlaceholderColor3=C.Sub,Font=F.Reg,TextSize=13,TextXAlignment=Enum.TextXAlignment.Left,
-			Position=UDim2.fromOffset(12,46),Size=UDim2.new(1,-24,0,36),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=panel},
-			{corner(10),stroke(C.Stroke,1,0.48),pad(10,0,10,0)})
-		Ext.avatarSearchFeedback(search,A)
-		listHost=make("ScrollingFrame",{Position=UDim2.fromOffset(10,92),Size=UDim2.new(1,-20,1,-104),
-			BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=4,ScrollBarImageColor3=A,CanvasSize=UDim2.new(),
-			AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollingDirection=Enum.ScrollingDirection.Y,Active=true,Parent=panel},
-			{pad(3,3,7,3),list(Enum.FillDirection.Vertical,7)})
-		emptyRoster=text({Text="Nenhum jogador encontrado",TextSize=13,TextColor3=C.Sub,TextWrapped=true,
-			TextXAlignment=Enum.TextXAlignment.Center,Size=UDim2.new(1,0,0,54),Parent=listHost})
-		local detail=surface(row,UDim2.new(0.39,6,0,0),UDim2.new(0.61,-6,1,0),A)
-		cloneStage=make("Frame",{Position=UDim2.fromOffset(8,8),Size=UDim2.new(0.55,-10,1,-16),BackgroundTransparency=1,Parent=detail})
-		local controls=make("Frame",{Position=UDim2.new(0.55,8,0.5,-128),Size=UDim2.new(0.45,-20,0,257),
-			BackgroundTransparency=1,Parent=detail})
-		nameLabel=Ext.fitCaption(text({Text="",Font=F.Heavy,TextSize=22,Size=UDim2.new(1,0,0,50),TextWrapped=true,Parent=controls}),11)
-		userLabel=text({Text="",TextSize=13,TextColor3=C.Sub,Position=UDim2.fromOffset(0,51),
-			Size=UDim2.new(1,0,0,24),TextTruncate=Enum.TextTruncate.AtEnd,Parent=controls})
-		make("Frame",{Position=UDim2.fromOffset(0,83),Size=UDim2.new(1,0,0,1),BackgroundColor3=C.Stroke,BorderSizePixel=0,Parent=controls})
-		cloneApply=action(controls,"Clonar Skin",true,UDim2.fromOffset(0,98),UDim2.new(1,0,0,45),function() run("clone") end,"skin_clone",A)
-		cloneAnim=action(controls,"Clonar Animação",false,UDim2.fromOffset(0,155),UDim2.new(1,0,0,45),function() run("cloneAnim") end,"motionRun",A)
-		cloneReset=action(controls,"Resetar Skin",false,UDim2.fromOffset(0,212),UDim2.new(1,0,0,45),function() run("cloneReset") end,"skin_restore",A)
-		cloneNotice=Ext.fitCaption(text({Text="",Font=F.Semi,TextSize=13,TextColor3=C.Warn,
-			TextWrapped=true,TextTruncate=Enum.TextTruncate.AtEnd,TextYAlignment=Enum.TextYAlignment.Top,
-			Position=UDim2.fromOffset(0,265),Size=UDim2.new(1,0,0,60),Parent=controls}),11)
-		layout.clone={row=row}
+		local row = kit.box(sheet.root, "SkinCloner", px(0, 0), U(1, 0, 1, 0))
+		row.Visible = false
+		layout.clone = {row = row}
+		local left = preview(row, z(38, 34))
+		cloneStage = left.host
+		local none = kit.box(left.node, "Empty", px(0, 0), px(1, 1))
+		local badge = kit.box(none, "Tile", U(.5, -z(37, 32), 0, 0), px(z(74, 64), z(74, 64)), C.Salmon, z(24, 21))
+		badge.BackgroundTransparency = .84
+		kit.icon(badge, "skin_clone", z(38, 33), C.Peach, "•")
+		label(none, "Title", tr("Escolha um jogador", "Pick a player"), px(0, z(90, 78)), U(1, 0, 0, 26), z(18, 17), F.Heavy, C.Text, middle)
+		label(none, "Lead", tr("O visual dele aparece aqui.", "Their look shows up here."), px(0, z(117, 104)), U(1, 0, 0, 20), z(13.5, 12.5), F.Semi, C.Sub, middle)
+
+		local panel = kit.panel(row, "Players", RADIUS)
+		local light = Ext.softLight(panel, {r = RADIUS, cx = 40, cy = 10, rx = 500, ry = 260, h = 540, color = C.Gold, alpha = .13})
+		local top = z(40, 42)
+		local title = label(panel, "Heading", tr("Jogadores", "Players"), px(PAD + 2, HEAD - 15), px(1, 30), z(20, 18), F.Heavy)
+		local pill = kit.box(panel, "Total", px(0, 0), px(1, 1), C.White, "full")
+		pill.BackgroundTransparency = .91
+		peopleCount = label(pill, "Number", "0", px(0, 0), U(1, 0, 1, 0), z(12.5, 12.5), F.Bold, C.Sub, middle)
+		local refresh = kit.button(panel, "Refresh", px(0, 0), px(top, top), "full", nil)
+		refresh.BackgroundTransparency = .93
+		Ext.glassEdge(refresh, .16, .06)
+		local refreshIcon = kit.icon(refresh, kit.sheetIcon(PEOPLE, 1), z(19, 19), C.Text, "↻")
+		refresh.Activated:Connect(function()
+			if busy then return end
+			refreshIcon.Rotation = 0
+			tween(refreshIcon, .5, {Rotation = 360}, EASE.Quad)
+			roster()
+		end)
+		local searchBar = kit.box(panel, "Search", px(0, 0), px(1, 1), C.Black, "full")
+		searchBar.BackgroundTransparency = .72
+		Ext.glassEdge(searchBar, .10, .14)
+		local focusLine = stroke(C.Peach, 1.2, 1)
+		focusLine.Parent = searchBar
+		kit.icon(searchBar, kit.sheetIcon(PEOPLE, 2), z(18, 18), C.Sub, "⌕").Position = U(0, 22, .5, 0)
+		search = make("TextBox", {Name = "SearchPlayers", Text = "", PlaceholderText = tr("Nome ou @usuário", "Name or @username"), ClearTextOnFocus = false,
+			TextSize = z(14, 15), Font = F.Semi, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, TextColor3 = C.Text, PlaceholderColor3 = C.Dim,
+			BackgroundTransparency = 1, BorderSizePixel = 0, Position = px(39, 0), Size = U(1, -76, 1, 0), Parent = searchBar})
+		local clear = kit.button(searchBar, "Clear", U(1, -37, .5, -17), px(34, 34), "full", function() search.Text = "" end)
+		kit.icon(clear, kit.sheetIcon(PEOPLE, 3), 15, C.Sub, "×")
+		clear.Visible = false
+		search:GetPropertyChangedSignal("Text"):Connect(function() clear.Visible = search.Text ~= "" end)
+		search.Focused:Connect(function() tween(focusLine, .14, {Transparency = .35}, EASE.Quad) end)
+		search.FocusLost:Connect(function() tween(focusLine, .15, {Transparency = 1}, EASE.Quad) end)
+
+		local CARD, SPACE = z(63, 60), z(10, 8)
+		listHost = make("ScrollingFrame", {Name = "PlayerList", BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3, ScrollBarImageColor3 = C.White,
+			ScrollBarImageTransparency = .7, ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = U(0, 0, 0, 0), Active = true, ClipsDescendants = true, Parent = panel})
+		-- 2 px de folga: a rolagem corta a borda dos cartões
+		local host = kit.box(listHost, "Rows", px(2, 2), px(1, 0))
+		listNotice = kit.notice(panel, PEOPLE)
+		listNotice.frame.Visible = false
+		local wipe = kit.pill(listNotice.frame, "ClearSearch", tr("Limpar busca", "Clear search"), "ghost", z(44, 40), z(14.5, 13.5), function() search.Text = "" end)
+		listNotice.add(wipe.node, z(170, 164))
+		listNotice.wipe = wipe.node
+
+		catalog = Ext.virtualUiCatalog(host, G.TI.outfit, listHost, 2, CARD, SPACE, function(slot, _, player)
+			local node, tick, turn = choice(slot, "Player", z(17, 16), z(22, 20), function()
+				if busy then return end
+				watchTarget(player)
+				cloneNotice.Text=""
+				paint()
+			end)
+			node.Size = U(1, 0, 1, 0)
+			local face, left_ = CARD - z(17, 15), z(10, 8)
+			local portrait = make("ImageLabel", {Name = "Portrait", Position = U(0, left_, .5, -face / 2), Size = px(face, face), BackgroundColor3 = C.Salmon, BackgroundTransparency = .84,
+				BorderSizePixel = 0, Image = "", Parent = node}, {corner("full")})
+			kit.person(portrait)
+			Ext.skinThumbnail(player, portrait, Ext.PlayerPhoto, function() return node.Parent ~= nil end)
+			local x = left_ + face + z(13, 11)
+			tick.Position = U(1, -z(24, 21), .5, 0)
+			local name = label(node, "Name", player.DisplayName, U(0, x, .5, -22), U(1, -x - z(40, 36), 0, 22), z(15.5, 15), F.Bold)
+			local limit = name:FindFirstChildOfClass("UITextSizeConstraint")
+			limit.MinTextSize = math.floor(limit.MaxTextSize * .85)
+			label(node, "Username", "@" .. player.Name, U(0, x, .5, 1), U(1, -x - z(40, 36), 0, 19), z(12.5, 12), F.Semi, C.Dim)
+			turn(player == selected, 0)
+			shown[player] = {node = node, turn = turn}
+		end, 0, sheet)
+
+		local dot = kit.box(panel, "StatusDot", px(0, 0), px(7, 7), C.Dim, "full")
+		local status = label(panel, "Status", "", px(0, 0), px(1, 1), z(13.5, 13), F.Bold, C.Dim)
+		cloneNotice = label(panel, "Problem", "", px(0, 0), px(1, 1), z(13.5, 13), F.Bold, C.Warn)
+		cloneReset = action(panel, "ResetSkin", kit.sheetIcon("server_ui_v1", 2), "↺", tr("Resetar", "Reset"), "ghost", "cloneReset")
+		cloneAnim = action(panel, "CloneAnimation", "motionRun", "•", tr("Clonar animação", "Clone animation"), "tint", "cloneAnim")
+		cloneApply = action(panel, "CloneSkin", "skin_clone", "•", tr("Clonar skin", "Clone skin"), "fill", "clone")
+		local function showStatus()
+			local wrong = cloneNotice.Text ~= ""
+			status.Visible = not wrong
+			dot.BackgroundColor3 = wrong and C.Warn or status.TextColor3
+		end
+		cloneNotice:GetPropertyChangedSignal("Text"):Connect(showStatus)
+
+		function placeClone(w, h)
+			local lw = sideWidth(w)
+			left.place(lw, h)
+			kit.place(none, 8, math.floor(h * .44 - z(68, 60)), lw - 16, z(140, 126))
+			local rw = w - lw - GAP
+			kit.place(panel, lw + GAP, 0, rw, h)
+			light.move(40, 10, rw * .8, math.min(h * .55, 300), h)
+			local inner = rw - 2 * PAD
+			title.Size = px(wide(title, F.Heavy) + 2, 30)
+			local x = PAD + 2 + title.Size.X.Offset + z(10, 8)
+			kit.place(pill, x, HEAD - 12, z(36, 34), 24)
+			x += z(36, 34) + z(16, 10)
+			kit.place(refresh, rw - PAD - top, HEAD - top / 2, top, top)
+			kit.place(searchBar, x, HEAD - top / 2, rw - PAD - top - z(10, 8) - x, top)
+			local foot, line = h - z(18, 14) - ACTION, z(34, 27)
+			local y = HEAD + top / 2 + z(15, 9)
+			local area = foot - line - z(5, 3) - y
+			kit.place(listHost, PAD - 2, y - 2, inner + 9, area + 4)
+			host.Size = px(inner, host.Size.Y.Offset)
+			listNotice.place(PAD, y, inner, area)
+			local m = foot - line / 2
+			dot.Position = px(PAD + 3, m - 4)
+			kit.place(status, PAD + 18, m - 11, inner - 20, 22)
+			kit.place(cloneNotice, PAD + 18, m - 11, inner - 20, 22)
+			local free = inner - 2 * SPACE
+			local w1, w2 = math.floor(free * .36), math.floor(free * .385)
+			local w3 = free - w1 - w2
+			cloneReset.place(PAD, foot, w3)
+			cloneAnim.place(PAD + w3 + SPACE, foot, w2)
+			cloneApply.place(PAD + w3 + w2 + 2 * SPACE, foot, w1)
+			catalog.Refresh()
+		end
+
+		paintClone = function()
+			for player, card in pairs(shown) do
+				if card.node.Parent then card.turn(player == selected, .18) else shown[player] = nil end
+			end
+			local using = cloneSource and cloneSource:GetAttribute("SillyCloneId")
+			local owner = cloneSource and cloneSource:GetAttribute("SillyCloneName")
+			none.Visible = selected == nil
+			cloneStage.Visible = selected ~= nil
+			left.lit(selected ~= nil)
+			if not selected then left.head(tr("Prévia", "Preview"), "")
+			elseif using == selected.UserId then left.head(selected.DisplayName, "@" .. selected.Name, tr("Em uso", "In use"), C.Good)
+			else left.head(selected.DisplayName, "@" .. selected.Name, tr("Prévia", "Preview"), C.Peach) end
+			local value, color = tr("Nenhum jogador escolhido", "No player selected"), C.Dim
+			if busy then value, color = tr("Aplicando…", "Applying…"), C.Peach
+			elseif selected and using ~= selected.UserId then value, color = selected.DisplayName .. tr(" escolhido", " selected"), C.Peach
+			elseif owner then value, color = (cloneAnimOnly and tr("Usando a animação de ", "Using the animation of ") or tr("Usando a skin de ", "Using the skin of ")) .. owner, good end
+			say(status, value)
+			status.TextColor3 = color
+			showStatus()
+			cloneApply.set(not busy and selected ~= nil, working == "clone" and tr("Aplicando…", "Applying…") or tr("Clonar skin", "Clone skin"))
+			cloneAnim.set(not busy and selected ~= nil, working == "cloneAnim" and tr("Aplicando…", "Applying…") or tr("Clonar animação", "Clone animation"))
+			cloneReset.set(not busy and (original ~= nil or cloneSource ~= nil))
+		end
 	end
 
 	local function visible()
@@ -32570,10 +32912,17 @@ G.onFirstVisit("outfit", function()
 		return true
 	end
 	local scheduleReapply
+	-- quem foi clonado viaja junto com a cópia, até ao trocar de tema
+	local function nameClone(player)
+		if not player then return end
+		cloneSource:SetAttribute("SillyCloneId",player.UserId)
+		cloneSource:SetAttribute("SillyCloneName",player.DisplayName)
+	end
 	run=function(op)
 		if busy then return end
 		if op=="clone" or op=="cloneReset" or op=="cloneAnim" then cloneNotice.Text="" end
 		busy=true
+		working=op
 		paint()
 		local ok,success,why=pcall(function()
 			if op=="clone" then
@@ -32585,6 +32934,7 @@ G.onFirstVisit("outfit", function()
 				end)
 				if didApply then
 					forgetClone(); cloneSource,cloneIdleIds=snapshot,ids
+					nameClone(selected)
 				else
 					snapshot:Destroy()
 					if not original then forgetClone() end
@@ -32600,6 +32950,7 @@ G.onFirstVisit("outfit", function()
 				end)
 				if didApply then
 					forgetClone(); cloneSource,cloneIdleIds,cloneAnimOnly=snapshot,ids,true
+					nameClone(selected)
 				else
 					snapshot:Destroy()
 					if not original then forgetClone() end
@@ -32640,6 +32991,7 @@ G.onFirstVisit("outfit", function()
 			return true
 		end)
 		busy=false
+		working=nil
 		appearanceRevision+=1
 		idle:Fire()
 		if Destroyed then return end
@@ -32660,38 +33012,9 @@ G.onFirstVisit("outfit", function()
 		end
 		if not visible() then if stage then stage.set(nil) end; return end
 		ensureStage()
-		local count,dirty,any=0,false,false
-		for _,item in ipairs(items) do
-			local on=pending[item.id]==true
-			local active=Active[item.id]==true
-			local card=cards[item.id]
-			if on then count+=1 end
-			dirty=dirty or on~=active
-			any=any or active
-			local markText=on and "✓" or ""
-			if card.mark.Text~=markText then card.mark.Text=markText end
-			if card.applied.Visible~=active then card.applied.Visible=active end
-			Ext.avatarFeedbackState(card.frame,on and C.Surface2:Lerp(skinAccent,0.23) or C.Surface2,on and skinAccent or C.Stroke,on and 0.12 or 0.42)
-			if card.lastMarked~=on then
-				card.lastMarked=on
-				Ext.avatarVisualTween(card.mark,0.18,{BackgroundColor3=on and skinAccent or C.Surface,TextColor3=on and C.Ink or C.Text})
-			end
-		end
-		countLabel.Text=tostring(count).." "..T("selecionada(s)")
-		enabled(catalogApply,not busy and dirty)
-		enabled(catalogReset,not busy and (count>0 or any))
-		enabled(cloneApply,not busy and selected~=nil)
-		enabled(cloneAnim,not busy and selected~=nil)
-		enabled(cloneReset,not busy and (original~=nil or cloneSource~=nil))
-		catalogApply.label.Text=T(busy and "Aplicando..." or "Aplicar Skin")
-		cloneApply.label.Text=T(busy and "Aplicando..." or "Clonar Skin")
-		cloneAnim.label.Text=T(busy and "Aplicando..." or "Clonar Animação")
-		nameLabel.Text=selected and selected.DisplayName or T("Selecione um jogador")
-		userLabel.Text=selected and "@"..selected.Name or ""
-		local showCaption=mode=="skin"
-		local stageParent=showCaption and catalogStage or cloneStage
+		if mode=="skin" then paintSkin() else paintClone() end
+		local stageParent=mode=="skin" and catalogStage or cloneStage
 		local stageSize=UDim2.fromScale(1,1)
-		if stage.caption.Visible~=showCaption then stage.caption.Visible=showCaption end
 		if stage.frame.Parent~=stageParent then stage.frame.Parent=stageParent end
 		if stage.frame.Size~=stageSize then stage.frame.Size=stageSize end
 		if busy then return end
@@ -32699,72 +33022,36 @@ G.onFirstVisit("outfit", function()
 			stage.set(LocalPlayer,pending.sk_headless==true,pending.sk_korblox==true,appearanceRevision,cloneIdleIds,pending)
 		else stage.set(selected,nil,nil,nil,nil,nil,nil,nil,nil,targetRevision) end
 	end
-	local thumbnailsQueued=false
-	local function visibleThumbnails()
-		if not next(portraits) or thumbnailsQueued or not visible() or mode~="cloner" then return end
-		thumbnailsQueued=true
-		G.defer(function()
-			thumbnailsQueued=false
-			if not visible() or mode~="cloner" then return end
-			local top=listHost.AbsolutePosition.Y
-			local bottom=top+listHost.AbsoluteSize.Y
-			for player,image in pairs(portraits) do
-				local row=entries[player]
-				if row and row.Visible and row.AbsolutePosition.Y+row.AbsoluteSize.Y>=top and row.AbsolutePosition.Y<=bottom then
-					portraits[player]=nil
-					Ext.skinThumbnail(player,image,Enum.ThumbnailSize.Size100x100)
-				end
-			end
-		end)
-	end
-	listHost:GetPropertyChangedSignal("CanvasPosition"):Connect(visibleThumbnails)
-	listHost:GetPropertyChangedSignal("AbsoluteSize"):Connect(visibleThumbnails)
-	listHost:FindFirstChildOfClass("UIListLayout"):GetPropertyChangedSignal("AbsoluteContentSize"):Connect(visibleThumbnails)
 	local function filter()
 		local query=search.Text:lower():gsub("^@","")
-		local matches=0
-		for player,row in pairs(entries) do
-			row.Visible=player.Name:lower():find(query,1,true)~=nil or player.DisplayName:lower():find(query,1,true)~=nil
-			if row.Visible then matches+=1 end
-			Ext.avatarFeedbackState(row,player==selected and C.Surface2:Lerp(A,0.30) or C.Surface2,player==selected and A or C.Stroke,player==selected and 0.15 or 0.55)
+		local found,same={},true
+		for _,player in ipairs(people) do
+			if player.Name:lower():find(query,1,true) or player.DisplayName:lower():find(query,1,true) then
+				found[#found+1]=player
+				if matches[#found]~=player then same=false end
+			end
 		end
-		emptyRoster.Visible=matches==0
-		visibleThumbnails()
+		same=same and #found==#matches
+		matches=found
+		local rows=math.ceil(#found/2)
+		listHost.CanvasSize=UDim2.fromOffset(0,rows>0 and rows*(z(63,60)+z(10,8))-z(10,8)+4 or 0)
+		if same then catalog.Refresh() else catalog.Set(found) end
+		listNotice.frame.Visible=#found==0
+		if #found==0 then
+			local alone=#people==0
+			listNotice.wipe.Visible=not alone
+			if alone then listNotice.set(11,tr("Só você nesta sala","Only you in this server"),tr("Quem entrar aparece aqui.","Anyone who joins shows up here."))
+			else listNotice.set(2,T("Nenhum jogador encontrado"),tr("Confira o nome ou limpe a busca.","Check the name or clear the search.")) end
+		end
 	end
 	roster=function(leaving)
 		if leaving and leaving==selected then watchTarget(nil) end
-		if leaving and entries[leaving] then
-			entries[leaving]:Destroy(); entries[leaving]=nil; portraits[leaving]=nil
-		end
 		if not visible() or mode~="cloner" then return end
-		local seen={}
+		table.clear(people)
 		for _,player in ipairs(Players:GetPlayers()) do
-			if player~=LocalPlayer and player~=leaving then
-				seen[player]=true
-				if not entries[player] then
-					local row=make("TextButton",{Text="",AutoButtonColor=false,Size=UDim2.new(1,0,0,52),
-						BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=listHost},{corner(10),stroke(C.Stroke,1,0.55)})
-					local portrait=make("ImageLabel",{Position=UDim2.fromOffset(7,5),Size=UDim2.fromOffset(42,42),
-						BackgroundColor3=C.Surface,BorderSizePixel=0,Parent=row},{corner("full")})
-					portraits[player]=portrait
-					text({Text=player.DisplayName,Font=F.Bold,TextSize=14,Position=UDim2.fromOffset(59,3),
-						Size=UDim2.new(1,-65,0,22),TextTruncate=Enum.TextTruncate.AtEnd,Parent=row})
-					text({Text="@"..player.Name,TextSize=11,TextColor3=C.Sub,Position=UDim2.fromOffset(59,27),
-						Size=UDim2.new(1,-65,0,17),TextTruncate=Enum.TextTruncate.AtEnd,Parent=row})
-					Ext.avatarFeedback(row,A)
-					entries[player]=row
-					row.Activated:Connect(function()
-						if busy then return end
-						watchTarget(player)
-						filter()
-						paint()
-					end)
-				end
-			end
+			if player~=LocalPlayer and player~=leaving then people[#people+1]=player end
 		end
-		for player,row in pairs(entries) do
-			if not seen[player] then row:Destroy(); entries[player]=nil; portraits[player]=nil end
-		end
+		peopleCount.Text=tostring(#people)
 		filter()
 		paint()
 	end
@@ -32946,6 +33233,7 @@ G.onFirstVisit("outfit", function()
 		sync()
 		return true
 	end)
+	sheet.fit()
 end)
 if G.RestartEnvelope and G.RestartEnvelope.skinOriginal then
 	G.mountPage(G.TI.outfit)
