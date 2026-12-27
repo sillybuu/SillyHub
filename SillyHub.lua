@@ -44669,6 +44669,7 @@ if G.IsMM2 and not Destroyed then
 			MAIN={FPS=162/13.45794,IN=0.2385,SPAN=13.45794,LEAD=3,LOOP=162,BYTES=112,HIP=2.21,VOLUME=0.86,BPM=107},
 			-- Ordem dos giros gravados e de onde cada peca pende
 			PARTS={"LowerTorso","UpperTorso","Head","LeftUpperArm","LeftLowerArm","LeftHand","LeftUpperLeg","LeftLowerLeg","LeftFoot","RightUpperArm","RightLowerArm","RightHand","RightUpperLeg","RightLowerLeg","RightFoot"},
+			LIST={{id="main",name="Groove",note="Loops",pose={{0.8,-8},{0,-3},{-0.8,2.2},{-4.6,-2.2,-6.2,-6.4},{4.6,-2.6,6.8,-6.4},{-2.2,5.8,-3.6,9.2},{3.8,3.2,3.4,7.4}}},{id="pop",name="Pop",note="One round",pose={{-1.6,-7.8},{-0.8,-2.9},{1,2.3},{-5,-0.8,-2,2},{3.2,-4.8,6.8,-8.2},{-1.8,5.6,-4.6,9},{2.8,5.8,2.8,9.2}}}},
 			TREE={{"UpperTorso","LowerTorso","Waist"},{"Head","UpperTorso","Neck"}},
 		}
 
@@ -44908,36 +44909,243 @@ if G.IsMM2 and not Destroyed then
 				end
 			end
 
-			local prompts,boards={},{}
-			-- index 1: botao principal (E). index 2: o segundo, logo acima (F).
-			local function buildPrompt(root,index)
+			local GuiService=game:GetService("GuiService")
+			local boards={}
+			local function new(class,parent,props)
+				local node=Instance.new(class)
+				for key,value in pairs(props) do node[key]=value end
+				node.Parent=parent
+				return node
+			end
+			local function round(node,radius) new("UICorner",node,{CornerRadius=radius or UDim.new(1,0)}) end
+			-- Menu de dancas: o botao do NPC so abre e fecha isto; escolher, parar e entrar ficam aqui, fixos na tela.
+			local function buildMenu()
 				local C=ctx.colors
 				local touch=UserInput.TouchEnabled and not UserInput.KeyboardEnabled
-				local H,BADGE=touch and 52 or 46,touch and 38 or 32
-				local FULL=touch and 130 or 156
+				local white,middle=Color3.new(1,1,1),Vector2.new(0.5,0.5)
+				local PAD,GAP,BAR,TILE=8,8,touch and 60 or 56,touch and 68 or 62
+				local HIT=BAR-PAD*2
+				local bold,normal=Enum.Font.BuilderSansBold,Enum.Font.BuilderSansMedium
+				local soft=C.dark:Lerp(C.accent,0.16)
+				local panel=new("Frame",ctx.gui,{Name="SillyDanceMenu",Active=true,Visible=false,AnchorPoint=Vector2.new(0.5,1),Size=UDim2.fromOffset(380,BAR),BackgroundColor3=white,BorderSizePixel=0,ClipsDescendants=true})
+				round(panel,UDim.new(0,22))
+				new("UIGradient",panel,{Rotation=18,Color=ColorSequence.new({ColorSequenceKeypoint.new(0,C.warm),ColorSequenceKeypoint.new(0.55,C.dark),ColorSequenceKeypoint.new(1,C.mid)})})
+				new("UIStroke",panel,{Color=C.dark:Lerp(C.accent,0.45),Thickness=1.6,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+				local scale=new("UIScale",panel,{Scale=0})
+
+				local menu={open=false,list=true}
+				local buttons,rows={},{}
+				local function button(parent,name,color,radius,act)
+					local node=new("TextButton",parent,{Name=name,Text="",AutoButtonColor=false,BackgroundColor3=color,BorderSizePixel=0})
+					round(node,radius)
+					local b={node=node,color=color,over=false,down=false,glow=0,sink=0,scale=new("UIScale",node,{})}
+					buttons[#buttons+1]=b
+					connect(node.MouseEnter,function() b.over=not touch end)
+					connect(node.MouseLeave,function() b.over=false; b.down=false end)
+					connect(node.MouseButton1Down,function() b.down=true end)
+					connect(node.MouseButton1Up,function() b.down=false end)
+					connect(node.Activated,act)
+					return b
+				end
+				local function text(parent,words,size,color,font,props)
+					local label=new("TextLabel",parent,{Name="Label",Text=words,TextSize=size,TextColor3=color,Font=font,BackgroundTransparency=1,TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd})
+					for key,value in pairs(props) do label[key]=value end
+					return label
+				end
+				local function line(parent,w,h,x,y,turn,color)
+					local node=new("Frame",parent,{Name="Line",AnchorPoint=middle,Position=UDim2.new(0.5,x,0.5,y),Size=UDim2.fromOffset(w,h),Rotation=turn,BackgroundColor3=color,BorderSizePixel=0})
+					round(node); return node
+				end
+				local function meter(parent,color)
+					local bars={}
+					for i=1,4 do bars[i]=line(parent,3.5,8,(i-2.5)*6,0,0,color) end
+					return bars
+				end
+				-- Bonequinho da danca, nas mesmas medidas dos icones de Animations: cabeca, ombro, quadril, bracos e pernas.
+				local function figure(parent,pose,color)
+					local U=1.2
+					local function limb(a,b,c,d) line(parent,(math.sqrt((c-a)^2+(d-b)^2)+2.5)*U,2.5*U,(a+c)/2*U,(b+d)/2*U,math.deg(math.atan2(d-b,c-a)),color) end
+					line(parent,4.8*U,4.8*U,pose[1][1]*U,pose[1][2]*U,0,color)
+					local neck,hip=pose[2],pose[3]
+					limb(neck[1],neck[2],hip[1],hip[2])
+					for i=4,7 do
+						local from,to=i<6 and neck or hip,pose[i]
+						limb(from[1],from[2],to[1],to[2]); limb(to[1],to[2],to[3],to[4])
+					end
+				end
+				local function sound(name) if ctx.play then ctx.play(name) end end
+
+				-- Barra de cima: titulo quando parado; nome da danca, Join e Stop quando dancando.
+				local title=text(panel,"Dances",20,C.text,bold,{Name="Title",Position=UDim2.fromOffset(PAD+10,0),Size=UDim2.new(1,-80,0,BAR)})
+				local now=button(panel,"Now",soft,UDim.new(0,14),function() menu.list=not menu.list; sound("npc-perto") end)
+				now.node.Position=UDim2.fromOffset(PAD,PAD)
+				local nowIcon=new("Frame",now.node,{Name="Meter",BackgroundTransparency=1,Position=UDim2.fromOffset(6,0),Size=UDim2.new(0,30,1,0)})
+				local nowBars=meter(nowIcon,C.accent)
+				local nowName=text(now.node,"",17,C.text,bold,{Position=UDim2.fromOffset(42,0),Size=UDim2.new(1,-64,1,0)})
+				local arrow=new("Frame",now.node,{Name="Arrow",BackgroundTransparency=1,AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-6,0.5,0),Size=UDim2.fromOffset(14,14)})
+				line(arrow,8,2.4,-2.4,0,45,C.accent); line(arrow,8,2.4,2.4,0,-45,C.accent)
+				local join=button(panel,"Join",soft,UDim.new(0,14),function()
+					local word=npc.joinWord()
+					if word=="Join" and npc.join() then sound("npc-entrar") elseif word=="Leave" then npc.leave(); sound("npc-perto") end
+				end)
+				local joinIcon=new("Frame",join.node,{Name="Icon",BackgroundTransparency=1,Position=UDim2.fromOffset(9,0),Size=UDim2.new(0,20,1,0)})
+				if ctx.icon then ctx.icon(joinIcon,"users",19,C.accent) end
+				local joinText=text(join.node,"Join",17,C.text,bold,{Position=UDim2.fromOffset(35,0),Size=UDim2.new(1,-37,1,0)})
+				local stop=button(panel,"Stop",C.accent,UDim.new(0,14),function() npc.queue=nil; if npc.stop() then sound("npc-perto") end end)
+				local square=line(stop.node,13,13,0,0,0,C.dark)
+				square.Position=UDim2.new(0,20,0.5,0); square:FindFirstChildOfClass("UICorner").CornerRadius=UDim.new(0,4)
+				text(stop.node,"Stop",17,C.dark,bold,{Position=UDim2.fromOffset(34,0),Size=UDim2.new(1,-36,1,0)})
+				local close=button(panel,"Close",soft,UDim.new(0,14),function() menu.set(false); sound("npc-perto") end)
+				line(close.node,16,2.6,0,0,45,C.text); line(close.node,16,2.6,0,0,-45,C.text)
+
+				-- Uma danca nova e so mais uma linha em NPC.LIST: a grade cresce e rola sozinha.
+				local grid=new("ScrollingFrame",panel,{Name="List",Position=UDim2.fromOffset(PAD,BAR),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,ScrollBarImageColor3=C.accent,
+					ScrollingDirection=Enum.ScrollingDirection.Y,ElasticBehavior=Enum.ElasticBehavior.WhenScrollable})
+				for _,dance in ipairs(npc.dances()) do
+					local tile=button(grid,"Dance_"..dance.id,soft,UDim.new(0,16),function()
+						if npc.choose(dance.id) then menu.list=false; sound("npc-dancar") end
+					end)
+					local disc=new("Frame",tile.node,{Name="Disc",AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,11,0.5,0),Size=UDim2.fromOffset(40,40),BackgroundColor3=C.accent,BorderSizePixel=0})
+					round(disc)
+					local icon=new("Frame",disc,{Name="Icon",BackgroundTransparency=1,Size=UDim2.fromScale(1,1)})
+					figure(icon,dance.pose,C.dark)
+					local bars=meter(disc,C.accent)
+					rows[#rows+1]={dance=dance,tile=tile,disc=disc,icon=icon,bars=bars,
+						name=text(tile.node,dance.name,18,C.text,bold,{Position=UDim2.new(0,61,0.5,-20),Size=UDim2.new(1,-67,0,21)}),
+						note=text(tile.node,dance.note,14,C.text:Lerp(C.dark,0.3),normal,{Position=UDim2.new(0,61,0.5,1),Size=UDim2.new(1,-67,0,17)})}
+				end
+
+				local open,speed,tall,wide=0,0,BAR,0
+				local loop
+				local function arrange()
+					local screen=ctx.gui.AbsoluteSize
+					local playing=npc.now()
+					local listed=menu.list or not playing
+					local width=math.min(380,screen.X-24)
+					local lift=screen.Y<440 and 64 or 92
+					local lines=math.ceil(#rows/2)
+					-- Deixa o NPC a vista: em tela baixa cabem menos linhas e o resto rola.
+					local fit=math.clamp(math.floor((screen.Y*0.62-lift-BAR)/(TILE+GAP)),1,3)
+					local view=math.min(lines,fit)*(TILE+GAP)-GAP
+					if wide~=width then
+						wide=width
+						local cell=math.floor((width-PAD*2-GAP-(lines>fit and 6 or 0))/2)
+						for i,row in ipairs(rows) do
+							row.tile.node.Size=UDim2.fromOffset(cell,TILE)
+							row.tile.node.Position=UDim2.fromOffset((i-1)%2*(cell+GAP),math.floor((i-1)/2)*(TILE+GAP))
+						end
+						grid.CanvasSize=UDim2.fromOffset(0,lines*(TILE+GAP)-GAP)
+						local x=width-PAD-HIT
+						close.node.Position=UDim2.fromOffset(x,PAD); close.node.Size=UDim2.fromOffset(HIT,HIT)
+						x-=6+78; stop.node.Position=UDim2.fromOffset(x,PAD); stop.node.Size=UDim2.fromOffset(78,HIT)
+						x-=6+86; join.node.Position=UDim2.fromOffset(x,PAD); join.node.Size=UDim2.fromOffset(86,HIT)
+						now.node.Size=UDim2.fromOffset(x-6-PAD,HIT)
+					end
+					grid.Size=UDim2.fromOffset(width-PAD*2,view)
+					panel.Position=UDim2.new(0.5,0,1,-lift)
+					return listed,listed and BAR+view+PAD or BAR
+				end
+				function menu.paint()
+					if not panel.Visible then return end
+					local playing=npc.now()
+					title.Visible=playing==nil
+					now.node.Visible=playing~=nil; join.node.Visible=playing~=nil; stop.node.Visible=playing~=nil
+					for _,row in ipairs(rows) do
+						local on=row.dance.id==playing
+						row.tile.color=on and C.accent or soft
+						row.name.TextColor3=on and C.dark or C.text
+						row.note.TextColor3=on and C.dark or C.text:Lerp(C.dark,0.3)
+						row.note.Text=on and "Playing" or row.dance.note
+						row.disc.BackgroundColor3=on and C.dark or C.accent
+						row.icon.Visible=not on
+						for _,bar in ipairs(row.bars) do bar.Visible=on end
+						if on then nowName.Text=row.dance.name end
+					end
+					if playing then
+						local word=npc.joinWord()
+						joinText.Text=word or "Join"
+						joinText.TextTransparency=word and 0 or 0.55
+						join.node.Active=word~=nil
+					end
+				end
+				local function motion(dt)
+					dt=math.min(dt,1/20)
+					local calm=ctx.calm and ctx.calm()
+					local char=Players.LocalPlayer.Character
+					local at=char and char:FindFirstChild("HumanoidRootPart")
+					if menu.open and not (at and npc.root and (at.Position-npc.root.Position).Magnitude<=NPC.REACH+7) then menu.set(false) end
+					local target=menu.open and 1 or 0
+					local k,c=menu.open and 320 or 480,menu.open and (calm and 36 or 25) or 44
+					speed+=((target-open)*k-speed*c)*dt; open+=speed*dt
+					if target==0 and open<0.04 then
+						open,speed=0,0
+						scale.Scale=0; panel.Visible=false
+						if loop then loop:Disconnect(); loop=nil end
+						return
+					end
+					local listed,goal=arrange()
+					tall+=(goal-tall)*math.min(1,dt*(calm and 60 or 18))
+					if math.abs(goal-tall)<0.5 then tall=goal end
+					panel.Size=UDim2.fromOffset(wide,math.floor(tall+0.5))
+					grid.Visible=listed or tall>BAR+1
+					arrow.Rotation=listed and 0 or 180
+					scale.Scale=math.max(0.01,open)
+					for _,b in ipairs(buttons) do
+						b.glow+=((b.over and 1 or 0)-b.glow)*math.min(1,dt*16)
+						b.sink+=((b.down and 1 or 0)-b.sink)*math.min(1,dt*(b.down and 34 or 14))
+						b.node.BackgroundColor3=b.color:Lerp(white,0.1*b.glow+0.06*b.sink)
+						b.scale.Scale=1-0.05*b.sink
+					end
+					local t=os.clock()
+					for i=1,4 do
+						local size=calm and 11 or 6+11*(0.5+0.5*math.sin(t*(7.5+i*1.7)+i*1.9)*math.cos(t*(3.1+i*0.6)))
+						nowBars[i].Size=UDim2.fromOffset(3.5,size)
+						for _,row in ipairs(rows) do if row.bars[i].Visible then row.bars[i].Size=UDim2.fromOffset(3.5,size) end end
+					end
+					-- Em primeira pessoa o mouse fica preso; com a lista aberta ele solta para dar para clicar.
+					close.node.Modal=menu.open and listed and not touch
+				end
+				function menu.set(on,pad)
+					if menu.open==on then return end
+					menu.open=on
+					close.node.Modal=false
+					if on then
+						menu.list=true
+						panel.Visible=true
+						local _,goal=arrange()
+						if open==0 then tall=goal end
+						menu.paint()
+						loop=loop or connect(RunService.RenderStepped,motion)
+						if pad and rows[1] then pcall(function() GuiService.SelectedObject=rows[1].tile.node end) end
+					else
+						pcall(function() if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(panel) then GuiService.SelectedObject=nil end end)
+					end
+					if npc.board then npc.board() end
+				end
+				npc.menu=menu
+				boards.menu=panel
+			end
+
+			-- Botao em cima do NPC: abre e fecha o menu.
+			local function buildPrompt(root)
+				local C=ctx.colors
+				local touch=UserInput.TouchEnabled and not UserInput.KeyboardEnabled
+				local H,BADGE=touch and 58 or 48,touch and 42 or 34
+				local FULL=touch and 144 or 158
 				local prompt=Instance.new("ProximityPrompt")
-				local second=index==2
-				prompt.Name=second and "SillyDance2" or "SillyDance"; prompt.ActionText=second and "Pop" or "Dance"; prompt.ObjectText=""
-				prompt.KeyboardKeyCode=second and Enum.KeyCode.F or Enum.KeyCode.E; prompt.HoldDuration=0
-				if second then prompt.GamepadKeyCode=Enum.KeyCode.ButtonY; prompt.Exclusivity=Enum.ProximityPromptExclusivity.AlwaysShow end
+				prompt.Name="SillyDance"; prompt.ActionText="Dance"; prompt.ObjectText=""
+				prompt.KeyboardKeyCode=Enum.KeyCode.E; prompt.HoldDuration=0
 				prompt.MaxActivationDistance=NPC.REACH; prompt.RequiresLineOfSight=false
 				prompt.Style=Enum.ProximityPromptStyle.Custom; prompt.Enabled=false
 				prompt.Parent=root
-				prompts[index]=prompt
-				local function new(class,parent,props)
-					local node=Instance.new(class)
-					for key,value in pairs(props) do node[key]=value end
-					node.Parent=parent
-					return node
-				end
-				local function round(node,radius) new("UICorner",node,{CornerRadius=radius or UDim.new(1,0)}) end
 				local middle=Vector2.new(0.5,0.5)
-				local board=new("BillboardGui",ctx.gui,{Name=second and "SillyDancePrompt2" or "SillyDancePrompt",Adornee=root,AlwaysOnTop=true,Active=true,ResetOnSpawn=false,Enabled=false,
-					Size=UDim2.fromOffset(300,second and 300 or 130),StudsOffsetWorldSpace=Vector3.new(0,4.3,0)})
-				boards[index]=board
-				local LIFT=second and -(H+12) or 0
+				local board=new("BillboardGui",ctx.gui,{Name="SillyDancePrompt",Adornee=root,AlwaysOnTop=true,Active=true,ResetOnSpawn=false,Enabled=false,
+					Size=UDim2.fromOffset(300,140),StudsOffsetWorldSpace=Vector3.new(0,4.3,0)})
+				boards.prompt=board
 				local float=new("Frame",board,{Name="Float",AnchorPoint=middle,Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(FULL,H),BackgroundTransparency=1})
 				local scale=new("UIScale",float,{Scale=0})
+				-- Area de toque maior que o desenho: da para errar a pilula por um dedo.
+				local reach=new("TextButton",float,{Name="Reach",Text="",AutoButtonColor=false,BackgroundTransparency=1,AnchorPoint=middle,Position=UDim2.fromScale(0.5,0.5),Size=UDim2.new(1,touch and 56 or 28,1,touch and 40 or 20)})
 				-- Onda que sai da pilula quando ela e apertada.
 				local waves={}
 				for i=1,2 do
@@ -44963,7 +45171,7 @@ if G.IsMM2 and not Destroyed then
 				local badge=new("Frame",pill,{Name="Badge",AnchorPoint=middle,Position=UDim2.new(0,H/2,0.5,0),Size=UDim2.fromOffset(BADGE,BADGE),BackgroundColor3=C.accent,BorderSizePixel=0})
 				round(badge)
 				local badgeScale=new("UIScale",badge,{})
-				local key=new("TextLabel",badge,{Name="Key",Text=second and "F" or "E",Font=Enum.Font.BuilderSansBold,TextSize=19,TextColor3=C.dark,BackgroundTransparency=1,Size=UDim2.fromScale(1,1)})
+				local key=new("TextLabel",badge,{Name="Key",Text="E",Font=Enum.Font.BuilderSansBold,TextSize=19,TextColor3=C.dark,BackgroundTransparency=1,Size=UDim2.fromScale(1,1)})
 				local label=new("TextLabel",pill,{Name="Label",Text=prompt.ActionText,Font=Enum.Font.BuilderSansBold,TextSize=touch and 22 or 20,TextColor3=C.text,TextTransparency=1,
 					TextXAlignment=Enum.TextXAlignment.Left,BackgroundTransparency=1,Size=UDim2.new(0,70,1,0)})
 				-- Barras de musica: ao lado do texto no PC, dentro do circulo no toque.
@@ -44996,13 +45204,13 @@ if G.IsMM2 and not Destroyed then
 					held+=((down and 1 or 0)-held)*math.min(1,dt*(down and 30 or 12))
 					local shown=math.clamp((open-0.45)/0.55,0,1.15)
 					local text=math.clamp((open-0.7)/0.3,0,1)
-					scale.Scale=math.max(0.01,math.min(1,open*1.6)*(1+0.06*hover-0.11*held))*(second and 0.86 or 1)
+					scale.Scale=math.max(0.01,math.min(1,open*1.6)*(1+0.06*hover-0.11*held))
 					pill.Size=UDim2.fromOffset(H+(FULL-H)*shown,H)
-					float.Position=UDim2.new(0.5,0,0.5,LIFT+(1-math.min(open,1))*22+(calm and 0 or math.sin(t*2.4)*2.5))
+					float.Position=UDim2.new(0.5,0,0.5,(1-math.min(open,1))*22+(calm and 0 or math.sin(t*2.4)*2.5))
 					run.Rotation=calm and 45 or t*110%360
 					edge.Thickness=1.8+0.7*hover
 					-- Rotulo: o texto antigo sobe e some, o novo chega por baixo.
-					local word=npc.word(index) or label.Text -- fechando: o rotulo fica como estava
+					local word=npc.dancing and "Menu" or "Dance"
 					if label.Text~=word and now-flipped>0.24 then flipped=now end
 					local flip=math.min(1,(now-flipped)/0.24)
 					if flip>=0.5 or text<=0 then label.Text=word end
@@ -45044,34 +45252,35 @@ if G.IsMM2 and not Destroyed then
 					board.Enabled=true; began=os.clock(); burst=-1
 					loop=loop or connect(RunService.RenderStepped,motion)
 				end
+				local shown,pad=false,false
+				function npc.board() -- some enquanto o menu esta aberto
+					goal=shown and not npc.menu.open and 1 or 0
+					if goal==1 then wake() end
+				end
 				local function press()
-					local word=npc.word(index)
-					local done
-					if word=="Stop" then done=npc.stop()
-					elseif word=="Join" then done=npc.join()
-					elseif word then done=npc.dance(index==1 and npc.steps~=nil) end
-					if not done then return end
-					if not npc.word(index) then goal=0 end
-					if ctx.play then ctx.play(word=="Join" and "npc-entrar" or word=="Stop" and "npc-perto" or "npc-dancar") end
-					burst=os.clock(); wait=burst+0.3 -- segura aberto para a batida da onda aparecer
-					held=1
+					local on=not npc.menu.open
+					npc.menu.set(on,pad)
+					if ctx.play then ctx.play("npc-perto") end
+					if on then burst=os.clock(); wait=burst+0.12; held=1 end
 				end
 				connect(prompt.PromptShown,function(input)
-					local pad=input==Enum.ProximityPromptInputType.Gamepad
-					key.Visible=not touch; key.Text=pad and (second and "Y" or "X") or second and "F" or "E"
-					goal=1; wake()
+					pad=input==Enum.ProximityPromptInputType.Gamepad
+					key.Visible=not touch; key.Text=pad and "X" or "E"
+					shown=true; npc.board()
 					-- Tique de chegada: uma vez por aproximacao, nao a cada passo na beira do alcance.
 					local now=os.clock()
-					if ctx.play and not second and not npc.dancing and now-(npc.ticked or -9)>2.5 then ctx.play("npc-perto") end
+					if ctx.play and not npc.dancing and now-(npc.ticked or -9)>2.5 then ctx.play("npc-perto") end
 					npc.ticked=now
 				end)
-				connect(prompt.PromptHidden,function() goal=0; over=false; down=false end)
+				connect(prompt.PromptHidden,function() shown=false; over=false; down=false; npc.board() end)
 				connect(pill.MouseEnter,function() over=true end)
 				connect(pill.MouseLeave,function() over=false; down=false end)
 				connect(pill.MouseButton1Down,function() down=true end)
 				connect(pill.MouseButton1Up,function() down=false end)
 				connect(pill.Activated,press)
+				connect(reach.Activated,press)
 				connect(prompt.Triggered,press)
+				npc.prompt=prompt
 			end
 
 			-- ---------------------------------------------------------------- corpo em movimento
@@ -45197,14 +45406,53 @@ if G.IsMM2 and not Destroyed then
 			-- share: quanto do quadro e da danca (0 = so o movimento, 1 = so o emote).
 			local share,asleep=0,false
 			local duo -- o jogador dancando junto
-			local function applyPose()
-				if not body or asleep then return end
-				if duo and duo.slots and duo.weight and duo.weight>0 then
-					for _,slot in ipairs(duo.slots) do
-						local joint=slot.joint
-						joint.Transform=duo.weight<1 and joint.Transform:Lerp(slot.pose,duo.weight) or slot.pose
-					end
+			local show
+			-- Quadro da danca principal -> pose guardada; na volta, a ultima batida emenda na primeira do trecho.
+			local function poseIndex(frame)
+				local main=NPC.MAIN
+				return frame<main.LOOP and frame+main.LEAD or main.LEAD+main.LOOP+(frame-main.LOOP)%main.LOOP
+			end
+			local function duoKey(d,frame)
+				frame=math.max(frame,-NPC.MAIN.LEAD)
+				local key=d.keys[frame]
+				if key then return key end
+				toJoints(d.slots,d.root,d.tall,NPC.pose(npc.steps,poseIndex(frame),d.rig,show.room),1)
+				key={}
+				for i,slot in ipairs(d.slots) do key[i]=slot.pose end
+				d.keys[frame]=key; d.keys[frame-6]=nil
+				return key
+			end
+			-- O NPC anda a 12 poses por segundo; o jogador passa pelas mesmas poses em curva, em todos os quadros do jogo.
+			local function duoFrame(dt)
+				local d=duo
+				if not d or not d.root.Parent then return end
+				if d.to and d.slide<1 then
+					d.slide=math.min(1,d.slide+dt/0.4)
+					d.root.CFrame=d.from:Lerp(d.to,d.slide*d.slide*(3-2*d.slide))
 				end
+				if not (d.slots and d.weight and show and show.main and show.at) then return end
+				d.soft+=math.clamp(d.weight-d.soft,-dt*8,dt*8)
+				if d.soft<=0 then return end
+				local at=(show.at+os.clock()-show.clock-NPC.MAIN.IN)*NPC.MAIN.FPS
+				if d.at and at<d.at and d.at-at<2 then at=d.at end -- um acerto do som nunca puxa o corpo para tras
+				d.at=at
+				local frame=math.floor(at)
+				local u=at-frame
+				local a,b,c,e=duoKey(d,frame-1),duoKey(d,frame),duoKey(d,frame+1),duoKey(d,frame+2)
+				local u2,u3=u*u,u*u*u
+				local wa,wb,wc,we=(2*u2-u-u3)/2,(3*u3-5*u2+2)/2,(4*u2+u-3*u3)/2,(u3-u2)/2
+				for i,slot in ipairs(d.slots) do
+					local pa,pb,pc,pe=a[i],b[i],c[i],e[i]
+					local right=(pa.RightVector*wa+pb.RightVector*wb+pc.RightVector*wc+pe.RightVector*we).Unit
+					local back=right:Cross(pa.UpVector*wa+pb.UpVector*wb+pc.UpVector*wc+pe.UpVector*we).Unit
+					local pose=CFrame.fromMatrix(pa.Position*wa+pb.Position*wb+pc.Position*wc+pe.Position*we,right,back:Cross(right),back)
+					local joint=slot.joint
+					joint.Transform=d.soft<1 and joint.Transform:Lerp(pose,d.soft) or pose
+				end
+			end
+			local function applyPose(_,dt)
+				duoFrame(dt or 1/60)
+				if not body or asleep then return end
 				if npc.fresh then npc.fresh=false; npc.root.CFrame=npc.floor*CFrame.new(0,npc.height,0) end
 				if share>=1 then return end
 				for _,slot in ipairs(slots) do
@@ -45213,7 +45461,6 @@ if G.IsMM2 and not Destroyed then
 			end
 
 			-- A musica abre sozinha e a danca entra na batida forte. Os quadros sao contados a partir da batida.
-			local show
 			-- Danca em dupla: o personagem do jogador usa o mesmo emote e o mesmo quadro do NPC.
 			local me=Players.LocalPlayer
 			local mine,limbs={},{}
@@ -45244,7 +45491,7 @@ if G.IsMM2 and not Destroyed then
 					local char,_,root=myBody()
 					return not show.out and char~=nil and myRig(char,root)~=nil
 				end
-				if show.frame and show.frame>(NPC.SPAN-1)*NPC.FPS then return false end -- no ultimo segundo nao compensa
+				if show.out or show.frame and show.frame>(NPC.SPAN-1)*NPC.FPS then return false end -- no ultimo segundo nao compensa
 				local _,human=myBody()
 				return human~=nil and myTrack(human)~=nil
 			end
@@ -45267,38 +45514,105 @@ if G.IsMM2 and not Destroyed then
 				end
 				return CFrame.new(at)*npc.floor.Rotation
 			end
-			-- Rotulo de cada botao agora; nil esconde o botao.
-			function npc.word(index)
-				if show and show.main then
-					if show.out then return nil end
-					if index==1 then return "Stop" end
-					return npc.canJoin() and "Join" or nil
-				end
-				if show then return index==1 and npc.canJoin() and "Join" or nil end
-				if index==1 then return "Dance" end
-				return npc.track and npc.steps and "Pop" or nil
+			-- O que esta tocando (ou ja escolhido para entrar) e o que o botao de dupla faz agora; nil apaga o botao.
+			function npc.now()
+				if npc.queue then return npc.queue end
+				return show and not show.out and (show.main and "main" or "pop") or nil
 			end
-			function npc.refresh()
-				for index,prompt in ipairs(prompts) do
-					local open=npc.word(index)~=nil
-					if prompt.Enabled~=open then prompt.Enabled=open end
+			function npc.joinWord()
+				if npc.queue then return nil end
+				if duo then return not duo.leaving and "Leave" or nil end
+				return npc.canJoin() and "Join" or nil
+			end
+			function npc.leave() if duo then duo.leaving=true end end
+			function npc.dances()
+				local list={}
+				for _,dance in ipairs(NPC.LIST) do
+					if dance.id=="main" and npc.steps or dance.id=="pop" and npc.track then list[#list+1]=dance end
 				end
+				return list
+			end
+			function npc.refresh() if npc.menu then npc.menu.paint() end end
+			-- Camera da dupla: segue o corpo do jogador com atraso e uma inclinacao minima. O giro e o zoom continuam dele:
+			-- o ajuste entra depois de todas as cameras e sai antes do proximo quadro, entao nada acumula.
+			local endCamera
+			local function startCamera()
+				if endCamera then return end
+				local before,after="SillyDanceCameraBefore","SillyDanceCameraAfter"
+				local shift,speed,roll=Vector3.zero,Vector3.zero,0
+				local clean,mine
+				local function restore()
+					local cam=workspace.CurrentCamera
+					if cam and mine and cam.CFrame==mine then cam.CFrame=clean end
+					mine=nil
+				end
+				local function finish()
+					endCamera=nil
+					pcall(function() RunService:UnbindFromRenderStep(before) end)
+					pcall(function() RunService:UnbindFromRenderStep(after) end)
+					restore()
+				end
+				endCamera=finish
+				RunService:BindToRenderStep(before,Enum.RenderPriority.Camera.Value-2,restore)
+				RunService:BindToRenderStep(after,Enum.RenderPriority.Camera.Value+5,function(dt)
+					dt=math.min(dt,1/30)
+					local cam=workspace.CurrentCamera
+					local d=duo
+					local goal=Vector3.zero
+					local usable=cam and cam.CameraType==Enum.CameraType.Custom
+					if d and not d.leaving and d.steps>4 and usable and not (ctx.calm and ctx.calm()) then
+						local torso=d.char:FindFirstChild("UpperTorso") or d.char:FindFirstChild("Torso")
+						local close=(cam.CFrame.Position-d.root.Position).Magnitude<3 -- primeira pessoa: parada, para nao enjoar
+						if torso and not close then
+							local at=d.root.CFrame:PointToObjectSpace(torso.Position)
+							d.rest=d.rest or at
+							local off=at-d.rest
+							goal=d.root.CFrame:VectorToWorldSpace(Vector3.new(math.clamp(off.X,-2,2)*0.5,math.clamp(off.Y,-1.5,1.5)*0.35,math.clamp(off.Z,-2,2)*0.4))
+						end
+					end
+					-- Mola sem balanco: chega cerca de um quarto de segundo depois e nunca passa do ponto.
+					local W=9
+					speed+=((goal-shift)*W*W-speed*2*W)*dt
+					shift+=speed*dt
+					if not duo and shift.Magnitude<0.004 and speed.Magnitude<0.02 then finish(); return end
+					if not usable then return end
+					local tilt=math.clamp(-speed:Dot(cam.CFrame.RightVector)*0.6,-1,1)
+					roll+=(tilt-roll)*math.min(1,dt*5)
+					clean=cam.CFrame
+					cam.CFrame=(clean+shift)*CFrame.Angles(0,0,math.rad(roll))
+					mine=cam.CFrame
+				end)
 			end
 			function npc.join()
 				if not npc.canJoin() then return false end
 				local char,human,root=myBody()
-				duo={char=char,human=human,root=root,level=0,steps=0}
+				duo={char=char,human=human,root=root,level=0,steps=0,slide=0,soft=0,keys={}}
 				if show.main then local own=myRig(char,root); duo.slots,duo.rig,duo.tall=own.slots,own.rig,own.tall
 				else duo.track=myTrack(human) end
 				npc.joined=true
+				startCamera()
 				return true
 			end
 			local function leaveDuo()
 				if not duo then return end
-				local track,list=duo.track,duo.slots
+				local track,list=duo.track or duo.echo,duo.slots
 				duo=nil; npc.joined=false
 				if track then pcall(function() track:Stop(0) end) end
 				for _,slot in ipairs(list or {}) do pcall(function() slot.joint.Transform=CFrame.identity end) end
+			end
+			-- Poses feitas pelo script so existem nesta tela. Para os outros jogadores vai junto, na mesma batida, o emote
+			-- que o proprio Roblox transmite; aqui a danca principal passa por cima dele.
+			local function echo(d)
+				if d.leaving or show.out then
+					if d.echo then d.echo:Stop(0.2); d.echo=nil; d.mute=true end
+				elseif not d.mute and npc.clip and (not d.echo or not d.echo.IsPlaying) then
+					local track=myTrack(d.human)
+					if not track then d.mute=true; return end
+					local pace=npc.length/NPC.SPAN*NPC.MAIN.BPM/127
+					track:Play(0.2,1,pace)
+					track.TimePosition=math.max(0,(show.at-NPC.MAIN.IN)*pace)%npc.length
+					d.echo=track
+				end
 			end
 			local function partner(frame,weight)
 				local d=duo
@@ -45307,21 +45621,26 @@ if G.IsMM2 and not Destroyed then
 				if d.track and body and frame<-1 and body:busy() then return end -- ele ainda esta firmando os pes
 				if d.steps==0 then d.from=d.root.CFrame; d.to=besideNpc(d.char,d.root) end
 				d.steps+=1
-				if d.steps<=4 then d.root.CFrame=d.from:Lerp(d.to,d.steps/4)
+				if d.steps<=5 then -- duoFrame ainda esta levando ate o lugar
 				elseif d.human.MoveDirection.Magnitude>0.1 or d.human.Jump or (d.root.Position-d.to.Position).Magnitude>7 then d.leaving=true end -- andou, pulou ou foi levado: solta
 				d.level=math.clamp(d.level+(d.leaving and -0.34 or 0.5),0,1)
 				if d.leaving and d.level<=0 then leaveDuo(); return end
 				weight=math.min(weight,d.level)
 				d.weight=weight
-				if weight<=0 or not d.track then return end
+				if not d.track then echo(d); return end
+				if weight<=0 then return end
 				d.at=(frame/NPC.FPS*npc.length/NPC.SPAN)%npc.length
 				-- Velocidade normal na faixa: e ela que os outros jogadores recebem. Aqui cada quadro volta para a pose do NPC.
 				if not d.playing then d.playing=true; d.track:Play(0,weight,npc.length/NPC.SPAN); d.track.TimePosition=d.at end
-				d.track:AdjustWeight(weight,0)
+				d.track:AdjustWeight(weight,0.08)
 			end
-			local function holdPose(dt)
+			-- No Pop a faixa corre solta (lisa); so volta para a batida se escapar.
+			local function holdPose()
 				local d=duo
-				if d and d.playing then d.track.TimePosition=(d.at-dt*npc.length/NPC.SPAN)%npc.length end
+				if not (d and d.playing and show and show.at) then return end
+				local goal=math.max(0,show.at+os.clock()-show.clock-NPC.START)*npc.length/NPC.SPAN%npc.length
+				local gap=math.abs(d.track.TimePosition-goal)
+				if math.min(gap,npc.length-gap)>0.06 then d.track.TimePosition=goal end
 			end
 			-- main: a danca principal (em laco, ate mandar parar); sem ela, o emote Pop (uma volta).
 			-- A danca anda ate 1,7 stud para cada lado; perto de parede ou borda ela encurta.
@@ -45354,12 +45673,26 @@ if G.IsMM2 and not Destroyed then
 				npc.refresh()
 				return true
 			end
-			-- So a danca principal precisa disto: ela nao termina sozinha.
 			function npc.stop()
-				if not (show and show.main) or show.out then return false end
+				if not show or show.out then return false end
 				show.out=0
 				npc.refresh()
 				return true
+			end
+			-- Outra danca no meio de uma: a atual solta em 4 quadros e a nova entra, com a dupla junto.
+			function npc.choose(id)
+				if npc.now()==id then return false end
+				if npc.dancing then
+					npc.queue=id; npc.together=npc.together or duo~=nil and not duo.leaving
+					npc.stop(); npc.refresh()
+					return true
+				end
+				return npc.dance(id=="main")
+			end
+			local function nextDance()
+				local id,with=npc.queue,npc.together
+				npc.queue,npc.together=nil,nil
+				if id and npc.dance(id=="main") and with then npc.join() end
 			end
 			local function songTime(now)
 				local sound=show.sound
@@ -45418,10 +45751,9 @@ if G.IsMM2 and not Destroyed then
 					show=nil; npc.dancing=false; npc.ticked=os.clock(); npc.bpm=nil
 					phase=os.clock(); last=0
 					if mind then mind.wait=40 end
+					nextDance()
 				elseif frame>=-main.LEAD then
-					local k=frame<main.LOOP and frame+main.LEAD or main.LEAD+main.LOOP+(frame-main.LOOP)%main.LOOP
-					toJoints(slots,npc.root,npc.height,NPC.pose(npc.steps,k,rig,show.room),weight)
-					if duo then toJoints(duo.slots,duo.root,duo.tall,NPC.pose(npc.steps,k,duo.rig,show.room),1) end
+					toJoints(slots,npc.root,npc.height,NPC.pose(npc.steps,poseIndex(frame),rig,show.room),weight)
 				end
 				npc.refresh()
 			end
@@ -45431,6 +45763,7 @@ if G.IsMM2 and not Destroyed then
 				local at=0
 				if show then
 					at=songTime(now)
+					show.at,show.clock=at,now
 					frame=show.main and math.floor((at-NPC.MAIN.IN)*NPC.MAIN.FPS+0.001) or math.floor((at-NPC.START)*NPC.FPS)
 				end
 				if show and (show.heard or not show.sound or show.deaf) then
@@ -45466,16 +45799,21 @@ if G.IsMM2 and not Destroyed then
 				if weight then mainStep(frame,weight); return end
 				local total=math.ceil(NPC.SPAN*NPC.FPS)
 				weight=frame<-1 and 0 or frame==-1 and 0.5 or frame<total and 1 or 1-(frame-total+1)/4
+				if show.out then
+					show.out+=1; weight*=1-math.min(show.out,4)/4
+					if show.sound then show.sound.Volume=NPC.VOLUME*weight end
+				end
 				local track=npc.track
 				share=weight
 				partner(frame,weight)
-				if frame>=total and weight<=0 then
+				if (frame>=total or show.out) and weight<=0 then
 					track:Stop(0); leaveDuo()
 					if show.sound then show.sound:Stop() end
 					npc.runs=(npc.runs or 0)+1; npc.worst=show.worst
 					say(("danca %d terminou, maior ajuste entre som e passo %.0f ms"):format(npc.runs,show.worst*1000))
 					show=nil; npc.dancing=false; npc.ticked=os.clock(); npc.refresh()
 					if mind then mind.wait=40 end
+					nextDance()
 					return
 				end
 				if weight>0 then
@@ -45488,6 +45826,7 @@ if G.IsMM2 and not Destroyed then
 
 			function npc.destroy()
 				alive=false; leaveDuo()
+				if endCamera then endCamera() end
 				for _,c in ipairs(conns) do c:Disconnect() end
 				for _,board in pairs(boards) do board:Destroy() end
 				if npc.model then npc.model:Destroy(); npc.model=nil end
@@ -45573,9 +45912,9 @@ if G.IsMM2 and not Destroyed then
 				if not (npc.sound or npc.anthem) then say("sem audio neste executor: a danca roda sem musica") end
 				if not alive then return end
 				if not (npc.track or npc.steps) then npc.state="emote"; say("NPC sem danca: o emote nao carregou neste jogo"); return end
-				buildPrompt(root,1)
-				if npc.track and npc.steps then buildPrompt(root,2) end
-				npc.refresh()
+				buildMenu()
+				buildPrompt(root)
+				npc.prompt.Enabled=true
 				npc.state="pronto"
 				if ctx.ready then ctx.ready(npc) end
 			end)
@@ -45634,6 +45973,7 @@ if G.IsMM2 and not Destroyed then
 				gui=gui,log=log,song=song,steps=steps,floor=savedFloor(),
 				calm=function() return Prefs.reduceMotion end,
 				play=function(name) Ext.sound.play(name) end,
+				icon=function(parent,name,size,color) return Ext.icon(parent,name,size,color) end,
 				colors={warm=C.Surface:Lerp(C.Salmon,0.40),mid=C.Surface:Lerp(C.Peach,0.27),dark=C.Bg:Lerp(C.Surface2,0.45),accent=C.Pink,text=C.Text},
 			})
 			Ext.npcDestroy=function() Ext.npcDestroy=nil; npc.destroy(); gui:Destroy() end
