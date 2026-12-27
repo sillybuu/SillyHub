@@ -22497,6 +22497,11 @@ G.onFirstVisit("visual", function()
 		return rgb(math.floor(n/65536)%256, math.floor(n/256)%256, n%256)
 	end
 	local root=frame(host,"Studio",px(0,0),U(1,0,0,H))
+	-- liga e desliga com transicao curta; na montagem e na troca de pagina vai direto
+	local settled=false
+	local function ease(inst,props)
+		tween(inst,settled and G.isOpen and Gui.Enabled and G.Pages[page].Visible and .2 or 0,props,EASE.Quad)
+	end
 	local time,sky,shader=G.ById.vis_time,G.ById.vis_sky,G.ById.vis_shader
 	local LOOK={time,G.ById.vis_fullbright,sky,shader}
 	for _,opt in ipairs(Ext.studioSpecs) do table.insert(LOOK,opt) end
@@ -23008,9 +23013,9 @@ G.onFirstVisit("visual", function()
 			value=opt.choices[opt.choiceIndex],scroller=scroller,visibilityRoot=scroller,paint=paint,
 			onChange=function(v) pick(opt,table.find(opt.choices,math.floor(v*1000+.5)/1000)) end},A)
 		return {Set=function(i) s.Set(opt.choices[i],true) end,SetActive=function(v)
-			if fill then fill.BackgroundColor3=v and A or C.Dim fill.BackgroundTransparency=v and 0 or .45 end
-			rail.BackgroundTransparency=ramp and not v and .5 or 0
-			handle.BackgroundColor3=(v or ramp) and C.White or C.Sub
+			if fill then ease(fill,{BackgroundColor3=v and A or C.Dim,BackgroundTransparency=v and 0 or .45})
+			else ease(rail,{BackgroundTransparency=v and 0 or .5}) end
+			if not ramp then ease(handle,{BackgroundColor3=v and C.White or C.Sub}) end
 		end}
 	end
 
@@ -23075,7 +23080,7 @@ G.onFirstVisit("visual", function()
 				value.Text=whole and math.floor(v*100+.5).."%" or step>=1 and tostring(v) or string.format("%.2f",v)
 				bar.Set(i)
 			end
-			active_=function(v) bar.SetActive(v) value.TextColor3=v and C.Text or C.Dim end
+			active_=function(v) bar.SetActive(v) ease(value,{TextColor3=v and C.Text or C.Dim}) end
 		elseif count==#names and opt.fmt and opt.fmt(1)==names[1] then
 			-- cores: a paleta inteira na mao, sem passar uma por uma
 			help.Size=U(1,textW,0,16)
@@ -23095,8 +23100,9 @@ G.onFirstVisit("visual", function()
 			local function paint()
 				help.Text=T(names[opt.choiceIndex])
 				for i,d in ipairs(dots) do
-					d.ring.Transparency=i==opt.choiceIndex and (on and 0 or .55) or 1
-					d.dot.BackgroundTransparency=on and 0 or .35
+					local alpha=i==opt.choiceIndex and (on and 0 or .55) or 1
+					if d.alpha~=alpha then d.alpha=alpha ease(d.ring,{Transparency=alpha}) end
+					if d.on~=on then d.on=on ease(d.dot,{BackgroundTransparency=on and 0 or .35}) end
 				end
 			end
 			set=paint
@@ -23113,8 +23119,12 @@ G.onFirstVisit("visual", function()
 			local function paint()
 				for i,item in ipairs(buttons) do
 					local chosen=i==opt.choiceIndex
-					item.b.BackgroundTransparency=chosen and (on and 0 or .72) or 1
-					item.t.TextColor3=chosen and (on and INK or C.Text) or C.Sub
+					local alpha=chosen and (on and 0 or .72) or 1
+					if item.alpha~=alpha then
+						item.alpha=alpha
+						ease(item.b,{BackgroundTransparency=alpha})
+						ease(item.t,{TextColor3=chosen and (on and INK or C.Text) or C.Sub})
+					end
 				end
 			end
 			set=paint
@@ -23129,7 +23139,7 @@ G.onFirstVisit("visual", function()
 				b.Activated:Connect(function() pick(opt,(opt.choiceIndex-1+dir)%count+1) end)
 			end
 			set=function() shown.Text=T(opt.fmt and opt.fmt(opt.choices[opt.choiceIndex]) or tostring(opt.choices[opt.choiceIndex])) end
-			active_=function(v) shown.TextColor3=v and C.Text or C.Dim end
+			active_=function(v) ease(shown,{TextColor3=v and C.Text or C.Dim}) end
 		else
 			help.Size=U(1,textW,0,sz.Y.Offset-44)
 		end
@@ -23151,8 +23161,8 @@ G.onFirstVisit("visual", function()
 			sw.Set(v,true)
 			if shownOn==v then return end
 			shownOn=v
-			t.BackgroundColor3=v and C.Surface:Lerp(A,.1) or C.Surface
-			edge.Color=v and A or C.Stroke edge.Transparency=v and .45 or .4
+			ease(t,{BackgroundColor3=v and C.Surface:Lerp(A,.1) or C.Surface})
+			ease(edge,{Color=v and A or C.Stroke}) edge.Transparency=v and .45 or .4
 			if active_ then active_(v) end
 		end
 		local base=help.Text
@@ -23268,6 +23278,8 @@ G.onFirstVisit("visual", function()
 		end)
 	end
 	draw=function(L,keep)
+		local was=settled
+		settled=false
 		local place=keep and L.grid and L.grid.CanvasPosition
 		if L.grid then L.grid:Destroy() end
 		table.clear(L.cards)
@@ -23306,6 +23318,7 @@ G.onFirstVisit("visual", function()
 		grid:GetPropertyChangedSignal("CanvasPosition"):Connect(function() reveal(L) end)
 		grid:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() reveal(L) end)
 		markCards(L)
+		settled=was
 		reveal(L)
 	end
 	local function newList(key,host,filters,x,y,w,h,shape)
@@ -23434,11 +23447,12 @@ G.onFirstVisit("visual", function()
 					heart(lists.looks,item,art,U(1,-hs-6,0,6),hs)
 					if item.custom then deleteButton(lists.looks,item,art,px(6,6),hs) end
 				end
+				local lit=false
 				if not touch then
 					b.MouseEnter:Connect(function() label.TextColor3=C.Text end)
-					b.MouseLeave:Connect(function() label.TextColor3=edge.Transparency==0 and A or C.Sub end)
+					b.MouseLeave:Connect(function() label.TextColor3=lit and A or C.Sub end)
 				end
-				return b,paint,function(on) edge.Transparency=on and 0 or 1 label.TextColor3=on and A or C.Sub end
+				return b,paint,function(on) lit=on ease(edge,{Transparency=on and 0 or 1}) ease(label,{TextColor3=on and A or C.Sub}) end
 			end})
 		for i,dir in ipairs({-1,1}) do
 			local b=button(v,dir<0 and "StripBack" or "StripNext",U(1,dir<0 and -78 or -36,0,top),px(36,chipH),C.Surface2,"full")
@@ -23522,9 +23536,11 @@ G.onFirstVisit("visual", function()
 			reset.Visible=enabled
 			for i,t in ipairs(steps) do
 				local chosen=enabled and minutes==math.floor(Ext.TIMES[i].v*60+.5)
-				t.b.BackgroundColor3=chosen and C.White or C.Bg
-				t.b.BackgroundTransparency=chosen and 0 or .3
-				t.t.TextColor3=chosen and C.Bg or C.White
+				if t.on~=chosen then
+					t.on=chosen
+					ease(t.b,{BackgroundColor3=chosen and C.White or C.Bg,BackgroundTransparency=chosen and 0 or .3})
+					ease(t.t,{TextColor3=chosen and C.Bg or C.White})
+				end
 			end
 		end
 		local function minuteAt(f) return math.clamp(math.floor((f-INSET)/(1-2*INSET)*1439+.5),0,1439) end
@@ -23548,13 +23564,15 @@ G.onFirstVisit("visual", function()
 				if item.original then
 					local mark=glass(disc,"Reset",U(.5,-16,.5,-16),px(32,32),"full",.35) symbol(mark,8,16,C.White) mark.ZIndex=3
 				else local hs=touch and 32 or 26 heart(lists.skies,item,disc,U(1,-hs+4,1,-hs+2),hs) end
+				local lit=false
 				if not touch then
-					b.MouseEnter:Connect(function() if edge.Thickness<3 then edge.Color=C.White end end)
-					b.MouseLeave:Connect(function() if edge.Thickness<3 then edge.Color=C.Stroke end end)
+					b.MouseEnter:Connect(function() if not lit then edge.Color=C.White end end)
+					b.MouseLeave:Connect(function() if not lit then edge.Color=C.Stroke end end)
 				end
 				return b,paint,function(on)
-					edge.Color=on and A or C.Stroke edge.Thickness=on and 3.5 or 1.5 edge.Transparency=on and 0 or .3
-					label.TextColor3=on and A or C.Sub
+					lit=on
+					ease(edge,{Color=on and A or C.Stroke,Thickness=on and 3.5 or 1.5,Transparency=on and 0 or .3})
+					ease(label,{TextColor3=on and A or C.Sub})
 				end
 			end})
 		painters.skies=function(info)
@@ -23621,14 +23639,16 @@ G.onFirstVisit("visual", function()
 				caption(b,"Kind",item.original and tr("Sem efeito","No effect") or heavy[item.index] and tr("Pesado","Heavy") or tr("Leve","Light"),
 					px(x,rowH/2),U(1,-x-42,0,16),12,F.Semi,heavy[item.index] and not item.original and C.Warn or C.Sub)
 				if not item.original then local hs=touch and 40 or 36 heart(lists.shaders,item,b,U(1,-hs-3,.5,-hs/2),hs,true) end
+				local lit=false
 				if not touch then
-					b.MouseEnter:Connect(function() if edge.Thickness<2 then b.BackgroundColor3=C.Surface2 end end)
-					b.MouseLeave:Connect(function() if edge.Thickness<2 then b.BackgroundColor3=C.Surface end end)
+					b.MouseEnter:Connect(function() if not lit then b.BackgroundColor3=C.Surface2 end end)
+					b.MouseLeave:Connect(function() if not lit then b.BackgroundColor3=C.Surface end end)
 				end
 				return b,paint,function(on)
-					edge.Color=on and A or C.Stroke edge.Thickness=on and 2 or 1 edge.Transparency=on and 0 or .45
-					b.BackgroundColor3=on and C.Surface2:Lerp(A,.26) or C.Surface
-					label.TextColor3=on and A or C.Text
+					lit=on
+					ease(edge,{Color=on and A or C.Stroke,Thickness=on and 2 or 1,Transparency=on and 0 or .45})
+					ease(b,{BackgroundColor3=on and C.Surface2:Lerp(A,.26) or C.Surface})
+					ease(label,{TextColor3=on and A or C.Text})
 				end
 			end})
 		painters.shaders=function(info)
@@ -23713,17 +23733,26 @@ G.onFirstVisit("visual", function()
 			for i,c in ipairs(CATS) do
 				local on,n=i==picked,0
 				for _,opt in ipairs(c.opts) do if Active[opt.id] then n+=1 end end
-				c.b.BackgroundTransparency=on and 0 or 1
-				c.t.TextColor3=on and INK or C.Text
-				local g=c.icon:FindFirstChildWhichIsA("ImageLabel",true)
-				if g then g.ImageColor3=on and INK or C.Sub end
 				c.n.Text=n>0 and tostring(n) or ""
-				c.n.TextColor3=on and INK or A
+				if c.on~=on then
+					c.on=on
+					ease(c.b,{BackgroundTransparency=on and 0 or 1})
+					ease(c.t,{TextColor3=on and INK or C.Text})
+					ease(c.n,{TextColor3=on and INK or A})
+					local g=c.icon:FindFirstChildWhichIsA("ImageLabel",true)
+					if g then ease(g,{ImageColor3=on and INK or C.Sub}) end
+				end
 			end
 		end
 		openFine=function(index)
 			cancelSky()
 			if compareCap then endCompare() end
+			local old,dir=CATS[picked].page,math.sign(index-picked)
+			local slide=dir~=0 and old~=nil and settled and G.isOpen and v.Visible and G.Pages[page].Visible
+			local still
+			if slide then Ext.cancelNavContent() still=Ext.navStill(old) end
+			local was=settled
+			settled=false
 			picked=index
 			for i,c in ipairs(CATS) do
 				if i==index and not c.page then
@@ -23745,8 +23774,10 @@ G.onFirstVisit("visual", function()
 				if c.page then c.page.Visible=i==index end
 			end
 			for _,opt in ipairs(CATS[index].opts) do if opt.stepper then opt.stepper.Set(opt.choiceIndex) end end
-			paintCats()
 			G.syncRows()
+			settled=was
+			paintCats()
+			if slide then Ext.slideNavContent(CATS[index].page,0,dir,false,false,still) end
 		end
 		painters.fine=function() paintCats() end
 		Ext.studioCategory=function() return picked end
@@ -23806,7 +23837,7 @@ G.onFirstVisit("visual", function()
 			icon(b,item[1],px(14,(modeRow-2)/2-12),24,C.Text)
 			caption(b,"Name",item[2],px(52,modeRow/2-20),U(1,-62,0,18),14,F.Bold,C.Text)
 			caption(b,"Help",item[3],px(52,modeRow/2-2),U(1,-62,0,16),12,F.Reg,C.Sub)
-			kinds[i]=function(on) edge.Transparency=on and 0 or 1 b.BackgroundColor3=on and C.Surface2:Lerp(A,.26) or C.Surface2 end
+			kinds[i]=function(on) ease(edge,{Transparency=on and 0 or 1}) ease(b,{BackgroundColor3=on and C.Surface2:Lerp(A,.26) or C.Surface2}) end
 			b.Activated:Connect(function() Prefs.shotMode=i paints.mode() scheduleSave() end)
 		end
 		paints.mode=function()
@@ -23824,8 +23855,8 @@ G.onFirstVisit("visual", function()
 			end
 			paints[key]=function()
 				for i,item in ipairs(items) do
-					item.b.BackgroundColor3=i==Prefs[key] and A or C.Surface2
-					item.t.TextColor3=i==Prefs[key] and INK or C.Text
+					ease(item.b,{BackgroundColor3=i==Prefs[key] and A or C.Surface2})
+					ease(item.t,{TextColor3=i==Prefs[key] and INK or C.Text})
 				end
 				tip.Text=tr("Segure o botão do hub por ","Hold the hub button for ")..(G.SHOT_HOLDS[Prefs.shotHold] or "?")..tr(" s, ou toque no disparador"," s, or tap the shutter")
 			end
@@ -23944,8 +23975,14 @@ G.onFirstVisit("visual", function()
 	show=function(which,filterBy)
 		cancelSky() cancelTime() cancelSplit()
 		if which=="more" and not views.more then setupMore() end
-		current=which
 		local shown=which=="save" and "looks" or which
+		local from=current=="save" and "looks" or current
+		-- vindo de outra aba do hub quem anima e o selectTab; aqui so a troca entre as paginas do Visual
+		local slide=from~=shown and views[from].Visible and G.isOpen and G.CurrentTab==page and G.Pages[page].Visible
+		local still
+		if slide then Ext.cancelNavContent() still=Ext.navStill(views[from]) end
+		settled=false
+		current=which
 		for key,p in pairs(views) do p.Visible=key==shown end
 		saveBox.Visible=which=="save"
 		if which=="save" then name.Text="" end
@@ -23967,6 +24004,11 @@ G.onFirstVisit("visual", function()
 		end
 		if lists[shown] then openCollection(shown,filterBy) elseif shown=="fine" then openFine(Ext.studioCategory()) end
 		if shown=="shaders" then G.ById.studio_strength.stepper.Set(G.ById.studio_strength.choiceIndex) G.syncRows() end
+		settled=true
+		if slide then
+			local order=#TABNAMES+1
+			Ext.slideNavContent(views[shown],math.sign((k or order)-(table.find(TABNAMES,from) or order)),0,false,false,still)
+		end
 	end
 	Ext.showStudio=function(key) if current~=key then show(key) end end
 	Ext.openStudioPrint=function() show("print") end
@@ -27874,7 +27916,8 @@ Ext.run(function()
 						if axis.Magnitude>0.0000001 and angle>0.0000001 and not (state.deadzone>0 and pixels and pixels<=state.deadzone) then
 							local alpha=assistAlpha(state.smooth,rate,elapsed)
 							local pose=cam.CFrame
-							cam.CFrame=CFrame.new(pose.Position)*CFrame.fromAxisAngle(axis.Unit,angle*alpha)*pose.Rotation
+							local turned=CFrame.new(pose.Position)*CFrame.fromAxisAngle(axis.Unit,angle*alpha)*pose.Rotation
+							if not (Ext.viewTurn and Ext.viewTurn(turned)) then cam.CFrame=turned end
 						end
 					end
 				end
@@ -28349,51 +28392,346 @@ G.onFirstVisit("camera", function()
 		view.minApplied=nil; view.minOriginal=nil
 		view.maxApplied=nil; view.maxOriginal=nil
 	end
+	-- Camera propria da Perspectiva. So entra quando o jogo usa camera dele ou desfaz a troca;
+	-- roda por ultimo no quadro e regrava a pose sempre que outro script mexe.
+	local rig
+	local VIEW_EARLY,VIEW_LATE="SillyHubPerspective","SillyHubPerspectiveHold"
+	local VIEW_MIN,VIEW_ZOOM=6,12.5
+	local LOOK_MOUSE,LOOK_TOUCH,LOOK_STICK=Vector2.new(0.0087,0.0067),Vector2.new(0.012,0.008),Vector2.new(3.4,2.4)
+	local function viewFocus(hum)
+		local root=hum.RootPart
+		if root then return root.CFrame:PointToWorldSpace(Vector3.new(0,1.5+(root.Size.Y-2)/2,0)+hum.CameraOffset) end
+		local head=hum.Parent:FindFirstChild("Head")
+		return head and head:IsA("BasePart") and head.Position or nil
+	end
+	-- Quem a camera segue: o humanoide que ela ja segue (inclui espectador), depois o seu personagem.
+	local function viewTarget(cam)
+		local subject=cam.CameraSubject
+		if subject and subject.Parent==cam then return nil end
+		local char=LocalPlayer.Character
+		local hum=subject and subject:IsA("Humanoid") and subject.Health>0 and subject:IsDescendantOf(Workspace) and subject
+			or char and char:FindFirstChildOfClass("Humanoid")
+		if hum then
+			if hum.Health<=0 then return nil end
+			return hum.Parent,viewFocus(hum)
+		end
+		local part=char and (char:FindFirstChild("HumanoidRootPart") or char.PrimaryPart or char:FindFirstChild("Head"))
+		if part then return char,part.Position+Vector3.new(0,1.5,0) end
+		if subject and subject:IsA("BasePart") and subject:IsDescendantOf(Workspace) then return subject,subject.Position end
+		return nil
+	end
+	local function viewUiBusy()
+		return G.isOpen or GuiService.MenuIsOpen or UserInputService:GetFocusedTextBox()~=nil
+	end
+	local function rigParts(mode,body)
+		if rig.partMode==mode and rig.body==body then return end
+		for part,rec in pairs(rig.parts) do
+			if part.Parent and part.LocalTransparencyModifier==rec.put then part.LocalTransparencyModifier=rec.was end
+		end
+		table.clear(rig.parts)
+		rig.partMode=mode; rig.body=body; rig.scanAt=0
+	end
+	local function rigMouse(mode)
+		if mode then
+			if rig.mouse==nil then rig.mouse=UserInputService.MouseBehavior end
+			rig.mouseSet=mode
+			if UserInputService.MouseBehavior~=mode then UserInputService.MouseBehavior=mode end
+		elseif rig.mouseSet then
+			if UserInputService.MouseBehavior==rig.mouseSet then UserInputService.MouseBehavior=rig.mouse end
+			rig.mouse=nil; rig.mouseSet=nil
+		end
+	end
+	local function rigTurnBody(on)
+		if on and rig.settings then
+			if rig.rotation==nil then rig.rotation=rig.settings.RotationType end
+			if rig.settings.RotationType~=Enum.RotationType.CameraRelative then rig.settings.RotationType=Enum.RotationType.CameraRelative end
+		elseif not on and rig.rotation~=nil then
+			rig.settings.RotationType=rig.rotation; rig.rotation=nil
+		end
+	end
+	local function rigPause()
+		-- Camera parada do jogo (morte, cena, desligar): volta para onde ele a deixou.
+		local cam,pose,back=rig.cam,rig.pose,rig.game
+		rig.pose=nil
+		if pose and back and Workspace.CurrentCamera==cam and not free.session and cam.CFrame==pose and not viewCompatible(cam) then
+			cam.CFrame=back; cam.Focus=rig.focus
+		end
+		rig.drag=false; rig.stick=nil; table.clear(rig.touches)
+		rigParts(nil,nil); rigMouse(nil); rigTurnBody(false)
+	end
+	local function rigWrite(cam,pose)
+		rig.writing=true
+		cam.CFrame=pose; rig.pose=cam.CFrame
+		rig.writing=false
+	end
+	local function rigHold()
+		if not rig or not rig.pose or rig.writing or free.session then return end
+		local cam=rig.cam
+		if Workspace.CurrentCamera~=cam or cam.CFrame==rig.pose then return end
+		rig.game=cam.CFrame
+		if rig.budget<=0 then return end
+		rig.budget-=1
+		rigWrite(cam,rig.pose)
+	end
+	local function rigCamera(cam)
+		if rig.cam==cam then return end
+		if rig.guard then rig.guard:Disconnect() end
+		rig.cam=cam; rig.pose=nil; rig.game=nil; rig.focus=cam.Focus
+		rig.guard=cam:GetPropertyChangedSignal("CFrame"):Connect(rigHold)
+	end
+	local function rigLook(x,y,rate)
+		rig.yaw=(rig.yaw-x*rate.X)%(2*math.pi)
+		rig.pitch=math.clamp(rig.pitch-y*rate.Y,-1.4,1.4)
+	end
+	local function rigZoom(factor)
+		rig.zoom=math.clamp(rig.zoom*factor,VIEW_MIN,math.clamp(LocalPlayer.CameraMaxZoomDistance,VIEW_ZOOM,1000))
+	end
+	-- O analogico dinamico do Roblox nao consome o toque; a area dele fica fora do olhar.
+	local function onThumbstick(at)
+		local gui=LocalPlayer:FindFirstChildOfClass("PlayerGui")
+		gui=gui and gui:FindFirstChild("TouchGui")
+		local area=gui and gui.Enabled and gui:FindFirstChild("DynamicThumbstickFrame",true)
+		if not area or not area.Visible then return false end
+		local from,to=area.AbsolutePosition,area.AbsolutePosition+area.AbsoluteSize
+		return at.X>=from.X and at.Y>=from.Y and at.X<=to.X and at.Y<=to.Y
+	end
+	local function rigInput()
+		local function connect(event,fn) table.insert(rig.conns,event:Connect(function(...) if rig and rig.pose then fn(...) end end)) end
+		connect(UserInputService.InputBegan,function(input,processed)
+			if processed or viewUiBusy() then return end
+			if input.UserInputType==Enum.UserInputType.MouseButton2 then rig.drag=true
+			elseif input.UserInputType==Enum.UserInputType.Touch and not onThumbstick(input.Position) then rig.touches[input]=input.Position end
+		end)
+		connect(UserInputService.InputChanged,function(input,processed)
+			local kind=input.UserInputType
+			if input.KeyCode==Enum.KeyCode.Thumbstick2 then rig.stick=input.Position return end
+			if viewUiBusy() then return end
+			if kind==Enum.UserInputType.MouseMovement then
+				if UserInputService.MouseBehavior~=Enum.MouseBehavior.Default then rigLook(input.Delta.X,input.Delta.Y,LOOK_MOUSE) end
+			elseif kind==Enum.UserInputType.MouseWheel then
+				if not processed then rigZoom(input.Position.Z>0 and 0.85 or 1/0.85) end
+			elseif kind==Enum.UserInputType.Touch and rig.touches[input] then
+				local old=rig.touches[input]
+				local other
+				for touchInput,at in pairs(rig.touches) do if touchInput~=input then other=at end end
+				rig.touches[input]=input.Position
+				if other then
+					local before,after=(old-other).Magnitude,(input.Position-other).Magnitude
+					if before>1 and after>1 then rigZoom(before/after) end
+				else rigLook(input.Position.X-old.X,input.Position.Y-old.Y,LOOK_TOUCH) end
+			end
+		end)
+		connect(UserInputService.InputEnded,function(input)
+			rig.touches[input]=nil
+			if input.UserInputType==Enum.UserInputType.MouseButton2 then rig.drag=false end
+			if input.KeyCode==Enum.KeyCode.Thumbstick2 then rig.stick=nil end
+		end)
+		connect(UserInputService.WindowFocusReleased,function() rig.drag=false; rig.stick=nil; table.clear(rig.touches) end)
+	end
+	local function stopRig()
+		if not rig then return end
+		rigPause()
+		if rig.guard then rig.guard:Disconnect() end
+		for _,c in ipairs(rig.conns) do c:Disconnect() end
+		rig=nil
+	end
+	local function startRig(byType)
+		if rig then return end
+		cancelViewMouseTransition()
+		rig={conns={},parts={},touches={},byType=byType,calm=0,budget=6,zoom=VIEW_ZOOM,near=VIEW_ZOOM,yaw=0,pitch=0,scanAt=0,params=RaycastParams.new()}
+		rig.params.FilterType=Enum.RaycastFilterType.Exclude
+		rig.params.RespectCanCollide=true
+		local ok,settings=pcall(function() local s=UserSettings():GetService("UserGameSettings"); s.RotationType=s.RotationType; return s end)
+		rig.settings=ok and settings or nil
+		rigInput()
+	end
+	-- Distancia livre atras do personagem; vidro e grade nao empurram a camera.
+	local function rigReach(body,focus,back,dist)
+		if Active.vis_nocollide then return dist end
+		if rig.rayBody~=body or rig.rayCam~=rig.cam then rig.rayBody=body; rig.rayCam=rig.cam; rig.params.FilterDescendantsInstances={body,rig.cam} end
+		for _=1,4 do
+			local hit=Workspace:Raycast(focus,back*dist,rig.params)
+			if not hit then return dist end
+			if hit.Instance.Transparency<0.5 then return math.max(0.5,(hit.Position-focus).Magnitude-0.5) end
+			rig.params:AddToFilter(hit.Instance)
+		end
+		return dist
+	end
+	local function rigStep(dt)
+		local cam=Workspace.CurrentCamera
+		local body,focus
+		if cam and not free.session then body,focus=viewTarget(cam) end
+		if not focus or focus~=focus then rigPause() return end
+		rigCamera(cam)
+		if rig.byType and viewCompatible(cam) then
+			-- O jogo devolveu a camera (fim de cena, volta ao lobby): a normal do Roblox reassume.
+			rig.calm+=dt
+			if rig.calm>2 and (view.returns or 0)<3 then view.returns=(view.returns or 0)+1; stopRig() return end
+		else rig.calm=0 end
+		local first=tuning.perspective==1
+		rig.budget=6
+		if not rig.pose then
+			local pitch,yaw=cam.CFrame:ToOrientation()
+			rig.yaw=yaw; rig.pitch=first and math.clamp(pitch,-0.5,0.5) or math.clamp(pitch,-0.6,0.2)
+			rig.game=cam.CFrame; rig.near=rig.zoom
+		elseif cam.CFrame~=rig.pose then rig.game=cam.CFrame end
+		local busy=viewUiBusy()
+		if not touch and UserInputService.MouseEnabled and not busy and (first or rig.drag) then
+			rigMouse(first and Enum.MouseBehavior.LockCenter or Enum.MouseBehavior.LockCurrentPosition)
+		else rigMouse(nil) end
+		rigTurnBody(first)
+		local stick=not busy and rig.stick
+		if stick and math.max(math.abs(stick.X),math.abs(stick.Y))>0.15 then rigLook(stick.X*dt,-stick.Y*dt,LOOK_STICK) end
+		local rotation=CFrame.fromOrientation(rig.pitch,rig.yaw,0)
+		local at=focus
+		if not first then
+			local reach=rigReach(body,focus,-rotation.LookVector,rig.zoom)
+			rig.near=reach<rig.near and reach or rig.near+(reach-rig.near)*(1-math.exp(-10*math.min(dt,0.1)))
+			at=focus-rotation.LookVector*rig.near
+		end
+		rig.at=focus
+		rigWrite(cam,CFrame.new(at)*rotation)
+		cam.Focus=CFrame.new(focus)
+		rigParts((first or rig.near<1.2) and "hide" or "show",body)
+	end
+	-- 1a pessoa esconde o corpo; 3a mostra o que o jogo escondeu e tira os bracos de 1a pessoa da frente.
+	local function rigScan()
+		local now=os.clock()
+		if now>=rig.scanAt then
+			rig.scanAt=now+0.5
+			local hide=rig.partMode=="hide"
+			local gameFirst=not hide and not G.outfitVisual and rig.game and (rig.game.Position-rig.at).Magnitude<2.5
+			local function put(part,value)
+				if not rig.parts[part] then rig.parts[part]={was=part.LocalTransparencyModifier,put=value} end
+			end
+			if hide or gameFirst then
+				for _,part in ipairs(rig.body:GetDescendants()) do
+					if (part:IsA("BasePart") or part:IsA("Decal")) and not part:FindFirstAncestorOfClass("Tool") then
+						if hide then if part.LocalTransparencyModifier<1 then put(part,1) end
+						elseif part.LocalTransparencyModifier>=0.99 then put(part,0) end
+					end
+				end
+			end
+			if not hide then
+				for _,model in ipairs(rig.cam:GetChildren()) do
+					if model:IsA("Model") then
+						local where=model:GetPivot().Position
+						if (where-rig.at).Magnitude<8 or (where-rig.pose.Position).Magnitude<8 then
+							for _,part in ipairs(model:GetDescendants()) do
+								if part:IsA("BasePart") and part.LocalTransparencyModifier<1 then put(part,1) end
+							end
+						end
+					end
+				end
+			end
+		end
+		for part,rec in pairs(rig.parts) do
+			if not part.Parent then rig.parts[part]=nil
+			elseif part.LocalTransparencyModifier~=rec.put then part.LocalTransparencyModifier=rec.put end
+		end
+	end
+	-- A mira do hub gira a vista por aqui quando a camera propria esta no comando.
+	function Ext.viewTurn(frame)
+		if not rig or not rig.pose or free.session then return false end
+		local pitch,yaw=frame:ToOrientation()
+		rig.yaw=yaw; rig.pitch=math.clamp(pitch,-1.4,1.4)
+		rigWrite(rig.cam,CFrame.new(rig.pose.Position)*CFrame.fromOrientation(rig.pitch,yaw,0))
+		return true
+	end
 	local function restoreView()
 		cancelViewMouseTransition()
+		if view.bound then RunService:UnbindFromRenderStep(VIEW_EARLY); RunService:UnbindFromRenderStep(VIEW_LATE) end
+		stopRig()
 		pcall(releaseViewZoom)
 		if view.original~=nil and LocalPlayer.CameraMode==view.applied then
 			pcall(function() LocalPlayer.CameraMode=view.original end)
 		end
 		table.clear(view)
 	end
-	local function applyView()
-		if free.session then return true end
-		local cam=Workspace.CurrentCamera
-		if not viewCompatible(cam) then return false,T("A câmera já está sob controle do jogo.") end
-		local first=tuning.perspective==1
+	-- Pede a troca ao proprio Roblox; devolve false quando o jogo desfaz na hora.
+	local function viewProps(first)
 		local desired=first and Enum.CameraMode.LockFirstPerson or Enum.CameraMode.Classic
-		local enteringThird=not first and (view.applied~=desired or LocalPlayer.CameraMode~=desired or view.cam~=cam)
 		if view.original==nil or (view.applied~=nil and LocalPlayer.CameraMode~=view.applied) then
 			view.original=LocalPlayer.CameraMode
 		end
-		if first then
-			cancelViewMouseTransition()
-			releaseViewZoom()
-		end
 		view.applied=desired
-		if not first then
-			local target=6
+		if first then releaseViewZoom()
+		else
 			local max=LocalPlayer.CameraMaxZoomDistance
-			if max<target then
+			if max<VIEW_MIN then
 				if view.maxApplied==nil or max~=view.maxApplied then view.maxOriginal=max end
 				view.maxApplied=12
 				LocalPlayer.CameraMaxZoomDistance=view.maxApplied
-				if LocalPlayer.CameraMaxZoomDistance<target then return false,T("Este jogo controla a câmera") end
+				if LocalPlayer.CameraMaxZoomDistance<VIEW_MIN then return false end
 			end
 			local min=LocalPlayer.CameraMinZoomDistance
-			if min<target then
+			if min<VIEW_MIN then
 				if view.minApplied==nil or min~=view.minApplied then view.minOriginal=min end
-				view.minApplied=target
-				LocalPlayer.CameraMinZoomDistance=target
-				if LocalPlayer.CameraMinZoomDistance<target then return false,T("Este jogo controla a câmera") end
+				view.minApplied=VIEW_MIN
+				LocalPlayer.CameraMinZoomDistance=VIEW_MIN
+				if LocalPlayer.CameraMinZoomDistance<VIEW_MIN then return false end
 			end
 		end
-
 		LocalPlayer.CameraMode=desired
-		if LocalPlayer.CameraMode~=desired then return false,T("Este jogo controla a câmera") end
-		view.cam=cam
-		if enteringThird then releaseViewMouse(cam) end
+		return LocalPlayer.CameraMode==desired
+	end
+	-- Camera normal do Roblox no comando: so confere se o jogo respeitou a escolha.
+	local function watchView(dt)
+		local cam=Workspace.CurrentCamera
+		if not cam then return end
+		if not viewCompatible(cam) then startRig(true) return end
+		local first=tuning.perspective==1
+		local now=os.clock()
+		if LocalPlayer.CameraMode~=view.applied or not first and LocalPlayer.CameraMinZoomDistance<VIEW_MIN then
+			view.strikes=(now-(view.strikeAt or 0)<3 and view.strikes or 0)+1; view.strikeAt=now
+			if not viewProps(first) or view.strikes>=6 then startRig(false) return end
+		end
+		local hum=nativeCamera(cam) and cam.CameraSubject
+		local focus=hum and hum.Health>0 and viewFocus(hum)
+		local wrong=false
+		if focus then
+			local gap=(cam.CFrame.Position-focus).Magnitude
+			if first then wrong=gap>3
+			elseif gap<2 then
+				view.params=view.params or RaycastParams.new()
+				view.params.FilterType=Enum.RaycastFilterType.Exclude
+				view.params.FilterDescendantsInstances={hum.Parent,cam}
+				wrong=Workspace:Raycast(focus,-cam.CFrame.LookVector*VIEW_MIN,view.params)==nil
+			end
+		end
+		view.wrong=wrong and (view.wrong or 0)+dt or 0
+		if view.wrong>0.7 then startRig(false) end
+	end
+	local function earlyView(dt)
+		if Destroyed or not Active.vis_cam_view then if rig then stopRig() end return end
+		if not rig and not free.session then watchView(dt) end
+		if rig then rigStep(dt) end
+	end
+	local function lateView()
+		if not rig or not rig.pose or free.session then return end
+		rig.budget=6
+		rigHold()
+		rigScan()
+	end
+	local function applyView()
+		if free.session then return true end
+		local cam=Workspace.CurrentCamera
+		local first=tuning.perspective==1
+		local desired=first and Enum.CameraMode.LockFirstPerson or Enum.CameraMode.Classic
+		local enteringThird=not first and (view.applied~=desired or LocalPlayer.CameraMode~=desired or view.cam~=cam)
+		if first then cancelViewMouseTransition() end
+		local held=viewProps(first)
+		view.cam=cam; view.wrong=0
+		if not rig and cam then
+			if not viewCompatible(cam) then startRig(true)
+			elseif not held then startRig(false)
+			elseif enteringThird then releaseViewMouse(cam) end
+		end
+		if not view.bound then
+			view.bound=true
+			RunService:BindToRenderStep(VIEW_EARLY,Enum.RenderPriority.Camera.Value+2,earlyView)
+			RunService:BindToRenderStep(VIEW_LATE,Enum.RenderPriority.Last.Value+200,lateView)
+		end
 		return true
 	end
 	local function refreshView()
@@ -28854,6 +29192,11 @@ G.onFirstVisit("camera", function()
 			BackgroundTransparency=bg and 0 or 1,BorderSizePixel=0,Parent=p},{corner(r or 10)})
 	end
 	local laneH=touch and 42 or 36
+	-- liga e desliga com transicao curta; na montagem e com a pagina fora da tela vai direto
+	local cameraPage=G.Pages[G.TI.camera]
+	local function ease(inst,props)
+		tween(inst,G.isOpen and Gui.Enabled and cameraPage.Visible and .2 or 0,props,EASE.Quad)
+	end
 	-- liga na linha do hub: chave, trava, aviso e escolha, com qualquer desenho por cima
 	local function wire(id,frame,edge,sw,help,paint)
 		local opt=G.ById[id]
@@ -28863,8 +29206,10 @@ G.onFirstVisit("camera", function()
 			sw.Set(v,true)
 			if shown==v then return end
 			shown=v
-			frame.BackgroundColor3=v and C.Surface:Lerp(accent,.1) or C.Surface
-			edge.Color=v and accent or C.Stroke edge.Transparency=v and .45 or .4
+			if edge then
+				ease(frame,{BackgroundColor3=v and C.Surface:Lerp(accent,.1) or C.Surface})
+				ease(edge,{Color=v and accent or C.Stroke}) edge.Transparency=v and .45 or .4
+			end
 			if paint then paint(opt.choiceIndex,v) end
 		end
 		function api.SetLocked(v) locked=v==true sw.SetLocked(locked) end
@@ -28875,7 +29220,7 @@ G.onFirstVisit("camera", function()
 			help.Text=msg help.TextColor3=notice and color or C.Sub
 		end
 		sw.onChange=function(v)
-			if locked then toast(T(opt.blockedText or "Indisponível neste executor/versão do Roblox"),C.Warn) return end
+			if locked then sw.Set(false,true) toast(T(opt.blockedText or "Indisponível neste executor/versão do Roblox"),C.Warn) return end
 			if id=="vis_freecam" and v and (not allowed() or not Workspace.CurrentCamera or (Workspace.CurrentCamera.CameraType==Enum.CameraType.Scriptable and Workspace:GetAttribute("AllowSillyFreecam")~=true)) then
 				api.Set(false) toast(T(not allowed() and "Câmera livre indisponível neste jogo." or "A câmera já está sob controle do jogo."),C.Warn) return
 			end
@@ -28933,15 +29278,26 @@ G.onFirstVisit("camera", function()
 		return function(index,on)
 			for i,item in ipairs(items) do
 				local chosen=i==index
-				item.b.BackgroundTransparency=chosen and (on and 0 or .72) or 1
-				item.t.TextColor3=chosen and (on and INK or C.Text) or C.Sub
+				local alpha=chosen and (on and 0 or .72) or 1
+				if item.alpha~=alpha then
+					item.alpha=alpha
+					ease(item.b,{BackgroundTransparency=alpha})
+					ease(item.t,{TextColor3=chosen and (on and INK or C.Text) or C.Sub})
+				end
 			end
 		end
 	end
 	local function shell(id)
 		local frame=box(panel,"CameraCard_"..id,px(0,0),px(10,10),C.Surface,16)
 		local edge=stroke(C.Stroke,1,.4) edge.Parent=frame
-		return frame,edge,Switch(frame,accent,false,true)
+		local sw=Switch(frame,accent,false,true)
+		-- o interruptor e so desenho: este botao recebe o toque
+		sw.frame.Name="Switch"
+		local hit=press(sw.frame,"Press",U(.5,0,.5,0),U(1,18,1,14))
+		hit.AnchorPoint=Vector2.new(.5,.5)
+		hit.ZIndex=5
+		hit.Activated:Connect(sw.Toggle)
+		return frame,edge,sw
 	end
 	local function card(id,index,fallback)
 		local opt=G.ById[id]
@@ -28961,59 +29317,26 @@ G.onFirstVisit("camera", function()
 		return frame,help
 	end
 
-	-- ---------- visor: a cena abre e fecha com o campo de visao ----------
-	local shiftX,shiftY=0,0
-	local aim
+	-- ---------- campo de visao: titulo e a mesma barra cheia da aba Murder ----------
+	local mx=Ext.mx
+	local fovH=58+mx.ctl+12
 	do
 		local opt=G.ById.vis_fov
 		local frame,edge,sw=shell("vis_fov")
 		cards.vis_fov=frame
-		local art=make("ImageLabel",{Name="Lens",Image=Ext.iconId("studio_fx2_base_dia") or "",BackgroundTransparency=1,Size=U(1,0,1,0),
-			ScaleType=Enum.ScaleType.Crop,ImageRectSize=Vector2.new(590,384),Parent=frame},{corner(16)})
-		local shade=box(frame,"Fade",px(0,0),U(1,0,1,0),C.Black,16)
-		make("UIGradient",{Rotation=90,Transparency=NumberSequence.new({NSK(0,.12),NSK(.2,.4),NSK(.38,.95),NSK(.55,.75),NSK(1,.08)}),Parent=shade})
-		sw.frame.Position=U(1,-14,0,30) sw.frame.ZIndex=4
-		label(frame,"Title",T(opt.title),px(18,12),U(1,-100,0,22),17,F.Heavy,C.White)
-		local help=label(frame,"Help",T(opt.desc),px(18,34),U(1,-100,0,16),12,F.Reg,C.Sub)
-		local big=label(frame,"FovValue","",U(0,18,1,touch and -128 or -120),px(150,44),40,F.Heavy,C.White)
-		-- regua: um risco a cada 5 graus, com o ponteiro em cima
-		local ruler=box(frame,"Ruler",U(0,18,1,touch and -74 or -66),U(1,-36,0,touch and 56 or 50))
-		local first,last=opt.choices[1],opt.choices[#opt.choices]
-		local marks={}
-		for v=first,last,5 do
-			local f=(v-first)/(last-first)
-			local main=v%10==0
-			box(ruler,"Tick",U(f,14-28*f-1,0,main and 6 or 12),px(2,main and 18 or 6),C.White,"full").BackgroundTransparency=main and .2 or .55
-			if main then marks[v]=label(ruler,"Mark",v.."°",U(f,14-28*f-22,1,-18),px(44,16),12,F.Bold,C.Sub,Enum.TextXAlignment.Center) end
-		end
-		local needle=box(ruler,"Thumb",px(0,0),px(touch and 12 or 10,30),accent,"full")
-		needle.AnchorPoint=Vector2.new(.5,0)
-		local current=opt.choices[opt.choiceIndex]
-		local target
-		aim=function()
-			local k=.5+.5*(current-first)/(last-first)
-			local size=Vector2.new(math.floor(590*k),math.floor(384*k))
-			local at=Vector2.new(math.floor((590-size.X)*(.5+shiftX)),math.floor((384-size.Y)*(.5+shiftY)))
-			if target and size==target[1] and at==target[2] then return end
-			local soft=target and G.isOpen and not Prefs.reduceMotion
-			target={size,at}
-			if soft then tween(art,.25,{ImageRectSize=size,ImageRectOffset=at})
-			else art.ImageRectSize=size art.ImageRectOffset=at end
-		end
-		local pick,slide
-		local function paint(i,on)
-			current=opt.choices[i]
-			big.Text=current.."°"
-			big.TextColor3=on and accent or C.White
-			needle.BackgroundColor3=on and accent or C.White
-			for v,m in pairs(marks) do m.TextColor3=v==current and C.White or C.Sub end
-			if slide then slide.Set(current,true) end
-			aim()
-		end
-		slide=Ext.slider(ruler,{min=first,max=last,step=10,full=true,label="",value=current,scroller=body,visibilityRoot=body,
-			paint=function(f) needle.Position=U(f,14-28*f,0,0) end,
+		sw.frame.Position=U(1,-11,0,touch and 28 or 27)
+		label(frame,"Title",T(opt.title),px(16,11),U(1,-84,0,20),15,F.Bold,C.Text)
+		local help=label(frame,"Help",T(opt.desc),px(16,31),U(1,-84,0,16),12,F.Reg,C.Sub)
+		local pick,lit
+		local slide,bar=mx.slider(frame,{name="FovSlider",finish=true,label=tr("Ângulo","Angle"),unit="°",min=opt.choices[1],max=opt.choices[#opt.choices],step=10,
+			value=opt.choices[opt.choiceIndex],scroller=body,visibilityRoot=body,
 			onChange=function(v) pick(table.find(opt.choices,v) or 1) end},accent)
-		pick=wire("vis_fov",frame,edge,sw,help,paint)
+		bar.Position=U(0,12,1,-mx.ctl-12)
+		bar.Size=U(1,-24,0,mx.ctl)
+		pick=wire("vis_fov",frame,edge,sw,help,function(i,on)
+			slide.Set(opt.choices[i],true)
+			if lit~=on then lit=on slide.SetActive(on) end
+		end)
 	end
 
 	-- ---------- deslocamento: direcional no lugar de lista ----------
@@ -29035,14 +29358,19 @@ G.onFirstVisit("camera", function()
 		end
 		pick=wire("vis_cam_offset",frame,edge,sw,help,function(index,on)
 			for i,item in ipairs(items) do
-				local chosen=i==index
-				item.b.BackgroundColor3=chosen and (on and accent or C.Surface2:Lerp(accent,.3)) or C.Surface2
-				item.t.TextColor3=chosen and on and INK or C.Text
+				local state=i==index and (on and 2 or 1) or 0
+				if item.state~=state then
+					item.state=state
+					ease(item.b,{BackgroundColor3=state==2 and accent or state==1 and C.Surface2:Lerp(accent,.3) or C.Surface2})
+					ease(item.t,{TextColor3=state==2 and INK or C.Text})
+				end
 			end
-			shiftX=index==1 and -.35 or index==3 and .35 or 0
-			shiftY=index==4 and -.3 or 0
-			aim()
 		end)
+		-- ligar pela chave no Centro nao mudaria nada na tela: comeca na direita. Tocar no Centro continua valendo
+		local turn=sw.onChange
+		sw.onChange=function(v)
+			if v and sw.value and opt.choiceIndex==2 then pick(3) else turn(v) end
+		end
 	end
 	card("vis_zoom",2,"target")
 	card("vis_cam_smooth",nil,"move")
@@ -29056,31 +29384,40 @@ G.onFirstVisit("camera", function()
 		local opt=G.ById.vis_freecam_inertia
 		local pick
 		label(frame,"InertiaLabel",tr("Inércia","Inertia"),U(0,14,1,-laneH-10),U(0,50,0,laneH),12,F.Bold,C.Sub)
-		local paint=lane(frame,opt,U(0,68,1,-laneH-10),U(1,-79,0,laneH),function(i) pick(i) end)
-		pick=wire("vis_freecam_inertia",box(frame,"Inertia",px(0,0),px(0,0)),{},{Set=function() end,SetLocked=function() end},{},paint)
+		-- sem chave propria: tocar de novo na escolha acesa desliga
+		local power={Set=function() end,SetLocked=function() end}
+		local paint=lane(frame,opt,U(0,68,1,-laneH-10),U(1,-79,0,laneH),function(i)
+			if Active[opt.id] and opt.choiceIndex==i then power.onChange(false) else pick(i) end
+		end)
+		pick=wire("vis_freecam_inertia",box(frame,"Inertia",px(0,0),px(0,0)),nil,power,{},paint)
 	end
 	local gap=10
 	bind(function(width)
 		local rowH=touch and 134 or 130
-		local topH=touch and 226 or 236
+		local flatH=100
 		local function place(id,x,y,w,h) cards[id].Position=px(x,y) cards[id].Size=px(w,h) end
 		if width<600 then
 			local y=1
-			for _,row in ipairs({{"vis_fov",topH},{"vis_cam_offset",210},{"vis_zoom",rowH},{"vis_cam_smooth",rowH},{"vis_cam_view",rowH},{"vis_nocollide",100},{"vis_cam_shake",100},{"vis_freecam",rowH}}) do
+			for _,row in ipairs({{"vis_fov",fovH},{"vis_cam_offset",210},{"vis_zoom",rowH},{"vis_cam_smooth",rowH},{"vis_cam_view",rowH},{"vis_nocollide",flatH},{"vis_cam_shake",flatH},{"vis_freecam",rowH}}) do
 				place(row[1],1,y,width-2,row[2])
 				y+=row[2]+gap
 			end
 			return y
 		end
+		-- campo de visao e zoom empilhados, com o direcional ao lado na mesma altura
 		local side=math.floor(width*.38)
-		place("vis_fov",1,1,width-side-gap-2,topH)
+		local left=width-side-gap-2
+		local topH=fovH+gap+rowH
+		place("vis_fov",1,1,left,fovH)
+		place("vis_zoom",1,1+fovH+gap,left,rowH)
 		place("vis_cam_offset",width-side-1,1,side,topH)
-		local w=(width-2-2*gap)/3
-		for i,id in ipairs({"vis_zoom","vis_cam_smooth","vis_cam_view","vis_nocollide","vis_cam_shake","vis_freecam"}) do
-			local col,row=(i-1)%3,math.floor((i-1)/3)
-			place(id,math.floor(1+col*(w+gap)),1+topH+gap+row*(rowH+gap),math.floor(w),rowH)
+		local function row(ids,y,h)
+			local w=(width-2-(#ids-1)*gap)/#ids
+			for i,id in ipairs(ids) do place(id,math.floor(1+(i-1)*(w+gap)),y,math.floor(w),h) end
 		end
-		return topH+2*(rowH+gap)+2
+		row({"vis_cam_smooth","vis_cam_view","vis_freecam"},1+topH+gap,rowH)
+		row({"vis_nocollide","vis_cam_shake"},1+topH+rowH+2*gap,flatH)
+		return topH+rowH+flatH+2*gap+2
 	end)
 end)
 
