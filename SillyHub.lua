@@ -1125,6 +1125,10 @@ local function englishDictionary()
 	["Mutar voz"] = "Mute voice",
 	["Desmutar"] = "Unmute",
 	["Voz indisponível"] = "Voice unavailable",
+	["Este jogador não está na voz agora"] = "This player is not in voice right now",
+	["Este jogador ainda não ligou a voz"] = "This player has not turned voice on yet",
+	["O Roblox não liberou o controle de voz neste jogo"] = "Roblox does not allow voice control in this game",
+	["Neste jogo só dá para mutar a voz"] = "This game only allows muting the voice",
 	["Não foi possível ajustar a voz."] = "Could not adjust voice volume.",
 	["Pastel"] = "Pastel",
 	["Vivas"] = "Vivid",
@@ -1385,8 +1389,8 @@ local ICON_DATA = {
 }
 ICON_DATA.revolver = {2030,2030,false,"QPFn@+NZj#!!:Zb;&.7)!!!!*!!!['H#!!P8|He%&!q+55#:}ZWY9qBe~h!@_s-{*EXRp[H)(=7RbiX]EHRPD&.)~u^:N:T/R;QTa.Zzq*x19VA0bDJxkbIUz8}*4(]mkp(n.<D|GCH]&KBv/u'y$-qw'TRuXlbq^J%mkf^JY:prEeLgafOoUF}_;Nb'6w):1!b$vL9-wM%Ed(eV,!=/y@s$lJOWhV4]e3L*j8./$OH#wrD!R:68gNG:#OU##j'!WZ%!(4XkVVAS<i0!fuhRk$3#**joQt7.gYnX8hCyqXM1_fr]os0W:@SRJy~1SIhL}=IJy#K3.{-0-mkJc5|p,5e{,Riq6>W7G#=:bIw8L$S'L<:(:&BOlqv7=Ac5t^~J=hO[waxfNx0(g16#=QH#{.e!kd~P^/7T<Di'fu$D?]*!Qlm/Fs<D$C/+uhXUCOwr_3bjjOg{,hCt}3RP@C9O~;CYWhI>c'p!41{0y#Z.x2-:r$;P3:V6KAw?s%rb}3W-7'i(uts0-H5Lk;iO[7)=ZFmCw(6LP)>Ww-={tmiO?0L;lhy2f;}0={s>F/P_QT}g03sjgO?3S7ehE&ZEtJ-@J=&hJU|8#+]66v*'9;OZvybAwON>vC.%NPc2e!ngm]XUykP[Jmc'Y1.UR*<#QMh.q$TtA5JZ[cY@!@(@e:TDH,c/-7BBP<zC1(!_CCE^P#).H;+S~+_@w@}Z12*.SG)(ltV3r^J-dr?Ay!cPpAn?Z)XRD5BgMOmrxds0J-cqL69S|:][Pxg*0KNPGKo*MI)6~YX<v&=Z[E5j9B3:,veCf'D$02W]]&(RT5ERzb_)]?r+g)ViB[)tF84fPI&(OO}uCE$1#)34<.KqT6&(3eCK+eui1m}EM=sQ=!k{T*cv0pE/q7sQdO]Yam2<B(d+LL/tz6hR?CuFz$O0[>8Gg59QX,2>!}g(0+PnlRl&;|f49[I2?+/mmihxcJo?f[X/}R7oM^$!x{D?6cprtgGT_(UvQg$j<*+78Ll>FOVfY?lOexm.@@lgdnX/N)KWNx(NA$5qfU24m>EOn!Tv?%UY;t$Xmu;S9kXgeOwKw,^1tXtsG)+^#!q$>0T]]c@sPmpmR*OVmr;mo;(%0Ld=OZ'%0Fa4t8Xirw!(XbzO$SxnM^Dy4Ye5&^zC;h|/?+#~+h8W!~P.44P+UnQg~w8!SiBwIQnv5^I/7e;Z]T%Fzbww!p/,J5($f0$5IB<9h%/fa|dg]!w4Sg54.D+%^=au^mo;S$I#>v$|jrmR}]23~og)KVUGz+6&IabIBc~G56u#9Y2Oy!sQvw}g8?cxmE5KR}dJ.X436BYo~42fE99<^nmeCXZlkeY-'SQ_j@>UEiCq1!*$GZmkScus+mzrV*fIM%g%8@}o&=*i'-E0vf~4]f~ia87!.2sIx'C+b?tgb1eG2246<Qo'_0~^##h#xWtoBW>pH*u?**c|@Gu^:Ztg}3?69|&(*N/>za}G*vh$^9+G!FF@G#Bs+#,%>!W8ChnOw^p!=lCENzT[pc~GEIU<w*+b@$h%;Ga6w+V^wpLt7$ky-&ZVF9+vV$/SZFvz&jKxhIGOl#3#|'g&g1}!JZp<2Ki'p$EW?Zr#Wi#'$L7CcSBjkyFp)C01NF&2dtPHzD,'9MaxJrS%gXKKN*2rFwN4=2l7,fe@~vpx2Pa{qas8gx>pBNGH6Z0T5?vAdrm)eE33MQ-3KiP&MobTx@wFsW=DbLBU/UZvj}!^N84lkh/lsf):}%(rHCkwJxHy4N4xFOpk>JLWI]JL,9A$McdOJ4FZV/A!RdB/qTvy~)Rv'<(!DH%3ma(JqJq+t]GH']A,l*6&;IBu3#jQ.6?7nNd9PqIr[%{s^70[E($'KW}a&gQO9O7(5XKVG75&Em*?/C]Z&?%C0m[l,nE7(!,n}=WPKChr>f,![4m@2WC!2:g{SYlfT8!T]ns{ZhcCA2Z5tIng@VJ+YL{]V3MnM!{do%=6OYI%fK#)40WlnM4,MQTtT&IwiaONuwqx1Tir(.&*S^VMRtdG;YjCc0RKMB3$>]4Qlo&$Nbj$'C0!x'^c'ehFBW!_tzz1ZATU'|{D&Ra+n]F<'P<'+?<,|:r;/7Ff+UmrJs|!s'71fKd*AT%9{$=3No6p{@oQ~EXBP82+3TO$X$,(-5{=#im8OL/|N0XqsOn&#5LY4fAtlot2%Y9x|<sV!p[:'r|So2[AogD##|PHLSEK=CJ-b)v$^w$sFVO@+7VgG&p:$7/+>&&;l0%#5MW^odbpOK.AESZnv$$9.3~o<v*CbCVs'$39W-h&q/tsn-X&-zQ$[[_u+W|CgsRb#@n?c=Xseu-zSlSE-EwUX/}qOchpwayh5ck]m{08[=oi1OUhxhcrEO4*EU]E2*IBHd/A.[rnZ/n@'9s%1MMyI@Pv@:kg092x~4?!4*.[%VX/u*+;f:T]y}).b3I+NG_(Xg^3uQ_,(0CI_1$G6VnGQ3lR%Of|Z81!b$vLP8%88-pl_LzOy7Y(!!!!q[(6QjJ9b(&!!!!!!!!!!!!!"}
 ICON_DATA.settings_chip = {513,513,false,"QPFn@+NZj#!!:Zb;&.7)!!!!$!!!G#H#!!P8Mu>|)!G#&6#:}ZWYhX?,e[6Q(#jryra:O;T*U%k8FQi&}!Nsa:q.R*KUf&kPK-O#_<VK<rXi?3IEhOdli)8SkolPF2V-TDwb+:ld;,VTEovN{Zg|gC)yex6xW|X|0g7hExn5j#2DQmy=CCyq#X|>6FWer8i5I-)%L0&&4Tr8gx4;A|r[Jl(>&%oywZ])[ul^m!>d-0N$rZ/q_h+)y!<pcv!,mGpLiJ?O!EI$(idtqRm[]Cz>!0YhFHj5gzT,vR$aQFyx5&1Y7|z?:JOO1DZGiKVO{>@Qh^1_z#MS(N2NWre-,8+1h8edpz/h0b/A._s^8O_tIforK66Lp*|3.F>pf4JD4Q)oOf[nP&4j@VIA9,89A0Ef>MR@/h]K2>dH3Nu5/:Kh6B5LR<l].:[$UXM:SHdT>nwVyJJxdG?j7P==~BnCEbRROSG4PfSVd[K'iw=S2@_ke:s3XV(YK*wBz]#V[O[u0^6vGK.l{gigBfj2mqhf==6^~O$/t=;+d/fT+rK61La<_]AC!Vr8<pM-3WW:,m+!N|I5@05ukZE4U4mF[^!uh=1cj5&0!V@sdru?@44x!~d00!!!9-C:,.@_cgr$!!!!!!!!"}
+ICON_DATA.settings_sheet = {6065,6065,false,"QPFn@+NZj#!!:Zb;&.7)!!$!*!!!['H#!!!!TJY$*!BBR2#:}ZWY9q+X5mPVwzxNWrtcY*7OK!>Glnz9-^1%@vG!#%r0:Vv0O3Doh%s-$up5fsOQzTXj!FX&lqcsp5r_d.&(HUW&(CFR{gSK>6yv6M>8|_TwFr^h6b'wO_ev.OMlECivjy;4=>B(?9lKO6F1=9+!XP@>$!_Z*V!!10$/P8&<9%]TP(n!_.]P4!1%aZ&!=910#!@>m^4UqRAqDmG#yj|-v?U1Q^qW|i9Z:ss[i;aFx':Z2!Xi}Z-f=o0mvy@(<dd(Y%!5)R]=c!Qh/jWyp(qCHQ;aM_>Uk.0B+^@4%)B0tTUt@UO!Fi#y.[d8/K.dC$_R(PP9r7dZ4!M1pd{k0lV!U88XLxeWW#)^ebk7DNT^_uWzyYfqv'C}bCR5D$$l8sxaNA~(NfghS'VFGy6cF45Y?:T4@3D7R_Xf-/sADA1b024Z{rWDg{uu2'.!kr.yBLh1ql(@iG?ONs)!{s'S</zjr}M$67M/H!<v2Ju,lK74{+('?Mev^wzB&MS_+}jGaCAPl>,hbo2:_'BNQg/Qs2%R$'jr,lwZM4UT70wn&XvY6put}3dMM}'rhxj'&E/!+ZsTTS<hbsDs@mE^O1Rq#OW%7fVzdHhbw)q'uQA$|.xZWco,=Z@{,6HSg:ECohFN:(*EOMK%UVxiCF![n$x,:Z[l8zLK*L'$m7RSWY6i43?l;o<]VWPl.Po$#A&U+ZhSYoPoQMa/BT1Zyhi)7MVs4<>*#WSPShRJyW7+x]auaxzK}Uatwt||%*#3Dv*6q*j<rKGnOCi'_JYu^{nWVigYY1I!27u<Jt&:g&H@KKh3o<?.ET7{DIYaXrbQ/&_/j.S2I8l'fnoEm$Wkm?[imnYWlx{446)R[,2z_.1C^#MDN/^,qMjx$Ts1/R.RzkKfFJCEzEP?;gF+Vys!t/$XNT#.RDR>SB{|b+O7sQ434xZ==ZMbf<>um-u9r?:9Tm|+'C6!wlYlTbB^FD;EbF'QBkks}W.FH{RGzHI|h{-%ldq=^O$E&Fx5m|qZ(8i[C%h/3<!.@.)i?RqeMTka+YOCp[~.jaZ&4thR#(hAP:.@H:8yB^L0,yUj[(r[6y}d/?8.U/.{sQou9My9Wzc2D75Fs<)^rL1WG^2xbVd-]QyU+x{N1+QjrnB!#/!PG7Vu!6e:pRjHDo1FEfR.6<cITF%C#3k%6xFh82X*wV#EA%iWm^Tmvd|6'XOXpz>yCR7@F&a:og_o7eMIMJ[KZvwJ/AzL%p9BlO;7p5079$O$f-{cvDYhZDnWNqO#viM]jS/$C8FnSFfpyABo_ve07'/5x0Ko'1-USQ3j.xhxxZFOKrch1]FyFvJZd08&CTI]Fyd8{_!ArPG]eEV*r!@:9k2}GJRWwmKaoYK0(FcMX8By#OWz~c<Hh|a{'H:N|@C+M#{s=iFJ-pzZ57dR!|i)+G-=O)RYnP0Q0j!ZWkDo?p'mhE[I#U=zS;kh6.hf{V~^ak2LoY=%Y2V/vn_f{5WGiMqCe<9MWb9X.s0tA7xP}Q9?33nkk[<R6shh?#5S#@d3][ih^D(+UjX,g/K8Wl!c_TCxN$Yr^;JO+o_%c|kdgd%j,]}Qm}ol~//RuppUMCao3QFBwQX&uI[B'-f^hH#^z/Ub*_YM]*Lb^DQpUg>@vner~&pi9j%vo%Lm7{-gy7|Dg99)YW~S4C>Goq%(;8l$5CJxa?buC%+X)*ZO)e(hbN.Wg9?C5UTgKtEhDZsO6.KNh:K&A-(]tm8ypDd3_:]jHUQ,]0+iZPTcU{<tG|@C3c-5Sn$<j<I]rf!&B8nrip!:gSue:N%mL4i.*J*5#U[VP2<e^ve?ni~gr2X%YE1JlYv@~C=I@i#m)c9w(R'|YEb>]nZyq5q<FZPc1X3jFs|C@IJS'5K{)X.dV8FM{I{w6|&,/DP0sh+WPGh#k4Q=~?KL!d>p@y'S(N,P0#9%:ry9QDa![>^7'BYuEw!:)7BUZXxG(%!X*^]U(RE^J@$XYo['X@g8R7,=vu{*;(/@x1jPv+60cRT)_u8X$Q<hOEyd1CNM;b(lhE'$y;:mZ.h(nKGy!$^BG@-1<vL_VInu$?t,k9@Xh#a-5;D[Vk|DtDg&]R7rPFx/wDuKHa/[N1Pf@e,8x4jV%i/QMlP${;U:w]RMOdYw}A?cNNVY=2Mh[7$$@ijTwCyNxE5.7toi;F8rm?(K}Geupwaoe?$N|Q_rsGC*9P|S='Ea909JMPLx|#0T3!NqpsG(k=r|_4B.kMAq>t}-%!{IG>SIE(uY82MRy_tPoukneh,?v&XD:Rg1)uCy:iO+|[MLW-^(pkaAltLn;O;WHx]6ow{!W7U$FTY)o;'&67{^gd8b+@@KO</DE;PG;#g-Es1Fbu<AFv^S:MXCB.#Xz&ol![Y.;aFQ}1%HK6a,<Y(^e-k^K@xZ&D5cMf3i*Ho+4(dTXS$/dz+^Bu7H*pQq~tTw*P!-EhSf7.X.N/07PO%*g7Ppk5ZH+kXtb#D*wZB-*)z9g!DZ6sEa1YGkDmK*k|GmL)[#,&uu],%VGB(Dtrjh(b)YbNn8-WxS1Z&}@)TyRIF9cy7*V=}$.zWOEva+b[UIo9IE^ASWhDQ,E;bs9D|!PB!A)*oFf6V''(r&L9hNpPjuf8H9r;6BJEB6.FC{va|mcs<q|PPuFtUsl+q^!E>9(s-A/3-7I>CCU:LLw[H7g4~fV:!0r$:6.Fjd;:;N4>8x;.Bu8%BkRB>1^3)U=0&<=%]J.l_-R{dXI=z;kkGvUJ=W?U#RXfVdUQ/i8HX3/XTF^F6A]b.n^Hn_1iK-k2JVpiudXV72&9o8+9eTL+TU6x?CD4g.Mi:[>s<Jv;M$uXfdbNy4(O?2a}[_nj5G4bodm->-tPJekhtmlBwDF.&iagjCLgK3^I#6e-RMz#<8vNCR'3:!lZb@+JE,!%-|e*VX3}#wL2T<I]%[Xw@]$#DFdn/2A{%+L>U/}#1)>/ht#DWhrb0,]_&:IBG-AhTP?uI${flDr<4'S[)gJ{w{K!_'FpRK-m9Gobf_:m0Shq=lSnj8B4F/y!aW)TK;s3Over>LO1,mjx_LP_/md:j9,'Mb&GGC.W/bP-_OEOWNILu(XO_b[pAmq@Q%sJ@[!@N/btlOUqw(M-FR#j9m$+d[[Is@_IbBieQKs0Eg!AR:&9:>7Ma'e9Lr(wGoCm]2$p1_)_!HC2HSp^!@r3I.l>v6[pJ]OBWyAe66'HoFn6n4r4pfPzauCIFlhJ4=::I@(e*&0^66d6qm+pZ4esNTndn@!s>(3<)Jn*X=<TVOK.*GKiYl[Ee!6(U#M*T]G4g9^9;3Z^{xC)^b0*nD1K.DU@M069,9tYq2M5:40n/Qy][!APG#=s~tu'V!)/sQ=S3=zJb)1U=;b7!Xk^|<)c[H!!UkGyR-V!ty=TGYm@x;?4fQ!W9,i#D0x!f$%{#r@UMneXS!=^P,;IkP]a>9W/8R}:~Dc<@qGmZq!?0S3<z)rB:</D-D&pJO=gdun7_;}/B<wm1#K/Y#$b;pmP(r&!w1uWnE.3LA}d6.('18cY1Our5n%wl.b&r#:Xc%NFQrBZkr:Q6Ct%N9m1#hQ#~!E;$!;Cm}Y*-2A:0d>sQm,,Yg5XLuKty.Km=chq-YsLCL<?[N605ZHkdEp*5aS>@,[)#0y=sJ}-A;-G{'zk<FTiJ9ZR4Uy(p:GFft*@d5R!mEt#,jsw}otRFi'F)(8D<iqIq5*^|2lx#V!!c$)SA'B%iG3A3+9UqGo[|#mlK<PC|o[Ne=8<pv'hC57xR+.O7xEZN1f]kOdkgogOq(:Zz!=4dt$PGiW[VkOE~c(S/LMih@vL,b}C+]W&K>!~.cnit)rvy)asNbqutd!v>LzCB=#OA#]S7gS+eEmiWRFk(+&$CQ5Vq.J9s=bJ&6WVF&(09OScw!s$MqKm:U-i2>*QZF5i4Y9R%m{q(8/Cr9nB#0<j}H?d:.p2eCJMeh5!Tnx!BH$h6!#_u{WNeKhskCkps{4!1%21=!{fDfQp;)W&-1I+KZ+KRZ!}n0U?,0#!4*S+}<#}+@=5or7tzT8OfY(l#}Q!5iJ/sSr;kE.<N*%}&!0z^Di[PCXJ3k=H&{.&P3d[myL^V*nORX;qyh3M{4aa~a'Q*t+!;G)eO+Zj|bubZD.($60Y1.*0w5TLT&M3PX0|kG?I4xM0|9][q'-leEit$a]zvGE.U3hLUO}8^O%G!KK6d$%<n;p!Xev$fX4'9Ya:<Phwpl5Y$K7)'w[iIkQ]z@nO|kJ_!@4ST^?W4!TnYb!d/SG77k[%s)]Q#l7v}!nVCV|)hFQ1]gd<3#^B3H?S/rAq-<O>RO3aLk^5}qk6}vzD{iQmJIQyYKQ5=kJ*lDSRC&m/bV&!PhZ;#OiQB-7hXD?}Pl;+bYmL'b'3w+f_mkU:@P7/6&)%B0YGgbxKQOit}.P8W:Xgrl+Zu%vMnfdwQKp?PCS5b'B0UC$<<1Q1fSwSVYK]t!?;#OMY/00m8OhiEy]*nw^X/N!QHCsD,o_L?4~g@1;eb0nlO8$[BYvy7/GBw'L%$Y=W4NG!'dg9hQ]0jU_p06DC3uG%Cyas3m]l|U~Mm_~Y5lH#-3'GP+S<V!Q3Ml,l^E[u%?1w&qNn)Y}7:Gy.R<YW@$dY{RflDIiNcFGkUJ%#;[wA^e7#/mw(q$eRvKY.4iI#F?LdIv_U0*Z^;BZG7270rp[grat@Vc8G-}=4gpVQk?C&B:{xs4gsXJgFo1%s#sIL&bC*5GxF!,B7/PeEKirs#dZ^?y(*<TLTdj=5O;:#ffkbTZs'.PK>!AV6FI^T&.Ut/sjs^mM1*&HJk6%:QX[I#e$gfh%N{F#cCUR5h)BOw8D:dPI]<WPkW)iL.b[z]4o8o;Kh2U;&zkxs<V$$m0N@G8&jt}~ilZ'!Y05;!Z#tpfE6UMa/*6^O$p%=}A*Bq.CqpfE+Cg2*t)'ugcc;)[jqeNE:+,0e1V#;z.M*x)N^,S'EIn-d'/h;VbNKYR01s[cA_<:4#Rud3|kc!:-;6A;]M}5mobWsNPUd+(.9zhse2ek,'{~}h#ad~(wD#t_u86#xXURgOVK/J!Bk!9jO=jz/-D/_qK[3KN{&31D,'Fwbt{]vR=F/7X$'qx7{C9%z#D$aGW3p39&K~157*roI#!6WPyNC|b}gJQF|}]9hCl|+0DfVTZtr}oc)XRUT%cLptnfrMC'TJ'#H~V[t:'/hJ+xd=HeS8(K91oLGbsGl(p'@C_ud;&NSuRoAsPX<5@o]{X|fdA&<p2H/u^Qlql<0z&3A&'d}Yg5g+gag0Jn^e-rK{aomc)57h!g)HBfs)RVbc'|HmK>]gqZ2:OgHD[&1+;[wD}Y)Ie/7~GQI:ls3j|Dw8<5s#aL.@)zP'R7fT<ynI9ui4?(z{E2PRRwo;|V<LJ33yqMHeCtZN!T.0o1IYhr!'0(pBx}++4{u/%uM:260#O;YtIwO81:DpP>'7!..GBT.m@!weHlo(|D6k5X<@G*lh)6i_J4pH>CvC,{($fR6E7~&'IY?8g0q[P*E,#;g:!<omcr4@&wYB-]olrjId<Oh@v|r6.OB{Goa,B>0*)zdxy.l,3CGFhC5s;5=Dj-[;_{{N*)TTXgdB8}hFJN&GruOPD3vN5Q<UP|%}/&hZ@AK@ieT?%>M,Lz(6JEArtFp)y3h@sY:t?/3KFcupIfL{oudP(^mXT:6c+u3gs]s2$-'zPM$6Ig/q(~UzF)OB++qzF:lgt@Vw16.#%x)~uX{/4:E[e1rdI_E!.VD0]Gyuw&QZ@Qs6t:hs}}>>sX[lVuef<Una*~/gae'=b%0:^EjP-M.@8x}L&wecbJI.Dvth9SJOZB8gHK#QhEu!nH)g&Y&bF#)!T,S[OniEtd#xY!t0cp#%jKGdyc56A#y-:YkCyVpNOscWZVAdV}^#]?i<8M$>WCRXLV(FQ47N=6g@tig+HBFdklsg{FypzBL&XAN{^}qcW1l]kIsT8]Z2,.g_,-1myi(qFe]AkA|2u}I.<p+xB{)_Jnssi*(xP&'NVCC(Di&}+V3.3AW=257-H*4ej'.wbH5<rm-j')Vr=x8+}2/F[7i8@-g--@$A60lAZpn6CCNK/k&4/Ts'}Lb{jC3*U0!)0Pqr<mW<v_Rh)aXe2x#Om*k/wJb3AhB$N.eFI*Y)ZPMCs6@M@;B:lOD8LJbWB]>%}0lrCf;b'h_jSR1Bqi)%wIltFNbc)w9@^>!DIT6bN~W%|9,X@p{cOR1E3~1ooG/qSU_ts'>6?mtBHv77UGF21ca1$+Hd(dJF5U8U:MO?(nViPWhpjg#R_.Ox[y:=V#tTGSQ%*=nl0@Ux$uT~k,[{!rSj4D@>5zxS3g[[MBLQ}fg@1q8UU0_6s}oTEl>S_/!RD[!iCRI.<GsOpDev+j2f)pWip~c<0Pjy>WfgfH4,.zH<)_S]dO37hr202}J{PDoTz9t&$EssA!91hYaIb>2u,,Nj9h4Es?4%cHS6g9na+*S]s9ne)|>=Q~Cx[I34WF^'@!=U:6wm,#o$/>nLlRXTTP8t'H*X6>z(*;Y~khgESpP$b:l_EDpLZ1K:zomzZk+v_j6IbFJYOl;f|y|%@(cwPPpZk^I)pINNrh9GgpkBdrDFfb&(0qyojOJOZ;?:5S?*[qEfLhnD*'m|M2oSe]ct?JVlQ^hJE=b^iOmzLQg~&B/w_n0OeSyn*BXz<U^}QF=I^@$)$Lrbo>sI3~TH#2nLqxt7ep&M!{h#j+xg_Xo0^q&KC#JV_mi3?)Fcd=#sK3(o%[)D^pp>>-$h)Mq.Q96>hJ[_s#!HJdMaxqgOH6i%{EGl_@w#XD}CN|&OylUl'p&zSJ,,b]D[*V=%Ij6zf/vYUBs}8u.S8w38N3RYt{[qgqI@6SqC})HV!XEQ@$sN$oF)cXqhiN.2-,'D=^SL=%9JuX}aZHE?5wMgxsG5?fTpptf,#O'#TSjcE&EHeO#62rt=By2d/S,]g[EiJIH#!cqllYo]#-h&bf7iWqIWA2^[Ot2}+E]%9pZ7Jd>CFbz2coUt&cW*mJbSNa#YPt')!%IUcw3Be8XGyF!|$Ba'AdYW?+E##F.Ml2ibb#v}!2aQyK{aLv|1fnN@a{Fz^n=.D-3^%=N1H;:{[,,FP/yNKfB0HLw=j2].+vLuH=g_t9c2f?X.&W7PkmE{wvpy:XnB!ll;mwr}mIS6DuDs2B[1L<-wnsJ'V#LSisCa{)$vyu4KBx#7ACC?E0=,:g9X_usvd2aj93t^]lGIl:GCXqslj[WCw$&7X>[_i(wM09)tO56;|,MGo|SL1!C84!~P/lv{vaePQTyv3If+H4(Z'2xtwcC1Z/F|@aP7Z]D7<-it#aS}|,L!J]8]N+{ffy7W0a?l2$/Pv36bfiKmg,4#wRKXR:smxFLqMhNQFvdG=7K.!E5JDTdzl:E$)oq%!k4g[tj.>b;Y{Bm9/9-$/o^T+JYP(n!_.]P4!1%aZ&!=910#!@>&<#O*VP(9-$/Z6%}c!D14j4X*8H!!!!!a;/J#UuPC/*!!!!!!!"}
 ICON_DATA.settings_trash = {402,402,false,"QPFn@+NZj#!!:Zb;&.7)!!EI#!!!##H#!!#On:Pb$!G#11#:}ZWYZ<;,c.-O_sFxFerrtTq1?Re'69.(<_J=iF-2Fs'%j'y9URSc{92ir+[oR$!;hF$:9%]-t-,)YRO#KZCd*6wQL$k|DJ]6(->h<Ij+o+Fr,{<.9Z+,_|Y1tbObnl7dv{:[)xm&WTEVlA:8;4sA7g3_;AQ6co_4^^fMeQcGtEFj#DObcNOf$kHl<'cW[wDf2K(_Xlh5yD5C@GWwVQE|oImPgKpd?D0tfJ-.fF,fMq531Rve/([D}-s383l<'zTq;g!O^0O.IKkDE^2ifkrQHX[RGcX/?%YBJr/;jxJvG)xu%ixw5bhXkQ0:qq.:DP0)[]l/WsunT{7H0.es?iTHX;dMVoPD)1}N?.h@kt3picU**uK[K}xfjg+zfEIW=ei((iiv{k/P.34==XDQIq:6jd:|Nu4/|SF3A#Zcp+m3+h&kgKtm!!!!AU<t!.j%g<2!"}
-ICON_DATA.settings_monitor = {388,388,false,"QPFn@+NZj#!!:Zb;&.7)!!jr#!!!?#H#!!P8NJtV$!G#T0#:}ZWY!f*}7]G:psjr6F,/@9ff{9iOQ6B>)-6Y!.,<?%=iQ!hKO:z$.Pk'w8U$(%A?U-tJ;/)Rt8AeKPqUb.iIVk^l>Cx+<=vYT'p}A{CVP4aC/x&eFb$:4Rk)4=HGvRt>iR!@cDN:qax@fvMv+tI{V^>2AkyBcVe3)zJVu^R7z[6PLuMTIb@Hc#OtL'2U-s.;E:WGVxKmd,G0MY|CG:*>7ht)dyH3)s^f&9Hu;l'ynOWzTb@7-+%')C&d&i]#S2eq'y)(<{9MDq>G7hvCeLb<'a}RPZ{btDN]lpj4/GN(i.13veTK.j.?Jy>D)-Mu8w6TNHc@7T++VcGiz_Okv|6d_Q1QZzY1%b)A*Nc{ehUX9IO^>')gG@H%T%ANJ_xmuh|lilrqI8VMw/Ux~{TxLyrsc!tCB(9lRQ?!!!P8fR6:]@DOf'!!"}
 ICON_DATA.sidebar_galaxy = {12282,12282,false,"QPFn@+NZj#!!:Zb;&.7)!!$!!!G#!!H#!!#O2{9o0!,fg5#:}ZWY9qqLP=PV1|2Zf^!Cqm|-rOEa<:W1^fi8)94%B0G[^nWmlR%i<p]-eW!*$we>u#3b~G.V6[fTE)(<hg.vcJ=N?j/4!7nE!f#8>#JuPu<^FkqwsYJuB66g[r$?e_B@3_*@'_$@#1QV:k[EobGAe_B@3_*@'_$@#1QV:k[EobGAe_B@3_*@CJi)p0[$a]D}/)#q2@3a2r#dIX0t;YJd0V#qK)bH?:B3|X,]v]'{QHb%<T1[:eLqmRkCa]Sg+]Z2w3'@6sat.ErY<Z.<>sRFq=6s-/h8f%Ft_f?dd7rNyw%FJ&O!W%X(|(H)ZOp)|q@Paz!f;Ry;E'zU2L2h9Ff-]$.3_V>Nh]*#Yd4qoQOut72hJQnVH,x=Jm;&Y9@r>!0!vQGl4n*KDHBM%WJHYrCT1{Purfks92)O{!JtYHL=I#gxNGb<EmMTUuZJyWL]Z0l>.84YYl9cM1vR,?MSsD6Aq)}P2&}YYliydL%=8?TiD060NWvPbH[[^?T}BiGxEI8p*.8@GYIMp?sOkg^|aC-xc*h24Q=lwr(3fMi)7]{)J:(BngXxB{@fd,G5-cFs9I#xfs?NtP3]wSfM7;:y&#PiiI[QHhUH@NEIQr3dir7l|DpdE7,rNr@zF-0jz+-:ld|w|2{Xi+<,mYJiWyfI)6&wNe,hv+[<*L?+@iQDEtq&E:,1Hq)_y!%QKLH{k[#pa|#=e}&I-Zv=@To'~'^-[-}-n0BH;r8R!%n'x8b.99cAKvn4b,wV+jUD4vt.R#&Sk422z_2pl1a'a'jIllJ@u^Vdw0R&_HctEMW5olOt%b(dz(]-;->h(<'iz+[z973x{}MR90c(F!}-D|8)v,qN_yWN3;3wSR1cIBL2*vzE!wjo*Red;{;VEt*/9|,d,QAMg+_SGjvc~S(HAj9QQKT>UW_:O#,OPHuP!s}27&kBO:@%!G7ON#_rN*sEqQ:^BIh*3!,Y&bsT(dxX>q{GjKU5ej3FlU[sc.XD!(,C6xq7%(~/_aZs_Ir*dpSkQJkWlVW6;L;#JO@%4Xlx3Dx#fQ@;O3r|,+8?18Q(oxSw)gN20:Ckbc:{<JAVTQc7wA@!-VnhA|@C,f(tCHs-7G['a%}41({azXZKzn?|WyH]qqVA]H.$,(opgu6fjWt*83U35&A]Q]ha>7vr-C@]$+32y,s%NpPrNDVRrCid|+gAU2DV2YNDlx&FM{XAMDM1=ilh{{aMSdxh%1'->q!fD.uf>{)8{A@!=l|(!(~896wa>&0A_:h_#ccre*ce4PT-s/U?a>};N@UM{t{%QR<%!EaYtvLnm[C;U=n!RFcJ3el<-x$RDj%b[B5&e|Z#C*6Z+Kj2%@{'k7TT?<S2ollp2wA.&j@{Slv8<%txiL2,X^9h7H]#kgbMl&7:.3zX[YQX}&:l?7YTm'tRhs@E>mJca4yR8$]$*yP04lhsGR5IiFX;&>V(%UqmyrSJhtBpzM)%uHy':,HP(H&iO%$%7eB&0a9TXB9u%Zv@F?6ckcaq<9gEUm[Lq08mi).G5^gQ|/Wf$ea+mv7sl6,4}!p)TnQF8.J](hnh}L1jl=X*7LmZZx~DAPuUfI7Qb0aH[PGdHuDRBFQ(_V>7e;qM<8pzU;DjF!'U8Ww=TlDsV})+cHJk}S-d|$NK,'B(,I)hf9yJ4PCCAZ_D:yYO|2dEL)J_:V1[mEdgAR(%lXXk$0>{8d4RQRcEA(xaDqQK90wSQ{io&<^f|!Y-8Dd(xN'&qboh,?.lTw-9?/U<Bm$_o|)vL-M1JJX;WZ3eCV*PD>|X>GFM8A|{z<mG{)V3~,*4#!Q(2rlvCsD&.iOcH{zoyeh>JPw9B=JFzlr'wxZlS3:-R>L.+kSgLvF<M)-lD!Ctv/P%<7NcAXrRh;u>@]z[,^!)G-Pt/Id!TW[1dt6B%CY?GV#Z/<9rHD0<x|Xv11%[e%q>x{2AlH5BSuJpl7V)~H?.9oV<g4btcKxr*?h2U!:hK0wJ&AvQoDY(?h<@&8GT)3~'9b|(|}ufKJT4l4ZOUl0bUpg0d$?D!6IOwlhE?{M1/1t[7mwzY?sE-D!%s(ATB2t08EbuV,QI$O~CZVjh3!bHO?vJc}5gxhU5_qY&{C29tc.fnw[@_>J>sSjZ{Ft^a&PG|z83LT=?lA[=EMVTjk/jLuOx>%)g!(qM}kzh0!7y/pC<0'Fd^EHI!R3/IYANhC>3y&QJo<MqL/>35'UUniu:h0piIIp*OKEwZe?IBg6)e0Snn;;nM&9F-G.25S!VL(;^l_mm?-]>T2<F6W2VZ)U9ZdP,NeJs%QC<Q0Aa@jT;6T;I~ub,<aJJ>)!T=jjZ{v*q~u6>?ddSM!'sEp[iPc&}VN0,r2_@>JFHa,aLa?Z*)o/?TS%caV.]C'g#Hodw%3+s(?*&Ih><=Wy.??2d%dTkgtfJ}o@c1PCPvFn,1}<OOKATuK0Bk8_3_|t<w,h;kTB/]Ef'g^_o{^{s/!UV7YJEgS&q)DW|C&sl{mT35dYt0HP}sxqW$T.T>Ha4v,(*hHAt|qGos?^fWpM%B]rLLlE!%4S*zXH[2K6}!X;_1[x5s+WQ~!eGq*v7FtPF~y);Aha}74MB'TYsb,^xbN*L@V)<wxU>#17lpsAyQi,9&:S5w8eWT,fB:eZ8Q0dA,'G-28]drFJ=78{oH$}aNb{m$%MdhkyzI3bf'Z@/s6[Ih;<muX6C5_(<l|99J:K#,7%M/Wa#>X>x)?l&XU3OW3jV31%f/?t@WM<jt/d>OLXC*Wu15voEcHixM%XV9%4L5wwk3&[O#!$S3Lv57%^S1NS(+D9L}+dMhX;v(@nShK0yYhDbJ-Pi{,O&&!<(XNM!DC2BXmEf?-(.<?XT6I+2.Zqu,t^UF0(uT0CNp7s[wU8^{-:&6Z@Pj3Xt!K^>m//g1g<_bePn.zJOlTkw-Pd4La%cxXIN%Kn/M>yhLi-_P4~>9n:}RZH{AU3Iz)|43?Kj!^s.*P;JMyv#.d3t|i6t1z}@:&(4<^9kGYnmwHRw%fE@W'MZNtcB,2>QPVg*/Uey4de#e)I-wni<Qp-0_|Q=]lhamK@x(?|6S<7Q|srJ~'MxgdB&q[KBjtP:6,nEByS<3j$uS+cU+OJi.VqF!/bNwxlXqSaSQBgggycJRtLrHy>8R3lh(nGB:@6(TzPAzhS!j9&WJ{cO3<~7c)-sBv(>]-C0wV*W~V(@(1{ECqma+3pFb!~$Ct11dB6sh^qHg5o2>N?:ByOO3?f|6HY|1R%:2G{<~/c=d0GAGslZ8$37Qug[}rD1UB)i/]iKN2CO&R5Zff#AL}:QQ0?:*YNEh[39!y<Ti:U]Ma5Z?]ZxwY_DMx(n2*Cn|EYkj8[,!-5,hA>1x_r4Z^qEgIBT6/]{fFVBJ==ACBveVt71dAyes$PX[!Xd+Oc:~5%=}im73u5?rkq'H=7NEKCC>P-+8#@eG.Gx7+C[LG^Oo[luPK>Mm-xlEw-D#n@wF6.TX]^;S^T)&*3tDei?y'wIYwAMSg+]JR26s(Y%ve4&6.OU@fbhs(vS,t;Tl^51qYShgh{llxPL=fq):=<ms!}N~AU3ARWjNJ}5syCH|RT:Fu-?Kjwf{-IEGpspoVeXv}-cvT<l/Rs5yx,vfeb!$Jkr@<?'[|BFD&LYMhUF2+b6~P,M.e;$hEUL#=R$D2qS;<U<o01w()t$;+Duw)PPU*Y)n11DUSn'*Z2Zko54Wh<,gJ;W.stx:y6Axg+(3@X:]?+?y3?|3)Q>UL%bcdNDMLKB3QR0T6F'vX(k}SeUQ2jg.C/uCxl=2^zTPVYf2Q?T*un)q(~3}0k'$QOj'c4iTZX9]a&EH}butaUXOU+jjse3T#as%0Cx3OgDL4<zGo:g/<U<]?}?Lt<)50-xPfR>8&{t:wlSylkrAyNAJ^m!W>Ob7i&[9}f.GC.m'7%Oy'>>-hGWFDGOK&NhdE?dg{yH3tKI~FZ#o-Nj1pX^wZn{VWiV]]Y[O^6y'.wWkadT*S[b*!8jw=&JNBR%28+X@Ghx9.)[m7!jR^X$!EPKgamHt,d6Qac]):l5V#34fmWlV-1;TW/e,'&<4L:)HiU56xrUHb,f_:'q]6B>L?P0@i,4Ef1BO'buHCG->:cguD)tP.j$d:[t0<DCY<X5=-E}|{b00yR><Y_DeWxt$*dks<6ReUld|Su7J*~]_*h):^}.G(kzq(y(>Kbo.%AN#VTYoLO?M<<9eJ'fW1$l:&-EN,[<[cxxR0qYk!24e<d|FiQshHy8*>o{DHPbP]B_&h$2aFe+xfw<pjs(42thMl[nDM2.>NnD:Vkq8YSqfVdHx(7<6JYC4F~T>(i$r@sKQ8;U+QM=@zC}ajP0p^TS-aAc>7_MD-1aqyf%8{z+bU7537%QZq4Mvf;&26JqxISuK-H{a[]MzAe7>0.b(z8V+!8<@3.Hx>IgHbfD$>?171O.i?H;_*7r<d<uq#a}8Yd3X!S2Bnjkwq+I$eir)[)7Nse$gVqs+?yXMy0u|E!%iS,H*5z2maxddPiOu<;1=8*/HCWi07L(@Y6X%?~R^pq#LbqM7/{#'CoE5{-5z;c$&zk5PsZ/Y4#hID6/TRy!.0+@|@xhZ94e<X/!^bZ8Q}n?(V(6D!{Oavsk.]*4}FlwL[}m1d?c.be@LC.:D[t*M(W$old(UW4el)#;vH^cp<a@FbP{%#e9kg&ug5oJdT'}7Tv9kw!4YR!kn-w'~'#%l>XSs1~UN*g8~ZkJt%.1odT*XhP>p(H*l%I^Dxt%+C(#+J4Vw?VPBg?<I@0<Mmhqy[4hHHo9BX~baRCcOp6(y%i#BR-r{n'dSg)]J235';zXddA<{0%.;8^VdHNHJvP=h]$y|(Y9d&LQRs6yBLA7XYmlaQ|B2F*4?PshrsaxjL$lu%6._Pw(5}^=RUj0U{N|%ATefNG<Tcki9);{IRD<$:kfTTclE{TO0Y'GgAVHZ:f#G0ch!b,fhwG5A82(o5(Q6HygS$<DlNd,$QGPED6{W_UHODu:t5o>$O$'/(7LmHjz-bp2jrDm3Tkj[,QIAASDN{D8zC=%;gK.Ul(s53b|Qe&S@W<[0=M5v4hpjh6Ar2SQFE[PGFHu$iooCo*SQ:>/BB[%&e{hG#gk<Me0h2>N@iy3$AMLN$K-KVQDF*1W1hym{j#MWi27F_|awSe+BRS)E1+8g^.Gs7}Ufg3F]pR>ht?wpJg_/%qBzn=-h}BkPUcoLye0q|S#Eywk:&JXF#/u778C_PihUVrCJ?-:MAfGBJ.V^XCc'w0gGEhd6fFOunU=ZZ61'CEwcfD)92$_a#C/~#TVj9?.v@|X+.m!)/ex.4$(hrh(Q-'1|UKY2/YUU=%qB$RkMIz#u.3hQj#I_NLfk[M!+amupfualgHnd=0KOxD52SAPI)kqd67*KS%tYI!pO%F_?){h=*:9O2X?E,@0{'Q&6.d_13d(}aDv2b!x%Js=!{lbyX3EqIS2jdhW]K~J}r7Rt$6Z'&%DL2}tT:k5/|3,*Xjk{TX;#3n5yPd*1[P$7f]Rxr(SLg~^74/jt|b5$@_7cd:&K$QM+mG'1bAe$Z$s=@B@4NJcR$6q=<03';?DSQy5NX)Ma:'wmXz/xr{ZD:$t}J~|a<VyCEd$E7C*xYUkvTJVitTJkq?Z8WxmmPbx'4=Hn(/$zi'&$$r@0jRgC&Su_![{~yW>1N>nh3EVh]rc8HH&^ox=_Mjw<|x>~xt->_H10?,Bu)i@kU*KR+h!](!@E1YM]ROE{aSW%t4bA$gd|%CPsp,bcQ4L!Y}'=}{zUTViv].7|jK3SqANXxh4*1?}]|zaR8B|m9G+9u?*nw&n2S&?H4dSq:V:QhFtAdFBlAZ9Ir#?R.c<r)FO6HpOHu'0C:n{J(E!S)^0Y)T,vr,W{@)'Y=):/6k)22Jf2phn<u2$|hLEwF[#ER)8V0TKpD]avRJ&/S;<]7vv4XU;g(FIn%bBhxQ04Zb=aqt/U]R*]RTFkXF_/)D$*4SVy[uEF|>Dv0Q>z4u%8{:)Bs=.N4;/~$x6PI1;2gas|!OX(J6fBq2='P*<d)8'CNli&B{'UaasRx<6Ki$SLEea6PHGY4v#L,za(OsEsjbHwU*BB&oPGfu:P!x.jrw2d6wKhzwI.A|SGboRT7ChMUcn5Xv!H$tb(@dd:)pgBuZma=H[y(}l[2dw9Bf|e!UV_U|m?iC&b2b*eDpulI!C8a[f%Cfclry)DDhx(PMl{3_=Jw1d?4c*rO6sQ8P{z-bJ?%%1Ar+$Yom=jS4c4zN@'WsW7FUgo0Y)>N@i!sQnF+xCF;krS484?)ujlQzz'W)6,V%q|#T,eBg|IN/1Capt;9jf))**QZ@#'#@^fNIdUA*CP>,fx8]]J^q|^u]qL<pWzU>in!]g>jpxJM!z}I9{XS?;jBVx=n}Ni-a!E-DQG]=Z_*Ow4d*O%uW4eW~FEMO%-2O@K/H3Y7Pi[-mQ?Q%,d0N3;A':#!Ib%&5i&JS0XR5]qR3BuOTSM47!cVnvK!1c@BYznwcT}EWu$#C!7<1<^:xr-$vxK??oB%j<I*HLjr%?_2sGH3I=F>_n@XTHu2h!$@7I_:</NY;XN$g91M^cm7A|R4}edgyms!gwk?M1k6'%]?4AM8CHVNi'Na7N3RlJHbs[/mo:H*1U;cBIEG3]m?ugK-|NY<a*'[=gezkQ$8IOyPC1{U@1WiF3CxI=gN$j1(N:5d8(+grn7cn$8{@&Z/QJ*DYd']46R#Ki:[a<3XJ<6I.gu>Wo-O(^X8id6>WuTXE3?Prk6ELs?ncG<]Zx/c8)<-;-9av7l_aFPy-p3hU*R#ltJ)sl|&j}I$X!8Nd5?Lz>pP48zJ9)8iit#J.eFq&|:69,;1_MA97)r8Sa]=M,XEwvL>^iRH^(HxNzWew.,!^VZPZ&NaX.?-~&nqe_@_>x72GQ|E=LI7VY]@45pwE+;11f_Bu!6.O1&XiT$Y_s1$pgk_CvVGA=Pd1[-/+-**kyJU'=@6N_9YS=hapnKJ2h52I!cWEhot-J:X,cZ#6}qDL%i'7fuM'WDNb]LB8sJCTu>d+YaUL+/;pIARmz=Z0Y.X{L?P'L]K;VpD_6Dbx|pV6Iax,xmhX*|dilQh|k9h7@<'(JWp=)5fh!'7q^#+z64@|XFo'AY(x[>NZkr,)^%?S#3,w1{bcP|!RbyNgj9vh=U-$}>B(:v68ix^:)53a_^R.{4/r3E3K0!*1@6B7SGCa]p=]8KpYta0>aZy(-pgH)gS?F){=^T6nGU<Ab8{9O*5wR<98E5&4LjL2k@tFbwSS}1i'e?%i]:VpfLJ[+/;Xm|k8)g[LSbU5W]7n$DQ'UF-7sgW$[Q9b<n%08k&_:cg/l?%_ssOI$SiCts$}P?)l}/_q&FZoIE=zP($Aq(&@^S2N/'3W1.DN<[YttOdlzFkH#YQGRjhH,@]n#M)]=6:?SZ*&=X_!zho>8j^Xh_VUM&s%A]KKMy3e*T3Pb>3r##AJL:)[T|&-)wA_8fifgptfrv^^k8+eL?BveQ7lc['yIj<^gwaiXb%WKzc1x]SpglDG{k3i=o]RAc(c'qlIbE-An1g+$XFRL'hj)A'b#}YPVg2dd:)Hkw'P-oa]o.(8WK)F6_8Wb0!z4J8*u?;fu8$yx&J=CA{#8Fi@.uW3torPJeuepi(Z:kSEQ;<-vh]~)Wx^6)!3F_y7P&4?z0py+ZB@<lW(0GBE=N$iUg<j)m7a9Jm(KX9pF1/AR3Vwu-V-0k]BGE;Ul{'fg-DhmJcr1]B3il_#OVEzXJ3AkOs*?+m55[teFVg!iS&Q%U<pIC{Vg2[GXXFpOhxG3Yq!urc9X1m-c(]Pv}q7b){OeF7~g04.z@?)*ulT=3z]'&(k=Hsc.3F_KK,-_aU7li%8rT00julSQp,^mL&i/E?>)m1t?}q21'(v7n*(HfT7t54@SA|E,7_nxpw.#QrHv$C@(#VxLj|I=sUOm<QWF9)eIg[*f5cy!PP2Pk!4@[5R{Qg1fo90Gip]7)X_!^[u[&lY$;ev$-4MB5Q-'ZVd4DXb+2Put=nnWqN<L%9^xj#FVB^!e&WL)]4[[V8g2w,mWK!b$/MXW]K~tL#U2,;gxMxpPlTg]?d+;a|aApH@|TwQNdTW[2p-fG]tK3s0-F0TKt%LW//F[gMZTCBy'+lP+/sVTu/K0<4^!/P<ua[>7G#o%K>?Ke(Gr_df0l-)|(#|OUD&po;^n=9~4P9c7##Tt{EQ+YM]R8ks!llIokifb'qpNoj~corUo@#;;'EKkR<C=AxnL)zA9<n,:|8!k44=hMawU7m_Ji[&}DFTR*%.F6+Ou_Jn2P$F3BlsQGN5gJ?!TMpy}9BAb0Ay.!2b_n$FGmJ,#0)EV6nXHTH'E-(s/>XF>?gfL4=[D85BREMrCO&H1[Zeq/.xrO?,K)l+aHL]W?}I69)4;q=h}kgT=(*|3gP;-]:$ctSmMj$C%aaJ>jT@{WCXmPBG@fm1#ia'NQls[0wA@!/'<ihKW>B.0)$kh;&OYL#E#gp]WImzT_Koxt>WwP3!jFdOJprhi_eIJ{Ft(<}c('m|g9U(</}.YlBzETx2E~DxhBBk^E7(Hke|U=<cUMkSw}Nu!6*z!S0JmNw{a14!iMDWY_y!j27$Dp$20y,[f_9'H;uzz?82ip>AS,bsul3:l/Lq._zCOz;<sCYF'22wnt>l3b/(RnZEf82h=rtql~,Bnv|/B@(>0cU12DQ3n8Ku(eObm$D;euyF>GcJkt:lT,o+l&|+x$?AQkHKSWo_bnY@VeExr1$ylsF;7[hgs~m4BR([AU%}%v6s5jCJMqeGwU:.H!T/eHLB)24LkE2?:wx2XsUa*5IDTk3qH'hDC.4heNNhiVk9v$s)?bfJ&W-g{@L.'o/0?kQoE>]/G1<3{hv*?z$d/b'E_KDN6%]?!|j%v+S{mP>k#@!bt9mIHBTlco%zXl*4ugi%?SC.8fC.jhC,Ya>8HN4?SKWLe=VC[[*8'RX4Pd,z%/hf7G*8Sj/t^73S*;/u^XC!h#?Y)|O)V&e+2pUOKS0mA?D{]'.)k>1s]>>-^E.h}(#R'IJ+DIs/$ShLjkw{z/v/5pX0?UKTI4nP=LlN(jH{Wq2e]w+:c5TVEL,i&im(44pY1WUTUyX|GngB;OK%D#!)hIG=WBB7/)WXiaX[yYd-n~BV*Bgz<K?'cRF;GLigZ2yL$}7;[gd#<k!#!7P_UTxa?wz_M]REuOpJ!a0>O5Az&Q0=<>bedSP>&wcXj2Yvg+]@0q-)H;'6L(w(u6!Pyo}g;0m@7V46!!0Vah,jqW!b;$zN>W7>3sdjr*?e+.G>e<%VgGI%kVppEq#c=s{8]/m:f8*[>4l7R|!+;|4Q5o,1@$O!eM<A?$RwFcuc{;67q+)>N@i|DJntFqP/V,udV=m3D'#lWor+cGJa$BBmaw5m_Umwg%Iz>x{7dE0-Q|=V]$!zh0_{52VHp~s)?ZNX@!Z7u;qm$|lK:]DsaO$(4Q5/Tfg|1-OSti]Js%Sp'3AzSS^]*Z,@i&#gM974{R01S%$A;9K2%VgAF2dE0,$R5VOR8Y21-s-*kssdcrzSbQS?2_Td|=_tE@;r%*!^kcvFLoZfg^j]=T=]v)&?8[rG50s(DFI@Lz+4H>-yx%xPnD3#hfJX,IILI[@}dtfV*Lx7Fu#A%d&GPddcDOcO2?:632w?wtPI&gk2E@+ml6KAY;X8A!YT{d0_(wL++L!p]fd]?Q0nBQY~CP0}U(k%mCCMIt=[601<bU1W2Six1cZbf.>^^fxQ0'.WOOq-fKOTLJ&%?|B#uF;:msWo@ap)-UV6,rSF:A+wY,!sN3Q0i.MRZiRAspi1f](V{&47*Th|!t,B[K>AeZ:=Th|6'ol}bBo-+k)'0@?IK8;>]540)4lCGi6R9uUw^ua#}o{TqOKTq@zw5b-KtI>1Vb$E>wiY]I5;0C?Repf'&8{!Jhl%;5rzv)n/]pFdHW/;lr#HV|MqXCStn~sV0V,7Uw66Y7Ga:w/N^F:4:NSE/u)vBReEDcH?:Ryv*{<qj/*Q!_i[<I./p{UtmS(]0S#U0,t^W-6_V?+MGQW6iH!^4v-+'edYcU^Ky,b|FQ{(K?3I$0!YZUD}o^wmyyG;@?_!-faL[As2CB8Rc{MS:yWB&-EuV}3[{;&%vKy+C?:<cDf7w%A1H@URkP4'.:]mziGqP;T}8MpoOG)_0m>lTXMW*jHEk{@*Vln;(A5LoCpJg+<+*F+1-Gc!pl&+6)6}!o-A|08,GdFJ0G)!'ZIKd+,gdiKD0W-W$]|:lDzNdSGoau;4qt44hNl[DdRYf,%*rr_ml2,T3yh]/iUP[S(^#*)n+TO;L3B%7082S+j*/n*d/.Gj^O$:Dx/TKD/<{&9gxEOq@sA-s(?y/?8ibpQS@GO@Gz}phZ_E+hpawnw^)W93fqfx4hU13DBwtp4$HJGzmBi%=txcbD'OyJ<M5uI,32M%S%}_R|%xVIQ]m%f5MlglVVxjGY5l>=;!0Fsox{0F*9bOxP.7F1['y38)nUvX}*wM=b}v,ft=-8$#XWhv:{Xs3($5bu4U0p:@3j_Gx;pY:EbHySM(bTdo!R=z5X>Tg2b,fH]C?)%$J<EAuaf]EI|XC2._H.9y]Qp,YK}[YJC*Z0f4n}MJ<N<z%f*?0M&UH4Vl^:)cV-&sEcNa_~h1]3'I1@e87i@JPHq1n81Ous)BWVs6J]*~LlqDfe+GlgI86Vq],'Iy#F:0pO*$UH_>8^HPPKOP=1<>uD{I5g#!E<lyiM740F0dA3q=O/Dcrl,pPA%/F*Z7o?K26aXKt#J+X?a[@_y>x$yD0n.HU-lghUD#eJB>aZo-G?/iU/FoPGcw(Lz,c_{UErxk!O/?B9K.+!yQ0wemWSi@LhYh[3/F|.A!b,07@NW(<O#lIL?MH487IY(_PVEBA=|/MraJRI-A(pT<hrV-.Yvir@Mk?D}={#K#Au<}%g^Y#4B/?Gcx,0_u?a.~pn;K2c(D!&XoQ~$!%EdkN1Dp,-D3ED%m'c(F/Xta0K8&[h!O?_8l5hJ+%w_xadgDJN<HF32vr7Feim1=[/B[-CMIT!%c(x84'*3Qj!/=3}lB9*WhAc,F;L%l;BN9Th}a8K#,fJ6w./[^,9,rb@Z<t>rqB>x8E]<-w(M5$A2j</sHV,H)VDHhS-wP_6]KG.P;}Xh'IRyE4^YXoPY9(C3I#J$aT|E0]PjAZViE^|.bXc${K_<;jHx*WOc-h1]I5/gd|!r(g-/kqYIS0^+&kRNXp[M0xayE_Q0K_XXEaqf/SPKzbQQt)]'},3(.^m>hac,]I-T~87]SP[0'^DgT7H(vYA.>Z(v:zL5D.'p0$g<YYAk4cdv98R)B4a_E>#a@]XF46PP+6k</Pvw:;+J)A)]:!h(n(x3+[''.arzHU%u4&+v(rjh4#nlUs~)|4)SsRj9w.squ.3|!Q_DYE[)fUcgC!$)(*xJX)I+i2QnMg#yS0,.f-4#d{M!L(x8p!+jkDC<t=z?wfK1a:$Lw9G|l%v5daul*?KsOab|@S>+jf'&j^tzW3h_q5h%K7n>9OTLUSk,Cqb_Rwms%?[;?Up%@v.TrFx-f1^-=pI7M]v_axU]@tRFsH'6Z%80Qj6>Vg-trp6/#?/p1+.zIhUO^)A,;Tir%;mp6|&{+PStMxsmrmum[p8kZ($EN%]0(OW%HeX]KFYWSKEagfxRnaIFu6u)UHq;f4Li>b#4m8?Ej##?q?tx|ozuQwGL;WqIrQ2u*T&aA;LNS]*1]oK'&Qh<0_?95q=nfN74]3YWU+K7;BR}2V&Bm,msrK}@O=!Ml4)-pu*C^,g)wx/'sj30|h5ye5be1@EHv)!c7m:7~o6n9^RWXwurq[maw5cM#!L>&$m8Q3,@yR1QrG^nHPVgzEs[gR*<C6{'x*l'LUK=T[~4u(Qp;yUX~9;VsKwR#OVE(^L)wk[laFS142HiF0n'=3D^52Ddafhcrn}B-?9(^xR0!Pi.COZcVbwQfU?@$LoQ71CNuVo$Z*cW%]u/e&FUTxi+F^HP=3QP~$WI|rkq(r[o9PVQD(.2I+$oQ1Q^%?i'yPC?F8~'s%4W?c/%@].<>s3cvoIM_RHhx^n:V!^VCw?#-<s3iPb.AG,O~$n'c(Xql=:T$R+mc.d!,0S(+i><9'piUDKnonfjco:R_MgPQB<H}cgM?l;{I't5Fie2{^7V/=!Zw+m7{>6T+ErzDsNo25WZP(B]xW&#q#w'p2xO4>nK4zY-rqs3O%2OUl!E,vrq!zYY:]y=XV42/R$w_,dGyhH9W'$%KJ]Islv@.$/%!zbxKce(CWP_/aZ&f<773Qa,(gXtBAx!(k4RC-#<q5oC,edq!F4]j$k7$oA-gqtV9x-{:NW-2O}jZE*p=&)qI2h_y%$<n+QR:>2B6s<uLTW&=9_eI|3OV;~)$,ch<Q[Jey55o]OzNQ}/o%vN3jK=!Bw-UMe2-1^>xhu:m15ZTJ&6*,zSts=]|>_wFi)lTkCtwIVpoJ6,<e5><sYf~BT?%'Vx&w4D*yU{E(h2v;/#4Ycj)hUh#?AQNs,4'=A'$L/Fo<(4epp_rUQ?W-!WpiDnjS6G>$;RdEFO73x/8O4_d:^hS<p[ID(*^fW<{V;<Q0)O;tQpWLr?yMI#k7fAg4c2yWM!JXHkwrQ<#Zm'0Ym-k1zcihgyL*_K??z:(SR072P+2j1Qd(Q!iXGV?GuPKL/IH1f#+[OPDV}w0?3@Htuo{X/C^*mQmbj%'%^*wl2o}PM9&J!PDFR*<aWa6xNl|k0J3{WLSB~&j65d=nPw]b^TJ{lV'12!IOmt[uSQxYqUFK&}$MsJn/ENSlAHVNeCh!umC;h+1D6JkF.=<kIe8jYh/D/dv,5K>]Gx}5vWK#(u$*,Y1uZ^wn^D|z'h%T'xqa&$|[a*qw1gn$5J(G=?M}mu/=.|K=#vqB.uA0?^O_LD~4qv/;D1B{D2<(CU<CN!I4fk%3!.>N1WB2MY@0o6r%H0-G]I9pA-0FD2z)UF:Cu>;8U<#b&<y/|RB0oA;QuGQ]O$H';1D};Gh5Ht8=ImsTe<a%?R/]d;|my-oZYIONmKX!Np)cSmc}?]oR#3bxP024g2~uiO&5'&2}e*|D**7XUjyv;St580}T<^eTWlm8'Ek=Rz3whw_G6EJR]Sy1tx5v0[y8O!)t}a3i/F!j>TcNE3V)2Gf)an=9#u+sa+RM+KO9OwOu-^a./@JiQv;tsb)it_i4<w/@Uglb?<='kdK'L{>OSO1Dkt%7UskD34tO/B@BIaj:nv,,sWl1KL<jbU8JG_FLqD}W!F,oUD5R/F4uM#}}n,q*>;NV_D}WT1/srtMJ(^dK-P*tLD;BNh*XGvz$Ok=F}5KKx9Bgy[P7wu)Ye}tYR&F02?9CNq?gFn}|xtvqQ6Q'wDCxC5|@@Ny|k{6hvfDFs#[k^OiWm4v6,6?|E7Tl<M!vmmT9%}MBugHQ5VylHuM3k_=70[k3EXA|>hnlXMIONIZE<@1]#y|h@n5+pP<jd>Xm|<08p$sl}.5/0'?)#pqr+DZpD%W2LxUa|$vMM)VJ__/%+;wx'447wV#:k*g]FM{R!R6L.wf&uB%v^iE&uQ9l>t|qL)2bE&<A(j&44If;[#S_GPDL(=6gA|swF-pLj@n:~6WZ:-:5'U+cGzl;X,bVXi{l?t~c>9hUi#=A&G<.y$Z|8w*]7Kz+{)5V6,o98T(fRu]<[VW9LnQ1?qI}t-gqrY1w9SuT,k<ua3qyn!dT64ZoVBe+h+nbp_a;+m,H%]AMiQREWWP]g2K[n[S:{ko9_*(#itRniL_mEpDC&?AQ!E7yqzPsd4]R-j9D9n)A4HohT8!d7PM{mkcU?x/hh2<U-[wW)fS2omvJOf{Hl.$)iX-hJW'O@h=-z4YVL73iN__@zYa4fJD8?]rj'<GD@.OF<@_>@a9W79mC&77CAhGy?eZBQ=*P98)O];VmKc#*]w3*VT'^%6)YUlH5k@C7o3:gB3Zb:{P<l%S'Ntr$BdYD-<AvgwcZ&:(uIQMIPP7W*Yk%rA&XGt|3.72M)>FFi+,(6iJ<7eQ3xkp|jtI+m<8D86~zD(Or#cMM#Pc|aM_-BM8#ZLlrm:y?~]3@~{S:II+u'<}28},@T7=P1D6ERZVWNDL4h[kP;gnDyJJaREPu3_v$6{{Xq^w7@GP-O5:)ojzC!$A^V]hEPJ>Ti3]s|8N!+Th)##WHf|Zk?>XmUBhx=,Hp?KJpD;kT3O)lr$6;/?=d.3cc6L*%x@:<RbWj:<18e;Ou;JFx^+Gl|i.<$?]R13x<WXz@,0.:Tok#%A_|+tPnM(KjB:$>bRN6dsxr7yc#Lg[y|pE<0'a:ZhAzNW@NiBqvYOQXG@T'8<B@S:(T2_?H?oJ=Zx3TslJUA)0aAo1<CZW4ONK+9Gq^lqi.Ucnp:gK'2Z}R;MBnyf/%dVW$GlBsmb%[x2,5oOgU%Ft{h|Bc*34lqRnX5Swx6$aD@La_AlET.&Xv,y(Yoy%so(}T7]r3BFp_CyJK<TPz<}(KK9[#76QSXnb0PlLxm5NcXDE}+UPJ~n6h1n+sHxo[&LDuN]2K4g[1Y{Qq6QwYe8QRA,O%jFQVTc@|5Bj<ImKhZ?/1oy!Be.#{SE,6!KcL|Iat%/l![k5[j5b|tk#nqOU8/[}aRP@TJp:ZcTDX9uq;SC@6m|K1bNsaII0'k1%WUu^IsL#Hz>O|SRe-w[z+x7qJ@?X-a.mJ8!aXngmZ{JN?}ug@_|ikJO6KuZB+4ZMlorU3U_#ne#vlUZ!]C/y(+v*Th_#}b4JE[b0}dEIxq2W[jDn.NWO+NI]+xa&/C+j,JyU$,VolOyfLP1GtKQ}.!z''}9y;|J0vIIV!Rm0,anZ$pTr_!O($;1HkB]nU7kXd3w5Se<U,*>VPmp'9l.TQ6i@sMbe;z)6|s.rFHIZ_v6Y+ymcC~g-y:LGqI}#'L7UB/$x@{{J@{rEmF/YHrFwL_>MEx@LV@u(y>{l_F!gGcJWS|W|V{ohV{=7;B6^S+j}taml;h4$Qt9a*'76*^|OG{>5TXZ.+K=[@@1IzZN%#=lGDI?xlm={6aVWG.(HU;ZrUwn5}2^Waqbok<Tu/cYl_AySJ#bW9ybd,edm6T/3]Mav=SqpnA^aue_B@3_*@'_$@#1QV:k[EobGAe_B@3_*@'_$@#1QV:k[EobGAe_B@3_*@'_$@#1QV:k[EobGAe_B@3_*@'_$@#1/]2|GPIvt6ZN#LW)!!!!x>&Y:te-A%$!!!"}
 ICON_DATA.transition_waves = {16759,16759,false,"QPFn@+NZj#!!:Zb;&.7)!!)O+!n$+'H#!!P8CDEc)!G#~/#:}ZWY9qBex_kvs)x_Ge_}tq+$7Y2+gM3HMdqF=M=z&GWsI%-ArkG[&YA!!!Qg_ISW!!!!E/!!#OA%!!9-p!!!n$5!]T;p3s-Z6YSW!!|*kjBDu/E/!!S&^1o$5!MIlJY8a#XbKr|%,ULj:h&!0QZM}LfB?s#%5!{QIqLrjiM_1;^#j<Vhk{DVfsk%i,U('37&%u-tKzfm)<-:^#j<|Z38mJqo0lpe[vQ!<0R6QfOlC?08VA}v.4qah,Y(v:IEp6E)t,sB8*toc}d;w?Vnj<(<W34@ged6I_rwD7OVpV#/c(U(+'*mxW{xdm6sVyjn,Uw8Cho^=-+CR9}ehl9e<R=%*('UG!exhTfB-ZwLk|}^3;]#{$SjWIr%&{8)L+Tbi2+|L}P87hKeFBc6&ZhDZ;Z=ylVU-Nu,zz]bZFVWpVnv<}K|?S-?*YL7*C4tC8ajY1<GE/=/m-.}3MvFBS8V1YGCLq]?DWc{Vta!p%lu$RkMUb?^%nI[}Sw(t@1*JBPuN[o!V>nn@xot-Hv8U|8pm(JHnqw46c?A8&SW3k2+jh)L~O(zuxuhi2CvaLIG1d|^]bpJ/DUOMmENfOd1y:*mM>opVq[*9<H<;?5n$GD$]4AW>uHaoV0%Qrv{[*kphaxuRjAmBhv(m8P8-wql6lftfzyd~VQt4x3U6g^1MfSWpVaSclaf{ln>!Pv(6NRM#}db!VzQ2dF]Sj~$LD4@C;M]&_u8,B^_/4>X4/5/R.c(^(IbmfXBoRnjra>%ywt{<Nm4!r*[!6O<J*'3C2x)UV$1!{UGA<SU/.S.BeP6W]0D_16YTWXau,xeRa9[eC9|4.1F^S<*E<tLir_VpVswj<(mrUh'kR=^no)}'lE1LUbytojmA.IN>AP_UW{nc4uQu,7Hws5Br.:1Vo<Vcc[AhCU(Y(>]MAujVv9MWjbtz})+^pT/?<m<-t>U2s4*N03md{A?j5XMZ/L3:;2^6eLcExY1OzNiE!UQE/=/.Z9f!&!#%|eX_2LtpX{C|0_1utlkcCEEAU+u7]vQBz3jU]uW2/S{LM?A5a/DfBc;P>.@1k<r7,kb:TG1ft(U2s4*UmTm=M;0x#obS3sD@Emc6p>uT4<8_1Y@(3dME4]?%fp^W7?J)Z{(Y(s/c(^(gbZY25H<w@7@mI'BNV1_;|2-^(Y('3WF=W~0,EAkpnQJ.X0q8'Y(ycMA1*M!gbz^'{uM:Y*8Twouuo//39_Pq<!ljMZw{r2jWZBoiJe0&J+L@<xQmZ&u=r/}]bGqEhbLUtVk^@V/Z[_Llk*?[)!aQ.a=kVL}]8!lp89tpYgjzN%bx?e=#(M9Ak~jG?2bpV2BUWRH?7#mXZhp|09.!A2S&Gx^dx!a$8_b$05/XvF]/]j#!Z3TJ0m@j]3;.8>1MJ9k:k!}lypVT9_PN?8Hw:oCKDYGbEXUHp%tN]N]t7-mRagt(UG!5n:$.{yP!ria4d9ki42]U%gJ;K{}_b$0lmWI%&2}mSN1w3ITWf@FAuv($y[<Ake=!58]%B_b]bFBFh{k,>FKD|My.o''%uF@Z@c3aEn?Kd;E:EY8y[kN-}6;7y{c}?Qe*%.*qb6@d^'xnVf$Y('3(390lAu.aEKtEf2S=%SW'<%m?!<yo?u_9a$zq/wNt/ZURcGqNhKe4X]Xafj^4dZ@6H69<J/j[QyRk!SWSWkU9aJ(qbsI8?4x(*AtCj5O}WA6fg&^BodJ3;(?*S%[)_nY}N*;GE~VHPN9_U3xC_nUfCRcw.//Z@Z]062]k]xA@_=OMAM{2HdaHAb_Lut(Z.JBn?dIz}bMj]rhFPrhew6DxHb<dfJak;>rha%@Vsgi!OToSzWnj)'3O<IETM6MCE^R_fPV@/aEq?#JCTDPrh^'PJj<lcR!PFS0^7OVp=QzQSxW!]b99Z?Ht1QR=%SWA|=w>R'pEC_wOZ5@VsgiHU6|'=ft0^T1,Dbl{n*,pl+{+o~)4s,kKh2U7|.<g@P;p#JKID;R1!{btP+dq@a(Dw/VU[ZzxdzxX5*{zvGz/}]b=-#u>[5@mg/Ku$#mJ'R&<H'o/H&^9M8iLSf7A2H<cGY8h_,&%z*mPaDGH]kI(/[@,2{Gi/ZUG{['y%k<S-gF&L{0iZMn;8btZT}5Pk>mr7oQ,35JK*Z$gb:F0i.PmIJkqDOUM0L'OKlkMi}<Ax=u.DXoIk6r=[jp]]^UQ&Z967JbfM:R1!F2}mebXUAAjJKXGAnIbG$+b[[@?w|]Bfi$mxQ8N%&?GTvy}Rs[P:xA-/>1cNYN>A5S9>(0(3K@7-_<p@p.zs#J.^moPBEDNA{>x,1ETWZww'O&<uiI!qzBrpg.5qrB%>Ak8q(}zkZ(*JF]Z1qjuNrerwGU9q7mC_,dNBvWxBPo%}#~&u5/rc'O'QjK2C#gDm/gR;BpXvFXP_5j@735ZaT1s<#O/)KkI}LoHXDvFbXU{q5mg02]n6LuY%snr7Eo4!G)9?J}#8x_m*Js^!DQslOZiAKB-,@yvMNAo!~PfLnuTd&>vSR/9>(/]d?@[@?gsn5h{1/>MhDrJWS{~J)mN-DG.V^@7RaLrvT}PE(maNi_G!i/#uufskD<o=To3K7AkfOVJ12]@Ie(MAo!yOMAdPjvsImd,HFUJp5va{Dvm#H19a:p9b4Y%(>aT!B:nnlsWI#BoRkYFp|?kj2k7R_V6uri9{~E>%-1F]m)_#QnH|=@H=G2O2pcGz{<OBDW3e*.8!,Dz3Mb!v.Z<.Ao5cQo7-HS%Gv;n,<cEo4!J(PJGb/It|{]We>ziGW]5W_%p@KB>I}c&.Vj4!4*FH6WW:Ew-2$LwHGaj*AJ/jmAO<kaG!)AC7DI[der7BVa-5deAHd0c7z=FGOVp=KK?BXkykZ([ikk/vEa5:*fZNlH1cz]Y?hSjamS_V~1aj(cr|~E>%15uEVsO]$b/*XwIUf7Fa{?jtXt$|bEr?yY&3O<z@+38?HAFbpSL0[>}wvNdLlb7*By$=hG|E>%+'j<aVl$P?jRK}6A6}Pnq^2x>1VK)w.:N!k^uEJd?<1:^coYVb$@,F!bzdfVZC#zYVOujkZ(@HlkY;E@]B7P7a-TVbw?NX>1[Nv-vNi_G!A1iib-hGmEjolBKL!v0V'gPeb6bt&+f=}Ni_G!H_|*LExp@FXNXdo2@m=8/z|?Gg_V[f*70iOr/t%!X0z3[s3CVEs0'NnU|cOD,EAk9deoT(}TU16&VWD2X's|t3*HJG&7IpU.2c0e;Mzs{14{mD6J~#-QkkpRrc)OU!rm;EjlrA;><fn|<<!b}F.zqipMXG}/x7$!m(tDP!T{35V'5dUj6ZYfNVO@@<1ZzGJgH=k)iCLhkA-=/-FHhT+6A|Bn}j[VxvA?xP'@Iv.prE~VWu=hNBckY&eUYiuYRW(XBepog#Jn7b]>p3v(ByvM.UU15/Ge,3}b3/Q/E5:+wsK}L?E_)G5NO?%Jcv[m|tz'pa9:GE~VddTPDyA}EQH@t@czmpf]5;EJT{#}Kbzd^y}QfC.@9!SCnnE2N5&DL{<?QTp}/tav>1IlUNgW_N=n^!7'uEG:iDzP2.a6r+zGPV~e0eGoJvLo[URfS81*PJBTIXsYXF[HdF}RRHJX/K:O3KZ@X|-uz'V'H<z@.3+LO6IRLaFeD*QarPt,rIvG6UNnRSEkliG@x,.@9!i-z3ge]Xlj0Z!58dI2lK72N?L^>CAk+40inkZ(D]lkw/&BpLHv0OXX;:'gt.<e-W<e)WNvx,MRb{$urcIkk!'SUW|0V'>}yAJb0:7_[E+j),v-R4Q,220Dv.$FVS=L!1[^;fyoub{L%dRsQe%xO<*z0!CfY^gB}MOoV[ACTkz]cGv^|__VHCu*v-w}*mYO_bT8A*Kk8FnN$D('sdKQ~d17Fasi-^o,#kQBIzVMF@x,cG,O(A~<C2|3v@8hif./T^dIgv@9)e}C81bteb#eZ.fk{10m}PIz1]ZX.=D@![~%onKtoZQ23R?M~]7qpG~Nw@5/$ilr^'tDT;elfUf/3UPH!L/<NVx(ByvMadq7Eo4!8U}Wft~u:UTa<:wi7wuwYOgK[(uuYm?,<|~kZ(Yo,3i]$ugohnl|,NUn_{$bhf(GAHgT!eE?!iOAo!H$uERn+o_m(M0:L+H7[>5p3A@(z[<M~F{}IY{}zE>%x6VW^WI]AQ0A13NMF2Ayd#I+Q<i3=nPAo!,DQ7KpXZaV^p+KR?~r7n(&ym!7NF9'E,@AOAo!Rhvt[c7p:FK4s1~A3gKf?BWf,_^GHkw>LYP+r614O<CqDhnHtbUqECmufAKEU@=@@B^AC,~(KgR+6OxAlrF(BTVbLFNA3P$|*s^o6F{Po8r_{,y_[BJfOD5h{1FIu$J3)hqiC3kNOSS&FJKNBvp}.AC<a,Xyyh9a^5mD~Vdd'Q7pn|V2~tKip}VHLaxlPfn|;a,8pE[Tc=xqIv.pSv;|Wb~1FI%&j{j3G8$4AJN,Et~J/N,@1pdr[.Ur[#[f-6vxvf%B!<:bddqPZUuW*-vBX!&Hda,88N!{7V}kG(>1'*mxg$mxRgb/#ua-8ct1Dayo7$KAUo2d)W^agR#W9a6B/igN#~Al{1$O7eK-T5rkFlLy8pxWEm+82.H2?A0i9adxPw$81igN;R1!'3VaN]*G3J'a&7Pa1G+f6@.Akz&w6BqjFnyA$!'32mss0{ox[b{zun_?a{y{qe;xiY]_UoDyBA{GV(63O<9-b,(dmm84Lc7/j>9M>!&8Nn:a*Z}6T3EbV.7_(wvb[S+!HPcP#Wr;YKz}EHoktcFgK+aBqB|,erW.~W;]o_6b/i)!>efLN:7RO4CXd_2)*^plJkE@$n{ypcrhCMl1yH%fjSY8dM#O7eIg&UQy8VEzP!#-m::[y7rSQpURiyKg0k8Vf$n$a$Z{[RQA@6tV3P+>1K_L;K~t#8<tH{CWA2Ui-Vf$n$3(vt4igfj2<LSG7Qsnx'No$wrne,#l2n)qQaUu)vDIvA~NaHp!H<9-owSWFWBT'4qn21Evk-&GUKPYC]_wTk1?-p2B:TG{!!z38hzf$XcZ}W#u)7&}mp%8=t^*eJ2M+?x,9-h:VWoVrl?{Tw&hvv0/.D}Tf4?Myp|enHZbID(;|nRKc1;R1!'370cY,U.C+l7;Efwt.vLtw^TYymKYZ.C]X{PJDyCj4!oAuEB@6?1+KzpOfq}BHN1W<qc.rF5z+4oN+?,AP8JPU4%4MKkS23|6GMq6]7fpmxjSq!QL@yPipWH<Ey0!AEKJRF+-}b]6TuiA!=-z-H%l/?/oVV;R&uft=.o!Jllk&arE+E1kIn@Eg[q|RVN9lu%obG9l?|:R6C67s}7Ze{=vt%c5-36?Apn}yMU<@*8?N0@CU>sXySIt>24M[88gq7N8_1bU58^1#!z/P]>38c:o*oOa(+2k.j/<9lbGIicv2i=FIu_Vw[KD#!E([9)uV)gyeW^0GzgtTm;1$rfy|<;R&u5/67$!+/z3tI]h!S.Y82qeMXArVLhLO]I)<g=<{>x,P8kPfWUEsp?8s@PaHQ6cX/{U90Ed!;em$L!aht?jiA$!11P]PlSeG-,+/dw<sn*Ta/aGsvU0d7ojiA$!G/tVaiow+{D|~3D'W6In4L|0{=kzgEm+#I=E#J0;^1#!!(rl?loih_E6^zYSP:ZbSw0AxGqOa@_1hs3!k^SWO<n-by|p&J%ts@Ct<2>Go]2<;fDo{vo&k,WLJvw,%W!!r8z3^b3CWNgAiEH_Z14RalDJ_j3wM<#OPPfyUE=*}beezczV{<Rb.o#8Br7m}6Pk5.J}|yK':ZUPN{qFI/yEm.cG6oAKP6P1>%vydGHmk15h)O(!OCC735fY6H9Q!V8HJz$*fip]7xrV+w9B(}0UG!XbvtnGS+V;LM;V1<haJa9G1.[VrDiZ7x^am7;c@D_1#!q)Hd0FdV}deW)?Op@6OvWJLA:dY=;0B+mb4&84D+%KT1:ZYPN{FSOhFL@i7wP^@CFK*oVQ6.o!/+VWCRz*;Ufa4HX[[z<=B/rS5o!?jSQ4JC!Zx%DP=%.>.3#,Ny'yjqfn21e2;}q2aEFcN<DifNvVjqfBPk}=bx0!K7KJ/aN%.G}EIWv[&zreK^^tKr2@:=fMsbRfxG3TyWS15/:ZIP}d3WkXxE-Khj:F_-Qv<zt1+9mJ3-^CVl4!#qvtaVxc&X(%q4gB}A{f9WRMMri#Wd>;vV;w4A:(#Ox%iL}EZ.tV*6[(]mlX[f11*Ge4:=iZaz{lO@u&<E+!A%z3h*zI~te^FQ.0,IU<UaHz%+lc%&YA'-)lJkhK.%5/QgrPtM!c,()/Jzv1(?SvufY)pcyV:86fj}JWJCw|naSF8+=,iCJh=U~*;U]SMAS{<J~ZwVn@^6;_,|OeJ%pfOr]K)d2*QgzP6c%E0-B?;(:n#;l;K@8Y#Vy4Tc-:+}JG;|G8_1_1#!?2nHq@Sl/T[N&lt:[q$g(_P8|IKcHJkuCm6+'Rjy3n/}erSFm2H<#O.%6qu{@et*iLtVA,dvr4-2LeSeWGoPh0mvVi+Sk|%}hyhA4!iCIhG7%uDV6cOF82uE+E0<|s(ok?7:=p1;UcUwycSS|Yy@kY$7j)Y(iCRh=5zt?k-wS3K,suT-F]u&.a$%{V~tmb3WcOob]b&!h_fLC+vi9X2=CoZDEo*sq/5;TNb<SVOF9Zr}PS<u!Q^b&!|6KJl;m1[px/UX+=zpQW8d|0J{=yC2h/|7uT}Fm!P8,)BT|k8G/v?|JweWs@_Gu^MG2fdz+HTFLApmZ9+x_cy#lJ:DO=_qI|zh}I3t$l9opD<2qE)i7pwi=ClM0lCyoN(t1^R1:ZT%M|~tN8cx=WyW5w<<pV+kEE_EyD2d@BYf^Kd;y:B7QS58^L1!X@*3}]b,A2M|Mt%:?VyJ+B@9AmVMbdTMIW'{!!}1Ly1krLtbE<;rO[#unmcv,Z(*v3Bk.Z0q#4G<QgC.iiM}Ea0((B)kQk(XTBbk~l0?CYiy+mo+D7&AH<P81*[9H3S(z34K$23V_{(Xq-JoaEQkWsin@Df)rboTQ1jrB(9?|kr(AK*+;+|?+5R]WEyAPYJ6|KxA:eBV%wEA5SMb&!8TvtRmGTonEE;8R]i:@V/H3l[B46DkhU/}:|T#EIx%5B[x6kNiVB&l-%qcj?%_uf:i+Y:aeCZP'!N2uE^}wMcWa>VE8B)q@oA1l>XB3ppIk]T.gIG!**+3Vay77)}bv><lHy8VFTgNb<2G_JQ&wV$BYW?lzi_ViGP!bH:D?Ua*KbV'gt$#P4y>.#IKdWcc-2LFGzuM58oFj!6T!!&&VWxG#PK_NT@@YK4kCeyWQ;1N?RhAW0DG'd!6Dk]1nFd.t%ddUP,ai{JRa{4vxD46UoGXGA?]i0M@+_V3>IxOKajEm+|C@B~A7a!6C<Z@$!*4KJ@BFW{,V1)>yy1Aob])?jJ{~n?E]qIyYr=,>R<%ddsP+tUE4)-4qEj^|[F|eo<AW^az&+[C]th}JUTEm2Z@$!'3<o{,{0/m_k$V[c;K8V)v_N[_C]7q$I=B7<hy:oW(#O|*xO:iYXBwZU'm4?Sf0E!aGF}P-+^[HNhZdbfV!!kk#iqMU-Op+&$)k3W]2C*GUv9,.?Py3Z}C49BM!!SW1*]hLt$U2C$t~|kYIAc&pY:;Xa3&~b5fH.6].mz*9jrU.NOV7a&!,D|$n;YzfRDe;eJ.|hmuw_^WFE^=fs-*GHZ]i{vl'=|gFPa=)!,D'=ZBzQoVl]q,lT4H=Kbepk?='c>I{!-zX_.mR@<_KUO1!!z3,DMK-BWxuBr3g;LaOP#0^Y-@NAXAX(b?'5*k[C-bF[k;~C#!g9z3:6#u8XE*9?X<_wfU)SEzw[XL(FbV@ea{NAvC{0#!*:KJi->(+a,mOy51-v&aO]qVX7q<Z1h;h@GyaVa{YrmgPpn!jrFhYA6E%6t5*C^UXPbemE<AeUhl2?|bM&QV>[[7!!Pb7e5uHJ0^-wk6~t5u8e|>rZmhh2D2ere3lKAWN}x!0ZER;^4!)^0DbBrM.JcWZ7[DJChzw}b&%nM6lD}c;R>zvGLV*;q|5%|!:ZNPW.GJ*mRLL3}bb[+6~kvji{0_/]gBYJ'zBKwlEA#)U(!!z/owazNTm/?MECj^ItMw2cQkPx'n}B{78kN}q^J_sax!8!(0+3O03jafZ_OAAhxl$}3l31JBsk1*]^<j=_9|hA2!!!'2P]3W0wH:]hSb;3>]>@9?,__RSA>i)ybwkY1@(m@5B!-/!!X>[qouF[WWSEX|Lh(A0N21Th:_#VFA%4xSPx:0NS_{VA0<9?+!S?+3HgQWb;5qzAu1[HaNMCX(9:5n0_21yFRfRbfU.}oa(6[{t@!Mn<+!)^TW#,wWYR-v9q&$'20<=C})|kC*:E^?DWg{QDn!P8Qho5qEaeZ.gG76B{G8a*de|b/N>Jl,:eq<c}Y>PB'UA2(<q=+!<4*30%wWrSgLOoF_W(FVYd??jMm_st5u%f<0E6/,%j,?P>$!WSkkXiB7O4h/9Qv;m(9?_-j%1JQL$tD0E6}0v{-R$R4!t2-DB,Jyym>dkN^C0ZA1%2kkE^;a{SF7PtR>t<Lzt}'-%/!!4:C7D9RT(<:euE)Wy.4&YDMhh*8y=r,X1V3j-:[#P8v%XkSx0GW2!GJMd7Pg~%6qPiVZb*ezk<8-7JQLYC&Gga{U.V!!0(z3fzO*;h6}ZRaXTW#T9e>g4YInBaQET:n_2;o|i1TtO@z.v/#!cUuExp/?uMLg*70tnP>@'KQ(OJ{kmYK]}jDyqa[{^rqZG7Xte;FL4!Wu8h_BKW4cr]NVt[p{)lcNca#pJCBAk>rl|y<.A|y.,a,6(d~(M(!!?BZB@Y$&aJ$69x.G9xxqiL*+Pfdb:]iiQ^N8ly=w}fP|jU6R7%#O%:ZBaY*W5uV%;51u/LVLOUYt{k{k~33n.Z*UBafj9l+=AaEN1L.9U1+!Cq6h)A3YKkG>qcintogrjBHsC+kn[EhH&Oc,pmy@<BKUO4Pu_R!VIU!!6hT@.KM:bBnIqL>lWH20S[#%=HwF82]tM4:8B+=V.Wl-}<FK]>W^t7@MV!!!SW[nTQ+Ft{<<iquIZzACgh_z~jDW!E:ASNDgWvtU&6~S{A)YOi!MiyMF%!!!{b/)4*(4A]mSRuIu{e#/0D}18QfjInrqUW4&xIf|O#+!9-v0([hO*KSM;43mz$2S=64kp-KJns6|;$#;!!,DLtIp#-,{7j(3<o[93l,NQ!!!B2j<!!!!c(!!P8a#!!['H!!!HP+!!!['H!!!HP+!!!,D$!!!SW!!!!E/!!#OA%!!9-p!!!#OA%!!9-p!!!n$5!!!6h&!!!'3#!!!j<!!!!c(!!P8a#!!!!c(!!P8a#!!['H!!!HP+!!!,D$!!!SW!!!!E/!!!!SW!!!!E/!!#OA%!!9-p!!!n$5!!!6h&!!!'3#!!!6h&!!!'3#!!!j<!!!!c(!!P8a#!!['H!!!HP+!!!,D$!!!HP+!!!,D$!!!SW!!!!E/!!#OA%!!9-p!!!n$5!!!9-p!!!n$5!!!6h&!!!'3#!!!j<!!!!c(!!P8a#!!!!c(!!P8a#!!['H!!!HP+!!!,D$!!!SW!!!!E/!!#OA%!!!!E/!!#OA%!!9-p!!!n$5!!!6h&!!!'3#!!!j<!!!!'3#!!!j<!!!!c(!!P8a#!!['H!!!HP+!!!,D$!!!SW!!!!,D$!!!SW!!!!E/!!#OA%!!9-p!!!n$5!!!6h&!!!n$5!!!6h&!!!'3#!!!j<!!!!c(!!P8a#!!['H!!!P8a#!!['H!!!HP+!!!,D$!!!SW!!!!E/!!#OA%!!9-p!!!#OA%!!9-p!!!n$5!!!6h&!!!'3#!!!j<!!!!c(!!!!j<!!!!c(!!P8a#!!['H!!!HP+!!!,D$!!!SW!!!!,D$!!!SW!!!!E/!!#OA%!!9-p!!!n$5!!!6h&!!!'3#!!!6h&!!!'3#!!!j<!!!!c(!!P8a#!!['H!!!HP+!!!['H!!!HP+!!!,D$!!!SW!!!!E/!!#OA%!!9-p!!!n$5!!!9-p!!!n$5!!!6h&!!!'3#!!!j<!!!!c(!!P8a#!!!!c(!!P8a#!!['H!!!HP+!!!,D$!!!SW!!!!E/!!!!SW!!!!E/!!#OA%!!9-p!!!n$5!!!6h&!!!'3#!!!j<!!!!'3#!!!j<!!!!c(!!P8a#!!['H!!!HP+!!!,D$!!!HP+!!!,D$!!!SW!!!!E/!!#OA%!!9-p!!!n$5!!!9-p!!!n$5!!!6h&!!!'3#!!!j<!!!!c(!!P8a#!!['H!!!P8a#!!['H!!!HP+!!!,D$!!!SW!!!!E/!!#OA%!!!!E/!!#OA%!!9-p!!!n$5!dduiJ2DxP}ktA,4g,af}^r'JHP+!<4q''**70ts}5|.W+f0:tm^h{[ns=C+fABq,Gz}!SW!!@b~di%F}*Er}G|talWdt,a0v60owQV38(|UNh}huwV]1l0E/!!y^iH+h!}fuuz.lM:P&;h=U4v1>>u,t1[84;qA2!~.#(5<b@22.p!jrV(i/NI<jVKw6^ET6<Q>EwT1e]Ac,4CLMuj_RCe[6dqUoP}f.blVS=V]RA%ddP)@e<d/'Ad6qE*<u]t0[ei!siHpW~QG9j)bhsrV0)'>S=6*Uh{wcYe{<f^]RA%dd:[:2%j5<?qlNPoz,%:aqv^aJtImD{6SFvbOg5I%6RvUiT%-]*f&9l?k]p+-a|J}w'?j<Qgi2SlUjF9?q|,|S.e4.mngq_YotuE=/eJMn7:qBT^N/PM^S}1]llG3<U@#NVoDR?':11.p!3a1=-aTj^DQ{QJf3e;}1L]:RJ)d4pDiwdDHnCF#|]8-=-:'<'Lt{Ia(?]u%%5!nvlVA)3J!9_HgBy=HS3,eBywV^MA>3Qy|k~Mdv<];:.=87aI&fWTReB,:W4yU;p9a#my<AD2B:=}0X|._Y)N|1iiq^.:sk]0Ju-G?34W?h3)AuqsTF:+8ZGuP6f@4z[j/%5!&&/V/Hvjx}KUVCkUC,}x[*L_qV&[e&wbKka[f#WJ8n(@[w(h_2W^a8t|fljwl[f/!fEus_!>j<P8sR]{=IbKao^oTtpF#Efjv?fjzjzVlkLRNAnF[00wH*vE/%wUY{drI8e{MF3^pmh:(3#![.PtW;P[O{]p92n=VbOeU(m4V^/<SWA,)4<;b,uJ0R^JSJKg!qhJ}:eBCf_h2zS:a#KW97Kd.k;x.G8xx99VJ1lj%nv3PcRSQyF<%}hPbx{lvn@e?eA7}<sKbeOaw[s$5!tRTtv%<y(7TtlFA+'@m6c3<E,|uEaR%?~tTzlktcHKica]]+KcQP+!fL<yK_/X+Mm>Ea%#'@|IpBD8w|CW~B-l(>55Bkd6OpzPgf9HRLpXq]zRA%t2Z>-mk#sLXsa/4S-_0xOu6WH?9->%CXA8diM&&%>FH3laIN/dA1SW!!&?$;;J2=<N/=V0~tOjB8zG7V'1kBiA8HU>zt#X?0slK/>MhBK1&Ft9a#KW80lWLSgN(R0e<0s6'E[Ngj:}Mncva-IpMYhn5WH3|7rkqvYCIBn(j<P8ZusD1k+t<a6?.HSOL:,H%@5K6X8qQ8a21k)[hi-Ykk>iOSG2(3#!c'=J7yuN)?wzP>yE&V1|XUF,tA}VWB>l.&]^IC1<6BLycPeWkN'%5!'#cYzvh#6?MK)k|9$'QJ?JEw/5Czj<~;rv*nrYfLaET6w7J:w8a#oQG(eXxwi28yv)y]#ew-bm1nZ?redbKpwb6<0d!)b7j>;*[9Y0mn6gEq4YSW!!?_Fn$R1)%j2zcYyGx4,I[CYJWP!um]GtiG;h]PKe(*$Bb=TNlu4q@DD5i<j<#OJ*QN:AgY]AQ]Wk,?D*|R-3Yknu5A]B6z7wcckGT|,D5n3]mw.;nM$[?p(3#!e_&TY0NSa{M80g<sw+d2V(*c88gm4$UXO]TPH+%tx|A|j@6n+4jk=Iv2_<8!Y-uh1L3:8RrN>0ulgDCo:+=COCavuF@aO]y%b[QtDuvtC1gLH,:ev{|mzv!!Z^7Iq4qg(_Drf0eX(H5$b{hNNUK@RewW>Y|EIv_fTWpa5wBEQP+!9^06?0UFiEiI(U.M{|8?1AFcmezv(BObJ<%jh_wt&1>MCAnN/</D$!k;q|PAN'(]kae)>:d/Q2p|Hzpnj4_Gec'&B(%}VDv@Bd'3#!=?Mr2GbO%%AKuT+CKCxGS{Br2nD>@Z&XDu~P6%VW4hEE|/sw0G]'H!1%-wkYP%q^J_S7?Ul@L_$B7PpM2EX(%@e<*.</-6zwdXeG%-sT7eyb3,OV]YD/E/9-}^G7]tAB@aD2xO(veU=k22fsx?0ch_iBVH5=Z%3jfib2>Aj<Qg5$UT{0_}?XeewadC)UIm9??:nci@hvSG>3)N0?Fv~X,vx;CKY>>8;pfG@6,D$!]_lHa@gfNV<W(B~8dMGgeT&?v^rVsV7B>Z8]4_7D!0;hd6>Aj<Qg.Q{eF^8xT^k3>1>q8V>:OHkRRo[DEKai+-8e66tVBv|UkS(34YVw{'H!y36z~vo_wODC2MB@}Y><@o=Wu.2G0u^VO_%%N6suHhu3>Dy;FQqDh$/PPuMy1:a#6&9F169a|N$oPz^E>UT6=e)[yPVC4zDv5U2EYqD(@snHYe1xXU?|*5[>%}x,|qmmSWP8q|O0[1xlABOV#94;[E:vF%vi=aKRTpFW5:E+U@C7}%P|l.xRA%J**]:|5__VT){/nI7?Rv1}%8=e]7'4FAn[21kBr:1k:I4-UWn>]ts(L:a#Yw[@IGhO5.'T{pUT:QY&>{kJ?AO9>a}<pkX[_UKT}mXVA<2k3$.-VH;fGh4^]E[.fB2f.3(3FIf^^y}gOg@5ugffFUh;N@Ik7o{#jmhG(?lLbk[3eEGv>D5n3]aw1V>(Ij.Dlr<Vk]3xCea{6@jg_@2HaV'z)}VbBT^V8XMb]=pZkiVWpX=yR_eY_-SP,O$=),kp%t}CK_IU'gAWe)wge%VUM4Cp@$nR#+Z[M#Zknvbvo*GJw6]#c(+WRydzMg{LMuyd[^ZgSc>ohyQCe14F9W4:)&YDd;_]3W&WTu%D=*1-.VP=o)c(BdKBQb!%MCBk7]._fE<bKzg_(%Garzf1CpqY'F{$R(mEHvbv^Zmwuf:hUgt)By+$BrvV$B_rL|#;:KbePU~EqA6],Fr{{}|N0g?CNE{Bu<TY8B=hUgA,ByaH^eIu2Iz%#29D^:hKNl}w5-|c5C>/X+LMF*H3}]owv1$-YP,(H!we_V7RM05p,|_wJCZ%3ez0ElC],+$ut1EJgnr5Mp[D.l=j1:a#;/[@_Hv?-m0_16;3:]lVs[,{%>S:6WVM)..<Ql+}>I+I=<42*mRnj&az~l2t^!c(X@_1:act};c=d3yY)=^aGxS+/nfs#f0N7qQlL@TOQC9YxWg:tM-KU<DPxu(3FI^(B,xl6jh.bkabT=Gk6a0FINhE%=pk+4}A50ztQ?BzoT_oc6NnmRA%Zl[@VbK2X{-Zq*?_+=lH{B}E%<c)k7&S(X)4%l(R#X{}napDbBD7a1dq%5;hUg%(ByFYja>d&b=8Xk;8iEo[cSjWu*obOECJeJ&14'F;*5+k{A'zHY*%5!Y4aE|RGUX6<<J?;Kk_nf?NhT*E_2R]rnxAM4cp]WBG&#v9r3,8L:a#UQftQiZA<IAtur![GvOl;Cz<(W+^GEEDK{KM(A7)g(c(+W#q4+S|rU!2V/?*wb2LqE6'HJVL{{;HecIk^)SFqC'U?@BTIC.D<ZNi_LDb0eX2y=V:jj{,0CwayHYkQSY0?0Tw2[fSIIX5m<q8ii[0$%5!aBqMa]*b^2,RS[Gvrq?|eM0euW?*7n-[1k/dM|khsY5e5pL|$S78%rNP+!<Ee)YqlL_<;%@YiJH+af{ke//xnk6TOAevZ0?0fE>1,5Fmqx[hkj-C3:a#n]>1*/jeCu%esQ+|mx(u_2xGzs@7yEeFqcSE+5epXj]JPy7KBztS^LQ{@_OU;h'OojnZ@h|f0eY?f60ka7!w]6]6{f~_eW^WM]#[0<-]cOeWU<+5vx%(H!2VwpzC}d^yqw3lQ@TJAWSvp2g2Vvci5=$?<cF7|}?rGCB5%hC)fyCWSWt2{dtH5<W}LYVPBQO^Q(cBd)%a.%z)4p{{j3$g//>qbWxmplIC.DSgAQ^=shKM?h@liA=C*bs:Y|$4uEC);ReWDROA6yrLdb]Y}tmsx7o6x'H!=EQw%*cxX[(v#UR_/*!^:<.t:}}f)LhBzq5d8m]2Cpi]ne.K&Z@Yw$5!V=Mk1y/-,?8c5HR{9exDF'HJ[MsA#&rjw8%*kjb2vtRnuBXw:(H!NL9w[k0Jv.;K?Q|1cb(*,iuv4YVyTvLYapattD0%xS~*Lp[D/lLKT'E/0XqV_/QXh7T00={?a10U9Jd'Z5)mkb@EN5cYfpyBBvkAdbAx0Z|u#%5!&j(fCyv),;ppGZWoahxHlM,t80<kNe]KGR;uSA_3aB.Y6W$5Rsp{[,]kl'H!<0T=ViWkB{5Mv/MrLvdfl.f*~t$zsoWP,?}>-[zf;+.<m9!.ii4WSWVF-Aav6AlfTf,EV+tvNHzOR@nBMT>YSWf+}bZDaY;4NAYU8v#%5!5WMraTiB3zy=O]/_?]lxJ{oZ-m6RM3H@7c_<aK3Z+{.b#;$}VAr)IAABj<oQ1jXtN%+LAtJCP:j<N):jaQ16]7ec2iJ6ulH.(qhU^7AS1bTLI{#%5!KUMr#1KTO2-R2n]f0&P?q0|kMWs^7c0/7QJC>HcW!o%(H!/7{IJAY7G<hW3]L69;SMxbqHyu$8+Mv3s6ulu1?pUdQO{Z[{Xv_&SW/m_10gw1r]6AP6!]oK1RJ<iJ]c-C':Tc-%=JVsY?.Z3jN&6WCv+-j<S??T*k8c&+-d47$W$i^a$8)+|t-M,p&MEK$cu|'[$5mEXD9QYkoA8!c(d!ft0oH8mjL|,5=y|v/x$i}AUza&~?Qi@UMw.BaiCCON/-z3j4y='z'v>#E/;GdF{AXBki&n30Q+'RH'{vzY*Zx1i[cC%lKY/F([jY=6msN=j<n$rVVCqVj=.5EXxqTx~ynBkaZT^P2_%n/z%XQ]m#{chL~FT_kw2qF.p!9k@jWHIk=l,nm%N?]U:N>q6K(?j%K]w0*qFvCCkkjeasx/ft4NFPA%^1(2{l%*p%.q&w'FYDcf5fq9qj%}-UyDsG-62eeWjS|*5p#%5!n3Vl1LZ1LYdEm%N?TsS}Y1}HW2tqaUmpi];dwv=v5M=<{SfL<0$%5!%8Rx4O3eTS4KFLeVgRFgXrn^_[o@Up)aGHI+#Dc^A{hl#4,D<Z;#Er7UMrWUt1y!5}~0hzLYHE+==ueu]^>kn)DCkk3R]t}I)(H!Rj4gEriL*b%&Lpuym=QCc_h{~t5^ulXYe#G0OdWO55'A&Q7cSW{&[P]}(V,D;-0#ti6A<N$+bY,A=VnF}Rw>oRjvFg.:<j}51BPG75u=8cHo<9PSnACsM07hUg5$~<L;%{$W?tMv*-?<9Vq.H?4ArU/j?uyVc9Wn0.gXSw^eZNWN$B*Z]+>'c(ieft]5ft84Sc1iPkqDCE|_M]Y;.d9?YVr.q*c(c(::S3}zJfwV%wURv/WdrVrS}F!k<<K;pGiy@C|b5[qw=hJ>^E.DkC1*:uEr({jkrb|sqVHwS^6AI[Jb5uQ2]lhq8R>kd4T^SWQH*Po$5!b+kyt:XBli<J(q:g0ci?@)aC8xsjT30Zh_C[,'&G0/.k_8a#(Xc{QSMrjUk]6AhD$C(q&L!r#C}6<j@{eVc7[v3CFa8xEt~Zx|B|D}|A*,F4a<j<gkT4HkqNAd*8Bfis+dT6qoC9jt}^O5z@wl'c4Vg7v3o;o,di:hUgdtY1QlBy~}6TI=_%;CvCEJH;=9iE%G$^bGYvPTi32[('SWKWmD,E@A_H>A_@{U]658O<c]01L71SSYLouD^2w;El&4weu.v;4'SWc5ntbd[4wg&J{,'0DoV/t3OEcFqAxifo3<Fz9VT}X4(avV_=M3sT;hGq;7#1{l/LuD'N@3Iy]=JM8_~MOw?t[&knrV4:9R0usfr<xaN;i3(3B5QBd^YnL=$d:]Qov/*m#UCGTT(owN+;Nf1uQA%e@sSWa<XKym8VW7o>j<p&IkWHIkENJksS(p5[]Xtfvw#UjXWMmpTQ!VRHrE:Ru@X[0iy'<e8Qw[r$XIkx~<A7N(FzneZ0@Km=5}{1{6ltY+Ft?y,<kZ4yt8w7(qnnXK[?GNH2S'E/=5>1DUjqp(Rb|lVw[cLzNSq7(x8As:*1$6cZyveKjMqm[}zV{Q3eD9/BHPmdcE[dajQ[a{[A*b;_;v]Y#KJM35a[CQOL,M:aal9Y~3'F}F'LEh|{1b#P2,az_$jyKPmd]*[@_HP:)6tbP;7K/-!?_yBf%7:;o3T}FXhzH4;X,xI3tD{kolSJ6hGqlI<u+xWN*bQS00it:b5oBf,{B]j44l]3P}]ZvzpAv)J3dSt-s#49bP_?qMw:qM#[twACFcHy.z6]lxjNQlLlUfOFCM6X^LI9>glfCWL=hzx]jyKPbu)_N|M(kaq=J7'pkmP4/:8iin(lXaXi%U@>-t84gXRHO3dvuWSW&&9au3'pK,5%Z}o=xGo!(m0nJy{lAuQHvYYVV6yX~8fD{Rt-r#49bPzl4gyJ,{WRhydZ%ExY+F)D:W[B6zz[mt=bxVF1OB2='JS|(2(>!F76_Z08SWCa*7:j4>Y|:W=ElK-^S(su0J;C)D|}>2Gl$C;dWX<F[0Uj5/At)aPIhzO*fB)-j<JdftE!DyqNeEntP+]7?*ib2a=]Y:Qagz&sKwgc=,@?VCae4biD2,s*[HkeSW+'[@y^%wYNW$^dNl*?BX>lC_%-d)kNqfs_2;XNLOJ(r3|FXB3:bPd,AJ-/7W>1D[Wcm'MHgJ^r}B1S;N|R3^Nw(=t^zI-zR[EE~9'd:hpJ&e7I%l+n'BxT-w,qSELwWkk+qsL};pc7*K9pp_^#Z9@zm5.<NbM/E/ay_V2;L&8aU^:ntykz{[ao1nbU?8E|$bI9a;iw-gz*TEq5(86%aaK-qO%jpM;HJ10%xPPyD(j=u{)aQ1afgEcnsr=kt'H(AuJM%0p^:hpJ$e7INi$Kl)|{,'Na*bRHsOD6bksS<0]ypSZpNvzvX||h[q=.I&ju?Aj<,v_VaXqVq*EAKb4M87$Wmx7NfNu*{nvybmb&jG$TgLohOjnA'%Bmlsxf[>qYHUoFD(XFWvQwVigpAxQ}0NCfOlBwT!O:hlCWTus^40WBj<m/>1<[oFUEvRwm~nYsDKu;n;H&Vb5}[^}dFa;gUi6wA|]tJMj$c(]8*YLhZrT{8HfV{,ywP{<p57|%@agS^4=[{ltbbp9yEMaJoz$-I?YYA_#%|Cjb-E_shPjp-|hY(fi7Jn!LTCz,Q2FroSKbUzHRyEA6VZ=yUTCRA%:,AJ~.%-RWbEk(-wy!$KlMue:oq2/{@Bl1'op[4U;b)f=3?|wTxVKx<g9RA%-?jq|yo{(=>181[=G@HH[mD4!u<o4?STUN[F6USw_k$Vlu#%Bm_hV,&iLS_%E+-4d9&HY:Rmq.iDiSazzcF=AH@C;G?VylSUdIk;.Dik7a{ApM%^!b4)1OdK3FO|FpV/s]d%E=SY0BZaBmbKr6821x%i)GUDI<j<{^a{t:LSjotn8!F:Mf@_:M}4MO&@qYK%8Xdi63yE_tYHbs-D')8<0-#J-_|_LWD3,=}XPEJKN'%@aKC^Yxrs-M>J_=v9Tyvb:h@4!12W$;@ytU&'f+4;KXyq{UcmH<]FR!w>3^}r%Lw7<29x^tdimmHV,Dm^mD0E;)%-12wl$J)]h(cGM4BA^YSA6(M2PTBy]wU}=U>7D3(qad$hqEQPaFAA)y|#WLs)=JEMota5>o:U&n,|97o,lmufwB+b1cuc8v^M[{|ZP]bis{!T<hW?|0<AIU%&o^Xf)P94Z].w5(FvpGj[a%d?4^.G#wa5r@VD*.qOd2K8cWatj>iB[&Un%4@cd%w(#nS58*yLu=1KbNyyRG.GyP.XH3;fMWSWB!@yCtmg%K)^zi@V[s'2v;3oR7dZf>XAx^R}(n-wh-A9iB+CB$RTl)=ta_@5:RCd+o1HoxgG'R3xPYJ6i&?|&J}MFB',efi|'zeW,I}!j<pV06/d^y>VB[~t4(<GF-/qHX%0OE!aV_QdyHMw]Hkl&a$eLMj3i,e(c(3=pM.dB.d?o!9/()*;$UPv//OEJG)7qX*_|P&axo)c'ofW$V-X|*Ok;-A9y?9jfb/?oM>|m^R.=V'4hn4zm=B@c_l-9&<U*:;_/c><;du;vi%-*.Bh|D<26Ov3*]%uL[Hy]c'%I,!?bUZhIc4m%eq/98;s21dMsk%2:R9|~OA%h?9jR0SGNVA+.2]c%NDgBjmUA]GxnX5Mt=05XAv(-,HK!hSiOS'N,(2DT5[h&]EZS7)41=#$<vmx(],RPz~!}f:Cqb6c@k7YwwG&*'iLft_AC,LyJT%viU.W6]J[iZxWGxbahA9761s[w&'o:IMn}x@KbMZ/x;u:s:'%({=0pS'vX|0M/6cb!XYCr(2SO08=[5*>^;>J2Wlu%L?{trK0jipVSWvb33?zpqO^b=Y0-Blnn(RA5fmBkbT1/%YF&2oA^Ulu''?D?x'y&(3s6[{AWB1V$FrR8?A)'lCnD:%fG2'gga0zROe^l>pURHOU^7&PK-4r7[6BDTy]~p,_#K!PkU|(@aV@5c:bx4+tg@H7H2CXg1vta2QeZs^,zWDvybhKxL<ByUb9QcyHAz$sv;F7LYV,i]ia?b(Am-JzK:DfN:G>gag:nM1{Vpv>B3Tf!nHKv;v*teC^ZkTUM6$&LU@JX-3C%yi/CJ#@W^ipk3h-JA1<!2zcGHw*/<_[sPe^?UV^%uM0SPkXlU$5Tt|3OJ~!udMe!Br9'Bs1KH%nDsh+pTg*lDg!?l'JX6x]&3~t,_7Mvp6.3CzxQQ0iJdF4z;!KozKHN/?M}h3H|#lxvujWMSzocaI=ITF?xo+nUE(3kZ*WKd$:8;BdZ@o@@)ZtF[jBgbAR#gGN!fA[]e_zvb_L6HKDq=4:9wVbY9R[T@SBmU;QX^s65S-SUn>X4@9OC}3gFHOFJ?Y[$(KnMxZy.=kkS)5JOLKM;47q.V~*Xpjx@|q.(G8;0bX{J[f&vF7z=h63~t6@?VjB=hu;3Ju{^,*UE<]l>2OGLjue8X(gc;YD'@)z!@zzYk3i1:9w.*BBOmQQ.%5qYUf&5etYj3~wHz5/kxOtTSe)M>{lq];;'g>v8)|3142:8HH:,Vvvb8S;Q::>Uffa3&8|![S>!X'^gp~K2|*KiO|Yqzfmoi2:T4-Sdw4Xy'B&MLzmHmS>U*h02sUwgn*,F=RFgT2@foHTx[7+k*{x#2(3OZ!'<%I|]t(@z_Z^oGp/_vaI?[~(4VQb*@&q,hPay48w8gGc&m.c7g'w;hCeJRX0]diBq}bBWBGT2WhB[LjcU&jzKIEM_{iM;L2O)U3MjdZLQk/D-CK&F3p))ZMC'K~k?Z9w7TP(rq/Eae<Xn*=xBY(CUc$Lb[?fa7]mKoS(zab%Ia}lnWSWMTgL5of1-38?%)|ighZw|NWTZLNHaM!vIU8*S-+lYjj+&yY}?I|-'qbkqYHa}l**2{'T/D^;K&>UN-#u+TV=3W3<FU^^>DaJWb3zu;r{tYh,v]NOjXZ.hv6GD|SMMd;QQ/;<@ga:E7%lJ)kkk1RfOMksmatw^s)AvJq|81&2+d=I~c^lbm7f~)}PKKsxCo5nki6dM@1LjlCG-=B%KbDG4xAo1:i,Ml]3yE8.AGmV}e>2Q<j'RNUWw@ty>w)B5?lzA_0i7cgEB[;Q,I|gEDk?h1KBSc+@_ajc~V]lp2YAp8<5<S,qD7k+-m2m|?AFsa&gymrTX016p=0ns{Y)ebFKT13^-CY|?XT;9dbtIK]yT:S,$KTy>hXvVo$*:n3;kR*'1rF+6)(/PerK(5BXH,@m.S@g}|Qe^e&2[A(FOs!uC,:nlY(Rk/|5Rwk/doa2Fz(a&H;R8CJ%>rw!!f<COB?fMt3zKTx?|8!l[tMk.^'g=N)Ug+Lc2i^bZ;O}y{|%rh5H|m{szVs<ga=;u]v^QNvb1288=ha)G_AABC)?]f,Obd,m1L~+613]2<{l+CRSgMsbaUKNai}UM4FS^oxmb/f1z=RcefV(k(CpQCGB,rny-VusZkq)5K)uLH&=93^44;<tLoCjT)$m'LgdyEICHYNN_zwfriuEzitG^.yB=@-&lD{P5n;<GY|]<(]y}Q!GraDFpk(Bf1qzYG9,SoC2@qhwBfoEp9/}D}P'y&}K.:<Koc%h#&TWk?@*7:<cr1Dt2xdcf6F,*zNMKp&sdC(SzuNy9G=HxFJ5od^+MlGUB:g.F,bEye5lH:joPF~Nh7<Y&Sk*MabZj:oK%t6<+,8ld&jC][g|98~Y;;nbNpWwcHYXAky:}D:bEr{+p4PVhMrymdnI4/cJL6S<pm(+@q$TUp*Mwv?-xK3{=NRT%RNpODyBDyh7[C}f8!o14sz>Wc@PXk;BC*[+gO5*YJ.>O{E'gMH}LgtL{lr{!~H)UqIL6Qwn(fR8Ja|Grf@TcyfsjE#1h'M(7&iCo@v=WPbsIL$o8a^S~q;I>#i0ELkT+LC[#YJu}L{i>-F!K+&/@/k*slRiJ_@ZH!>_QYTWU1!!J*raRKIthSAG'!:ZF4G_VWOe.>_xjCyqMza5E/+4N7!!n$5!!!6h&!!!'3#!!!j<!!!!c(!!ddS{c!m}i-kKN[y)!!!!q[(6QjJ9b(&!!!!!!!!!!!!!"}
 ICON_DATA.theme_picker = {2059,2059,false,"QPFn@+NZj#!!:Zb;&.7)!!!!+!!!,$H#!!!!Y]Jn/!q+N6#:}ZWY9qSp~9|X.#CWJk~'yxQBePO^*BT^,Vq1G:+w?.s8|FeU~R|cc#d[}#LoK1(Gg!65jG7tY&Qi.*~mI+:3x8ikj?PB^V]o(qpoCp*4~I!6g3]qGK?Dq3IAr|J8}soKo6Gr29=JfYWb:q#lTM_}zls{T|@:}%S-$#O1/m$!O!w)VF(|xI|76$l&X4:uhka]rc@$g^MntlEY^5?/ESSF/}AZwV$?m0JbS:dD6bM1C5i_I1bQ~7H]-Y9kUps!S-$)Um*UJ0/.]Fj@/{2sZc%}iv;jlf6BHZ&#JF_&1V:%#R!:}-:b;ljo92:MR32-PCGF=b;W-g9'88u?W3m6N.o*B^B:W%z0;f9JAay4na(-Xutsy*4I=c4^6&NZk#H;z8R%Im-T7&'?:-aQhyXxFK8y/vcx.to%$V56K!o(Mn0$@>=Q+)NZG)nudn,$~Ci#Y4b#zM,Az&dJB8+80mj>g24,H(^AKlR+CVjufDR<L%L)uC4,Mjkg<FYUcA9o/LzN*N;ZHiIJ{IWFl5n/,_K#ZaAfAj{%4)M-Q(Imna;MKgOBbgGI}(~cI+9GU/u>VJ[i@U?#3;N)9V*U2(!621Iwq+il+4SOB43[l*w$]Pk^TD,EU0m$BUn/ginoA%*JYA>DuF,LBxO0YOvEr<'LJ%<6+OX:TZ-y.:/Vt*o$3y9-Q,n4}z-('VuW0>6&0yMyM%JSG/I7doDg6rYg~,XaIzL}Q-:m8=W*_RH6c9:#Rpl?OdM^WK<8*0=7v2{j/C[K90?skgkh(LkX,y_AXlv%1T>mYf^Go&fG~^9yc;qCJjfDd_D&(-,U3sCA,RkxrmajY*D0%mH3E)?9[+vFjZqpV,7V;0S}R.Eha:.RFmI!SMml?4U%lJAcs}7KU/qwO0z8j!^Oth=J=]r5Z]F*aAT7>oK7]:~*__RJGYRU!M>m)^hbI0/wFwL!(OUKv8wz=Rz};grT<WICdu{5'5y6<<kaIVkfplAGEbqP)Ht>v>*K[Ih!8P/VYtfiTpO8r+&ST%_&:]n=+m-fo2T'7CJ6Ba$o]Hl87?,.d#k[<XJlKi$eQ.lRmCAhm.FF,LB6*n-=W1I0M3U{xrPK!kA&}qop.Oz!k8(OHa'iF;YnP;g<Q(W!TkHa-g?E4:4Kb&u6Ur,.clF':Z^T)#5L[JhYYTcCQi.OE;U8j?<,mi2K_gD)I4j(>6$s@,_#0T@&EIeDhKK4jKVem]9X)At>NR2BJ6n@iJk2m2W1^:#OmJ1#Dp3pb$,L8[iMfEA)1GVhuJ=Iz{#wt;dxgJ[cQE5QQAt>ssm8hCfJN0QuVrUZg{cD7Om.t>h)1l{#9q6_Jksj/($'/{>3{Mk=:m)veUsKG3:ieL0yQvRM_;R|x{e5'H.]ZRB:~lA}8(zP=E*lA^d}uz5)kGM%/#/OK;L%MLV,?L2EJzz,HF*ch3r6LBV=e%JjV<4D3w)jxwi#fZ_Ry[j:5M7**N2%[iay|wP26m{#Foa6}>C3Ps=nK;yD,KiN=HC1,6-yo1'jZ=PS%,UWHrO0_Dg*M6Bj(#UAPR!l=4Y#mySYrwQT!KN,B<TwFc4O_r<VP#kRX5p_,*Bo<Cy@D?j8os7O7yL(X;p!Un|5Butr6:Ac'()**FaLfQJsEwFgQH2,uDM5Ps;zO&[1/Oh07?E(86Fo2@Nz[m:RD0$Uf0RX}oeo:|,^d(SjJ^i}Ni@ZLEflVe]YKhUo*+J2$}ne9&Mki&MUeZ~TpumUP+nL|8<:g-vBf&--3R4>%TS-TX;r]WdKIf!W]u5;<Z,=u'$LSz*HRB/KM/]%d:llGK]5b>4JNRl]F/u0K/~9{[~4jaAP&DHB3c%v=xD7mqi$-K~:lwrd#z%0u<#E-%I9e|^-~}3){$IkM^:J=oFg.RI7;>#42p9}[,,Ouch[ELfm=i@*&Af8NjI9QaE{@e)Z3+tja1*(qD^_FC:hbSLEv|{_>Gxpl!cQA#dBuyg{z9z?C-E&oU(q$J)Lk@=Q,yxRCS[q$}cKL[Hm-=pCy%(5-e4aVk36-gMr;k>dK5^*8rzX190kKTEvX85KWyKYB05tO3_&o<!((YbFEnlv[7C3;>^&mgd426K?Qk:iFd#.o1EZ>ma(P@[N%e3f)oR&S/P>{@Ikw:?Z[0rDzIq-CdW535DsC^k>VWNhG/@s?{:qb*bwehaLY=IIn)vkq@UJFmEccNu:DAe48%|G=9.=~tWv+BA}>qd4hW3ik)K{kM3a-Gmcy!HIZ!y:h+twJn-SiDc^F5#-F6Ft3DzB=+$@P;g85(2eQl&@Xy(etEN&)hYQajN'ueECrZ-z&t*WE+bf@TkNgfUSOQ|g$yb7puvst'>UG;wdx-*mhp>u^L@a[c#L:a}TkN?|4Z=J;Nw=K$Id35saDq~9a-MNm7&VJ0v&f6P3R=B_[m&Z,8+1rU3z5o->i*6xQQa)fyib@U>H2!~}Cu9Y312MmYEzY80-QE}YuyP}OhQ!E96;_O0|{X_ufk8k,'|@Io*$!!!!M^Q=.Jr'a##!!!!!!!!!"}
@@ -2859,7 +2863,7 @@ function Ext.glassEdge(parent, top, base)
 	return line, fade
 end
 
--- Peças em vidro das abas Jogadores, HUD e Temas.
+-- Peças em vidro das abas Jogadores, HUD, Temas e Configurações.
 Ext.sheet = {}
 Ext.run(function()
 	local kit = Ext.sheet
@@ -2892,6 +2896,7 @@ Ext.run(function()
 		local art
 		if type(id) == "number" then art = Ext.studioGlyph(slot, id, size, color)
 		elseif type(id) == "table" then art = Ext.homeNavAtlasIcon(slot, id[1], size, color)
+		elseif type(id) == "function" then art = id(slot, size, color)
 		else art = Ext.icon(slot, id, size, color) end
 		local key = "ImageColor3"
 		if art then art.Size = U(1, 0, 1, 0)
@@ -3006,6 +3011,87 @@ Ext.run(function()
 	end
 	function kit.place(node, x, y, w, h)
 		node.Position, node.Size = px(x, y), px(w, h)
+	end
+	-- Folha própria da aba Configurações: 0 sino, 1 alto-falante, 2 informação.
+	function kit.settingsIcon(index)
+		return function(slot, size, color)
+			local uri = Ext.iconId("settings_sheet")
+			return uri and make("ImageLabel", {Name = "Glyph", AnchorPoint = mid, Position = U(.5, 0, .5, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
+				ScaleType = Enum.ScaleType.Fit, Image = uri, ImageColor3 = color, ImageRectOffset = Vector2.new(index * 128, 0), ImageRectSize = Vector2.new(128, 128), Parent = slot})
+		end
+	end
+	-- Quadrado do ícone, título e descrição; o controle da linha fica à direita.
+	function kit.entry(node, id, title, desc, color, alt)
+		local size, left = touch and 42 or 40, touch and 17 or 18
+		local tile = kit.box(node, "Tile", U(0, left, .5, -size / 2), px(size, size), color, math.floor(size * .32))
+		tile.BackgroundTransparency = .85
+		kit.icon(tile, id, math.floor(size * .55), color, alt)
+		local item = {x = left + size + 14}
+		item.title = kit.label(node, "Title", title, U(0, item.x, .5, desc and -23 or -13), px(10, 24), touch and 14.5 or 16, F.Bold)
+		item.note = desc and kit.label(node, "Note", desc, U(0, item.x, .5, 1), px(10, 20), touch and 12 or 13, F.Semi, C.Sub)
+		function item.need()
+			local wide = kit.measure(item.title.Text, item.title.TextSize)
+			return math.max(wide, item.note and kit.measure(item.note.Text, item.note.TextSize, F.Semi) or 0) + 4
+		end
+		-- controle da largura pedida, menor se o texto precisar do espaço; devolve a largura que sobrou para ele
+		function item.fit(width, control)
+			local free = width - left - item.x - 12
+			local used = math.clamp(free - item.need(), math.floor(control * .8), control)
+			item.title.Size = px(free - used, item.note and 24 or 26)
+			if item.note then item.note.Size = px(free - used, item.note.Size.Y.Offset) end
+			return used
+		end
+		return item
+	end
+	local PILLS = {
+		fill = {C.Salmon, C.Gold, 0, C.Ink}, tint = {C.Salmon, C.Gold, .70, C.Text}, ghost = {C.White, C.White, .93, C.Text},
+		warn = {C.Warn, C.Warn, .85, C.Warn:Lerp(C.White, .25)}, alert = {C.Warn, C.Warn, 0, C.Ink},
+	}
+	function kit.pill(parent, name, value, style, height, fontSize, fn)
+		local node = kit.button(parent, name, px(0, 0), px(100, height), height / 2, fn)
+		node.BackgroundTransparency = .93
+		local wash = kit.paint(node, C.White, C.White, 12)
+		local edge = Ext.glassEdge(node, .28, .08)
+		local title = kit.label(node, "Caption", value, px(8, 0), U(1, -16, 1, 0), fontSize, F.Bold, C.Text, Enum.TextXAlignment.Center)
+		local api = {node = node, title = title}
+		function api.set(nextStyle, nextValue)
+			local look = PILLS[nextStyle]
+			wash.Color = ColorSequence.new(look[1], look[2])
+			node.BackgroundTransparency, title.TextColor3 = look[3], look[4]
+			edge.Color = look[1] == C.Warn and C.Warn or C.White
+			if nextValue then title.Text = nextValue end
+		end
+		api.set(style)
+		return api
+	end
+	function kit.segments(parent, name, labels, fontSize, pick)
+		local height = touch and 44 or 40
+		local rail = kit.box(parent, name, px(0, 0), px(100, height), C.Black, "full")
+		rail.BackgroundTransparency = .68
+		Ext.glassEdge(rail, .06, .14)
+		local lane = kit.box(rail, "Inset", px(3, 3), U(1, -6, 1, -6))
+		local width = 1 / #labels
+		local chosen = kit.box(lane, "Selected", px(0, 0), U(width, 0, 1, 0), C.White, "full")
+		kit.paint(chosen, C.Salmon, C.Peach, 15)
+		local captions, current = {}, nil
+		local api = {rail = rail, height = height}
+		function api.Set(index, instant)
+			if index == current then return end
+			current = index
+			local time = instant and 0 or .18
+			tween(chosen, time, {Position = U((index - 1) * width, 0, 0, 0)}, EASE.Quad)
+			for i, caption in ipairs(captions) do tween(caption, time, {TextColor3 = i == index and C.Ink or C.Sub}, EASE.Quad) end
+		end
+		for i, value in ipairs(labels) do
+			local b = kit.button(lane, "Choice" .. i, U((i - 1) * width, 0, 0, 0), U(width, 0, 1, 0), height / 2 - 3, function()
+				if i == current then return end
+				api.Set(i)
+				pick(i)
+			end)
+			b.ZIndex = 2
+			captions[i] = kit.label(b, "Text", value, px(2, 0), U(1, -4, 1, 0), fontSize, F.Bold, C.Sub, Enum.TextXAlignment.Center)
+		end
+		return api
 	end
 	local pages = {}
 	-- A aba ocupa a página inteira, sem rolagem; layout(w, h) recebe o espaço útil.
@@ -12191,8 +12277,8 @@ Ext.outfitNav = {
 	{ id = "cloner", name = "Skin Cloner", glyph = "card", pic = "skin_clone", sub = "Escolha um jogador para experimentar seu visual." },
 	{ id = "animations", name = "Animations", glyph = "motionRun", pic = "motionRun", sub = "Visualize e aplique pacotes de animação do Roblox." },
 }
-G.settingsBarY = G.SUB_Y
-G.settingsBarH = Env.touch and 46 or G.SUBBAR_H
+G.settingsBarY = G.SUBBAR_TOP + G.NAV_H + (Env.touch and 11 or 14)
+G.settingsBarH = Env.touch and 46 or 42
 
 function G.compactHeader(id)
 	return Env.touch and (id == "players" or id == "friends" or id == "themes" or G.settingsIndex[id] ~= nil)
@@ -12231,10 +12317,6 @@ local TABS = {
 	  title = "Preferências", sub = "Idioma, notificações, salvamento e compatibilidade" },
 	{ id = "profiles", name = "Perfis", kicker = "CONFIGURAÇÕES", accent = C.Apricot,
 	  title = "Preferências", sub = "Idioma, notificações, salvamento e compatibilidade" },
-	{ id = "fab", name = "Interface", kicker = "CONFIGURAÇÕES", accent = C.Apricot,
-	  title = "Preferências", sub = "Idioma, notificações, salvamento e compatibilidade" },
-	{ id = "compat", name = "Compatibilidade", kicker = "CONFIGURAÇÕES", accent = C.Apricot,
-	  title = "Preferências", sub = "Idioma, notificações, salvamento e compatibilidade" },
 	{ id = "system", name = "Sistema", kicker = "CONFIGURAÇÕES", accent = C.Apricot,
 	  title = "Preferências", sub = "Idioma, notificações, salvamento e compatibilidade" },
 	{ id = "universal", name = "Universal", kicker = "UNIVERSAL", accent = C.Peach, nav = Ext.universalNav,
@@ -12242,7 +12324,7 @@ local TABS = {
 	{ id = "murder", name = "MM2", kicker = "MM2", accent = C.Peach,
 	  title = "Murder Mystery 2", sub = "" },
 }
-G.settingsIds = {"config", "profiles", "fab", "compat", "system"}
+G.settingsIds = {"config", "profiles", "system"}
 G.settingsIndex = {}
 for index, id in ipairs(G.settingsIds) do
 	G.settingsIndex[id] = index
@@ -12481,9 +12563,9 @@ function Ext.buildMotif(page, tab)
 		home="home", players="players", themes="themes", presets="presets", tweaks="tweaks",
 		farm="farm", network="network", server="server", friends="users", universal="globe",
 		murder="knife", visual="eye", camera="camera", protect="shield", hud="studioDisplay",
-		config="gear", profiles="bookmark", fab="settings_monitor", compat="layers", system="settings_chip",
+		config="gear", profiles="bookmark", system="settings_chip",
 	}
-	local glyphs = {presets="spark", tweaks="sliders", network="wifi", farm="battery", friends="users", themes="brush", config="gear", profiles="card", fab="layout", compat="layers", system="gear", protect="shield", visual="eye", camera="camera", hud="layout", murder="knife", server="server", players="users"}
+	local glyphs = {presets="spark", tweaks="sliders", network="wifi", farm="battery", friends="users", themes="brush", config="gear", profiles="card", system="gear", protect="shield", visual="eye", camera="camera", hud="layout", murder="knife", server="server", players="users"}
 	local function draw(parent,pic,glyph,tint,sideId)
 		local img
 		if sideId then img=Ext.sidebarIcon(parent,sideId,size,tint) end
@@ -12579,7 +12661,7 @@ local function buildPageHeader(page, tab, group, hasFooterSubbar)
 end
 
 local GROUPS = {
-	{ id = "home", name = "Home", icon = "home", accent = C.Coral, subs = { "home", "players", "themes", "hud", "config", "profiles", "fab", "compat", "system" } },
+	{ id = "home", name = "Home", icon = "home", accent = C.Coral, subs = { "home", "players", "themes", "hud", "config", "profiles", "system" } },
 	{ id = "optimize", name = "Desempenho", icon = "pulse", accent = C.Salmon, subs = { "presets", "tweaks", "network", "farm" } },
 	{ id = "visual", name = "Visual", icon = "eye", accent = C.Pink, subs = { "visual", "camera" } },
 	{ id = "outfit", name = "Outfit", icon = "skin_hanger", accent = C.Peach, subs = { "outfit" } },
@@ -12612,7 +12694,7 @@ G.TabHolder.CanvasSize = UDim2.fromOffset(0, #GROUPS * (G.TAB_H + G.TAB_GAP) - G
 local PIC = {
 	home = "home", players = "players", themes = "themes", network = "network", visual = "eye", camera = "camera", outfit = "skin_hanger", server = "server",
 	protect = "shield", presets = "presets", tweaks = "tweaks", farm = "farm", hud = "layout",
-	friends = "users", config = "gear", profiles = "bookmark", fab = "sparkle", universal = "globe", murder = "knife",
+	friends = "users", config = "gear", profiles = "bookmark", universal = "globe", murder = "knife",
 }
 Ext.PIC = PIC
 
@@ -13888,50 +13970,46 @@ G.HomeNav = Ext.subBar({
 })
 
 Ext.run(function()
-	local bar = make("Frame", { Position = UDim2.fromOffset(18, G.settingsBarY),
-		Size = UDim2.new(1,-36,0,G.settingsBarH), BackgroundColor3 = C.White, BackgroundTransparency = 0.95,
-		BorderSizePixel = 0, Visible = false, Parent = G.Content }, { corner(15) })
-	Ext.glassEdge(bar, 0.14, 0.05)
-	local indicator = make("Frame", {
-		Name = "SelectedTab", BackgroundColor3 = C.White, BorderSizePixel = 0, Parent = bar,
-	}, {corner(12), make("UIGradient", {Rotation = 15, Color = ColorSequence.new(C.Salmon, C.Pink), Transparency = NumberSequence.new(0.76)})})
-	Ext.glassEdge(indicator, 0.26, 0.08)
-	local buttons = {}
-	local icons = {"gear","bookmark","settings_monitor","layers","settings_chip"}
-	local widths = {0.2,0.2,0.2,0.2,0.2}
-	local offset = 0
-	for i,id in ipairs(G.settingsIds) do
-		local button = make("TextButton", {
-			Text = "", AutoButtonColor = false, BackgroundTransparency = 1, ZIndex = 2,
-			Position = UDim2.new(offset,3,0,4), Size = UDim2.new(widths[i],-6,1,-8), Parent = bar,
-		})
-		local tile = make("Frame",{AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,7,0.5,0),Size=UDim2.fromOffset(20,20),BackgroundTransparency=1,Parent=button})
-		local icon = Ext.icon(tile,icons[i],19,C.Sub)
-		if not icon then
-			icon = text({Text=({"⚙","▣","▤","≋","▦"})[i],TextSize=16,TextColor3=C.Sub,Size=UDim2.fromScale(1,1),Parent=tile})
-		end
-		local label = text({Text=TABS[G.TI[id]].name, Font=F.Semi, TextSize=14, TextScaled=true,
-			Position=UDim2.fromOffset(32,0),Size=UDim2.new(1,-38,1,0),Parent=button})
-		make("UITextSizeConstraint",{MinTextSize=10,MaxTextSize=14,Parent=label})
-		buttons[i] = {button=button, icon=icon, label=label}
-		button.Activated:Connect(function() selectTab(G.TI[id],false) end)
-		offset += widths[i]
+	local kit = Ext.sheet
+	local U, px, tr = UDim2.new, UDim2.fromOffset, kit.tr
+	local touch, high = Env.touch, G.settingsBarH
+	local host = kit.box(G.Content, "SettingsBar", px(18, G.settingsBarY), U(1, -36, 0, high))
+	host.Visible = false
+	local bar = kit.box(host, "Pages", px(0, 0), px(touch and 416 or 432, high), C.White, "full")
+	bar.BackgroundTransparency = .95
+	Ext.glassEdge(bar, .15, .05)
+	local lane = kit.box(bar, "Inset", px(3, 3), U(1, -6, 1, -6))
+	local indicator = make("Frame", {Name = "SelectedTab", BackgroundColor3 = C.White, BorderSizePixel = 0, Parent = lane},
+		{kit.round("full"), make("UIGradient", {Rotation = 15, Color = ColorSequence.new(C.Salmon, C.Gold), Transparency = NumberSequence.new(.70)})})
+	Ext.glassEdge(indicator, .28, .08)
+	local icons, marks, items = {15, 13, kit.settingsIcon(2)}, {"≡", "▣", "i"}, {}
+	for i, id in ipairs(G.settingsIds) do
+		local button = kit.button(lane, "Page" .. i, U((i - 1) / 3, 0, 0, 0), U(1 / 3, 0, 1, 0), high / 2 - 3, function() selectTab(G.TI[id], false) end)
+		button.ZIndex = 2
+		local cap = kit.caption(button, icons[i], T(TABS[G.TI[id]].name), touch and 14 or 14.5, touch and 20 or 18, C.Sub, C.Sub, marks[i])
+		cap.fit(touch and 136 or 142)
+		items[i] = {button = button, cap = cap}
 	end
-	local current, pillMotion = nil, {}
-	G.SettingsNav = {frame=bar, Set=function(index, instant)
+	-- Lugar do antigo interruptor travado "Lembrar minhas escolhas".
+	local note = Env.canSave and tr("Salvo automaticamente", "Saved automatically") or tr("Este executor não salva escolhas", "This executor can't save choices")
+	local saved = kit.box(host, "Saved", U(1, -260, 0, 0), U(0, 260, 1, 0))
+	local savedText = kit.label(saved, "Caption", note, px(24, 0), U(1, -30, 1, 0), touch and 12 or 13, F.Semi, C.Dim, Enum.TextXAlignment.Right)
+	local savedIcon = kit.icon(saved, Env.canSave and "perf_check" or 19, touch and 18 or 16, Env.canSave and C.Good or C.Warn, Env.canSave and "✓" or "×")
+	savedIcon.Position = U(1, -6 - kit.measure(note, savedText.TextSize, F.Semi) - 16, .5, 0)
+	local current, motion = nil, {}
+	G.SettingsNav = {frame = host, Set = function(index, instant)
 		if index == current then return end
-		local duration = (instant or not current) and 0 or 0.30
-		local previous=current
+		local previous = current
 		current = index
-		local target = buttons[index].button
-		Ext.navPill(indicator,pillMotion,target.Position,target.Size,duration,previous and math.sign(index-previous) or 0)
-		if duration>0 and previous and previous~=index then Ext.navIconPop(buttons[index].icon,false) end
-		for i, item in ipairs(buttons) do
+		local duration = (instant or not previous) and 0 or .30
+		local target = items[index].button
+		Ext.navPill(indicator, motion, target.Position, target.Size, duration, previous and math.sign(index - previous) or 0)
+		if duration > 0 then Ext.navIconPop(items[index].cap.slot, false) end
+		for i, item in ipairs(items) do
 			local tint = i == index and C.Text or C.Sub
-			local property = item.icon:IsA("ImageLabel") and "ImageColor3" or "TextColor3"
-			tween(item.icon, duration * 0.7, {[property]=tint})
-			tween(item.label, duration * 0.7, {TextColor3=i == index and C.Text or C.Sub})
+			item.cap.set(nil, tint, tint)
 		end
+		saved.Visible = index == 1
 	end}
 end)
 
@@ -19550,7 +19628,7 @@ G.onFirstVisit("home", function()
 	local tiles=box(root,"Shortcuts",px(0,0),U(1,0,0,178))
 	local defaults={"presets","tweaks","network","server","visual","camera","outfit","protect"}
 	local order={"presets","tweaks","network","server","visual","camera","outfit","protect",
-		"farm","friends","players","themes","hud","profiles","fab","config"}
+		"farm","friends","players","themes","hud","profiles","config"}
 	local catalog={
 		presets={"Presets",tr("FPS em um toque","One-tap FPS"),"perf_rocket",C.Salmon},
 		tweaks={tr("Ajustes","Tweaks"),tr("Otimize item por item","Fine-tune each item"),"tweaks",C.Gold},
@@ -19566,12 +19644,12 @@ G.onFirstVisit("home", function()
 		themes={tr("Temas","Themes"),tr("Cores do hub","Hub colors"),"brush",C.Pink},
 		hud={"HUD",tr("O que aparece no jogo","What shows in game"),"layout",C.Blush},
 		profiles={tr("Perfis","Profiles"),tr("Salve suas escolhas","Save your choices"),"bookmark",C.Apricot},
-		fab={"Interface",tr("Botão flutuante","Floating button"),"sparkle",C.Gold},
 		config={tr("Configurações","Settings"),tr("Idioma, avisos e tecla","Language, alerts, key"),"gear",C.Apricot},
 	}
 	local function validate(source)
 		local result={}
 		for _,k in ipairs(source) do
+			if k=="fab" then k="config" end
 			if catalog[k] and not table.find(result,k) and #result<8 then result[#result+1]=k end
 		end
 		-- A versão antiga guardava quatro atalhos; os que ainda existem ficam na frente.
@@ -19696,7 +19774,7 @@ G.onFirstVisit("home", function()
 
 	local keyText
 	if touch then
-		local cell,row=pref(4,"FloatingButton",tr("Botão flutuante","Floating button"),34,function() route("fab") end)
+		local cell,row=pref(4,"FloatingButton",tr("Botão flutuante","Floating button"),34,function() route("config") end)
 		row.value.Text=tr("Tamanho e posição","Size and position")
 		icon(cell,18,{1,-20},half,13,muted,"›")
 	else
@@ -20396,46 +20474,94 @@ track(Players.PlayerRemoving:Connect(function(player)
 	if Ext.skinRosterChanged then Ext.skinRosterChanged(player) end
 	if Ext.playersRemoving then Ext.playersRemoving(player) end
 end))
+-- Volume da voz de um jogador, em dois caminhos:
+-- 1. áudio novo: o jogo tem um AudioDeviceInput por pessoa e o Volume dele vai de 0 a 3;
+-- 2. voz antiga (padrão do Roblox): não há objeto. O VoiceChatInternal diz quem está na conversa e muta;
+--    o volume fica em Player.VoiceChatVolume, que só alguns executores alcançam.
 function Ext.playerVoice(onUpdate)
 	local VoiceChatService=game:GetService("VoiceChatService")
+	local hasInternal,internal=pcall(function() return game:GetService("VoiceChatInternal") end)
+	if not hasInternal then internal=nil end
 	local states, selected, disposed = {}, nil, false
 	local api={}
-	local function availabilityText()
-		local ok, rollout=pcall(function() return VoiceChatService.UseAudioApi end)
-		if ok and rollout==Enum.AudioApiRollout.Disabled then
-			return "Voice legado: sem controle por jogador pela API deste jogo"
+	local function same(a,b) return math.abs(a-b)<=0.00001 end
+	local function number(value) return type(value)=="number" and value==value and value or nil end
+
+	-- Lista de quem está na conversa; nil quando o cliente não responde.
+	local function participants()
+		if not internal then return nil end
+		local ok,list=pcall(function() return internal:GetParticipants() end)
+		if not ok or type(list)~="table" then return nil end
+		local ids={}
+		for key,entry in pairs(list) do
+			local id=type(entry)=="table" and (entry.userId or entry.UserId) or entry
+			if type(id)~="number" and type(id)~="string" then id=key end
+			id=tonumber(id)
+			if id then ids[id]=true end
 		end
-		if ok and rollout==Enum.AudioApiRollout.Automatic then
-			return "Áudio automático: ainda não há dispositivo de voz ajustável"
+		return ids
+	end
+	local function readGain(player)
+		local ok,value=pcall(function() return player.VoiceChatVolume end)
+		if ok and number(value) then return value end
+		if Env.gethiddenproperty then
+			ok,value=pcall(Env.gethiddenproperty,player,"VoiceChatVolume")
+			if ok and number(value) then return value end
 		end
-		return "Aguardando áudio do jogador (AudioDeviceInput)"
+		return nil
+	end
+	local function writeGain(player,goal)
+		pcall(function() player.VoiceChatVolume=goal end)
+		local now=readGain(player)
+		if now and same(now,goal) then return true end
+		if Env.sethiddenproperty then
+			pcall(Env.sethiddenproperty,player,"VoiceChatVolume",goal)
+			now=readGain(player)
+			if now and same(now,goal) then return true end
+		end
+		return false
+	end
+	local function pauseVoice(player,paused)
+		if not internal then return false end
+		if not pcall(function() internal:SubscribePause(player.UserId,paused) end) then return false end
+		local ok,now=pcall(function() return internal:IsSubscribePaused(player.UserId) end)
+		return not ok or now==paused
+	end
+
+	local function ready(state)
+		for _,record in pairs(state.devices) do if record.ready then return true end end
+		return false
+	end
+	local function reasonText(state)
+		if state and state.inVoice==false then return "Este jogador não está na voz agora" end
+		local ok,rollout=pcall(function() return VoiceChatService.UseAudioApi end)
+		if ok and rollout==Enum.AudioApiRollout.Enabled then return "Este jogador ainda não ligou a voz" end
+		return "O Roblox não liberou o controle de voz neste jogo"
 	end
 	local function restore(device,record)
 		if record.written==nil then return end
 		pcall(function()
-			if device.Volume==record.written then device.Volume=record.base end
+			if same(device.Volume,record.written) then device.Volume=record.base end
 		end)
 		record.written=nil
 	end
 	local function apply(state,device,record)
 		local ok,result=pcall(function()
 			if not device.Parent or device.Player~=state.player then return false end
-			local readyOk,ready=pcall(function() return device.IsReady end)
-			if readyOk and ready==false then return false end
-			local current=device.Volume
-			if type(current)~="number" or current~=current then return false end
-			if record.written==nil or math.abs(current-record.written)>0.00001 then
+			local current=number(device.Volume)
+			if not current then return false end
+			if record.written==nil or not same(current,record.written) then
 				record.base=current
 				record.written=nil
 			end
 			local goal=state.muted and 0 or math.clamp(record.base*state.percent/100,0,3)
-			if math.abs(goal-current)>0.00001 then
+			if not same(goal,current) then
 				record.writing=true
 				local written=pcall(function() device.Volume=goal end)
 				record.writing=false
 				if not written then return false end
 				current=device.Volume
-				if math.abs(current-goal)>0.00001 then return false end
+				if not same(current,goal) then return false end
 				record.written=current
 			end
 			if not state.muted and state.percent==100 then record.written=nil end
@@ -20444,17 +20570,70 @@ function Ext.playerVoice(onUpdate)
 		record.writing=false
 		return ok and result==true
 	end
+	-- Voz antiga: só entra quando não há AudioDeviceInput da pessoa.
+	local function applyOld(state)
+		local old,done=state.old,true
+		if state.muted~=(old.paused==true) then
+			if old.canPause and pauseVoice(state.player,state.muted) then old.paused=state.muted
+			elseif not old.canGain then done=false end
+		end
+		if old.canGain then
+			local current=readGain(state.player)
+			if not current then return false end
+			if old.written==nil or not same(current,old.written) then old.base=current; old.written=nil end
+			local percent=state.muted and not old.paused and 0 or state.percent
+			local goal=old.base*percent/100
+			if not same(goal,current) then
+				if not writeGain(state.player,goal) then
+					writeGain(state.player,old.base)
+					old.written=nil
+					return false
+				end
+				old.written=goal
+			end
+			if percent==100 then old.written=nil end
+		elseif state.percent~=100 then done=false end
+		return done
+	end
+	local function releaseOld(state)
+		local old=state.old
+		if old.paused then pauseVoice(state.player,false); old.paused=false end
+		if old.written then
+			local current=readGain(state.player)
+			if current and same(current,old.written) then writeGain(state.player,old.base) end
+			old.written=nil
+		end
+	end
+	local function probeOld(state)
+		local ids=participants()
+		state.inVoice=nil
+		if ids then state.inVoice=ids[state.player.UserId]==true end
+		local old=state.old
+		if ready(state) then
+			state.inVoice=true
+			if old.paused or old.written then releaseOld(state) end
+			old.canPause,old.canGain=false,false
+			return
+		end
+		old.canPause=state.inVoice==true
+		old.canGain=state.inVoice~=false and readGain(state.player)~=nil
+		-- Quem sai e volta para a conversa volta sem o mudo.
+		if old.paused and internal then
+			local ok,now=pcall(function() return internal:IsSubscribePaused(state.player.UserId) end)
+			if ok and now==false then old.paused=false end
+		end
+		if (state.muted or state.percent~=100) and (old.canPause or old.canGain) then applyOld(state) end
+	end
 	local function notify(state,force)
 		if disposed or state~=selected then return end
-		local available=false
-		for _,record in pairs(state.devices) do
-			if record.ready then available=true;break end
-		end
-		local status=available and "" or availabilityText()
-		local signature=tostring(available)..":"..tostring(state.muted)..":"..tostring(state.percent)..":"..status
+		local device=ready(state)
+		local gain=device or state.old.canGain
+		local available=gain or state.old.canPause
+		local status=not available and reasonText(state) or not gain and "Neste jogo só dá para mutar a voz" or ""
+		local signature=table.concat({tostring(available),tostring(gain),tostring(state.muted),tostring(state.percent),status},":")
 		if force or state.lastNotice~=signature then
 			state.lastNotice=signature
-			onUpdate(available,state.muted,state.percent,status)
+			onUpdate(available,state.muted,state.percent,status,gain)
 		end
 	end
 	local function detach(state,device)
@@ -20481,14 +20660,13 @@ function Ext.playerVoice(onUpdate)
 			notify(state)
 		end
 		record.sync=sync
-		record.connections[#record.connections+1]=device:GetPropertyChangedSignal("Player"):Connect(sync)
-		record.connections[#record.connections+1]=device:GetPropertyChangedSignal("Volume"):Connect(function()
+		record.connections[1]=device:GetPropertyChangedSignal("Player"):Connect(sync)
+		record.connections[2]=device:GetPropertyChangedSignal("Volume"):Connect(function()
 			if not record.writing then sync() end
 		end)
-		local ok,signal=pcall(function() return device:GetPropertyChangedSignal("IsReady") end)
-		if ok and signal then
-			record.connections[#record.connections+1]=signal:Connect(sync)
-		end
+		record.connections[3]=device.AncestryChanged:Connect(function()
+			if not device:IsDescendantOf(game) then detach(state,device) end
+		end)
 		sync()
 	end
 	local function watch(state,root)
@@ -20511,6 +20689,20 @@ function Ext.playerVoice(onUpdate)
 			end
 		end
 	end
+	-- Jogos com voz própria guardam o microfone fora do jogador (rádio, megafone, pasta de áudio).
+	local function sweep(state)
+		for _,name in ipairs({"SoundService","ReplicatedStorage","Workspace"}) do
+			local root=game:GetService(name)
+			local ok,found=pcall(function() return root:QueryDescendants("AudioDeviceInput") end)
+			if not ok or type(found)~="table" then found=root:GetDescendants() end
+			for _,device in ipairs(found) do
+				if device:IsA("AudioDeviceInput") then
+					local read,owner=pcall(function() return device.Player end)
+					if read and owner==state.player then attach(state,device) end
+				end
+			end
+		end
+	end
 	function api.Remove(player)
 		local state=states[player]
 		if not state then return end
@@ -20521,6 +20713,7 @@ function Ext.playerVoice(onUpdate)
 		state.stopPlayer()
 		if state.stopCharacter then state.stopCharacter() end
 		for device in pairs(state.devices) do detach(state,device) end
+		releaseOld(state)
 	end
 	function api.Select(player)
 		if selected and selected.player==player then notify(selected,true);return end
@@ -20528,12 +20721,12 @@ function Ext.playerVoice(onUpdate)
 		selected=nil
 		if previous and not previous.muted and previous.percent==100 then api.Remove(previous.player) end
 		if not player or player==LocalPlayer or player.Parent~=Players then
-			onUpdate(false,false,100,availabilityText())
+			onUpdate(false,false,100,reasonText(),false)
 			return
 		end
 		local state=states[player]
 		if not state then
-			state={player=player,percent=100,muted=false,devices={}}
+			state={player=player,percent=100,muted=false,devices={},old={}}
 			states[player]=state
 			state.stopPlayer=watch(state,player)
 			local function bindCharacter(character)
@@ -20550,6 +20743,8 @@ function Ext.playerVoice(onUpdate)
 		end
 		selected=state
 		for _,record in pairs(state.devices) do record.sync() end
+		if not ready(state) then sweep(state); state.sweptAt=os.clock() end
+		probeOld(state)
 		notify(state,true)
 	end
 	function api.Set(player,muted,percent)
@@ -20565,9 +20760,11 @@ function Ext.playerVoice(onUpdate)
 				if apply(state,device,record) then applied=true else failed=true;record.ready=false end
 			end
 		end
+		if not applied and not failed and (state.old.canPause or state.old.canGain) then applied=applyOld(state) end
 		if failed or not applied then
 			state.muted,state.percent=beforeMute,beforePercent
-			for device,record in pairs(state.devices) do record.sync() end
+			for _,record in pairs(state.devices) do record.sync() end
+			if state.old.canPause or state.old.canGain then applyOld(state) end
 			notify(state,true)
 			return false
 		end
@@ -20577,10 +20774,19 @@ function Ext.playerVoice(onUpdate)
 	local function retry()
 		if disposed or Destroyed then return end
 		if selected then
-			for _,record in pairs(selected.devices) do
+			local state=selected
+			for _,record in pairs(state.devices) do
 				if not record.ready then record.sync() end
 			end
-			notify(selected)
+			if not ready(state) and os.clock()-(state.sweptAt or 0)>=8 then
+				state.sweptAt=os.clock()
+				sweep(state)
+			end
+		end
+		-- Quem sai e volta para a conversa perde o ajuste: confere todos os alterados, não só o aberto.
+		for _,state in pairs(states) do
+			probeOld(state)
+			notify(state)
 		end
 		G.delay(1.5,retry)
 	end
@@ -20592,6 +20798,304 @@ function Ext.playerVoice(onUpdate)
 		local players={}
 		for player in pairs(states) do players[#players+1]=player end
 		for _,player in ipairs(players) do api.Remove(player) end
+	end
+	return api
+end
+
+-- O analogico dinamico do Roblox nao consome o toque; a area dele fica fora do olhar.
+function Ext.onThumbstick(at)
+	local gui=LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	gui=gui and gui:FindFirstChild("TouchGui")
+	local area=gui and gui.Enabled and gui:FindFirstChild("DynamicThumbstickFrame",true)
+	if not area or not area.Visible then return false end
+	local from,to=area.AbsolutePosition,area.AbsolutePosition+area.AbsoluteSize
+	return at.X>=from.X and at.Y>=from.Y and at.X<=to.X and at.Y<=to.Y
+end
+-- Câmera do Espectar. É do hub, escrita por último no quadro e regravada quando o jogo mexe: trocar só o
+-- CameraSubject não segura em jogo com câmera própria. Também pede ao servidor a região do jogador distante.
+function Ext.spectator(onState)
+	local STEP, MOUSE, TOUCH, STICK = "SillyHubSpectate", Vector2.new(.0087, .0067), Vector2.new(.012, .008), Vector2.new(3.4, 2.4)
+	local api, S, seen = {}, nil, setmetatable({}, {__mode = "k"})
+
+	local function sane(at) return at == at and at.Magnitude < 1e6 end
+	-- Parte que representa o corpo e a altura do olhar acima dela.
+	local function anchor(model)
+		local hum = model:FindFirstChildOfClass("Humanoid")
+		local root = hum and hum.RootPart or model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart
+		if root and root:IsA("BasePart") then return root, .5 + root.Size.Y / 2 end
+		local head = model:FindFirstChild("Head")
+		if head and head:IsA("BasePart") then return head, 0 end
+		return model:FindFirstChildWhichIsA("BasePart", true), 1
+	end
+	local function present(model) return model and model:IsDescendantOf(Workspace) end
+	local function remember()
+		if Destroyed then return end
+		for _, player in ipairs(Players:GetPlayers()) do
+			if player ~= LocalPlayer and present(player.Character) then
+				local part = anchor(player.Character)
+				if part and sane(part.Position) then seen[player] = part.Position end
+			end
+		end
+		G.delay(2.5, remember)
+	end
+	remember()
+
+	local function find(now)
+		local s = S
+		if s.part and s.part:IsDescendantOf(s.model) and present(s.model) and now < s.recheck
+			and (s.custom or s.player.Character == s.model) then return s.part end
+		s.recheck = now + .5
+		local model, custom = s.player.Character, false
+		local part, lift
+		if present(model) then part, lift = anchor(model) end
+		if not part then
+			-- Jogo com boneco próprio: procura um modelo com o nome do jogador.
+			if s.custom and present(s.model) then model = s.model
+			elseif now >= s.scan then
+				s.scan = now + 3
+				model = Workspace:FindFirstChild(s.player.Name, true)
+			else model = nil end
+			if model and model:IsA("Model") then part, lift = anchor(model); custom = true end
+		end
+		if part and not sane(part.Position) then part = nil end
+		s.model, s.part, s.lift, s.custom = model, part, lift, custom
+		return part
+	end
+	local function state(value)
+		if S.state ~= value then S.state = value; onState(value) end
+	end
+	local function busy() return G.isOpen or GuiService.MenuIsOpen or UserInputService:GetFocusedTextBox() ~= nil end
+	local function mouse(mode)
+		if mode then
+			if S.mouse == nil then S.mouse = UserInputService.MouseBehavior end
+			S.mouseSet = mode
+			if UserInputService.MouseBehavior ~= mode then UserInputService.MouseBehavior = mode end
+		elseif S.mouseSet then
+			if UserInputService.MouseBehavior == S.mouseSet then UserInputService.MouseBehavior = S.mouse end
+			S.mouse, S.mouseSet = nil, nil
+		end
+	end
+	local function write(cam, pose)
+		S.writing = true
+		cam.CFrame = pose
+		S.pose = cam.CFrame
+		S.writing = false
+	end
+	local function hold()
+		if not S or S.writing or not S.open or not S.pose then return end
+		local cam = S.cam
+		if Workspace.CurrentCamera ~= cam or cam.CFrame == S.pose then return end
+		S.game = cam.CFrame
+		if S.budget <= 0 then return end
+		S.budget -= 1
+		write(cam, S.pose)
+	end
+	local function native(cam) return cam.CameraType ~= Enum.CameraType.Scriptable end
+	-- Devolve a câmera como o jogo a deixou.
+	local function release()
+		local cam = S.cam
+		if S.guard then S.guard:Disconnect(); S.guard = nil end
+		if S.pose and Workspace.CurrentCamera == cam and cam.CFrame == S.pose then
+			cam.CFrame = native(cam) and S.home or S.game or S.home
+			if S.homeFocus then cam.Focus = S.homeFocus end
+		end
+		S.cam, S.pose, S.game, S.open = nil, nil, nil, false
+		mouse(nil)
+	end
+	local function take(cam)
+		if S.cam == cam then return end
+		if S.cam then release() end
+		S.cam, S.home, S.homeFocus = cam, cam.CFrame, cam.Focus
+		if not S.yaw then
+			local pitch, yaw = cam.CFrame:ToOrientation()
+			S.yaw, S.pitch = yaw, math.clamp(pitch, -.6, .2)
+		end
+		S.guard = cam:GetPropertyChangedSignal("CFrame"):Connect(hold)
+	end
+	local function look(x, y, rate)
+		S.yaw = (S.yaw - x * rate.X) % (2 * math.pi)
+		S.pitch = math.clamp(S.pitch - y * rate.Y, -1.4, 1.4)
+	end
+	local function zoom(factor) S.zoom = math.clamp(S.zoom * factor, 3, 120) end
+	-- Distância livre atrás do jogador; vidro e grade não empurram a câmera.
+	local function reach(at, back, dist)
+		if Active.vis_nocollide then return dist end
+		if S.rayModel ~= S.model then
+			S.rayModel = S.model
+			S.params.FilterDescendantsInstances = {S.model, S.cam}
+		end
+		for _ = 1, 4 do
+			local hit = Workspace:Raycast(at, back * dist, S.params)
+			if not hit then return dist end
+			if hit.Instance.Transparency < .5 then return math.max(.5, (hit.Position - at).Magnitude - .5) end
+			S.params:AddToFilter(hit.Instance)
+		end
+		return dist
+	end
+	local function step(dt)
+		local cam = Workspace.CurrentCamera
+		if not S or not cam or Destroyed then return end
+		local now = os.clock()
+		local part = find(now)
+		if part then
+			local at = part.Position
+			seen[S.player], S.live, S.lost = at, at, nil
+			S.focus = at + Vector3.new(0, S.lift, 0)
+			state("follow")
+		else
+			S.lost = S.lost or now
+			S.live = nil
+			-- Segura o último lugar visto; se ele não volta, a câmera do jogo reassume até achar.
+			if now - S.lost > .5 then state("search") end
+			if S.focus and now - S.lost > 12 then
+				S.focus = nil
+				if S.cam then release() end
+			end
+		end
+		if not S.focus then return end
+		take(cam)
+		if S.pose and cam.CFrame ~= S.pose then S.game = cam.CFrame end
+		local blocked = busy()
+		mouse(not Env.touch and not blocked and S.drag and Enum.MouseBehavior.LockCurrentPosition or nil)
+		local stick = not blocked and S.stick
+		if stick and math.max(math.abs(stick.X), math.abs(stick.Y)) > .15 then look(stick.X * dt, -stick.Y * dt, STICK) end
+		local rotation = CFrame.fromOrientation(S.pitch, S.yaw, 0)
+		local free = S.model and reach(S.focus, -rotation.LookVector, S.zoom) or S.zoom
+		S.near = free < S.near and free or S.near + (free - S.near) * (1 - math.exp(-10 * math.min(dt, .1)))
+		S.budget, S.open = 6, true
+		write(cam, CFrame.new(S.focus - rotation.LookVector * S.near) * rotation)
+		cam.Focus = CFrame.new(S.focus)
+	end
+	local function listen()
+		local s = S
+		local function on(event, fn)
+			s.conns[#s.conns + 1] = event:Connect(function(...) if S == s and s.pose then fn(...) end end)
+		end
+		on(UserInputService.InputBegan, function(input, processed)
+			if processed or busy() then return end
+			if input.UserInputType == Enum.UserInputType.MouseButton2 then s.drag = true
+			elseif input.UserInputType == Enum.UserInputType.Touch and not Ext.onThumbstick(input.Position) then s.touches[input] = input.Position end
+		end)
+		on(UserInputService.InputChanged, function(input, processed)
+			local kind = input.UserInputType
+			if input.KeyCode == Enum.KeyCode.Thumbstick2 then s.stick = input.Position return end
+			if busy() then return end
+			if kind == Enum.UserInputType.MouseMovement then
+				if UserInputService.MouseBehavior ~= Enum.MouseBehavior.Default then look(input.Delta.X, input.Delta.Y, MOUSE) end
+			elseif kind == Enum.UserInputType.MouseWheel then
+				if not processed then zoom(input.Position.Z > 0 and .85 or 1 / .85) end
+			elseif kind == Enum.UserInputType.Touch and s.touches[input] then
+				local old, other = s.touches[input], nil
+				for finger, at in pairs(s.touches) do if finger ~= input then other = at end end
+				s.touches[input] = input.Position
+				if other then
+					local before, after = (old - other).Magnitude, (input.Position - other).Magnitude
+					if before > 1 and after > 1 then zoom(before / after) end
+				else look(input.Position.X - old.X, input.Position.Y - old.Y, TOUCH) end
+			end
+		end)
+		on(UserInputService.InputEnded, function(input)
+			s.touches[input] = nil
+			if input.UserInputType == Enum.UserInputType.MouseButton2 then s.drag = false end
+			if input.KeyCode == Enum.KeyCode.Thumbstick2 then s.stick = nil end
+		end)
+		on(UserInputService.WindowFocusReleased, function() s.drag, s.stick = false, nil; table.clear(s.touches) end)
+		-- Depois da física o jogo já está no quadro seguinte: a próxima passada cuida dele.
+		s.conns[#s.conns + 1] = RunService.Stepped:Connect(function() s.open = false end)
+	end
+	-- Lugares prováveis, do mais certo para o menos certo. O servidor só manda o corpo de quem está numa
+	-- região carregada, então a busca carrega uma região de cada vez.
+	local function places(s, player, wide)
+		local list, used = {}, {}
+		local function add(at)
+			if typeof(at) ~= "Vector3" or not sane(at) then return end
+			local key = math.floor(at.X / 200) .. ":" .. math.floor(at.Y / 400) .. ":" .. math.floor(at.Z / 200)
+			if not used[key] then used[key] = true; list[#list + 1] = at end
+		end
+		add(seen[player])
+		pcall(function() add(player.ReplicationFocus.Position) end)
+		pcall(function()
+			local pivot = player.Character:GetPivot().Position
+			if pivot.Magnitude > 1 then add(pivot) end
+		end)
+		pcall(function() add(player.RespawnLocation.Position) end)
+		for other, at in pairs(seen) do if other.Parent == Players then add(at) end end
+		local own = LocalPlayer.Character and anchor(LocalPlayer.Character)
+		local center = own and own.Position or Workspace.CurrentCamera and Workspace.CurrentCamera.CFrame.Position or Vector3.zero
+		if wide then
+			s.spawns = {}
+			for _, node in ipairs(Workspace:GetDescendants()) do
+				if node:IsA("SpawnLocation") then table.insert(s.spawns, node.Position) end
+			end
+		end
+		for _, at in ipairs(s.spawns) do add(at) end
+		if wide then
+			for ring = 1, 6 do
+				for x = -ring, ring do
+					for z = -ring, ring do
+						if math.max(math.abs(x), math.abs(z)) == ring then add(center + Vector3.new(x * 400, 0, z * 400)) end
+					end
+				end
+			end
+		end
+		return list
+	end
+	local function seek(s)
+		local pending, pass, list, index, wake = 0, 0, nil, 0, 0
+		local askedAt, asked = -math.huge, nil
+		local function ask(at, limit)
+			pending += 1
+			G.spawn(function()
+				pcall(function() LocalPlayer:RequestStreamAroundAsync(at, limit) end)
+				pending -= 1
+			end)
+		end
+		while S == s and not Destroyed do
+			local now = os.clock()
+			if not Workspace.StreamingEnabled then
+				task.wait(1)
+			elseif s.live then
+				list = nil
+				-- O servidor pode descarregar a região de novo: renova enquanto ele anda.
+				if pending < 2 and (not asked or (s.live - asked).Magnitude >= 96 or now - askedAt >= 4) then
+					asked, askedAt = s.live, now
+					ask(s.live, 5)
+				end
+				task.wait(.5)
+			elseif s.state == "search" and now >= wake then
+				if not list then
+					list, index = places(s, s.player, pass % 3 == 0), 0
+					pass += 1
+				end
+				if pending < 3 then
+					index += 1
+					if list[index] then ask(list[index], 3)
+					elseif pending == 0 then
+						list, wake = nil, now + 4
+						if pass == 1 then onState("missing") end
+					end
+				end
+				task.wait(.2)
+			else task.wait(.2) end
+		end
+	end
+	function api.Start(player)
+		if S then api.Stop() end
+		local s = {player = player, conns = {}, touches = {}, params = RaycastParams.new(), zoom = 12.5, near = 12.5,
+			recheck = 0, scan = 0, budget = 6, focus = seen[player] and seen[player] + Vector3.new(0, 1.5, 0) or nil}
+		s.params.FilterType = Enum.RaycastFilterType.Exclude
+		s.params.RespectCanCollide = true
+		S = s
+		listen()
+		RunService:BindToRenderStep(STEP, Enum.RenderPriority.Last.Value + 400, step)
+		G.spawn(function() seek(s) end)
+	end
+	function api.Stop()
+		if not S then return end
+		RunService:UnbindFromRenderStep(STEP)
+		for _, conn in ipairs(S.conns) do conn:Disconnect() end
+		if S.cam then release() else mouse(nil) end
+		S = nil
 	end
 	return api
 end
@@ -20616,9 +21120,7 @@ G.onFirstVisit("players", function()
 			if not Destroyed and refreshRows then refreshRows() end
 		end)
 	end
-	local spectateTarget, savedCameraSubject, savedCameraType = nil, nil, nil
-	local spectateConn, spectateTargetConn, spectateMaintainConn, spectateCameraConn = nil, nil, nil, nil
-	local spectateGeneration = 0
+	local spectateTarget, spectateLeft
 
 	local kit = Ext.sheet
 	local U, px, mid = UDim2.new, UDim2.fromOffset, Vector2.new(.5, .5)
@@ -20746,21 +21248,25 @@ G.onFirstVisit("players", function()
 	-- Sem jogador, os controles aparecem apagados e não recebem toque.
 	local voiceShield = make("TextButton", {Name = "Shield", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = U(1, 0, 1, 0), ZIndex = 5, Parent = voiceRow})
 	local voiceMuted, voiceGain = false, nil
-	local voice = Ext.playerVoice(function(available, silent, percent, reason)
+	local voice = Ext.playerVoice(function(available, silent, percent, reason, gain)
 		local picked = selectedPlayer ~= nil
 		local enabled = available and picked
-		if not enabled then voiceGain.Cancel() end
+		-- Na voz antiga alguns executores só alcançam o mudo: o botão fica e o texto explica.
+		local loud = enabled and gain
+		if not loud then voiceGain.Cancel() end
 		voiceMute.Visible = enabled or not picked
-		voiceGain.frame.Visible = enabled or not picked
+		voiceGain.frame.Visible = loud or not picked
 		voiceShield.Visible = not picked
-		voiceUnavailable.Visible = picked and not enabled
+		voiceUnavailable.Visible = picked and not loud
+		voiceUnavailable.Position = px(enabled and muteW + 28 or 16, 0)
+		voiceUnavailable.Size = U(1, enabled and -muteW - 44 or -32, 1, 0)
 		voiceUnavailable.Text = T(reason and reason ~= "" and reason or "Voz indisponível")
 		voiceMuted = silent
 		muteText.Text = silent and T("Desmutar") or T("Mutar voz")
 		muteText.TextColor3 = not picked and faded(C.Text) or silent and C.Ink or C.Text
 		voiceMute.BackgroundTransparency = picked and (silent and 0 or .8) or .92
 		voiceGain.Set(percent, true)
-		voiceGain.SetActive(enabled and not silent)
+		voiceGain.SetActive(loud and not silent)
 	end)
 	Ext.restorePlayerVoice = voice.Destroy
 	local function changeVoice(silent, percent)
@@ -20868,7 +21374,7 @@ G.onFirstVisit("players", function()
 	local tagSize, nameSize, stopSize = touch and 10 or 11, touch and 13 or 15, touch and 13 or 14
 	local nameH = touch and 18 or 21
 	box(barPlate, "Dot", U(0, barX, .5, touch and -11 or -14), px(6, 6), C.Coral, "full")
-	local tagText = tr("ESPECTANDO", "SPECTATING")
+	local tagText, searchText = tr("ESPECTANDO", "SPECTATING"), tr("PROCURANDO…", "SEARCHING…")
 	local spectateTag = label(barPlate, "Tag", tagText, U(0, barX + 11, .5, touch and -15 or -18), px(100, 14), tagSize, F.Bold, C.Coral:Lerp(C.White, .12))
 	local spectateLabel = label(barPlate, "Player", "", U(0, barX, .5, -2), px(100, nameH), nameSize, F.Bold)
 	kit.exact(spectateTag, tagSize)
@@ -20889,7 +21395,7 @@ G.onFirstVisit("players", function()
 		local handle = "@" .. player.Name
 		spectateLabel.Text = handle
 		local most = math.max(60, viewportSize().X - 60 - barX - stopW)
-		local column = math.min(most, math.max(kit.measure(handle, nameSize) + 3, kit.measure(tagText, tagSize) + 14))
+		local column = math.min(most, math.max(kit.measure(handle, nameSize) + 3, math.max(kit.measure(tagText, tagSize), kit.measure(searchText, tagSize)) + 14))
 		spectateLabel.Size, spectateTag.Size = px(column, nameH), px(column - 11, 14)
 		spectateOverlay.Size = px(barX + column + (touch and 12 or 20) + stopW + (barH - stopH) / 2, barH)
 		barFace.Image = ""
@@ -20907,126 +21413,31 @@ G.onFirstVisit("players", function()
 		toast(copied and "Copiado para a área de transferência" or "Não foi possível copiar", copied and C.Good or C.Warn)
 	end
 
+	local spectator = Ext.spectator(function(state)
+		spectateTag.Text = state == "follow" and tagText or searchText
+		if state == "missing" then toast(tr("O servidor ainda não enviou esse jogador. Continuo procurando.", "The server has not sent this player yet. Still searching."), C.Warn) end
+	end)
 	local function stopSpectate()
-		spectateGeneration += 1
-		if spectateConn then pcall(function() spectateConn:Disconnect() end) end
-		if spectateTargetConn then pcall(function() spectateTargetConn:Disconnect() end) end
-		if spectateMaintainConn then pcall(function() spectateMaintainConn:Disconnect() end) end
-		if spectateCameraConn then pcall(function() spectateCameraConn:Disconnect() end) end
-		spectateConn, spectateTargetConn, spectateMaintainConn, spectateCameraConn = nil, nil, nil, nil
-		local cam = Workspace.CurrentCamera
-		if cam then
-			local subject = savedCameraSubject
-			if not subject or not subject.Parent then
-				local character = LocalPlayer.Character
-				subject = character and character:FindFirstChildOfClass("Humanoid")
-			end
-			if subject then cam.CameraSubject = subject end
-			cam.CameraType = savedCameraType or Enum.CameraType.Custom
-		end
-		spectateTarget, savedCameraSubject, savedCameraType = nil, nil, nil
+		if not spectateTarget then return end
+		spectator.Stop()
+		spectateLeft:Disconnect()
+		spectateTarget, spectateLeft = nil, nil
 		G.SpectateActive = false
-		G.SpectateTargetName = nil
 		spectateOverlay.Visible = false
 		spectateButton.cap.set(tr("Espectar", "Spectate"))
 	end
-
-	local function applySpectateCamera(player)
-		if spectateTarget ~= player then return nil end
-		local character = player.Character
-		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		local cam = Workspace.CurrentCamera
-		if cam and humanoid and humanoid.Parent then
-			if cam.CameraType ~= Enum.CameraType.Custom then cam.CameraType = Enum.CameraType.Custom end
-			if cam.CameraSubject ~= humanoid then cam.CameraSubject = humanoid end
-			return humanoid
-		end
-		return nil
-	end
-
 	local function startSpectate(player)
-		if not player or player == LocalPlayer or player.Parent ~= Players then
-			return
-		end
-		local cam = Workspace.CurrentCamera
-		if not cam then return end
-
-		if not spectateTarget then
-			savedCameraSubject, savedCameraType = cam.CameraSubject, cam.CameraType
-		end
-		spectateGeneration += 1
-		local generation = spectateGeneration
-		if spectateConn then pcall(function() spectateConn:Disconnect() end) end
-		if spectateTargetConn then pcall(function() spectateTargetConn:Disconnect() end) end
-		if spectateMaintainConn then pcall(function() spectateMaintainConn:Disconnect() end) end
-		if spectateCameraConn then pcall(function() spectateCameraConn:Disconnect() end) end
-		spectateConn, spectateTargetConn, spectateMaintainConn, spectateCameraConn = nil, nil, nil, nil
-		spectateTarget = player
-		G.SpectateActive = true
-		G.SpectateTargetName = player.Name
-		spectateButton.cap.set(tr("Parar", "Stop"))
-		showSpectateBar(player)
-
-		local currentCharacter = player.Character
-		if currentCharacter then
-			G.spawn(function()
-				local humanoid = currentCharacter:FindFirstChildOfClass("Humanoid") or currentCharacter:WaitForChild("Humanoid", 10)
-				if spectateTarget == player and spectateGeneration == generation and humanoid and humanoid.Parent then
-					applySpectateCamera(player)
-				end
-			end)
-		end
-
-		spectateConn = player.CharacterAdded:Connect(function(newCharacter)
-			G.spawn(function()
-				local humanoid = newCharacter:FindFirstChildOfClass("Humanoid") or newCharacter:WaitForChild("Humanoid", 10)
-				if spectateTarget == player and spectateGeneration == generation and humanoid and humanoid.Parent then
-					applySpectateCamera(player)
-				end
-			end)
-		end)
-		spectateTargetConn = player.AncestryChanged:Connect(function(_, parent)
+		if not player or player == LocalPlayer or player.Parent ~= Players then return end
+		stopSpectate()
+		if Active.vis_freecam then setOptions({vis_freecam = false}) end
+		spectateTarget, G.SpectateActive = player, true
+		spectateLeft = player.AncestryChanged:Connect(function(_, parent)
 			if spectateTarget == player and parent ~= Players then stopSpectate() end
 		end)
-		spectateMaintainConn = RunService.RenderStepped:Connect(function()
-			if spectateTarget == player and spectateGeneration == generation then
-				applySpectateCamera(player)
-			end
-		end)
-		spectateCameraConn = Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
-			if spectateTarget == player and spectateGeneration == generation then
-				G.defer(function() applySpectateCamera(player) end)
-			end
-		end)
-
-		G.spawn(function()
-			local lastRequestedPosition, lastRequestAt = nil, 0
-			while spectateTarget == player and spectateGeneration == generation do
-				local character = player.Character
-				local rootPart = character and character:FindFirstChild("HumanoidRootPart")
-				local currentPosition = rootPart and rootPart.Position or nil
-				if not currentPosition and character and character.Parent then
-
-					local anyPart = character:FindFirstChildWhichIsA("BasePart", true)
-					if anyPart then
-						local ok, pivot = pcall(function() return character:GetPivot() end)
-						if ok then currentPosition = pivot.Position end
-					end
-				end
-				if Workspace.StreamingEnabled and (currentPosition or lastRequestedPosition) then
-					local moved = currentPosition and (not lastRequestedPosition or (currentPosition - lastRequestedPosition).Magnitude >= 128)
-					local overdue = os.clock() - lastRequestAt >= 6
-					if moved or overdue then
-						local requestPosition = currentPosition or lastRequestedPosition
-						lastRequestedPosition = requestPosition
-						lastRequestAt = os.clock()
-						pcall(function() LocalPlayer:RequestStreamAroundAsync(requestPosition, 5) end)
-					end
-				end
-				task.wait(3)
-			end
-		end)
-
+		spectateButton.cap.set(tr("Parar", "Stop"))
+		spectateTag.Text = searchText
+		showSpectateBar(player)
+		spectator.Start(player)
 		if setOpen then setOpen(false) end
 	end
 	G.StopPlayerSpectate = stopSpectate
@@ -29296,7 +29707,7 @@ G.onFirstVisit("camera", function()
 	end
 	local function liftGuard()
 		local cam=lift.cam
-		if lift.writing or not (lift.open or lift.output) or cam.CFrame==lift.output then return end
+		if lift.writing or G.SpectateActive or not (lift.open or lift.output) or cam.CFrame==lift.output then return end
 		if lift.open then
 			-- O jogo escreve depois do hub: passa a deslocar em cima da escrita dele.
 			lift.after=true; lift.wrote=true
@@ -29305,6 +29716,7 @@ G.onFirstVisit("camera", function()
 	end
 	local function liftFrameStart(dt)
 		lift.open=false
+		if G.SpectateActive then lift.output=nil; lift.sample=nil; return end
 		liftUndo()
 		local cam=Workspace.CurrentCamera
 		if lift.sample and lift.sampleCam==cam and offsetByHumanoid() then
@@ -29316,7 +29728,7 @@ G.onFirstVisit("camera", function()
 		lift.sample=nil
 	end
 	local function liftCheck(dt)
-		if Destroyed or free.session then return end
+		if Destroyed or free.session or G.SpectateActive then return end
 		local cam=Workspace.CurrentCamera
 		if cam and lift.cam~=cam then
 			if lift.guard then lift.guard:Disconnect() end
@@ -29349,7 +29761,7 @@ G.onFirstVisit("camera", function()
 	local function liftFrameEnd()
 		local cam=Workspace.CurrentCamera
 		local hum,char=ownHumanoid()
-		if Destroyed or free.session or offset.own or tuning.offset==2 or not cam or lift.cam~=cam
+		if Destroyed or free.session or G.SpectateActive or offset.own or tuning.offset==2 or not cam or lift.cam~=cam
 			or not char or hum and hum.Health<=0 or offsetByHumanoid() then return end
 		if lift.after and not lift.wrote then lift.after=false end
 		lift.wrote=false; lift.budget=6; lift.open=true
@@ -29447,7 +29859,7 @@ G.onFirstVisit("camera", function()
 		rig.writing=false
 	end
 	local function rigHold()
-		if not rig or not rig.pose or rig.writing or free.session then return end
+		if not rig or not rig.pose or rig.writing or free.session or G.SpectateActive then return end
 		local cam=rig.cam
 		if Workspace.CurrentCamera~=cam or cam.CFrame==rig.pose then return end
 		rig.game=cam.CFrame
@@ -29468,21 +29880,12 @@ G.onFirstVisit("camera", function()
 	local function rigZoom(factor)
 		rig.zoom=math.clamp(rig.zoom*factor,VIEW_MIN,math.clamp(LocalPlayer.CameraMaxZoomDistance,VIEW_ZOOM,1000))
 	end
-	-- O analogico dinamico do Roblox nao consome o toque; a area dele fica fora do olhar.
-	local function onThumbstick(at)
-		local gui=LocalPlayer:FindFirstChildOfClass("PlayerGui")
-		gui=gui and gui:FindFirstChild("TouchGui")
-		local area=gui and gui.Enabled and gui:FindFirstChild("DynamicThumbstickFrame",true)
-		if not area or not area.Visible then return false end
-		local from,to=area.AbsolutePosition,area.AbsolutePosition+area.AbsoluteSize
-		return at.X>=from.X and at.Y>=from.Y and at.X<=to.X and at.Y<=to.Y
-	end
 	local function rigInput()
 		local function connect(event,fn) table.insert(rig.conns,event:Connect(function(...) if rig and rig.pose then fn(...) end end)) end
 		connect(UserInputService.InputBegan,function(input,processed)
 			if processed or viewUiBusy() then return end
 			if input.UserInputType==Enum.UserInputType.MouseButton2 then rig.drag=true
-			elseif input.UserInputType==Enum.UserInputType.Touch and not onThumbstick(input.Position) then rig.touches[input]=input.Position end
+			elseif input.UserInputType==Enum.UserInputType.Touch and not Ext.onThumbstick(input.Position) then rig.touches[input]=input.Position end
 		end)
 		connect(UserInputService.InputChanged,function(input,processed)
 			local kind=input.UserInputType
@@ -29542,7 +29945,7 @@ G.onFirstVisit("camera", function()
 	local function rigStep(dt)
 		local cam=Workspace.CurrentCamera
 		local body,focus
-		if cam and not free.session then body,focus=viewTarget(cam) end
+		if cam and not free.session and not G.SpectateActive then body,focus=viewTarget(cam) end
 		if not focus or focus~=focus then rigPause() return end
 		rigCamera(cam)
 		offset.own=true
@@ -29688,11 +30091,11 @@ G.onFirstVisit("camera", function()
 	end
 	local function earlyView(dt)
 		if Destroyed or not Active.vis_cam_view then if rig then stopRig() end return end
-		if not rig and not free.session then watchView(dt) end
+		if not rig and not free.session and not G.SpectateActive then watchView(dt) end
 		if rig then rigStep(dt) end
 	end
 	local function lateView()
-		if not rig or not rig.pose or free.session then return end
+		if not rig or not rig.pose or free.session or G.SpectateActive then return end
 		rig.budget=6
 		rigHold()
 		rigScan()
@@ -29822,6 +30225,7 @@ G.onFirstVisit("camera", function()
 	local function begin()
 		if not allowed() then return false, T("Câmera livre indisponível neste jogo.") end
 		if free.session then return true end
+		if G.SpectateActive then G.StopPlayerSpectate() end
 		local cam = Workspace.CurrentCamera
 		if not cam or (cam.CameraType == Enum.CameraType.Scriptable and Workspace:GetAttribute("AllowSillyFreecam")~=true) then
 			return false, T("A câmera já está sob controle do jogo.")
@@ -33540,172 +33944,247 @@ end))
 
 G.ConfigRows = {}
 G.onFirstVisit("config", function()
-	local tab, body = TABS[G.TI.config], G.Bodies[G.TI.config]
-	local A = tab.accent
-	local order = 0
-	local function nextOrder()
-		order += 1
-		return order
-	end
+	local kit = Ext.sheet
+	local U, px, tr, label = UDim2.new, UDim2.fromOffset, kit.tr, kit.label
+	local touch = Env.touch
+	local A = TABS[G.TI.config].accent
+	local RADIUS, pad = touch and 20 or 22, touch and 17 or 18
+	local layout
+	local page = kit.page(G.Bodies[G.TI.config], "SettingsPage", function(w, h) layout(w, h) end)
+	local rows, order = G.ConfigRows, {}
 
-	local left, right = Ext.touchColumns(body, nextOrder())
-	local group = Ext.settingsGroup(left,nextOrder(),"Inicialização","home")
-	G.ConfigRows.remember = SwitchRow(group, nextOrder(), {
-		title = "Lembrar minhas escolhas",
-		desc = Env.canSave and "Salva preferências automaticamente; recursos iniciam desligados."
-			or "Indisponível: precisa de executor (writefile)",
-		accent = A,
-		initial = Env.canSave,
-		locked = true,
-		onLocked = function()
-			toast(Env.canSave and "Salvamento automático sempre ativo" or "Precisa de executor com writefile", Env.canSave and A or C.Warn)
-		end,
-	})
-	G.ConfigRows.openOnStart = SwitchRow(group, nextOrder(), {
-		title = "Abrir o menu ao iniciar",
-		desc = "Mostra esta janela logo depois do carregamento",
-		accent = A,
-		initial = Prefs.openOnStart,
-		onToggle = function(v)
-			Prefs.openOnStart = v
+	-- Preferências
+	local list = kit.panel(page.root, "Preferences", RADIUS)
+	local listLight = Ext.softLight(list, {r = RADIUS, cx = 40, cy = 10, rx = 300, ry = 250, h = 540, color = C.Salmon, alpha = .13})
+	local listTitle = label(list, "Heading", tr("Preferências", "Preferences"), px(20, 18), U(1, -40, 0, 30), 20, F.Heavy)
+	listTitle.Visible = not touch
+	local function row(name, icon, title, desc, alt)
+		local node = kit.box(list, name, px(0, 0), px(1, 1))
+		local item = {node = node, entry = kit.entry(node, icon, title, desc, C.Salmon, alt)}
+		if #order > 0 then
+			local line = kit.box(node, "Rule", px(item.entry.x, 0), U(1, -item.entry.x - pad, 0, 1), C.White)
+			line.BackgroundTransparency = .94
+		end
+		order[#order + 1] = item
+		return item
+	end
+	local function choice(name, icon, title, desc, alt, labels, width, pick)
+		local item = row(name, icon, title, desc, alt)
+		local segments = kit.segments(item.node, "Options", labels, touch and 13 or 14, pick)
+		function item.fit(w)
+			local used = item.entry.fit(w, width)
+			segments.rail.Position, segments.rail.Size = U(1, -pad - used, .5, -segments.height / 2), px(used, segments.height)
+		end
+		return segments
+	end
+	local function toggle(name, key, icon, title, desc, alt)
+		local item = row(name, icon, title, desc, alt)
+		local width = touch and 52 or 46
+		local rail, paint = kit.switch(item.node, width)
+		rail.AnchorPoint, rail.Position = Vector2.new(1, .5), U(1, -pad, .5, 0)
+		local cover = kit.button(item.node, "Toggle", px(6, 3), U(1, -12, 1, -6), 14, function()
+			Prefs[key] = not Prefs[key]
+			paint(Prefs[key])
 			scheduleSave()
-		end,
-	})
-	group = Ext.settingsGroup(right,nextOrder(),"Preferências","sliders")
-	local langRow = Row(group, nextOrder(), {
-		title = "Idioma",
-		desc = "Muda na próxima vez que você executar o script",
-		accent = A,
-		rightWidth = 200,
-		pressable = false,
-	})
-	G.ConfigRows.lang = Segmented(langRow.frame, {
-		items = { "Português", "English" },
-		index = Prefs.lang == "en" and 2 or 1,
-		accent = A,
-		size = UDim2.fromOffset(180, Env.touch and 42 or 32),
-		anchor = Vector2.new(1, 0.5),
-		position = UDim2.new(1, -16, 0.5, 0),
-		onChange = function(i)
+		end)
+		cover.ZIndex = 3
+		function item.fit(w) item.entry.fit(w, width) end
+		paint(Prefs[key] == true, true)
+		return {Set = function(value) paint(value == true) end}
+	end
+	rows.lang = choice("Language", "globe", tr("Idioma", "Language"), touch and tr("Na próxima execução", "On the next run") or tr("Muda na próxima execução", "Changes on the next run"), "◎",
+		{"Português", "English"}, touch and 220 or 214, function(i)
 			Prefs.lang = i == 2 and "en" or "pt"
 			scheduleSave()
 			toast(i == 2 and "Language changes the next time you run the script" or "O idioma muda na próxima execução", A)
-		end,
-	})
-	G.ConfigRows.notify = SwitchRow(group, nextOrder(), {
-		title = "Notificações",
-		desc = "Avisos no topo da tela ao salvar e aplicar (erros sempre aparecem)",
-		accent = A,
-		initial = Prefs.notify,
-		onToggle = function(v)
-			Prefs.notify = v
-			scheduleSave()
-		end,
-	})
-	local soundRow = Row(group, nextOrder(), {
-		title = "Sons do NPC",
-		desc = "Toques ao chegar perto, abrir o menu e dançar",
-		accent = A,
-		rightWidth = 260,
-		pressable = false,
-	})
-	G.ConfigRows.uiSound = Segmented(soundRow.frame, {
-		items = { "Mudo", "Baixo", "Médio", "Alto" },
-		index = Prefs.uiSound,
-		accent = A,
-		size = UDim2.fromOffset(240, Env.touch and 42 or 32),
-		anchor = Vector2.new(1, 0.5),
-		position = UDim2.new(1, -16, 0.5, 0),
-		onChange = function(i)
+		end)
+	rows.notify = toggle("Notifications", "notify", kit.settingsIcon(0), tr("Notificações", "Notifications"), tr("Avisos ao salvar e aplicar", "Alerts when saving and applying"), "!")
+	rows.openOnStart = toggle("OpenOnStart", "openOnStart", "perf_window", tr("Abrir o menu ao iniciar", "Open the menu on start"), nil, "▤")
+	rows.reduceMotion = toggle("ReduceMotion", "reduceMotion", "perf_waves", tr("Reduzir movimento", "Reduce motion"), nil, "≈")
+	rows.uiSound = choice("Sounds", kit.settingsIcon(1), tr("Sons do NPC", "NPC sounds"), nil, "♪",
+		{tr("Mudo", "Off"), tr("Baixo", "Low"), tr("Médio", "Medium"), tr("Alto", "High")}, touch and 268 or 268, function(i)
 			Prefs.uiSound = i
 			scheduleSave()
-		end,
-	})
-	G.ConfigRows.reduceMotion = SwitchRow(group, nextOrder(), {
-		title = "Reduzir movimento",
-		desc = "Simplifica as transições de entrada, navegação e fechamento",
-		accent = A,
-		initial = Prefs.reduceMotion,
-		onToggle = function(v)
-			Prefs.reduceMotion = v
+		end)
+	if not touch then
+		local item = row("Hotkey", 6, tr("Tecla do menu", "Menu key"), tr("Abre e fecha o Silly Hub", "Opens and closes Silly Hub"), "⌨")
+		local width = 190
+		local rail = kit.box(item.node, "KeyPicker", px(0, 0), px(width, 40), C.Black, "full")
+		rail.BackgroundTransparency = .68
+		Ext.glassEdge(rail, .06, .14)
+		local key = label(rail, "Key", "", px(40, 0), U(1, -80, 1, 0), 14, F.Bold, C.Text, Enum.TextXAlignment.Center)
+		local index
+		rows.key = {Set = function(i)
+			index = i
+			key.Text = T(G.KEY_NAMES[G.KEY_LIST[i]] or G.KEY_LIST[i])
+		end}
+		for side = -1, 1, 2 do
+			local b = kit.button(rail, side < 0 and "Previous" or "Next", side < 0 and px(4, 4) or U(1, -36, 0, 4), px(32, 32), 16, function()
+				rows.key.Set((index - 1 + side) % #G.KEY_LIST + 1)
+				Prefs.keybind = G.KEY_LIST[index]
+				refreshKeyCap()
+				scheduleSave()
+			end)
+			b.BackgroundTransparency = .92
+			kit.icon(b, 18, 15, C.Text, side < 0 and "‹" or "›").Rotation = side < 0 and Ext.iconId("studio_icons_v7") and 180 or 0
+		end
+		function item.fit(w)
+			local used = item.entry.fit(w, width)
+			rail.Position, rail.Size = U(1, -pad - used, .5, -20), px(used, 40)
+		end
+	end
+
+	-- Botão flutuante
+	local fab = kit.panel(page.root, "FloatingButton", RADIUS)
+	local fabLight = Ext.softLight(fab, {r = RADIUS, cx = 40, cy = 10, rx = 300, ry = 250, h = 540, color = C.Peach, alpha = .13})
+	label(fab, "Heading", tr("Botão flutuante", "Floating button"), px(20, touch and 11 or 18), U(1, -40, 0, 30), 20, F.Heavy)
+	local wallpaper = Ext.iconId("hud_twilight_v1")
+	local picture = make("ImageLabel", {Name = "Twilight", Image = wallpaper or "", BackgroundColor3 = wallpaper and C.Bg or A, ScaleType = Enum.ScaleType.Stretch,
+		ImageColor3 = C.White:Lerp(A, Prefs.theme == "classic" and .12 or .31), BorderSizePixel = 0, Parent = fab}, {kit.round(touch and 16 or 16)})
+	picture:SetAttribute("SillyGlassLayer", true)
+	Ext.glassEdge(picture, .34, .06)
+	if not wallpaper then make("UIGradient", {Rotation = 72, Color = ColorSequence.new(C.Surface2, C.Sub), Parent = picture}) end
+	local tile = make("Frame", {Name = "Preview", AnchorPoint = Vector2.new(.5, .5), Position = U(.5, 0, .5, 0), BackgroundColor3 = C.White, BorderSizePixel = 0, Parent = picture})
+	local tileCorner = make("UICorner", {Parent = tile})
+	local tileStroke = stroke(C.White, 1, 0)
+	tileStroke.Parent = tile
+	make("UIGradient", {Rotation = G.rimAngle(35), Color = G.FabEdgeGradient, Parent = tileStroke})
+	if FabUI.surfaceGradient then FabUI.surfaceGradient:Clone().Parent = tile end
+	local tileHalo, tileHaze = FabUI.halo and FabUI.halo:Clone(), FabUI.haze and FabUI.haze:Clone()
+	if tileHalo then tileHalo.ZIndex = 0; tileHalo.Parent = tile end
+	if tileHaze then tileHaze.ZIndex = 2; tileHaze.Parent = tile end
+	local tileLogo = FabUI.buildLogo(tile, 3)
+	local pictureH = 100
+	local function paintPreview()
+		-- mesmo tamanho que o botão tem na tela, fora da escala da janela
+		local size = math.min(pictureH - 12, G.FAB_SIZES[Prefs.fabSize] / (G.FitScale.Scale * page.scale))
+		local opacity = G.FAB_ALPHA[Prefs.fabAlpha]
+		tile.Size = px(size, size)
+		tile.BackgroundTransparency = 1 - opacity
+		tileCorner.CornerRadius = UDim.new(0, math.floor(size * (22 / 68) + .5))
+		tileStroke.Thickness = math.max(1.2, size * (1.7 / 66))
+		tileStroke.Transparency = 1 - opacity
+		if tileHalo then tileHalo.ImageTransparency = 1 - FabUI.FAB_SHADOW_ALPHA * opacity end
+		if tileHaze then tileHaze.ImageTransparency = 1 - .34 * opacity end
+		tileLogo.tint(opacity)
+	end
+	local function option(name, title, labels, save)
+		return {title = label(fab, name .. "Title", title, px(0, 0), px(1, 1), touch and 14 or 15, F.Bold), segments = kit.segments(fab, name, labels, touch and 13 or 14, function(i)
+			save(i)
+			Ext.applyFab()
+			paintPreview()
 			scheduleSave()
-		end,
-	})
-	group = Ext.settingsGroup(left,nextOrder(),"Recursos experimentais","alert")
-	text({LayoutOrder=nextOrder(), Text=T("Risco de banimento. Use por conta e risco. Alterações podem causar travamentos e desconexões. Exibir não ativa nenhuma FFlag."),
-		Font=F.Semi, TextSize=12, TextColor3=C.Warn, TextWrapped=true, Size=UDim2.new(1,-8,0,0), AutomaticSize=Enum.AutomaticSize.Y, Parent=group})
-	G.ConfigRows.experimental = SwitchRow(group,nextOrder(),{
-		title="Exibir FFlags experimentais", desc="Testes de FPS e Rede · somente nesta sessão", accent=A, initial=Ext.experimentalEnabled,
-		onToggle=function(v)
-			Ext.setExperimentalEnabled(v)
-		end,
-	})
-	group = Ext.settingsGroup(body,nextOrder(),"Controles","settings_monitor")
-	group.Visible = not Env.touch
-	local keyRow = Row(group, nextOrder(), {
-		title = "Atalho do teclado",
-		desc = Env.touch and "No celular, use o botão flutuante" or "Tecla que abre e fecha o menu",
-		accent = A,
-		rightWidth = 160,
-		pressable = false,
-	})
-	local keyIndex = table.find(G.KEY_LIST, Prefs.keybind) or 1
-	G.ConfigRows.key = Stepper(keyRow.frame, {
-		choices = G.KEY_LIST,
-		index = keyIndex,
-		width = 132,
-		fmt = function(v)
-			return G.KEY_NAMES[v] or v
-		end,
-		onChange = function(v)
-			Prefs.keybind = v
-			refreshKeyCap()
-			scheduleSave()
-		end,
-	}, A, 16)
-	keyRow.frame.Visible = not Env.touch
+		end)}
+	end
+	local size = option("Size", tr("Tamanho", "Size"), touch and {tr("P", "S"), "M", tr("G", "L")} or {tr("Pequeno", "Small"), tr("Médio", "Medium"), tr("Grande", "Large")},
+		function(i) Prefs.fabSize = i end)
+	-- da mais transparente para a cheia; a lista salva está na ordem contrária
+	local levels, last = {}, #G.FAB_ALPHA
+	for i = 1, last do levels[i] = math.round(G.FAB_ALPHA[last + 1 - i] * 100) .. ((not touch or i == last) and "%" or "") end
+	local alpha = option("Opacity", tr("Opacidade", "Opacity"), levels, function(i) Prefs.fabAlpha = last + 1 - i end)
+
+	layout = function(w, h)
+		local gap = touch and 12 or 14
+		local listW = math.floor(w * (touch and .559 or .576))
+		local head, foot = touch and 5 or 58, touch and 5 or 10
+		kit.place(list, 0, 0, listW, h)
+		listLight.move(40, 10, listW * .8, math.min(h * .6, 260), h)
+		local rowH = (h - head - foot) / #order
+		for i, item in ipairs(order) do
+			local top = math.floor(head + (i - 1) * rowH)
+			kit.place(item.node, 0, top, listW, math.floor(head + i * rowH) - top)
+			item.fit(listW)
+		end
+		local x, side = listW + gap, w - listW - gap
+		local inner = side - 2 * pad
+		kit.place(fab, x, 0, side, h)
+		fabLight.move(40, 10, side * .8, math.min(h * .6, 260), h)
+		local top, low, step = touch and 48 or 60, touch and 126 or 172, touch and 55 or 79
+		pictureH = h - top - low
+		-- janela alta (tablet): a imagem para de crescer e a sobra separa os controles
+		local spare = math.max(0, math.floor(pictureH - inner * .95))
+		pictureH -= spare
+		step += math.floor(spare * .15)
+		kit.place(picture, pad, top, inner, pictureH)
+		if wallpaper then
+			local cut = math.min(680, 680 * pictureH / inner)
+			picture.ImageRectSize = Vector2.new(680, cut)
+			picture.ImageRectOffset = Vector2.new(0, (680 - cut) * .62)
+		end
+		local y = top + pictureH + (touch and 14 or 8)
+		for i, item in ipairs({size, alpha}) do
+			local at, rail = y + (i - 1) * step, item.segments.rail
+			if touch then
+				kit.place(item.title, pad + 3, at, 98, item.segments.height)
+				kit.place(rail, pad + 102, at, inner - 102, item.segments.height)
+			else
+				kit.place(item.title, pad + 2, at, inner - 4, 24)
+				kit.place(rail, pad, at + 26, inner, item.segments.height)
+			end
+		end
+		paintPreview()
+	end
+	local function sync()
+		rows.lang.Set(Prefs.lang == "en" and 2 or 1, true)
+		rows.uiSound.Set(Prefs.uiSound, true)
+		if rows.key then rows.key.Set(table.find(G.KEY_LIST, Prefs.keybind) or 1) end
+		size.segments.Set(Prefs.fabSize, true)
+		alpha.segments.Set(last + 1 - Prefs.fabAlpha, true)
+		page.fit()
+		paintPreview()
+	end
+	Ext.OnShow = Ext.OnShow or {}
+	Ext.OnShow[G.TI.config] = sync
+	sync()
 end, true)
 
-G.onFirstVisit("compat", function()
-	local body = G.Bodies[G.TI.compat]
+G.onFirstVisit("system", function()
+	local kit = Ext.sheet
+	local U, px, tr, label = UDim2.new, UDim2.fromOffset, kit.tr, kit.label
+	local touch = Env.touch
 	local A = TABS[G.TI.config].accent
-	local order = 0
-	local function nextOrder() order += 1; return order end
-	local left, right = Ext.touchColumns(body, nextOrder())
-	local group = Ext.settingsGroup(left,nextOrder(),"Ambiente de execução","code")
-	local function infoRow(title, desc, ok, label, compactDesc)
-		local r = Row(group, nextOrder(), {
-			title = title, desc = Env.touch and compactDesc or desc, accent = A,
-			rightWidth = Env.touch and compactDesc and 138 or 166, pressable = false,
-		})
-		Pill(r.frame, label or (ok and "Disponível" or "Indisponível"), ok and C.Good or C.Dim, 16, Env.touch and compactDesc and 120 or 148)
+	local RADIUS, pad = touch and 20 or 22, touch and 17 or 18
+	local small, buttonH = touch and 12.5 or 14, touch and 44 or 38
+	local layout
+	local page = kit.page(G.Bodies[G.TI.system], "SystemPage", function(w, h) layout(w, h) end)
+	local function card(name, color, alpha)
+		local node = kit.panel(page.root, name, RADIUS)
+		return node, Ext.softLight(node, {r = RADIUS, cx = 40, cy = 10, rx = 300, ry = 120, h = 120, color = color, alpha = alpha})
 	end
-	local envName = Env.executor or ((Env.setfpscap or Env.writefile) and "Executor" or "Cliente")
-	infoRow("Runtime", "Onde o Silly Hub está rodando", false, envName)
-	group = Ext.settingsGroup(body,nextOrder(),"Recursos detectados","layers")
-	local resources = group
-	if Env.touch then
-		group = make("Frame", {
-			LayoutOrder = nextOrder(), Size = UDim2.new(1,0,0,180),
-			BackgroundTransparency = 1, Parent = resources,
-		}, {make("UIGridLayout", {
-			CellSize = UDim2.new(0.5,-4,0,60), CellPadding = UDim2.fromOffset(8,0),
-			FillDirectionMaxCells = 2, SortOrder = Enum.SortOrder.LayoutOrder,
-		})})
-		group:SetAttribute("SettingsGroup", true)
-	end
-	infoRow("Limitar FPS", "Função setfpscap do executor", Env.setfpscap ~= nil, nil, "setfpscap")
-	infoRow("Salvar escolhas", "Funções writefile e readfile", Env.canSave, nil, "writefile / readfile")
-	infoRow("Interface protegida", "Função gethui detectada no ambiente", Env.gethui ~= nil, nil, "gethui")
-	infoRow("Ajustes por FFlag", "Função setfflag (rede, FPS e avançados)", Env.setfflag ~= nil, nil, "setfflag")
-	infoRow("Propriedades escondidas", "Função sethiddenproperty", Env.sethiddenproperty ~= nil, nil, "sethiddenproperty")
-	infoRow("Ícones desenhados", "Função getcustomasset", Env.getcustomasset ~= nil, nil, "getcustomasset")
-	text({LayoutOrder=nextOrder(),Text="Funções detectadas neste ambiente. O suporte pode variar por ajuste.",
-		TextSize=12,TextColor3=C.Sub,TextWrapped=true,Size=UDim2.new(1,0,0,Env.touch and 36 or 32),Parent=resources})
 
-	group = Ext.settingsGroup(right,nextOrder(),"Relatório de erros","code")
-	local repRow = Row(group, nextOrder(), { title = "Relatório técnico", desc = "Copie os recursos detectados e as falhas registradas.", accent = A, rightWidth = 130, pressable = false })
-	Button(repRow.frame, { text = "Copiar", style = "tinted", accent = A, size = UDim2.fromOffset(100, Env.touch and 42 or 34), anchor = Vector2.new(1, 0.5), position = UDim2.new(1, -16, 0.5, 0) }).Activated:Connect(function()
+	-- Versão
+	local hero, heroLight = card("About", C.Salmon, .24)
+	local logoSize = touch and 78 or 104
+	local logoHost = kit.box(hero, "Logo", U(0, touch and 55 or 76, .5, 0), px(logoSize / FabUI.LOGO_SIZE, logoSize / FabUI.LOGO_SIZE))
+	logoHost.AnchorPoint = Vector2.new(.5, .5)
+	FabUI.buildLogo(logoHost, 2).tint(1)
+	local aboutX = touch and 108 or 146
+	local about = label(hero, "Name", "Silly Hub", U(0, aboutX, .5, touch and -48 or -60), px(200, touch and 34 or 40), touch and 24 or 28, F.Heavy)
+	local versionText = label(hero, "Version", touch and "v" .. VERSION or tr("Versão ", "Version ") .. VERSION,
+		touch and U(0, aboutX + kit.measure("Silly Hub", about.TextSize, F.Heavy) + 12, .5, -44) or U(0, aboutX + 1, .5, -20), px(140, touch and 28 or 22), touch and 13 or 15, F.Semi, C.Sub)
+	about.Size = px(kit.measure("Silly Hub", about.TextSize, F.Heavy) + 6, about.Size.Y.Offset)
+	versionText.Text = touch and "v" .. VERSION or tr("Versão ", "Version ") .. VERSION
+	local news = kit.pill(hero, "Changelog", tr("Ver novidades", "What's new"), "tint", buttonH, small, function()
+		if Ext.openChangelog then Ext.openChangelog() end
+	end)
+	news.node.Position, news.node.Size = U(0, aboutX, .5, touch and -2 or 14), px(touch and 172 or 146, buttonH)
+
+	-- Executor
+	local missing = {}
+	for _, item in ipairs({
+		{Env.setfpscap, tr("Limitar FPS", "FPS limit")}, {Env.canSave, tr("Salvar escolhas", "Save choices")}, {Env.gethui, tr("Interface protegida", "Protected interface")},
+		{Env.setfflag, tr("Ajustes por FFlag", "FFlag tweaks")}, {Env.sethiddenproperty, tr("Propriedades escondidas", "Hidden properties")}, {Env.getcustomasset, tr("Ícones desenhados", "Drawn icons")},
+	}) do
+		if not item[1] then missing[#missing + 1] = item[2] end
+	end
+	local named = math.min(touch and 1 or 2, #missing)
+	local lacking = tr("Falta: ", "Missing: ") .. table.concat(missing, ", ", 1, named)
+	if #missing > named then lacking ..= tr(" e mais ", " and ") .. #missing - named .. tr("", " more") end
+	local fine = #missing == 0
+	local runtime, runtimeLight = card("Executor", fine and C.Good or C.Gold, .12)
+	local runtimeRow = kit.entry(runtime, fine and "perf_check" or 6, fine and tr("Executor compatível", "Compatible executor") or #missing == 6 and tr("Sem executor", "No executor") or tr("Executor parcial", "Partial executor"),
+		fine and tr("6 de 6 recursos encontrados", "6 of 6 features found") or lacking, fine and C.Good or C.Gold, fine and "✓" or "!")
+	local report = kit.pill(runtime, "CopyReport", touch and tr("Relatório", "Report") or tr("Copiar relatório", "Copy report"), "ghost", buttonH, touch and 12.5 or 13.5, function()
 		local lines = { "Silly Hub v" .. VERSION .. " · " .. tostring(Env.executor or "?") .. " · place " .. tostring(game.PlaceId) }
 		local fns = {}
 		for _, k in ipairs({ "setfpscap", "writefile", "readfile", "isfile", "gethui", "setfflag", "getfflag", "sethiddenproperty", "gethiddenproperty", "getcustomasset", "setclipboard" }) do
@@ -33765,93 +34244,52 @@ G.onFirstVisit("compat", function()
 		end
 	end)
 
-end, true)
+	-- FFlags experimentais
+	local flags, flagsLight = card("Experimental", C.Dim, .08)
+	local flagsRow = kit.entry(flags, "perf_flask", tr("FFlags experimentais", "Experimental FFlags"), tr("Risco de banimento e travamentos", "Risk of bans and crashes"), C.Gold, "!")
+	flagsRow.note.TextColor3 = C.Warn:Lerp(C.Gold, .35)
+	local switchW = touch and 52 or 46
+	local flagsRail, paintFlags = kit.switch(flags, switchW)
+	flagsRail.AnchorPoint, flagsRail.Position = Vector2.new(1, .5), U(1, -pad, .5, 0)
+	kit.button(flags, "Toggle", px(0, 0), U(1, 0, 1, 0), RADIUS, function() Ext.setExperimentalEnabled(not Ext.experimentalEnabled) end).ZIndex = 3
+	G.ConfigRows.experimental = {Set = function(value) paintFlags(value == true) end}
+	paintFlags(Ext.experimentalEnabled == true, true)
 
-G.onFirstVisit("system", function()
-	local body = G.Bodies[G.TI.system]
-	local A = TABS[G.TI.config].accent
-	local order = 0
-	local function nextOrder() order += 1; return order end
-	local left, right = Ext.touchColumns(body, nextOrder())
-	local group = Ext.settingsGroup(left,nextOrder(),"Silly Hub","alert")
-	local versionRow = Row(group, nextOrder(), {
-		title="Versão atual", desc="Silly Hub", accent=A, rightWidth=150, pressable=false,
-	})
-	Pill(versionRow.frame, "v" .. VERSION, C.Dim, 16)
-	local logRow = Row(group, nextOrder(), {
-		title = "Novidades da versão",
-		desc = "Veja o que mudou na versão atual",
-		accent = A,
-		rightWidth = 140,
-		pressable = false,
-	})
-	Button(logRow.frame, {
-		text = "Ver novidades",
-		style = "tinted",
-		accent = A,
-		size = UDim2.fromOffset(120, Env.touch and 42 or 34),
-		anchor = Vector2.new(1, 0.5),
-		position = UDim2.new(1, -16, 0.5, 0),
-	}).Activated:Connect(function()
-		if Ext.openChangelog then
-			Ext.openChangelog()
+	-- Manutenção
+	local care, careLight = card("Maintenance", C.Peach, .13)
+	label(care, "Heading", tr("Manutenção", "Maintenance"), px(20, touch and 11 or 18), U(1, -40, 0, 30), 20, F.Heavy)
+	local actions = {}
+	local function action(name, icon, title, desc, caption, color, alt, confirm, run)
+		local node = kit.box(care, name, px(0, 0), px(1, 1))
+		local item = {node = node, entry = kit.entry(node, icon, title, desc, color, alt)}
+		if #actions > 0 then
+			kit.box(node, "Rule", px(item.entry.x, 0), U(1, -item.entry.x - pad, 0, 1), C.White).BackgroundTransparency = .94
 		end
-	end)
-	group = Ext.settingsGroup(right,nextOrder(),"Manutenção","sliders")
-	local resetRow = Row(group, nextOrder(), {
-		title = "Restaurar tudo",
-		desc = "Desliga presets, ajustes, farm, visual e proteções",
-		accent = A,
-		rightWidth = 140,
-		pressable = false,
-	})
-	Button(resetRow.frame, {
-		text = "Restaurar",
-		style = "ghost",
-		size = UDim2.fromOffset(110, Env.touch and 42 or 34),
-		anchor = Vector2.new(1, 0.5),
-		position = UDim2.new(1, -16, 0.5, 0),
-	}).Activated:Connect(function()
+		local style, armed = confirm and "warn" or "tint", nil
+		local function disarm()
+			if armed then G.cancel(armed); armed = nil end
+			item.pill.set(style, caption)
+		end
+		item.pill = kit.pill(node, "Run", caption, style, buttonH, small, function()
+			-- o que não tem volta pede um segundo toque em até 3 s
+			if confirm and not armed then
+				item.pill.set("alert", tr("Confirmar", "Confirm"))
+				armed = G.delay(3, function()
+					armed = nil
+					if not Destroyed then disarm() end
+				end)
+				return
+			end
+			disarm()
+			run()
+		end)
+		actions[#actions + 1] = item
+	end
+	action("Restore", "perf_refresh", tr("Restaurar tudo", "Restore everything"), tr("Desliga tudo que está ligado", "Turns off everything that is on"), tr("Restaurar", "Restore"), C.Salmon, "↻", false, function()
 		Ext.restoreEverything()
 		toast("Tudo restaurado", C.Sub)
 	end)
-
-	local factoryRow = Row(group, nextOrder(), {
-		title = "Reset de fábrica",
-		desc = "Apaga perfis, presets por jogo, galeria e preferências",
-		accent = C.Warn,
-		rightWidth = 140,
-		pressable = false,
-	})
-	local factoryArmed = false
-	local factoryTicket = 0
-	local factoryTimer
-	local factoryBtn = Button(factoryRow.frame, {
-		text = "Resetar",
-		style = "danger",
-		size = UDim2.fromOffset(110, Env.touch and 42 or 34),
-		anchor = Vector2.new(1, 0.5),
-		position = UDim2.new(1, -16, 0.5, 0),
-	})
-	factoryBtn.Activated:Connect(function()
-		if not factoryArmed then
-			factoryArmed = true
-			factoryTicket += 1
-			local my = factoryTicket
-			factoryBtn.SetStyle("dangerFilled", "Confirmar")
-			factoryTimer = G.delay(3, function()
-				if factoryTicket == my and not Destroyed then
-					factoryTimer = nil
-					factoryArmed = false
-					factoryBtn.SetStyle("danger", "Resetar")
-				end
-			end)
-			return
-		end
-		factoryArmed = false
-		factoryTicket += 1
-		if factoryTimer then G.cancel(factoryTimer); factoryTimer = nil end
-		factoryBtn.SetStyle("danger", "Resetar")
+	action("Factory", "perf_broom", tr("Reset de fábrica", "Factory reset"), tr("Apaga perfis e preferências", "Deletes profiles and preferences"), tr("Resetar", "Reset"), C.Warn, "!", true, function()
 		Ext.restoreEverything()
 		Ext.setExperimentalEnabled(false)
 		table.clear(Ext.Profiles)
@@ -33888,54 +34326,41 @@ G.onFirstVisit("system", function()
 		Hooks.changed()
 		toast("Reset de fábrica concluído", C.Sub)
 	end)
-	local closeRow = Row(group, nextOrder(), {
-		title = "Fechar o Silly Hub",
-		desc = "Devolve tudo ao normal e remove o menu da tela",
-		accent = C.Warn,
-		rightWidth = 140,
-		pressable = false,
-	})
-	local confirmArmed = 0
-	local closeBtn = Button(closeRow.frame, {
-		text = "Fechar",
-		style = "danger",
-		size = UDim2.fromOffset(110, Env.touch and 42 or 34),
-		anchor = Vector2.new(1, 0.5),
-		position = UDim2.new(1, -16, 0.5, 0),
-	})
-	closeBtn.Activated:Connect(function()
-		if confirmArmed > 0 then
-			if destroyAll then
-				destroyAll()
-			end
-			return
-		end
-		confirmArmed += 1
-		local my = confirmArmed
-		closeBtn.SetStyle("dangerFilled", "Confirmar")
-		G.delay(3, function()
-			if confirmArmed == my and not Destroyed then
-				confirmArmed = 0
-				closeBtn.SetStyle("danger", "Fechar")
-			end
-		end)
+	action("Close", 19, tr("Fechar o Silly Hub", "Close Silly Hub"), tr("Desfaz tudo e sai", "Undoes everything and exits"), tr("Fechar", "Close"), C.Warn, "×", true, function()
+		if destroyAll then destroyAll() end
 	end)
 
-	text({
-		LayoutOrder = nextOrder(),
-		Text = "Silly Hub v" .. VERSION .. " · " .. T("Leve no celular e no PC"),
-		TextSize = 11,
-		TextColor3 = C.Dim,
-		TextXAlignment = Enum.TextXAlignment.Center,
-		Size = UDim2.new(1, 0, 0, 36),
-		Parent = body,
-	})
+	layout = function(w, h)
+		local gap = touch and 12 or 14
+		local left = math.floor(w * .495)
+		local heroH = math.floor(h * (touch and .352 or .361))
+		local cardH = math.floor((h - heroH - 2 * gap) / 2)
+		kit.place(hero, 0, 0, left, heroH)
+		heroLight.move(40, 10, left * .8, heroH * .8, heroH)
+		kit.place(runtime, 0, heroH + gap, left, cardH)
+		runtimeLight.move(40, 10, left * .8, cardH * .6, cardH)
+		kit.place(flags, 0, heroH + 2 * gap + cardH, left, h - heroH - 2 * gap - cardH)
+		flagsLight.move(40, 10, left * .8, cardH * .6, cardH)
+		local used = runtimeRow.fit(left, touch and 112 or 132)
+		report.node.Position, report.node.Size = U(1, -pad - used, .5, -buttonH / 2), px(used, buttonH)
+		flagsRow.fit(left, switchW)
+		local x, side = left + gap, w - left - gap
+		kit.place(care, x, 0, side, h)
+		careLight.move(40, 10, side * .8, math.min(h * .6, 260), h)
+		local head = touch and 46 or 58
+		local rowH = math.floor((h - head - (touch and 8 or 14)) / #actions)
+		for i, item in ipairs(actions) do
+			kit.place(item.node, 0, head + (i - 1) * rowH, side, rowH)
+			local width = item.entry.fit(side, 112)
+			item.pill.node.Position, item.pill.node.Size = U(1, -pad - width, .5, -buttonH / 2), px(width, buttonH)
+		end
+	end
+	page.fit()
 end, true)
 
 local function applyPrefsToUI()
 	G.Side.setCollapsed(Prefs.sidebarCollapsed, true)
 	local rows = G.ConfigRows
-	if rows.remember then rows.remember.Set(Env.canSave) end
 	if rows.openOnStart then rows.openOnStart.Set(Prefs.openOnStart) end
 	if rows.reduceMotion then rows.reduceMotion.Set(Prefs.reduceMotion) end
 	if rows.notify then rows.notify.Set(Prefs.notify) end
@@ -34712,20 +35137,13 @@ end
 
 G.onFirstVisit("profiles", function()
 	local A = TABS[G.TI.profiles].accent
-	local body = G.Bodies[G.TI.profiles]
-	local order = 0
-	local function nextOrder()
-		order += 1
-		return order
-	end
-
 	local PARTS = {
-		{ id = "tweaks", name = "Ajustes" }, { id = "farm", name = "Farm" }, { id = "visual", name = "Visual" },
-		{ id = "protect", name = "Proteção" }, { id = "hud", name = "HUD" },
-		{ id = "network", name = "Rede" },
-		{ id = "universal", name = "Movimento Universal" },
+		{ id = "tweaks", name = Ext.sheet.tr("Ajustes", "Tweaks") }, { id = "farm", name = "Farm" }, { id = "visual", name = "Visual" },
+		{ id = "protect", name = Ext.sheet.tr("Proteção", "Protection") }, { id = "hud", name = "HUD" },
+		{ id = "network", name = Ext.sheet.tr("Rede", "Network") },
+		{ id = "universal", name = Ext.sheet.tr("Mov. universal", "Univ. movement") },
 	}
-	if G.IsMM2 then PARTS[#PARTS+1] = { id = "murder", name = "Movimento Murder" } end
+	if G.IsMM2 then PARTS[#PARTS+1] = { id = "murder", name = Ext.sheet.tr("Mov. Murder", "Murder movement") } end
 	local function capturePart(id)
 		if id == "tweaks" then
 			return Ext.captureTweaks()
@@ -34787,241 +35205,176 @@ G.onFirstVisit("profiles", function()
 		end
 	end
 
-	local profileHost = body
-	if Env.touch then
-		profileHost = make("Frame", {
-			Size = UDim2.new(1,0,0,0), AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1, Parent = body,
-		}, {list(Enum.FillDirection.Horizontal, 10)})
-	end
-	local function profileGroup(title, icon)
-		local group = Ext.settingsGroup(profileHost, nextOrder(), title, icon)
-		if Env.touch then group.Size = UDim2.new(0.5,-5,0,0) end
-		return group
-	end
-	local savedGroup = profileGroup("Perfis salvos","layers")
-	local listParent = savedGroup
-	if Env.touch then
-		listParent = make("ScrollingFrame", {
-			LayoutOrder=nextOrder(), Size=UDim2.new(1,0,0,0), CanvasSize=UDim2.new(),
-			AutomaticCanvasSize=Enum.AutomaticSize.Y, ScrollingDirection=Enum.ScrollingDirection.Y,
-			BackgroundTransparency=1, BorderSizePixel=0, ScrollBarThickness=3,
-			ScrollBarImageColor3=C.Sub, Parent=savedGroup,
-		})
-	end
-	local profList = make("Frame", {
-		LayoutOrder=nextOrder(), Size=UDim2.new(1,Env.touch and -5 or 0,0,0),
-		BackgroundTransparency = 1, Parent=listParent,
-	})
-	local function partsText(p)
-		local names = {}
+	local kit = Ext.sheet
+	local U, px, tr, label = UDim2.new, UDim2.fromOffset, kit.tr, kit.label
+	local touch = Env.touch
+	local RADIUS, pad = touch and 20 or 22, touch and 17 or 18
+	local layout
+	local page = kit.page(G.Bodies[G.TI.profiles], "ProfilesPage", function(w, h) layout(w, h) end)
+	local head = touch and 50 or 60
+
+	-- Perfis salvos
+	local shelf = kit.panel(page.root, "Profiles", RADIUS)
+	local shelfLight = Ext.softLight(shelf, {r = RADIUS, cx = 40, cy = 10, rx = 300, ry = 250, h = 540, color = C.Salmon, alpha = .13})
+	label(shelf, "Heading", tr("Perfis salvos", "Saved profiles"), px(20, touch and 11 or 18), U(1, -40, 0, 30), 20, F.Heavy)
+	local scroll = make("ScrollingFrame", {Name = "List", Position = px(12, head), Size = U(1, -24, 1, -head - 12), BackgroundTransparency = 1, BorderSizePixel = 0,
+		ScrollBarThickness = 3, ScrollBarImageColor3 = C.Sub, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollingDirection = Enum.ScrollingDirection.Y, Parent = shelf}, {list(Enum.FillDirection.Vertical, touch and 8 or 10)})
+	local empty = kit.box(shelf, "Empty", U(.5, 0, .5, touch and 14 or 20), px(280, 110))
+	empty.AnchorPoint = Vector2.new(.5, .5)
+	kit.icon(empty, 13, 34, C.Dim, "▣").Position = U(.5, 0, 0, 24)
+	label(empty, "Title", tr("Nenhum perfil salvo", "No saved profiles"), px(0, 54), U(1, 0, 0, 26), touch and 14 or 16, F.Bold, C.Sub, Enum.TextXAlignment.Center)
+	label(empty, "Note", tr("Dê um nome ao lado e salve", "Name one on the right and save"), px(0, 80), U(1, 0, 0, 20), touch and 12 or 13, F.Semi, C.Dim, Enum.TextXAlignment.Center)
+	local function partsText(profile)
+		local value, rest = "", 0
 		for _, part in ipairs(PARTS) do
-			if type(p.data) == "table" and p.data[part.id] ~= nil then
-				names[#names + 1] = T(part.name)
+			if type(profile.data) == "table" and profile.data[part.id] ~= nil then
+				local name = part.id == "universal" and tr("Movimento", "Movement") or part.name
+				local longer = value == "" and name or value .. ", " .. name
+				-- cabe em uma linha; o resto vira "+2"
+				if rest == 0 and utf8.len(longer) <= 27 then value = longer else rest += 1 end
 			end
 		end
-		return table.concat(names, ", ")
+		return rest > 0 and value .. " +" .. rest or value
 	end
+	local rowH, trashS, applyW = touch and 84 or 84, touch and 44 or 38, touch and 94 or 92
+	local shown, cards = nil, {}
 	local refreshProfiles
-	local renderedProfiles, emptyProfileLabel
-	local virtualProfiles=Ext.virtualUiCatalog(profList,G.TI.profiles,Env.touch and listParent or body,1,62,0,function(parent,index,item)
-		local k,p=item.k,item.p
-				local row = make("Frame", { LayoutOrder=k, Size=UDim2.new(1,0,0,62), BackgroundTransparency=1, Parent=parent })
-				if k > 1 then
-					Ext.settingsRule(row)
-				end
-				local tile=make("Frame",{Position=UDim2.fromOffset(8,12),Size=UDim2.fromOffset(38,38),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=row},{corner(10)})
-				Ext.icon(tile,"bookmark",21,A)
-				text({Text=tostring(p.name or "?"),Font=F.Bold,TextSize=15,Position=UDim2.fromOffset(58,7),Size=UDim2.new(1,-206,0,22),TextTruncate=Enum.TextTruncate.AtEnd,Parent=row})
-				text({Text=partsText(p),TextSize=12,TextColor3=C.Sub,Position=UDim2.fromOffset(58,32),Size=UDim2.new(1,-206,0,20),TextTruncate=Enum.TextTruncate.AtEnd,Parent=row})
-				Button(row, { text = "Aplicar", style = "tinted", accent = A, size = UDim2.fromOffset(84, Env.touch and 42 or 32), anchor = Vector2.new(1, 0.5), position = UDim2.new(1, -56, 0.5, 0), textSize = 12 }).Activated:Connect(function()
-					for _, part in ipairs(PARTS) do
-						if type(p.data) == "table" and p.data[part.id] ~= nil then
-							applyPart(part.id, p.data[part.id])
-						end
-					end
-					if Ext.applyPrefsToUI then
-						Ext.applyPrefsToUI()
-					end
-					Hooks.changed()
-					burst(row, UDim2.new(1, -88, 0.5, 0), 6, 30)
-					toast(T("Perfil") .. " " .. tostring(p.name) .. " " .. T("aplicado"), A)
-				end)
-				local del = make("TextButton", { Text = "", Font = F.Bold, TextSize = 18, TextColor3 = C.Dim, BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.fromOffset(Env.touch and 42 or 36, Env.touch and 42 or 38), Parent = row })
-				del.BackgroundTransparency = 0
-				del.BackgroundColor3 = C.Surface2
-				corner(10).Parent = del
-				local rim = stroke(C.Stroke, 1, 0.28)
-				rim.Parent = del
-				Ext.settingsLight(rim)
-				if not Ext.icon(del,"settings_trash",18,C.Sub) then del.Text = "×" end
-				del.Activated:Connect(function()
-					table.remove(Ext.Profiles, k)
-					refreshProfiles()
-					scheduleSave()
-					toast("Perfil apagado", C.Sub)
-				end)
-	end,58)
+	local function addCard(index, profile)
+		local node = kit.box(scroll, "Profile" .. index, px(0, 0), U(1, -6, 0, rowH), C.White, 17)
+		node.LayoutOrder, node.BackgroundTransparency = index, .965
+		-- por dentro 1 px: o contorno não some na borda da lista
+		Ext.glassEdge(node, .10, .03)
+		local entry = kit.entry(node, 13, "", "", C.Salmon, "▣")
+		-- nome digitado pela pessoa: não passa pelo dicionário
+		entry.title.Text, entry.note.Text = tostring(profile.name or "?"), partsText(profile)
+		local free = U(1, -entry.x - trashS - applyW - 36, 0, 24)
+		entry.title.Size, entry.note.Size = free, U(1, free.X.Offset, 0, 20)
+		local apply = kit.pill(node, "Apply", tr("Aplicar", "Apply"), "tint", trashS, touch and 12.5 or 14, function()
+			for _, part in ipairs(PARTS) do
+				if type(profile.data) == "table" and profile.data[part.id] ~= nil then applyPart(part.id, profile.data[part.id]) end
+			end
+			if Ext.applyPrefsToUI then Ext.applyPrefsToUI() end
+			Hooks.changed()
+			burst(node, U(1, -14 - trashS - 8 - applyW / 2, .5, 0), 6, 30)
+			toast(T("Perfil") .. " " .. tostring(profile.name) .. " " .. T("aplicado"), A)
+		end)
+		apply.node.Position, apply.node.Size = U(1, -14 - trashS - 8 - applyW, .5, -trashS / 2), px(applyW, trashS)
+		local bin = kit.button(node, "Delete", U(1, -14 - trashS, .5, -trashS / 2), px(trashS, trashS), trashS / 2, function()
+			local at = table.find(Ext.Profiles, profile)
+			if at then table.remove(Ext.Profiles, at) end
+			refreshProfiles()
+			scheduleSave()
+			toast("Perfil apagado", C.Sub)
+		end)
+		bin.BackgroundTransparency = .94
+		kit.icon(bin, "settings_trash", touch and 20 or 17, C.Sub, "×")
+		return node
+	end
 	refreshProfiles = function()
-		local unchanged = renderedProfiles and #renderedProfiles == #Ext.Profiles
-		if unchanged then
-			for i,p in ipairs(Ext.Profiles) do if renderedProfiles[i]~=p then unchanged=false;break end end
+		local same = shown and #shown == #Ext.Profiles
+		if same then
+			for i, profile in ipairs(Ext.Profiles) do if shown[i] ~= profile then same = false; break end end
 		end
-		if unchanged then virtualProfiles.Refresh();return end
-		if Env.touch then listParent.Size=UDim2.new(1,0,0,math.clamp(#Ext.Profiles,1,5)*62) end
-		if emptyProfileLabel then emptyProfileLabel:Destroy();emptyProfileLabel=nil end
-		local items={}
-		for k,p in ipairs(Ext.Profiles) do if type(p)=="table" then items[#items+1]={k=k,p=p} end end
-		virtualProfiles.Set(items)
-		if #Ext.Profiles==0 then
-			emptyProfileLabel=text({ LayoutOrder = 1, Text = "Nenhum perfil salvo ainda. Configure as abas e salve abaixo.", TextSize = 14, TextColor3 = C.Sub, TextXAlignment = Enum.TextXAlignment.Center, TextWrapped = true, Size = UDim2.new(1, 0, 0, 58), Parent = profList })
+		if same then return end
+		shown = table.clone(Ext.Profiles)
+		for _, node in ipairs(cards) do node:Destroy() end
+		table.clear(cards)
+		for i, profile in ipairs(shown) do
+			if type(profile) == "table" then cards[#cards + 1] = addCard(i, profile) end
 		end
-		renderedProfiles=table.clone(Ext.Profiles)
+		empty.Visible = #cards == 0
 	end
 
-	local saveCard = profileGroup("Salvar configuração atual","bookmark")
-	text({ LayoutOrder=1,Text="Nome do perfil",Font=F.Semi,TextSize=13,Size=UDim2.new(1,0,0,26),Parent=saveCard })
-	text({ LayoutOrder=3,Text="Incluir configurações de",Font=F.Semi,TextSize=13,Size=UDim2.new(1,0,0,32),Parent=saveCard })
-	local chipWrap = make("Frame", { LayoutOrder = 4, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Parent = saveCard })
-	Ext.wrapList(chipWrap, 6)
-	local selected = {}
-	for k, part in ipairs(PARTS) do
-		selected[part.id] = true
-		local chip = make("TextButton", {
-			LayoutOrder = k,
-			Text = "✓  " .. T(part.name),
-			Font = F.Bold,
-			TextSize = 12,
-			TextColor3 = C.Text,
-			AutoButtonColor = false,
-			Size = UDim2.fromOffset(0, Env.touch and 38 or 28),
-			AutomaticSize = Enum.AutomaticSize.X,
-			BackgroundColor3 = C.Surface2:Lerp(A,0.20),
-			BorderSizePixel = 0,
-			Parent = chipWrap,
-		}, { corner("full"), stroke(A,1,0.55), pad(12, 0, 12, 0) })
-		chip.Activated:Connect(function()
-			selected[part.id] = not selected[part.id]
-			local on = selected[part.id]
-			chip.Text = (on and "✓  " or "□  ") .. T(part.name)
-			tween(chip, 0.2, { BackgroundColor3 = on and C.Surface2:Lerp(A,0.20) or C.Surface2, TextColor3 = on and C.Text or C.Sub })
+	-- Salvar o atual
+	local form = kit.panel(page.root, "SaveProfile", RADIUS)
+	local formLight = Ext.softLight(form, {r = RADIUS, cx = 40, cy = 10, rx = 300, ry = 250, h = 540, color = C.Gold, alpha = .13})
+	label(form, "Heading", touch and tr("Salvar o atual", "Save current") or tr("Salvar o que está ligado agora", "Save what is on right now"), px(20, touch and 11 or 18), U(1, -40, 0, 30), 20, F.Heavy)
+	local fieldH = touch and 44 or 46
+	local field = kit.box(form, "Field", px(pad, head), U(1, -2 * pad, 0, fieldH), C.Black, "full")
+	field.BackgroundTransparency = .68
+	Ext.glassEdge(field, .06, .16)
+	local nameBox = make("TextBox", {Name = "ProfileName", Text = "", PlaceholderText = tr("Nome do perfil", "Profile name"), PlaceholderColor3 = C.Dim, Font = F.Semi,
+		TextSize = touch and 14 or 14.5, TextColor3 = C.Text, ClearTextOnFocus = false, TextXAlignment = Enum.TextXAlignment.Left, BackgroundTransparency = 1,
+		Position = px(18, 0), Size = U(1, -36, 1, 0), ClipsDescendants = true, Parent = field})
+	local partsTitle = label(form, "PartsTitle", tr("O que entra no perfil", "What goes into the profile"), px(pad + 2, head + fieldH + 14), U(1, -2 * pad, 0, 24), 14.5, F.Bold, C.Sub)
+	partsTitle.Visible = not touch
+	local chips = {}
+	for i, part in ipairs(PARTS) do
+		local r = touch and 14 or 15
+		local on = true
+		local node = kit.button(form, "Part_" .. part.id, px(0, 0), px(1, 1), r)
+		local wash = kit.paint(node, C.Salmon, C.Gold, 8)
+		local edge = Ext.glassEdge(node, .24, .08)
+		local s = touch and 21 or 20
+		local check = kit.box(node, "Check", U(0, touch and 11 or 13, .5, -s / 2), px(s, s), C.White, "full")
+		kit.paint(check, C.Salmon, C.Gold, 45)
+		local ring = stroke(C.Dim, 1.3, .3)
+		ring.Parent = check
+		local tick = kit.icon(check, 9, math.floor(s * .62), C.Ink, "✓")
+		local x = (touch and 11 or 13) + s + 9
+		local caption = label(node, "Caption", part.name, px(x, 0), U(1, -x - 8, 1, 0), touch and 12.5 or 13.5, F.Bold)
+		local function paint(time)
+			tween(node, time, {BackgroundTransparency = on and .80 or .97}, EASE.Quad)
+			tween(check, time, {BackgroundTransparency = on and 0 or 1}, EASE.Quad)
+			tween(caption, time, {TextColor3 = on and C.Text or C.Dim}, EASE.Quad)
+			edge.Transparency, ring.Enabled, tick.Visible = on and 0 or 1, not on, on
+			wash.Enabled = on
+		end
+		node.Activated:Connect(function()
+			on = not on
+			paint(.16)
 		end)
+		paint(0)
+		chips[i] = {node = node, id = part.id, on = function() return on end}
 	end
-	local nameRow = make("Frame", { LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 36), BackgroundTransparency = 1, Parent = saveCard })
-	local nameBox = make("TextBox", {
-		Text = "",
-		PlaceholderText = T("Nome do perfil (ex.: Ranked)"),
-		PlaceholderColor3 = C.Dim,
-		Font = F.Semi,
-		TextSize = 13,
-		TextColor3 = C.Text,
-		ClearTextOnFocus = false,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = C.Surface2,
-		BorderSizePixel = 0,
-		Parent = nameRow,
-	}, { corner(10), pad(12, 0, 10, 0) })
-	local footer=make("Frame",{LayoutOrder=5,Size=UDim2.new(1,0,0,52),BackgroundTransparency=1,Parent=saveCard})
-	Button(footer, { text = "Salvar perfil", style = "filled", accent = A, size = UDim2.fromOffset(110, 36), anchor = Vector2.new(1, 0), position = UDim2.new(1, 0, 0, 10), textSize = 12 }).Activated:Connect(function()
-		local data = {}
-		local any = false
-		for _, part in ipairs(PARTS) do
-			if selected[part.id] then
-				data[part.id] = capturePart(part.id)
-				any = true
-			end
+	local saveH = touch and 46 or 46
+	local save = kit.pill(form, "Save", tr("Salvar perfil", "Save profile"), "fill", saveH, touch and 14 or 15.5, function()
+		local data, any = {}, false
+		for _, chip in ipairs(chips) do
+			if chip.on() then data[chip.id], any = capturePart(chip.id), true end
 		end
 		if not any then
 			toast("Escolha pelo menos uma aba", C.Warn)
 			return
 		end
-		local name = string.gsub(nameBox.Text, "^%s+", "")
-		if name == "" then
-			name = T("Perfil") .. " " .. (#Ext.Profiles + 1)
-		end
-		name = string.sub(name, 1, 24)
-		table.insert(Ext.Profiles, { name = name, data = data })
+		local name = string.match(nameBox.Text, "^%s*(.-)%s*$")
+		if name == "" then name = T("Perfil") .. " " .. (#Ext.Profiles + 1) end
+		-- 24 letras, sem partir um acento ao meio
+		local cut = utf8.len(name) and utf8.offset(name, 25)
+		if cut then name = string.sub(name, 1, cut - 1) end
+		table.insert(Ext.Profiles, {name = name, data = data})
 		nameBox.Text = ""
 		refreshProfiles()
 		scheduleSave()
-		if not Env.canSave then
-			toast("Perfil salvo só nesta sessão (sem writefile)", C.Warn)
-		else
-			toast(T("Perfil") .. " " .. name .. " " .. T("salvo"), A)
-		end
+		if not Env.canSave then toast("Perfil salvo só nesta sessão (sem writefile)", C.Warn)
+		else toast(T("Perfil") .. " " .. name .. " " .. T("salvo"), A) end
 	end)
 
+	layout = function(w, h)
+		local gap = touch and 12 or 14
+		local shelfW = math.floor(w * (touch and .546 or .576))
+		kit.place(shelf, 0, 0, shelfW, h)
+		shelfLight.move(40, 10, shelfW * .8, math.min(h * .6, 260), h)
+		local x, side = shelfW + gap, w - shelfW - gap
+		kit.place(form, x, 0, side, h)
+		formLight.move(40, 10, side * .8, math.min(h * .6, 260), h)
+		local bottom = h - (touch and 13 or 16) - saveH
+		kit.place(save.node, pad, bottom, side - 2 * pad, saveH)
+		local top, space = head + fieldH + (touch and 9 or 44), touch and 7 or 9
+		local count = math.ceil(#chips / 2)
+		local chipH = math.min(76, math.floor((bottom - (touch and 10 or 16) - top - (count - 1) * space) / count))
+		local half = math.floor((side - 2 * pad - space) / 2)
+		for i, chip in ipairs(chips) do
+			local col, line = (i - 1) % 2, math.floor((i - 1) / 2)
+			local alone = i == #chips and col == 0
+			kit.place(chip.node, pad + col * (half + space), top + line * (chipH + space), alone and side - 2 * pad or half, chipH)
+		end
+	end
+	page.fit()
+	refreshProfiles()
 	Ext.OnShow = Ext.OnShow or {}
 	Ext.OnShow[G.TI.profiles] = refreshProfiles
-end, true)
-
-G.onFirstVisit("fab", function()
-	local A = TABS[G.TI.profiles].accent
-	local body = G.Bodies[G.TI.fab]
-	local fabGroup = Ext.settingsGroup(body,1,"Botão flutuante","spark")
-	local preview = Row(fabGroup,1,{title="Pré-visualização",desc="O botão no tamanho e na opacidade escolhidos.",height=84,rightWidth=100})
-	local tile=make("Frame",{AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-12,0.5,0),BackgroundColor3=C.White,BorderSizePixel=0,Parent=preview.frame})
-	local tileCorner=corner(16);tileCorner.Parent=tile
-	local tileStroke=stroke(C.White,1,0.02);tileStroke.Parent=tile
-	make("UIGradient",{Rotation=G.rimAngle(35),Color=G.FabEdgeGradient,Parent=tileStroke})
-	if FabUI.surfaceGradient then FabUI.surfaceGradient:Clone().Parent=tile end
-	local tileHalo=FabUI.halo and FabUI.halo:Clone() or nil
-	if tileHalo then
-		tileHalo.Name="PreviewHalo"
-		tileHalo.ZIndex=0
-		tileHalo.Parent=tile
-	end
-	local tileHaze=FabUI.haze and FabUI.haze:Clone() or nil
-	if tileHaze then tileHaze.ZIndex=2;tileHaze.Parent=tile end
-	local tileLogo=FabUI.buildLogo(tile,3)
-	local previewSize, previewOpacity
-	local function paintPreview()
-		local size=G.FAB_SIZES[Prefs.fabSize]
-		local opacity=G.FAB_ALPHA[Prefs.fabAlpha]
-		if size == previewSize and opacity == previewOpacity then return end
-		previewSize, previewOpacity = size, opacity
-		tile.Size=UDim2.fromOffset(size,size)
-		tile.BackgroundTransparency=1-opacity
-		tileCorner.CornerRadius=UDim.new(0,math.floor(size*(22/68)+.5))
-		tileStroke.Thickness=size*(2/68)
-		tileStroke.Transparency=1-.98*opacity
-		if tileHalo then
-			tileHalo.ImageTransparency=1-FabUI.FAB_SHADOW_ALPHA*opacity
-		end
-		if tileHaze then tileHaze.ImageTransparency=1-.34*opacity end
-		tileLogo.tint(opacity)
-	end
-	local function fabSetting(order,title,description,key,items)
-		local row=Row(fabGroup,order,{title=title,desc=description,rightWidth=244})
-		return Segmented(row.frame,{items=items,index=Prefs[key],accent=A,size=UDim2.fromOffset(228,Env.touch and 42 or 34),
-			anchor=Vector2.new(1,0.5),position=UDim2.new(1,-8,0.5,0),onChange=function(i)
-				Prefs[key]=i
-				Ext.applyFab()
-				paintPreview()
-				scheduleSave()
-			end})
-	end
-	local sizeStep=fabSetting(2,"Tamanho","Tamanho do botão na tela","fabSize",{"Pequeno","Médio","Grande"})
-	local levels={}
-	for _,alpha in ipairs(G.FAB_ALPHA) do table.insert(levels,tostring(math.round(alpha*100)) .. "%") end
-	local alphaStep=fabSetting(3,"Opacidade","Deixe o botão mais discreto","fabAlpha",levels)
-	local captureGroup=Ext.settingsGroup(body,2,"Capturas de tela","camera")
-	local capture=Row(captureGroup,1,{title="Captura limpa",desc="Segure o botão flutuante sem mover para ocultar a interface.",rightWidth=178})
-	Button(capture.frame,{text="Abrir em Visual",style="ghost",accent=A,size=UDim2.fromOffset(150,34),anchor=Vector2.new(1,0.5),
-		position=UDim2.new(1,-8,0.5,0)}).Activated:Connect(function()
-		selectTab(G.TI.visual,true)
-		G.defer(function()
-			if not Destroyed and G.CurrentTab==G.TI.visual and Ext.openStudioPrint then Ext.openStudioPrint() end
-		end)
-	end)
-	Ext.OnShow = Ext.OnShow or {}
-	Ext.OnShow[G.TI.fab] = function()
-		sizeStep.Set(Prefs.fabSize,true)
-		alphaStep.Set(Prefs.fabAlpha,true)
-		paintPreview()
-	end
-	paintPreview()
 end, true)
 
 Ext.mm2Visual = G.IsThemeRestart and G.RestartEnvelope and G.RestartEnvelope.data and G.RestartEnvelope.data.mm2Visual
