@@ -5498,6 +5498,44 @@ Ext.run(function()
 		TIMES[#TIMES+1]={name=string.format("%02d:%02d",math.floor(minute/60),minute%60),v=minute/60}
 	end
 	Ext.TIMES, Ext.SKIES, Ext.SHADERS = TIMES, SKIES, SHADERS
+	do
+		local BUILTIN={}
+		-- Um visual por ceu, na mesma ordem de Ext.SKIES. O shader da a base e estes valores vao por cima dele.
+		-- O sol do jogo vai para o lugar do sol pintado e a hora fica sempre de dia: o Roblox escurece o ceu inteiro no relogio da noite.
+		local PC_ONLY={motion=true,focus_auto=true,bars=true,far_blur=true}
+		local function look(pack,shaderID,night,values)
+			local skyID=#BUILTIN+1
+			local cap={on={"vis_sky","vis_shader","studio_sun_align"},choices={vis_sky=skyID,vis_shader=shaderID},night=night,pack="studio_look3_"..pack}
+			values.ray_intensity,values.glare,values.far_blur=0,0,values.far_blur or 0
+			for key,value in pairs(values) do
+				if not (Env.touch and PC_ONLY[key]) or key=="far_blur" then
+					cap.on[#cap.on+1]="studio_"..key
+					if value~=true then cap.choices["studio_"..key]=Env.touch and PC_ONLY[key] and 0 or value end
+				end
+			end
+			BUILTIN[skyID]={name=Ext.SKIES[skyID].name,cap=cap}
+		end
+		look("azul",1,false,{exposure=.25,global_brightness=2.9,diffuse=.65,shadow_soft=.2,saturation=.12,bloom_intensity=.25,density=.18,haze=.2,light_top=2,shadow_tone=5,shadow_tint=.25,vignette=.2,flare=.5,air=1,air_amount=.3,grain=.1}) -- Dia azul
+		look("rosa",8,false,{exposure=.3,global_brightness=2.7,diffuse=.6,shadow_soft=.45,saturation=.1,bloom_intensity=.4,density=.25,haze=.55,light_top=10,shadow_tone=4,shadow_tint=.4,atmo_color=3,atmo_decay=4,vignette=.2,flare=.6,leak=.3,leak_tone=3,air=5,air_amount=.4,grain=.12,fade=.2}) -- Pôr do sol rosa
+		look("outono",9,false,{exposure=.3,global_brightness=3,diffuse=.6,shadow_soft=.35,saturation=.08,bloom_intensity=.35,density=.24,haze=.6,light_top=8,shadow_tone=20,shadow_tint=.35,atmo_color=8,atmo_decay=18,vignette=.25,flare=.5,leak=.2,leak_tone=9,air=6,air_amount=.5,grain=.2}) -- Outono
+		look("galaxia",20,true,{exposure=.6,global_brightness=1.3,diffuse=.5,shadow_soft=.35,saturation=.12,bloom_intensity=.4,density=.06,haze=0,light_top=5,shadow_tone=13,shadow_tint=.4,vignette=.25,meteors=.2,air=8,air_amount=.5,grain=.12}) -- Galáxia
+		look("noite",20,true,{exposure=.6,global_brightness=1.4,diffuse=.5,shadow_soft=.35,saturation=.04,bloom_intensity=.4,density=.06,haze=0,light_top=5,shadow_tone=14,shadow_tint=.35,vignette=.25,meteors=.25,air=4,air_amount=.4,grain=.12}) -- Noite estrelada
+		look("eclipse",12,false,{exposure=.5,global_brightness=1.8,diffuse=.5,shadow_soft=.3,saturation=-.04,bloom_intensity=.35,density=.14,haze=.2,light_top=8,shadow_tone=20,shadow_tint=.4,atmo_color=8,atmo_decay=20,vignette=.3,flare=.7,leak=.2,leak_tone=8,air=7,air_amount=.4,grain=.2}) -- Eclipse
+		look("raios",12,true,{exposure=.6,global_brightness=1.3,diffuse=.55,shadow_soft=.5,saturation=-.08,bloom_intensity=.35,density=.16,haze=.3,light_top=20,shadow_tone=20,shadow_tint=.45,atmo_color=20,atmo_decay=19,vignette=.3,storm=.7,grain=.25}) -- Tempestade de raios
+		look("meteoros",20,true,{exposure=.6,global_brightness=1.3,diffuse=.5,shadow_soft=.35,saturation=.08,bloom_intensity=.4,density=.08,haze=.1,light_top=4,shadow_tone=14,shadow_tint=.4,vignette=.25,meteors=.7,air=8,air_amount=.4,grain=.15}) -- Chuva de meteoros
+		look("sangue",12,true,{exposure=.7,global_brightness=1.5,diffuse=.5,shadow_soft=.35,saturation=.04,bloom_intensity=.4,density=.1,haze=.1,light_top=11,shadow_tone=13,shadow_tint=.3,atmo_color=10,atmo_decay=13,vignette=.3,leak=.2,leak_tone=11,air=3,air_amount=.4,grain=.2}) -- Lua de sangue
+		look("inverno",10,false,{exposure=.3,global_brightness=2.6,diffuse=.75,shadow_soft=.35,saturation=-.06,bloom_intensity=.25,density=.24,haze=.7,light_top=2,shadow_tone=5,shadow_tint=.45,atmo_color=5,atmo_decay=20,vignette=.2,flare=.4,air=2,air_amount=.6,grain=.12}) -- Inverno
+		look("golden",11,false,{exposure=.3,global_brightness=3.1,diffuse=.6,shadow_soft=.35,saturation=.12,bloom_intensity=.4,density=.25,haze=.7,light_top=8,shadow_tone=20,shadow_tint=.35,atmo_color=7,atmo_decay=8,vignette=.25,flare=.7,leak=.3,leak_tone=9,air=1,air_amount=.7,grain=.15}) -- Hora dourada
+		look("nublado",7,false,{exposure=.4,global_brightness=2,diffuse=.85,shadow_soft=.85,saturation=-.1,bloom_intensity=.2,density=.28,haze=.9,light_top=1,shadow_tone=20,shadow_tint=.3,atmo_color=1,atmo_decay=20,vignette=.25,grain=.2,fade=.25}) -- Nublado
+		look("cinema",3,false,{exposure=.3,global_brightness=3.2,diffuse=.6,shadow_soft=.35,saturation=.1,bloom_intensity=.45,density=.24,haze=.6,light_top=9,shadow_tone=16,shadow_tint=.5,atmo_color=8,atmo_decay=20,vignette=.3,flare=.7,leak=.25,leak_tone=9,air=1,air_amount=.4,grain=.3,motion=.25,focus_auto=true,far_blur=.08}) -- Cinema
+		look("dream",8,false,{exposure=.3,global_brightness=2.4,diffuse=.7,shadow_soft=.6,saturation=.06,bloom_intensity=.45,density=.22,haze=.8,light_top=3,shadow_tone=4,shadow_tint=.4,atmo_color=3,atmo_decay=4,vignette=.15,flare=.4,leak=.3,leak_tone=3,air=5,air_amount=.3,fade=.45,hue=.1}) -- Soft Dream
+		look("aurora",20,true,{exposure=.6,global_brightness=1.3,diffuse=.5,shadow_soft=.4,saturation=.12,bloom_intensity=.4,density=.07,haze=.1,light_top=6,shadow_tone=16,shadow_tint=.4,vignette=.25,air=2,air_amount=.3,grain=.12}) -- Aurora boreal
+		look("nebulosa",15,true,{exposure=.6,global_brightness=1.3,diffuse=.5,shadow_soft=.4,saturation=.12,bloom_intensity=.45,density=.1,haze=.1,light_top=12,shadow_tone=13,shadow_tint=.45,atmo_color=4,atmo_decay=13,vignette=.25,leak=.2,leak_tone=12,air=8,air_amount=.6,grain=.12}) -- Nebulosa
+		look("chuva",10,false,{exposure=.4,global_brightness=2,diffuse=.8,shadow_soft=.85,saturation=-.14,bloom_intensity=.25,density=.3,haze=1.1,light_top=1,shadow_tone=20,shadow_tint=.4,atmo_color=20,atmo_decay=19,vignette=.3,grain=.25,fade=.2}) -- Chuva
+		look("halloween",12,true,{exposure=.7,global_brightness=1.5,diffuse=.5,shadow_soft=.35,saturation=.06,bloom_intensity=.4,density=.12,haze=.2,light_top=9,shadow_tone=13,shadow_tint=.45,atmo_color=9,atmo_decay=13,vignette=.3,leak=.2,leak_tone=9,air=3,air_amount=.4,grain=.22}) -- Halloween
+		look("synth",17,true,{exposure=.45,global_brightness=1.8,diffuse=.5,shadow_soft=.4,saturation=.12,bloom_intensity=.45,density=.14,haze=.2,light_top=12,shadow_tone=13,shadow_tint=.4,atmo_color=3,atmo_decay=13,vignette=.25,flare=.5,leak=.35,leak_tone=12,grain=.15}) -- Synthwave
+		Ext.LOOKS=BUILTIN
+	end
 
 	local function idxFmt(tbl)
 		return function(i)
@@ -5648,10 +5686,15 @@ Ext.run(function()
 	local function range(lo,hi,step)
 		local a={};for i=0,math.floor((hi-lo)/step+0.5) do a[#a+1]=math.floor((lo+i*step)*1000+0.5)/1000 end;return a
 	end
+	local bounds={}
 	local function param(group,key,id,title,lo,hi,step,initial,fmt,convert)
 		local opt={id="studio_"..id,cat=groups[group].cat,title=title,desc="Ligado substitui este parâmetro; desligado volta ao estilo selecionado.",choices=type(lo)=="table" and lo or range(lo,hi,step),fmt=fmt or function(v) return tostring(v) end,group=group,key=key,convert=convert}
 		opt.choiceIndex=table.find(opt.choices,initial) or 1
-		if type(lo)=="number" then opt.studioSlider={min=lo,max=hi,step=step} end
+		if type(lo)=="number" then
+			opt.studioSlider={min=lo,max=hi,step=step}
+			bounds[group]=bounds[group] or {}
+			bounds[group][key]={lo,hi}
+		end
 		specs[#specs+1]=opt
 		return opt
 	end
@@ -5687,12 +5730,11 @@ Ext.run(function()
 		if inst then local ok=pcall(function() inst:Destroy() end);if not ok then return false,"Falha ao remover efeito" end;nodes[group]=nil end
 		local moved=displaced[group]
 		if moved then
-			local failed=false
 			for obj,parent in pairs(moved) do
-				local ok=pcall(function() if obj.Parent==nil then obj.Parent=parent end end)
-				if ok then moved[obj]=nil else failed=true end
+				pcall(function() if obj.Parent==nil then obj.Parent=parent end end)
+				-- so falha se o proprio jogo apagou o objeto: esse nao volta mais
+				moved[obj]=nil
 			end
-			if failed then return false,"Restauração de ambiente pendente" end
 			displaced[group]=nil
 		end
 		singletonBase[group]=nil
@@ -5704,11 +5746,23 @@ Ext.run(function()
 		for k,v in pairs(base or {}) do props[k]=v end
 		for _,opt in ipairs(specs) do
 			if opt.group==group and active[opt.id] then
-				local v=opt.choices[opt.choiceIndex]; props[opt.key]=opt.convert and opt.convert(v) or v; needed=true
+				local v=opt.choices[opt.choiceIndex]
+				if opt.convert then v=opt.convert(v) end
+				props[opt.key]=film.fromLook(opt) and film.toward(group,opt.key,v) or v
+				needed=true
 			end
+		end
+		-- com atmosfera no mapa o Roblox ignora a neblina classica: a cor escolhida vai para ela
+		if group=="atmo" and Active.studio_fog_color and not Active.studio_atmo_color and (needed or displaced.atmo or Lighting:FindFirstChildOfClass("Atmosphere")) then
+			local fog=G.ById.studio_fog_color
+			props.Color=tones[fog.choices[fog.choiceIndex]]
+			needed=true
 		end
 		if group=="cc" and film.grade(props) or group=="dof" and film.value("focus_auto")>0 then needed=true end
 		film.protect(group,props)
+		for key,lim in pairs(bounds[group] or {}) do
+			if type(props[key])=="number" then props[key]=math.clamp(props[key],lim[1],lim[2]) end
+		end
 		return needed and props or nil
 	end
 	local function sync(group)
@@ -5728,7 +5782,9 @@ Ext.run(function()
 				local base=table.clone(cfg.defaults)
 				local original=parent:FindFirstChildOfClass(cfg.class)
 				if original and not original:GetAttribute("SillyFx") then
-					for key in pairs(base) do local ok,v=pcall(function() return original[key] end);if ok then base[key]=v end end
+					-- com "Limpar atmosfera" ligado, o valor do jogo esta guardado la
+					local kept=group=="atmo" and Active.atmosphere and G.Saved.atmosphere[original] or {}
+					for key in pairs(base) do local ok,v=pcall(function() return original[key] end);if ok then base[key]=kept[key]==nil and v or kept[key] end end
 				end
 				singletonBase[group]=base
 			end
@@ -5743,7 +5799,6 @@ Ext.run(function()
 			if not node then node=Instance.new(cfg.class);created=true;node.Name="SillyStudio_"..group;node:SetAttribute("SillyFx",true) end
 			for key,value in pairs(props) do
 				previous[key]=node[key];if not same(previous[key],value) then node[key]=value end
-				if not same(node[key],value) then error("Valor não confirmado: "..key) end
 			end
 			if created then
 				if cfg.singleton then
@@ -5764,6 +5819,11 @@ Ext.run(function()
 			return false,tostring(err)
 		end
 		nodes[group]=node
+		if not created and cfg.singleton then
+			for _,obj in ipairs(parent:GetChildren()) do
+				if obj:IsA(cfg.class) and not obj:GetAttribute("SillyFx") and pcall(function() obj.Parent=nil end) then moved[obj]=parent end
+			end
+		end
 		if next(moved) then displaced[group]=displaced[group] or {};for obj,p in pairs(moved) do displaced[group][obj]=p end end
 		return true
 	end
@@ -5791,7 +5851,9 @@ Ext.run(function()
 	local function managePostFX(enable)
 		if not enable then
 			for fx in pairs(muted) do
-				pcall(function() if fx.Parent and not fx.Enabled then fx.Enabled=true end end)
+				local cut=Active.post_fx and G.Saved.post_fx[fx]
+				if cut then cut.Enabled=true
+				else pcall(function() if fx.Parent and not fx.Enabled then fx.Enabled=true end end) end
 				muted[fx]=nil
 			end
 			return
@@ -5808,17 +5870,24 @@ Ext.run(function()
 	end
 	local function shaderSync()
 		if Ext.studioBatch then Ext.studioBatch.shader=true return true end
-		local failures={}
+		local failures,painted={},true
 		for _,g in ipairs(order) do
 			local ok,err=sync(g)
-			if not ok then failures[#failures+1]=g..": "..tostring(err) end
+			if not ok then
+				failures[#failures+1]=g..": "..tostring(err)
+				if g=="cc" then painted=false end
+			end
 		end
 		managePostFX(not Destroyed and Active.vis_shader)
 		local lit,why=lightingSync()
 		if not lit then failures[#failures+1]=why end
 		lit,why=film.refresh()
 		if not lit then failures[#failures+1]=why end
-		return #failures==0, table.concat(failures,"; ")
+		-- um efeito que este aparelho recusa nao derruba o shader inteiro
+		local refused=table.concat(failures,"; ")
+		if painted and refused~="" and refused~=film.lastWarning then warn("[Visual] "..refused) end
+		film.lastWarning=refused
+		return painted, refused
 	end
 	local function shaderOn() return shaderSync() end
 	local function shaderOff() return shaderSync() end
@@ -5867,7 +5936,6 @@ Ext.run(function()
 	specs[#specs+1]={id="studio_global_shadows",cat="SOMBRAS",title=shadowText("Sombras globais","Global shadows"),
 		desc=shadowText("Ativa a projeção do sol e da lua. Desligue para voltar ao jogo.","Enable sun and moon shadows. Disable to restore the game setting."),
 		custom={on=globalOn,off=globalOff}}
-	native("sun_latitude","SOMBRAS",shadowText("Inclinação da luz","Sun path"),shadowText("Latitude em graus. Muda a direção do sol e da lua.","Latitude in degrees. Changes sun and moon direction."),lightingT,"GeographicLatitude",range(-90,90,1),20,function(v)return v.."°"end)
 	native("water_color","ÁGUA","Cor da água","Somente água do Terrain.",function()return Workspace.Terrain end,"WaterColor",toneIndex,5,function(v)return toneNames[v]end,function(v)return tones[v]end)
 	native("water_alpha","ÁGUA","Transparência da água","Somente água do Terrain.",function()return Workspace.Terrain end,"WaterTransparency",range(0,1,.01),.3,pct)
 	function Ext.watchStudioProperty(signal,inst,key,expected,remember)
@@ -5937,7 +6005,11 @@ Ext.run(function()
 		end
 		if not Destroyed then
 			for _,opt in ipairs(lightingOptions) do
-				if Active[opt.id] then local v=opt.choices[opt.choiceIndex];desired[opt.key]=opt.convert and opt.convert(v) or v end
+				if Active[opt.id] then
+					local v=opt.choices[opt.choiceIndex]
+					if opt.convert then v=opt.convert(v) end
+					desired[opt.key]=film.fromLook(opt) and film.toward("light",opt.key,v) or v
+				end
 			end
 		end
 		if not Destroyed and Active.studio_shadow_depth then
@@ -5962,6 +6034,16 @@ Ext.run(function()
 			elseif desired.ExposureCompensation then desired.ExposureCompensation=film.limitExposure(desired.ExposureCompensation) end
 			film.protect("light",desired)
 			film.manualSun=Active.vis_time or Active.studio_sun_latitude
+			film.dullSky=Active.reflections
+			if film.dullSky then
+				desired.EnvironmentSpecularScale=nil
+				-- Desempenho zera este valor: ele guarda o original do jogo no lugar do shader
+				local rec,original=G.Saved.reflections[Lighting],lightingOriginal.EnvironmentSpecularScale
+				if rec and original~=nil then
+					rec.EnvironmentSpecularScale=original
+					lightingOriginal.EnvironmentSpecularScale=0
+				end
+			end
 		end
 		local keys={};for k in pairs(desired) do keys[k]=true end;for k in pairs(lightingOriginal) do keys[k]=true end
 		local failures={}
@@ -5977,14 +6059,19 @@ Ext.run(function()
 				local applied=pcall(function() if not same(cur,target) then Lighting[key]=target end end)
 				lightingWriting=false
 				local readable,actual=pcall(function() return Lighting[key] end)
-				if not applied or not readable or not same(actual,target) then failures[#failures+1]=key
+				local exact=applied and readable and same(actual,target)
+				if not exact and applied and readable and wanted~=nil and not same(actual,cur) then
+					lightingRequests[key]=actual
+					exact=true
+				end
+				if not exact then failures[#failures+1]=key
 				elseif wanted==nil then
 					lightingOriginal[key]=nil;local conn=lightingWatches[key];if conn then conn:Disconnect();lightingWatches[key]=nil end
 				elseif not lightingWatches[key] then
 					local property=key
 					lightingWatches[key]=Ext.watchStudioProperty(Lighting:GetPropertyChangedSignal(property),Lighting,property,
 						function() if not lightingWriting then return lightingRequests[property] end end,
-						function(v) lightingOriginal[property]=v end)
+						function(v) if property~="EnvironmentSpecularScale" or not Active.reflections then lightingOriginal[property]=v end end)
 				end
 			end
 		end
@@ -6017,6 +6104,7 @@ Ext.run(function()
 		end
 		specs[#specs+1]=depth
 	end
+	lightParam("sun_latitude",shadowText("Inclinação da luz","Sun path"),"GeographicLatitude",range(-90,90,1),20,function(v)return v.."°"end,nil,"SOMBRAS",shadowText("Latitude em graus. Muda a direção do sol e da lua.","Latitude in degrees. Changes sun and moon direction."))
 	lightParam("global_brightness","Brilho global","Brightness",range(0,10,.05),2)
 	lightParam("exposure","Exposição","ExposureCompensation",range(-3,3,.05),0)
 	local function toneName(v) return toneNames[v] end
@@ -6034,6 +6122,13 @@ Ext.run(function()
 	native("water_waves","ÁGUA",shadowText("Altura das ondas","Wave height"),shadowText("Somente água do Terrain.","Terrain water only."),function()return Workspace.Terrain end,"WaterWaveSize",range(0,1,.01),.15,pct)
 	native("water_speed","ÁGUA",shadowText("Velocidade das ondas","Wave speed"),shadowText("Somente água do Terrain.","Terrain water only."),function()return Workspace.Terrain end,"WaterWaveSpeed",range(0,100,1),10)
 	native("fog_color","ILUMINAÇÃO","Cor da neblina","Usada em jogos com neblina clássica.",lightingT,"FogColor",toneIndex,1,function(v)return toneNames[v]end,function(v)return tones[v]end)
+	do
+		local fog=specs[#specs]
+		local paint=fog.onChoice
+		local function tint() return sync("atmo") end
+		fog.custom={on=tint,off=tint}
+		fog.onChoice=function() paint() if Active[fog.id] then tint() end end
+	end
 	-- ===== Lente, filme e luz viva: efeitos que o Roblox nao tem prontos =====
 	-- Valor em uso: ajuste do usuario primeiro, depois o que o shader pede, senao zero.
 	do
@@ -6055,10 +6150,13 @@ Ext.run(function()
 		function film.value(id)
 			if Destroyed then return 0 end
 			local opt=film.opts[id]
-			if Active[opt.id] then return opt.choices and opt.choices[opt.choiceIndex] or 1 end
+			if Active[opt.id] then
+				local v=opt.choices and opt.choices[opt.choiceIndex] or 1
+				return film.fromLook(opt) and film.strong(id,v) or v
+			end
 			local style=Active.vis_shader and SHADERS[Ext.shader]
 			local v=style and style.film[id]
-			if v then return v end
+			if v then return film.strong(id,v) end
 			-- o ceu de meteoros e o de raios ja chegam com o efeito vivo
 			local live=Active.vis_sky and SKY.current and SKIES[SKY.index].live
 			return live and live[id] or 0
@@ -6069,6 +6167,19 @@ Ext.run(function()
 		end
 
 		function film.force() return Active.studio_strength and film.value("strength") or 1 end
+		local SCALED={vignette=0,grain=0,fade=0,leak=0,flare=0,shadow_tint=.001}
+		function film.strong(id,v)
+			local floor=SCALED[id]
+			return floor and math.clamp(v*film.force(),floor,1) or v
+		end
+		-- valor que veio do visual pronto em uso, e nao da mao do usuario
+		function film.fromLook(opt)
+			if not (Active.studio_strength and Active.vis_shader and Active.vis_sky and opt.choices) then return false end
+			local look=Ext.LOOKS[Ext.sky]
+			local cap=look and look.cap.choices
+			local v=cap and cap.vis_shader==Ext.shader and cap[opt.id]
+			return type(v)=="number" and math.abs(v-opt.choices[opt.choiceIndex])<.00001
+		end
 		-- cor final: temperatura, matiz e preto suave por cima do que o shader e o usuario pediram
 		function film.grade(props)
 			local warm,hue,soft=film.value("temp"),film.value("hue"),film.value("fade")
@@ -6085,22 +6196,25 @@ Ext.run(function()
 		function film.shade(c)
 			local tint=film.tone("shadow_tone",5)
 			local force=film.value("shadow_tint")
-			if force<=0 then force=.4 end
+			if force<=0 and not Active.studio_shadow_tint then force=.4 end
 			local lum=function(v) return v.R*.299+v.G*.587+v.B*.114 end
 			local k=lum(c)/math.max(lum(tint),.05)
 			return c:Lerp(Color3.new(math.min(tint.R*k,1),math.min(tint.G*k,1),math.min(tint.B*k,1)),force)
 		end
 		-- forca do shader: do neutro ate o reforcado
-		local NEUTRAL={cc={Brightness=0,Contrast=0,Saturation=0,TintColor=rgb(255,255,255)},bloom={Intensity=0},rays={Intensity=0},dof={FarIntensity=0},atmo={Density=0,Haze=0,Glare=0}}
+		local NEUTRAL={cc={Brightness=0,Contrast=0,Saturation=0,TintColor=rgb(255,255,255)},bloom={Intensity=0},rays={Intensity=0},dof={FarIntensity=0},atmo={Density=0,Haze=0,Glare=0},
+			light={Brightness=2,ExposureCompensation=0,ColorShift_Top=rgb(0,0,0)}}
+		function film.toward(group,key,v)
+			local zero,k=NEUTRAL[group] and NEUTRAL[group][key],film.force()
+			if zero==nil or k==1 then return v end
+			if type(v)=="number" then return zero+(v-zero)*k end
+			return zero:Lerp(v,math.min(k,1))
+		end
 		function film.scaled(style,group)
 			local base,k=style[group],film.force()
 			if not base or k==1 then return base end
 			local out=table.clone(base)
-			for key,zero in pairs(NEUTRAL[group] or {}) do
-				local v=base[key]
-				if type(v)=="number" then out[key]=zero+(v-zero)*k
-				elseif v then out[key]=zero:Lerp(v,math.min(k,1)) end
-			end
+			for key,v in pairs(base) do out[key]=film.toward(group,key,v) end
 			return out
 		end
 		function film.skyChanged() lightingSync() film.refresh() end
@@ -7254,6 +7368,10 @@ Ext.run(function()
 
 	local grouped,seenCats={},{};for _,opt in ipairs(specs) do if not seenCats[opt.cat] then seenCats[opt.cat]=true;for _,item in ipairs(specs) do if item.cat==opt.cat then grouped[#grouped+1]=item end end end end
 	Ext.studioSpecs=grouped
+	function Ext.studioReading(opt)
+		if opt.group then return nodes[opt.group] and nodes[opt.group][opt.key] or 0 end
+		return film.value(opt.id:sub(8))
+	end
 	function Ext.flushStudio(batch)
 		local function verify(ok,why)
 			if not ok then error(tostring(why or "Visual"),0) end
@@ -7270,10 +7388,18 @@ Ext.run(function()
 		if batch.weather then verify(refreshWeather()) end
 	end
 	local visualGuardName="SillyStudioVisualGuard_"..HttpService:GenerateGUID(false)
-	local visualGuardDue=0
+	local visualGuardDue,postFXDue=0,0
 	local function visualGuard()
 		if Destroyed or Ext.studioBatch then return end
 		if Active.vis_shader and isNight()~=shownNight or Active.studio_sun_align and film.manualSun~=(Active.vis_time or Active.studio_sun_latitude) then lightingSync() end
+		if film.dullSky~=Active.reflections and (Active.vis_shader or Active.studio_specular) then lightingSync() end
+		if Active.vis_shader and os.clock()>=postFXDue then
+			postFXDue=os.clock()+.2
+			managePostFX(true)
+			for _,air in ipairs(Lighting:GetChildren()) do
+				if air:IsA("Atmosphere") and not air:GetAttribute("SillyFx") then sync("atmo") break end
+			end
+		end
 		for key,wanted in pairs(lightingRequests) do
 			if wanted~=nil then
 				local current=Lighting[key]
@@ -22374,41 +22500,7 @@ G.onFirstVisit("visual", function()
 	local time,sky,shader=G.ById.vis_time,G.ById.vis_sky,G.ById.vis_shader
 	local LOOK={time,G.ById.vis_fullbright,sky,shader}
 	for _,opt in ipairs(Ext.studioSpecs) do table.insert(LOOK,opt) end
-	local BUILTIN={}
-	-- Um visual por ceu, na mesma ordem de Ext.SKIES. O shader da a base e estes valores vao por cima dele.
-	-- O sol do jogo vai para o lugar do sol pintado e a hora fica sempre de dia: o Roblox escurece o ceu inteiro no relogio da noite.
-	local PC_ONLY={motion=true,focus_auto=true,bars=true,far_blur=true}
-	local function look(pack,shaderID,night,values)
-		local skyID=#BUILTIN+1
-		local cap={on={"vis_sky","vis_shader","studio_sun_align"},choices={vis_sky=skyID,vis_shader=shaderID},night=night,pack="studio_look3_"..pack}
-		values.ray_intensity,values.glare,values.far_blur=0,0,values.far_blur or 0
-		for key,value in pairs(values) do
-			if not (Env.touch and PC_ONLY[key]) or key=="far_blur" then
-				cap.on[#cap.on+1]="studio_"..key
-				if value~=true then cap.choices["studio_"..key]=Env.touch and PC_ONLY[key] and 0 or value end
-			end
-		end
-		BUILTIN[skyID]={name=Ext.SKIES[skyID].name,cap=cap}
-	end
-	look("azul",1,false,{exposure=.25,global_brightness=2.9,diffuse=.65,shadow_soft=.2,saturation=.12,bloom_intensity=.25,density=.18,haze=.2,light_top=2,shadow_tone=5,shadow_tint=.25,vignette=.2,flare=.5,air=1,air_amount=.3,grain=.1}) -- Dia azul
-	look("rosa",8,false,{exposure=.3,global_brightness=2.7,diffuse=.6,shadow_soft=.45,saturation=.1,bloom_intensity=.4,density=.25,haze=.55,light_top=10,shadow_tone=4,shadow_tint=.4,atmo_color=3,atmo_decay=4,vignette=.2,flare=.6,leak=.3,leak_tone=3,air=5,air_amount=.4,grain=.12,fade=.2}) -- Pôr do sol rosa
-	look("outono",9,false,{exposure=.3,global_brightness=3,diffuse=.6,shadow_soft=.35,saturation=.08,bloom_intensity=.35,density=.24,haze=.6,light_top=8,shadow_tone=20,shadow_tint=.35,atmo_color=8,atmo_decay=18,vignette=.25,flare=.5,leak=.2,leak_tone=9,air=6,air_amount=.5,grain=.2}) -- Outono
-	look("galaxia",20,true,{exposure=.6,global_brightness=1.3,diffuse=.5,shadow_soft=.35,saturation=.12,bloom_intensity=.4,density=.06,haze=0,light_top=5,shadow_tone=13,shadow_tint=.4,vignette=.25,meteors=.2,air=8,air_amount=.5,grain=.12}) -- Galáxia
-	look("noite",20,true,{exposure=.6,global_brightness=1.4,diffuse=.5,shadow_soft=.35,saturation=.04,bloom_intensity=.4,density=.06,haze=0,light_top=5,shadow_tone=14,shadow_tint=.35,vignette=.25,meteors=.25,air=4,air_amount=.4,grain=.12}) -- Noite estrelada
-	look("eclipse",12,false,{exposure=.5,global_brightness=1.8,diffuse=.5,shadow_soft=.3,saturation=-.04,bloom_intensity=.35,density=.14,haze=.2,light_top=8,shadow_tone=20,shadow_tint=.4,atmo_color=8,atmo_decay=20,vignette=.3,flare=.7,leak=.2,leak_tone=8,air=7,air_amount=.4,grain=.2}) -- Eclipse
-	look("raios",12,true,{exposure=.6,global_brightness=1.3,diffuse=.55,shadow_soft=.5,saturation=-.08,bloom_intensity=.35,density=.16,haze=.3,light_top=20,shadow_tone=20,shadow_tint=.45,atmo_color=20,atmo_decay=19,vignette=.3,storm=.7,grain=.25}) -- Tempestade de raios
-	look("meteoros",20,true,{exposure=.6,global_brightness=1.3,diffuse=.5,shadow_soft=.35,saturation=.08,bloom_intensity=.4,density=.08,haze=.1,light_top=4,shadow_tone=14,shadow_tint=.4,vignette=.25,meteors=.7,air=8,air_amount=.4,grain=.15}) -- Chuva de meteoros
-	look("sangue",12,true,{exposure=.7,global_brightness=1.5,diffuse=.5,shadow_soft=.35,saturation=.04,bloom_intensity=.4,density=.1,haze=.1,light_top=11,shadow_tone=13,shadow_tint=.3,atmo_color=10,atmo_decay=13,vignette=.3,leak=.2,leak_tone=11,air=3,air_amount=.4,grain=.2}) -- Lua de sangue
-	look("inverno",10,false,{exposure=.3,global_brightness=2.6,diffuse=.75,shadow_soft=.35,saturation=-.06,bloom_intensity=.25,density=.24,haze=.7,light_top=2,shadow_tone=5,shadow_tint=.45,atmo_color=5,atmo_decay=20,vignette=.2,flare=.4,air=2,air_amount=.6,grain=.12}) -- Inverno
-	look("golden",11,false,{exposure=.3,global_brightness=3.1,diffuse=.6,shadow_soft=.35,saturation=.12,bloom_intensity=.4,density=.25,haze=.7,light_top=8,shadow_tone=20,shadow_tint=.35,atmo_color=7,atmo_decay=8,vignette=.25,flare=.7,leak=.3,leak_tone=9,air=1,air_amount=.7,grain=.15}) -- Hora dourada
-	look("nublado",7,false,{exposure=.4,global_brightness=2,diffuse=.85,shadow_soft=.85,saturation=-.1,bloom_intensity=.2,density=.28,haze=.9,light_top=1,shadow_tone=20,shadow_tint=.3,atmo_color=1,atmo_decay=20,vignette=.25,grain=.2,fade=.25}) -- Nublado
-	look("cinema",3,false,{exposure=.3,global_brightness=3.2,diffuse=.6,shadow_soft=.35,saturation=.1,bloom_intensity=.45,density=.24,haze=.6,light_top=9,shadow_tone=16,shadow_tint=.5,atmo_color=8,atmo_decay=20,vignette=.3,flare=.7,leak=.25,leak_tone=9,air=1,air_amount=.4,grain=.3,motion=.25,focus_auto=true,far_blur=.08}) -- Cinema
-	look("dream",8,false,{exposure=.3,global_brightness=2.4,diffuse=.7,shadow_soft=.6,saturation=.06,bloom_intensity=.45,density=.22,haze=.8,light_top=3,shadow_tone=4,shadow_tint=.4,atmo_color=3,atmo_decay=4,vignette=.15,flare=.4,leak=.3,leak_tone=3,air=5,air_amount=.3,fade=.45,hue=.1}) -- Soft Dream
-	look("aurora",20,true,{exposure=.6,global_brightness=1.3,diffuse=.5,shadow_soft=.4,saturation=.12,bloom_intensity=.4,density=.07,haze=.1,light_top=6,shadow_tone=16,shadow_tint=.4,vignette=.25,air=2,air_amount=.3,grain=.12}) -- Aurora boreal
-	look("nebulosa",15,true,{exposure=.6,global_brightness=1.3,diffuse=.5,shadow_soft=.4,saturation=.12,bloom_intensity=.45,density=.1,haze=.1,light_top=12,shadow_tone=13,shadow_tint=.45,atmo_color=4,atmo_decay=13,vignette=.25,leak=.2,leak_tone=12,air=8,air_amount=.6,grain=.12}) -- Nebulosa
-	look("chuva",10,false,{exposure=.4,global_brightness=2,diffuse=.8,shadow_soft=.85,saturation=-.14,bloom_intensity=.25,density=.3,haze=1.1,light_top=1,shadow_tone=20,shadow_tint=.4,atmo_color=20,atmo_decay=19,vignette=.3,grain=.25,fade=.2}) -- Chuva
-	look("halloween",12,true,{exposure=.7,global_brightness=1.5,diffuse=.5,shadow_soft=.35,saturation=.06,bloom_intensity=.4,density=.12,haze=.2,light_top=9,shadow_tone=13,shadow_tint=.45,atmo_color=9,atmo_decay=13,vignette=.3,leak=.2,leak_tone=9,air=3,air_amount=.4,grain=.22}) -- Halloween
-	look("synth",17,true,{exposure=.45,global_brightness=1.8,diffuse=.5,shadow_soft=.4,saturation=.12,bloom_intensity=.45,density=.14,haze=.2,light_top=12,shadow_tone=13,shadow_tint=.4,atmo_color=3,atmo_decay=13,vignette=.25,flare=.5,leak=.35,leak_tone=12,grain=.15}) -- Synthwave
+	local BUILTIN=Ext.LOOKS
 	Ext.studioShaderHour={cinema="tarde",neon="noite",retro="tarde",quente="tarde",dourado="tarde",drama="tarde",cyberpunk="noite",terror="noite",vaporwave="noite",noir="noite",luar="noite"}
 	local builtinCaps={}
 	for _,entry in ipairs(BUILTIN) do builtinCaps[entry.cap]=true end
@@ -22657,9 +22749,36 @@ G.onFirstVisit("visual", function()
 		Ext.studioCompareCap=nil
 		table.clear(undo) table.clear(redo) lastEdit=nil
 	end
+	local function active(opt)
+		return Active[opt.id] and G.Stat[opt.id].ok~=false and opt.choiceIndex or nil
+	end
+	-- O shader escolhido manda na imagem: ajustes que mexem nas mesmas coisas saem da frente. Desfazer traz de volta.
+	local COVERED={["CORREÇÃO DE CORES"]=true,BLOOM=true,["RAIOS SOLARES"]=true,["PROFUNDIDADE DE CAMPO"]=true,ATMOSFERA=true,["ILUMINAÇÃO"]=true,LENTE=true}
+	local OWN={studio_strength=true,studio_tonemap=true,studio_guard=true,studio_lamps=true,studio_light_style=true,studio_light_quality=true,studio_fog_color=true,studio_motion=true,studio_bars=true}
+	local function chooseShader(index)
+		local id=shader.id
+		local cap=snapshot()
+		local keep,dropped={},0
+		for _,name in ipairs(cap.on) do
+			local opt=G.ById[name]
+			local covers=COVERED[opt.cat] and not OWN[name] or name=="studio_shadow_soft" or index and (name=="vis_fullbright" or name=="studio_shadow_depth") or index and name=="studio_strength" and opt.choices[opt.choiceIndex]<.1
+			if covers then dropped+=1 elseif name~=id then keep[#keep+1]=name end
+		end
+		if dropped==0 and (index and active(shader)==index or not index and not Active[id]) then return end
+		if index then
+			keep[#keep+1]=id
+			cap.choices[id]=shader.choices[index]
+		end
+		cap.on=keep
+		history()
+		applySnapshot(cap)
+		check(cap,id)
+		if index and dropped>0 then toast(tr("Ajustes antigos saíram para não brigar com o shader","Old settings cleared so the shader can show"),A) end
+	end
 	local function chooseNow(opt,index)
 		run(function()
 			endCompare()
+			if opt==shader then chooseShader(index) return end
 			local id=opt.id
 			if not index then
 				if Active[id] then history() setOptions({[id]=false}) end
@@ -22677,9 +22796,6 @@ G.onFirstVisit("visual", function()
 	end
 	local function choose(opt,index)
 		gate(opt==sky and index or nil,function() chooseNow(opt,index) end)
-	end
-	local function active(opt)
-		return Active[opt.id] and G.Stat[opt.id].ok~=false and opt.choiceIndex or nil
 	end
 	-- ===== Pagina Visual: cada aba tem o proprio desenho e o proprio controle =====
 	-- Visuais: vitrine com fita | Ceus: janela com o sol no arco | Shaders: antes e depois | Ajustes: mesa | Print: visor
@@ -22769,11 +22885,73 @@ G.onFirstVisit("visual", function()
 		views[key]=f
 		return f
 	end
+	-- valor parado e valor inicial: ligar um ajuste no neutro nao mudaria nada na tela
+	local STARTER={strength={1,1.25},brightness={0,.06},contrast={0,.15},saturation={0,.3},tint={1,2},temp={0,.4},hue={0,.3},fade={0,.3},exposure={0,.4},
+		global_brightness={2,3},light_top={1,8},light_bottom={1,8},density={0,.3},haze={0,1.5},glare={0,1},offset={0,.25},atmo_color={1,5},atmo_decay={1,9},
+		cloud_cover={0,.5},cloud_density={0,.5},cloud_color={1,3},bloom_intensity={0,.5},ray_intensity={0,.15},near_blur={0,.2},far_blur={0,.25},blur={0,4},
+		vignette={0,.35},grain={0,.3},leak={0,.3},flare={0,.5},motion={0,.3},eye={0,.6},shadow_tint={0,.4},tonemap={1,2},lamps={1,1.4},storm={0,.5},meteors={0,.5},light_style={1,2},
+		water_speed={10,25},water_waves={.15,.4},water_alpha={.3,.6}}
+	-- ajuste que so aparece quando outro tem forca
+	local NEEDS={vignette_size={"vignette"},leak_tone={"leak"},air_amount={"air"},bloom_size={"bloom_intensity"},bloom_threshold={"bloom_intensity"},ray_spread={"ray_intensity"},
+		focus={"far_blur"},focus_radius={"far_blur"},focus_auto={"far_blur"},glare={"haze"},atmo_decay={"haze","glare"},cloud_density={"cloud_cover"},cloud_color={"cloud_cover"}}
+	local function lift(opt)
+		if opt.id=="studio_bars" then
+			-- celular largo: comeca num formato mais largo que a tela, senao a barra nao aparece
+			local view=Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize
+			local aspect=view and view.Y>0 and view.X/view.Y or 1.78
+			if opt.choices[opt.choiceIndex]>aspect*1.05 then return end
+			for _,v in ipairs(opt.choices) do if v>aspect*1.05 then setChoice(opt,v) return end end
+			setChoice(opt,opt.choices[#opt.choices])
+			return
+		end
+		local rec=STARTER[opt.id:sub(8)]
+		if rec and opt.choices[opt.choiceIndex]==rec[1] then setChoice(opt,rec[2]) end
+	end
+	local helpers={}
+	local function turnOff(opt)
+		setOptions({[opt.id]=false})
+		-- o ajuste de apoio que entrou junto sai junto, se ninguem mexeu nele nem precisa dele
+		for _,rec in ipairs(helpers[opt.id] or {}) do
+			local base,wanted=rec.opt,false
+			for id,list in pairs(helpers) do
+				if id~=opt.id and Active[id] then for _,other in ipairs(list) do if other.opt==base then wanted=true end end end
+			end
+			if not wanted and Active[base.id] and base.choiceIndex==rec.now then
+				if not rec.on then setOptions({[base.id]=false}) end
+				if rec.before~=rec.now then setChoice(base,base.choices[rec.before]) end
+			end
+		end
+		helpers[opt.id]=nil
+	end
+	local function turnOn(opt)
+		local id=opt.id
+		setOptions({[id]=true})
+		if not Active[id] then
+			toast(G.Stat[id].err or tr("Não funcionou aqui","Did not work here"),C.Warn)
+			return
+		end
+		for _,key in ipairs(NEEDS[id:sub(8)] or {}) do
+			local base=G.ById["studio_"..key]
+			if Ext.studioReading(base)<=0 then
+				local rec={opt=base,on=Active[base.id]==true,before=base.choiceIndex}
+				lift(base)
+				if not Active[base.id] then setOptions({[base.id]=true}) end
+				rec.now=base.choiceIndex
+				helpers[id]=helpers[id] or {}
+				table.insert(helpers[id],rec)
+			end
+		end
+		if id=="studio_strength" and not Active.vis_shader then
+			toast(tr("Escolha um shader na lista para usar a força","Pick a shader from the list to use strength"),A)
+		elseif id=="studio_sun_align" and not Active.vis_sky then
+			toast(tr("Escolha um céu na aba Céus para usar","Pick a sky in the Skies tab to use this"),A)
+		end
+	end
 	local function pick(opt,n)
 		if not n or (opt.choiceIndex==n and Active[opt.id]) then return end
 		remember(opt.id)
 		setChoice(opt,opt.choices[n])
-		if not Active[opt.id] then setOptions({[opt.id]=true}) end
+		if not Active[opt.id] then turnOn(opt) end
 		if opt.stepper then opt.stepper.Set(n,true) end
 		scheduleSave()
 	end
@@ -22955,7 +23133,18 @@ G.onFirstVisit("visual", function()
 		else
 			help.Size=U(1,textW,0,sz.Y.Offset-44)
 		end
-		sw.onChange=function(v) remember() setOptions({[id]=v}) end
+		sw.onChange=function(v)
+			remember()
+			if v then lift(opt) turnOn(opt) else turnOff(opt) end
+			scheduleSave()
+			G.syncRows()
+		end
+		-- o interruptor e so desenho: este botao recebe o toque
+		sw.frame.Name="Switch"
+		local press=button(sw.frame,"Press",U(.5,0,.5,0),U(1,18,1,14))
+		press.AnchorPoint=Vector2.new(.5,.5)
+		press.ZIndex=5
+		press.Activated:Connect(sw.Toggle)
 		local row={frame=t,accent=A,switch=sw}
 		local shownOn
 		function row.Set(v)
