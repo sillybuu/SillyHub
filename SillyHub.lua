@@ -204,6 +204,8 @@ local Env = {
 	getfflag = asFn(getfflag, "getfflag"),
 	sethiddenproperty = asFn(sethiddenproperty, "sethiddenproperty"),
 	gethiddenproperty = asFn(gethiddenproperty, "gethiddenproperty"),
+	setidentity = asFn(setthreadidentity, "setthreadidentity") or asFn(setidentity, "setidentity") or asFn(setthreadcontext, "setthreadcontext"),
+	getidentity = asFn(getthreadidentity, "getthreadidentity") or asFn(getidentity, "getidentity") or asFn(getthreadcontext, "getthreadcontext"),
 	getconnections = asFn(getconnections, "getconnections") or asFn(get_signal_cons, "get_signal_cons"),
 	mousemoverel = asFn(mousemoverel, "mousemoverel"),
 	isrbxactive = asFn(isrbxactive, "isrbxactive") or asFn(iswindowactive, "iswindowactive"),
@@ -652,6 +654,43 @@ local function englishDictionary()
 	["Carregando preferências"] = "Loading preferences",
 	["Nível"] = "Level",
 	["ILUMINAÇÃO"] = "LIGHTING",
+	["Pipeline de pré-renderização (teste)"] = "Pre-render pipeline (test)",
+	["Renderização em múltiplas threads (teste)"] = "Multithreaded rendering (test)",
+	["Concorrência de tarefas (teste)"] = "Task concurrency (test)",
+	["Limites de threads (teste)"] = "Thread limits (test)",
+	["Pré-carregar mais recursos (teste)"] = "Preload more assets (test)",
+	["Buffer de quadros (teste)"] = "Frame buffer (test)",
+	["Culling de luz pela GPU (teste)"] = "GPU light culling (test)",
+	["Texturas reduzidas em pouca memória (teste)"] = "Low-memory textures (test)",
+	["Menos partículas"] = "Fewer particles",
+	["Partículas mais curtas"] = "Shorter particles",
+	["Feixes simples"] = "Simple beams",
+	["Rastros curtos"] = "Short trails",
+	["Sem nuvens volumétricas"] = "No volumetric clouds",
+	["Sem sombras das luzes locais"] = "No local light shadows",
+	["Alcance reduzido das luzes"] = "Reduced light range",
+	["Sem texturas de malhas"] = "No mesh textures",
+	["Materiais PBR simples"] = "Simple PBR materials",
+	["Sem variantes de materiais"] = "No material variants",
+	["Painéis 3D leves"] = "Light 3D panels",
+	["Pausar vídeos do cenário"] = "Pause scenery videos",
+	["Sem gradientes decorativos 3D"] = "No 3D gradients",
+	["Painéis 3D só de perto"] = "3D panels up close only",
+	["Sons ambientais próximos"] = "Nearby ambient sounds",
+	["Reduzir animações do Hub"] = "Reduce Hub animations",
+	["Luzes só de perto"] = "Lights only nearby",
+	["Apaga as lâmpadas que estão longe."] = "Turns off lamps that are far away.",
+	["Vídeos só de perto"] = "Videos only nearby",
+	["Pausa vídeos distantes do cenário."] = "Pauses distant videos in the map.",
+	["Resposta de rede mais rápida (teste)"] = "Faster network response (test)",
+	["Processa e reenvia pacotes com mais frequência. Gasta mais CPU e pode piorar em conexão ruim."] = "Processes and resends packets more often. Uses more CPU and may be worse on a poor connection.",
+	["Pacotes menores (teste)"] = "Smaller packets (test)",
+	["Usa pacotes de até 900 bytes. Pode só valer depois de trocar de servidor."] = "Uses packets of up to 900 bytes. May only apply after switching servers.",
+	["Economia de CPU da interface"] = "Interface CPU saver",
+	["Modo baixa memória"] = "Low memory mode",
+	["Performance adaptativa"] = "Adaptive performance",
+	["Economia de bateria"] = "Battery saver",
+	["FPS em segundo plano"] = "Background FPS",
 	["Remover sombras globais"] = "Remove global shadows",
 	["Desliga as sombras do sol em todo o mapa"] = "Turns off sun shadows across the map",
 	["Remover neblina"] = "Remove fog",
@@ -969,15 +1008,8 @@ local function englishDictionary()
 	["Memória"] = "Memory",
 	["Nenhum ajuste encontrado"] = "No tweaks found",
 	["Farm desligado"] = "Farm off",
-	["Farm ativo"] = "Farm on",
-	["Início rápido liga: Anti-AFK, Reconectar, Parar 3D, Silenciar"] = "Quick start turns on: Anti-AFK, Reconnect, Stop 3D, Mute",
-	["e 15 FPS"] = "and 15 FPS",
-	["Início rápido"] = "Quick start",
-	["Desligar tudo"] = "Turn all off",
 	["Modo farm desligado"] = "Farm mode off",
 	["Modo farm iniciado"] = "Farm mode started",
-	["recurso ligado"] = "feature on",
-	["recursos ligados"] = "features on",
 	["SERVIDOR"] = "SERVER",
 	["ESTABILIDADE"] = "STABILITY",
 	["Jogadores"] = "Players",
@@ -1390,6 +1422,7 @@ local ICON_DATA = {
 ICON_DATA.revolver = {2030,2030,false,"QPFn@+NZj#!!:Zb;&.7)!!!!*!!!['H#!!P8|He%&!q+55#:}ZWY9qBe~h!@_s-{*EXRp[H)(=7RbiX]EHRPD&.)~u^:N:T/R;QTa.Zzq*x19VA0bDJxkbIUz8}*4(]mkp(n.<D|GCH]&KBv/u'y$-qw'TRuXlbq^J%mkf^JY:prEeLgafOoUF}_;Nb'6w):1!b$vL9-wM%Ed(eV,!=/y@s$lJOWhV4]e3L*j8./$OH#wrD!R:68gNG:#OU##j'!WZ%!(4XkVVAS<i0!fuhRk$3#**joQt7.gYnX8hCyqXM1_fr]os0W:@SRJy~1SIhL}=IJy#K3.{-0-mkJc5|p,5e{,Riq6>W7G#=:bIw8L$S'L<:(:&BOlqv7=Ac5t^~J=hO[waxfNx0(g16#=QH#{.e!kd~P^/7T<Di'fu$D?]*!Qlm/Fs<D$C/+uhXUCOwr_3bjjOg{,hCt}3RP@C9O~;CYWhI>c'p!41{0y#Z.x2-:r$;P3:V6KAw?s%rb}3W-7'i(uts0-H5Lk;iO[7)=ZFmCw(6LP)>Ww-={tmiO?0L;lhy2f;}0={s>F/P_QT}g03sjgO?3S7ehE&ZEtJ-@J=&hJU|8#+]66v*'9;OZvybAwON>vC.%NPc2e!ngm]XUykP[Jmc'Y1.UR*<#QMh.q$TtA5JZ[cY@!@(@e:TDH,c/-7BBP<zC1(!_CCE^P#).H;+S~+_@w@}Z12*.SG)(ltV3r^J-dr?Ay!cPpAn?Z)XRD5BgMOmrxds0J-cqL69S|:][Pxg*0KNPGKo*MI)6~YX<v&=Z[E5j9B3:,veCf'D$02W]]&(RT5ERzb_)]?r+g)ViB[)tF84fPI&(OO}uCE$1#)34<.KqT6&(3eCK+eui1m}EM=sQ=!k{T*cv0pE/q7sQdO]Yam2<B(d+LL/tz6hR?CuFz$O0[>8Gg59QX,2>!}g(0+PnlRl&;|f49[I2?+/mmihxcJo?f[X/}R7oM^$!x{D?6cprtgGT_(UvQg$j<*+78Ll>FOVfY?lOexm.@@lgdnX/N)KWNx(NA$5qfU24m>EOn!Tv?%UY;t$Xmu;S9kXgeOwKw,^1tXtsG)+^#!q$>0T]]c@sPmpmR*OVmr;mo;(%0Ld=OZ'%0Fa4t8Xirw!(XbzO$SxnM^Dy4Ye5&^zC;h|/?+#~+h8W!~P.44P+UnQg~w8!SiBwIQnv5^I/7e;Z]T%Fzbww!p/,J5($f0$5IB<9h%/fa|dg]!w4Sg54.D+%^=au^mo;S$I#>v$|jrmR}]23~og)KVUGz+6&IabIBc~G56u#9Y2Oy!sQvw}g8?cxmE5KR}dJ.X436BYo~42fE99<^nmeCXZlkeY-'SQ_j@>UEiCq1!*$GZmkScus+mzrV*fIM%g%8@}o&=*i'-E0vf~4]f~ia87!.2sIx'C+b?tgb1eG2246<Qo'_0~^##h#xWtoBW>pH*u?**c|@Gu^:Ztg}3?69|&(*N/>za}G*vh$^9+G!FF@G#Bs+#,%>!W8ChnOw^p!=lCENzT[pc~GEIU<w*+b@$h%;Ga6w+V^wpLt7$ky-&ZVF9+vV$/SZFvz&jKxhIGOl#3#|'g&g1}!JZp<2Ki'p$EW?Zr#Wi#'$L7CcSBjkyFp)C01NF&2dtPHzD,'9MaxJrS%gXKKN*2rFwN4=2l7,fe@~vpx2Pa{qas8gx>pBNGH6Z0T5?vAdrm)eE33MQ-3KiP&MobTx@wFsW=DbLBU/UZvj}!^N84lkh/lsf):}%(rHCkwJxHy4N4xFOpk>JLWI]JL,9A$McdOJ4FZV/A!RdB/qTvy~)Rv'<(!DH%3ma(JqJq+t]GH']A,l*6&;IBu3#jQ.6?7nNd9PqIr[%{s^70[E($'KW}a&gQO9O7(5XKVG75&Em*?/C]Z&?%C0m[l,nE7(!,n}=WPKChr>f,![4m@2WC!2:g{SYlfT8!T]ns{ZhcCA2Z5tIng@VJ+YL{]V3MnM!{do%=6OYI%fK#)40WlnM4,MQTtT&IwiaONuwqx1Tir(.&*S^VMRtdG;YjCc0RKMB3$>]4Qlo&$Nbj$'C0!x'^c'ehFBW!_tzz1ZATU'|{D&Ra+n]F<'P<'+?<,|:r;/7Ff+UmrJs|!s'71fKd*AT%9{$=3No6p{@oQ~EXBP82+3TO$X$,(-5{=#im8OL/|N0XqsOn&#5LY4fAtlot2%Y9x|<sV!p[:'r|So2[AogD##|PHLSEK=CJ-b)v$^w$sFVO@+7VgG&p:$7/+>&&;l0%#5MW^odbpOK.AESZnv$$9.3~o<v*CbCVs'$39W-h&q/tsn-X&-zQ$[[_u+W|CgsRb#@n?c=Xseu-zSlSE-EwUX/}qOchpwayh5ck]m{08[=oi1OUhxhcrEO4*EU]E2*IBHd/A.[rnZ/n@'9s%1MMyI@Pv@:kg092x~4?!4*.[%VX/u*+;f:T]y}).b3I+NG_(Xg^3uQ_,(0CI_1$G6VnGQ3lR%Of|Z81!b$vLP8%88-pl_LzOy7Y(!!!!q[(6QjJ9b(&!!!!!!!!!!!!!"}
 ICON_DATA.settings_chip = {513,513,false,"QPFn@+NZj#!!:Zb;&.7)!!!!$!!!G#H#!!P8Mu>|)!G#&6#:}ZWYhX?,e[6Q(#jryra:O;T*U%k8FQi&}!Nsa:q.R*KUf&kPK-O#_<VK<rXi?3IEhOdli)8SkolPF2V-TDwb+:ld;,VTEovN{Zg|gC)yex6xW|X|0g7hExn5j#2DQmy=CCyq#X|>6FWer8i5I-)%L0&&4Tr8gx4;A|r[Jl(>&%oywZ])[ul^m!>d-0N$rZ/q_h+)y!<pcv!,mGpLiJ?O!EI$(idtqRm[]Cz>!0YhFHj5gzT,vR$aQFyx5&1Y7|z?:JOO1DZGiKVO{>@Qh^1_z#MS(N2NWre-,8+1h8edpz/h0b/A._s^8O_tIforK66Lp*|3.F>pf4JD4Q)oOf[nP&4j@VIA9,89A0Ef>MR@/h]K2>dH3Nu5/:Kh6B5LR<l].:[$UXM:SHdT>nwVyJJxdG?j7P==~BnCEbRROSG4PfSVd[K'iw=S2@_ke:s3XV(YK*wBz]#V[O[u0^6vGK.l{gigBfj2mqhf==6^~O$/t=;+d/fT+rK61La<_]AC!Vr8<pM-3WW:,m+!N|I5@05ukZE4U4mF[^!uh=1cj5&0!V@sdru?@44x!~d00!!!9-C:,.@_cgr$!!!!!!!!"}
 ICON_DATA.settings_sheet = {6065,6065,false,"QPFn@+NZj#!!:Zb;&.7)!!$!*!!!['H#!!!!TJY$*!BBR2#:}ZWY9q+X5mPVwzxNWrtcY*7OK!>Glnz9-^1%@vG!#%r0:Vv0O3Doh%s-$up5fsOQzTXj!FX&lqcsp5r_d.&(HUW&(CFR{gSK>6yv6M>8|_TwFr^h6b'wO_ev.OMlECivjy;4=>B(?9lKO6F1=9+!XP@>$!_Z*V!!10$/P8&<9%]TP(n!_.]P4!1%aZ&!=910#!@>m^4UqRAqDmG#yj|-v?U1Q^qW|i9Z:ss[i;aFx':Z2!Xi}Z-f=o0mvy@(<dd(Y%!5)R]=c!Qh/jWyp(qCHQ;aM_>Uk.0B+^@4%)B0tTUt@UO!Fi#y.[d8/K.dC$_R(PP9r7dZ4!M1pd{k0lV!U88XLxeWW#)^ebk7DNT^_uWzyYfqv'C}bCR5D$$l8sxaNA~(NfghS'VFGy6cF45Y?:T4@3D7R_Xf-/sADA1b024Z{rWDg{uu2'.!kr.yBLh1ql(@iG?ONs)!{s'S</zjr}M$67M/H!<v2Ju,lK74{+('?Mev^wzB&MS_+}jGaCAPl>,hbo2:_'BNQg/Qs2%R$'jr,lwZM4UT70wn&XvY6put}3dMM}'rhxj'&E/!+ZsTTS<hbsDs@mE^O1Rq#OW%7fVzdHhbw)q'uQA$|.xZWco,=Z@{,6HSg:ECohFN:(*EOMK%UVxiCF![n$x,:Z[l8zLK*L'$m7RSWY6i43?l;o<]VWPl.Po$#A&U+ZhSYoPoQMa/BT1Zyhi)7MVs4<>*#WSPShRJyW7+x]auaxzK}Uatwt||%*#3Dv*6q*j<rKGnOCi'_JYu^{nWVigYY1I!27u<Jt&:g&H@KKh3o<?.ET7{DIYaXrbQ/&_/j.S2I8l'fnoEm$Wkm?[imnYWlx{446)R[,2z_.1C^#MDN/^,qMjx$Ts1/R.RzkKfFJCEzEP?;gF+Vys!t/$XNT#.RDR>SB{|b+O7sQ434xZ==ZMbf<>um-u9r?:9Tm|+'C6!wlYlTbB^FD;EbF'QBkks}W.FH{RGzHI|h{-%ldq=^O$E&Fx5m|qZ(8i[C%h/3<!.@.)i?RqeMTka+YOCp[~.jaZ&4thR#(hAP:.@H:8yB^L0,yUj[(r[6y}d/?8.U/.{sQou9My9Wzc2D75Fs<)^rL1WG^2xbVd-]QyU+x{N1+QjrnB!#/!PG7Vu!6e:pRjHDo1FEfR.6<cITF%C#3k%6xFh82X*wV#EA%iWm^Tmvd|6'XOXpz>yCR7@F&a:og_o7eMIMJ[KZvwJ/AzL%p9BlO;7p5079$O$f-{cvDYhZDnWNqO#viM]jS/$C8FnSFfpyABo_ve07'/5x0Ko'1-USQ3j.xhxxZFOKrch1]FyFvJZd08&CTI]Fyd8{_!ArPG]eEV*r!@:9k2}GJRWwmKaoYK0(FcMX8By#OWz~c<Hh|a{'H:N|@C+M#{s=iFJ-pzZ57dR!|i)+G-=O)RYnP0Q0j!ZWkDo?p'mhE[I#U=zS;kh6.hf{V~^ak2LoY=%Y2V/vn_f{5WGiMqCe<9MWb9X.s0tA7xP}Q9?33nkk[<R6shh?#5S#@d3][ih^D(+UjX,g/K8Wl!c_TCxN$Yr^;JO+o_%c|kdgd%j,]}Qm}ol~//RuppUMCao3QFBwQX&uI[B'-f^hH#^z/Ub*_YM]*Lb^DQpUg>@vner~&pi9j%vo%Lm7{-gy7|Dg99)YW~S4C>Goq%(;8l$5CJxa?buC%+X)*ZO)e(hbN.Wg9?C5UTgKtEhDZsO6.KNh:K&A-(]tm8ypDd3_:]jHUQ,]0+iZPTcU{<tG|@C3c-5Sn$<j<I]rf!&B8nrip!:gSue:N%mL4i.*J*5#U[VP2<e^ve?ni~gr2X%YE1JlYv@~C=I@i#m)c9w(R'|YEb>]nZyq5q<FZPc1X3jFs|C@IJS'5K{)X.dV8FM{I{w6|&,/DP0sh+WPGh#k4Q=~?KL!d>p@y'S(N,P0#9%:ry9QDa![>^7'BYuEw!:)7BUZXxG(%!X*^]U(RE^J@$XYo['X@g8R7,=vu{*;(/@x1jPv+60cRT)_u8X$Q<hOEyd1CNM;b(lhE'$y;:mZ.h(nKGy!$^BG@-1<vL_VInu$?t,k9@Xh#a-5;D[Vk|DtDg&]R7rPFx/wDuKHa/[N1Pf@e,8x4jV%i/QMlP${;U:w]RMOdYw}A?cNNVY=2Mh[7$$@ijTwCyNxE5.7toi;F8rm?(K}Geupwaoe?$N|Q_rsGC*9P|S='Ea909JMPLx|#0T3!NqpsG(k=r|_4B.kMAq>t}-%!{IG>SIE(uY82MRy_tPoukneh,?v&XD:Rg1)uCy:iO+|[MLW-^(pkaAltLn;O;WHx]6ow{!W7U$FTY)o;'&67{^gd8b+@@KO</DE;PG;#g-Es1Fbu<AFv^S:MXCB.#Xz&ol![Y.;aFQ}1%HK6a,<Y(^e-k^K@xZ&D5cMf3i*Ho+4(dTXS$/dz+^Bu7H*pQq~tTw*P!-EhSf7.X.N/07PO%*g7Ppk5ZH+kXtb#D*wZB-*)z9g!DZ6sEa1YGkDmK*k|GmL)[#,&uu],%VGB(Dtrjh(b)YbNn8-WxS1Z&}@)TyRIF9cy7*V=}$.zWOEva+b[UIo9IE^ASWhDQ,E;bs9D|!PB!A)*oFf6V''(r&L9hNpPjuf8H9r;6BJEB6.FC{va|mcs<q|PPuFtUsl+q^!E>9(s-A/3-7I>CCU:LLw[H7g4~fV:!0r$:6.Fjd;:;N4>8x;.Bu8%BkRB>1^3)U=0&<=%]J.l_-R{dXI=z;kkGvUJ=W?U#RXfVdUQ/i8HX3/XTF^F6A]b.n^Hn_1iK-k2JVpiudXV72&9o8+9eTL+TU6x?CD4g.Mi:[>s<Jv;M$uXfdbNy4(O?2a}[_nj5G4bodm->-tPJekhtmlBwDF.&iagjCLgK3^I#6e-RMz#<8vNCR'3:!lZb@+JE,!%-|e*VX3}#wL2T<I]%[Xw@]$#DFdn/2A{%+L>U/}#1)>/ht#DWhrb0,]_&:IBG-AhTP?uI${flDr<4'S[)gJ{w{K!_'FpRK-m9Gobf_:m0Shq=lSnj8B4F/y!aW)TK;s3Over>LO1,mjx_LP_/md:j9,'Mb&GGC.W/bP-_OEOWNILu(XO_b[pAmq@Q%sJ@[!@N/btlOUqw(M-FR#j9m$+d[[Is@_IbBieQKs0Eg!AR:&9:>7Ma'e9Lr(wGoCm]2$p1_)_!HC2HSp^!@r3I.l>v6[pJ]OBWyAe66'HoFn6n4r4pfPzauCIFlhJ4=::I@(e*&0^66d6qm+pZ4esNTndn@!s>(3<)Jn*X=<TVOK.*GKiYl[Ee!6(U#M*T]G4g9^9;3Z^{xC)^b0*nD1K.DU@M069,9tYq2M5:40n/Qy][!APG#=s~tu'V!)/sQ=S3=zJb)1U=;b7!Xk^|<)c[H!!UkGyR-V!ty=TGYm@x;?4fQ!W9,i#D0x!f$%{#r@UMneXS!=^P,;IkP]a>9W/8R}:~Dc<@qGmZq!?0S3<z)rB:</D-D&pJO=gdun7_;}/B<wm1#K/Y#$b;pmP(r&!w1uWnE.3LA}d6.('18cY1Our5n%wl.b&r#:Xc%NFQrBZkr:Q6Ct%N9m1#hQ#~!E;$!;Cm}Y*-2A:0d>sQm,,Yg5XLuKty.Km=chq-YsLCL<?[N605ZHkdEp*5aS>@,[)#0y=sJ}-A;-G{'zk<FTiJ9ZR4Uy(p:GFft*@d5R!mEt#,jsw}otRFi'F)(8D<iqIq5*^|2lx#V!!c$)SA'B%iG3A3+9UqGo[|#mlK<PC|o[Ne=8<pv'hC57xR+.O7xEZN1f]kOdkgogOq(:Zz!=4dt$PGiW[VkOE~c(S/LMih@vL,b}C+]W&K>!~.cnit)rvy)asNbqutd!v>LzCB=#OA#]S7gS+eEmiWRFk(+&$CQ5Vq.J9s=bJ&6WVF&(09OScw!s$MqKm:U-i2>*QZF5i4Y9R%m{q(8/Cr9nB#0<j}H?d:.p2eCJMeh5!Tnx!BH$h6!#_u{WNeKhskCkps{4!1%21=!{fDfQp;)W&-1I+KZ+KRZ!}n0U?,0#!4*S+}<#}+@=5or7tzT8OfY(l#}Q!5iJ/sSr;kE.<N*%}&!0z^Di[PCXJ3k=H&{.&P3d[myL^V*nORX;qyh3M{4aa~a'Q*t+!;G)eO+Zj|bubZD.($60Y1.*0w5TLT&M3PX0|kG?I4xM0|9][q'-leEit$a]zvGE.U3hLUO}8^O%G!KK6d$%<n;p!Xev$fX4'9Ya:<Phwpl5Y$K7)'w[iIkQ]z@nO|kJ_!@4ST^?W4!TnYb!d/SG77k[%s)]Q#l7v}!nVCV|)hFQ1]gd<3#^B3H?S/rAq-<O>RO3aLk^5}qk6}vzD{iQmJIQyYKQ5=kJ*lDSRC&m/bV&!PhZ;#OiQB-7hXD?}Pl;+bYmL'b'3w+f_mkU:@P7/6&)%B0YGgbxKQOit}.P8W:Xgrl+Zu%vMnfdwQKp?PCS5b'B0UC$<<1Q1fSwSVYK]t!?;#OMY/00m8OhiEy]*nw^X/N!QHCsD,o_L?4~g@1;eb0nlO8$[BYvy7/GBw'L%$Y=W4NG!'dg9hQ]0jU_p06DC3uG%Cyas3m]l|U~Mm_~Y5lH#-3'GP+S<V!Q3Ml,l^E[u%?1w&qNn)Y}7:Gy.R<YW@$dY{RflDIiNcFGkUJ%#;[wA^e7#/mw(q$eRvKY.4iI#F?LdIv_U0*Z^;BZG7270rp[grat@Vc8G-}=4gpVQk?C&B:{xs4gsXJgFo1%s#sIL&bC*5GxF!,B7/PeEKirs#dZ^?y(*<TLTdj=5O;:#ffkbTZs'.PK>!AV6FI^T&.Ut/sjs^mM1*&HJk6%:QX[I#e$gfh%N{F#cCUR5h)BOw8D:dPI]<WPkW)iL.b[z]4o8o;Kh2U;&zkxs<V$$m0N@G8&jt}~ilZ'!Y05;!Z#tpfE6UMa/*6^O$p%=}A*Bq.CqpfE+Cg2*t)'ugcc;)[jqeNE:+,0e1V#;z.M*x)N^,S'EIn-d'/h;VbNKYR01s[cA_<:4#Rud3|kc!:-;6A;]M}5mobWsNPUd+(.9zhse2ek,'{~}h#ad~(wD#t_u86#xXURgOVK/J!Bk!9jO=jz/-D/_qK[3KN{&31D,'Fwbt{]vR=F/7X$'qx7{C9%z#D$aGW3p39&K~157*roI#!6WPyNC|b}gJQF|}]9hCl|+0DfVTZtr}oc)XRUT%cLptnfrMC'TJ'#H~V[t:'/hJ+xd=HeS8(K91oLGbsGl(p'@C_ud;&NSuRoAsPX<5@o]{X|fdA&<p2H/u^Qlql<0z&3A&'d}Yg5g+gag0Jn^e-rK{aomc)57h!g)HBfs)RVbc'|HmK>]gqZ2:OgHD[&1+;[wD}Y)Ie/7~GQI:ls3j|Dw8<5s#aL.@)zP'R7fT<ynI9ui4?(z{E2PRRwo;|V<LJ33yqMHeCtZN!T.0o1IYhr!'0(pBx}++4{u/%uM:260#O;YtIwO81:DpP>'7!..GBT.m@!weHlo(|D6k5X<@G*lh)6i_J4pH>CvC,{($fR6E7~&'IY?8g0q[P*E,#;g:!<omcr4@&wYB-]olrjId<Oh@v|r6.OB{Goa,B>0*)zdxy.l,3CGFhC5s;5=Dj-[;_{{N*)TTXgdB8}hFJN&GruOPD3vN5Q<UP|%}/&hZ@AK@ieT?%>M,Lz(6JEArtFp)y3h@sY:t?/3KFcupIfL{oudP(^mXT:6c+u3gs]s2$-'zPM$6Ig/q(~UzF)OB++qzF:lgt@Vw16.#%x)~uX{/4:E[e1rdI_E!.VD0]Gyuw&QZ@Qs6t:hs}}>>sX[lVuef<Una*~/gae'=b%0:^EjP-M.@8x}L&wecbJI.Dvth9SJOZB8gHK#QhEu!nH)g&Y&bF#)!T,S[OniEtd#xY!t0cp#%jKGdyc56A#y-:YkCyVpNOscWZVAdV}^#]?i<8M$>WCRXLV(FQ47N=6g@tig+HBFdklsg{FypzBL&XAN{^}qcW1l]kIsT8]Z2,.g_,-1myi(qFe]AkA|2u}I.<p+xB{)_Jnssi*(xP&'NVCC(Di&}+V3.3AW=257-H*4ej'.wbH5<rm-j')Vr=x8+}2/F[7i8@-g--@$A60lAZpn6CCNK/k&4/Ts'}Lb{jC3*U0!)0Pqr<mW<v_Rh)aXe2x#Om*k/wJb3AhB$N.eFI*Y)ZPMCs6@M@;B:lOD8LJbWB]>%}0lrCf;b'h_jSR1Bqi)%wIltFNbc)w9@^>!DIT6bN~W%|9,X@p{cOR1E3~1ooG/qSU_ts'>6?mtBHv77UGF21ca1$+Hd(dJF5U8U:MO?(nViPWhpjg#R_.Ox[y:=V#tTGSQ%*=nl0@Ux$uT~k,[{!rSj4D@>5zxS3g[[MBLQ}fg@1q8UU0_6s}oTEl>S_/!RD[!iCRI.<GsOpDev+j2f)pWip~c<0Pjy>WfgfH4,.zH<)_S]dO37hr202}J{PDoTz9t&$EssA!91hYaIb>2u,,Nj9h4Es?4%cHS6g9na+*S]s9ne)|>=Q~Cx[I34WF^'@!=U:6wm,#o$/>nLlRXTTP8t'H*X6>z(*;Y~khgESpP$b:l_EDpLZ1K:zomzZk+v_j6IbFJYOl;f|y|%@(cwPPpZk^I)pINNrh9GgpkBdrDFfb&(0qyojOJOZ;?:5S?*[qEfLhnD*'m|M2oSe]ct?JVlQ^hJE=b^iOmzLQg~&B/w_n0OeSyn*BXz<U^}QF=I^@$)$Lrbo>sI3~TH#2nLqxt7ep&M!{h#j+xg_Xo0^q&KC#JV_mi3?)Fcd=#sK3(o%[)D^pp>>-$h)Mq.Q96>hJ[_s#!HJdMaxqgOH6i%{EGl_@w#XD}CN|&OylUl'p&zSJ,,b]D[*V=%Ij6zf/vYUBs}8u.S8w38N3RYt{[qgqI@6SqC})HV!XEQ@$sN$oF)cXqhiN.2-,'D=^SL=%9JuX}aZHE?5wMgxsG5?fTpptf,#O'#TSjcE&EHeO#62rt=By2d/S,]g[EiJIH#!cqllYo]#-h&bf7iWqIWA2^[Ot2}+E]%9pZ7Jd>CFbz2coUt&cW*mJbSNa#YPt')!%IUcw3Be8XGyF!|$Ba'AdYW?+E##F.Ml2ibb#v}!2aQyK{aLv|1fnN@a{Fz^n=.D-3^%=N1H;:{[,,FP/yNKfB0HLw=j2].+vLuH=g_t9c2f?X.&W7PkmE{wvpy:XnB!ll;mwr}mIS6DuDs2B[1L<-wnsJ'V#LSisCa{)$vyu4KBx#7ACC?E0=,:g9X_usvd2aj93t^]lGIl:GCXqslj[WCw$&7X>[_i(wM09)tO56;|,MGo|SL1!C84!~P/lv{vaePQTyv3If+H4(Z'2xtwcC1Z/F|@aP7Z]D7<-it#aS}|,L!J]8]N+{ffy7W0a?l2$/Pv36bfiKmg,4#wRKXR:smxFLqMhNQFvdG=7K.!E5JDTdzl:E$)oq%!k4g[tj.>b;Y{Bm9/9-$/o^T+JYP(n!_.]P4!1%aZ&!=910#!@>&<#O*VP(9-$/Z6%}c!D14j4X*8H!!!!!a;/J#UuPC/*!!!!!!!"}
+ICON_DATA.bench_ring = {8026,8026,false,"QPFn@+NZj#!!:Zb;&.7)!!$!!!G#!!H#!!#O2{9o0!YMd.#:}ZWY9qBeF;&@=xL8NuLF;3ND)9j!Y8G!bObT@-]mA-J%Bj/)0pKU*H7wT:_TG:^.o0Co6Rp'0UI2hvPx+c'phR%A=kVX<lP>+3/wv]HbcTLP3m;PAOtRg.0m-d_Z{z<}n}?etYzl1Y,gtY|vMuaq+-*zMMH|V|CxgrCxz(v:a,L>V.^-$}MyJ5uEzxiCgu>s-80d&O'P0ttUN*~lK9Z-99sF*u'2%CZxug4hF%;+Js64&zxYAhB.;[_|:N37b!m<!d{=P@#Ymr(<3{q''/XMU#;?lx>L,0&.ViyP8['zWkU4yg$Li}[9=R#}=,MKs+MQ3'>PqtdIpP=N@UsOE!c#/|%<p2#4N99OJEPxR#t4|xNfvE|RA4+:Ex7Gr|[g$^Kf-5PN7^7+I00Ghp*!$3)Ssa:E(eHq{EFaD!wg<ED>-2<K%h+(PK'wUa:*t:(J.ZgU:vd[N#?3){O&@BT@B,^*6oXP/S'o[<fB+U-$-Ef6V3?(E*YHw^0P<P.>M)||iy-tAl&:,:wrQv,pAnT*$(wak|aL!HQOt$?$9R<KSg0)wG?mG@n@oG=O'XHj{{iz(R5mb;~S)^+sO<)F~ly6-IUwk'&whG)vzP^[voTx&uh[@UN@VWZFU(F6P,B&0k~kk3o#[aise^t%*h$yQAbY=uN>R:k!Sm1CLJN{9e'lm[XriQu90#L[NN<N~V9BYS%;xhYMn;[2$)*$P!.JhtUPvlU%D5C7h<WS%/c[|8J$P|Lxt!bRLu/j3)&c9(73_N>{zIQxH#25)o$AA.CgkMz6z:F6{9}MCfT,ll/omOi%/>Rxw.'A:kwzW,8YYEg#M5UL3f%!9'3LdVO3bQmGb#8L?WrCiW3)O2!^n]m?50Jw{'ll/omOz!;ZK^6u?N^@uoyh|XjqDy/p_KTdd=4&1O%YvPE_+sA_6ABTxsc3q<N!]<rK[av*:&Y#k{D&;HSgp7q&6{K11c*9v,.N.Z{D)px7jZS+;Evwv[dZMfM&l{%sK5Ihe3'zNAGy@N?k*S|2d.L],]eSB(l*9#VXbkba%sT1_n94M5[jXs8yzR1Am&.Q]!6J&4#nQcXrE3^BAN-z}*m|kQR_?35ywg&mSFj%(QW6R86[!<~HUu1cEOmDi}_y6L47MN<.q(US?s=f>jdzoga@4/2F.X8z[?5+kU'#AI@PtF!>YyegbheLISr8XBuY!:*6cbC>uUam#~_jaTcTS)!)4SFL_g%rHEBNb}8:r3-LRQgqzOgqFk)vmv|/=2fT;+IMDs&41g5u{fB6#Rbbmdt%DZXKa,^1J!7{ISf4e.#1cC*$eE1;DZ+JK-2%m_!:pl}toF;nY/=c<8@Aoj=31-Wq7beS~8Ewa.kx/,3l+G6tDq^ktj9V!?}J7hp6*obK-C+X/mD^mV1<Gi7bXrv:l%TiU0-IY&9?uAXddB'3jS!5p)!yA#I4+m@@?bbNO;,yFtQjZ184sA;m70GZ2)b:|<'=mCEty4}Dp_qr6}*!.[DjckLVHXCfD}Qj#VC@/uEK|Me2y!~ve_*YWDd8gJ[/tMXS-lZ;T}iRMwg?mNYt8:$|pXszF.H2=Q-c@'#'?b]O9'%@9F9m(H^33ETtyV7[,Y7s3kV<WXaxf4G2SiL|#;AmKT/=G^XDIY0k+!&o,Q0Nj[QWwphCo&?}a;V&U2@7(6'(7>q-acyCPEP+4?)Mfk.e;g{i1YnXs;6)4nUxC4fa$Wc2XSSR_%(nn!B*ssbG#.Fk@zkXaMh3[HejyjM!3E([sgW2~$#.81JC8M,^~1'0-dGOjNn>;WTH@}]4HVyuSqYL@%B&==#dK/nYJ$u=br[LrE(Kq2{(Cg%K,b<GVC.nf01;Q;H-+(S|#gVT+^0g/WT=e_>Cw@DI~*E@3sx^lOKV'XvL&6QjkjmoE|,MRo_El6@JP|b-#fWSbmX<Z#(W=NI#[nVie_#,]oMx{ZBze+S;F8TZ=IN3IorQ$I|%a,U7KOX.MT^0T=z5Q=E[|rl?yrf/f,Q=]bT>p-[>R8|ir:[3+iSJaSXhmDbOI:y^pBz&#[;G$l;G@{T[TFv%C]w<04*kyCaE[(SJ@F@ZUG'OK->U?28{pGX<];@aS#ML-L,d5:mR)5$Mr6DZZ<O[ebVEp|X)lMIA95;Xvc^0=kBzz2}'#*c@_E[Af^#ao!Ig]3h=Fg]zU<%jf:{J{-AK[VA^^ebam!f}q0'J@8g<ut*d|k*4P9h!9lH!;#4iB}[:@Kr|e:nyFN_PggJBz;tI9N@bI}Dl|AyplO/Bl+L]dhD'D([E#=;-SjQ<iEzxn%EpyPy^d)@>U*z1VVK0y2Hh*7%B3IE9m*vV8owUjNP9&#w=Jw*Tue<UW>#>T6G5j8.J<zT0R[739@<@D-[#Fn#g+:~c*8J>:98Rls!(Ey{-![!J<V;<GjDd4lV$sbP_pkcE{9L'9H3)QvRL~?pMpbB2u9.(&kA}}+qaG1d3HD=;ZdbR%)edd||JQv)b!oU}5*:uRObT{VeJI}+h1TAKIY3VF>^SM'GS=AbWH0$J#~am5r+_J9CFR+WI#_l#?YDgT-VAW|E|jBf/razec'HEP9A@uUI>!Y9@YxO7:P,G(LM(snwbtp2H<XFN$n8kX-t^W64|nnQVMH,Z{e|_u4dW,B'g8xI11|-__xNpdH5aDr,tFA4;V@kA^X?tZg[f_${=ttj@X7~+GxQ@o+ME7DDxGQx7edI7JezWE9ZAVX)d38hQ#?4[W})Dux?Rb0oIOq!T1hg6v#ZhAy<9ZU8OXgdG(;gjY83.Dxw39t}+H5Z-V{PLP{TxyH160hgy*/wRGq-6SQa<c%+IV)2|zo>LT|9q%6gN':z!%LW,HNojN%qW1!P?:epk8/t}5{&J+QwKX2+<A7mm/d?1Z*K:-)xi$3,z0TC/RRCq!u[UyN-)&SmFY,OPCs|r#tb<mYH9i!1WxGSV{?a#9%9eT!0kH&,eZX+Vy4MW|o|S-VMEW3yjb6OEw}5yb_]6?6l}8R6LDbJtJ)lAu:h!B*dN6pj^>u_N'nLbJU;bKsIu'TC8X6ny0jya^BK[&'7h%43fX/np4;GnIe874JwXNh,|Py8(f&y8!=TeoOM}J_](WfL1IW(DVwXRJ+5ny{1tNAt(../Weazp!a/7Q!RPR6U:ciz,mrJuOFl;>T%SlzIwO?q/WjKw0,=l>j67:k%}U|?Faye7;;Rw1At-bMkH=$>HxLD0:qI#w-wUdC1G,WK|Q:@K4{AJo}~!~Qplk)r16f~g(X(0ZbDqJh<7I>;I8AeOKu$]@=9$j<'Bp{>@W+;iEh)T3(dRa!rBk)9bI{?TUVT?ihJtQG'4wYmrfk28y7i)K:XRUkK%|Vs2Jb6]5{S3_XM|~)(+;8Kf9aem~CYMlD+KS?YjH=8T<TFIDYEgu>=!|.DIzd9S|S4/G#6Nh8y'sf^z3@hrtjYgh})C6]|ds-7_,Os!*4%hT4I#!J;YtK<!ZVW):.,hn:XPoI)pzb#dqc$jtqa{7j'04Q:P129,:*54K{f(GC)2N+O4%)nWTKYI@6,)DxOf]@zYU=u4?Q9&1@t&FDVlK9vL@CUBk06yY|ZjpFS2*tTYed}}!PM$d/en'Iz-ax%Xu(cI/!}$dW?4tL@QW[)l>A]{S<)/#+t6_GbHlrWW&TpdX@ru~Cq*<9A&9o]J_z12=,;iLE:SlkY.ss<<YxL>/!bgrbMB_9&!FINBz7ayirYSb'dXfyciBn@q<H#k]DXE..gD0s!WO8$T|jABNb+7%#Q!<Q|!RP@<JL5cA4.k+n9%QZ3G|T1xgFk];&8-<V|GYb7Q)ODbNARQ)EC6g/DI%LqC~oyDKcceQnZ?{BW*exHs<(kgVL6tBqITfGI2wYgtR3:v%Mnr'y*+qkGv3m7,[+ti;'B!*HF5e7'mBf4Orj%-9Fi'Ji*4HEY_6ag[,tw4@NYTvhMrW90o1m6{+73_vgch'Wnh>GJBd|wSyISR*i*3/EU@0IID5Jt&]-xlp!>Zb1{xe&0j}r)6*Oj;&hEV>5N0u#x*l1b*c&S!T4ync)V{y^U-Ie4+hP:JAYAXpRv<T^4Ow'%!GLp'}&koKl9-6%t$cR{@l+P(E!U(&O7r/#m'S'c{GeNo$@:|jK|+7hNCJ.u?P44acET$%%+te{%V=KXg'i<&5_s[Tn0#F[/!@li!-kS#!]K6^!l1T6s^i;,rxD7$R&qmG.7#b*5LbH)DK6tPjLElGHiNd!>r;!nPj!0I1(YM)KOrJ'KhD{_IW&q!KZDDJnn#}m}]za]i^&<TRBu7>7p@.^R1Ib8rQgJuRxY4?;/nap}&*R_9TbXLLMJ9T7tCV!]$s{(NB0T@.GII.H7/V-}O5-5R/)'sk3hih(QujL@2?Z#K~;=:m,MA/?K>{^)-~Xg,:Ze]aU-a2.~rzsl&.r,2YSJx{(s%a?'%[|Q)8yqq71GZ489MDSa';9<(]'fdI@yRItf!!zPRofP<?P4(8^]{z-kD^S'O)#HTE!aspoR)xlhB|hi,-UUl<3g%m';fN5&Ohc:O>E[ivzFB42qreZBBQ6.w_'7W*-BdzV,PP2'H;25Y{A$<2#WGbY&!z4+,p>p!oIm)ZO#%NMC=gem)1!Qwd,?;6;zmS#W:lB%%U$NGL(ZR?DK,^Tc+~G.owr(n69:9mEC!v,NT_U$<J%RdAo7)(^D2l04n3WWh._6uzIT8S=,fV=>OL7pJ,GT'cIm)H%N?P'DfVGFE7LFf$SngA{P4jfGoD|AxeQUfng26(HU$g6q!~Xk,9Y[8F$xCnzFJP=wt6c=owV3n3!5P'tsiLW{dZ%dsHE3,0mKIgd'J}tpI%e|VT9+WlCePya~[HCTlaD+Ku!jd&pV=g7<>Q}JPeQ*3|:;.}i*U,#~WB6Q:iDAE4C<-FiY]diD%g5b@6>9.ag4s,+ckp9C'vAB%lh9uM$-%2dr0>F%fy59xb(sKwYHsvNpULS4uzSJ**A/RE!ZfEzx,3qxc3J,7[GU#>C(S//Pz?]Un$.gkwz;.^b'gJYwe85sbej$@h|'7iNe0-DxyEB4}wc<m36Sg36Sg36SgfSeY_^R:|JLwTBM1L'bDU/VlDu^/ZKBp<iC4m-kCCYh8{.*OQbC1)-GAwuW#2:|q[X2!kFADP@bWqNb+40;5N%RH-L&!&/S&ZVc5oD.9<.A!+cBU7-K^GFT_:yh/2p|SFyP8zgn}^/e('&gMdr$6_zWmoD{PAO[JN%,B+#&&6l|]!KoI.,JbF[|*wMoltd?<(%,v8fAT#~s5HiH+W4x|;i,2F$=**Bph7j&1xWqT*4od}%PN0OYi)X{!,_4+T,GJ1h,h}5i4'CX/I=J+&yAe,PG$;!4Tm=m(Sa)_88FaVO'Ncget'AN#eal}|7(6/<idmwpQ6z0#$#a,Pg1JZ.q!?O.cD]f<}x%%*21[P|<Xj/7h9FZ!E9-4!ToT?MDp/&-k*#<XpA##U-/PfR1,bSQfU#-k1|*N|8F;m{uR#IkN<ad-C|^T{chz,Ee$T1SMMwXj#eQ#aD&O%YBaBz*hx=vhX&ghK?;ZU>MaAO}e0!JuY:S!J$>>o0[g%E?Z$Y2F'+b[O3m7Z3Z,MI#,H20>4+@{@BH$GA-[uqK^I5SaCz%z/4c-*(:N=@ZOUpT+nn&$r]<u9@[-wu|:-O7H{jNQ'DrL,J&GV.v{@yi433+G6|p4~l5!bkX+)3E9^)@<38fH[&@!y7uC|XM}=%C:?%uYRQ305Y^5Ifa[j,hV3|Zz'{yqL_S74%MJI/]AzUNW/Q6&I5IFmuM#w30KqPg%7ircyAg-}r(&Y%/!SQ@3C5MPWX(g$1u-~7usY%h[_q>FbTE/mJdS6v')diwV|GtPgxBpNkf'7jWJk>4d=&a=*fE+~v)sogP)x1<jMenyN1tsh=1!<?BOlk9n_F$'08XZgf*(wxp*lZ}h/%</woTSp>-#Xr,kco-8mr$'eoQV}[AgRk0+aMsHGX~*M1NiiCMI#1z3DV8CrXc8PFt2n)&Ocg}0Z]$1QH*ttfiprr,6FOTjjrHc:!((2j,wv=Gt!:]+pCm+VgQelPBX7O{7.ms7*b801Oeh'D$ia9r,j$5+)0Q19?XGA;?&m7R/sFD,7{%<Yvc&&Y)J:+-)[yL,U#yu5c^A!wT')yMGKM%?eq#dnGRxa'=i,yTy{XC!=zEOm4C,{:Jgke[B$2kObh@.CYa:B!8k]K]!K!FINS4#o:svB4m,ADgVijhs9.f}GbWWOqhvZ!%^L,O=>PwY%2a%{ER80}rL7n,yVI_Wo]2msK5{nEISW!~hol2}2+p=v'.ywF!-g9?s;Dt-!K{_V{t/-_s$~OW7ax!qrbMB1Pu8u2ttNNC$NcZtc!zUjoW[Q+=iiDeQMRp3sA9c6Z26UDK*qf8FT8MdrC0EfME%pN8F3fy,9iJFHN76Oe~X36gQWGukO*P<I})R,I]+'mY^]jx6k@|L67V,g>5r]-.inK,-})fewVnywQ[,&;_REupkO*s)GDe3e!h*=lt5c!36z}7PGHC3H->Z8w_^d,Jkm0>8:GU<.0,'2:024Ao1g>|*B}<pN,<TEVpX$-nbE#H=pOk0,J+Xr!a@Mc9y5&yN]@~O47Hr==2_9s1)ng%:B^<-B&ar-XCdFt'rMg~!8#HL1HhVu(T)W][Mj)1w6O0ULE8fKdP&|}l|vWf*z}CD{d}Uc^5HtRm;~g&qM9P.*&%p6L=-|Oti*t;!9#iy)e$Wl$'d0C!E3)V{yr$kU$N:m}(-9Tm!brzXxc9R>;6#a0(^)5;KW,OJh>&+=Grh=Nr|j1D%@!CNu5yN?qg^o,HoOY@%*WlIlqysY}4'Y'yEoUDIm+%LJa%qGJKf],qfP}~MGI$A6J$F)=q|FC]htzQ!tL8f{%d<b(@Hx2>wn*7,euHR('_S?e!H|r3,%++V76n%P3sh^!4<BLk99czMTokWpCa{MS>(T@B[Og%K!BX5I{Tpk|zxT/BgNRTB^{@(n!,Gj/?A~82&h@yLC.@@%:p4-W@(w7RBV>T28Z=J;s8Lh*OXcfmyVx@E_B&PqdzNukaNbGgIU,N+oVK7%=3aC*YL*Uyq@,/;93uwxDdLICO=KQTD?WbU+/8COUgI79jR{1q!|=Qqhw(6yIik5mgrd[~)p};-C@1DScCE]!lzyE@OQUo|&n}8)Y1cYbOgC@kN3V]6(}hLCE$6C>n(pGVsb-+wE5}=WGYFi[mfoE?o%s>++HD5'31b4<mKvE&1lV5)<t~]APmc=4(]pKr}hifWPSH!;3$p)n>ZthguzM:Y)hV8}Nm_ciB0;Kw8GVfyYQ.BW7pQ9c3)<,>KD(z&aizN|[PsYBu}Fv=Zc^uf!b4|ySeXelNF@w$_Ak$,zUjoNLkpvL<pB<w}O)zykMKY,E=jf-*.I*jZZ[L^&?/XF}83oj2OrwZEAgG{J*l&4|6pRt!.I:dVb%uwD:rM+J7th_(}.xwoAJlC!?Uf)MfXat'AWt:UIr.1:J5(qAtvR7++Zf|I&zIg6Mhbuw2@CNTF$6|faWuWwTJC]GR*45id9<bm7t)j>NZ-V{u5+17gv?+)'_M{xnct_+vG~ewm;}0i?f^WjrT|5@G2yoo)cn8B20mR@@%QR_.k39eI9sG@]b'ocaV7IpCp]*/P9}}@g]3>Tg}4{PE6QjU;%_8qXGlGoOMUtF8fNv1QLhRAt>2{?COhq8.Jm3!ot'8Uy2#ZYcbTHbgg[%u.[0E_&.|<lgM>BjM<{:[-Z;>WSY#UQkt!70=?z+x_Ysk,(m6$TF#.cJOyr4=W>bJbx;]+s4JI}w4JIgVE3cv;>IO:H?70q-1zyJ_EQYZO!b<YxbpN~TlvR*dGvzCXFAq0oa$SQ9/bA%sx%Z.t2:=k.;s:AEv>i@s<M)xo$>rlR1qOqtWk,/_|XOqv}wdfaEz$t(%,Vq0*L-~Vhe]NCPBuq|Javp@oe-6y?&),?ZmbayoCjtSLxAP;Go}?qhDY&>Zs[eMSzpApu3M#FDw,{<ayoC+'aB;d2(zu#xJ<JGdWicZs2XKl7wMh#kIeH$}9v},U7<bf/T|?TwWGbqRc1hHF.cw<X33z0N&onQ<Ep*YtOXF[qA%NtMiOxNmFz5d?WEWqaZ7w}f{cqc5-A9k4>r*N6lL>WNzuK3vYnzpAa!Kpk:(Z&Bz!bsjnyDU<qt&FJkQWH}%|~U;R~:H4Zza0Qz#|NoC:.oVCct^l^Yo,j,Q5z>~Y$9)+Yz<=vnR?fto@?u64JHQtHW]Cw|l}CtcS<tqr]39BHp]#H|(L-x%|:8uj[5jS%T{mSWvLe/vzPeiTLcN[[.;<^;IImH>[b9KtNn{>^Hm]!+%A>@dL?hAVW2~bjz-oQdkc6:CwtJCH|zX>l}mc=AUja=5O9*eJ5/lkf;i$I1rmFA*v-.D})uz>zw2+U]D.30FWj0-.}Z7lo.G,|s_dUn}c.q(1+XZRuLvO0dCK$)QG9kiW]L}#E|.4t$!.l/o.3%@]a^VL!Ab2<72[QdL|Y'[j_<Y;Lg}3O*hRB6|Uxkrmt'{06LCV0WZ1I[I1Mvf93}ZjOrmMx,A(C':>fsYjs;z%t$1?(]6S21K^%0(u2CKDDEo+wn{:5!54*X_&70S<TfAn2aCVY.g_dBvn/QtLFwCkaTL=kc49jgz1U4TpL4^Zw)+<<4j[}-S:mf9V8-ZU!ZSaa:()z{D-F#54tw{j>N)7:=MihM>DE@B-@Y#G+'L60rkhyTY._e!Z+F*'SRMfLATL*Jq#Vy>|$&Dw<@gpU4br1lg-plKhb?J$'6viQm_pZOl((l*4Ejh4]r1.m_n!X:3YJNYVld!G;Q'l-6EkZ5?V_hNU910DE%J%.Fg#P%%*F-57;;DUO^1xo%N;V9q3.zYr5g#FZI/+nM*(Eg^rNCCT@jJZe*_&#nuSbO,Dvdw|5v^-GNtFMPY%)Vbf(4cRatY2!0$-vnUG51d)m)7DKJ^W5nq&hJPTC@myO)Oqj!xZ:!p+W-YR.u1,/M(Frw~C=eZq/%g{~C$2tN~AoK'wT2G,(43L$F:t/:;#l5NR=[GhV9F6Ge1@N!!WOF%[xG>hQ#jyv,<N>83@J2aml!;m$D>{KbI)Z#@#Sa%{nr:c7H$q$f>!iHX;iWXEiL?Thh}Y5*OAv0pErdaMD:AU6>@Jq}bL+72uqxFK+O19l5d.{^[yf[P'dV;7QlFI)wi/i+5E(%d^3+^cE3xXS]G&/tS3QBR]sw&,wEpU5k]Qn#-_ZI[o};]EPx'/GO?U5_s9{?ZJGD${I(jh33-79'/j%{AWY80j{I-+Je&H6L'|W/<{pnU--{I+G]t=><mP-9|r#sV;{b,2+>-:qc$|J%!}.CB_MauS~!S9c&_d+%]DLZs|>{fdu?S-95Hu;B0SalG08#9Ur2YatNX_gNVK-o>N,U@j63w%UkCWZwO/@jJ9op^z&De)TuQFcL8U_iYq40~URvN.N<gi4]ckT06?QDN5>mW$R7]YcGMn_BM4bIT8JkC=WDiU+T09&S<JlodXr>;tu=0g>P;4z-q2m:|S)^n.xVR{y7mfCUxP*_$>~pz{(F[{ct~a&QtRux![n=.TNkiR$2bY.0d,8l!(%UV?=0jve)wL{E2JtJT8}>l<Z4N&@BT@B,0AmMLfWg)9m5IMRMX{DfLNJNTz7!@/C6YA~.u6u;d[jC?AjHB5Pp)<_/p>?yHG$G]9oG++-SMhtCX{vT39.K4!:SGak[;M)Xp){#O/&?'O_$*C~S=8-Yb[+/[&vpNNw3Z;E62.<^&fhFk!&_&3BJQemaMA?WHJ)XI/|!NwlgQV^-csw(>!!i&b$w+xB>N[?0#C6fvyEwO.OZY>F3EYD]g,Y7G<gx</e342@h7r!iy,hhmC@{$H%j[!ZDzX6<i41}F./>>nll[yYsuHkkssRgKmYh9N<H)!+$=jh/g.s6/(w=~?^Hl}rgSJc6e{y^I!!!!!M^Q=.Jr'a##!!!!!!!!!"}
 ICON_DATA.settings_trash = {402,402,false,"QPFn@+NZj#!!:Zb;&.7)!!EI#!!!##H#!!#On:Pb$!G#11#:}ZWYZ<;,c.-O_sFxFerrtTq1?Re'69.(<_J=iF-2Fs'%j'y9URSc{92ir+[oR$!;hF$:9%]-t-,)YRO#KZCd*6wQL$k|DJ]6(->h<Ij+o+Fr,{<.9Z+,_|Y1tbObnl7dv{:[)xm&WTEVlA:8;4sA7g3_;AQ6co_4^^fMeQcGtEFj#DObcNOf$kHl<'cW[wDf2K(_Xlh5yD5C@GWwVQE|oImPgKpd?D0tfJ-.fF,fMq531Rve/([D}-s383l<'zTq;g!O^0O.IKkDE^2ifkrQHX[RGcX/?%YBJr/;jxJvG)xu%ixw5bhXkQ0:qq.:DP0)[]l/WsunT{7H0.es?iTHX;dMVoPD)1}N?.h@kt3picU**uK[K}xfjg+zfEIW=ei((iiv{k/P.34==XDQIq:6jd:|Nu4/|SF3A#Zcp+m3+h&kgKtm!!!!AU<t!.j%g<2!"}
 ICON_DATA.sidebar_galaxy = {12282,12282,false,"QPFn@+NZj#!!:Zb;&.7)!!$!!!G#!!H#!!#O2{9o0!,fg5#:}ZWY9qqLP=PV1|2Zf^!Cqm|-rOEa<:W1^fi8)94%B0G[^nWmlR%i<p]-eW!*$we>u#3b~G.V6[fTE)(<hg.vcJ=N?j/4!7nE!f#8>#JuPu<^FkqwsYJuB66g[r$?e_B@3_*@'_$@#1QV:k[EobGAe_B@3_*@'_$@#1QV:k[EobGAe_B@3_*@CJi)p0[$a]D}/)#q2@3a2r#dIX0t;YJd0V#qK)bH?:B3|X,]v]'{QHb%<T1[:eLqmRkCa]Sg+]Z2w3'@6sat.ErY<Z.<>sRFq=6s-/h8f%Ft_f?dd7rNyw%FJ&O!W%X(|(H)ZOp)|q@Paz!f;Ry;E'zU2L2h9Ff-]$.3_V>Nh]*#Yd4qoQOut72hJQnVH,x=Jm;&Y9@r>!0!vQGl4n*KDHBM%WJHYrCT1{Purfks92)O{!JtYHL=I#gxNGb<EmMTUuZJyWL]Z0l>.84YYl9cM1vR,?MSsD6Aq)}P2&}YYliydL%=8?TiD060NWvPbH[[^?T}BiGxEI8p*.8@GYIMp?sOkg^|aC-xc*h24Q=lwr(3fMi)7]{)J:(BngXxB{@fd,G5-cFs9I#xfs?NtP3]wSfM7;:y&#PiiI[QHhUH@NEIQr3dir7l|DpdE7,rNr@zF-0jz+-:ld|w|2{Xi+<,mYJiWyfI)6&wNe,hv+[<*L?+@iQDEtq&E:,1Hq)_y!%QKLH{k[#pa|#=e}&I-Zv=@To'~'^-[-}-n0BH;r8R!%n'x8b.99cAKvn4b,wV+jUD4vt.R#&Sk422z_2pl1a'a'jIllJ@u^Vdw0R&_HctEMW5olOt%b(dz(]-;->h(<'iz+[z973x{}MR90c(F!}-D|8)v,qN_yWN3;3wSR1cIBL2*vzE!wjo*Red;{;VEt*/9|,d,QAMg+_SGjvc~S(HAj9QQKT>UW_:O#,OPHuP!s}27&kBO:@%!G7ON#_rN*sEqQ:^BIh*3!,Y&bsT(dxX>q{GjKU5ej3FlU[sc.XD!(,C6xq7%(~/_aZs_Ir*dpSkQJkWlVW6;L;#JO@%4Xlx3Dx#fQ@;O3r|,+8?18Q(oxSw)gN20:Ckbc:{<JAVTQc7wA@!-VnhA|@C,f(tCHs-7G['a%}41({azXZKzn?|WyH]qqVA]H.$,(opgu6fjWt*83U35&A]Q]ha>7vr-C@]$+32y,s%NpPrNDVRrCid|+gAU2DV2YNDlx&FM{XAMDM1=ilh{{aMSdxh%1'->q!fD.uf>{)8{A@!=l|(!(~896wa>&0A_:h_#ccre*ce4PT-s/U?a>};N@UM{t{%QR<%!EaYtvLnm[C;U=n!RFcJ3el<-x$RDj%b[B5&e|Z#C*6Z+Kj2%@{'k7TT?<S2ollp2wA.&j@{Slv8<%txiL2,X^9h7H]#kgbMl&7:.3zX[YQX}&:l?7YTm'tRhs@E>mJca4yR8$]$*yP04lhsGR5IiFX;&>V(%UqmyrSJhtBpzM)%uHy':,HP(H&iO%$%7eB&0a9TXB9u%Zv@F?6ckcaq<9gEUm[Lq08mi).G5^gQ|/Wf$ea+mv7sl6,4}!p)TnQF8.J](hnh}L1jl=X*7LmZZx~DAPuUfI7Qb0aH[PGdHuDRBFQ(_V>7e;qM<8pzU;DjF!'U8Ww=TlDsV})+cHJk}S-d|$NK,'B(,I)hf9yJ4PCCAZ_D:yYO|2dEL)J_:V1[mEdgAR(%lXXk$0>{8d4RQRcEA(xaDqQK90wSQ{io&<^f|!Y-8Dd(xN'&qboh,?.lTw-9?/U<Bm$_o|)vL-M1JJX;WZ3eCV*PD>|X>GFM8A|{z<mG{)V3~,*4#!Q(2rlvCsD&.iOcH{zoyeh>JPw9B=JFzlr'wxZlS3:-R>L.+kSgLvF<M)-lD!Ctv/P%<7NcAXrRh;u>@]z[,^!)G-Pt/Id!TW[1dt6B%CY?GV#Z/<9rHD0<x|Xv11%[e%q>x{2AlH5BSuJpl7V)~H?.9oV<g4btcKxr*?h2U!:hK0wJ&AvQoDY(?h<@&8GT)3~'9b|(|}ufKJT4l4ZOUl0bUpg0d$?D!6IOwlhE?{M1/1t[7mwzY?sE-D!%s(ATB2t08EbuV,QI$O~CZVjh3!bHO?vJc}5gxhU5_qY&{C29tc.fnw[@_>J>sSjZ{Ft^a&PG|z83LT=?lA[=EMVTjk/jLuOx>%)g!(qM}kzh0!7y/pC<0'Fd^EHI!R3/IYANhC>3y&QJo<MqL/>35'UUniu:h0piIIp*OKEwZe?IBg6)e0Snn;;nM&9F-G.25S!VL(;^l_mm?-]>T2<F6W2VZ)U9ZdP,NeJs%QC<Q0Aa@jT;6T;I~ub,<aJJ>)!T=jjZ{v*q~u6>?ddSM!'sEp[iPc&}VN0,r2_@>JFHa,aLa?Z*)o/?TS%caV.]C'g#Hodw%3+s(?*&Ih><=Wy.??2d%dTkgtfJ}o@c1PCPvFn,1}<OOKATuK0Bk8_3_|t<w,h;kTB/]Ef'g^_o{^{s/!UV7YJEgS&q)DW|C&sl{mT35dYt0HP}sxqW$T.T>Ha4v,(*hHAt|qGos?^fWpM%B]rLLlE!%4S*zXH[2K6}!X;_1[x5s+WQ~!eGq*v7FtPF~y);Aha}74MB'TYsb,^xbN*L@V)<wxU>#17lpsAyQi,9&:S5w8eWT,fB:eZ8Q0dA,'G-28]drFJ=78{oH$}aNb{m$%MdhkyzI3bf'Z@/s6[Ih;<muX6C5_(<l|99J:K#,7%M/Wa#>X>x)?l&XU3OW3jV31%f/?t@WM<jt/d>OLXC*Wu15voEcHixM%XV9%4L5wwk3&[O#!$S3Lv57%^S1NS(+D9L}+dMhX;v(@nShK0yYhDbJ-Pi{,O&&!<(XNM!DC2BXmEf?-(.<?XT6I+2.Zqu,t^UF0(uT0CNp7s[wU8^{-:&6Z@Pj3Xt!K^>m//g1g<_bePn.zJOlTkw-Pd4La%cxXIN%Kn/M>yhLi-_P4~>9n:}RZH{AU3Iz)|43?Kj!^s.*P;JMyv#.d3t|i6t1z}@:&(4<^9kGYnmwHRw%fE@W'MZNtcB,2>QPVg*/Uey4de#e)I-wni<Qp-0_|Q=]lhamK@x(?|6S<7Q|srJ~'MxgdB&q[KBjtP:6,nEByS<3j$uS+cU+OJi.VqF!/bNwxlXqSaSQBgggycJRtLrHy>8R3lh(nGB:@6(TzPAzhS!j9&WJ{cO3<~7c)-sBv(>]-C0wV*W~V(@(1{ECqma+3pFb!~$Ct11dB6sh^qHg5o2>N?:ByOO3?f|6HY|1R%:2G{<~/c=d0GAGslZ8$37Qug[}rD1UB)i/]iKN2CO&R5Zff#AL}:QQ0?:*YNEh[39!y<Ti:U]Ma5Z?]ZxwY_DMx(n2*Cn|EYkj8[,!-5,hA>1x_r4Z^qEgIBT6/]{fFVBJ==ACBveVt71dAyes$PX[!Xd+Oc:~5%=}im73u5?rkq'H=7NEKCC>P-+8#@eG.Gx7+C[LG^Oo[luPK>Mm-xlEw-D#n@wF6.TX]^;S^T)&*3tDei?y'wIYwAMSg+]JR26s(Y%ve4&6.OU@fbhs(vS,t;Tl^51qYShgh{llxPL=fq):=<ms!}N~AU3ARWjNJ}5syCH|RT:Fu-?Kjwf{-IEGpspoVeXv}-cvT<l/Rs5yx,vfeb!$Jkr@<?'[|BFD&LYMhUF2+b6~P,M.e;$hEUL#=R$D2qS;<U<o01w()t$;+Duw)PPU*Y)n11DUSn'*Z2Zko54Wh<,gJ;W.stx:y6Axg+(3@X:]?+?y3?|3)Q>UL%bcdNDMLKB3QR0T6F'vX(k}SeUQ2jg.C/uCxl=2^zTPVYf2Q?T*un)q(~3}0k'$QOj'c4iTZX9]a&EH}butaUXOU+jjse3T#as%0Cx3OgDL4<zGo:g/<U<]?}?Lt<)50-xPfR>8&{t:wlSylkrAyNAJ^m!W>Ob7i&[9}f.GC.m'7%Oy'>>-hGWFDGOK&NhdE?dg{yH3tKI~FZ#o-Nj1pX^wZn{VWiV]]Y[O^6y'.wWkadT*S[b*!8jw=&JNBR%28+X@Ghx9.)[m7!jR^X$!EPKgamHt,d6Qac]):l5V#34fmWlV-1;TW/e,'&<4L:)HiU56xrUHb,f_:'q]6B>L?P0@i,4Ef1BO'buHCG->:cguD)tP.j$d:[t0<DCY<X5=-E}|{b00yR><Y_DeWxt$*dks<6ReUld|Su7J*~]_*h):^}.G(kzq(y(>Kbo.%AN#VTYoLO?M<<9eJ'fW1$l:&-EN,[<[cxxR0qYk!24e<d|FiQshHy8*>o{DHPbP]B_&h$2aFe+xfw<pjs(42thMl[nDM2.>NnD:Vkq8YSqfVdHx(7<6JYC4F~T>(i$r@sKQ8;U+QM=@zC}ajP0p^TS-aAc>7_MD-1aqyf%8{z+bU7537%QZq4Mvf;&26JqxISuK-H{a[]MzAe7>0.b(z8V+!8<@3.Hx>IgHbfD$>?171O.i?H;_*7r<d<uq#a}8Yd3X!S2Bnjkwq+I$eir)[)7Nse$gVqs+?yXMy0u|E!%iS,H*5z2maxddPiOu<;1=8*/HCWi07L(@Y6X%?~R^pq#LbqM7/{#'CoE5{-5z;c$&zk5PsZ/Y4#hID6/TRy!.0+@|@xhZ94e<X/!^bZ8Q}n?(V(6D!{Oavsk.]*4}FlwL[}m1d?c.be@LC.:D[t*M(W$old(UW4el)#;vH^cp<a@FbP{%#e9kg&ug5oJdT'}7Tv9kw!4YR!kn-w'~'#%l>XSs1~UN*g8~ZkJt%.1odT*XhP>p(H*l%I^Dxt%+C(#+J4Vw?VPBg?<I@0<Mmhqy[4hHHo9BX~baRCcOp6(y%i#BR-r{n'dSg)]J235';zXddA<{0%.;8^VdHNHJvP=h]$y|(Y9d&LQRs6yBLA7XYmlaQ|B2F*4?PshrsaxjL$lu%6._Pw(5}^=RUj0U{N|%ATefNG<Tcki9);{IRD<$:kfTTclE{TO0Y'GgAVHZ:f#G0ch!b,fhwG5A82(o5(Q6HygS$<DlNd,$QGPED6{W_UHODu:t5o>$O$'/(7LmHjz-bp2jrDm3Tkj[,QIAASDN{D8zC=%;gK.Ul(s53b|Qe&S@W<[0=M5v4hpjh6Ar2SQFE[PGFHu$iooCo*SQ:>/BB[%&e{hG#gk<Me0h2>N@iy3$AMLN$K-KVQDF*1W1hym{j#MWi27F_|awSe+BRS)E1+8g^.Gs7}Ufg3F]pR>ht?wpJg_/%qBzn=-h}BkPUcoLye0q|S#Eywk:&JXF#/u778C_PihUVrCJ?-:MAfGBJ.V^XCc'w0gGEhd6fFOunU=ZZ61'CEwcfD)92$_a#C/~#TVj9?.v@|X+.m!)/ex.4$(hrh(Q-'1|UKY2/YUU=%qB$RkMIz#u.3hQj#I_NLfk[M!+amupfualgHnd=0KOxD52SAPI)kqd67*KS%tYI!pO%F_?){h=*:9O2X?E,@0{'Q&6.d_13d(}aDv2b!x%Js=!{lbyX3EqIS2jdhW]K~J}r7Rt$6Z'&%DL2}tT:k5/|3,*Xjk{TX;#3n5yPd*1[P$7f]Rxr(SLg~^74/jt|b5$@_7cd:&K$QM+mG'1bAe$Z$s=@B@4NJcR$6q=<03';?DSQy5NX)Ma:'wmXz/xr{ZD:$t}J~|a<VyCEd$E7C*xYUkvTJVitTJkq?Z8WxmmPbx'4=Hn(/$zi'&$$r@0jRgC&Su_![{~yW>1N>nh3EVh]rc8HH&^ox=_Mjw<|x>~xt->_H10?,Bu)i@kU*KR+h!](!@E1YM]ROE{aSW%t4bA$gd|%CPsp,bcQ4L!Y}'=}{zUTViv].7|jK3SqANXxh4*1?}]|zaR8B|m9G+9u?*nw&n2S&?H4dSq:V:QhFtAdFBlAZ9Ir#?R.c<r)FO6HpOHu'0C:n{J(E!S)^0Y)T,vr,W{@)'Y=):/6k)22Jf2phn<u2$|hLEwF[#ER)8V0TKpD]avRJ&/S;<]7vv4XU;g(FIn%bBhxQ04Zb=aqt/U]R*]RTFkXF_/)D$*4SVy[uEF|>Dv0Q>z4u%8{:)Bs=.N4;/~$x6PI1;2gas|!OX(J6fBq2='P*<d)8'CNli&B{'UaasRx<6Ki$SLEea6PHGY4v#L,za(OsEsjbHwU*BB&oPGfu:P!x.jrw2d6wKhzwI.A|SGboRT7ChMUcn5Xv!H$tb(@dd:)pgBuZma=H[y(}l[2dw9Bf|e!UV_U|m?iC&b2b*eDpulI!C8a[f%Cfclry)DDhx(PMl{3_=Jw1d?4c*rO6sQ8P{z-bJ?%%1Ar+$Yom=jS4c4zN@'WsW7FUgo0Y)>N@i!sQnF+xCF;krS484?)ujlQzz'W)6,V%q|#T,eBg|IN/1Capt;9jf))**QZ@#'#@^fNIdUA*CP>,fx8]]J^q|^u]qL<pWzU>in!]g>jpxJM!z}I9{XS?;jBVx=n}Ni-a!E-DQG]=Z_*Ow4d*O%uW4eW~FEMO%-2O@K/H3Y7Pi[-mQ?Q%,d0N3;A':#!Ib%&5i&JS0XR5]qR3BuOTSM47!cVnvK!1c@BYznwcT}EWu$#C!7<1<^:xr-$vxK??oB%j<I*HLjr%?_2sGH3I=F>_n@XTHu2h!$@7I_:</NY;XN$g91M^cm7A|R4}edgyms!gwk?M1k6'%]?4AM8CHVNi'Na7N3RlJHbs[/mo:H*1U;cBIEG3]m?ugK-|NY<a*'[=gezkQ$8IOyPC1{U@1WiF3CxI=gN$j1(N:5d8(+grn7cn$8{@&Z/QJ*DYd']46R#Ki:[a<3XJ<6I.gu>Wo-O(^X8id6>WuTXE3?Prk6ELs?ncG<]Zx/c8)<-;-9av7l_aFPy-p3hU*R#ltJ)sl|&j}I$X!8Nd5?Lz>pP48zJ9)8iit#J.eFq&|:69,;1_MA97)r8Sa]=M,XEwvL>^iRH^(HxNzWew.,!^VZPZ&NaX.?-~&nqe_@_>x72GQ|E=LI7VY]@45pwE+;11f_Bu!6.O1&XiT$Y_s1$pgk_CvVGA=Pd1[-/+-**kyJU'=@6N_9YS=hapnKJ2h52I!cWEhot-J:X,cZ#6}qDL%i'7fuM'WDNb]LB8sJCTu>d+YaUL+/;pIARmz=Z0Y.X{L?P'L]K;VpD_6Dbx|pV6Iax,xmhX*|dilQh|k9h7@<'(JWp=)5fh!'7q^#+z64@|XFo'AY(x[>NZkr,)^%?S#3,w1{bcP|!RbyNgj9vh=U-$}>B(:v68ix^:)53a_^R.{4/r3E3K0!*1@6B7SGCa]p=]8KpYta0>aZy(-pgH)gS?F){=^T6nGU<Ab8{9O*5wR<98E5&4LjL2k@tFbwSS}1i'e?%i]:VpfLJ[+/;Xm|k8)g[LSbU5W]7n$DQ'UF-7sgW$[Q9b<n%08k&_:cg/l?%_ssOI$SiCts$}P?)l}/_q&FZoIE=zP($Aq(&@^S2N/'3W1.DN<[YttOdlzFkH#YQGRjhH,@]n#M)]=6:?SZ*&=X_!zho>8j^Xh_VUM&s%A]KKMy3e*T3Pb>3r##AJL:)[T|&-)wA_8fifgptfrv^^k8+eL?BveQ7lc['yIj<^gwaiXb%WKzc1x]SpglDG{k3i=o]RAc(c'qlIbE-An1g+$XFRL'hj)A'b#}YPVg2dd:)Hkw'P-oa]o.(8WK)F6_8Wb0!z4J8*u?;fu8$yx&J=CA{#8Fi@.uW3torPJeuepi(Z:kSEQ;<-vh]~)Wx^6)!3F_y7P&4?z0py+ZB@<lW(0GBE=N$iUg<j)m7a9Jm(KX9pF1/AR3Vwu-V-0k]BGE;Ul{'fg-DhmJcr1]B3il_#OVEzXJ3AkOs*?+m55[teFVg!iS&Q%U<pIC{Vg2[GXXFpOhxG3Yq!urc9X1m-c(]Pv}q7b){OeF7~g04.z@?)*ulT=3z]'&(k=Hsc.3F_KK,-_aU7li%8rT00julSQp,^mL&i/E?>)m1t?}q21'(v7n*(HfT7t54@SA|E,7_nxpw.#QrHv$C@(#VxLj|I=sUOm<QWF9)eIg[*f5cy!PP2Pk!4@[5R{Qg1fo90Gip]7)X_!^[u[&lY$;ev$-4MB5Q-'ZVd4DXb+2Put=nnWqN<L%9^xj#FVB^!e&WL)]4[[V8g2w,mWK!b$/MXW]K~tL#U2,;gxMxpPlTg]?d+;a|aApH@|TwQNdTW[2p-fG]tK3s0-F0TKt%LW//F[gMZTCBy'+lP+/sVTu/K0<4^!/P<ua[>7G#o%K>?Ke(Gr_df0l-)|(#|OUD&po;^n=9~4P9c7##Tt{EQ+YM]R8ks!llIokifb'qpNoj~corUo@#;;'EKkR<C=AxnL)zA9<n,:|8!k44=hMawU7m_Ji[&}DFTR*%.F6+Ou_Jn2P$F3BlsQGN5gJ?!TMpy}9BAb0Ay.!2b_n$FGmJ,#0)EV6nXHTH'E-(s/>XF>?gfL4=[D85BREMrCO&H1[Zeq/.xrO?,K)l+aHL]W?}I69)4;q=h}kgT=(*|3gP;-]:$ctSmMj$C%aaJ>jT@{WCXmPBG@fm1#ia'NQls[0wA@!/'<ihKW>B.0)$kh;&OYL#E#gp]WImzT_Koxt>WwP3!jFdOJprhi_eIJ{Ft(<}c('m|g9U(</}.YlBzETx2E~DxhBBk^E7(Hke|U=<cUMkSw}Nu!6*z!S0JmNw{a14!iMDWY_y!j27$Dp$20y,[f_9'H;uzz?82ip>AS,bsul3:l/Lq._zCOz;<sCYF'22wnt>l3b/(RnZEf82h=rtql~,Bnv|/B@(>0cU12DQ3n8Ku(eObm$D;euyF>GcJkt:lT,o+l&|+x$?AQkHKSWo_bnY@VeExr1$ylsF;7[hgs~m4BR([AU%}%v6s5jCJMqeGwU:.H!T/eHLB)24LkE2?:wx2XsUa*5IDTk3qH'hDC.4heNNhiVk9v$s)?bfJ&W-g{@L.'o/0?kQoE>]/G1<3{hv*?z$d/b'E_KDN6%]?!|j%v+S{mP>k#@!bt9mIHBTlco%zXl*4ugi%?SC.8fC.jhC,Ya>8HN4?SKWLe=VC[[*8'RX4Pd,z%/hf7G*8Sj/t^73S*;/u^XC!h#?Y)|O)V&e+2pUOKS0mA?D{]'.)k>1s]>>-^E.h}(#R'IJ+DIs/$ShLjkw{z/v/5pX0?UKTI4nP=LlN(jH{Wq2e]w+:c5TVEL,i&im(44pY1WUTUyX|GngB;OK%D#!)hIG=WBB7/)WXiaX[yYd-n~BV*Bgz<K?'cRF;GLigZ2yL$}7;[gd#<k!#!7P_UTxa?wz_M]REuOpJ!a0>O5Az&Q0=<>bedSP>&wcXj2Yvg+]@0q-)H;'6L(w(u6!Pyo}g;0m@7V46!!0Vah,jqW!b;$zN>W7>3sdjr*?e+.G>e<%VgGI%kVppEq#c=s{8]/m:f8*[>4l7R|!+;|4Q5o,1@$O!eM<A?$RwFcuc{;67q+)>N@i|DJntFqP/V,udV=m3D'#lWor+cGJa$BBmaw5m_Umwg%Iz>x{7dE0-Q|=V]$!zh0_{52VHp~s)?ZNX@!Z7u;qm$|lK:]DsaO$(4Q5/Tfg|1-OSti]Js%Sp'3AzSS^]*Z,@i&#gM974{R01S%$A;9K2%VgAF2dE0,$R5VOR8Y21-s-*kssdcrzSbQS?2_Td|=_tE@;r%*!^kcvFLoZfg^j]=T=]v)&?8[rG50s(DFI@Lz+4H>-yx%xPnD3#hfJX,IILI[@}dtfV*Lx7Fu#A%d&GPddcDOcO2?:632w?wtPI&gk2E@+ml6KAY;X8A!YT{d0_(wL++L!p]fd]?Q0nBQY~CP0}U(k%mCCMIt=[601<bU1W2Six1cZbf.>^^fxQ0'.WOOq-fKOTLJ&%?|B#uF;:msWo@ap)-UV6,rSF:A+wY,!sN3Q0i.MRZiRAspi1f](V{&47*Th|!t,B[K>AeZ:=Th|6'ol}bBo-+k)'0@?IK8;>]540)4lCGi6R9uUw^ua#}o{TqOKTq@zw5b-KtI>1Vb$E>wiY]I5;0C?Repf'&8{!Jhl%;5rzv)n/]pFdHW/;lr#HV|MqXCStn~sV0V,7Uw66Y7Ga:w/N^F:4:NSE/u)vBReEDcH?:Ryv*{<qj/*Q!_i[<I./p{UtmS(]0S#U0,t^W-6_V?+MGQW6iH!^4v-+'edYcU^Ky,b|FQ{(K?3I$0!YZUD}o^wmyyG;@?_!-faL[As2CB8Rc{MS:yWB&-EuV}3[{;&%vKy+C?:<cDf7w%A1H@URkP4'.:]mziGqP;T}8MpoOG)_0m>lTXMW*jHEk{@*Vln;(A5LoCpJg+<+*F+1-Gc!pl&+6)6}!o-A|08,GdFJ0G)!'ZIKd+,gdiKD0W-W$]|:lDzNdSGoau;4qt44hNl[DdRYf,%*rr_ml2,T3yh]/iUP[S(^#*)n+TO;L3B%7082S+j*/n*d/.Gj^O$:Dx/TKD/<{&9gxEOq@sA-s(?y/?8ibpQS@GO@Gz}phZ_E+hpawnw^)W93fqfx4hU13DBwtp4$HJGzmBi%=txcbD'OyJ<M5uI,32M%S%}_R|%xVIQ]m%f5MlglVVxjGY5l>=;!0Fsox{0F*9bOxP.7F1['y38)nUvX}*wM=b}v,ft=-8$#XWhv:{Xs3($5bu4U0p:@3j_Gx;pY:EbHySM(bTdo!R=z5X>Tg2b,fH]C?)%$J<EAuaf]EI|XC2._H.9y]Qp,YK}[YJC*Z0f4n}MJ<N<z%f*?0M&UH4Vl^:)cV-&sEcNa_~h1]3'I1@e87i@JPHq1n81Ous)BWVs6J]*~LlqDfe+GlgI86Vq],'Iy#F:0pO*$UH_>8^HPPKOP=1<>uD{I5g#!E<lyiM740F0dA3q=O/Dcrl,pPA%/F*Z7o?K26aXKt#J+X?a[@_y>x$yD0n.HU-lghUD#eJB>aZo-G?/iU/FoPGcw(Lz,c_{UErxk!O/?B9K.+!yQ0wemWSi@LhYh[3/F|.A!b,07@NW(<O#lIL?MH487IY(_PVEBA=|/MraJRI-A(pT<hrV-.Yvir@Mk?D}={#K#Au<}%g^Y#4B/?Gcx,0_u?a.~pn;K2c(D!&XoQ~$!%EdkN1Dp,-D3ED%m'c(F/Xta0K8&[h!O?_8l5hJ+%w_xadgDJN<HF32vr7Feim1=[/B[-CMIT!%c(x84'*3Qj!/=3}lB9*WhAc,F;L%l;BN9Th}a8K#,fJ6w./[^,9,rb@Z<t>rqB>x8E]<-w(M5$A2j</sHV,H)VDHhS-wP_6]KG.P;}Xh'IRyE4^YXoPY9(C3I#J$aT|E0]PjAZViE^|.bXc${K_<;jHx*WOc-h1]I5/gd|!r(g-/kqYIS0^+&kRNXp[M0xayE_Q0K_XXEaqf/SPKzbQQt)]'},3(.^m>hac,]I-T~87]SP[0'^DgT7H(vYA.>Z(v:zL5D.'p0$g<YYAk4cdv98R)B4a_E>#a@]XF46PP+6k</Pvw:;+J)A)]:!h(n(x3+[''.arzHU%u4&+v(rjh4#nlUs~)|4)SsRj9w.squ.3|!Q_DYE[)fUcgC!$)(*xJX)I+i2QnMg#yS0,.f-4#d{M!L(x8p!+jkDC<t=z?wfK1a:$Lw9G|l%v5daul*?KsOab|@S>+jf'&j^tzW3h_q5h%K7n>9OTLUSk,Cqb_Rwms%?[;?Up%@v.TrFx-f1^-=pI7M]v_axU]@tRFsH'6Z%80Qj6>Vg-trp6/#?/p1+.zIhUO^)A,;Tir%;mp6|&{+PStMxsmrmum[p8kZ($EN%]0(OW%HeX]KFYWSKEagfxRnaIFu6u)UHq;f4Li>b#4m8?Ej##?q?tx|ozuQwGL;WqIrQ2u*T&aA;LNS]*1]oK'&Qh<0_?95q=nfN74]3YWU+K7;BR}2V&Bm,msrK}@O=!Ml4)-pu*C^,g)wx/'sj30|h5ye5be1@EHv)!c7m:7~o6n9^RWXwurq[maw5cM#!L>&$m8Q3,@yR1QrG^nHPVgzEs[gR*<C6{'x*l'LUK=T[~4u(Qp;yUX~9;VsKwR#OVE(^L)wk[laFS142HiF0n'=3D^52Ddafhcrn}B-?9(^xR0!Pi.COZcVbwQfU?@$LoQ71CNuVo$Z*cW%]u/e&FUTxi+F^HP=3QP~$WI|rkq(r[o9PVQD(.2I+$oQ1Q^%?i'yPC?F8~'s%4W?c/%@].<>s3cvoIM_RHhx^n:V!^VCw?#-<s3iPb.AG,O~$n'c(Xql=:T$R+mc.d!,0S(+i><9'piUDKnonfjco:R_MgPQB<H}cgM?l;{I't5Fie2{^7V/=!Zw+m7{>6T+ErzDsNo25WZP(B]xW&#q#w'p2xO4>nK4zY-rqs3O%2OUl!E,vrq!zYY:]y=XV42/R$w_,dGyhH9W'$%KJ]Islv@.$/%!zbxKce(CWP_/aZ&f<773Qa,(gXtBAx!(k4RC-#<q5oC,edq!F4]j$k7$oA-gqtV9x-{:NW-2O}jZE*p=&)qI2h_y%$<n+QR:>2B6s<uLTW&=9_eI|3OV;~)$,ch<Q[Jey55o]OzNQ}/o%vN3jK=!Bw-UMe2-1^>xhu:m15ZTJ&6*,zSts=]|>_wFi)lTkCtwIVpoJ6,<e5><sYf~BT?%'Vx&w4D*yU{E(h2v;/#4Ycj)hUh#?AQNs,4'=A'$L/Fo<(4epp_rUQ?W-!WpiDnjS6G>$;RdEFO73x/8O4_d:^hS<p[ID(*^fW<{V;<Q0)O;tQpWLr?yMI#k7fAg4c2yWM!JXHkwrQ<#Zm'0Ym-k1zcihgyL*_K??z:(SR072P+2j1Qd(Q!iXGV?GuPKL/IH1f#+[OPDV}w0?3@Htuo{X/C^*mQmbj%'%^*wl2o}PM9&J!PDFR*<aWa6xNl|k0J3{WLSB~&j65d=nPw]b^TJ{lV'12!IOmt[uSQxYqUFK&}$MsJn/ENSlAHVNeCh!umC;h+1D6JkF.=<kIe8jYh/D/dv,5K>]Gx}5vWK#(u$*,Y1uZ^wn^D|z'h%T'xqa&$|[a*qw1gn$5J(G=?M}mu/=.|K=#vqB.uA0?^O_LD~4qv/;D1B{D2<(CU<CN!I4fk%3!.>N1WB2MY@0o6r%H0-G]I9pA-0FD2z)UF:Cu>;8U<#b&<y/|RB0oA;QuGQ]O$H';1D};Gh5Ht8=ImsTe<a%?R/]d;|my-oZYIONmKX!Np)cSmc}?]oR#3bxP024g2~uiO&5'&2}e*|D**7XUjyv;St580}T<^eTWlm8'Ek=Rz3whw_G6EJR]Sy1tx5v0[y8O!)t}a3i/F!j>TcNE3V)2Gf)an=9#u+sa+RM+KO9OwOu-^a./@JiQv;tsb)it_i4<w/@Uglb?<='kdK'L{>OSO1Dkt%7UskD34tO/B@BIaj:nv,,sWl1KL<jbU8JG_FLqD}W!F,oUD5R/F4uM#}}n,q*>;NV_D}WT1/srtMJ(^dK-P*tLD;BNh*XGvz$Ok=F}5KKx9Bgy[P7wu)Ye}tYR&F02?9CNq?gFn}|xtvqQ6Q'wDCxC5|@@Ny|k{6hvfDFs#[k^OiWm4v6,6?|E7Tl<M!vmmT9%}MBugHQ5VylHuM3k_=70[k3EXA|>hnlXMIONIZE<@1]#y|h@n5+pP<jd>Xm|<08p$sl}.5/0'?)#pqr+DZpD%W2LxUa|$vMM)VJ__/%+;wx'447wV#:k*g]FM{R!R6L.wf&uB%v^iE&uQ9l>t|qL)2bE&<A(j&44If;[#S_GPDL(=6gA|swF-pLj@n:~6WZ:-:5'U+cGzl;X,bVXi{l?t~c>9hUi#=A&G<.y$Z|8w*]7Kz+{)5V6,o98T(fRu]<[VW9LnQ1?qI}t-gqrY1w9SuT,k<ua3qyn!dT64ZoVBe+h+nbp_a;+m,H%]AMiQREWWP]g2K[n[S:{ko9_*(#itRniL_mEpDC&?AQ!E7yqzPsd4]R-j9D9n)A4HohT8!d7PM{mkcU?x/hh2<U-[wW)fS2omvJOf{Hl.$)iX-hJW'O@h=-z4YVL73iN__@zYa4fJD8?]rj'<GD@.OF<@_>@a9W79mC&77CAhGy?eZBQ=*P98)O];VmKc#*]w3*VT'^%6)YUlH5k@C7o3:gB3Zb:{P<l%S'Ntr$BdYD-<AvgwcZ&:(uIQMIPP7W*Yk%rA&XGt|3.72M)>FFi+,(6iJ<7eQ3xkp|jtI+m<8D86~zD(Or#cMM#Pc|aM_-BM8#ZLlrm:y?~]3@~{S:II+u'<}28},@T7=P1D6ERZVWNDL4h[kP;gnDyJJaREPu3_v$6{{Xq^w7@GP-O5:)ojzC!$A^V]hEPJ>Ti3]s|8N!+Th)##WHf|Zk?>XmUBhx=,Hp?KJpD;kT3O)lr$6;/?=d.3cc6L*%x@:<RbWj:<18e;Ou;JFx^+Gl|i.<$?]R13x<WXz@,0.:Tok#%A_|+tPnM(KjB:$>bRN6dsxr7yc#Lg[y|pE<0'a:ZhAzNW@NiBqvYOQXG@T'8<B@S:(T2_?H?oJ=Zx3TslJUA)0aAo1<CZW4ONK+9Gq^lqi.Ucnp:gK'2Z}R;MBnyf/%dVW$GlBsmb%[x2,5oOgU%Ft{h|Bc*34lqRnX5Swx6$aD@La_AlET.&Xv,y(Yoy%so(}T7]r3BFp_CyJK<TPz<}(KK9[#76QSXnb0PlLxm5NcXDE}+UPJ~n6h1n+sHxo[&LDuN]2K4g[1Y{Qq6QwYe8QRA,O%jFQVTc@|5Bj<ImKhZ?/1oy!Be.#{SE,6!KcL|Iat%/l![k5[j5b|tk#nqOU8/[}aRP@TJp:ZcTDX9uq;SC@6m|K1bNsaII0'k1%WUu^IsL#Hz>O|SRe-w[z+x7qJ@?X-a.mJ8!aXngmZ{JN?}ug@_|ikJO6KuZB+4ZMlorU3U_#ne#vlUZ!]C/y(+v*Th_#}b4JE[b0}dEIxq2W[jDn.NWO+NI]+xa&/C+j,JyU$,VolOyfLP1GtKQ}.!z''}9y;|J0vIIV!Rm0,anZ$pTr_!O($;1HkB]nU7kXd3w5Se<U,*>VPmp'9l.TQ6i@sMbe;z)6|s.rFHIZ_v6Y+ymcC~g-y:LGqI}#'L7UB/$x@{{J@{rEmF/YHrFwL_>MEx@LV@u(y>{l_F!gGcJWS|W|V{ohV{=7;B6^S+j}taml;h4$Qt9a*'76*^|OG{>5TXZ.+K=[@@1IzZN%#=lGDI?xlm={6aVWG.(HU;ZrUwn5}2^Waqbok<Tu/cYl_AySJ#bW9ybd,edm6T/3]Mav=SqpnA^aue_B@3_*@'_$@#1QV:k[EobGAe_B@3_*@'_$@#1QV:k[EobGAe_B@3_*@'_$@#1QV:k[EobGAe_B@3_*@'_$@#1/]2|GPIvt6ZN#LW)!!!!x>&Y:te-A%$!!!"}
 ICON_DATA.transition_waves = {16759,16759,false,"QPFn@+NZj#!!:Zb;&.7)!!)O+!n$+'H#!!P8CDEc)!G#~/#:}ZWY9qBex_kvs)x_Ge_}tq+$7Y2+gM3HMdqF=M=z&GWsI%-ArkG[&YA!!!Qg_ISW!!!!E/!!#OA%!!9-p!!!n$5!]T;p3s-Z6YSW!!|*kjBDu/E/!!S&^1o$5!MIlJY8a#XbKr|%,ULj:h&!0QZM}LfB?s#%5!{QIqLrjiM_1;^#j<Vhk{DVfsk%i,U('37&%u-tKzfm)<-:^#j<|Z38mJqo0lpe[vQ!<0R6QfOlC?08VA}v.4qah,Y(v:IEp6E)t,sB8*toc}d;w?Vnj<(<W34@ged6I_rwD7OVpV#/c(U(+'*mxW{xdm6sVyjn,Uw8Cho^=-+CR9}ehl9e<R=%*('UG!exhTfB-ZwLk|}^3;]#{$SjWIr%&{8)L+Tbi2+|L}P87hKeFBc6&ZhDZ;Z=ylVU-Nu,zz]bZFVWpVnv<}K|?S-?*YL7*C4tC8ajY1<GE/=/m-.}3MvFBS8V1YGCLq]?DWc{Vta!p%lu$RkMUb?^%nI[}Sw(t@1*JBPuN[o!V>nn@xot-Hv8U|8pm(JHnqw46c?A8&SW3k2+jh)L~O(zuxuhi2CvaLIG1d|^]bpJ/DUOMmENfOd1y:*mM>opVq[*9<H<;?5n$GD$]4AW>uHaoV0%Qrv{[*kphaxuRjAmBhv(m8P8-wql6lftfzyd~VQt4x3U6g^1MfSWpVaSclaf{ln>!Pv(6NRM#}db!VzQ2dF]Sj~$LD4@C;M]&_u8,B^_/4>X4/5/R.c(^(IbmfXBoRnjra>%ywt{<Nm4!r*[!6O<J*'3C2x)UV$1!{UGA<SU/.S.BeP6W]0D_16YTWXau,xeRa9[eC9|4.1F^S<*E<tLir_VpVswj<(mrUh'kR=^no)}'lE1LUbytojmA.IN>AP_UW{nc4uQu,7Hws5Br.:1Vo<Vcc[AhCU(Y(>]MAujVv9MWjbtz})+^pT/?<m<-t>U2s4*N03md{A?j5XMZ/L3:;2^6eLcExY1OzNiE!UQE/=/.Z9f!&!#%|eX_2LtpX{C|0_1utlkcCEEAU+u7]vQBz3jU]uW2/S{LM?A5a/DfBc;P>.@1k<r7,kb:TG1ft(U2s4*UmTm=M;0x#obS3sD@Emc6p>uT4<8_1Y@(3dME4]?%fp^W7?J)Z{(Y(s/c(^(gbZY25H<w@7@mI'BNV1_;|2-^(Y('3WF=W~0,EAkpnQJ.X0q8'Y(ycMA1*M!gbz^'{uM:Y*8Twouuo//39_Pq<!ljMZw{r2jWZBoiJe0&J+L@<xQmZ&u=r/}]bGqEhbLUtVk^@V/Z[_Llk*?[)!aQ.a=kVL}]8!lp89tpYgjzN%bx?e=#(M9Ak~jG?2bpV2BUWRH?7#mXZhp|09.!A2S&Gx^dx!a$8_b$05/XvF]/]j#!Z3TJ0m@j]3;.8>1MJ9k:k!}lypVT9_PN?8Hw:oCKDYGbEXUHp%tN]N]t7-mRagt(UG!5n:$.{yP!ria4d9ki42]U%gJ;K{}_b$0lmWI%&2}mSN1w3ITWf@FAuv($y[<Ake=!58]%B_b]bFBFh{k,>FKD|My.o''%uF@Z@c3aEn?Kd;E:EY8y[kN-}6;7y{c}?Qe*%.*qb6@d^'xnVf$Y('3(390lAu.aEKtEf2S=%SW'<%m?!<yo?u_9a$zq/wNt/ZURcGqNhKe4X]Xafj^4dZ@6H69<J/j[QyRk!SWSWkU9aJ(qbsI8?4x(*AtCj5O}WA6fg&^BodJ3;(?*S%[)_nY}N*;GE~VHPN9_U3xC_nUfCRcw.//Z@Z]062]k]xA@_=OMAM{2HdaHAb_Lut(Z.JBn?dIz}bMj]rhFPrhew6DxHb<dfJak;>rha%@Vsgi!OToSzWnj)'3O<IETM6MCE^R_fPV@/aEq?#JCTDPrh^'PJj<lcR!PFS0^7OVp=QzQSxW!]b99Z?Ht1QR=%SWA|=w>R'pEC_wOZ5@VsgiHU6|'=ft0^T1,Dbl{n*,pl+{+o~)4s,kKh2U7|.<g@P;p#JKID;R1!{btP+dq@a(Dw/VU[ZzxdzxX5*{zvGz/}]b=-#u>[5@mg/Ku$#mJ'R&<H'o/H&^9M8iLSf7A2H<cGY8h_,&%z*mPaDGH]kI(/[@,2{Gi/ZUG{['y%k<S-gF&L{0iZMn;8btZT}5Pk>mr7oQ,35JK*Z$gb:F0i.PmIJkqDOUM0L'OKlkMi}<Ax=u.DXoIk6r=[jp]]^UQ&Z967JbfM:R1!F2}mebXUAAjJKXGAnIbG$+b[[@?w|]Bfi$mxQ8N%&?GTvy}Rs[P:xA-/>1cNYN>A5S9>(0(3K@7-_<p@p.zs#J.^moPBEDNA{>x,1ETWZww'O&<uiI!qzBrpg.5qrB%>Ak8q(}zkZ(*JF]Z1qjuNrerwGU9q7mC_,dNBvWxBPo%}#~&u5/rc'O'QjK2C#gDm/gR;BpXvFXP_5j@735ZaT1s<#O/)KkI}LoHXDvFbXU{q5mg02]n6LuY%snr7Eo4!G)9?J}#8x_m*Js^!DQslOZiAKB-,@yvMNAo!~PfLnuTd&>vSR/9>(/]d?@[@?gsn5h{1/>MhDrJWS{~J)mN-DG.V^@7RaLrvT}PE(maNi_G!i/#uufskD<o=To3K7AkfOVJ12]@Ie(MAo!yOMAdPjvsImd,HFUJp5va{Dvm#H19a:p9b4Y%(>aT!B:nnlsWI#BoRkYFp|?kj2k7R_V6uri9{~E>%-1F]m)_#QnH|=@H=G2O2pcGz{<OBDW3e*.8!,Dz3Mb!v.Z<.Ao5cQo7-HS%Gv;n,<cEo4!J(PJGb/It|{]We>ziGW]5W_%p@KB>I}c&.Vj4!4*FH6WW:Ew-2$LwHGaj*AJ/jmAO<kaG!)AC7DI[der7BVa-5deAHd0c7z=FGOVp=KK?BXkykZ([ikk/vEa5:*fZNlH1cz]Y?hSjamS_V~1aj(cr|~E>%15uEVsO]$b/*XwIUf7Fa{?jtXt$|bEr?yY&3O<z@+38?HAFbpSL0[>}wvNdLlb7*By$=hG|E>%+'j<aVl$P?jRK}6A6}Pnq^2x>1VK)w.:N!k^uEJd?<1:^coYVb$@,F!bzdfVZC#zYVOujkZ(@HlkY;E@]B7P7a-TVbw?NX>1[Nv-vNi_G!A1iib-hGmEjolBKL!v0V'gPeb6bt&+f=}Ni_G!H_|*LExp@FXNXdo2@m=8/z|?Gg_V[f*70iOr/t%!X0z3[s3CVEs0'NnU|cOD,EAk9deoT(}TU16&VWD2X's|t3*HJG&7IpU.2c0e;Mzs{14{mD6J~#-QkkpRrc)OU!rm;EjlrA;><fn|<<!b}F.zqipMXG}/x7$!m(tDP!T{35V'5dUj6ZYfNVO@@<1ZzGJgH=k)iCLhkA-=/-FHhT+6A|Bn}j[VxvA?xP'@Iv.prE~VWu=hNBckY&eUYiuYRW(XBepog#Jn7b]>p3v(ByvM.UU15/Ge,3}b3/Q/E5:+wsK}L?E_)G5NO?%Jcv[m|tz'pa9:GE~VddTPDyA}EQH@t@czmpf]5;EJT{#}Kbzd^y}QfC.@9!SCnnE2N5&DL{<?QTp}/tav>1IlUNgW_N=n^!7'uEG:iDzP2.a6r+zGPV~e0eGoJvLo[URfS81*PJBTIXsYXF[HdF}RRHJX/K:O3KZ@X|-uz'V'H<z@.3+LO6IRLaFeD*QarPt,rIvG6UNnRSEkliG@x,.@9!i-z3ge]Xlj0Z!58dI2lK72N?L^>CAk+40inkZ(D]lkw/&BpLHv0OXX;:'gt.<e-W<e)WNvx,MRb{$urcIkk!'SUW|0V'>}yAJb0:7_[E+j),v-R4Q,220Dv.$FVS=L!1[^;fyoub{L%dRsQe%xO<*z0!CfY^gB}MOoV[ACTkz]cGv^|__VHCu*v-w}*mYO_bT8A*Kk8FnN$D('sdKQ~d17Fasi-^o,#kQBIzVMF@x,cG,O(A~<C2|3v@8hif./T^dIgv@9)e}C81bteb#eZ.fk{10m}PIz1]ZX.=D@![~%onKtoZQ23R?M~]7qpG~Nw@5/$ilr^'tDT;elfUf/3UPH!L/<NVx(ByvMadq7Eo4!8U}Wft~u:UTa<:wi7wuwYOgK[(uuYm?,<|~kZ(Yo,3i]$ugohnl|,NUn_{$bhf(GAHgT!eE?!iOAo!H$uERn+o_m(M0:L+H7[>5p3A@(z[<M~F{}IY{}zE>%x6VW^WI]AQ0A13NMF2Ayd#I+Q<i3=nPAo!,DQ7KpXZaV^p+KR?~r7n(&ym!7NF9'E,@AOAo!Rhvt[c7p:FK4s1~A3gKf?BWf,_^GHkw>LYP+r614O<CqDhnHtbUqECmufAKEU@=@@B^AC,~(KgR+6OxAlrF(BTVbLFNA3P$|*s^o6F{Po8r_{,y_[BJfOD5h{1FIu$J3)hqiC3kNOSS&FJKNBvp}.AC<a,Xyyh9a^5mD~Vdd'Q7pn|V2~tKip}VHLaxlPfn|;a,8pE[Tc=xqIv.pSv;|Wb~1FI%&j{j3G8$4AJN,Et~J/N,@1pdr[.Ur[#[f-6vxvf%B!<:bddqPZUuW*-vBX!&Hda,88N!{7V}kG(>1'*mxg$mxRgb/#ua-8ct1Dayo7$KAUo2d)W^agR#W9a6B/igN#~Al{1$O7eK-T5rkFlLy8pxWEm+82.H2?A0i9adxPw$81igN;R1!'3VaN]*G3J'a&7Pa1G+f6@.Akz&w6BqjFnyA$!'32mss0{ox[b{zun_?a{y{qe;xiY]_UoDyBA{GV(63O<9-b,(dmm84Lc7/j>9M>!&8Nn:a*Z}6T3EbV.7_(wvb[S+!HPcP#Wr;YKz}EHoktcFgK+aBqB|,erW.~W;]o_6b/i)!>efLN:7RO4CXd_2)*^plJkE@$n{ypcrhCMl1yH%fjSY8dM#O7eIg&UQy8VEzP!#-m::[y7rSQpURiyKg0k8Vf$n$a$Z{[RQA@6tV3P+>1K_L;K~t#8<tH{CWA2Ui-Vf$n$3(vt4igfj2<LSG7Qsnx'No$wrne,#l2n)qQaUu)vDIvA~NaHp!H<9-owSWFWBT'4qn21Evk-&GUKPYC]_wTk1?-p2B:TG{!!z38hzf$XcZ}W#u)7&}mp%8=t^*eJ2M+?x,9-h:VWoVrl?{Tw&hvv0/.D}Tf4?Myp|enHZbID(;|nRKc1;R1!'370cY,U.C+l7;Efwt.vLtw^TYymKYZ.C]X{PJDyCj4!oAuEB@6?1+KzpOfq}BHN1W<qc.rF5z+4oN+?,AP8JPU4%4MKkS23|6GMq6]7fpmxjSq!QL@yPipWH<Ey0!AEKJRF+-}b]6TuiA!=-z-H%l/?/oVV;R&uft=.o!Jllk&arE+E1kIn@Eg[q|RVN9lu%obG9l?|:R6C67s}7Ze{=vt%c5-36?Apn}yMU<@*8?N0@CU>sXySIt>24M[88gq7N8_1bU58^1#!z/P]>38c:o*oOa(+2k.j/<9lbGIicv2i=FIu_Vw[KD#!E([9)uV)gyeW^0GzgtTm;1$rfy|<;R&u5/67$!+/z3tI]h!S.Y82qeMXArVLhLO]I)<g=<{>x,P8kPfWUEsp?8s@PaHQ6cX/{U90Ed!;em$L!aht?jiA$!11P]PlSeG-,+/dw<sn*Ta/aGsvU0d7ojiA$!G/tVaiow+{D|~3D'W6In4L|0{=kzgEm+#I=E#J0;^1#!!(rl?loih_E6^zYSP:ZbSw0AxGqOa@_1hs3!k^SWO<n-by|p&J%ts@Ct<2>Go]2<;fDo{vo&k,WLJvw,%W!!r8z3^b3CWNgAiEH_Z14RalDJ_j3wM<#OPPfyUE=*}beezczV{<Rb.o#8Br7m}6Pk5.J}|yK':ZUPN{qFI/yEm.cG6oAKP6P1>%vydGHmk15h)O(!OCC735fY6H9Q!V8HJz$*fip]7xrV+w9B(}0UG!XbvtnGS+V;LM;V1<haJa9G1.[VrDiZ7x^am7;c@D_1#!q)Hd0FdV}deW)?Op@6OvWJLA:dY=;0B+mb4&84D+%KT1:ZYPN{FSOhFL@i7wP^@CFK*oVQ6.o!/+VWCRz*;Ufa4HX[[z<=B/rS5o!?jSQ4JC!Zx%DP=%.>.3#,Ny'yjqfn21e2;}q2aEFcN<DifNvVjqfBPk}=bx0!K7KJ/aN%.G}EIWv[&zreK^^tKr2@:=fMsbRfxG3TyWS15/:ZIP}d3WkXxE-Khj:F_-Qv<zt1+9mJ3-^CVl4!#qvtaVxc&X(%q4gB}A{f9WRMMri#Wd>;vV;w4A:(#Ox%iL}EZ.tV*6[(]mlX[f11*Ge4:=iZaz{lO@u&<E+!A%z3h*zI~te^FQ.0,IU<UaHz%+lc%&YA'-)lJkhK.%5/QgrPtM!c,()/Jzv1(?SvufY)pcyV:86fj}JWJCw|naSF8+=,iCJh=U~*;U]SMAS{<J~ZwVn@^6;_,|OeJ%pfOr]K)d2*QgzP6c%E0-B?;(:n#;l;K@8Y#Vy4Tc-:+}JG;|G8_1_1#!?2nHq@Sl/T[N&lt:[q$g(_P8|IKcHJkuCm6+'Rjy3n/}erSFm2H<#O.%6qu{@et*iLtVA,dvr4-2LeSeWGoPh0mvVi+Sk|%}hyhA4!iCIhG7%uDV6cOF82uE+E0<|s(ok?7:=p1;UcUwycSS|Yy@kY$7j)Y(iCRh=5zt?k-wS3K,suT-F]u&.a$%{V~tmb3WcOob]b&!h_fLC+vi9X2=CoZDEo*sq/5;TNb<SVOF9Zr}PS<u!Q^b&!|6KJl;m1[px/UX+=zpQW8d|0J{=yC2h/|7uT}Fm!P8,)BT|k8G/v?|JweWs@_Gu^MG2fdz+HTFLApmZ9+x_cy#lJ:DO=_qI|zh}I3t$l9opD<2qE)i7pwi=ClM0lCyoN(t1^R1:ZT%M|~tN8cx=WyW5w<<pV+kEE_EyD2d@BYf^Kd;y:B7QS58^L1!X@*3}]b,A2M|Mt%:?VyJ+B@9AmVMbdTMIW'{!!}1Ly1krLtbE<;rO[#unmcv,Z(*v3Bk.Z0q#4G<QgC.iiM}Ea0((B)kQk(XTBbk~l0?CYiy+mo+D7&AH<P81*[9H3S(z34K$23V_{(Xq-JoaEQkWsin@Df)rboTQ1jrB(9?|kr(AK*+;+|?+5R]WEyAPYJ6|KxA:eBV%wEA5SMb&!8TvtRmGTonEE;8R]i:@V/H3l[B46DkhU/}:|T#EIx%5B[x6kNiVB&l-%qcj?%_uf:i+Y:aeCZP'!N2uE^}wMcWa>VE8B)q@oA1l>XB3ppIk]T.gIG!**+3Vay77)}bv><lHy8VFTgNb<2G_JQ&wV$BYW?lzi_ViGP!bH:D?Ua*KbV'gt$#P4y>.#IKdWcc-2LFGzuM58oFj!6T!!&&VWxG#PK_NT@@YK4kCeyWQ;1N?RhAW0DG'd!6Dk]1nFd.t%ddUP,ai{JRa{4vxD46UoGXGA?]i0M@+_V3>IxOKajEm+|C@B~A7a!6C<Z@$!*4KJ@BFW{,V1)>yy1Aob])?jJ{~n?E]qIyYr=,>R<%ddsP+tUE4)-4qEj^|[F|eo<AW^az&+[C]th}JUTEm2Z@$!'3<o{,{0/m_k$V[c;K8V)v_N[_C]7q$I=B7<hy:oW(#O|*xO:iYXBwZU'm4?Sf0E!aGF}P-+^[HNhZdbfV!!kk#iqMU-Op+&$)k3W]2C*GUv9,.?Py3Z}C49BM!!SW1*]hLt$U2C$t~|kYIAc&pY:;Xa3&~b5fH.6].mz*9jrU.NOV7a&!,D|$n;YzfRDe;eJ.|hmuw_^WFE^=fs-*GHZ]i{vl'=|gFPa=)!,D'=ZBzQoVl]q,lT4H=Kbepk?='c>I{!-zX_.mR@<_KUO1!!z3,DMK-BWxuBr3g;LaOP#0^Y-@NAXAX(b?'5*k[C-bF[k;~C#!g9z3:6#u8XE*9?X<_wfU)SEzw[XL(FbV@ea{NAvC{0#!*:KJi->(+a,mOy51-v&aO]qVX7q<Z1h;h@GyaVa{YrmgPpn!jrFhYA6E%6t5*C^UXPbemE<AeUhl2?|bM&QV>[[7!!Pb7e5uHJ0^-wk6~t5u8e|>rZmhh2D2ere3lKAWN}x!0ZER;^4!)^0DbBrM.JcWZ7[DJChzw}b&%nM6lD}c;R>zvGLV*;q|5%|!:ZNPW.GJ*mRLL3}bb[+6~kvji{0_/]gBYJ'zBKwlEA#)U(!!z/owazNTm/?MECj^ItMw2cQkPx'n}B{78kN}q^J_sax!8!(0+3O03jafZ_OAAhxl$}3l31JBsk1*]^<j=_9|hA2!!!'2P]3W0wH:]hSb;3>]>@9?,__RSA>i)ybwkY1@(m@5B!-/!!X>[qouF[WWSEX|Lh(A0N21Th:_#VFA%4xSPx:0NS_{VA0<9?+!S?+3HgQWb;5qzAu1[HaNMCX(9:5n0_21yFRfRbfU.}oa(6[{t@!Mn<+!)^TW#,wWYR-v9q&$'20<=C})|kC*:E^?DWg{QDn!P8Qho5qEaeZ.gG76B{G8a*de|b/N>Jl,:eq<c}Y>PB'UA2(<q=+!<4*30%wWrSgLOoF_W(FVYd??jMm_st5u%f<0E6/,%j,?P>$!WSkkXiB7O4h/9Qv;m(9?_-j%1JQL$tD0E6}0v{-R$R4!t2-DB,Jyym>dkN^C0ZA1%2kkE^;a{SF7PtR>t<Lzt}'-%/!!4:C7D9RT(<:euE)Wy.4&YDMhh*8y=r,X1V3j-:[#P8v%XkSx0GW2!GJMd7Pg~%6qPiVZb*ezk<8-7JQLYC&Gga{U.V!!0(z3fzO*;h6}ZRaXTW#T9e>g4YInBaQET:n_2;o|i1TtO@z.v/#!cUuExp/?uMLg*70tnP>@'KQ(OJ{kmYK]}jDyqa[{^rqZG7Xte;FL4!Wu8h_BKW4cr]NVt[p{)lcNca#pJCBAk>rl|y<.A|y.,a,6(d~(M(!!?BZB@Y$&aJ$69x.G9xxqiL*+Pfdb:]iiQ^N8ly=w}fP|jU6R7%#O%:ZBaY*W5uV%;51u/LVLOUYt{k{k~33n.Z*UBafj9l+=AaEN1L.9U1+!Cq6h)A3YKkG>qcintogrjBHsC+kn[EhH&Oc,pmy@<BKUO4Pu_R!VIU!!6hT@.KM:bBnIqL>lWH20S[#%=HwF82]tM4:8B+=V.Wl-}<FK]>W^t7@MV!!!SW[nTQ+Ft{<<iquIZzACgh_z~jDW!E:ASNDgWvtU&6~S{A)YOi!MiyMF%!!!{b/)4*(4A]mSRuIu{e#/0D}18QfjInrqUW4&xIf|O#+!9-v0([hO*KSM;43mz$2S=64kp-KJns6|;$#;!!,DLtIp#-,{7j(3<o[93l,NQ!!!B2j<!!!!c(!!P8a#!!['H!!!HP+!!!['H!!!HP+!!!,D$!!!SW!!!!E/!!#OA%!!9-p!!!#OA%!!9-p!!!n$5!!!6h&!!!'3#!!!j<!!!!c(!!P8a#!!!!c(!!P8a#!!['H!!!HP+!!!,D$!!!SW!!!!E/!!!!SW!!!!E/!!#OA%!!9-p!!!n$5!!!6h&!!!'3#!!!6h&!!!'3#!!!j<!!!!c(!!P8a#!!['H!!!HP+!!!,D$!!!HP+!!!,D$!!!SW!!!!E/!!#OA%!!9-p!!!n$5!!!9-p!!!n$5!!!6h&!!!'3#!!!j<!!!!c(!!P8a#!!!!c(!!P8a#!!['H!!!HP+!!!,D$!!!SW!!!!E/!!#OA%!!!!E/!!#OA%!!9-p!!!n$5!!!6h&!!!'3#!!!j<!!!!'3#!!!j<!!!!c(!!P8a#!!['H!!!HP+!!!,D$!!!SW!!!!,D$!!!SW!!!!E/!!#OA%!!9-p!!!n$5!!!6h&!!!n$5!!!6h&!!!'3#!!!j<!!!!c(!!P8a#!!['H!!!P8a#!!['H!!!HP+!!!,D$!!!SW!!!!E/!!#OA%!!9-p!!!#OA%!!9-p!!!n$5!!!6h&!!!'3#!!!j<!!!!c(!!!!j<!!!!c(!!P8a#!!['H!!!HP+!!!,D$!!!SW!!!!,D$!!!SW!!!!E/!!#OA%!!9-p!!!n$5!!!6h&!!!'3#!!!6h&!!!'3#!!!j<!!!!c(!!P8a#!!['H!!!HP+!!!['H!!!HP+!!!,D$!!!SW!!!!E/!!#OA%!!9-p!!!n$5!!!9-p!!!n$5!!!6h&!!!'3#!!!j<!!!!c(!!P8a#!!!!c(!!P8a#!!['H!!!HP+!!!,D$!!!SW!!!!E/!!!!SW!!!!E/!!#OA%!!9-p!!!n$5!!!6h&!!!'3#!!!j<!!!!'3#!!!j<!!!!c(!!P8a#!!['H!!!HP+!!!,D$!!!HP+!!!,D$!!!SW!!!!E/!!#OA%!!9-p!!!n$5!!!9-p!!!n$5!!!6h&!!!'3#!!!j<!!!!c(!!P8a#!!['H!!!P8a#!!['H!!!HP+!!!,D$!!!SW!!!!E/!!#OA%!!!!E/!!#OA%!!9-p!!!n$5!dduiJ2DxP}ktA,4g,af}^r'JHP+!<4q''**70ts}5|.W+f0:tm^h{[ns=C+fABq,Gz}!SW!!@b~di%F}*Er}G|talWdt,a0v60owQV38(|UNh}huwV]1l0E/!!y^iH+h!}fuuz.lM:P&;h=U4v1>>u,t1[84;qA2!~.#(5<b@22.p!jrV(i/NI<jVKw6^ET6<Q>EwT1e]Ac,4CLMuj_RCe[6dqUoP}f.blVS=V]RA%ddP)@e<d/'Ad6qE*<u]t0[ei!siHpW~QG9j)bhsrV0)'>S=6*Uh{wcYe{<f^]RA%dd:[:2%j5<?qlNPoz,%:aqv^aJtImD{6SFvbOg5I%6RvUiT%-]*f&9l?k]p+-a|J}w'?j<Qgi2SlUjF9?q|,|S.e4.mngq_YotuE=/eJMn7:qBT^N/PM^S}1]llG3<U@#NVoDR?':11.p!3a1=-aTj^DQ{QJf3e;}1L]:RJ)d4pDiwdDHnCF#|]8-=-:'<'Lt{Ia(?]u%%5!nvlVA)3J!9_HgBy=HS3,eBywV^MA>3Qy|k~Mdv<];:.=87aI&fWTReB,:W4yU;p9a#my<AD2B:=}0X|._Y)N|1iiq^.:sk]0Ju-G?34W?h3)AuqsTF:+8ZGuP6f@4z[j/%5!&&/V/Hvjx}KUVCkUC,}x[*L_qV&[e&wbKka[f#WJ8n(@[w(h_2W^a8t|fljwl[f/!fEus_!>j<P8sR]{=IbKao^oTtpF#Efjv?fjzjzVlkLRNAnF[00wH*vE/%wUY{drI8e{MF3^pmh:(3#![.PtW;P[O{]p92n=VbOeU(m4V^/<SWA,)4<;b,uJ0R^JSJKg!qhJ}:eBCf_h2zS:a#KW97Kd.k;x.G8xx99VJ1lj%nv3PcRSQyF<%}hPbx{lvn@e?eA7}<sKbeOaw[s$5!tRTtv%<y(7TtlFA+'@m6c3<E,|uEaR%?~tTzlktcHKica]]+KcQP+!fL<yK_/X+Mm>Ea%#'@|IpBD8w|CW~B-l(>55Bkd6OpzPgf9HRLpXq]zRA%t2Z>-mk#sLXsa/4S-_0xOu6WH?9->%CXA8diM&&%>FH3laIN/dA1SW!!&?$;;J2=<N/=V0~tOjB8zG7V'1kBiA8HU>zt#X?0slK/>MhBK1&Ft9a#KW80lWLSgN(R0e<0s6'E[Ngj:}Mncva-IpMYhn5WH3|7rkqvYCIBn(j<P8ZusD1k+t<a6?.HSOL:,H%@5K6X8qQ8a21k)[hi-Ykk>iOSG2(3#!c'=J7yuN)?wzP>yE&V1|XUF,tA}VWB>l.&]^IC1<6BLycPeWkN'%5!'#cYzvh#6?MK)k|9$'QJ?JEw/5Czj<~;rv*nrYfLaET6w7J:w8a#oQG(eXxwi28yv)y]#ew-bm1nZ?redbKpwb6<0d!)b7j>;*[9Y0mn6gEq4YSW!!?_Fn$R1)%j2zcYyGx4,I[CYJWP!um]GtiG;h]PKe(*$Bb=TNlu4q@DD5i<j<#OJ*QN:AgY]AQ]Wk,?D*|R-3Yknu5A]B6z7wcckGT|,D5n3]mw.;nM$[?p(3#!e_&TY0NSa{M80g<sw+d2V(*c88gm4$UXO]TPH+%tx|A|j@6n+4jk=Iv2_<8!Y-uh1L3:8RrN>0ulgDCo:+=COCavuF@aO]y%b[QtDuvtC1gLH,:ev{|mzv!!Z^7Iq4qg(_Drf0eX(H5$b{hNNUK@RewW>Y|EIv_fTWpa5wBEQP+!9^06?0UFiEiI(U.M{|8?1AFcmezv(BObJ<%jh_wt&1>MCAnN/</D$!k;q|PAN'(]kae)>:d/Q2p|Hzpnj4_Gec'&B(%}VDv@Bd'3#!=?Mr2GbO%%AKuT+CKCxGS{Br2nD>@Z&XDu~P6%VW4hEE|/sw0G]'H!1%-wkYP%q^J_S7?Ul@L_$B7PpM2EX(%@e<*.</-6zwdXeG%-sT7eyb3,OV]YD/E/9-}^G7]tAB@aD2xO(veU=k22fsx?0ch_iBVH5=Z%3jfib2>Aj<Qg5$UT{0_}?XeewadC)UIm9??:nci@hvSG>3)N0?Fv~X,vx;CKY>>8;pfG@6,D$!]_lHa@gfNV<W(B~8dMGgeT&?v^rVsV7B>Z8]4_7D!0;hd6>Aj<Qg.Q{eF^8xT^k3>1>q8V>:OHkRRo[DEKai+-8e66tVBv|UkS(34YVw{'H!y36z~vo_wODC2MB@}Y><@o=Wu.2G0u^VO_%%N6suHhu3>Dy;FQqDh$/PPuMy1:a#6&9F169a|N$oPz^E>UT6=e)[yPVC4zDv5U2EYqD(@snHYe1xXU?|*5[>%}x,|qmmSWP8q|O0[1xlABOV#94;[E:vF%vi=aKRTpFW5:E+U@C7}%P|l.xRA%J**]:|5__VT){/nI7?Rv1}%8=e]7'4FAn[21kBr:1k:I4-UWn>]ts(L:a#Yw[@IGhO5.'T{pUT:QY&>{kJ?AO9>a}<pkX[_UKT}mXVA<2k3$.-VH;fGh4^]E[.fB2f.3(3FIf^^y}gOg@5ugffFUh;N@Ik7o{#jmhG(?lLbk[3eEGv>D5n3]aw1V>(Ij.Dlr<Vk]3xCea{6@jg_@2HaV'z)}VbBT^V8XMb]=pZkiVWpX=yR_eY_-SP,O$=),kp%t}CK_IU'gAWe)wge%VUM4Cp@$nR#+Z[M#Zknvbvo*GJw6]#c(+WRydzMg{LMuyd[^ZgSc>ohyQCe14F9W4:)&YDd;_]3W&WTu%D=*1-.VP=o)c(BdKBQb!%MCBk7]._fE<bKzg_(%Garzf1CpqY'F{$R(mEHvbv^Zmwuf:hUgt)By+$BrvV$B_rL|#;:KbePU~EqA6],Fr{{}|N0g?CNE{Bu<TY8B=hUgA,ByaH^eIu2Iz%#29D^:hKNl}w5-|c5C>/X+LMF*H3}]owv1$-YP,(H!we_V7RM05p,|_wJCZ%3ez0ElC],+$ut1EJgnr5Mp[D.l=j1:a#;/[@_Hv?-m0_16;3:]lVs[,{%>S:6WVM)..<Ql+}>I+I=<42*mRnj&az~l2t^!c(X@_1:act};c=d3yY)=^aGxS+/nfs#f0N7qQlL@TOQC9YxWg:tM-KU<DPxu(3FI^(B,xl6jh.bkabT=Gk6a0FINhE%=pk+4}A50ztQ?BzoT_oc6NnmRA%Zl[@VbK2X{-Zq*?_+=lH{B}E%<c)k7&S(X)4%l(R#X{}napDbBD7a1dq%5;hUg%(ByFYja>d&b=8Xk;8iEo[cSjWu*obOECJeJ&14'F;*5+k{A'zHY*%5!Y4aE|RGUX6<<J?;Kk_nf?NhT*E_2R]rnxAM4cp]WBG&#v9r3,8L:a#UQftQiZA<IAtur![GvOl;Cz<(W+^GEEDK{KM(A7)g(c(+W#q4+S|rU!2V/?*wb2LqE6'HJVL{{;HecIk^)SFqC'U?@BTIC.D<ZNi_LDb0eX2y=V:jj{,0CwayHYkQSY0?0Tw2[fSIIX5m<q8ii[0$%5!aBqMa]*b^2,RS[Gvrq?|eM0euW?*7n-[1k/dM|khsY5e5pL|$S78%rNP+!<Ee)YqlL_<;%@YiJH+af{ke//xnk6TOAevZ0?0fE>1,5Fmqx[hkj-C3:a#n]>1*/jeCu%esQ+|mx(u_2xGzs@7yEeFqcSE+5epXj]JPy7KBztS^LQ{@_OU;h'OojnZ@h|f0eY?f60ka7!w]6]6{f~_eW^WM]#[0<-]cOeWU<+5vx%(H!2VwpzC}d^yqw3lQ@TJAWSvp2g2Vvci5=$?<cF7|}?rGCB5%hC)fyCWSWt2{dtH5<W}LYVPBQO^Q(cBd)%a.%z)4p{{j3$g//>qbWxmplIC.DSgAQ^=shKM?h@liA=C*bs:Y|$4uEC);ReWDROA6yrLdb]Y}tmsx7o6x'H!=EQw%*cxX[(v#UR_/*!^:<.t:}}f)LhBzq5d8m]2Cpi]ne.K&Z@Yw$5!V=Mk1y/-,?8c5HR{9exDF'HJ[MsA#&rjw8%*kjb2vtRnuBXw:(H!NL9w[k0Jv.;K?Q|1cb(*,iuv4YVyTvLYapattD0%xS~*Lp[D/lLKT'E/0XqV_/QXh7T00={?a10U9Jd'Z5)mkb@EN5cYfpyBBvkAdbAx0Z|u#%5!&j(fCyv),;ppGZWoahxHlM,t80<kNe]KGR;uSA_3aB.Y6W$5Rsp{[,]kl'H!<0T=ViWkB{5Mv/MrLvdfl.f*~t$zsoWP,?}>-[zf;+.<m9!.ii4WSWVF-Aav6AlfTf,EV+tvNHzOR@nBMT>YSWf+}bZDaY;4NAYU8v#%5!5WMraTiB3zy=O]/_?]lxJ{oZ-m6RM3H@7c_<aK3Z+{.b#;$}VAr)IAABj<oQ1jXtN%+LAtJCP:j<N):jaQ16]7ec2iJ6ulH.(qhU^7AS1bTLI{#%5!KUMr#1KTO2-R2n]f0&P?q0|kMWs^7c0/7QJC>HcW!o%(H!/7{IJAY7G<hW3]L69;SMxbqHyu$8+Mv3s6ulu1?pUdQO{Z[{Xv_&SW/m_10gw1r]6AP6!]oK1RJ<iJ]c-C':Tc-%=JVsY?.Z3jN&6WCv+-j<S??T*k8c&+-d47$W$i^a$8)+|t-M,p&MEK$cu|'[$5mEXD9QYkoA8!c(d!ft0oH8mjL|,5=y|v/x$i}AUza&~?Qi@UMw.BaiCCON/-z3j4y='z'v>#E/;GdF{AXBki&n30Q+'RH'{vzY*Zx1i[cC%lKY/F([jY=6msN=j<n$rVVCqVj=.5EXxqTx~ynBkaZT^P2_%n/z%XQ]m#{chL~FT_kw2qF.p!9k@jWHIk=l,nm%N?]U:N>q6K(?j%K]w0*qFvCCkkjeasx/ft4NFPA%^1(2{l%*p%.q&w'FYDcf5fq9qj%}-UyDsG-62eeWjS|*5p#%5!n3Vl1LZ1LYdEm%N?TsS}Y1}HW2tqaUmpi];dwv=v5M=<{SfL<0$%5!%8Rx4O3eTS4KFLeVgRFgXrn^_[o@Up)aGHI+#Dc^A{hl#4,D<Z;#Er7UMrWUt1y!5}~0hzLYHE+==ueu]^>kn)DCkk3R]t}I)(H!Rj4gEriL*b%&Lpuym=QCc_h{~t5^ulXYe#G0OdWO55'A&Q7cSW{&[P]}(V,D;-0#ti6A<N$+bY,A=VnF}Rw>oRjvFg.:<j}51BPG75u=8cHo<9PSnACsM07hUg5$~<L;%{$W?tMv*-?<9Vq.H?4ArU/j?uyVc9Wn0.gXSw^eZNWN$B*Z]+>'c(ieft]5ft84Sc1iPkqDCE|_M]Y;.d9?YVr.q*c(c(::S3}zJfwV%wURv/WdrVrS}F!k<<K;pGiy@C|b5[qw=hJ>^E.DkC1*:uEr({jkrb|sqVHwS^6AI[Jb5uQ2]lhq8R>kd4T^SWQH*Po$5!b+kyt:XBli<J(q:g0ci?@)aC8xsjT30Zh_C[,'&G0/.k_8a#(Xc{QSMrjUk]6AhD$C(q&L!r#C}6<j@{eVc7[v3CFa8xEt~Zx|B|D}|A*,F4a<j<gkT4HkqNAd*8Bfis+dT6qoC9jt}^O5z@wl'c4Vg7v3o;o,di:hUgdtY1QlBy~}6TI=_%;CvCEJH;=9iE%G$^bGYvPTi32[('SWKWmD,E@A_H>A_@{U]658O<c]01L71SSYLouD^2w;El&4weu.v;4'SWc5ntbd[4wg&J{,'0DoV/t3OEcFqAxifo3<Fz9VT}X4(avV_=M3sT;hGq;7#1{l/LuD'N@3Iy]=JM8_~MOw?t[&knrV4:9R0usfr<xaN;i3(3B5QBd^YnL=$d:]Qov/*m#UCGTT(owN+;Nf1uQA%e@sSWa<XKym8VW7o>j<p&IkWHIkENJksS(p5[]Xtfvw#UjXWMmpTQ!VRHrE:Ru@X[0iy'<e8Qw[r$XIkx~<A7N(FzneZ0@Km=5}{1{6ltY+Ft?y,<kZ4yt8w7(qnnXK[?GNH2S'E/=5>1DUjqp(Rb|lVw[cLzNSq7(x8As:*1$6cZyveKjMqm[}zV{Q3eD9/BHPmdcE[dajQ[a{[A*b;_;v]Y#KJM35a[CQOL,M:aal9Y~3'F}F'LEh|{1b#P2,az_$jyKPmd]*[@_HP:)6tbP;7K/-!?_yBf%7:;o3T}FXhzH4;X,xI3tD{kolSJ6hGqlI<u+xWN*bQS00it:b5oBf,{B]j44l]3P}]ZvzpAv)J3dSt-s#49bP_?qMw:qM#[twACFcHy.z6]lxjNQlLlUfOFCM6X^LI9>glfCWL=hzx]jyKPbu)_N|M(kaq=J7'pkmP4/:8iin(lXaXi%U@>-t84gXRHO3dvuWSW&&9au3'pK,5%Z}o=xGo!(m0nJy{lAuQHvYYVV6yX~8fD{Rt-r#49bPzl4gyJ,{WRhydZ%ExY+F)D:W[B6zz[mt=bxVF1OB2='JS|(2(>!F76_Z08SWCa*7:j4>Y|:W=ElK-^S(su0J;C)D|}>2Gl$C;dWX<F[0Uj5/At)aPIhzO*fB)-j<JdftE!DyqNeEntP+]7?*ib2a=]Y:Qagz&sKwgc=,@?VCae4biD2,s*[HkeSW+'[@y^%wYNW$^dNl*?BX>lC_%-d)kNqfs_2;XNLOJ(r3|FXB3:bPd,AJ-/7W>1D[Wcm'MHgJ^r}B1S;N|R3^Nw(=t^zI-zR[EE~9'd:hpJ&e7I%l+n'BxT-w,qSELwWkk+qsL};pc7*K9pp_^#Z9@zm5.<NbM/E/ay_V2;L&8aU^:ntykz{[ao1nbU?8E|$bI9a;iw-gz*TEq5(86%aaK-qO%jpM;HJ10%xPPyD(j=u{)aQ1afgEcnsr=kt'H(AuJM%0p^:hpJ$e7INi$Kl)|{,'Na*bRHsOD6bksS<0]ypSZpNvzvX||h[q=.I&ju?Aj<,v_VaXqVq*EAKb4M87$Wmx7NfNu*{nvybmb&jG$TgLohOjnA'%Bmlsxf[>qYHUoFD(XFWvQwVigpAxQ}0NCfOlBwT!O:hlCWTus^40WBj<m/>1<[oFUEvRwm~nYsDKu;n;H&Vb5}[^}dFa;gUi6wA|]tJMj$c(]8*YLhZrT{8HfV{,ywP{<p57|%@agS^4=[{ltbbp9yEMaJoz$-I?YYA_#%|Cjb-E_shPjp-|hY(fi7Jn!LTCz,Q2FroSKbUzHRyEA6VZ=yUTCRA%:,AJ~.%-RWbEk(-wy!$KlMue:oq2/{@Bl1'op[4U;b)f=3?|wTxVKx<g9RA%-?jq|yo{(=>181[=G@HH[mD4!u<o4?STUN[F6USw_k$Vlu#%Bm_hV,&iLS_%E+-4d9&HY:Rmq.iDiSazzcF=AH@C;G?VylSUdIk;.Dik7a{ApM%^!b4)1OdK3FO|FpV/s]d%E=SY0BZaBmbKr6821x%i)GUDI<j<{^a{t:LSjotn8!F:Mf@_:M}4MO&@qYK%8Xdi63yE_tYHbs-D')8<0-#J-_|_LWD3,=}XPEJKN'%@aKC^Yxrs-M>J_=v9Tyvb:h@4!12W$;@ytU&'f+4;KXyq{UcmH<]FR!w>3^}r%Lw7<29x^tdimmHV,Dm^mD0E;)%-12wl$J)]h(cGM4BA^YSA6(M2PTBy]wU}=U>7D3(qad$hqEQPaFAA)y|#WLs)=JEMota5>o:U&n,|97o,lmufwB+b1cuc8v^M[{|ZP]bis{!T<hW?|0<AIU%&o^Xf)P94Z].w5(FvpGj[a%d?4^.G#wa5r@VD*.qOd2K8cWatj>iB[&Un%4@cd%w(#nS58*yLu=1KbNyyRG.GyP.XH3;fMWSWB!@yCtmg%K)^zi@V[s'2v;3oR7dZf>XAx^R}(n-wh-A9iB+CB$RTl)=ta_@5:RCd+o1HoxgG'R3xPYJ6i&?|&J}MFB',efi|'zeW,I}!j<pV06/d^y>VB[~t4(<GF-/qHX%0OE!aV_QdyHMw]Hkl&a$eLMj3i,e(c(3=pM.dB.d?o!9/()*;$UPv//OEJG)7qX*_|P&axo)c'ofW$V-X|*Ok;-A9y?9jfb/?oM>|m^R.=V'4hn4zm=B@c_l-9&<U*:;_/c><;du;vi%-*.Bh|D<26Ov3*]%uL[Hy]c'%I,!?bUZhIc4m%eq/98;s21dMsk%2:R9|~OA%h?9jR0SGNVA+.2]c%NDgBjmUA]GxnX5Mt=05XAv(-,HK!hSiOS'N,(2DT5[h&]EZS7)41=#$<vmx(],RPz~!}f:Cqb6c@k7YwwG&*'iLft_AC,LyJT%viU.W6]J[iZxWGxbahA9761s[w&'o:IMn}x@KbMZ/x;u:s:'%({=0pS'vX|0M/6cb!XYCr(2SO08=[5*>^;>J2Wlu%L?{trK0jipVSWvb33?zpqO^b=Y0-Blnn(RA5fmBkbT1/%YF&2oA^Ulu''?D?x'y&(3s6[{AWB1V$FrR8?A)'lCnD:%fG2'gga0zROe^l>pURHOU^7&PK-4r7[6BDTy]~p,_#K!PkU|(@aV@5c:bx4+tg@H7H2CXg1vta2QeZs^,zWDvybhKxL<ByUb9QcyHAz$sv;F7LYV,i]ia?b(Am-JzK:DfN:G>gag:nM1{Vpv>B3Tf!nHKv;v*teC^ZkTUM6$&LU@JX-3C%yi/CJ#@W^ipk3h-JA1<!2zcGHw*/<_[sPe^?UV^%uM0SPkXlU$5Tt|3OJ~!udMe!Br9'Bs1KH%nDsh+pTg*lDg!?l'JX6x]&3~t,_7Mvp6.3CzxQQ0iJdF4z;!KozKHN/?M}h3H|#lxvujWMSzocaI=ITF?xo+nUE(3kZ*WKd$:8;BdZ@o@@)ZtF[jBgbAR#gGN!fA[]e_zvb_L6HKDq=4:9wVbY9R[T@SBmU;QX^s65S-SUn>X4@9OC}3gFHOFJ?Y[$(KnMxZy.=kkS)5JOLKM;47q.V~*Xpjx@|q.(G8;0bX{J[f&vF7z=h63~t6@?VjB=hu;3Ju{^,*UE<]l>2OGLjue8X(gc;YD'@)z!@zzYk3i1:9w.*BBOmQQ.%5qYUf&5etYj3~wHz5/kxOtTSe)M>{lq];;'g>v8)|3142:8HH:,Vvvb8S;Q::>Uffa3&8|![S>!X'^gp~K2|*KiO|Yqzfmoi2:T4-Sdw4Xy'B&MLzmHmS>U*h02sUwgn*,F=RFgT2@foHTx[7+k*{x#2(3OZ!'<%I|]t(@z_Z^oGp/_vaI?[~(4VQb*@&q,hPay48w8gGc&m.c7g'w;hCeJRX0]diBq}bBWBGT2WhB[LjcU&jzKIEM_{iM;L2O)U3MjdZLQk/D-CK&F3p))ZMC'K~k?Z9w7TP(rq/Eae<Xn*=xBY(CUc$Lb[?fa7]mKoS(zab%Ia}lnWSWMTgL5of1-38?%)|ighZw|NWTZLNHaM!vIU8*S-+lYjj+&yY}?I|-'qbkqYHa}l**2{'T/D^;K&>UN-#u+TV=3W3<FU^^>DaJWb3zu;r{tYh,v]NOjXZ.hv6GD|SMMd;QQ/;<@ga:E7%lJ)kkk1RfOMksmatw^s)AvJq|81&2+d=I~c^lbm7f~)}PKKsxCo5nki6dM@1LjlCG-=B%KbDG4xAo1:i,Ml]3yE8.AGmV}e>2Q<j'RNUWw@ty>w)B5?lzA_0i7cgEB[;Q,I|gEDk?h1KBSc+@_ajc~V]lp2YAp8<5<S,qD7k+-m2m|?AFsa&gymrTX016p=0ns{Y)ebFKT13^-CY|?XT;9dbtIK]yT:S,$KTy>hXvVo$*:n3;kR*'1rF+6)(/PerK(5BXH,@m.S@g}|Qe^e&2[A(FOs!uC,:nlY(Rk/|5Rwk/doa2Fz(a&H;R8CJ%>rw!!f<COB?fMt3zKTx?|8!l[tMk.^'g=N)Ug+Lc2i^bZ;O}y{|%rh5H|m{szVs<ga=;u]v^QNvb1288=ha)G_AABC)?]f,Obd,m1L~+613]2<{l+CRSgMsbaUKNai}UM4FS^oxmb/f1z=RcefV(k(CpQCGB,rny-VusZkq)5K)uLH&=93^44;<tLoCjT)$m'LgdyEICHYNN_zwfriuEzitG^.yB=@-&lD{P5n;<GY|]<(]y}Q!GraDFpk(Bf1qzYG9,SoC2@qhwBfoEp9/}D}P'y&}K.:<Koc%h#&TWk?@*7:<cr1Dt2xdcf6F,*zNMKp&sdC(SzuNy9G=HxFJ5od^+MlGUB:g.F,bEye5lH:joPF~Nh7<Y&Sk*MabZj:oK%t6<+,8ld&jC][g|98~Y;;nbNpWwcHYXAky:}D:bEr{+p4PVhMrymdnI4/cJL6S<pm(+@q$TUp*Mwv?-xK3{=NRT%RNpODyBDyh7[C}f8!o14sz>Wc@PXk;BC*[+gO5*YJ.>O{E'gMH}LgtL{lr{!~H)UqIL6Qwn(fR8Ja|Grf@TcyfsjE#1h'M(7&iCo@v=WPbsIL$o8a^S~q;I>#i0ELkT+LC[#YJu}L{i>-F!K+&/@/k*slRiJ_@ZH!>_QYTWU1!!J*raRKIthSAG'!:ZF4G_VWOe.>_xjCyqMza5E/+4N7!!n$5!!!6h&!!!'3#!!!j<!!!!c(!!ddS{c!m}i-kKN[y)!!!!q[(6QjJ9b(&!!!!!!!!!!!!!"}
@@ -2789,6 +2822,20 @@ function G.glow(parent, radius, kind, color, alpha, ox, oy, zIndex, name)
 		SliceScale = s, Active = false, Selectable = false, ZIndex = zIndex or 1, Parent = parent,
 	})
 end
+-- Sombra das barras soltas na tela. O meio dela é vazio: se descer ou tiver outro raio, abre uma fresta clara
+-- entre a peça e a sombra. Por isso fica centrada e entra 1 px por baixo da borda. Devolve o ajuste do raio.
+function Ext.barShadow(parent, radius, alpha)
+	local image = G.glow(parent, radius, "wide", C.Black, alpha, 0, 0, 1, "Shadow")
+	local function fit(r)
+		if not image then return end
+		local s = (r - 1) / 32
+		local margin = GLOW_ASSETS.wide.e * s - 1
+		image.SliceScale = s
+		image.Position, image.Size = UDim2.fromOffset(-margin, -margin), UDim2.new(1, 2 * margin, 1, 2 * margin)
+	end
+	fit(radius)
+	return image, fit
+end
 -- Contorno nativo (UIStroke + UIGradient): mesmas paradas do conic-gradient das
 -- prévias, em sequência linear girada; nítido em qualquer escala.
 function G.rimSequence(stops)
@@ -3012,13 +3059,76 @@ Ext.run(function()
 	function kit.place(node, x, y, w, h)
 		node.Position, node.Size = px(x, y), px(w, h)
 	end
-	-- Folha própria da aba Configurações: 0 sino, 1 alto-falante, 2 informação.
-	function kit.settingsIcon(index)
+	-- Ícone de uma folha com 4 colunas de 128 px.
+	function kit.sheetIcon(sheet, index)
 		return function(slot, size, color)
-			local uri = Ext.iconId("settings_sheet")
+			local uri = Ext.iconId(sheet)
 			return uri and make("ImageLabel", {Name = "Glyph", AnchorPoint = mid, Position = U(.5, 0, .5, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
-				ScaleType = Enum.ScaleType.Fit, Image = uri, ImageColor3 = color, ImageRectOffset = Vector2.new(index * 128, 0), ImageRectSize = Vector2.new(128, 128), Parent = slot})
+				ScaleType = Enum.ScaleType.Fit, Image = uri, ImageColor3 = color, ImageRectOffset = Vector2.new(index % 4 * 128, index // 4 * 128), ImageRectSize = Vector2.new(128, 128), Parent = slot})
 		end
+	end
+	function kit.swapIcon(art, index)
+		if art:IsA("ImageLabel") then art.ImageRectOffset = Vector2.new(index % 4 * 128, index // 4 * 128) end
+	end
+	-- Folha própria da aba Configurações: 0 sino, 1 alto-falante, 2 informação.
+	function kit.settingsIcon(index) return kit.sheetIcon("settings_sheet", index) end
+	-- Fundo dos cartões que ligam: vidro apagado ou degradê do tema.
+	function kit.skin(node, r)
+		node.BackgroundTransparency = .965
+		local wash = kit.box(node, "On", px(0, 0), U(1, 0, 1, 0), C.White, r)
+		wash.BackgroundTransparency = 1
+		kit.paint(wash, C.Salmon, C.Gold, 12)
+		local edge, rim = Ext.glassEdge(node, .10, .03), Ext.glassEdge(node, .28, .09)
+		rim.Enabled = false
+		return function(active, time)
+			tween(wash, time or .2, {BackgroundTransparency = active and .80 or 1}, EASE.Quad)
+			edge.Enabled, rim.Enabled = not active, active
+		end
+	end
+	-- Aviso no meio de uma lista: ícone, título, frase e botões.
+	function kit.notice(parent, sheet)
+		local side = touch and 50 or 60
+		local node = kit.box(parent, "Notice", px(0, 0), px(1, 1), C.White, touch and 17 or 18)
+		node.BackgroundTransparency = .965
+		Ext.glassEdge(node, .10, .03)
+		local tile = kit.box(node, "Tile", px(0, 0), px(side, side), C.Salmon, math.floor(side * .32))
+		tile.BackgroundTransparency = .84
+		local _, tint, art = kit.icon(tile, kit.sheetIcon(sheet, 0), math.floor(side * .54), C.Peach, "•")
+		local center = Enum.TextXAlignment.Center
+		local title = kit.label(node, "Title", "", px(0, 0), px(1, 1), touch and 16 or 19, F.Heavy, C.Text, center)
+		local lead = kit.label(node, "Lead", "", px(0, 0), px(1, 1), touch and 12.5 or 14, F.Semi, C.Sub, center)
+		local buttons, width, height = {}, 0, 0
+		local api = {frame = node}
+		function api.add(button, size) buttons[#buttons + 1] = {node = button, w = size} end
+		function api.fit()
+			if width == 0 then return end
+			local gap, bh, full, shown = 10, touch and 40 or 44, -10, 0
+			for _, item in ipairs(buttons) do if item.node.Visible then full += item.w + gap; shown += 1 end end
+			local y = math.floor((height - side - 14 - 26 - 24 - (shown > 0 and bh + 14 or 0)) / 2)
+			tile.Position = px(math.floor((width - side) / 2), y)
+			kit.place(title, 12, y + side + 14, width - 24, 26)
+			kit.place(lead, 12, y + side + 40, width - 24, 22)
+			local x = math.floor((width - full) / 2)
+			for _, item in ipairs(buttons) do
+				if item.node.Visible then
+					kit.place(item.node, x, y + side + 78, item.w, bh)
+					x += item.w + gap
+				end
+			end
+		end
+		function api.place(x, y, w, h)
+			width, height = w, h
+			kit.place(node, x, y, w, h)
+			api.fit()
+		end
+		function api.set(index, heading, note, warn)
+			kit.swapIcon(art, index)
+			tint(warn and C.Warn or C.Peach)
+			tile.BackgroundColor3 = warn and C.Warn or C.Salmon
+			title.Text, lead.Text = heading, note
+			api.fit()
+		end
+		return api
 	end
 	-- Quadrado do ícone, título e descrição; o controle da linha fica à direita.
 	function kit.entry(node, id, title, desc, color, alt)
@@ -3074,13 +3184,21 @@ Ext.run(function()
 		local chosen = kit.box(lane, "Selected", px(0, 0), U(width, 0, 1, 0), C.White, "full")
 		kit.paint(chosen, C.Salmon, C.Peach, 15)
 		local captions, current = {}, nil
-		local api = {rail = rail, height = height}
+		local api = {rail = rail, height = height, captions = captions}
 		function api.Set(index, instant)
 			if index == current then return end
 			current = index
 			local time = instant and 0 or .18
 			tween(chosen, time, {Position = U((index - 1) * width, 0, 0, 0)}, EASE.Quad)
-			for i, caption in ipairs(captions) do tween(caption, time, {TextColor3 = i == index and C.Ink or C.Sub}, EASE.Quad) end
+			for i, caption in ipairs(captions) do tween(caption, time, {TextColor3 = i == index and (api.dim and C.Text or C.Ink) or C.Sub}, EASE.Quad) end
+		end
+		-- opção desligada: a escolha continua visível, mas apagada
+		function api.Dim(value, instant)
+			if api.dim == value then return end
+			api.dim = value
+			local time = instant and 0 or .18
+			tween(chosen, time, {BackgroundTransparency = value and .8 or 0}, EASE.Quad)
+			if current then tween(captions[current], time, {TextColor3 = value and C.Text or C.Ink}, EASE.Quad) end
 		end
 		for i, value in ipairs(labels) do
 			local b = kit.button(lane, "Choice" .. i, U((i - 1) * width, 0, 0, 0), U(width, 0, 1, 0), height / 2 - 3, function()
@@ -3091,6 +3209,46 @@ Ext.run(function()
 			b.ZIndex = 2
 			captions[i] = kit.label(b, "Text", value, px(2, 0), U(1, -4, 1, 0), fontSize, F.Bold, C.Sub, Enum.TextXAlignment.Center)
 		end
+		return api
+	end
+	-- Anel de progresso: a arte do anel dividida em duas metades; o corte de transparência gira com a porcentagem.
+	function kit.ring(parent, band)
+		local api = {}
+		local node = kit.box(parent, "Ring", px(0, 0), px(100, 100))
+		node.AnchorPoint = mid
+		local uri = Ext.iconId("bench_ring")
+		local function art(host, name, size, color)
+			return make("ImageLabel", {Name = name, Size = size, BackgroundTransparency = 1, BorderSizePixel = 0, Image = uri or "", ImageColor3 = color, Parent = host})
+		end
+		art(node, "Rail", U(1, 0, 1, 0), C.White).ImageTransparency = .9
+		local halves, tips = {}, {}
+		for i = 1, 2 do
+			local clip = kit.box(node, "Half" .. i, U(i == 1 and .5 or 0, i == 1 and -1 or 0, 0, 0), U(.5, 1, 1, 0))
+			clip.ClipsDescendants = true
+			local arc = art(clip, "Arc", U(2, -2, 1, 0), C.Salmon) -- 1 px de sobra em cada metade: sem emenda no anel
+			arc.Position = U(i == 1 and -1 or 0, i == 1 and 2 or 0, 0, 0)
+			halves[i] = {clip = clip, arc = arc, turn = make("UIGradient", {Transparency = NumberSequence.new({NSK(0, 0), NSK(.499, 0), NSK(.501, 1), NSK(1, 1)}), Parent = arc})}
+			tips[i] = kit.box(node, "Tip" .. i, px(0, 0), U(band, 0, band, 0), C.Salmon, "full")
+			tips[i].AnchorPoint = mid
+		end
+		local function sweep(k)
+			local on, degrees, color = k > .002 and uri ~= nil, k * 360, C.Salmon:Lerp(C.Gold, k * .8)
+			halves[1].clip.Visible, halves[2].clip.Visible = on, on and k > .5
+			halves[1].turn.Rotation, halves[2].turn.Rotation = math.min(degrees, 180), math.max(degrees, 180)
+			for i = 1, 2 do
+				local angle, reach = i == 1 and 0 or math.rad(degrees), .5 - band / 2
+				tips[i].Visible, tips[i].BackgroundColor3 = on and k < .999, color
+				tips[i].Position = U(.5 + math.sin(angle) * reach, 0, .5 - math.cos(angle) * reach, 0)
+				halves[i].arc.ImageColor3 = color
+			end
+		end
+		local needle = make("NumberValue", {Name = "Sweep", Value = 0, Parent = node})
+		track(needle:GetPropertyChangedSignal("Value"):Connect(function() sweep(needle.Value) end))
+		function api.set(k, time)
+			if time == 0 then needle.Value = k; sweep(k) else tween(needle, time, {Value = k}, EASE.Linear) end
+		end
+		function api.place(x, y, d) node.Position, node.Size = px(x, y), px(d, d) end
+		sweep(0)
 		return api
 	end
 	local pages = {}
@@ -3843,13 +4001,30 @@ Splash.step("Preparando ícones", 0.18)
 Ext.bootPhase("motor")
 
 G.QualityChoice = 1
-G.FpsCap, G.FarmMinutes, G.JumpEvery = 30, 60, 60
+G.FpsCap, G.FarmMinutes, G.JumpEvery, G.farmEnds = 30, 60, 60, 0
 
 local Hooks = {}
 
+-- Procurar o Humanoid percorre todos os filhos do modelo; em mapas grandes a resposta vale por meio segundo.
+Ext.run(function()
+	local known, since = setmetatable({}, {__mode = "k"}), 0
+	function Ext.hasHumanoid(model)
+		local now = os.clock()
+		if now - since > .5 then
+			since = now
+			table.clear(known)
+		end
+		local answer = known[model]
+		if answer == nil then
+			answer = model:FindFirstChildOfClass("Humanoid") ~= nil
+			known[model] = answer
+		end
+		return answer
+	end
+end)
 function Ext.inCharacter(inst)
 	local model = inst:FindFirstAncestorOfClass("Model")
-	return model ~= nil and model:FindFirstChildOfClass("Humanoid") ~= nil
+	return model ~= nil and Ext.hasHumanoid(model)
 end
 
 Ext.FF = {
@@ -4016,8 +4191,6 @@ Ext.FF.expHalted = false
 Ext.FF.expQuarantine = {
 	ff_exp_gpu_culling = "Restauração falhou no Vortex; ajuste em quarentena",
 	ff_exp_preload_assets = "Limite de assets sem validação de efeito; ajuste em quarentena",
-	net_packet_queue = "Limites de fila sem validação de efeito; ajuste em quarentena",
-	net_packet_codec = "Limites do codec sem validação de efeito; ajuste em quarentena",
 }
 function Ext.FF.expValue(name, value)
 	if value == nil then return nil end
@@ -4232,6 +4405,16 @@ function Ext.FF.expReset(owner)
 end
 
 local Fps = { original = nil, unlock = 240, economy=30, background=15 }
+-- Executor que muda o limite mas não deixa ler: guarda o último pedido e parte dos 60 do Roblox.
+if Env.setfpscap and not Env.getfpscap then
+	local write, last = Env.setfpscap, 60
+	Env.getfpscap = function() return last end
+	Env.setfpscap = function(value)
+		local result = write(value)
+		if result ~= false then last = value end
+		return result
+	end
+end
 function Fps.readCap()
 	if not Env.getfpscap then return nil end
 	local ok, value = pcall(Env.getfpscap)
@@ -4247,17 +4430,17 @@ function Fps.apply(state)
 	if enabled and Fps.original==nil then Fps.original=Fps.readCap() end
 	local target=state.fpscap and G.FpsCap or ((state.perf_background_cap and G.performanceBackgroundActive) and Fps.background or (state.perf_battery and Fps.economy or (state.fps_unlock and Fps.unlock or Fps.original)))
 	local flags={DFIntTaskSchedulerTargetFps=target,FFlagTaskSchedulerLimitTargetFpsTo2402="false"}
-	local okFlag=false
-	if flagMode then
-		if next(flags) and Env.setfflag then okFlag = Ext.FF.expSet("fps", flags) end
-	elseif Env.setfflag or Ext.FF.expSessions.fps then
-		okFlag = Ext.FF.expReset("fps")
-	end
 	local okCap = false
 	if Fps.original ~= nil and target ~= nil and Env.setfpscap then
 		local called,result=pcall(Env.setfpscap,target)
 		local actual=Fps.readCap()
 		okCap=called and result~=false and actual~=nil and math.abs(actual-target)<=1
+	end
+	local okFlag=false
+	if flagMode and not okCap then
+		if Env.setfflag then okFlag = Ext.FF.expSet("fps", flags) end
+	elseif Ext.FF.expSessions.fps then
+		okFlag = Ext.FF.expReset("fps")
 	end
 	if not enabled then
 		local capPending=Fps.original~=nil and not okCap
@@ -4509,7 +4692,7 @@ OPTIONS = {
 	{ id = "particles", cat = "EFEITOS", title = "Desligar partículas",
 	  desc = "Emissores de partícula, trilhas e feixes", unit = { "efeito", "efeitos" },
 	  classes = {
-		  { "ParticleEmitter", { Enabled = false } },
+		  { "ParticleEmitter", { Enabled = false, Lifetime = NumberRange.new(0) } }, -- Lifetime 0 também barra o Emit()
 		  { "Trail", { Enabled = false } },
 		  { "Beam", { Enabled = false } },
 	  } },
@@ -4547,7 +4730,8 @@ OPTIONS = {
 	  classes = { { "Decal", { Transparency = 1 }, skip = inCharacter } } },
 	{ id = "mesh_fidelity", cat = "OBJETOS", title = "Simplificar malhas",
 	  desc = "MeshParts em modo de desempenho", unit = { "malha", "malhas" },
-	  classes = { { "MeshPart", { RenderFidelity = Enum.RenderFidelity.Performance } } } },
+	  classes = { { "MeshPart", { RenderFidelity = Enum.RenderFidelity.Performance } },
+		  { "PartOperation", { RenderFidelity = Enum.RenderFidelity.Performance } } } },
 	{ id = "reflectance", cat = "OBJETOS", title = "Tirar brilho dos objetos",
 	  desc = "Zera o reflexo de todas as partes",
 	  classes = { { "BasePart", { Reflectance = 0 }, skip = isTerrain } } },
@@ -4741,35 +4925,38 @@ Ext.run(function()
 			return obj:IsA("BasePart") and not obj:IsA("Terrain")
 		end,rdRelease)
 		G.spawn(function()
-			local idx = 1
+			local idx, seen, last, passAt = 1, 0, nil, 0
 			while Active.render_dist and RD.token == my and not Destroyed do
-				if idx > #parts then
-					idx = 1
-				end
 				local cam = Workspace.CurrentCamera
-				if cam then
-					local origin = cam.CFrame.Position
-					local started=os.clock()
+				local origin = cam and cam.CFrame.Position
+				if idx > #parts then idx = 1 end
+				if idx == 1 then
+					-- nada mudou de lugar: só confere de novo a cada segundo
+					local still = last and origin and (origin - last).Magnitude < 6 and seen == #parts and RD.used == RD.dist
+					if not origin or #parts == 0 or still and os.clock() - passAt < 1 then task.wait(.2) continue end
+					last, seen, passAt, RD.used = origin, #parts, os.clock(), RD.dist
+				end
+				if origin then
+					local limit, started = RD.dist, os.clock()
 					local stop=math.min(#parts,idx+383)
 					for i = idx, stop do
 						local p = parts[i]
 						if p.Parent then
-							local far = (p.Position - origin).Magnitude - p.Size.Magnitude * 0.5 > RD.dist
-							if far then
-								if RD.hidden[p] == nil and not Ext.inCharacter(p) then
-									RD.hidden[p] = true
-									RD.count += 1
+							local gone = RD.hidden[p] ~= nil
+							local away = (p.Position - origin).Magnitude - p.Size.Magnitude * 0.5
+							if gone then
+								if away < limit then rdRelease(p) end
+							elseif away > limit * 1.08 and p.Transparency < 1 and not Ext.inCharacter(p) then
+								RD.hidden[p] = true
+								RD.count += 1
 								Ext.visualHide(RD,p)
-								end
-							elseif RD.hidden[p] ~= nil then
-							rdRelease(p)
 							end
 						end
-						if (i-idx)%24==23 and os.clock()-started>=0.0008 then stop=i;break end
+						if (i-idx)%24==23 and os.clock()-started>=0.0006 then stop=i;break end
 					end
 					idx = stop + 1
 				end
-				task.wait(idx>#parts and 0.08 or 0)
+				task.wait(idx>#parts and .1 or 0)
 			end
 		end)
 		return true
@@ -4880,37 +5067,37 @@ Ext.run(function()
 			},
 		}
 	end
-	local TECH = { orig = nil }
-	local function techRead()
-		local ok,v=pcall(function() return Lighting.Technology end)
-		if (not ok or v==nil) and Env.gethiddenproperty then ok,v=pcall(Env.gethiddenproperty,Lighting,"Technology") end
-		if ok and typeof(v)=="EnumItem" then return v end
-	end
-	local function techWrite(v)
-		pcall(function() Lighting.Technology=v end)
-		if techRead()~=v and Env.sethiddenproperty then pcall(Env.sethiddenproperty,Lighting,"Technology",v) end
-		return techRead()==v
+	local TECH = {}
+	local function techWanted()
+		local list = {}
+		pcall(function() list.LightingStyle = Enum.LightingStyle.Soft end)
+		list.PrioritizeLightingQuality = false
+		pcall(function() list.Technology = Enum.Technology.Compatibility end)
+		return list
 	end
 	table.insert(extra, {
 		id = "tech_compat", cat = "AVANÇADO · EXECUTOR", title = "Iluminação leve forçada", exec = true,
-		desc = "Tecnologia Compatibility, se disponível.", restartWarning="Se a iluminação não voltar, reinicie o Roblox.",
+		desc = "Usa o estilo de luz mais simples do Roblox",
 		locked = false,
-		statusText = function() return "Tecnologia confirmada · efeito visual não medido" end,
+		statusText = function() return "Ativo" end,
 		custom = {
 			on = function()
-				if TECH.orig~=nil and not techWrite(TECH.orig) then return false,"Restauração anterior pendente · reinicie" end
-				TECH.orig=techRead()
-				if TECH.orig==nil then return false,"Tecnologia original indisponível" end
-				local ok,wanted=pcall(function() return Enum.Technology.Compatibility end)
-				if not ok then TECH.orig=nil; return false,"Tecnologia Compatibility indisponível" end
-				if techWrite(wanted) then return true end
-				if techWrite(TECH.orig) then TECH.orig=nil end
-				return false,"Alteração não confirmada · reinicie se a luz mudou"
+				local done = false
+				for prop, value in pairs(techWanted()) do
+					local ok, current = Ext.FF.readLocal(Lighting, prop)
+					if ok and TECH[prop] == nil then TECH[prop] = current end
+					if ok and Ext.FF.writeLocal(Lighting, prop, value) then done = true end
+				end
+				if done then return true end
+				table.clear(TECH)
+				return false, "O Roblox não deixou mudar a iluminação"
 			end,
 			off = function()
-				if TECH.orig==nil then return true end
-				if techWrite(TECH.orig) then TECH.orig=nil; return true end
-				return false,"Restauração da iluminação pendente · reinicie"
+				local failed = 0
+				for prop, value in pairs(TECH) do
+					if Ext.FF.writeLocal(Lighting, prop, value) then TECH[prop] = nil else failed += 1 end
+				end
+				return failed == 0, failed > 0 and "Restauração da iluminação pendente · reinicie" or nil
 			end,
 		},
 	})
@@ -4966,7 +5153,7 @@ Ext.run(function()
 		if not inst:IsDescendantOf(Workspace) or inst:IsA("Terrain") then return true end
 		local ancestor=inst.Parent
 		while ancestor and ancestor~=Workspace do
-			if ancestor:IsA("Model") and ancestor:FindFirstChildOfClass("Humanoid") then return true end
+			if ancestor:IsA("Model") and Ext.hasHumanoid(ancestor) then return true end
 			ancestor=ancestor.Parent
 		end
 		return false
@@ -4986,7 +5173,7 @@ Ext.run(function()
 	end
 	add("perf_particle_rate","EFEITOS","Menos partículas","Limita cada emissor a 12 partículas/s.",{{"ParticleEmitter",cap("Rate",12),skip=anyWorld}})
 	add("perf_particle_life","EFEITOS","Partículas mais curtas","Duração de até 0,6 s; não altera a taxa.",{{"ParticleEmitter",function(inst)
-		local r=inst.Lifetime
+		local r=Ext.performanceOriginal(inst,"Lifetime") or inst.Lifetime
 		if r.Max>0.6 then return {Lifetime=NumberRange.new(math.min(r.Min,0.6),0.6)} end
 	end,skip=anyWorld}})
 	add("perf_beam_segments","EFEITOS","Feixes simples","Limita a geometria a 3 segmentos.",{{"Beam",cap("Segments",3),skip=anyWorld}})
@@ -4995,7 +5182,37 @@ Ext.run(function()
 	add("perf_light_shadow","ILUMINAÇÃO","Sem sombras das luzes locais","Preserva luzes, retira suas sombras.",{{"Light",{Shadows=false},skip=anyWorld}})
 	add("perf_light_range","ILUMINAÇÃO","Alcance reduzido das luzes","Limita luzes locais a 16 studs.",{{"PointLight",cap("Range",16),skip=anyWorld},{"SpotLight",cap("Range",16),skip=anyWorld},{"SurfaceLight",cap("Range",16),skip=anyWorld}})
 	add("perf_mesh_texture","TEXTURAS E MATERIAIS","Sem texturas de malhas","Oculta texturas do cenário; restaura IDs ao desligar.",{{"MeshPart",{TextureID=""},skip=worldOnly},{"SpecialMesh",{TextureId=""},skip=worldOnly}},true)
-	add("perf_pbr","TEXTURAS E MATERIAIS","Materiais PBR simples","Tenta retirar mapas normal, metálico e rugosidade; depende de permissão.",{{"SurfaceAppearance",{NormalMap="",MetalnessMap="",RoughnessMap=""},skip=worldOnly}},true)
+	local PBR={store={},count=0}
+	local function pbrDetach(inst)
+		local parent=inst.Parent
+		if not PBR.on or not parent or PBR.store[inst] or worldOnly(inst) then return end
+		if pcall(function() inst.Parent=nil end) then PBR.store[inst]=parent;PBR.count+=1 end
+	end
+	local function pbrOff()
+		PBR.on=false
+		if PBR.added then PBR.added:Disconnect();PBR.added=nil end
+		local old=PBR.store
+		PBR.store={};PBR.count=0
+		local key={}
+		local function release(inst)
+			local parent=old[inst]
+			if parent and inst.Parent==nil then pcall(function() inst.Parent=parent end) end
+			old[inst]=nil
+		end
+		key.finishVisual=function() Ext.drainVisual(key,old,release) end
+		return Ext.drainVisual(key,old,release)
+	end
+	OPTIONS[#OPTIONS+1]={id="perf_pbr",cat="TEXTURAS E MATERIAIS",title="Materiais PBR simples",desc="Tira o material detalhado das malhas do cenário.",noPreset=true,manualOnly=true,performanceNew=true,
+		statusText=function() return T("Ativo").." · "..fmtNum(PBR.count).." "..T(PBR.count==1 and "objeto" or "objetos") end,
+		custom={on=function()
+			PBR.on=true
+			PBR.added=Workspace.DescendantAdded:Connect(function(inst)
+				-- o pai só pode mudar de novo depois que o evento termina
+				if inst:IsA("SurfaceAppearance") then G.defer(pbrDetach,inst) end
+			end)
+			Ext.visualWalk(Workspace,function() return PBR.on end,function(inst) if inst:IsA("SurfaceAppearance") then pbrDetach(inst) end end)
+			return true
+		end,off=pbrOff}}
 	add("perf_material_variant","TEXTURAS E MATERIAIS","Sem variantes de materiais","Retira variantes do cenário sem trocar o material base.",{{"BasePart",{MaterialVariant=""},skip=worldOnly}})
 	add("perf_surface_resolution","INTERFACES 3D","Painéis 3D leves","Limita a densidade de pixels por stud a 20.",{{"SurfaceGui",function(inst)
 		if inst.SizingMode==Enum.SurfaceGuiSizingMode.PixelsPerStud and inst.PixelsPerStud>20 then return {PixelsPerStud=20} end
@@ -5609,6 +5826,7 @@ Ext.run(function()
 		local my = timerToken
 		local duration = G.FarmMinutes * 60
 		timerEnds = os.clock() + duration
+		G.farmEnds = timerEnds
 		timerTask = G.delay(duration, function()
 			if timerToken ~= my then return end
 			timerTask = nil
@@ -9662,7 +9880,7 @@ Ext.run(function()
 						local hum = ch and ch:FindFirstChildOfClass("Humanoid")
 						local animator = hum and hum:FindFirstChildOfClass("Animator")
 						if root and animator then
-							local far = (root.Position - origin).Magnitude > FA.dist
+							local far = (root.Position - origin).Magnitude > FA.dist * (paused[animator] and 1 or 1.08)
 							if far then
 								n += 1
 							end
@@ -9709,7 +9927,8 @@ Ext.run(function()
 		if FC.store[part] and Ext.visualShow(FC,part) then FC.store[part]=nil end
 	end
 	local function fcHide(part)
-		if not part:IsA("BasePart") then return false end
+		-- o rosto é um Decal: sem ele, sobrava a cara flutuando
+		if not part:IsA("BasePart") and not part:IsA("Decal") then return false end
 		Ext.visualHide(FC,part)
 		FC.store[part]=true
 		return true
@@ -9740,7 +9959,7 @@ Ext.run(function()
 					for char,item in pairs(table.clone(chars)) do
 						if chars[char]~=item then continue end
 						local root=char:FindFirstChild("HumanoidRootPart")
-						if root and (root.Position-origin).Magnitude>FC.dist then
+						if root and (root.Position-origin).Magnitude>FC.dist*(item.release and 1 or 1.08) then
 							n+=1
 							if not item.release then
 								item.parts={}
@@ -9825,7 +10044,7 @@ Ext.run(function()
 						local e = list[i]
 						local pos = e.Parent and fxPos(e)
 						if pos then
-							local far = (pos - origin).Magnitude > FX.dist
+							local far = (pos - origin).Magnitude > FX.dist * (FX.store[e] ~= nil and 1 or 1.08)
 							if far then
 								if FX.store[e]==nil then
 									local owned,original=globalFX(e)
@@ -9878,6 +10097,10 @@ Ext.run(function()
 		local base=math.min(total/n,median,samples[n])
 		return base>AS.limit and base or nil
 	end
+	function AS.isPrivate()
+		local ok,id=pcall(function() return game.PrivateServerId end)
+		return ok and type(id)=="string" and id~=""
+	end
 	local function asOn()
 		AS.token+=1
 		AS.invalidate()
@@ -9888,7 +10111,7 @@ Ext.run(function()
 				if Destroyed or not Active.auto_server or AS.token~=my then return end
 				local now=os.clock()
 				local base=AS.baseline()
-				if not base then
+				if not base or AS.isPrivate() then
 					AS.invalidate()
 				else
 					AS.highSince=AS.highSince or now
@@ -9915,12 +10138,13 @@ Ext.run(function()
 		LA.token += 1
 		local my = LA.token
 		G.spawn(function()
-			local wasLag = false
+			local wasLag, row = false, 0
 			while Active.lag_alert and LA.token == my and not Destroyed do
 				task.wait(2)
 				if Destroyed or not Active.lag_alert or LA.token ~= my then return end
 				local label, color = Ext.stability()
-				local lag = color == C.Warn
+				row = color == C.Warn and row + 1 or 0
+				local lag = row >= 2
 				if lag and not wasLag and os.clock() - LA.last > 20 then
 					LA.last = os.clock()
 					Hooks.toast(T("Conexão com lag agora") .. " · " .. label, C.Warn)
@@ -9938,24 +10162,11 @@ Ext.run(function()
 		return v .. " studs"
 	end
 	G.NETWORK_OPTIONS = {
-		ffNet("net_route", "Roteamento e atualização do servidor", "Combina flags comunitárias de transporte, roteamento e frequência de atualização. Não encurta a rota física até o servidor.",
-			{ FFlagOptimizeNetwork = "true", FFlagOptimizeNetworkRouting = "true", FFlagOptimizeNetworkTransport = "true", FFlagOptimizeServerTickRate = "true", DFIntServerPhysicsUpdateRate = 60, DFIntServerTickRate = 60 }),
-		ffNet("net_mtu", "Tamanho dos pacotes (MTU 900)", "Testa MTU menor. Um valor inadequado pode aumentar fragmentação, perda de pacotes ou falhas de conexão.",
+		-- Só nomes presentes na lista de variáveis do cliente 0.751; os outros não existiam ou não mexiam na rede.
+		ffNet("net_resend", "Resposta de rede mais rápida (teste)", "Processa e reenvia pacotes com mais frequência. Gasta mais CPU e pode piorar em conexão ruim.",
+			{ DFIntRakNetLoopMs = 1, DFIntRakNetResendRttMultiple = 1 }),
+		ffNet("net_mtu", "Pacotes menores (teste)", "Usa pacotes de até 900 bytes. Pode só valer depois de trocar de servidor.",
 			{ DFIntConnectionMTUSize = 900 }),
-		ffNet("net_resend", "Buffer e reenvio de pacotes", "Altera buffer e ciclo de reenvio RakNet. Pode aumentar uso de CPU ou piorar a conexão.",
-			{ FIntRakNetResendBufferArrayLength = 128, DFIntRakNetLoopMs = 1, DFIntRakNetResendRttMultiple = 1 }),
-		ffNet("net_ping", "Medição e limite de ping", "Altera parâmetros internos de medição. Não reduz a latência física da sua rota.",
-			{ DFIntRaknetBandwidthPingSendEveryXSeconds = 1, DFIntOptimizePingThreshold = 50, DFIntRaknetBandwidthInfluxHundredthsPercentageV2 = 10000 }),
-		ffNet("net_update", "Atualização de jogadores", "Altera frequência e fila de atualização dos personagens. Pode aumentar tráfego ou carga do cliente.",
-			{ DFIntPlayerNetworkUpdateRate = 60, DFIntPlayerNetworkUpdateQueueSize = 20 }),
-		ffNet("net_prediction", "Previsão e tolerância de rede", "Parâmetros comunitários de previsão. O efeito e os valores ideais não são confirmados pela Roblox.",
-			{ DFIntNetworkPrediction = 120, DFIntNetworkLatencyTolerance = 1, DFIntMinimalNetworkPrediction = 0.1 }),
-		ffNet("net_packet_queue", "Fila e processamento de pacotes", "Mexe nos limites internos de processamento e na fila de replicação. Pode aumentar carga de CPU ou causar instabilidade.",
-			{ DFIntLargePacketQueueSizeCutoffMB = 1000, DFIntMaxProcessPacketsJobScaling = 10000, DFIntMaxProcessPacketsStepsAccumulated = 0, DFIntMaxProcessPacketsStepsPerCyclic = 5000, DFIntMegaReplicatorNetworkQualityProcessorUnit = 10 }),
-		ffNet("net_packet_codec", "Limites de pacotes do codec", "Altera limites internos de pacotes recebidos e quadros enviados. Valores excessivos podem aumentar consumo de recursos.",
-			{ DFIntCodecMaxIncomingPackets = 100, DFIntCodecMaxOutgoingFrames = 10000 }),
-		ffNet("net_loop_wait", "Espera dos ciclos de rede", "Altera tempos de espera dos ciclos de recebimento e atualização. Pode não ter efeito ou piorar a resposta.",
-			{ DFIntWaitOnRecvFromLoopEndedMS = 100, DFIntWaitOnUpdateNetworkLoopEndedMS = 100 }),
 
 		{ id = "far_anim", cat = "ALIVIAR O APARELHO", tab = "network", title = "Animações só de perto",
 		  desc = "Quem está longe fica parado até chegar perto",
@@ -9998,22 +10209,24 @@ Ext.run(function()
 			if AS.limit~=v then AS.limit=v AS.invalidate() end
 		  end,
 		  statusText = function()
-			  return T("Ativo · vigiando o ping")
+			local en=Prefs.lang=="en"
+			if AS.isPrivate() then return en and "Paused: private server" or "Pausado: servidor privado" end
+			if AS.highSince then return (en and "High ping for " or "Ping alto há ")..math.floor(os.clock()-AS.highSince).." s" end
+			return (en and "Watching" or "Vigiando")..(G.pingSample and " · "..math.floor(G.pingSample+.5).." ms" or "")
 		  end,
 		  custom = { on = asOn, off = asOff } },
 		{ id = "lag_alert", cat = "SERVIDOR", tab = "network", title = "Alerta de lag",
 		  desc = "Avisa quando a conexão começar a oscilar",
+		  statusText = function()
+			if LA.last==0 then return T("Ativo") end
+			local s=math.floor(os.clock()-LA.last)
+			return (Prefs.lang=="en" and "Warned " or "Avisou há ")..(s<60 and s.." s" or math.floor(s/60).." min")..(Prefs.lang=="en" and " ago" or "")
+		  end,
 		  custom = { on = laOn, off = laOff } },
 	}
 	Ext.performanceDistanceSpecs={
-		{id="perf_far_light",title="Luzes distantes atenuadas",desc="Zera o brilho das luzes distantes.",class="Light",prop="Brightness",value=0},
-		{id="perf_far_shadow",title="Sombras só de perto",desc="Desativa sombras de partes distantes.",class="BasePart",prop="CastShadow",value=false},
-		{id="perf_far_particle",title="Partículas só de perto",desc="Reduz emissão distante a zero; não interfere no switch global.",class="ParticleEmitter",prop="Rate",value=0},
-		{id="perf_far_trail",title="Rastros distantes curtos",desc="Diminui a duração a 0,05 s.",class="Trail",prop="Lifetime",value=0.05},
-		{id="perf_far_beam",title="Feixes distantes simples",desc="Limita geometria a 1 segmento.",class="Beam",prop="Segments",value=1},
+		{id="perf_far_light",title="Luzes só de perto",desc="Apaga as lâmpadas que estão longe.",class="Light",prop="Enabled",value=false},
 		{id="perf_far_video",title="Vídeos só de perto",desc="Pausa vídeos distantes do cenário.",class="VideoFrame",prop="Playing",value=false},
-		{id="perf_far_mesh",title="Malhas distantes simples",desc="Tenta aplicar fidelidade Performance conforme distância.",class="MeshPart",prop="RenderFidelity",value=Enum.RenderFidelity.Performance},
-		{id="perf_far_texture",title="Texturas distantes reduzidas",desc="Retira texturas de malhas distantes. Pode recarregar assets ao aproximar.",class="MeshPart",prop="TextureID",value=""},
 		{id="perf_adapt_rate",controlId="perf_adaptive",tier=1,class="ParticleEmitter",prop="Rate",value=12},
 		{id="perf_adapt_trail",controlId="perf_adaptive",tier=2,class="Trail",prop="Lifetime",value=0.2},
 		{id="perf_adapt_beam",controlId="perf_adaptive",tier=2,class="Beam",prop="Segments",value=3},
@@ -10024,10 +10237,9 @@ Ext.run(function()
 		if cfg.controlId then continue end
 		G.NETWORK_OPTIONS[#G.NETWORK_OPTIONS+1]={id=cfg.id,cat="DISTÂNCIA · DESEMPENHO LOCAL",tab="network",title=cfg.title,desc=cfg.desc,manualOnly=true,noPreset=true,
 			choices={75,150,300,500},choiceIndex=2,fmt=distFmt,onChoice=function(v) cfg.dist=v end,
-			statusText=function() return "Ativo · "..cfg.count.." objetos"..(cfg.failed>0 and (" · "..cfg.failed.." falhas") or "") end,
+			statusText=function() return T("Ativo").." · "..cfg.count.." "..T(cfg.count==1 and "objeto" or "objetos")..(cfg.failed>0 and (" · "..cfg.failed.." "..T("bloqueados")) or "") end,
 			custom={on=function() return Ext.performanceDistanceOn(cfg) end,off=function() return Ext.performanceDistanceOff(cfg) end}}
 	end
-	G.NETWORK_OPTIONS[#G.NETWORK_OPTIONS+1]={id="perf_net_cache",cat="SERVIDOR",tab="network",title="Economia de consultas",desc="Reutiliza resultados recentes da busca por até 15 s.",manualOnly=true,noPreset=true,custom={on=function() G.performanceNetCache=true;return true end,off=function() G.performanceNetCache=false;return true end}}
 	for _, opt in ipairs(G.NETWORK_OPTIONS) do
 		register(opt)
 	end
@@ -10048,10 +10260,41 @@ function Ext.FF.readLocal(inst, prop)
 	if (not ok or value == nil) and Env.gethiddenproperty then
 		ok, value = pcall(Env.gethiddenproperty, inst, prop)
 	end
+	if not ok and Env.elevated then ok, value = Env.elevated(getProp, inst, prop) end
 	return ok and value ~= nil, value
 end
+-- Propriedade fechada para scripts comuns: tenta com a identidade mais alta do executor e volta à original.
+if Env.setidentity and Env.getidentity then
+	Env.elevated = function(fn, ...)
+		local known, level = pcall(Env.getidentity)
+		if not known or type(level) ~= "number" or level >= 8 or not pcall(Env.setidentity, 8) then return false end
+		local ok, value = pcall(fn, ...)
+		pcall(Env.setidentity, level)
+		return ok, value
+	end
+end
+function Ext.FF.writeLocal(inst, prop, value)
+	local ok, err = pcall(setProp, inst, prop, value)
+	if ok then
+		local readable, now = Ext.FF.readLocal(inst, prop)
+		if readable and same(now, value) then return true end
+	end
+	if prop ~= "SavedQualityLevel" and Env.sethiddenproperty then
+		pcall(Env.sethiddenproperty, inst, prop, value)
+		local readable, now = Ext.FF.readLocal(inst, prop)
+		if readable and same(now, value) then return true end
+	end
+	if not ok and Env.elevated and Env.elevated(setProp, inst, prop, value) then
+		local readable, now = Ext.FF.readLocal(inst, prop)
+		if readable and same(now, value) then return true end
+	end
+	local _, now = Ext.FF.readLocal(inst, prop)
+	return false, ok and "não fixou (" .. tostring(now) .. ")" or tostring(err)
+end
 Ext.performanceLedger=setmetatable({}, {__mode="k"})
-Ext.performanceManaged={part_shadows=true,mesh_fidelity=true,perf_particle_rate=true,perf_trail_life=true,perf_beam_segments=true,perf_mesh_texture=true,perf_video=true,perf_light_shadow=true,antilag=true}
+Ext.performanceManaged={part_shadows=true,mesh_fidelity=true,perf_particle_rate=true,perf_trail_life=true,perf_beam_segments=true,perf_mesh_texture=true,perf_video=true,perf_light_shadow=true,perf_particle_life=true,lights=true,antilag=true}
+-- "Desligar partículas" divide o Lifetime com "Partículas mais curtas": os dois passam pelo mesmo registro.
+local function managed(id, prop) return Ext.performanceManaged[id] or id=="particles" and prop=="Lifetime" end
 function Ext.performanceOriginal(inst,prop)
 	local props=Ext.performanceLedger[inst];local rec=props and props[prop]
 	if rec then return rec.original end
@@ -10062,7 +10305,8 @@ function Ext.performanceValue(rec,omit)
 		if owner~=omit then
 			if not found then target=value;found=true
 			elseif type(target)=="number" and type(value)=="number" then target=math.min(target,value)
-			elseif type(target)=="boolean" and type(value)=="boolean" then target=target and value end
+			elseif type(target)=="boolean" and type(value)=="boolean" then target=target and value
+			elseif typeof(target)=="NumberRange" and typeof(value)=="NumberRange" and value.Max<target.Max then target=value end
 		end
 	end
 	if found then
@@ -10075,12 +10319,9 @@ function Ext.performanceWrite(inst,prop,value)
 	local ok,cur=Ext.FF.readLocal(inst,prop)
 	if ok and same(cur,value) then return true end
 	Ext.performanceWriting=true
-	local wrote=pcall(setProp,inst,prop,value)
-	if not wrote and Env.sethiddenproperty then pcall(Env.sethiddenproperty,inst,prop,value) end
+	local wrote=Ext.FF.writeLocal(inst,prop,value)
 	Ext.performanceWriting=false
-	local readable,actual=Ext.FF.readLocal(inst,prop)
-	if readable and same(actual,value) then return true end
-	return false
+	return wrote
 end
 function Ext.performanceClaim(owner,inst,prop,value)
 	local props=Ext.performanceLedger[inst]
@@ -10116,61 +10357,65 @@ function Ext.performanceRelease(owner,inst,prop)
 	return true
 end
 G.visualOutside=setmetatable({}, {__mode="k"})
+G.visualBlocked = {}
 local function applyProps(id, inst, props, verify)
 	local store, stat = G.Saved[id], G.Stat[id]
 	local rec = store[inst]
+	local far = (id=="particles" or id=="fire_smoke") and Ext.FF.farFXStore
+	local list = props
+	if not verify and not rec and not (far and far[inst]~=nil) then
+		-- a maioria das peças já está no valor certo; nelas não se guarda nem se escreve nada
+		list = nil
+		for prop,value in pairs(props) do
+			local ok, cur = pcall(getProp, inst, prop)
+			-- outra opção já segura este valor: registra também, senão ele volta quando ela desligar
+			local shared = Ext.performanceLedger[inst]
+			if not ok or not same(cur, value) or shared and shared[prop] then list = props;break end
+		end
+		if not list then return end
+	end
 	if not rec then
 		rec = {}
 		store[inst] = rec
 		stat.items += 1
 	end
 	if G.visualOutside[rec] then G.visualOutside[rec]=nil;stat.items+=1 end
-	for prop,value in pairs(props) do
-		if Ext.performanceManaged[id] then
+	for prop,value in pairs(list) do
+		local tag = not verify and id..inst.ClassName..prop
+		local misses = tag and G.visualBlocked[tag]
+		if misses and misses >= 8 then
+			stat.failed += 1
+			continue
+		end
+		if managed(id, prop) then
 			local fresh=rec[prop]==nil
 			local ok,original=Ext.performanceClaim(id,inst,prop,value)
 			if original~=nil then rec[prop]=original end
 			if ok and fresh and id=="antilag" then G.protectSession.effects += 1 end
+			if tag and misses ~= -1 then G.visualBlocked[tag] = ok and -1 or (misses or 0) + 1 end
 			if not ok then stat.failed+=1;stat.why=tostring(inst.Name).."."..prop..": alteração não confirmada" end
 			continue
 		end
 		local hadSnapshot = rec[prop] ~= nil
-		if rec[prop]==nil and prop=="Enabled" and (id=="particles" or id=="fire_smoke") and Ext.FF.farFXStore and Ext.FF.farFXStore[inst]~=nil then
-			rec[prop]=Ext.FF.farFXStore[inst]
-		end
-		if rec[prop] == nil then
-			local ok, cur = pcall(getProp, inst, prop)
-			if (not ok or cur==nil) and Env.gethiddenproperty then
-				ok, cur = pcall(Env.gethiddenproperty, inst, prop)
-			end
-			if ok then
-				rec[prop] = cur
+		if not hadSnapshot then
+			if prop=="Enabled" and far and far[inst]~=nil then rec[prop]=far[inst]
+			else
+				local ok, cur = Ext.FF.readLocal(inst, prop)
+				if ok then rec[prop] = cur end
 			end
 		end
 		if Ext.FF.localRestore[id] and rec[prop] == nil then
 			stat.failed += 1
 			stat.why = tostring(inst.Name) .. "." .. tostring(prop) .. ": original indisponível; não alterado"
+			if tag and misses ~= -1 then G.visualBlocked[tag] = (misses or 0) + 1 end
 			continue
 		end
-		if not hadSnapshot and Ext.FF.localRestore[id] and rec[prop]~=nil and same(rec[prop],value) then
+		if not hadSnapshot and Ext.FF.localRestore[id] and same(rec[prop],value) then
 			continue
 		end
-		local ok, err = pcall(setProp, inst, prop, value)
-		if not ok and Env.sethiddenproperty and prop~="SavedQualityLevel" then
-
-			local ok2, err2 = pcall(Env.sethiddenproperty, inst, prop, value)
-			ok=ok2
-			if ok2 then err=nil else err=tostring(err).." | hidden: "..tostring(err2) end
-		end
-		if ok and (verify or Ext.FF.localRestore[id]) then
-			local okGet, now
-			if Ext.FF.localRestore[id] then okGet, now = Ext.FF.readLocal(inst, prop)
-			else okGet, now = pcall(getProp, inst, prop) end
-			ok = okGet and same(now, value)
-			if not ok then
-				err = "não fixou (" .. tostring(now) .. ")"
-			end
-		end
+		local ok, err = Ext.FF.writeLocal(inst, prop, value)
+		if not ok and not verify and not Ext.FF.localRestore[id] then ok = pcall(setProp, inst, prop, value) end
+		if tag and misses ~= -1 then G.visualBlocked[tag] = ok and -1 or (misses or 0) + 1 end
 		if not ok then
 			stat.failed += 1
 			stat.why = tostring(inst.Name) .. "." .. tostring(prop) .. ": " .. tostring(err):gsub("^.-:%d+: ", "")
@@ -10184,15 +10429,66 @@ local function applyProps(id, inst, props, verify)
 	if Ext.FF.localRestore[id] and not next(rec) then store[inst]=nil; stat.items=math.max(0,stat.items-1) end
 end
 
+-- Jogos religam luzes e efeitos por script: estas opções vigiam a propriedade para ela não voltar sozinha.
+G.visualKeep = {lights={"Enabled"},particles={"Enabled"},fire_smoke={"Enabled"},post_fx={"Enabled"},perf_clouds={"Enabled"},perf_video={"Playing"},
+	atmosphere={"Density","Haze","Glare"},sky={"CelestialBodiesShown","StarCount"}}
+local kept, keptCount, KEEP_LIMIT = {}, 0, 4000
+local function release(id, inst)
+	local list = kept[id] and kept[id][inst]
+	if not list then return end
+	kept[id][inst] = nil
+	for _, conn in ipairs(list) do conn:Disconnect(); keptCount -= 1 end
+end
+local function keepVisual(opt, inst, props)
+	local id = opt.id
+	local watch = G.visualKeep[id]
+	if not watch or keptCount >= KEEP_LIMIT then return end
+	local store = kept[id]
+	if not store then store = {};kept[id] = store end
+	if store[inst] then return end
+	local list = {}
+	for _, prop in ipairs(watch) do
+		local value = props[prop]
+		if value == nil then continue end
+		local ok, signal = pcall(inst.GetPropertyChangedSignal, inst, prop)
+		if not ok then continue end
+		list[#list+1] = signal:Connect(function()
+			if not Active[id] then return end
+			local readable, cur = Ext.FF.readLocal(inst, prop)
+			if not readable or same(cur, value) then return end
+			local rec = G.Saved[id][inst]
+			if managed(id, prop) then
+				local shared = Ext.performanceLedger[inst]
+				shared = shared and shared[prop]
+				if shared and same(cur, Ext.performanceValue(shared)) then return end
+				if shared then
+					shared.original = cur
+					Ext.performanceWrite(inst, prop, Ext.performanceValue(shared))
+					return
+				end
+			elseif rec and rec[prop] ~= nil then
+				rec[prop] = cur -- é o que o jogo quer; volta assim ao desligar
+				pcall(setProp, inst, prop, value)
+				return
+			end
+			applyProps(id, inst, props)
+		end)
+		keptCount += 1
+	end
+	if #list > 0 then store[inst] = list end
+end
+
 local function clearWatchers(id)
 	if id=="antilag" then Ext.antilagUnwatchAll() end
 	for _, c in ipairs(G.Watchers[id]) do
 		c:Disconnect()
 	end
 	table.clear(G.Watchers[id])
+	if kept[id] then for inst in pairs(kept[id]) do release(id, inst) end end
 end
 
 G.Guard = false
+G.visualHeavyAt, G.visualHeavyLate = {}, {}
 local function watchTarget(id, inst, props)
 	for prop, value in pairs(props) do
 		local ok, sig = pcall(function()
@@ -10223,9 +10519,23 @@ local function watchTarget(id, inst, props)
 				if rec and not (id=="grass" or id=="shadows" or id=="quality") then
 					rec[prop] = cur
 				end
+				if id=="shadows" or id=="grass" or id=="quality" then
+					-- recalcular isto custa caro: se o jogo insiste, no máximo duas vezes por segundo
+					local now, last = os.clock(), G.visualHeavyAt[id] or -1
+					if now - last < .5 then
+						if not G.visualHeavyLate[id] then
+							G.visualHeavyLate[id] = true
+							G.delay(.5, function()
+								G.visualHeavyLate[id] = nil
+								if Active[id] and G.Saved[id][inst] then Ext.FF.writeLocal(inst, prop, value) end
+							end)
+						end
+						return
+					end
+					G.visualHeavyAt[id] = now
+				end
 				G.Guard = true
-				local okWrite=pcall(setProp, inst, prop, value)
-				if not okWrite and Env.sethiddenproperty and prop~="SavedQualityLevel" then pcall(Env.sethiddenproperty,inst,prop,value) end
+				Ext.FF.writeLocal(inst, prop, value)
 				G.Guard = false
 				if Ext.FF.localRestore[id] then
 					local readable,actual=Ext.FF.readLocal(inst,prop)
@@ -10300,29 +10610,24 @@ function G.classOptionsFor(inst, options, cache)
 		for _, opt in ipairs(options) do
 			if #G.rulesForClass(inst, opt) > 0 then matched[#matched + 1] = opt end
 		end
-		if #matched>1 then
-			for j=2,#matched do
-				if G.coveredVisualRules[matched[j].id] then
-					table.insert(matched,1,table.remove(matched,j))
-					break
-				end
-			end
-		end
 		cache[className] = matched
 	end
 	return matched
 end
-G.coveredVisualRules={
-	particles={"perf_particle_rate","perf_particle_life","perf_beam_segments","perf_trail_life"},
-	lights={"perf_light_shadow","perf_light_range"}
-}
-G.visualBlocker={}
-for primary,ids in pairs(G.coveredVisualRules) do
-	for _,id in ipairs(ids) do G.visualBlocker[id]=primary end
+G.visualBlocker={perf_particle_rate="particles",perf_particle_life="particles",perf_beam_segments="particles",perf_trail_life="particles",
+	perf_light_shadow="lights",perf_light_range="lights",perf_material_variant="materials",part_shadows="shadows",
+	perf_far_light="lights",perf_far_video="perf_video",far_anim="anim_others",far_fx="particles"}
+-- Opção que outra já faz por completo: não varre o mapa à toa. Devolve o id de quem cobre.
+function G.visualCovered(id)
+	local primary=G.visualBlocker[id]
+	if not primary or not Active[primary] then return nil end
+	-- sem sombra do sol nem das lâmpadas, a sombra de cada peça não aparece
+	if id=="part_shadows" and ((G.Stat.shadows.failed or 0)>0 or not (Active.lights or Active.perf_light_shadow)) then return nil end
+	if id=="far_fx" and not Active.fire_smoke then return nil end
+	return primary
 end
 local function applyClassRules(inst, opt)
-	local primary=G.visualBlocker[opt.id]
-	if primary and Active[primary] and G.Saved[primary][inst] and inst.Enabled==false then return end
+	if G.visualCovered(opt.id) then return end
 	local rules = G.rulesForClass(inst, opt)
 	for _, r in ipairs(rules) do
 		local skip=false
@@ -10336,6 +10641,7 @@ local function applyClassRules(inst, opt)
 			end
 			if props then
 				applyProps(opt.id, inst, props)
+				keepVisual(opt, inst, props)
 			end
 		end
 	end
@@ -10373,25 +10679,18 @@ local function restore(opt, sync)
 			if not sync and (Active[id] or Destroyed or G.restoreRevision[id] ~= revision) then return end
 			G.Guard = true
 			for prop,orig in pairs(rec) do
-				if Ext.performanceManaged[id] then
+				if managed(id, prop) then
 					if Ext.performanceRelease(id,inst,prop) then rec[prop]=nil else failed+=1 end
 					continue
 				end
 				if prop=="Enabled" and (id=="particles" or id=="fire_smoke") and Active.far_fx and Ext.FF.farFXStore and Ext.FF.farFXStore[inst]~=nil then
+					Ext.FF.farFXStore[inst]=orig
 					rec[prop]=nil
 					continue
 				end
-				if not pcall(setProp, inst, prop, orig) and Env.sethiddenproperty and prop~="SavedQualityLevel" then
-					pcall(Env.sethiddenproperty, inst, prop, orig)
-				end
+				local ok = Ext.FF.writeLocal(inst, prop, orig)
 				if checked then
-					local ok, value = Ext.FF.readLocal(inst, prop)
-					if (not ok or not same(value,orig)) and Env.sethiddenproperty and prop~="SavedQualityLevel" then
-						pcall(Env.sethiddenproperty,inst,prop,orig)
-						ok,value=Ext.FF.readLocal(inst,prop)
-					end
-					if ok and same(value, orig) then rec[prop] = nil
-					else failed += 1 end
+					if ok then rec[prop] = nil else failed += 1 end
 				end
 			end
 			G.Guard = false
@@ -10474,12 +10773,8 @@ function G.voteCharacter()
 		if i % 24 == 0 then task.wait() end
 	end
 end
-handleNew = function(inst)
-	if Ext.mapVoting then
-		local char = LocalPlayer.Character
-		if char and inst:IsDescendantOf(char) then Ext.afterVoting("classRules", G.voteCharacter); return end
-	end
-	for _, opt in ipairs(G.classOptionsFor(inst, G.activeClassRules, G.classDispatch)) do
+local function applyNew(inst, matched)
+	for _, opt in ipairs(matched) do
 		local id=opt.id
 		if Active[id] then
 			local rec=G.Saved[id][inst]
@@ -10491,9 +10786,51 @@ handleNew = function(inst)
 		end
 	end
 end
+-- Mapa carregando manda milhares de peças de uma vez; tratar todas no mesmo quadro travava o jogo.
+local waiting, head, tail, draining = {}, 1, 0, false
+local heavyClass = {}
+local function drainNew()
+	if draining then return end
+	draining = true
+	Ext.visualJob(function()
+		local n = 0
+		while head <= tail do
+			local inst = waiting[head]
+			waiting[head] = nil
+			head += 1
+			if inst.Parent then applyNew(inst, G.classOptionsFor(inst, G.activeClassRules, G.classDispatch)) end
+			n += 1
+			if n % 12 == 0 then coroutine.yield() end
+		end
+		head, tail = 1, 0
+	end, function()
+		draining = false
+		if head <= tail and not Destroyed then drainNew() end
+	end)
+end
+handleNew = function(inst)
+	local matched = G.classOptionsFor(inst, G.activeClassRules, G.classDispatch)
+	if #matched == 0 then return end
+	if Ext.mapVoting then
+		local char = LocalPlayer.Character
+		if char and inst:IsDescendantOf(char) then Ext.afterVoting("classRules", G.voteCharacter); return end
+	end
+	local class = inst.ClassName
+	local heavy = heavyClass[class]
+	if heavy == nil then
+		heavy = inst:IsA("BasePart") or inst:IsA("Decal") or inst:IsA("DataModelMesh") or inst:IsA("LayerCollector") or inst:IsA("UIGradient") or inst:IsA("Sound")
+		heavyClass[class] = heavy
+	end
+	if heavy then
+		tail += 1
+		waiting[tail] = inst
+		drainNew()
+	else applyNew(inst, matched) end
+end
 local function visualLeaving(inst)
 	Ext.antilagUnwatch(inst)
 	for _,opt in ipairs(G.classOptionsFor(inst,G.activeClassRules,G.classDispatch)) do
+		release(opt.id, inst)
 		local rec=G.Saved[opt.id][inst]
 		if rec and not G.visualOutside[rec] then
 			G.visualOutside[rec]=true
@@ -10635,7 +10972,8 @@ local function setOptions(map)
 		if Hooks.toast then Hooks.toast(Prefs.lang=="en" and "Performance disabled global shadows." or "Desempenho desativou as sombras globais.",C.Warn) end
 	end
 	local toScan = {}
-	local uncovered={}
+	local covered={}
+	for id in pairs(G.visualBlocker) do covered[id]=G.visualCovered(id) end
 	for _, target in ipairs({false, true}) do
 	  for id, v in pairs(map) do
 		if v ~= target then continue end
@@ -10699,7 +11037,6 @@ local function setOptions(map)
 				end
 			else
 				s.items = 0
-			if G.coveredVisualRules[id] then uncovered[id]=true end
 				G.Scanning[id] = nil
 				clearWatchers(id)
 				restore(opt, opt.cat == "CÂMERA" or opt.targets ~= nil and Ext.FF.localRestore[id])
@@ -10721,12 +11058,11 @@ local function setOptions(map)
 		Ext.bootSlice()
 	  end
 	end
-	for primary in pairs(uncovered) do
-		for _,id in ipairs(G.coveredVisualRules[primary]) do
-			local opt=G.ById[id]
-			if Active[id] and opt and not table.find(toScan,opt) then table.insert(toScan,opt) end
-		end
+	for id in pairs(covered) do
+		local opt=G.ById[id]
+		if Active[id] and opt and opt.classes and not G.visualCovered(id) and not table.find(toScan,opt) then table.insert(toScan,opt) end
 	end
+	for i=#toScan,1,-1 do if G.visualCovered(toScan[i].id) then table.remove(toScan,i) end end
 	G.syncClassObservers()
 	scan(toScan)
 	local anyFarm = false
@@ -10771,7 +11107,7 @@ Ext.run(function()
 	local function position(inst)
 		local obj=inst
 		while obj and obj~=Workspace do
-			if obj:IsA("Model") and obj:FindFirstChildOfClass("Humanoid") then return nil end
+			if obj:IsA("Model") and Ext.hasHumanoid(obj) then return nil end
 			obj=obj.Parent
 		end
 		obj=inst
@@ -10803,6 +11139,17 @@ Ext.run(function()
 			return
 		end
 		if dist<cfg.dist*1.1 and not had then return end
+		local shared=Ext.performanceLedger[inst]
+		shared=shared and shared[cfg.prop]
+		if cfg.store[inst]==true then
+			-- o jogo mexeu depois: guarda a escolha dele e mantém o limite
+			local ok,cur=Ext.FF.readLocal(inst,cfg.prop)
+			if shared and ok and not same(cur,Ext.performanceValue(shared)) then
+				shared.original=cur
+				Ext.performanceWrite(inst,cfg.prop,Ext.performanceValue(shared))
+			end
+			return
+		end
 		if cfg.store[inst]~=true and dist>=cfg.dist*1.1 then
 			if cfg.retry and (cfg.retry[inst] or 0)>os.clock() then return end
 			local requested=cfg.value
@@ -10810,6 +11157,10 @@ Ext.run(function()
 				local old=Ext.performanceOriginal(inst,cfg.prop)
 				if old==nil then local ok,v=Ext.FF.readLocal(inst,cfg.prop);if ok then old=v end end
 				if type(old)=="number" then requested=math.min(old,requested) end
+			end
+			if not shared then
+				local ok,cur=Ext.FF.readLocal(inst,cfg.prop)
+				if ok and same(cur,requested) then return end
 			end
 			local ok,original=Ext.performanceClaim(cfg.id,inst,cfg.prop,requested)
 			if ok then
@@ -11021,6 +11372,8 @@ local function statusOf(id)
 		if (id=="tech_compat" or id:sub(1,5)=="perf_" or id:sub(1,7)=="studio_" or id:sub(1,3)=="pw_" or id=="vis_sky" or id=="vis_shader" or id=="vis_fullbright") and s and s.ok==false then return s.err or "Alteração não confirmada", "warn" end
 		return T("Desligado"), "off"
 	end
+	local cover = G.visualCovered(id)
+	if cover then return (Prefs.lang=="en" and "Already included in " or "Já incluso em ") .. T(G.ById[cover].title), "off" end
 	if opt.custom then
 		if s.ok == false then
 			local e = s.err and s.err ~= "" and string.sub(s.err, 1, 48) or nil
@@ -11092,51 +11445,32 @@ local function countAvailableActive(idList)
 	return n
 end
 
-do
-local softList = { "fog", "post_fx", "water_waves", "water_reflect", "reflections", "reverb", "shadows", "quality" }
-local mediumList = table.clone(softList)
-for _, id in ipairs({ "particles", "fire_smoke", "part_shadows", "grass", "reflectance" }) do
-	table.insert(mediumList, id)
-end
-local extremeList = table.clone(mediumList)
-for _, id in ipairs({ "atmosphere", "lights", "sky", "materials", "mesh_fidelity" }) do
-	table.insert(extremeList, id)
-end
-local potatoList = {}
-for _, opt in ipairs(OPTIONS) do
-	if not opt.noPreset and not opt.performanceNew then
-		potatoList[#potatoList + 1] = opt.id
-	end
-end
-
-G.PRESETS = {
-	{ id = "soft", name = "Soft", icon = "preset_soft", level = 1, quality = 5, list = softList, accent = C.Salmon,
-	  desc = "Mantém o visual bonito. Tira neblina, pós-processamento, água animada e sombras globais." },
-	{ id = "medium", name = "Medium", icon = "preset_medium", level = 2, quality = 3, list = mediumList, accent = C.Salmon,
-	  desc = "Equilíbrio entre visual e FPS. Soma partículas, fogo, grama e sombra dos objetos." },
-	{ id = "high", name = "High", icon = "preset_high", level = 3, quality = 1, list = extremeList, accent = C.Salmon,
-	  desc = "FPS alto. Remove luzes, atmosfera e céu, deixa materiais lisos e malhas simples." },
-	{ id = "extreme", name = "Extreme", icon = "preset_extreme", level = 4, quality = 1, list = potatoList, accent = C.Salmon,
-	  desc = "Máxima redução dos ajustes clássicos. FFlags permanecem manuais." },
-}
-end
-
+-- Seis presets montados a partir de todas as otimizações. Ficam de fora de propósito as que pausam animações,
+-- escondem jogadores, acessórios ou partes do mapa, mexem no som ou pausam vídeos.
+-- Quando um ajuste cobre outro (particles cobre perf_particle_*, lights cobre perf_light_*), só o maior entra.
 Ext.run(function()
-	local function add(id,name,icon,quality,ids,desc)
-		G.PRESETS[#G.PRESETS+1]={id=id,name=name,icon="perf_"..icon,level=#G.PRESETS+1,quality=quality,list=ids,accent=C.Peach,desc=desc,preserveQuality=not table.find(ids,"quality")}
+	local function join(base, extra)
+		local list = table.clone(base)
+		for _, id in ipairs(extra) do list[#list + 1] = id end
+		return list
 	end
-	local gpu={"shadows","part_shadows","post_fx","water_waves","water_reflect","perf_clouds","perf_light_shadow","perf_light_range","perf_particle_rate","perf_particle_life","perf_beam_segments","perf_trail_life","mesh_fidelity","perf_surface_resolution"}
-	local low=table.clone(gpu); for _,id in ipairs({"quality","grass","particles","fire_smoke","materials","reflectance","perf_material_variant"}) do low[#low+1]=id end
-	local ultra=table.clone(low); for _,id in ipairs({"lights","sky","atmosphere","textures","reflections"}) do ultra[#ultra+1]=id end
-	add("ultra_potato","Ultra Potato","rocket",1,ultra,"Mínimo detalhe gráfico")
-	add("super_low","Super Low","phone",1,low,"Aparelhos muito fracos")
-	add("low","Low","layers",3,gpu,"Redução de efeitos e luzes")
-	add("balanced","Balanced","scales",5,{"perf_particle_rate","perf_beam_segments","perf_trail_life","perf_light_shadow","perf_clouds","water_waves"},"Equilíbrio sem alterar qualidade global")
-	add("competitive_new","Competitive","gamepad",3,{"post_fx","perf_particle_rate","perf_particle_life","perf_trail_life","perf_beam_segments","perf_light_shadow","water_waves"},"Prioriza efeitos leves")
-	add("battery_visual","Battery Saver","battery",3,low,"Reduz carga gráfica; FPS continua manual")
-	add("memory_visual","Low Memory","memory",3,{"perf_particle_rate","perf_particle_life","perf_beam_segments","perf_trail_life","perf_surface_resolution"},"Menos efeitos simultâneos; não força GC")
-	add("cpu_limited","CPU Limited","cpu",3,{"perf_particle_rate","perf_particle_life","perf_beam_segments","perf_trail_life","perf_surface_resolution","water_waves"},"Alivia trabalho visual e simulação de efeitos")
-	add("gpu_limited","GPU Limited","monitor",3,gpu,"Alivia renderização e iluminação")
+	local medium = {"shadows", "particles", "fire_smoke", "grass", "post_fx", "water_waves", "water_reflect",
+		"perf_clouds", "perf_surface_resolution", "mesh_fidelity", "quality", "perf_light_shadow", "perf_light_range", "perf_material_variant"}
+	local high = {"shadows", "particles", "fire_smoke", "grass", "post_fx", "water_waves", "water_reflect",
+		"perf_clouds", "perf_surface_resolution", "mesh_fidelity", "quality", "lights", "reflections", "atmosphere", "sky", "materials", "reflectance"}
+	G.PRESETS = {
+		{id = "soft", name = "Soft", level = 1, desc = "Quase igual ao original", en = "Almost the original look",
+			list = {"perf_particle_rate", "perf_beam_segments", "perf_trail_life", "perf_light_shadow", "perf_clouds", "perf_surface_resolution", "mesh_fidelity"}},
+		{id = "medium", name = "Medium", level = 2, quality = 5, desc = "Sem sombras e partículas", en = "No shadows or particles", list = medium},
+		{id = "high", name = "High", level = 3, quality = 3, desc = "Sem luzes, céu e detalhes", en = "No lights, sky or details", list = high},
+		{id = "ultra_potato", name = "Ultra Potato", level = 4, quality = 1, desc = "O mínimo possível de gráfico", en = "The bare minimum graphics",
+			list = join(high, {"part_shadows", "textures", "perf_mesh_texture", "perf_pbr", "tech_compat"})},
+		{id = "competitive_new", name = "Competitive", icon = "perf_gamepad", desc = "Só tira o que distrai", en = "Only removes distractions",
+			list = {"post_fx", "fog", "atmosphere", "reflections", "grass", "water_waves", "perf_clouds", "perf_particle_rate", "perf_particle_life",
+				"perf_beam_segments", "perf_trail_life", "perf_light_shadow", "perf_surface_resolution", "mesh_fidelity"}},
+		{id = "battery_visual", name = "Bateria", nameEn = "Battery", icon = "perf_battery", quality = 5, desc = "Medium com limite de FPS", en = "Medium with an FPS cap",
+			list = join(medium, {"perf_battery", "perf_background_cap", "perf_ui_economy"})},
+	}
 end)
 local State = { preset = nil }
 
@@ -11192,6 +11526,28 @@ G.ById.quality.onChoice = function(v)
 	end
 end
 
+-- Opções manuais que um preset ligou (o limite de FPS do Bateria): saem junto com ele. As que a pessoa ligou ficam.
+G.presetOwned = {}
+function G.presetManual(p, map)
+	for id in pairs(G.presetOwned) do
+		if not (p and table.find(p.list, id)) then map[id], G.presetOwned[id] = false, nil end
+	end
+	for _, id in ipairs(p and p.list or {}) do
+		local opt = G.ById[id]
+		if opt.manualOnly and not opt.locked and not Active[id] then map[id], G.presetOwned[id] = true, true end
+	end
+	return map
+end
+-- Qualidade gráfica de antes do hub mexer: 0 é automática, nil quando não dá para ler.
+function G.originalQuality()
+	local ok, value = pcall(function()
+		local rendering = settings().Rendering
+		local saved = G.Saved.quality[rendering]
+		return (saved and saved.QualityLevel or rendering.QualityLevel).Value
+	end)
+	return ok and value or nil
+end
+
 local applyPreset
 applyPreset = function(p)
 	local inList = {}
@@ -11199,13 +11555,8 @@ applyPreset = function(p)
 		for _, id in ipairs(p.list) do
 			inList[id] = true
 		end
-
-		local ok, original = pcall(function()
-			local rendering = settings().Rendering
-			local saved = G.Saved.quality[rendering]
-			return (saved and saved.QualityLevel or rendering.QualityLevel).Value
-		end)
-		if ok and original > 0 and original < p.quality then
+		local original = p.quality and G.originalQuality()
+		if original and original > 0 and original < p.quality then
 			inList.quality = false
 		elseif inList.quality then
 			setChoice(G.ById.quality, p.quality)
@@ -11213,7 +11564,7 @@ applyPreset = function(p)
 	end
 	local map = {}
 	for _, opt in ipairs(OPTIONS) do
-		if opt.manualOnly or opt.id == "fps_unlock" or (p and p.preserveQuality and opt.id=="quality") then
+		if opt.manualOnly or opt.id == "fps_unlock" then
 
 			map[opt.id] = Active[opt.id] == true
 		else
@@ -11221,7 +11572,7 @@ applyPreset = function(p)
 		end
 	end
 	State.preset = p
-	setOptions(map)
+	setOptions(G.presetManual(p, map))
 end
 
 G.FarmList = {}
@@ -11293,6 +11644,10 @@ function Ext.applyTweaks(cap, applyManualOnly)
 		end
 	end
 	State.preset = found
+	if not applyManualOnly then
+		local manual = G.presetManual(found, {})
+		if next(manual) then setOptions(manual) end
+	end
 	if Hooks.changed then
 		Hooks.changed()
 	end
@@ -11639,27 +11994,6 @@ local function Button(parent, cfg)
 	return api
 end
 
-local function Section(parent, order, title, accent)
-	local f = make("Frame", {
-		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, Env.touch and 38 or 32),
-		BackgroundTransparency = 1,
-		Parent = parent,
-	})
-	make("Frame", { Position = UDim2.fromOffset(4, 10), Size = UDim2.fromOffset(4, 18), BackgroundColor3 = C.Pink, BorderSizePixel = 0, Parent = f }, { corner("full") })
-	text({
-		Text = title,
-		Font = F.Bold,
-		TextSize = 12,
-		TextColor3 = C.Pink,
-		Position = UDim2.fromOffset(18, 8),
-		Size = UDim2.new(1, -30, 0, 14),
-		Parent = f,
-	})
-	make("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 18, 1, -1), Size = UDim2.new(1, -26, 0, 1), BackgroundColor3 = C.Stroke, BackgroundTransparency = 0.42, BorderSizePixel = 0, Parent = f })
-	return f
-end
-
 function Ext.settingsGroup(parent, order, title, icon)
 	local edge = stroke(C.Stroke:Lerp(C.Apricot, 0.27), 1, 0.22)
 	Ext.settingsLight(edge)
@@ -11676,237 +12010,6 @@ function Ext.settingsGroup(parent, order, title, icon)
 	text({Text=title,Font=F.Bold,TextSize=16,Position=UDim2.fromOffset(image and 33 or 6,0),
 		Size=UDim2.new(1,-38,1,0),Parent=header})
 	return group
-end
--- Celular: devolve duas colunas lado a lado . PC: o próprio corpo.
-function Ext.touchColumns(body, order)
-	if not Env.touch then return body, body end
-	local host = make("Frame", {Name="TouchColumns", LayoutOrder=order, Size=UDim2.new(1,0,0,0), AutomaticSize=Enum.AutomaticSize.Y,
-		BackgroundTransparency=1, Parent=body}, {list(Enum.FillDirection.Horizontal, 10)})
-	local columns = {}
-	for i = 1, 2 do
-		columns[i] = make("Frame", {LayoutOrder=i, Size=UDim2.new(0.5,-5,0,0), AutomaticSize=Enum.AutomaticSize.Y,
-			BackgroundTransparency=1, Parent=host}, {list(Enum.FillDirection.Vertical, 8)})
-	end
-	return columns[1], columns[2]
-end
-function Ext.settingsRow(parent, order, cfg)
-	local frame=make("Frame",{LayoutOrder=order,Size=UDim2.new(1,0,0,cfg.height or (Env.touch and 60 or 56)),
-		BackgroundTransparency=1,Parent=parent})
-	if parent:GetAttribute("HasRows") then
-		Ext.settingsRule(frame)
-	end
-	parent:SetAttribute("HasRows",true)
-	local right=cfg.rightWidth or 82
-	local title=text({Text=cfg.title,Font=F.Semi,TextSize=15,Position=UDim2.fromOffset(10,5),
-		Size=UDim2.new(1,-right-20,0,21),Parent=frame})
-	local desc=text({Text=cfg.desc or "",TextSize=12,TextColor3=C.Sub,TextWrapped=true,
-		Position=UDim2.fromOffset(10,26),Size=UDim2.new(1,-right-20,1,-30),Parent=frame})
-	Ext.fitCaption(title, 12)
-	Ext.fitCaption(desc, 11)
-	local hit=make("TextButton",{Text="",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,AutoButtonColor=false,Parent=frame})
-	return {frame=frame,title=title,desc=desc,hit=hit,SetOn=function(on) title.Font=on and F.Bold or F.Semi end}
-end
-function Ext.performanceReadable(frame,alpha)
-	frame:SetAttribute("PerformanceReadable",true)
-	frame.BackgroundTransparency=Prefs.theme=="glass" and (alpha or 0.10) or 0
-	return frame
-end
-function Ext.performanceGroup(parent,order,title,iconName)
-	local group=make("Frame",{LayoutOrder=order,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundColor3=C.Surface,BorderSizePixel=0,Parent=parent},{corner(15),stroke(C.Stroke,1,0.08),pad(6,5,6,5),list(Enum.FillDirection.Vertical,3)})
-	Ext.performanceReadable(group,0.12)
-	local h=make("TextButton",{LayoutOrder=0,Text="",AutoButtonColor=false,Size=UDim2.new(1,0,0,42),BackgroundTransparency=1,Parent=group})
-	local tile=make("Frame",{Position=UDim2.fromOffset(3,8),Size=UDim2.fromOffset(26,26),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=h},{corner(9)})
-	Ext.icon(tile,iconName,20,C.Peach)
-	text({Text=title,Font=F.Bold,TextSize=14,TextWrapped=true,Position=UDim2.fromOffset(35,0),Size=UDim2.new(1,-54,1,0),Parent=h})
-	local arrow=text({Text="−",Font=F.Bold,TextSize=16,TextColor3=C.Dim,Position=UDim2.new(1,-15,0,0),Size=UDim2.fromOffset(15,44),Parent=h})
-	local content=make("Frame",{LayoutOrder=1,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,Parent=group},{list(Enum.FillDirection.Vertical,2)})
-	content:SetAttribute("PerformanceGroup",true)
-	h.Activated:Connect(function() content.Visible=not content.Visible; arrow.Text=content.Visible and "−" or "+" end)
-	return group,content
-end
-function Ext.performanceCategoryIcon(cat)
-	local icons={ ["TROCA AUTOMÁTICA"]="adaptive",["ESTABILIDADE"]="shield",["PERFIS DE REDE"]="layers",["FFLAGS DE REDE"]="flask",["ILUMINAÇÃO"]="sun",["EFEITOS"]="sparkle",["ÁGUA E TERRENO"]="waves",["OBJETOS"]="cube",["CÉU E AMBIENTE"]="cloud",["TEXTURAS E MATERIAIS"]="layers",["INTERFACES 3D"]="window",["DISTÂNCIA"]="distance",["DISTÂNCIA · DESEMPENHO LOCAL"]="distance",["SISTEMA"]="cpu",["AVANÇADO · EXECUTOR"]="bolt",["ALIVIAR O APARELHO"]="phone" }
-	return "perf_"..(icons[cat] or "flask")
-end
-function Ext.performanceRow(parent,order,cfg)
-	local row=make("Frame",{LayoutOrder=order,Size=UDim2.new(1,0,0,100),BackgroundColor3=C.Surface2,BackgroundTransparency=0.35,BorderSizePixel=0,Parent=parent},{corner(9)})
-	Ext.performanceReadable(row,0.08)
-	local hit=make("TextButton",{Text="",AutoButtonColor=false,BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Parent=row})
-	local title=text({Text=cfg.title,Font=F.Bold,TextSize=12,TextWrapped=true,TextYAlignment=Enum.TextYAlignment.Top,Position=UDim2.fromOffset(7,7),Size=UDim2.new(1,-70,0,32),Parent=row})
-	local desc=text({Text=cfg.desc or "",TextSize=10,TextColor3=C.Sub,TextWrapped=true,TextYAlignment=Enum.TextYAlignment.Top,Size=UDim2.new(1,-14,0,27),Parent=row})
-	local status=text({Text="Desligado",Font=F.Semi,TextSize=10,TextColor3=C.Dim,TextWrapped=true,Size=UDim2.new(1,-14,0,18),Parent=row})
-	local warning
-	if cfg.restartWarning then warning=text({Text=cfg.restartWarning,Font=F.Semi,TextSize=10,TextColor3=C.Warn,TextWrapped=true,Size=UDim2.new(1,-14,0,34),Parent=row}) end
-	local api={frame=row,hit=hit,title=title,desc=desc,accent=cfg.accent}
-	local service=game:GetService("TextService")
-	local lastWidth, statusY
-	local function height(label, width, minimum)
-		local ok, bounds = pcall(service.GetTextSize, service, label.Text, label.TextSize, label.Font,
-			Vector2.new(math.max(20, width), 1000))
-		return math.max(minimum, ok and math.ceil(bounds.Y) + 2 or minimum)
-	end
-	local function layout(statusChanged)
-		local scale = G.FitScale and G.FitScale.Scale or 1
-		local w = math.max(80, row.AbsoluteSize.X / math.max(scale, 0.01))
-		if not lastWidth or math.abs(w - lastWidth) >= 1 then
-			lastWidth = w
-			local th = height(title, w-70, Env.touch and 34 or 30)
-			title.Size = UDim2.new(1,-70,0,th)
-			local y = 7 + th + 3
-			local dh = height(desc, w-14, 12)
-			desc.Position, desc.Size = UDim2.fromOffset(7,y), UDim2.new(1,-14,0,dh)
-			y += dh + 3
-			if warning then
-				local wh = height(warning, w-14, 14)
-				warning.Position, warning.Size = UDim2.fromOffset(7,y), UDim2.new(1,-14,0,wh)
-				y += wh + 3
-			end
-			statusY = y
-			status.Position = UDim2.fromOffset(7,y)
-		elseif not statusChanged then
-			return
-		end
-		local sh = height(status, lastWidth-14, 13)
-		status.Size = UDim2.new(1,-14,0,sh)
-		local total = statusY + sh + 6 + (cfg.stepper and (Env.touch and 43 or 39) or 0)
-		row:SetAttribute("PerformanceNaturalHeight",total)
-		if row.Size.Y.Offset < total then row.Size = UDim2.new(row.Size.X.Scale,row.Size.X.Offset,0,total) end
-	end
-	layout(true)
-	row:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() layout(false) end)
-	function api.SetOn(v) row.BackgroundColor3=v and C.Surface2:Lerp(cfg.accent,0.12) or C.Surface2 end
-	function api.SetStatus(t, color)
-		if status.Text ~= t then status.Text = t; layout(true) end
-		status.TextColor3 = color
-	end
-	return api
-end
-
--- Quantos cartões vão em cada linha; em 3 colunas, sobra de 1 vira 2+2 para não esticar um cartão sozinho.
-function Ext.performanceRowCounts(total,cols)
-	local counts={}
-	while total>0 do
-		local n=math.min(cols,total)
-		if cols==3 and total==4 then n=2 end
-		counts[#counts+1]=n;total-=n
-	end
-	return counts
-end
-function Ext.performanceRowPlan(items,gap,cols)
-	local plan,y,i={},0,1
-	for _,n in ipairs(Ext.performanceRowCounts(#items,cols)) do
-		local h=0
-		for k=i,i+n-1 do h=math.max(h,items[k].height) end
-		for k=0,n-1 do plan[#plan+1]={item=items[i+k],column=k,count=n,y=y,height=h} end
-		y+=h+gap;i+=n
-	end
-	return plan,math.max(0,y-gap)
-end
-function Ext.performanceFlow(parent)
-	local old=parent:FindFirstChildOfClass("UIListLayout")
-	if old then old:Destroy() end
-	parent.AutomaticSize=Enum.AutomaticSize.None
-	local rows, lastSlot, queued, painting = {}, 0, false, false
-	local function layout()
-		if Destroyed or not parent.Parent or painting then return end
-		painting=true
-		local items={}
-		for slot = 1, lastSlot do
-			local row = rows[slot]
-			if row and row.Visible then items[#items+1] = {row=row} end
-		end
-
-		local cols=Env.touch and parent.AbsoluteSize.X>=430 and 3 or 2
-		local shares={}
-		for _,n in ipairs(Ext.performanceRowCounts(#items,cols)) do for _=1,n do shares[#shares+1]=n end end
-		for i,item in ipairs(items) do
-			local n=shares[i]
-			local row=item.row
-			local size=UDim2.new(1/n,-8*(n-1)/n,0,row.Size.Y.Offset)
-			if row.Size~=size then row.Size=size end
-			item.height=row:GetAttribute("PerformanceNaturalHeight") or row.Size.Y.Offset
-		end
-		local plan,h=Ext.performanceRowPlan(items,6,cols)
-		for _,slot in ipairs(plan) do
-			local row=slot.item.row
-			local pos=UDim2.new(slot.column/slot.count,8*slot.column/slot.count,0,slot.y)
-			if row.Position~=pos then row.Position=pos end
-			local size=UDim2.new(row.Size.X.Scale,row.Size.X.Offset,0,slot.height)
-			if row.Size~=size then row.Size=size end
-		end
-		local size=UDim2.new(1,0,0,h)
-		if parent.Size~=size then parent.Size=size end
-		painting=false
-	end
-	local function request()
-		if queued or Destroyed then return end
-		queued=true;G.defer(function() queued=false;layout() end)
-	end
-	parent:GetPropertyChangedSignal("AbsoluteSize"):Connect(request)
-	local api={}
-	function api.add(row, slot)
-		slot = slot or lastSlot + 1
-		rows[slot] = row
-		lastSlot = math.max(lastSlot, slot)
-		row:GetPropertyChangedSignal("Size"):Connect(request)
-		row:GetPropertyChangedSignal("Visible"):Connect(request)
-		row:GetAttributeChangedSignal("PerformanceNaturalHeight"):Connect(request)
-		request()
-	end
-	api.layout=layout
-	return api
-end
-function Ext.performanceNav(parent,order,items,accent,changed)
-	local root=make("Frame",{LayoutOrder=order,Size=UDim2.new(1,0,0,0),BackgroundTransparency=1,Parent=parent})
-	local buttons,selected={},items[1][1]
-	local labels,images={},{}
-	local columns=3
-	local icons={lighting="perf_sun",effects="perf_sparkle",objects="perf_layers",system="perf_cpu",forced="perf_bolt",experimental="perf_flask",connection="perf_wifi",distance="perf_distance"}
-	local api={}
-	local function paint()
-		local shown={}
-		for _,item in ipairs(items) do
-			local b=buttons[item[1]]
-			local visible=not item[3] or Ext.experimentalEnabled==true
-			b.inst.Visible=visible
-			if visible then shown[#shown+1]=item end
-		end
-		local found=false
-		for _,item in ipairs(shown) do if item[1]==selected then found=true end end
-		if not found then selected=shown[1][1] end
-		columns=Env.touch and root.AbsoluteSize.X>=430 and 6 or 3
-		local cols=math.min(columns,#shown)
-		root.Size=UDim2.new(1,0,0,math.ceil(#shown/cols)*42-6)
-		for i,item in ipairs(shown) do
-			local b=buttons[item[1]];local col=(i-1)%cols;local row=math.floor((i-1)/cols)
-			local n=math.min(cols,#shown-row*cols)
-			b.inst.Size=UDim2.new(1/n,-(n-1)*6/n,0,36)
-			b.inst.Position=UDim2.new(col/n,col*6/n,0,row*42)
-			b.SetStyle(selected==item[1] and "filled" or "ghost","")
-			labels[item[1]].TextColor3=selected==item[1] and C.Ink or C.Text
-			if images[item[1]] then images[item[1]].ImageColor3=selected==item[1] and C.Ink or accent end
-		end
-		changed(selected)
-	end
-	for _,item in ipairs(items) do
-		local key=item[1]
-		local b=Button(root,{text="",style="ghost",accent=accent,size=UDim2.fromOffset(100,36),textSize=12,radius=10})
-		Ext.performanceReadable(b.inst,0.1)
-		local tile=make("Frame",{Position=UDim2.fromOffset(6,8),Size=UDim2.fromOffset(20,20),BackgroundTransparency=1,Parent=b.inst})
-		local icon=Ext.icon(tile,icons[key],18,accent)
-		images[key]=icon
-		labels[key]=text({Text=item[2],Font=F.Bold,TextSize=11,TextWrapped=true,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(icon and 27 or 5,0),Size=UDim2.new(1,icon and -32 or -10,1,0),Parent=b.inst})
-		buttons[key]=b
-		b.Activated:Connect(function() selected=key;paint() end)
-	end
-	if Env.touch then
-		root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-			if root.AbsoluteSize.X>0 and columns~=(root.AbsoluteSize.X>=430 and 6 or 3) then paint() end
-		end)
-	end
-	function api.refresh() paint() end
-	function api.select(key) if buttons[key] then selected=key;paint() end end
-	return api
 end
 function Ext.performanceNetworkState(samples,fps,loss)
 	local ping=samples[#samples]
@@ -11925,21 +12028,6 @@ function Ext.performanceNetworkState(samples,fps,loss)
 	return "Estável",lag,(networkLag or localLag) and "warn" or "good",localLag
 end
 
-function Ext.performanceMetricTiles(parent, labels, top, cols, height)
-	local values={}
-	for i,label in ipairs(labels) do
-		local col=(i-1)%cols
-		local row=math.floor((i-1)/cols)
-		local tile=make("Frame",{Position=UDim2.new(col/cols,12+col*(6-(24+(cols-1)*6)/cols),0,top+row*(height+6)),Size=UDim2.new(1/cols,-(24+(cols-1)*6)/cols,0,height),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=parent},{corner(10)})
-		Ext.performanceReadable(tile)
-		local heading=text({Text=label,TextSize=11,TextScaled=true,TextColor3=C.Sub,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(4,4),Size=UDim2.new(1,-8,0,18),Parent=tile})
-		make("UITextSizeConstraint",{MinTextSize=8,MaxTextSize=Env.touch and 14 or 11,Parent=heading})
-		values[i]=text({Text="—",Font=F.Bold,TextScaled=true,TextSize=19,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(4,23),Size=UDim2.new(1,-8,0,height-27),Parent=tile})
-		make("UITextSizeConstraint",{MinTextSize=9,MaxTextSize=19,Parent=values[i]})
-	end
-	return values
-end
-
 function Ext.performanceRecentSample(state, stamp, value, now, window, gap)
 	if type(stamp)~="number" or type(value)~="number" or value~=value or value<=0 or value==math.huge or now-stamp>gap then
 		state.items={};state.stamp=nil;return nil,nil,0
@@ -11955,201 +12043,6 @@ function Ext.performanceRecentSample(state, stamp, value, now, window, gap)
 	if n==0 then return nil,nil,0 end
 	return sum/n,minimum,n
 end
-local function Row(parent, order, cfg)
-	if parent:GetAttribute("PerformanceGroup") then return Ext.performanceRow(parent,order,cfg) end
-	if parent:GetAttribute("SettingsGroup") then return Ext.settingsRow(parent,order,cfg) end
-	local accent = cfg.accent
-	local hasStatus = cfg.status == true
-	local h = cfg.restartWarning and (Env.touch and 158 or 144) or (Env.touch and (cfg.tall and 124 or (hasStatus and 90 or 74)) or (cfg.tall and 108 or (hasStatus and 78 or 64)))
-	local row = make("Frame", {
-		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, h),
-		BackgroundColor3 = C.Surface,
-		BorderSizePixel = 0,
-		Parent = parent,
-	}, { corner(16) })
-	local st = stroke(C.Stroke, 1, 0.08)
-	st.Parent = row
-	local scale = make("UIScale", { Parent = row })
-	local hit = make("TextButton", {
-		Text = "",
-		AutoButtonColor = false,
-		BackgroundTransparency = 1,
-		Size = UDim2.fromScale(1, 1),
-		Parent = row,
-	})
-	local bar = make("Frame", {
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 0, 0.5, 0),
-		Size = UDim2.new(0, 3, 0, h - 32),
-		BackgroundColor3 = accent,
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		Parent = row,
-	}, { corner("full") })
-	local right = cfg.rightWidth or 80
-	local y0 = Env.touch and (hasStatus and 16 or 15) or (hasStatus and 14 or 13)
-	local title = text({
-		Text = cfg.title,
-		Font = F.Bold,
-		TextSize = 15,
-		Position = UDim2.fromOffset(20, y0),
-		Size = UDim2.new(1, -(20 + right), 0, 18),
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		Parent = row,
-	})
-	local wideDesc = Env.touch and cfg.tall and not cfg.restartWarning
-	local tallExtra = cfg.restartWarning and (Env.touch and 65 or 62) or (cfg.tall and (Env.touch and 19 or 16) or 0)
-	local statusY = y0 + (Env.touch and 44 or 40) + tallExtra
-	local desc = text({
-		Text = cfg.desc or "",
-		TextSize = 12,
-		TextColor3 = C.Dim,
-		Position = UDim2.fromOffset(20, y0 + (Env.touch and 22 or 20)),
-		Size = UDim2.new(1, -(20 + (cfg.tall and not wideDesc and 176 or right)), 0, cfg.restartWarning and (Env.touch and 46 or 42) or (Env.touch and (cfg.tall and 31 or 19) or (cfg.tall and 32 or 16))),
-		TextWrapped = cfg.tall == true or cfg.restartWarning ~= nil,
-		TextYAlignment = Enum.TextYAlignment.Top,
-		TextTruncate = (cfg.tall or cfg.restartWarning) and Enum.TextTruncate.None or Enum.TextTruncate.AtEnd,
-		Parent = row,
-	})
-	if desc.TextWrapped or Env.touch then Ext.fitCaption(desc, 11) end
-	if cfg.restartWarning then
-		Ext.fitCaption(text({Text=cfg.restartWarning,Font=F.Semi,TextSize=11,TextColor3=C.Warn,TextWrapped=true,
-			TextYAlignment=Enum.TextYAlignment.Top,Position=UDim2.fromOffset(20,y0+(Env.touch and 70 or 64)),
-			Size=UDim2.new(1,-(20+right),0,32),Parent=row}),10)
-	end
-	local api = { frame = row, hit = hit, title = title, desc = desc, accent = accent }
-	if hasStatus then
-		local dot = make("Frame", {
-			Position = UDim2.fromOffset(18, statusY + 5),
-			Size = UDim2.fromOffset(6, 6),
-			BackgroundColor3 = C.Dim,
-			BorderSizePixel = 0,
-			Parent = row,
-		}, { corner("full") })
-		local sl = text({
-			Text = "Desligado",
-			Font = F.Bold,
-			TextSize = 11,
-			TextColor3 = C.Dim,
-			Position = UDim2.fromOffset(30, statusY),
-			Size = UDim2.new(1, -(30 + (cfg.statusRight or right)), 0, 16),
-			TextTruncate = Enum.TextTruncate.AtEnd,
-			Parent = row,
-		})
-		local lastColor = C.Dim
-		function api.SetStatus(t, color)
-			if sl.Text ~= t then
-				sl.Text = t
-			end
-			if lastColor ~= color then
-				lastColor = color
-				tween(sl, 0.25, { TextColor3 = color })
-				tween(dot, 0.25, { BackgroundColor3 = color })
-			end
-		end
-	end
-	local on = false
-	local function baseColor()
-		return on and C.Surface:Lerp(accent, 0.07) or C.Surface
-	end
-	function api.SetOn(v)
-		on = v
-		tween(row, 0.3, { BackgroundColor3 = baseColor() })
-		tween(st, 0.3, { Color = v and C.Stroke:Lerp(accent, 0.5) or C.Stroke })
-		tween(bar, 0.3, { BackgroundTransparency = v and 0 or 1 })
-	end
-	hit.MouseEnter:Connect(function()
-		tween(row, 0.15, { BackgroundColor3 = baseColor():Lerp(C.Surface2, 0.5) })
-	end)
-	hit.MouseLeave:Connect(function()
-		tween(row, 0.2, { BackgroundColor3 = baseColor() })
-		tween(scale, 0.2, { Scale = 1 })
-	end)
-	if cfg.pressable ~= false then
-		hit.InputBegan:Connect(function(i)
-			if isPress(i) then
-				tween(scale, 0.12, { Scale = 0.985 }, EASE.Quad)
-			end
-		end)
-		hit.InputEnded:Connect(function(i)
-			if isPress(i) then
-				tween(scale, 0.35, { Scale = 1 }, EASE.Back)
-			end
-		end)
-	end
-	return api
-end
-
-local function SwitchRow(parent, order, cfg)
-	cfg.rightWidth = cfg.rightWidth or 80
-	if cfg.stepper then
-		cfg.tall = true
-		cfg.statusRight = 176
-	end
-	local r = Row(parent, order, cfg)
-	local perf=parent:GetAttribute("PerformanceGroup")==true
-	local sw = Switch(r.frame, cfg.accent, cfg.initial == true)
-	if perf then sw.frame.AnchorPoint=Vector2.new(1,0);sw.frame.Position=UDim2.new(1,-6,0,8) end
-	r.switch = sw
-	if cfg.initial then
-		r.SetOn(true)
-	end
-	if cfg.locked then
-		sw.SetLocked(true)
-		r.title.TextColor3 = C.Sub
-	end
-	sw.onChange = function(v)
-		r.SetOn(v)
-		if cfg.onToggle then
-			cfg.onToggle(v)
-		end
-	end
-	r.hit.Activated:Connect(function()
-		if cfg.locked then
-			if cfg.onLocked then
-				cfg.onLocked()
-			end
-			return
-		end
-		sw.Toggle()
-	end)
-	if cfg.stepper then
-
-		sw.frame.AnchorPoint = Vector2.new(1, 0)
-		sw.frame.Position = perf and UDim2.new(1,-6,0,8) or UDim2.new(1, -16, 0, 16)
-		make("Frame", {
-			AnchorPoint = Vector2.new(1, 1),
-			Position = UDim2.new(1, -6, 1, -4),
-			Size = perf and UDim2.new(1,-10,0,Env.touch and 38 or 34) or UDim2.fromOffset(164,52),
-			BackgroundTransparency = 1,
-			Active = true,
-			Parent = r.frame,
-		})
-		r.stepper = Stepper(r.frame, cfg.stepper, cfg.accent, 16)
-		r.stepper.frame.AnchorPoint = Vector2.new(1, 1)
-		r.stepper.frame.Position = perf and UDim2.new(1,-5,1,-5) or UDim2.new(1, -16, 1, -14)
-		if perf then r.stepper.frame.Size=UDim2.new(1,-10,0,Env.touch and 38 or 34) end
-		if cfg.locked and r.stepper.SetLocked then r.stepper.SetLocked(true) end
-	end
-	function r.Set(v)
-		if sw.value ~= v then
-			sw.Set(v, true)
-			r.SetOn(v)
-		end
-	end
-	function r.SetLocked(locked)
-		locked = locked == true
-		if r.appliedLock == locked then return end
-		r.appliedLock = locked
-		cfg.locked = locked
-		sw.SetLocked(cfg.locked)
-		if r.stepper and r.stepper.SetLocked then r.stepper.SetLocked(cfg.locked) end
-		r.title.TextColor3 = cfg.locked and C.Sub or C.Text
-	end
-	return r
-end
-
 local function Pill(parent, txt, color, rightOffset, width)
 	local p = make("Frame", {
 		AnchorPoint = Vector2.new(1, 0.5),
@@ -12611,6 +12504,7 @@ local function buildPageHeader(page, tab, group, hasFooterSubbar)
 	elseif hasFooterSubbar then
 		bodyY=G.settingsBarY+G.settingsBarH+8
 	end
+	if group.wide and not grouped then bodyY=G.SUBBAR_TOP end
 	local motif,motifScale,showMotif=Ext.buildMotif(page,tab)
 	if group.wide then motif.Visible=false end
 
@@ -12687,7 +12581,7 @@ for gi, grp in ipairs(GROUPS) do
 		end
 	end
 	if not G.groupSub[gi] then G.groupSub[gi] = G.TI[grp.subs[1]] end
-	grp.wide = pos > 1 -- a barra de subabas ocupa a largura toda
+	grp.wide = pos > 1 or grp.id == "protect" -- a barra de subabas ocupa a largura toda; a Proteção não tem barra nem título
 end
 G.TabHolder.CanvasSize = UDim2.fromOffset(0, #GROUPS * (G.TAB_H + G.TAB_GAP) - G.TAB_GAP)
 
@@ -14038,6 +13932,8 @@ Ext.run(function()
 		end
 		-- No Início o cartão do perfil também arrasta a janela.
 		if tab.id == "home" then addHandle(page, 0, G.SUBBAR_TOP+G.NAV_H, Env.touch and 110 or 200) end
+		-- Na Proteção, o escudo e o título.
+		if tab.id == "protect" then addHandle(page, 0, G.SUBBAR_TOP, Env.touch and 68 or 100) end
 		if tab.id ~= "home" and tab.id ~= "murder" then
 			local top = group.wide and G.SUBBAR_TOP+G.NAV_H or #group.subs > 1 and G.SUB_Y or G.SUBBAR_TOP
 			local bottom = body.Position.Y.Offset
@@ -14052,7 +13948,7 @@ G.uiCatalogs = {}
 function Ext.refreshUiCatalogs()
 	for _, refresh in pairs(G.uiCatalogs) do refresh() end
 end
-function Ext.virtualUiCatalog(host, pageIndex, scroll, columns, height, gap, factory, emptyHeight)
+function Ext.virtualUiCatalog(host, pageIndex, scroll, columns, height, gap, factory, emptyHeight, zoom)
 	local items, mounted, connections = {}, {}, {}
 	local queued, disposed = false, false
 	local page = G.Pages[pageIndex]
@@ -14069,7 +13965,7 @@ function Ext.virtualUiCatalog(host, pageIndex, scroll, columns, height, gap, fac
 		-- Janela recolhida: mantém os cartões prontos em vez de recriá-los ao abrir.
 		if not G.isOpen or not Gui.Enabled then return end
 		if #items == 0 or host.AbsoluteSize.X <= 0 or scroll.AbsoluteSize.Y <= 0 then clear();return end
-		local scale = math.max(.01, G.FitScale.Scale)
+		local scale = math.max(.01, G.FitScale.Scale * (zoom and zoom.scale or 1)) -- zoom: página que amplia o conteúdo
 		local top = math.max(scroll.AbsolutePosition.Y, G.Bodies[pageIndex].AbsolutePosition.Y)
 		local bottom = math.min(scroll.AbsolutePosition.Y + scroll.AbsoluteSize.Y,
 			G.Bodies[pageIndex].AbsolutePosition.Y + G.Bodies[pageIndex].AbsoluteSize.Y)
@@ -14486,46 +14382,6 @@ function G.refreshPage()
 	for _, fn in ipairs(G.Refreshers[page] or {}) do
 		G.uiCall(fn)
 	end
-end
-
-local function optionRow(parent, order, opt, accent, onToggle)
-	local cfg = {
-		title = opt.title,
-		desc = opt.desc,
-		accent = accent,
-		status = true,
-		restartWarning = opt.restartWarning,
-		initial = Active[opt.id],
-		locked = opt.locked,
-		onLocked = function()
-			toast(T("Indisponível neste executor/versão do Roblox"), C.Warn)
-		end,
-		onToggle = onToggle,
-	}
-	if opt.choices then
-		cfg.stepper = {
-			choices = opt.choices,
-			index = opt.choiceIndex,
-			fmt = opt.fmt,
-			onChange = function(v, i)
-				if G.benchmarkActive and table.find(OPTIONS,opt) then
-					if opt.stepper then opt.stepper.Set(opt.choiceIndex,true) end
-					toast("Cancele o benchmark primeiro",C.Warn);return
-				end
-				opt.choiceIndex = i
-				if opt.onChoice then
-					opt.onChoice(v)
-				end
-				if scheduleSave then
-					scheduleSave()
-				end
-			end,
-		}
-	end
-	local r = SwitchRow(parent, order, cfg)
-	opt.stepper = r.stepper
-	G.registerRow(opt.id, r)
-	return r
 end
 
 local MOVEMENT_DEFAULTS = { speed = 50, flySpeed = 60, cflySpeed = 60, airSpeed = 24, jumpPower = 50, gravity = 196.2, hipHeight = 2, spinSpeed = 180 }
@@ -17034,1230 +16890,1748 @@ do
 end
 
 Ext.GKEY = tostring(game.PlaceId)
-G.onFirstVisit("presets", function()
-	local tab, body = TABS[G.TI.presets], G.Bodies[G.TI.presets]
-	local A = tab.accent
-	local refreshMetricLabels
 
-	do
-		local GKEY = Ext.GKEY
-		local benchmarkCard
-		local function entry()
-			local e = Ext.Games[GKEY]
-			if type(e) ~= "table" then
-				e = {}
-				Ext.Games[GKEY] = e
+-- Benchmark. Liga um grupo de efeitos por vez e compara o tempo de cada quadro com o do jogo sem ajuste nenhum.
+-- A referência é medida no começo, no meio e no fim, para descontar o que o próprio jogo mudou durante o teste.
+-- As opções finais são aplicadas e medidas de verdade; só fica a que ganhou FPS além do ruído.
+Ext.run(function()
+	local B = {rows = {}, progress = 0}
+	Ext.Bench = B
+	B.GROUPS = {
+		{id = "shadows", pt = "Sombras", en = "Shadows", ids = {"shadows", "perf_light_shadow"}, cost = 2},
+		{id = "particles", pt = "Partículas e fogo", en = "Particles and fire", ids = {"particles", "fire_smoke"}, cost = 2},
+		{id = "lights", pt = "Luzes", en = "Lights", ids = {"lights", "reflections"}, cost = 4},
+		{id = "water", pt = "Água e grama", en = "Water and grass", ids = {"water_waves", "water_reflect", "grass"}, cost = 1},
+		{id = "sky", pt = "Céu e pós-efeitos", en = "Sky and post effects", ids = {"post_fx", "atmosphere", "perf_clouds", "sky"}, cost = 2},
+		{id = "quality", pt = "Qualidade gráfica", en = "Graphics quality", ids = {"quality"}, cost = 4},
+		{id = "mesh", pt = "Malhas e materiais", en = "Meshes and materials", ids = {"mesh_fidelity", "materials", "reflectance", "perf_surface_resolution"}, cost = 5},
+	}
+	-- segundos de cada etapa, com a espera para o motor assentar
+	local FIRST, BASE, GROUP, FINAL, REST = 1.8, 1.5, 1.6, 1.8, .35
+	local LIMITS = {perf_adaptive = true, perf_battery = true, perf_background_cap = true, perf_ui_economy = true}
+	local COMMON = {30, 60, 72, 75, 90, 100, 120, 144, 160, 165, 180, 240}
+	local measured, byId = {}, {}
+	for _, opt in ipairs(OPTIONS) do if opt.id ~= "fps_unlock" then measured[#measured + 1] = opt end end
+	for _, group in ipairs(B.GROUPS) do byId[group.id] = group end
+	B.byId = byId
+
+	-- Média sem os 10% mais rápidos e os 10% mais lentos: uma travada solta não decide o resultado.
+	function B.summary(times, works)
+		table.sort(times)
+		table.sort(works)
+		local n, sum, tail = #times, 0, 0
+		local skip, slow = math.floor(n * .1), math.max(1, math.ceil(n * .05))
+		for i = 1 + skip, n - skip do sum += times[i] end
+		for i = n - slow + 1, n do tail += times[i] end
+		return {ms = sum / (n - 2 * skip) * 1000, low = tail / slow * 1000, work = #works * 2 >= n and works[math.ceil(#works / 2)] * 1000 or nil}
+	end
+	-- Preso no limite de FPS: a taxa está em um valor conhecido e o aparelho sobra. Aí compara a carga, não o FPS.
+	function B.isCapped(base, cap)
+		if not base.work or base.work > base.ms * .85 then return false end
+		local fps = 1000 / base.ms
+		if cap and cap > 0 and math.abs(fps - cap) <= cap * .03 then return true end
+		for _, rate in ipairs(COMMON) do if math.abs(fps - rate) <= rate * .03 then return true end end
+		return false
+	end
+	function B.baseAt(marks, at)
+		for i = 2, #marks do
+			local a, b = marks[i - 1], marks[i]
+			if at <= b.at or i == #marks then return a.value + (b.value - a.value) * math.clamp((at - a.at) / math.max(.001, b.at - a.at), 0, 1) end
+		end
+		return marks[1].value
+	end
+	function B.noise(marks)
+		local base, jump = marks[#marks].value, 0
+		for i = 2, #marks do jump = math.max(jump, math.abs(marks[i].value - marks[i - 1].value)) end
+		return math.max(base * .03, math.min(jump * .5, base * .12))
+	end
+	-- Monta até três opções: começa pelo que mais rende e menos estraga o visual.
+	function B.plan(results, noise)
+		local heavy, total, any = {}, 0, {}
+		for _, r in ipairs(results) do
+			if r.gain >= noise * .5 then any[#any + 1] = r end
+			if r.gain >= noise then heavy[#heavy + 1] = r; total += r.gain end
+		end
+		local function names(list) local out = {}; for i, r in ipairs(list) do out[i] = r.id end; return out end
+		if #heavy == 0 then return #any > 0 and {{key = "fps", quality = 3, groups = names(any)}} or {} end
+		local function worth(a, b) return a.gain / byId[a.id].cost > b.gain / byId[b.id].cost end
+		table.sort(heavy, worth)
+		table.sort(any, worth)
+		local function count(share)
+			local sum = 0
+			for i, r in ipairs(heavy) do sum += r.gain; if sum >= total * share then return i end end
+			return #heavy
+		end
+		local few, mid = count(.4), count(.75)
+		if mid == few and #heavy > few then mid += 1 end
+		local plans = {}
+		if few < mid then plans[1] = {key = "beauty", quality = 5, groups = names({table.unpack(heavy, 1, few)})} end
+		plans[#plans + 1] = {key = "balanced", quality = 3, groups = names({table.unpack(heavy, 1, mid)})}
+		local all = names(any)
+		if #all > mid or table.find(all, "quality") then plans[#plans + 1] = {key = "fps", quality = 1, groups = all} end
+		return plans
+	end
+	-- Fica só o que ganhou da referência, e cada opção seguinte precisa render mais que a anterior.
+	function B.keep(plans, base, noise)
+		local kept = {}
+		for _, plan in ipairs(plans) do
+			local last = kept[#kept]
+			if base - plan.value >= noise and (not last or plan.value < last.value * .99) then kept[#kept + 1] = plan end
+		end
+		return kept
+	end
+
+	local function changed() if B.onChange then G.uiCall(B.onChange) end end
+	local function finite(v) return type(v) == "number" and v == v and v > 0 and v < math.huge end
+	local function readWork() return math.max(Stats.RenderCPUFrameTime, Stats.RenderGPUFrameTime) end
+	local function view()
+		local cam = Workspace.CurrentCamera
+		return cam and cam.CFrame
+	end
+	local function moved(a, b)
+		return a ~= nil and b ~= nil and ((a.Position - b.Position).Magnitude > 6 or a.LookVector:Dot(b.LookVector) < .97)
+	end
+	local function guard(run)
+		if B.run ~= run or Destroyed then error({stop = "end"}) end
+		if G.isOpen ~= run.open then error({stop = "menu"}) end
+	end
+	local function lift(run)
+		if run.cap and Fps.readCap() ~= 999 then pcall(Env.setfpscap, 999) end
+	end
+	local function sample(run, seconds)
+		while true do
+			while run.away do
+				task.wait(.2)
+				guard(run)
 			end
-			return e
-		end
-
-		local compare=make("Frame",{LayoutOrder=1,Size=UDim2.new(1,0,0,Env.touch and 178 or 224),BackgroundColor3=C.Surface,BorderSizePixel=0,Parent=body},{corner(18),stroke(C.Stroke,1,0.04)})
-		local tile=make("Frame",{Position=UDim2.fromOffset(12,10),Size=UDim2.fromOffset(34,34),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=compare},{corner(10)})
-		Ext.performanceReadable(compare)
-		Ext.icon(tile,"perf_gauge",25,A)
-		text({Text="DESEMPENHO AO VIVO",Font=F.Bold,TextSize=14,TextColor3=A,Position=UDim2.fromOffset(54,9),Size=UDim2.new(1,-66,0,21),Parent=compare})
-		local currentProfile=text({Text="Visual original",TextSize=11,TextColor3=C.Sub,Position=UDim2.fromOffset(54,30),Size=UDim2.new(1,-66,0,16),TextTruncate=Enum.TextTruncate.AtEnd,Parent=compare})
-		local restoreDefault=Button(compare,{text="Restaurar padrão",style="ghost",accent=A,size=UDim2.new(0.5,-16,0,Env.touch and 44 or 32),position=UDim2.fromOffset(12,Env.touch and 125 or 184),textSize=11,radius=9})
-		local gotoBenchmark=Button(compare,{text="Benchmark",style="tinted",accent=A,size=UDim2.new(0.5,-16,0,Env.touch and 44 or 32),position=UDim2.new(0.5,4,0,Env.touch and 125 or 184),textSize=11,radius=9})
-		gotoBenchmark.Activated:Connect(function()
-			if benchmarkCard and benchmarkCard.Parent then
-				local scale=math.max(.01,G.FitScale.Scale)
-				local delta=(benchmarkCard.AbsolutePosition.Y-body.AbsolutePosition.Y)/scale
-				body.CanvasPosition=Vector2.new(0,math.max(0,body.CanvasPosition.Y+delta-8))
-			end
-		end)
-		restoreDefault.Activated:Connect(function() if G.benchmarkActive then toast("Cancele o benchmark primeiro",C.Warn);return end;applyPreset(nil);toast("Ajustes padrão solicitados",C.Sub) end)
-		G.TabUI[G.TI.presets].restoreDefault=restoreDefault
-		local vals=Ext.performanceMetricTiles(compare,{"FPS atual","Média · 10 s","Mínimo · 10 s","Referência","Tempo por quadro","Vs. referência"},48,Env.touch and 6 or 3,51)
-		text({Text="Referência: último benchmark · comparação não controlada",TextSize=10,TextColor3=C.Dim,TextWrapped=true,Position=UDim2.fromOffset(12,Env.touch and 101 or 159),Size=UDim2.new(1,-24,0,22),Parent=compare})
-		local lastPaint=-math.huge
-		local lastProfile
-		refreshMetricLabels=function()
-			local profile=State.preset and ("Perfil: "..State.preset.name) or (countAvailableActive(OPTIONS)>0 and "Ajustes personalizados" or "Sem ajustes ativos")
-			if profile~=lastProfile then currentProfile.Text=profile;lastProfile=profile end
-			local now=os.clock()
-			if now-lastPaint<0.45 then return end
-			lastPaint=now
-			local valid=G.performanceFPSAt and now-G.performanceFPSAt<2 and type(G.fpsValue)=="number" and G.fpsValue>0
-			local fps=valid and G.fpsValue or nil
-			local avg=valid and G.visualMean or nil
-			local minimum=valid and G.visualLow or nil
-			local e=Ext.Games[GKEY];local baseline=e and type(e.fps)=="table" and tonumber(e.fps.base)
-			if not baseline or baseline<=0 or baseline~=baseline or baseline==math.huge then baseline=nil end
-			Ext.setVisualProp(vals[1], "Text", fps and string.format("%.0f",fps) or "—")
-			Ext.setVisualProp(vals[1], "TextColor3", fps and fpsColor(fps) or C.Dim)
-			Ext.setVisualProp(vals[2], "Text", avg and string.format("%.0f",avg) or "—")
-			Ext.setVisualProp(vals[3], "Text", minimum and string.format("%.0f",minimum) or "—")
-			Ext.setVisualProp(vals[4], "Text", baseline and string.format("%.0f FPS",baseline) or "—")
-			Ext.setVisualProp(vals[5], "Text", fps and string.format("%.1f ms",1000/fps) or "—")
-			local diff=avg and baseline and (avg/baseline-1)*100
-			Ext.setVisualProp(vals[6], "Text", diff and string.format("%+.0f%%",diff) or "—")
-			Ext.setVisualProp(vals[6], "TextColor3", diff and (diff>=0 and C.Good or C.Warn) or C.Dim)
-		end
-		G.addRefresh("presets",refreshMetricLabels);refreshMetricLabels()
-
-		local card = make("Frame", {
-			LayoutOrder = 7,
-			Size = UDim2.new(1, 0, 0, 378),
-			BackgroundColor3 = C.Surface:Lerp(A, 0.035),
-			BorderSizePixel = 0,
-			Parent = body,
-		}, { corner(18), stroke(C.Stroke, 1, 0.02) })
-		benchmarkCard=card
-		Ext.performanceReadable(card)
-		local mark = make("Frame", {
-			Position = UDim2.fromOffset(17, 12), Size = UDim2.fromOffset(26, 26),
-			BackgroundColor3 = C.Surface2, BorderSizePixel = 0, Parent = card,
-		}, { corner(9) })
-		Ext.icon(mark, "pulse", 18, A)
-		text({ Text = "BENCHMARK · PERFIL POR JOGO", Font = F.Bold, TextSize = 11, TextColor3 = A,
-			Position = UDim2.fromOffset(52, Env.touch and 10 or 12), Size = UDim2.new(1, -70, 0, Env.touch and 17 or 14), Parent = card })
-		local gameLabel = text({ Text = "…", Font = F.Heavy, TextSize = 15,
-			Position = UDim2.fromOffset(52, 29), Size = UDim2.new(1, -70, 0, 19),
-			TextTruncate = Enum.TextTruncate.AtEnd, Parent = card })
-		text({ Text = "O benchmark avalia o que pesa neste jogo e cria perfis de otimização.",
-			TextSize = 10, TextColor3 = C.Sub, Position = UDim2.fromOffset(52, 49),
-			Size = UDim2.new(1, -70, 0, Env.touch and 16 or 13), TextTruncate = Enum.TextTruncate.AtEnd, Parent = card })
-
-		local profileRow = make("Frame", {
-			Position = UDim2.fromOffset(17, 178), Size = UDim2.new(1, -34, 0, 55),
-			BackgroundTransparency = 1, Parent = card,
-		}, { list(Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center) })
-		local profileButtons = {}
-		local profileSpecs = {
-			{ key = "competitive", title = "Competitivo", icon = "pulse", color = C.Peach, fpsKey = "comp" },
-			{ key = "performance", title = "Desempenho", icon = "sparkle", color = C.Salmon, fpsKey = "perf" },
-		}
-		for i, spec in ipairs(profileSpecs) do
-			local button = make("TextButton", {
-				LayoutOrder = i, Text = "", AutoButtonColor = false,
-				Size = UDim2.new(0.5, -4, 1, 0),
-				BackgroundColor3 = C.Surface2, BorderSizePixel = 0, Parent = profileRow,
-			}, { corner(11), stroke(C.Stroke, 1, 0.06) })
-			local iconTile = make("Frame", {
-				Position = UDim2.fromOffset(9, 9), Size = UDim2.fromOffset(27, 27),
-				BackgroundTransparency = 1, BorderSizePixel = 0, Parent = button,
-			})
-			Ext.icon(iconTile, spec.icon, 23, spec.color)
-			text({ Text = spec.title, Font = F.Bold, TextSize = 12, TextColor3 = C.Text,
-				Position = UDim2.fromOffset(40, Env.touch and 7 or 9), Size = UDim2.new(1, -48, 0, Env.touch and 18 or 13),
-				TextTruncate = Enum.TextTruncate.AtEnd, Parent = button })
-			local detail = text({ Text = "Aguardando benchmark", Font = F.Semi, TextSize = 11,
-				TextColor3 = C.Dim, Position = UDim2.fromOffset(40, 26),
-				Size = UDim2.new(1, -48, 0, Env.touch and 16 or 13), TextTruncate = Enum.TextTruncate.AtEnd, Parent = button })
-			profileButtons[spec.key] = { button = button, detail = detail, spec = spec }
-			button.Activated:Connect(function()
-				if G.benchmarkActive then toast("Cancele o benchmark primeiro",C.Warn);return end
-				local e = Ext.Games[GKEY]
-				if not e or type(e[spec.key]) ~= "table" then
-					toast(e and e.fps and e.fps[spec.fpsKey] and "Sem ganho confirmado neste perfil" or "Rode o benchmark primeiro", C.Warn)
-					return
-				end
-				local chosen=e[spec.key]
-				local measured={}
-				for _,opt in ipairs(OPTIONS) do
-					if opt.id~="fps_unlock" then measured[#measured+1]=opt end
-				end
-				State.preset=nil
-				Ext.applyList(measured,chosen)
-				burst(button, UDim2.new(0.5, 0, 0.5, 0), 6, 48)
-				toast(T("Preset") .. " " .. T(spec.title) .. " " .. T("aplicado"), spec.color)
-			end)
-		end
-
-		local actionWidth = UDim2.new(0.5,-21,0,35)
-		local benchBtn = Button(card, {
-			text = "Iniciar benchmark",
-			style = "filled", accent = A, size = actionWidth,
-			anchor = Vector2.new(0, 0), position = UDim2.fromOffset(17,112),
-		})
-		local saveBtn = Button(card, {
-			text = "Salvar ajustes atuais",
-			style = "tinted", accent = A, size = actionWidth,
-			anchor = Vector2.new(1, 0), position = UDim2.new(1, -17, 0, 112),
-		})
-
-		local prog = make("Frame", {
-			Position = UDim2.fromOffset(17, 72), Size = UDim2.new(1, -34, 0, 205),
-			BackgroundTransparency = 1, Visible = false, Parent = card,
-		})
-		local progText = text({ Text = "", Font = F.Bold, TextSize = 11, TextColor3 = C.Text,
-			Size = UDim2.new(1, -108, 0, 42), TextWrapped=true, TextYAlignment=Enum.TextYAlignment.Top, Parent = prog })
-		local progTrack = make("Frame", {
-			Position = UDim2.fromOffset(0, 66), Size = UDim2.new(1, -108, 0, 9),
-			BackgroundColor3 = C.Surface2, BorderSizePixel = 0, Parent = prog,
-		}, { corner("full") })
-		local progFill = make("Frame", {
-			Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.White,
-			BorderSizePixel = 0, Parent = progTrack,
-		}, { corner("full"), make("UIGradient", { Color = G.BRAND }) })
-		local cancelBtn = Button(prog, {
-			text = "Cancelar", style = "ghost", size = UDim2.fromOffset(94, 31),
-			anchor = Vector2.new(1, 0.5), position = UDim2.new(1, 0, 0.5, 0),
-		})
-
-		text({ Text = "PREFERÊNCIA DE PRESET PARA ESTE JOGO", Font = F.Bold, TextSize = 9, TextColor3 = C.Sub,
-			Position = UDim2.fromOffset(17, 315), Size = UDim2.new(1, -34, 0, 13), Parent = card })
-		local AUTO = { false, "competitive", "performance", "custom" }
-		local autoSeg
-		autoSeg = Segmented(card, {
-			items = { "Nada", "Competitivo", "Desempenho", "Meu preset" },
-			accent = A, size = UDim2.new(1, -34, 0, 31),
-			position = UDim2.fromOffset(17, 335),
-			onChange = function(i)
-				local e = entry()
-				local key = AUTO[i]
-				if key and type(e[key]) ~= "table" then
-					toast(key == "custom" and "Salve um preset para este jogo primeiro" or "Rode o benchmark primeiro", C.Warn)
-					autoSeg.Set(1, true)
-					e.auto = nil
-					return
-				end
-				e.auto = key or nil
-				if key then toast("Preferência salva; aplique o preset manualmente", A) end
-				scheduleSave()
-			end,
-		})
-
-		local resultsHeader=text({Text="RESULTADOS · toque para aplicar",Font=F.Bold,TextSize=11,TextColor3=A,Position=UDim2.fromOffset(17,154),Size=UDim2.new(1,-34,0,19),Parent=card})
-		local applySaved=Button(card,{text="Aplicar meus ajustes salvos",style="ghost",accent=A,size=UDim2.new(1,-34,0,34),position=UDim2.fromOffset(17,241)})
-		applySaved.Activated:Connect(function()
-			if G.benchmarkActive then toast("Cancele o benchmark primeiro",C.Warn);return end
-			local e=Ext.Games[GKEY]
-			if not e or type(e.custom)~="table" then toast("Salve seus ajustes primeiro",C.Warn);return end
-			Ext.applyTweaks(e.custom);toast("Ajustes salvos solicitados",A)
-		end)
-		local resultSummary=text({Text="Nenhum benchmark medido",TextSize=11,TextColor3=C.Sub,TextWrapped=true,Position=UDim2.fromOffset(17,282),Size=UDim2.new(1,-34,0,27),Parent=card})
-		local function paint()
-			local e = Ext.Games[GKEY]
-			local fps = e and type(e.fps) == "table" and e.fps or {}
-			local base=tonumber(fps.base)
-			local best=math.max(
-				e and e.competitive and not fps.compKept and tonumber(fps.comp) or 0,
-				e and e.performance and not fps.perfKept and tonumber(fps.perf) or 0
-			)
-			if base and base>0 and best>0 then resultSummary.Text=string.format("%.0f → %.0f FPS · %+.1f%% medidos",base,best,100*(best/base-1));resultSummary.TextColor3=best>=base and C.Good or C.Warn elseif base and base>0 then resultSummary.Text="Sem ganho confirmado nos perfis";resultSummary.TextColor3=C.Warn else resultSummary.Text="Nenhum benchmark medido";resultSummary.TextColor3=C.Sub end
-			for _, profile in pairs(profileButtons) do
-				local cfg = e and e[profile.spec.key]
-				local measured = tonumber(fps[profile.spec.fpsKey])
-				if type(cfg)=="table" and fps[profile.spec.fpsKey.."Kept"] then
-					profile.detail.Text=measured and string.format("Anterior · %d FPS",math.floor(measured+0.5)) or "Perfil anterior"
-					profile.detail.TextColor3=C.Sub
-				elseif type(cfg) == "table" and measured then
-					local count = type(cfg.on) == "table" and #cfg.on or 0
-					profile.detail.Text = string.format("%d FPS · %d efeitos", math.floor(measured + 0.5), count)
-					profile.detail.TextColor3 = profile.spec.color
-				else
-					profile.detail.Text = measured and "Sem ganho" or "Aguardando benchmark"
-					profile.detail.TextColor3 = C.Dim
-				end
-			end
-			local idx = 1
-			for i2, key in ipairs(AUTO) do
-				if key and e and e.auto == key then idx = i2 end
-			end
-			autoSeg.Set(idx, true)
-			refreshMetricLabels()
-		end
-
-		saveBtn.Activated:Connect(function()
-			local e = entry()
-			e.custom = Ext.captureTweaks()
-			e.auto = "custom"
-			e.name = Ext.gameName
-			paint()
-			scheduleSave()
-			burst(card, UDim2.new(0.72, 0, 0, 126), 6, 40)
-			toast("Preset salvo para este jogo", A)
-		end)
-
-		local benchMode=1
-		local modeControl=Segmented(card,{items={"Rápido","Completo"},accent=A,size=UDim2.new(1,-34,0,31),position=UDim2.fromOffset(17,70),onChange=function(i) if not G.benchmarkActive then benchMode=i end end})
-
-		local GROUPS = {
-			{ name = "Sombras", ids = { "shadows", "part_shadows" } },
-			{ name = "Pós-processamento", ids = { "post_fx" } },
-			{ name = "Partículas e fogo", ids = { "particles", "fire_smoke" } },
-			{ name = "Luzes e atmosfera", ids = { "lights", "atmosphere", "reflections" } },
-			{ name = "Água e grama", ids = { "water_waves", "water_reflect", "grass" } },
-			{ name = "Malhas e brilho", ids = { "mesh_fidelity", "reflectance" } },
-			{name="Partículas detalhadas",ids={"perf_particle_rate","perf_particle_life","perf_beam_segments","perf_trail_life"}},
-			{name="Iluminação leve",ids={"perf_light_shadow","perf_light_range","perf_clouds"}},
-			{name="Painéis e materiais",ids={"perf_surface_resolution","perf_material_variant"}},
-			{ name = "Qualidade gráfica", ids = { "quality" }, quality = 3 },
-		}
-
-		local CLARITY = { "fog", "post_fx", "particles", "fire_smoke", "atmosphere", "reflections", "water_waves", "reverb", "sky" }
-
-		local NEVER = { materials = true, textures = true, render_dist = true, fps_unlock = true, accessories = true, anim_others = true }
-
-		local bench = { running = false }
-		local function setRunning(v)
-			bench.running = v
-			G.benchmarkActive = v
-			prog.Visible = v
-			profileRow.Visible = not v
-			benchBtn.inst.Visible = not v
-			saveBtn.inst.Visible = not v
-			modeControl.frame.Visible=not v
-			applySaved.inst.Visible=not v
-			resultsHeader.Visible=not v
-			if v then resultSummary.Text="Teste em andamento…";resultSummary.TextColor3=C.Sub end
-		end
-		local function measure(sec)
-			local frames,elapsed=0,0;local samples={};local started=os.clock()
+			lift(run)
+			local times, works, total = {}, {}, 0
+			local from, started = view(), os.clock()
 			repeat
-				local dt=RunService.RenderStepped:Wait()
-				if type(dt)=="number" and dt>0 and dt<math.huge then elapsed+=dt;frames+=1;samples[frames]=dt end
-				if Destroyed or os.clock()-started>sec+15 then error("Medição interrompida") end
-			until elapsed>=sec
-			table.sort(samples)
-			local slow=0;local n=math.max(1,math.ceil(frames*0.01))
-			for i=frames-n+1,frames do slow+=samples[i] end
-			return frames/elapsed,slow>0 and n/slow or 0
-		end
-		local function step(msg, p)
-			progText.Text = msg
-			tween(progFill, 0.4, { Size = UDim2.fromScale(p, 1) })
-		end
-		local function capOf(ids, quality)
-			local list = {}
-			local seen = {}
-			for _, id in ipairs(ids) do
-				if not seen[id] and G.ById[id] and not NEVER[id] then
-					seen[id] = true
-					list[#list + 1] = id
+				local dt = RunService.RenderStepped:Wait()
+				guard(run)
+				if finite(dt) and dt < 1 then
+					total += dt
+					times[#times + 1] = dt
+					local ok, load = pcall(readWork)
+					if ok and finite(load) then works[#works + 1] = load end
 				end
+				if os.clock() - started > seconds + 15 then error("Medição interrompida") end
+			until run.away or total >= seconds and #times >= 12
+			local still = view()
+			if not run.away then
+				if not moved(from, still) or run.retries == 0 then
+					run.view = run.view or still
+					if moved(run.view, still) then run.shaken = true end
+					return B.summary(times, works)
+				end
+				run.retries -= 1
 			end
-			return { on = list, choices = seen.quality and {quality=quality or 3} or {} }
 		end
+	end
+	local function settle(run)
+		local last, progress = os.clock(), G.visualProgress
+		while true do
+			guard(run)
+			local busy = Ext.hasVisualDrain()
+			for _, opt in ipairs(measured) do
+				if busy then break end
+				busy = G.Scanning[opt.id] ~= nil or G.visualRestores[opt.id] ~= nil
+			end
+			if not busy then return end
+			if progress ~= G.visualProgress then progress, last = G.visualProgress, os.clock()
+			elseif os.clock() - last > 15 then error("Varredura parada") end
+			task.wait(.05)
+		end
+	end
+	local function change(run, apply)
+		apply()
+		-- o que não voltou na primeira tentativa ganha outra
+		for _, opt in ipairs(measured) do
+			if not Active[opt.id] and not opt.manualOnly and next(G.Saved[opt.id]) and not G.visualRestores[opt.id] then restore(opt, opt.targets ~= nil) end
+		end
+		settle(run)
+		task.wait(REST)
+		guard(run)
+	end
+	local function usable(group)
+		local ids = {}
+		for _, id in ipairs(group.ids) do if G.ById[id] and not G.ById[id].locked then ids[#ids + 1] = id end end
+		return ids
+	end
+	-- Tempo restante: o planejado, corrigido pela velocidade que este jogo mostrou até aqui.
+	local function step(run, seconds)
+		local now = os.clock()
+		if run.stepAt then
+			run.spent += now - run.stepAt
+			run.done += run.step
+		end
+		run.stepAt, run.step = now, seconds + REST
+		run.left -= run.step
+		changed()
+	end
+	function B.remaining()
+		local run = B.run
+		if not run or not run.stepAt then return nil end
+		local pace = run.done > 0 and math.clamp(run.spent / run.done, .9, 8) or 1
+		local left = run.left * pace + math.max(0, run.step * pace - (os.clock() - run.stepAt))
+		local passed = os.clock() - run.startedAt
+		B.progress = math.clamp(math.max(B.progress, passed / math.max(.1, passed + left)), 0, .99)
+		return left
+	end
 
-		local measuredOptions = {}
-		for _, opt in ipairs(OPTIONS) do
-			if opt.id ~= "fps_unlock" then table.insert(measuredOptions, opt) end
+	local function work(run)
+		run.snapshot = Ext.captureTweaks(true)
+		run.left = FIRST + 2 * BASE + #B.GROUPS * GROUP + 3 * FINAL + (6 + #B.GROUPS) * REST
+		step(run, FIRST)
+		local off = {}
+		for _, opt in ipairs(measured) do off[opt.id] = opt.manualOnly and not LIMITS[opt.id] and Active[opt.id] == true end
+		State.preset = nil
+		change(run, function() setOptions(off) end)
+		local cap = Fps.readCap()
+		if cap and cap > 0 and Env.setfpscap then
+			run.cap = cap
+			lift(run)
+			task.wait(REST)
 		end
-		local function settleBenchmark(opts)
-			local last,progress=os.clock(),G.visualProgress
-			while not Destroyed do
-				local busy=Ext.hasVisualDrain()
-				for _,opt in ipairs(opts) do
-					if G.Scanning[opt.id] or G.visualRestores[opt.id] then busy=true;break end
-				end
-				if not busy then return end
-				local now=os.clock()
-				if progress~=G.visualProgress then
-					progress,last=G.visualProgress,now
-				elseif now-last>=15 then
-					error("Varredura sem progresso por 15 s. Benchmark cancelado.")
-				end
-				task.wait(0.1)
-			end
-			error("Benchmark encerrado")
+		local first = sample(run, FIRST)
+		local capped = B.isCapped(first, cap)
+		B.capped = capped
+		local metric = capped and "work" or "ms"
+		local marks, results = {{at = os.clock(), value = first[metric]}}, {}
+		local latest = first
+		local quality = G.originalQuality()
+		local on = {}
+		local function clear()
+			local map = {}
+			for id in pairs(on) do map[id] = false end
+			on = {}
+			return map
 		end
-		local function restoreBenchmarkOff(opts)
-			for _,opt in ipairs(opts) do
-				local id=opt.id
-				if not Active[id] and not opt.manualOnly and next(G.Saved[id]) and not G.visualRestores[id] then
-					restore(opt,opt.targets~=nil)
-				end
-			end
-			settleBenchmark(opts)
-			for _,opt in ipairs(opts) do
-				local id=opt.id
-				if not Active[id] and not opt.manualOnly and (G.Stat[id].restoreFailed or 0)>0 then
-					error("Restauração pendente: "..id)
-				end
-			end
+		local function baseline()
+			step(run, BASE)
+			change(run, function() setOptions(clear()) end)
+			latest = sample(run, BASE)
+			marks[#marks + 1] = {at = os.clock(), value = latest[metric] or marks[#marks].value}
 		end
-		local function finishBenchmark(restoreSession)
-			local worker = bench.worker
-			if not worker then return end
-			bench.worker = nil
-			G.cancel(worker)
-			if bench.cap ~= nil then
-				local ok, result = pcall(Env.setfpscap, bench.cap)
-				if not ok or result == false then warn("[Silly Hub] Falha ao restaurar o limite de FPS") end
-				bench.cap = nil
-			end
-			local snapshot=bench.snapshot;bench.snapshot=nil
-			if restoreSession and snapshot then
-				local ok,err=pcall(Ext.applyTweaks,snapshot,true)
-				if not ok then warn("[Silly Hub] Restauração do benchmark: "..tostring(err));toast("Restauração do benchmark incompleta; revise Ajustes",C.Warn) end
-			end
-			setRunning(false)
-		end
-		G.stopBenchmark = finishBenchmark
-		local function run()
-			bench.worker = coroutine.running()
-			setRunning(true)
-			bench.snapshot = Ext.captureTweaks(true)
-			local all = {}
-			for _, opt in ipairs(measuredOptions) do
-				all[opt.id] = opt.id~="perf_adaptive" and opt.manualOnly and Active[opt.id] == true or false
-			end
-			local original = Fps.readCap()
-			local lifted = false
-			if original and original>0 and Env.setfpscap and not Active.fpscap and not Active.fps_unlock and not Active.perf_battery and not Active.perf_background_cap then
-				bench.cap = original
-				local ok, result = pcall(Env.setfpscap, 999)
-				lifted = ok and result ~= false
-			end
-			State.preset = nil
-			setOptions(all)
-			if (G.Stat.perf_adaptive.restoreFailed or 0)>0 then error("Restauração adaptativa pendente") end
-			restoreBenchmarkOff(measuredOptions)
-			settleBenchmark(measuredOptions)
-			local plan=GROUPS
-			if benchMode==2 then
-				plan={}
-				for _,opt in ipairs(measuredOptions) do
-					if not opt.manualOnly and not opt.experimental and not opt.locked and not NEVER[opt.id] and not opt.custom then
-						plan[#plan+1]={name=opt.title,ids={opt.id},quality=opt.id=="quality" and 3 or nil}
-					end
-				end
-			end
-			step(T("Medindo a referência"), 0.05)
-			task.wait(1)
-			local base,baseLow = measure(3)
-			local results = {}
-			for gi, g in ipairs(plan) do
-				local localBase,localLow=measure(1.2)
-				step(T("Testando") .. ": " .. T(g.name), 0.08 + gi / #plan * 0.62)
-				if g.quality then
-					setChoice(G.ById.quality, g.quality)
-				end
-				local on = {}
-				for _, id in ipairs(g.ids) do
-					on[id] = true
-				end
-				setOptions(on)
-				settleBenchmark(measuredOptions)
-				task.wait(0.9)
-				local fps,low=measure(benchMode==2 and 2.5 or 1.6)
-				results[gi]={gain=fps-localBase,lowGain=low-localLow}
-				local off = {}
-				for _, id in ipairs(g.ids) do
-					off[id] = false
-				end
-				setOptions(off)
-				restoreBenchmarkOff(measuredOptions)
-				task.wait(0.3)
-			end
-
-			local threshold = math.max(1, base * 0.03)
-			local capped = base >= 57 and not lifted and original ~= nil and original > 0 and base >= original * 0.95
-			local function heavy(gi)
-				local r = results[gi]
-				return r and (r.gain>=threshold or (r.gain>=0 and (r.lowGain or 0)>=math.max(2,threshold)))
-			end
-			local comp = {}
-			local perf = {}
-			local qualityHeavy = false
-			local rejected={}
-			for gi,g in ipairs(plan) do
-				if results[gi].gain<0 then
-					for _,id in ipairs(g.ids) do rejected[id]=true end
-				end
-			end
-			for _,id in ipairs(CLARITY) do
-				if not rejected[id] then comp[#comp+1]=id end
-			end
-			for gi, g in ipairs(plan) do
-				if g.quality then
-					qualityHeavy = heavy(gi)
-				elseif heavy(gi) then
-					for _, id in ipairs(g.ids) do
-						table.insert(comp, id)
-					end
-				end
-				for _, id in ipairs(g.ids) do
-					if id ~= "quality" and heavy(gi) then
-						table.insert(perf, id)
-					end
-				end
-			end
-			if qualityHeavy then
-				table.insert(perf,"quality")
-				table.insert(comp, "quality")
-			end
-			local compCap = capOf(comp, 5)
-			local perfCap = capOf(perf, base < 40 and 1 or 3)
-
-			step(T("Medindo o preset Competitivo"), 0.8)
-			Ext.applyList(measuredOptions, compCap)
-			restoreBenchmarkOff(measuredOptions);settleBenchmark(measuredOptions)
-			task.wait(1)
-			local compFps,compLow = measure(3)
-			step(T("Medindo o preset Desempenho"), 0.92)
-			Ext.applyList(measuredOptions, perfCap)
-			restoreBenchmarkOff(measuredOptions);settleBenchmark(measuredOptions)
-				task.wait(1)
-			local perfFps,perfLow = measure(3)
-
-			finishBenchmark(true)
-			local e = entry()
-			local function confirmed(profile,avg,low)
-				if #profile.on==0 or avg<base or low<baseLow*0.95 then return nil end
-				if avg-base>=threshold or low-baseLow>=math.max(2,threshold) then return profile end
-			end
-			local previous=type(e.fps)=="table" and e.fps or {}
-			local latest={base=base,baseLow=baseLow}
-			local function saveResult(key,metric,profile,avg,low)
-				local accepted=confirmed(profile,avg,low)
-				if accepted then
-					e[key]=accepted
-				elseif type(e[key])=="table" then
-					latest[metric.."Kept"]=true
-					latest[metric]=previous[metric]
-					latest[metric.."Low"]=previous[metric.."Low"]
-					return false
-				end
-				latest[metric]=avg
-				latest[metric.."Low"]=low
-				return accepted~=nil
-			end
-			local newComp=saveResult("competitive","comp",compCap,compFps,compLow)
-			local newPerf=saveResult("performance","perf",perfCap,perfFps,perfLow)
-			e.fps=latest
-			e.name = Ext.gameName
-			paint()
-			scheduleSave()
-			burst(card, UDim2.new(0.5, 0, 0, 128), 12, 120)
-			if newComp or newPerf then
-				toast("Benchmark pronto · toque num resultado para aplicar",A)
+		for i, group in ipairs(B.GROUPS) do
+			local row, ids = B.rows[i], usable(group)
+			row.state = "now"
+			step(run, GROUP)
+			local low = group.id == "quality" and quality and quality > 0 and quality <= 3
+			if #ids == 0 or low then row.state = "none"
 			else
-				toast(capped and "FPS no limite · sem ganho confirmado" or "Sem ganho confirmado nos perfis",C.Sub)
-			end
-		end
-
-		benchBtn.Activated:Connect(function()
-			if not bench.running then
-				bench.running=true
-				G.spawn(function()
-					local ok, err = xpcall(run, debug.traceback)
-					if not ok then
-						finishBenchmark(true)
-						setRunning(false)
-						resultSummary.Text="Benchmark interrompido: revise os ajustes ou tente novamente";resultSummary.TextColor3=C.Warn
-						toast("Benchmark interrompido · confira a restauração",C.Warn)
-						warn("[Silly Hub] Benchmark: " .. tostring(err))
-					end
+				change(run, function()
+					local map = clear()
+					for _, id in ipairs(ids) do map[id], on[id] = true, true end
+					if on.quality then setChoice(G.ById.quality, 3) end
+					setOptions(map)
 				end)
+				local found = false
+				for _, id in ipairs(ids) do if G.Stat[id].items > 0 then found = true end end
+				if not found then row.state = "none" -- nada disso neste mapa
+				else
+					local got = sample(run, GROUP)
+					local value = got[metric] or got.ms
+					results[#results + 1] = {id = group.id, value = value, at = os.clock()}
+					row.state, row.gain = "done", B.gain(marks[#marks].value, value, capped)
+				end
 			end
-		end)
-		cancelBtn.Activated:Connect(function()
-			finishBenchmark(true)
-			resultSummary.Text="Teste cancelado · restauração solicitada";resultSummary.TextColor3=C.Sub
-		end)
-
-		Ext.refreshGameCard = function()
-			gameLabel.Text = Ext.gameName ~= "" and Ext.gameName or T("Este jogo")
-			paint()
+			if i == 4 then baseline() end
 		end
-		Ext.refreshGameCard()
+		baseline()
+		local base, noise = marks[#marks].value, B.noise(marks)
+		for _, r in ipairs(results) do r.gain = B.baseAt(marks, r.at) - r.value end
+		local plans = B.plan(results, noise)
+		B.final = true
+		for _, plan in ipairs(plans) do
+			plan.on = {}
+			for _, id in ipairs(plan.groups) do for _, option in ipairs(usable(byId[id])) do plan.on[#plan.on + 1] = option end end
+			if not table.find(plan.groups, "quality") then plan.quality = nil
+			elseif quality and quality > 0 and plan.quality >= quality then plan.quality = 3 end
+			step(run, FINAL)
+			change(run, function() Ext.applyList(measured, {on = plan.on, choices = {quality = plan.quality}}) end)
+			local got = sample(run, FINAL)
+			plan.value, plan.fps = got[metric] or got.ms, 1000 / got.ms
+		end
+		local out = {v = 1, base = 1000 / latest.ms, capped = capped, shaken = run.shaken == true, rows = {}, picks = {}}
+		for _, r in ipairs(results) do
+			out.rows[#out.rows + 1] = {id = r.id, gain = r.gain >= noise * .5 and B.gain(base, base - r.gain, capped) or 0}
+		end
+		table.sort(out.rows, function(a, b) return a.gain > b.gain end)
+		for _, plan in ipairs(B.keep(plans, base, noise)) do
+			out.picks[#out.picks + 1] = {key = plan.key, on = plan.on, quality = plan.quality, count = #plan.groups, fps = plan.fps,
+				percent = capped and (plan.value / base - 1) * 100 or (base / plan.value - 1) * 100}
+		end
+		return out
+	end
+	-- Ganho de um grupo: em FPS ou, com o FPS preso no limite, em ms de folga.
+	function B.gain(base, value, capped)
+		return capped and base - value or 1000 / value - 1000 / base
 	end
 
-	local presetHeader = Section(body, 3, "PERFIS DE DESEMPENHO", A)
-
-	local profileGroups={}
-	for n,label in ipairs({"Clássicos","Gráficos","Especializados"}) do
-		local frame,content=Ext.performanceGroup(body,3+n,label,"perf_"..(n==1 and "layers" or n==2 and "monitor" or "cpu"))
-		profileGroups[n]={frame=frame,content=content,flow=Ext.performanceFlow(content),cards={}}
-	end
-	local cards={}
-	for i,p in ipairs(G.PRESETS) do
-		local group=profileGroups[i<=4 and 1 or i<=8 and 2 or 3]
-		local grid=group.content
-		local card = make("Frame", {
-			LayoutOrder = i,
-			Size=UDim2.new(1,0,0,94),
-			ClipsDescendants = true,
-			BackgroundColor3 = C.Surface2,
-			BorderSizePixel = 0,
-			Parent = grid,
-		}, { corner(13) })
-		Ext.performanceReadable(card,0.08)
-		local st = stroke(C.Stroke, 1, 0.05); st.Parent = card
-				local click = make("TextButton", {
-			Text = "", AutoButtonColor = false,
-			BackgroundTransparency = 1, BorderSizePixel = 0,
-			Size = UDim2.fromScale(1, 1), Position = UDim2.fromScale(0, 0),
-			ZIndex = 2, Parent = card,
-		})
-		local iconSize = 38
-		local iconPos = 10
-		local iconTile = make("Frame", {
-			Position = UDim2.fromOffset(iconPos, 10), Size = UDim2.fromOffset(iconSize, iconSize),
-			BackgroundColor3=C.Surface2:Lerp(p.accent,0.12), BorderSizePixel = 0, ZIndex = 3, Parent = card,
-		})
-		corner(11).Parent=iconTile
-		local iconImg = Ext.icon(iconTile, p.icon, 29, p.icon:sub(1,5)=="perf_" and p.accent or Color3.new(1, 1, 1))
-		local textLeft = iconPos + iconSize + (Env.touch and 7 or 10)
-		if iconImg then
-			iconImg.ZIndex = 4
-		else
-
-			iconTile.Visible = false
-			textLeft = 12
+	function B.stop(restoreSession)
+		local run = B.run
+		if not run then return end
+		B.run = nil
+		for _, c in ipairs(run.focus) do c:Disconnect(); Connections[c] = nil end
+		if run.worker ~= coroutine.running() then pcall(G.cancel, run.worker) end
+		if run.cap then pcall(Env.setfpscap, run.cap) end
+		if restoreSession and run.snapshot then
+			local ok, err = pcall(Ext.applyTweaks, run.snapshot, true)
+			if not ok then
+				warn("[Silly Hub] Restauração do benchmark: " .. tostring(err))
+				toast(Prefs.lang == "en" and "Some tweaks did not come back; check Tweaks" or "Algum ajuste não voltou; confira em Ajustes", C.Warn)
+			end
 		end
-		local title = Ext.fitCaption(text({ Text = p.name, Font = F.Heavy, TextSize = 15,
-			Position = UDim2.fromOffset(textLeft, 10), Size = UDim2.new(1, -(textLeft + 30), 0, 36),
-			TextWrapped = true, TextYAlignment=Enum.TextYAlignment.Top, ZIndex = 4, Parent = card }),11)
-		local desc = Ext.fitCaption(text({ Text = p.desc, TextSize = 11, TextColor3 = C.Sub,
-			Position = UDim2.fromOffset(10, 53), Size = UDim2.new(1, -20, 0, 37),
-			TextWrapped=true, TextYAlignment=Enum.TextYAlignment.Top, ZIndex = 4, Parent = card }),10)
-		local badge = make("Frame", {
-			AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1,-7,0,7),
-			Size = UDim2.fromOffset(19, 19),
-			BackgroundColor3 = C.Surface:Lerp(C.Salmon, 0.18),
-			BorderSizePixel = 0, Visible = false, ZIndex = 5, Parent = card,
-		}, { corner("full"), stroke(C.Salmon, 1, 0.52) })
-		text({ Text = "✓", Font = F.Bold, TextSize = 11,
-			TextColor3 = C.Salmon, TextXAlignment = Enum.TextXAlignment.Center,
-			TextYAlignment = Enum.TextYAlignment.Center, Size = UDim2.fromScale(1, 1),
-			ZIndex = 6, Parent = badge })
+		G.benchmarkActive = false
+		changed()
+	end
+	G.stopBenchmark = B.stop
+	function B.entry()
+		local e = Ext.Games[Ext.GKEY]
+		if type(e) ~= "table" then
+			e = {}
+			Ext.Games[Ext.GKEY] = e
+		end
+		return e
+	end
+	-- Resultado salvo deste jogo; ignora o que vier estragado do arquivo.
+	function B.saved()
+		local e = Ext.Games[Ext.GKEY]
+		local r = type(e) == "table" and e.bench
+		if type(r) ~= "table" or r.v ~= 1 or not finite(r.base) or type(r.rows) ~= "table" or type(r.picks) ~= "table" then return nil end
+		for _, row in ipairs(r.rows) do if type(row) ~= "table" or not byId[row.id] or type(row.gain) ~= "number" then return nil end end
+		for _, pick in ipairs(r.picks) do
+			if type(pick) ~= "table" or type(pick.on) ~= "table" or not finite(pick.fps) or type(pick.percent) ~= "number" or type(pick.count) ~= "number" then return nil end
+		end
+		return r
+	end
+	function B.start()
+		if B.run then return end
+		local run = {open = G.isOpen, retries = 3, focus = {}, startedAt = os.clock(), spent = 0, done = 0}
+		B.run, B.progress, B.final, B.message = run, 0, false, nil
+		for i in ipairs(B.GROUPS) do B.rows[i] = {state = "wait"} end
+		G.benchmarkActive = true
+		run.focus[1] = track(UserInputService.WindowFocusReleased:Connect(function() run.away = true; changed() end))
+		run.focus[2] = track(UserInputService.WindowFocused:Connect(function() run.away = false; changed() end))
+		G.spawn(function()
+			run.worker = coroutine.running()
+			local ok, result = pcall(work, run)
+			if B.run ~= run then return end
+			if ok then
+				local e = B.entry()
+				e.bench, e.name = result, Ext.gameName
+				-- resultados do benchmark antigo
+				e.competitive, e.performance, e.fps, e.auto = nil, nil, nil, nil
+				B.stop(true)
+				scheduleSave()
+			else
+				B.message = type(result) == "table" and result.stop or "error"
+				B.stop(true)
+				if B.message == "error" then warn("[Silly Hub] Benchmark: " .. tostring(result)) end
+			end
+			if B.onFinish then G.uiCall(B.onFinish, ok) end
+		end)
+		changed()
+	end
+	function B.cancel()
+		B.message = "cancel"
+		B.stop(true)
+	end
+	function B.apply(pick)
+		State.preset = nil
+		Ext.applyList(measured, {on = pick.on, choices = {quality = pick.quality}})
+		setOptions(G.presetManual(nil, {}))
+	end
+	function B.using(pick)
+		if State.preset then return false end
+		for _, opt in ipairs(measured) do
+			if not opt.manualOnly and (Active[opt.id] == true) ~= (table.find(pick.on, opt.id) ~= nil) then return false end
+		end
+		return pick.quality == nil or G.QualityChoice == pick.quality
+	end
+end)
 
-		click.MouseEnter:Connect(function() st.Transparency=0 end)
-		click.MouseLeave:Connect(function() st.Transparency=0.05 end)
-		click.Activated:Connect(function()
-			if G.benchmarkActive then toast("Cancele o benchmark primeiro",C.Warn);return end
+G.onFirstVisit("presets", function()
+	local kit, B = Ext.sheet, Ext.Bench
+	local U, px, tr, label, touch = UDim2.new, UDim2.fromOffset, kit.tr, kit.label, Env.touch
+	local A = TABS[G.TI.presets].accent
+	local center, right, mid = Enum.TextXAlignment.Center, Enum.TextXAlignment.Right, Vector2.new(.5, .5)
+	local function z(pc, cel) return touch and cel or pc end
+	local RADIUS, pad, headY, headH = z(22, 20), z(20, 16), z(34, 28), z(36, 36)
+	local layout, sync
+	local page = kit.page(G.Bodies[G.TI.presets], "PresetsPage", function(w, h) layout(w, h) end)
+	local function groupName(id) return tr(B.byId[id].pt, B.byId[id].en) end
+	local function busy()
+		if not G.benchmarkActive then return false end
+		toast(tr("Cancele o benchmark primeiro", "Cancel the benchmark first"), C.Warn)
+		return true
+	end
+	local function say(node, value, color)
+		if node.Text ~= value then node.Text = value end
+		if color and node.TextColor3 ~= color then node.TextColor3 = color end
+	end
+	-- texto de várias linhas, sem encolher
+	local function note(parent, name, value, size, color)
+		return text({Name = name, Text = value, TextSize = size, Font = F.Reg, TextColor3 = color, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Parent = parent})
+	end
+
+	-- Benchmark: tudo dele fica neste cartão, em três momentos
+	local bench = kit.panel(page.root, "Benchmark", RADIUS)
+	local benchLight = Ext.softLight(bench, {r = RADIUS, cx = 40, cy = 10, rx = 300, ry = 250, h = 540, color = C.Salmon, alpha = .15})
+	local gauge = kit.icon(bench, "perf_gauge", z(25, 23), C.Salmon, "◔")
+	local title = label(bench, "Heading", "Benchmark", px(0, 0), px(1, 1), 20, F.Heavy)
+	local titleX = pad + z(34, 31)
+	local titleW = kit.measure("Benchmark", title.TextSize, F.Heavy) + 6
+	local where = label(bench, "Where", "", px(0, 0), px(1, 1), z(14, 12.5), F.Semi, C.Dim)
+	local redo = kit.pill(bench, "Redo", "", "ghost", headH, z(13.5, 12.5), function() B.start() end)
+	redo.title.Visible = false
+	local redoCaption = kit.caption(redo.node, "perf_refresh", touch and tr("Refazer", "Redo") or tr("Testar de novo", "Test again"), z(13.5, 12.5), 16, C.Text, C.Peach, "↻")
+	local views = {}
+	for _, name in ipairs({"idle", "running", "done"}) do views[name] = kit.box(bench, name, px(0, 0), U(1, 0, 1, 0)); views[name].Visible = false end
+
+	-- antes
+	local idle = views.idle
+	local idleRing = kit.ring(idle, 10 / 190)
+	local fpsNow = label(idle, "FPS", "—", px(0, 0), px(1, 1), z(56, 40), F.Heavy, C.Text, center)
+	local fpsCaption = label(idle, "FPSCaption", tr("FPS agora", "FPS now"), px(0, 0), px(1, 1), z(14, 12), F.Bold, C.Sub, center)
+	local pitch = text({Name = "Pitch", Text = tr("Descubra o que pesa neste jogo", "Find out what weighs on this game"), TextSize = z(23, 19), Font = F.Heavy, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Bottom, Parent = idle})
+	local pitchNote = note(idle, "PitchNote", tr("O teste liga e desliga cada efeito, mede o FPS e te mostra até três opções prontas para aplicar.",
+		"The test turns each effect on and off, measures FPS and shows up to three options ready to apply."), z(14.5, 13), C.Sub)
+	local steps = {}
+	if not touch then
+		for i, item in ipairs({
+			{"perf_rocket", C.Salmon, tr("1. Toque em iniciar", "1. Press start"), tr("Fique parado no lugar", "Stand still")},
+			{"perf_timer", C.Peach, tr("2. Espere uns 30 s", "2. Wait about 30 s"), tr("Seus ajustes voltam", "Your tweaks come back")},
+			{"perf_check", C.Gold, tr("3. Escolha e aplique", "3. Pick and apply"), tr("Com o FPS medido", "With each option's FPS")},
+		}) do
+			local node = kit.panel(idle, "Step" .. i, 16, .035)
+			local tile = kit.box(node, "Tile", px(13, 12), px(34, 34), item[2], 11)
+			tile.BackgroundTransparency = .84
+			kit.icon(tile, item[1], 19, item[2], tostring(i))
+			label(node, "Title", item[3], px(13, 52), U(1, -18, 0, 20), 14, F.Bold)
+			label(node, "Note", item[4], px(13, 72), U(1, -18, 0, 18), 12, F.Semi, C.Sub)
+			steps[i] = node
+		end
+	end
+	local start = kit.pill(idle, "Start", "", "fill", z(52, 50), 16, function() B.start() end)
+	start.title.Visible = false
+	local startCaption = kit.caption(start.node, "perf_rocket", tr("Iniciar benchmark", "Start benchmark"), z(17, 16), z(22, 21), C.Ink, C.Ink, "▶")
+	local foot = label(idle, "Foot", "", px(0, 0), px(1, 1), z(13, 12), F.Semi, C.Dim, center)
+
+	-- durante
+	local running = views.running
+	local runRing = kit.ring(running, 10 / 190)
+	local percent = label(running, "Percent", "0%", px(0, 0), px(1, 1), z(46, 32), F.Heavy, C.Text, center)
+	local eta = label(running, "Eta", "", px(0, 0), px(1, 1), z(13.5, 12), F.Bold, C.Sub, center)
+	local stage = label(running, "Stage", "", px(0, 0), px(1, 1), z(15.5, 13), F.Bold, C.Text, center)
+	local hint = label(running, "Hint", "", px(0, 0), px(1, 1), z(13, 12), F.Semi, C.Dim, center)
+	local tests = {}
+	for i, group in ipairs(B.GROUPS) do
+		local node = kit.box(running, "Test_" .. group.id, px(0, 0), px(1, 1), C.White, 13)
+		node.BackgroundTransparency = 1
+		kit.paint(node, C.Salmon, C.Gold, 8)
+		local edge = Ext.glassEdge(node, .24, .08)
+		local mark = kit.box(node, "Mark", U(0, 10, .5, -9), px(18, 18), C.White, "full")
+		kit.icon(mark, 9, 12, C.Good, "✓")
+		tests[i] = {node = node, edge = edge, mark = mark, name = label(node, "Name", tr(group.pt, group.en), px(38, 0), U(1, -130, 1, 0), z(14.5, 13), F.Bold),
+			value = label(node, "Value", "", U(1, -112, 0, 0), U(0, 102, 1, 0), z(14, 12.5), F.Bold, C.Good, right)}
+	end
+	local cancel = kit.pill(running, "Cancel", tr("Cancelar e voltar ao que estava", "Cancel and go back"), "ghost", z(46, 44), z(15, 14), function() B.cancel() end)
+
+	-- depois
+	local done = views.done
+	local KINDS = {
+		beauty = {tr("Mais bonito", "Best looking"), "perf_sun"}, balanced = {tr("Equilibrado", "Balanced"), "perf_scales"}, fps = {tr("Mais FPS", "Most FPS"), "perf_rocket"},
+	}
+	local picks = {}
+	for i = 1, 3 do
+		local node = kit.box(done, "Pick" .. i, px(0, 0), px(1, 1), C.White, z(18, 17))
+		local wash = kit.paint(node, C.White, C.White, 50)
+		local edge, fade = Ext.glassEdge(node, .15, .04)
+		local rim = stroke(C.White, 1.5, 0)
+		kit.paint(rim, C.Salmon, C.Gold, 0)
+		rim.Parent = node
+		local item = {node = node, wash = wash, edge = edge, rim = rim}
+		item.captions = {}
+		for key, kind in pairs(KINDS) do
+			local host = kit.box(node, key, px(0, z(12, 11)), U(1, 0, 0, 26))
+			item.captions[key] = {host = host, cap = kit.caption(host, kind[2], kind[1], z(16, 13.5), z(18, 16), C.Text, C.Peach, "•")}
+		end
+		item.fps = label(node, "FPS", "", px(0, 0), px(1, 1), z(48, 36), F.Heavy, C.Text, right)
+		item.unit = label(node, "Unit", "FPS", px(0, 0), px(1, 1), z(14, 12.5), F.Bold, C.Sub)
+		item.gain = label(node, "Gain", "", px(4, z(110, 82)), U(1, -8, 0, 22), z(16, 14), F.Bold, C.Good, center)
+		item.count = label(node, "Count", "", px(4, z(133, 103)), U(1, -8, 0, 20), z(13, 12), F.Semi, C.Sub, center)
+		item.apply = kit.pill(node, "Apply", tr("Aplicar", "Apply"), "tint", z(40, 40), z(15, 14), function()
+			local r = B.saved()
+			local pick = r and r.picks[i]
+			if not pick or busy() then return end
+			if B.using(pick) then
+				applyPreset(nil)
+				toast(tr("Voltou ao original", "Back to original"), C.Sub)
+			else
+				B.apply(pick)
+				toast(KINDS[pick.key][1] .. " " .. tr("aplicado", "applied"), A)
+				burst(node, U(.5, 0, .5, 0), 8, 60)
+			end
+			sync()
+		end)
+		picks[i] = item
+	end
+	local badge = kit.box(done, "Recommended", px(0, 0), px(1, 20), C.White, "full")
+	badge.ZIndex = 3
+	kit.paint(badge, C.Salmon, C.Gold, 15)
+	local badgeText = label(badge, "Text", tr("Recomendado", "Recommended"), px(0, 0), U(1, 0, 1, 0), 11.5, F.Bold, C.Ink, center)
+	local none = kit.panel(done, "Nothing", z(18, 17), .04)
+	local noneTitle = label(none, "Title", tr("Nada pesou de verdade aqui", "Nothing really weighs here"), px(18, 0), U(1, -36, 0, 28), z(19, 16.5), F.Heavy, C.Text, center)
+	local noneText = note(none, "Text", "", z(14, 12.5), C.Sub)
+	noneText.TextXAlignment = center
+	local heavyTitle = label(done, "HeavyTitle", tr("O que pesa neste jogo", "What weighs on this game"), px(0, 0), px(1, 1), z(17, 15), F.Heavy)
+	local heavyNote = label(done, "HeavyNote", "", px(0, 0), px(1, 1), z(13, 12), F.Semi, C.Dim, right)
+	local bars = {}
+	for i = 1, z(5, 4) do
+		local node = kit.box(done, "Bar" .. i, px(0, 0), px(1, 1))
+		local rail = kit.box(node, "Rail", px(0, 0), px(1, 1), C.White, "full")
+		rail.BackgroundTransparency = .92
+		local fill = kit.box(rail, "Fill", px(0, 0), U(0, 0, 1, 0), C.White, "full")
+		kit.paint(fill, C.Salmon, C.Gold, 0)
+		bars[i] = {node = node, rail = rail, fill = fill, name = label(node, "Name", "", px(1, 0), U(0, z(146, 126), 1, 0), z(14, 12.5), F.Bold),
+			value = label(node, "Value", "", U(1, -64, 0, 0), U(0, 64, 1, 0), z(14.5, 13), F.Bold, C.Good, right)}
+	end
+
+	-- Presets prontos
+	local ready = kit.panel(page.root, "Ready", RADIUS)
+	local readyLight = Ext.softLight(ready, {r = RADIUS, cx = 40, cy = 10, rx = 300, ry = 250, h = 540, color = C.Gold, alpha = .11})
+	local inset = z(14, 12)
+	label(ready, "Heading", tr("Presets prontos", "Ready presets"), px(inset + z(6, 4), headY - 15), U(1, -inset * 2 - z(108, 98), 0, 30), 20, F.Heavy)
+	local originalW = z(94, 84)
+	local original = kit.pill(ready, "Original", "Original", "ghost", headH, z(13.5, 12.5), function()
+		if busy() then return end
+		applyPreset(nil)
+		toast(tr("Voltou ao original", "Back to original"), C.Sub)
+		sync()
+	end)
+	original.node.Position, original.node.Size = U(1, -inset - originalW, 0, headY - headH / 2), px(originalW, headH)
+	local function signalBars(parent, level)
+		local host = kit.box(parent, "Level", U(.5, -z(13, 11), .5, -z(12, 10)), px(z(26, 22), z(24, 20)))
+		for i = 1, 4 do
+			local h = z(8, 6.5) + (i - 1) * z(5.3, 4.5)
+			local bar = kit.box(host, "Bar" .. i, U(0, (i - 1) * z(7.2, 6), 1, -h), px(z(4.4, 3.8), h), C.White, "full")
+			if i <= level then kit.paint(bar, C.Salmon, C.Gold, 90) else bar.BackgroundTransparency = .86 end
+		end
+	end
+	local rows = {}
+	for i, p in ipairs(G.PRESETS) do
+		local name = tr(p.name, p.nameEn or p.name)
+		local row = {preset = p}
+		row.node = kit.button(ready, "Preset_" .. p.id, px(0, 0), px(1, 1), z(16, 14), function()
+			if busy() then return end
 			if State.preset == p then
 				applyPreset(nil)
-				toast("Restauração do preset solicitada", C.Sub)
+				toast(tr("Voltou ao original", "Back to original"), C.Sub)
 			else
 				applyPreset(p)
-				burst(card, UDim2.new(0.5, 0, 0.5, 0), 8, 70)
-				toast(T("Preset") .. " " .. p.name .. " " .. T("aplicado"), p.accent)
+				burst(row.node, U(.5, 0, .5, 0), 8, 60)
+				local capped = table.find(p.list, "perf_battery")
+				if capped and G.ById.perf_battery.locked then toast(name .. " " .. tr("aplicado, mas este executor não limita o FPS", "applied, but this executor cannot cap FPS"), C.Warn)
+				else toast(name .. " " .. tr("aplicado", "applied") .. (capped and " · " .. tr("limite de ", "capped at ") .. tostring(Fps.economy) .. " FPS" or ""), A) end
 			end
+			sync()
 		end)
-		card.Visible=not Prefs.hiddenPresets[p.id]
-		cards[i] = { preset = p, card = card, stroke = st, click = click, badge = badge, wasOn = false };group.cards[#group.cards+1]=card;group.flow.add(card)
-		local function fit()
-			local scale=math.max(.01,G.FitScale.Scale);local w=card.AbsoluteSize.X/scale
-			if w<80 then return end
-			local service=game:GetService("TextService")
-			local function measure(label,width,min)
-				local ok,bounds=pcall(service.GetTextSize,service,label.Text,label.TextSize,label.Font,Vector2.new(math.max(20,width),1000))
-				return math.max(min,ok and math.ceil(bounds.Y)+3 or min)
-			end
-			local th=measure(title,w-textLeft-30,36);title.Size=UDim2.new(1,-textLeft-30,0,th)
-			local dy=math.max(53,10+th+5);local dh=measure(desc,w-20,23)
-			desc.Position=UDim2.fromOffset(10,dy);desc.Size=UDim2.new(1,-20,0,dh)
-			local h=math.max(88,dy+dh+8);card:SetAttribute("PerformanceNaturalHeight",h)
-			if card.Size.Y.Offset<h then card.Size=UDim2.new(card.Size.X.Scale,card.Size.X.Offset,0,h) end
-		end
-		card:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit);fit()
+		row.node.BackgroundTransparency = .965
+		row.wash = kit.box(row.node, "Selected", px(0, 0), U(1, 0, 1, 0), C.White, z(16, 14))
+		row.wash.BackgroundTransparency = 1
+		kit.paint(row.wash, C.Salmon, C.Gold, 8)
+		row.edge = Ext.glassEdge(row.node, .11, .03)
+		row.rim = Ext.glassEdge(row.node, .34, .12)
+		local slot = kit.box(row.node, "Slot", px(z(10, 6), 0), U(0, z(42, 36), 1, 0))
+		if p.level then signalBars(slot, p.level) else kit.icon(slot, p.icon, z(27, 24), C.Peach, "•") end
+		local x = z(62, 50)
+		label(row.node, "Title", name, U(0, x, .5, z(-20, -18)), U(1, -x - z(44, 36), 0, 21), z(15.5, 14), F.Bold)
+		label(row.node, "Note", tr(p.desc, p.en), U(0, x, .5, z(0, 0)), U(1, -x - z(44, 34), 0, 18), z(12.5, 11.5), F.Semi, C.Sub)
+		row.check = kit.box(row.node, "Check", U(1, -z(35, 30), .5, -z(11, 10)), px(z(22, 20), z(22, 20)), C.White, "full")
+		kit.paint(row.check, C.Salmon, C.Gold, 45)
+		kit.icon(row.check, 9, 13, C.Ink, "✓")
+		rows[i] = row
 	end
-
-	for _,g in ipairs(profileGroups) do local shown=false;for _,card in ipairs(g.cards) do if card.Visible then shown=true;break end end;g.frame.Visible=shown;g.flow.layout() end
-
-	local quickSummary = make("Frame", {
-		LayoutOrder = 2,
-		Size = UDim2.new(1, 0, 0, Env.touch and 74 or 110),
-		BackgroundTransparency = 1,
-		Parent = body,
-	}, { list(Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center) })
-
-	local activeSummary = make("Frame", {
-		LayoutOrder = 1,
-		Size = UDim2.new(0.5,-4,1,0),
-		BackgroundColor3 = C.Surface,
-		BorderSizePixel = 0,
-		Parent = quickSummary,
-	}, { corner(15), stroke(C.Stroke, 1, 0.05) })
-	local activeIconTile = make("Frame", {
-		AnchorPoint = Vector2.new(0, 0), Position = UDim2.fromOffset(9,9),
-		Size = UDim2.fromOffset(32,32), BackgroundColor3 = C.Surface2,
-		BorderSizePixel = 0, Parent = activeSummary,
-	}, { corner(12), stroke(C.Stroke, 1, 0.12) })
-	local activeIcon = Ext.icon(activeIconTile, "pulse", 25, STATUS_COLORS.Good)
-	if not activeIcon then
-		local _, fg = Ext.drawIcon(activeIconTile, "pulse", 25)
-		for _, part in ipairs(fg) do part.BackgroundColor3 = STATUS_COLORS.Good end
-	end
-	local summaryWidth=Env.touch and 0.56 or 1
-	local activeHeading=text({ Text = "OTIMIZAÇÕES ATIVAS", Font = F.Bold, TextSize = 11, TextScaled=true,TextColor3 = C.Dim,
-		Position = UDim2.fromOffset(49,9), Size = UDim2.new(summaryWidth, -58, 0, 15), Parent = activeSummary })
-	make("UITextSizeConstraint",{MinTextSize=9,MaxTextSize=Env.touch and 13 or 11,Parent=activeHeading})
-	local activeSummaryValue = text({ Text = "0 de " .. countAvailable(OPTIONS), Font = F.Heavy, TextSize = 18, TextColor3 = C.Text,
-		Position = UDim2.fromOffset(49,26), Size = UDim2.new(summaryWidth, -58, 0, 23), Parent = activeSummary })
-	local activeSummaryMeta = text({ Text = "", Font = F.Reg, TextSize = 10, TextColor3 = C.Dim,
-		Position = UDim2.fromOffset(9,50), Size = UDim2.new(summaryWidth, -18, 0, 15), TextTruncate = Enum.TextTruncate.AtEnd, Parent = activeSummary })
-	local viewTweaks = Button(activeSummary, {
-		text = "Ver ajustes", style = "ghost", accent = A,
-		size = Env.touch and UDim2.new(0.44,-9,0,42) or UDim2.new(1,-18,0,29),
-		anchor = Env.touch and Vector2.new(1,0.5) or Vector2.new(0,1), position = Env.touch and UDim2.new(1,-9,0.5,0) or UDim2.new(0,9,1,-9),
-		textSize = 11,
-	})
-	viewTweaks.Activated:Connect(function() selectTab(G.TI.tweaks, false) end)
-
-	local networkSummary = make("Frame", {
-		LayoutOrder = 2,
-		Size = UDim2.new(0.5,-4,1,0),
-		BackgroundColor3 = C.Surface,
-		BorderSizePixel = 0,
-		Parent = quickSummary,
-	}, { corner(15), stroke(C.Stroke, 1, 0.05) })
-	local networkIconTile = make("Frame", {
-		AnchorPoint = Vector2.new(0, 0), Position = UDim2.fromOffset(9,9),
-		Size = UDim2.fromOffset(32,32), BackgroundColor3 = C.Surface2,
-		BorderSizePixel = 0, Parent = networkSummary,
-	}, { corner(12), stroke(C.Stroke, 1, 0.12) })
-	local networkIcon = Ext.icon(networkIconTile, "wifi", 25, STATUS_COLORS.Good)
-	if not networkIcon then
-		local _, fg = Ext.drawIcon(networkIconTile, "wifi", 25)
-		for _, part in ipairs(fg) do part.BackgroundColor3 = STATUS_COLORS.Good end
-	end
-	text({ Text = "REDE", Font = F.Bold, TextSize = 11, TextColor3 = C.Dim,
-		Position = UDim2.fromOffset(49,9), Size = UDim2.new(summaryWidth, -58, 0, 15), Parent = networkSummary })
-	local networkSummaryValue = text({ Text = "—", Font = F.Heavy, TextSize = 17, TextColor3 = C.Text,
-		Position = UDim2.fromOffset(49,26), Size = UDim2.new(summaryWidth, -58, 0, 24), Parent = networkSummary })
-	local networkSummaryMeta=text({Text="Medindo estabilidade",TextSize=10,TextColor3=C.Dim,TextTruncate=Enum.TextTruncate.AtEnd,Position=UDim2.fromOffset(9,50),Size=UDim2.new(summaryWidth,-18,0,14),Parent=networkSummary})
-	Ext.performanceReadable(activeSummary);Ext.performanceReadable(networkSummary)
-	for _,label in ipairs({activeSummaryValue,networkSummaryValue}) do
-		label.TextScaled=true
-		make("UITextSizeConstraint",{MinTextSize=9,MaxTextSize=18,Parent=label})
-	end
-	local viewNetwork = Button(networkSummary, {
-		text = "Ver ajustes de rede", style = "ghost", accent = C.Peach,
-		size = Env.touch and UDim2.new(0.44,-9,0,42) or UDim2.new(1,-18,0,29),
-		anchor = Env.touch and Vector2.new(1,0.5) or Vector2.new(0,1), position = Env.touch and UDim2.new(1,-9,0.5,0) or UDim2.new(0,9,1,-9),
-		textSize = 11,
-	})
-	viewNetwork.Activated:Connect(function() selectTab(G.TI.network, false) end)
-
-	local function refreshQuickSummary()
-		local activeCount = countAvailableActive(OPTIONS)
-		local availableCount = countAvailable(OPTIONS)
-		local visibleCount=0
-		for _,opt in ipairs(OPTIONS) do if Ext.experimentalVisible(opt) then visibleCount=visibleCount+1 end end
-		local unavailableCount = visibleCount - availableCount
-		Ext.setVisualProp(activeSummaryValue, "Text", tostring(activeCount) .. " de " .. tostring(availableCount))
-		Ext.setVisualProp(activeSummaryMeta, "Text", unavailableCount > 0 and (tostring(unavailableCount) .. " sem suporte") or (tostring(availableCount) .. " ajustes disponíveis"))
-		local net=Ext.performanceConnectionSnapshot()
-		Ext.setVisualProp(networkSummaryValue, "Text", net.ping and string.format("%.0f ms",net.ping) or "—")
-		Ext.setVisualProp(networkSummaryValue, "TextColor3", net.ping and (net.ping<=80 and C.Good or (net.ping<=150 and C.Peach or C.Warn)) or C.Dim)
-		Ext.setVisualProp(networkSummaryMeta, "Text", net.stability.." · Lag: "..net.lag)
-		Ext.setVisualProp(networkSummaryMeta, "TextColor3", net.color)
-	end
-	G.addRefresh("presets", refreshQuickSummary)
-	G.TabTick[G.TI.presets] = function()
-		refreshMetricLabels()
-		refreshQuickSummary()
-	end
-	refreshQuickSummary()
-
-	G.addRefresh("presets", function()
-		for _, c in ipairs(cards) do
-			c.card.Visible = not Prefs.hiddenPresets[c.preset.id]
-			local on = State.preset == c.preset
-			if on ~= c.wasOn then
-				c.wasOn = on
-				tween(c.card, 0.24, { BackgroundColor3 = on and C.Surface2:Lerp(C.Salmon, 0.18) or C.Surface2 })
-				tween(c.stroke, 0.24, { Color = on and C.Salmon or C.Stroke, Thickness = on and 1.6 or 1, Transparency = on and 0.04 or 0.05 })
-				c.badge.Visible = on
-			end
-		end
-		for _,g in ipairs(profileGroups) do local visible=false;for _,c in ipairs(g.cards) do if c.Visible then visible=true;break end end;g.frame.Visible=visible;g.flow.layout() end
+	local rule = kit.box(ready, "Rule", px(0, 0), px(1, 1), C.White)
+	rule.BackgroundTransparency = .93
+	local mine = kit.box(ready, "Mine", px(0, 0), px(1, 1))
+	local saveW, applyW, mineH = z(76, 74), z(80, 76), z(38, 38)
+	label(mine, "Title", tr("Meus ajustes", "My tweaks"), U(0, inset + z(6, 4), .5, touch and -11 or -20), U(1, -inset * 2 - saveW - applyW - 20, 0, 22), z(15, 13.5), F.Bold)
+	if not touch then label(mine, "Note", tr("Só para este jogo", "For this game only"), U(0, inset + 6, .5, 1), U(1, -inset * 2 - saveW - applyW - 20, 0, 18), 12, F.Semi, C.Sub) end
+	local applyMine = kit.pill(mine, "Apply", tr("Aplicar", "Apply"), "tint", mineH, z(13.5, 12.5), function()
+		if busy() then return end
+		local e = Ext.Games[Ext.GKEY]
+		if type(e) ~= "table" or type(e.custom) ~= "table" then toast(tr("Salve seus ajustes primeiro", "Save your tweaks first"), C.Warn) return end
+		Ext.applyTweaks(e.custom)
+		toast(tr("Seus ajustes foram aplicados", "Your tweaks were applied"), A)
+		sync()
 	end)
+	local saveMine = kit.pill(mine, "Save", tr("Salvar", "Save"), "ghost", mineH, z(13.5, 12.5), function()
+		if busy() then return end
+		local e = B.entry()
+		e.custom, e.name = Ext.captureTweaks(), Ext.gameName
+		scheduleSave()
+		toast(tr("Ajustes salvos para este jogo", "Tweaks saved for this game"), A)
+		sync()
+	end)
+	applyMine.node.Position, applyMine.node.Size = U(1, -inset - applyW, .5, -mineH / 2), px(applyW, mineH)
+	saveMine.node.Position, saveMine.node.Size = U(1, -inset - applyW - 6 - saveW, .5, -mineH / 2), px(saveW, mineH)
+	-- durante o teste a lista escurece e não recebe toque
+	local veil = make("TextButton", {Name = "Veil", Text = "", AutoButtonColor = false, Size = U(1, 0, 1, 0), BackgroundColor3 = C.Bg, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 5, Visible = false, Parent = ready}, {kit.round(RADIUS)})
+	veil:SetAttribute("SillyGlassLayer", true)
+	veil.Activated:Connect(busy)
 
-	do
-		Ext.OnShow = Ext.OnShow or {}
-		local header=presetHeader
-		local collapsed=header.Size
-		local toggle=Button(header,{text="Personalizar",style="ghost",accent=C.Sub,size=UDim2.fromOffset(132,Env.touch and 38 or 30),
-			position=UDim2.new(1,-4,0,1),anchor=Vector2.new(1,0),textSize=12})
-		local choices=make("Frame",{Position=UDim2.fromOffset(0,collapsed.Y.Offset),Size=UDim2.new(1,0,0,math.ceil(#G.PRESETS/2)*36),Visible=false,
-			BackgroundTransparency=1,Parent=header},{make("UIGridLayout",{CellSize=UDim2.new(0.5,-3,0,30),CellPadding=UDim2.fromOffset(6,6),SortOrder=Enum.SortOrder.LayoutOrder})})
-		local chips={}
-		local function syncPresets()
-			for _,preset in ipairs(G.PRESETS) do
-				local visible=not Prefs.hiddenPresets[preset.id]
-				chips[preset.id].SetStyle(visible and "tinted" or "ghost",(visible and "✓  " or "□  ") .. preset.name)
-			end
-		end
-		local function mountPresetChoices()
-			if next(chips) then return end
-			for _,preset in ipairs(G.PRESETS) do
-				local chip=Button(choices,{text=preset.name,style="ghost",accent=C.Sub,order=preset.level,size=UDim2.new(0.25,-6,0,36)})
-				chips[preset.id]=chip
-				chip.Activated:Connect(function()
-					Prefs.hiddenPresets[preset.id]=not Prefs.hiddenPresets[preset.id] or nil
-					syncPresets()
-					Hooks.changed()
-				end)
-			end
-		end
-		local onShowPresets = Ext.OnShow[G.TI.presets]
-		Ext.OnShow[G.TI.presets] = function()
-			if onShowPresets then onShowPresets() end
-			if choices.Visible then syncPresets() end
-		end
-		toggle.Activated:Connect(function()
-			local show = not choices.Visible
-			if show then mountPresetChoices(); syncPresets() end
-			choices.Visible=show
-			header.Size=collapsed+UDim2.fromOffset(0,show and (math.ceil(#G.PRESETS/2)*36+4) or 0)
-		end)
+	local shown, inner, laid
+	local function bestPick(r)
+		for i, pick in ipairs(r.picks) do if pick.key == "balanced" then return i end end
+		return #r.picks
 	end
+	local function show(name)
+		if shown == name then return end
+		local first = shown == nil
+		shown = name
+		for id, view in pairs(views) do view.Visible = id == name end
+		if not first and not Prefs.reduceMotion then
+			views[name].Position = px(0, 10)
+			tween(views[name], .24, {Position = px(0, 0)}, EASE.Quad)
+		end
+		local on = name == "running"
+		veil.Visible = on
+		tween(veil, first and 0 or .2, {BackgroundTransparency = on and .45 or 1}, EASE.Quad)
+	end
+	local function paintRun(time)
+		local left = B.remaining()
+		runRing.set(B.progress, time)
+		say(percent, math.floor(B.progress * 100 + .5) .. "%")
+		local run = B.run
+		say(eta, left and (tr("faltam uns ", "about ") .. math.max(1, math.ceil(left)) .. tr(" s", " s left")) or "")
+		local current
+		for i, row in ipairs(B.rows) do
+			local test, group = tests[i], B.GROUPS[i]
+			if row.state == "now" then current = group end
+			local now, finished = row.state == "now", row.state == "done" or row.state == "none"
+			test.node.BackgroundTransparency, test.edge.Enabled = now and .8 or 1, now
+			test.mark.BackgroundColor3 = finished and row.state == "done" and C.Good or now and C.Peach or C.White
+			test.mark.BackgroundTransparency = row.state == "done" and .82 or now and .35 or .9
+			test.mark.Icon.Visible = row.state == "done"
+			test.name.TextColor3 = (now or row.state == "done") and C.Text or C.Dim
+			local value, color = "", C.Dim
+			if now then value, color = tr("medindo", "measuring"), C.Peach
+			elseif row.state == "none" then value = tr("não tem aqui", "not here")
+			elseif row.state == "done" then
+				local gain = row.gain or 0
+				-- aqui ainda é parcial; o ruído é descontado no fim
+				if gain >= .5 then value, color = "+" .. math.floor(gain + .5) .. (B.capped and " ms" or " FPS"), C.Good else value = tr("sem ganho", "no gain") end
+			end
+			say(test.value, value, color)
+		end
+		say(stage, run and run.away and tr("Teste em pausa", "Test paused") or current and tr("Testando: ", "Testing: ") .. groupName(current.id)
+			or B.final and tr("Conferindo as opções", "Checking the options") or tr("Medindo o jogo original", "Measuring the original game"))
+		say(hint, run and run.away and tr("Volte para a janela do jogo", "Go back to the game window") or tr("Fique parado até terminar", "Stand still until it ends"))
+	end
+	local function paintDone(r)
+		say(where, math.floor(r.base + .5) .. " FPS " .. (r.capped and tr("no limite", "at the cap") or tr("sem ajustes", "with no tweaks")))
+		local n, best = #r.picks, bestPick(r)
+		badge.Visible, none.Visible = n > 1, n == 0
+		if n == 0 then
+			say(noneText, r.capped and tr("O jogo já roda no limite de FPS e nenhum efeito alivia o aparelho.", "The game already runs at the FPS cap and no effect lightens the load.")
+				or tr("Nenhum efeito mudou o FPS além do normal. Se ainda trava, o peso está no próprio jogo ou na rede.", "No effect changed FPS beyond noise. If it still lags, the weight is the game itself or the network."))
+		end
+		for i, item in ipairs(picks) do
+			local pick = r.picks[i]
+			item.node.Visible = pick ~= nil
+			if pick then
+				local main, using = i == best, B.using(pick)
+				for key, caption in pairs(item.captions) do caption.host.Visible = key == pick.key end
+				item.wash.Color = ColorSequence.new(main and C.Salmon or C.White, main and C.Gold or C.White)
+				item.node.BackgroundTransparency = main and .76 or .96
+				item.edge.Enabled, item.rim.Enabled = not main, main
+				say(item.fps, tostring(math.floor(pick.fps + .5)))
+				say(item.gain, r.capped and string.format(tr("%.0f%% de carga", "%.0f%% load"), pick.percent) or string.format("+%.0f%%", pick.percent))
+				say(item.count, tr("Tira ", "Removes ") .. pick.count .. (pick.count == 1 and tr(" efeito", " effect") or tr(" efeitos", " effects")))
+				item.apply.set((main or using) and "fill" or "tint", using and tr("Em uso", "In use") or tr("Aplicar", "Apply"))
+			end
+		end
+		local peak, count = 0, 0
+		for _, row in ipairs(r.rows) do peak = math.max(peak, row.gain) end
+		say(heavyNote, r.shaken and (touch and tr("Mexeu: refaça parado", "Moved: redo it still") or tr("Você se mexeu: refaça parado para ficar certo", "You moved: redo it standing still")) or r.capped and tr("ms de folga por quadro", "ms saved per frame") or tr("FPS que você ganha tirando", "FPS you gain by removing it"),
+			r.shaken and C.Warn or C.Dim)
+		for i, bar in ipairs(bars) do
+			local row = r.rows[i]
+			local on = row ~= nil and row.gain > 0
+			bar.node.Visible = on
+			if on then
+				count += 1
+				say(bar.name, groupName(row.id))
+				say(bar.value, r.capped and string.format("%.1f ms", row.gain) or row.gain < 1 and "<1" or "+" .. math.floor(row.gain + .5))
+				bar.fill.Size = U(math.clamp(row.gain / peak, .04, 1), 0, 1, 0)
+			end
+		end
+		heavyTitle.Visible, heavyNote.Visible = count > 0, (count > 0 and not touch) or r.shaken
+	end
+	sync = function()
+		local r = B.saved()
+		local name = B.run and "running" or r and "done" or "idle"
+		redo.node.Visible = name == "done"
+		if name ~= "done" then say(where, Ext.gameName ~= "" and Ext.gameName or tr("Este jogo", "This game")) end
+		if name == "done" then paintDone(r) elseif name == "running" then paintRun(shown == "running" and .4 or 0) end
+		if name == "idle" then
+			local message = B.message == "cancel" and tr("Teste cancelado · seus ajustes voltaram", "Test cancelled · your tweaks are back")
+				or B.message == "menu" and tr("Deixe o menu aberto até o teste terminar", "Keep the menu open until the test ends")
+				or B.message == "error" and tr("O teste parou no meio · seus ajustes voltaram", "The test stopped halfway · your tweaks are back")
+				or tr("Cerca de 30 segundos · dá para cancelar a qualquer momento", "About 30 seconds · you can cancel at any time")
+			say(foot, message, B.message and C.Warn or C.Dim)
+		end
+		for _, row in ipairs(rows) do
+			local on = State.preset == row.preset
+			if row.on ~= on then
+				local time = row.on == nil and 0 or .2
+				row.on = on
+				tween(row.wash, time, {BackgroundTransparency = on and .74 or 1}, EASE.Quad)
+				row.edge.Enabled, row.rim.Enabled, row.check.Visible = not on, on, on
+			end
+		end
+		local e = Ext.Games[Ext.GKEY]
+		applyMine.set("tint")
+		applyMine.title.TextTransparency = type(e) == "table" and type(e.custom) == "table" and 0 or .55
+		if name == "done" and laid ~= r then inner() end
+		show(name)
+	end
+	local function live()
+		if B.run then paintRun(.45) return end
+		if shown ~= "idle" then return end
+		local fresh = G.performanceFPSAt and os.clock() - G.performanceFPSAt < 2 and G.fpsValue
+		say(fpsNow, fresh and tostring(math.floor(fresh + .5)) or "—")
+	end
+
+	layout = function(w, h)
+		local gap = z(14, 12)
+		local W = math.floor(w * z(.59, .575))
+		local full = W - 2 * pad
+		kit.place(bench, 0, 0, W, h)
+		benchLight.move(40, 10, W * .8, math.min(h * .6, 260), h)
+		gauge.Position = px(pad + z(13, 12), headY)
+		kit.place(title, titleX, headY - 15, titleW, 30)
+		local redoW = z(146, 104)
+		kit.place(redo.node, W - pad - redoW, headY - headH / 2, redoW, headH)
+		redoCaption.fit(redoW)
+		kit.place(where, titleX + titleW + 6, headY - 11, W - pad - redoW - 10 - titleX - titleW, 24)
+
+		-- antes
+		local bh = start.node.Size.Y.Offset
+		local by = h - z(42, 34) - bh
+		kit.place(start.node, pad, by, full, bh)
+		startCaption.fit(full)
+		kit.place(foot, pad, by + bh + z(9, 6), full, 20)
+		local bottom = by - z(14, 12)
+		if not touch then
+			local each = (full - 20) / 3
+			for i, node in ipairs(steps) do kit.place(node, pad + (i - 1) * (each + 10), bottom - 100, each, 100) end
+			bottom -= 114
+		end
+		local top = z(60, 50)
+		local d = math.floor(math.min(z(200, 190), bottom - top - 4, full * .4))
+		local cy = math.floor((top + bottom) / 2)
+		local cx = pad + d / 2 + 2
+		idleRing.place(cx, cy, d)
+		kit.place(fpsNow, cx - d * .4, cy - d * .24, d * .8, d * .36)
+		kit.place(fpsCaption, cx - d * .4, cy + d * .13, d * .8, 20)
+		local tx = pad + d + z(28, 22)
+		local tw = W - pad - tx
+		kit.place(pitch, tx, cy - z(74, 68), tw, z(62, 56))
+		kit.place(pitchNote, tx, cy - 6, tw, 100)
+
+		-- durante
+		local ch = cancel.node.Size.Y.Offset
+		kit.place(cancel.node, pad, h - pad - ch, full, ch)
+		local listTop, listEnd = z(60, 50), h - pad - ch - z(12, 8)
+		local rd = math.floor(math.min(z(196, 176), listEnd - listTop - 52, full * z(.4, .38)))
+		local ry = math.floor((listTop + listEnd - 48) / 2)
+		local rx = pad + rd / 2 + 4
+		runRing.place(rx, ry, rd)
+		kit.place(percent, rx - rd * .4, ry - rd * .24, rd * .8, rd * .34)
+		kit.place(eta, rx - rd * .4, ry + rd * .11, rd * .8, 20)
+		kit.place(stage, pad - 4, ry + rd / 2 + 8, rd + 16, 22)
+		kit.place(hint, pad - 4, ry + rd / 2 + 29, rd + 16, 19)
+		local lx = pad + rd + z(26, 20)
+		local each = math.min(z(54, 50), (listEnd - listTop) / #tests)
+		local from = listTop + (listEnd - listTop - each * #tests) / 2
+		for i, test in ipairs(tests) do kit.place(test.node, lx, math.floor(from + (i - 1) * each) + 1, W - pad + 6 - lx, math.floor(each) - z(5, 3)) end
+
+		-- depois
+		local cardY, cardH = z(66, 54), z(218, 174)
+		inner = function()
+			local r = B.saved()
+			laid = r
+			local n = math.max(1, r and #r.picks or 1)
+			local space = z(11, 9)
+			local cw = math.floor(math.min((full - (n - 1) * space) / n, full))
+			for i, item in ipairs(picks) do
+				kit.place(item.node, pad + (i - 1) * (cw + space), cardY, cw, cardH)
+				for _, caption in pairs(item.captions) do caption.cap.fit(cw) end
+				local digits = kit.measure(item.fps.Text, item.fps.TextSize, F.Heavy) + 4
+				local unit = kit.measure("FPS", item.unit.TextSize) + 4
+				local x = (cw - digits - unit - 3) / 2
+				kit.place(item.fps, x, z(42, 38), digits, z(62, 44))
+				kit.place(item.unit, x + digits + 3, z(72, 57), unit, 20)
+				local ah = item.apply.node.Size.Y.Offset
+				kit.place(item.apply.node, z(12, 9), cardH - z(12, 9) - ah, cw - 2 * z(12, 9), ah)
+				if r and i == bestPick(r) then
+					local bw = kit.measure(badgeText.Text, badgeText.TextSize) + 20
+					kit.place(badge, pad + (i - 1) * (cw + space) + (cw - bw) / 2, cardY - 10, bw, 20)
+				end
+			end
+		end
+		inner()
+		kit.place(none, pad, cardY, full, cardH)
+		noneTitle.Position = px(18, cardH / 2 - 46)
+		kit.place(noneText, 30, cardH / 2 - 12, full - 60, 64)
+		local hy = cardY + cardH + z(14, 7)
+		kit.place(heavyTitle, pad + 1, hy, full * .55, 24)
+		kit.place(heavyNote, pad + full * z(.5, .42), hy + 1, full * z(.5, .58), 22)
+		local listY, space = hy + z(28, 24), h - z(12, 8) - hy - z(28, 24)
+		local bar = math.min(h > 600 and 64 or z(40, 36), space / #bars)
+		local lead = z(150, 130)
+		for i, item in ipairs(bars) do
+			kit.place(item.node, pad, math.floor(listY + (i - 1) * bar), full, math.floor(bar))
+			item.rail.Position, item.rail.Size = U(0, lead, .5, -4), px(full - lead - 72, z(9, 8))
+		end
+
+		-- presets
+		local side = w - W - gap
+		kit.place(ready, W + gap, 0, side, h)
+		readyLight.move(40, 10, side * .8, math.min(h * .6, 260), h)
+		local rowsTop, mineSpace, space2 = z(62, 52), z(62, 50), z(6, 4)
+		local rowH = math.min(h > 600 and 104 or 72, (h - rowsTop - mineSpace - z(8, 5) - (#rows - 1) * space2) / #rows)
+		for i, row in ipairs(rows) do
+			local y = math.floor(rowsTop + (i - 1) * (rowH + space2))
+			kit.place(row.node, inset, y, side - 2 * inset, math.floor(rowsTop + (i - 1) * (rowH + space2) + rowH) - y)
+		end
+		kit.place(rule, inset + 4, h - mineSpace - z(2, 1), side - 2 * inset - 8, 1)
+		kit.place(mine, 0, h - mineSpace, side, mineSpace - z(4, 4))
+	end
+
+	B.onChange = sync
+	B.onFinish = function(ok)
+		sync()
+		local r = ok and B.saved()
+		if not r then
+			toast(B.message == "menu" and tr("Teste cancelado: o menu foi fechado", "Test cancelled: the menu was closed") or tr("O benchmark parou no meio", "The benchmark stopped halfway"), C.Warn)
+		elseif #r.picks > 0 then
+			toast(tr("Benchmark pronto · escolha uma opção", "Benchmark done · pick an option"), A)
+			burst(bench, U(.5, 0, 0, 150), 10, 110)
+		else toast(tr("Benchmark pronto · nada pesou de verdade", "Benchmark done · nothing really weighs"), C.Sub) end
+	end
+	Ext.refreshGameCard = sync
+	G.addRefresh("presets", sync)
+	G.TabTick[G.TI.presets] = live
+	Ext.OnShow = Ext.OnShow or {}
+	Ext.OnShow[G.TI.presets] = function()
+		page.fit()
+		sync()
+		live()
+	end
+	page.fit()
+	sync()
+	live()
 end, true)
 
 G.onFirstVisit("tweaks", function()
-	local tab, body = TABS[G.TI.tweaks], G.Bodies[G.TI.tweaks]
-	local A = tab.accent
-	local order = 0
-	local function nextOrder()
-		order += 1
-		return order
-	end
+	local kit = Ext.sheet
+	local U, px, tr, label, touch = UDim2.new, UDim2.fromOffset, kit.tr, kit.label, Env.touch
+	local A = TABS[G.TI.tweaks].accent
+	local right, mid = Enum.TextXAlignment.Right, Vector2.new(.5, .5)
+	local function z(pc, cel) return touch and cel or pc end
+	local RADIUS, pad, headY = z(22, 20), z(16, 12), z(34, 28)
+	local body = G.Bodies[G.TI.tweaks]
+	local layout, sync, arrange
+	local page = kit.page(body, "TweaksPage", function(w, h) layout(w, h) end)
+	local function say(node, value) if node.Text ~= value then node.Text = value end end
 
-	local summaryWidth = Env.touch and 0.46 or 1
-	local summary = make("Frame", {
-		LayoutOrder = nextOrder()+2,
-		Size = UDim2.new(1, 0, 0, Env.touch and 78 or 114),
-		BackgroundColor3 = C.Surface,
-		BorderSizePixel = 0,
-		Parent = body,
-	}, { corner(16), stroke(C.Stroke, 1, 0) })
-	Ext.performanceReadable(summary)
-	text({ Text = "OTIMIZAÇÕES ATIVAS", Font = F.Bold, TextSize = 11, TextColor3 = C.Dim, Position = UDim2.fromOffset(12, 7), Size = UDim2.new(summaryWidth,-24,0,14), Parent = summary })
-	local count = text({ Text = "0 " .. T("de") .. " " .. countAvailable(OPTIONS), Font = F.Heavy, TextSize = Env.touch and 22 or 25, Position = UDim2.fromOffset(12, Env.touch and 21 or 23), Size = UDim2.new(summaryWidth, -24, 0, Env.touch and 27 or 29), Parent = summary })
-	local availabilityNote = text({ Text = "", Font = F.Reg, TextSize = 10, TextColor3 = C.Dim,
-		Position = UDim2.fromOffset(12, Env.touch and 48 or 52), Size = UDim2.new(summaryWidth, -24, 0, 15), TextTruncate = Enum.TextTruncate.AtEnd, Parent = summary })
-	local pbar = make("Frame", {
-		Position = UDim2.fromOffset(12, Env.touch and 68 or 69),
-		Size = UDim2.new(summaryWidth, -24, 0, 4),
-		BackgroundColor3 = C.Surface2,
-		BorderSizePixel = 0,
-		Parent = summary,
-	}, { corner("full") })
-	local pfill = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = A, BorderSizePixel = 0, Parent = pbar }, { corner("full") })
-	local allOn = Button(summary, {
-		text = "Ligar normais",
-		style = "filled",
-		accent = A,
-		size = Env.touch and UDim2.new(0.27,-10,0,42) or UDim2.new(0.5,-15,0,30),
-		position = Env.touch and UDim2.new(0.46,0,0,18) or UDim2.fromOffset(12,79),
-	})
-	local allOff = Button(summary, {
-		text = "Restaurar",
-		style = "tinted",
-		accent = A,
-		size = Env.touch and UDim2.new(0.27,-10,0,42) or UDim2.new(0.5,-15,0,30),
-		position = Env.touch and UDim2.new(0.73,-2,0,18) or UDim2.new(0.5,3,0,79),
-	})
-
-	local legend = make("Frame", {
-		LayoutOrder = nextOrder()+2,
-		Size = UDim2.new(1, 0, 0, 20),
-		BackgroundTransparency = 1,
-		Parent = body,
-	}, { pad(6, 0, 0, 0), list(Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center) })
-	local function legendItem(o, color, label)
-		make("Frame", { LayoutOrder = o, Size = UDim2.fromOffset(8, 8), BackgroundColor3 = color, BorderSizePixel = 0, Parent = legend }, { corner("full") })
-		text({ LayoutOrder = o + 1, Text = label, TextSize = 11, TextColor3 = C.Sub, Size = UDim2.fromOffset(0, 20), AutomaticSize = Enum.AutomaticSize.X, Parent = legend })
-	end
-	legendItem(1, A, "Ligado · ver estado")
-	make("Frame", { LayoutOrder = 3, Size = UDim2.fromOffset(8, 1), BackgroundTransparency = 1, Parent = legend })
-	legendItem(4, C.Off, "Desligado")
-
-	local controls = make("Frame", {
-		LayoutOrder = nextOrder()-2,
-		Size = UDim2.new(1, 0, 0, 80),
-		BackgroundTransparency = 1,
-		Parent = body,
-	})
-	local searchStroke = stroke(C.Stroke, 1, 0)
-	local search = make("TextBox", {
-		Text = "",
-		PlaceholderText = "Buscar em todos os ajustes…",
-		PlaceholderColor3 = C.Dim,
-		Font = F.Semi,
-		TextSize = 13,
-		TextColor3 = C.Text,
-		ClearTextOnFocus = false,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Size = UDim2.new(1, 0, 0, 38),
-		BackgroundColor3 = C.Surface,
-		BorderSizePixel = 0,
-		Parent = controls,
-	}, { corner(10), searchStroke, pad(14, 0, 10, 0) })
-	search.Focused:Connect(function()
-		tween(searchStroke, 0.2, { Color = A })
-	end)
-	search.FocusLost:Connect(function()
-		tween(searchStroke, 0.2, { Color = C.Stroke })
-	end)
-
-	local rows, headers = {}, {}
-	local categoryOrder=nextOrder()
-	local subpage="lighting"
-	local nav
-	local function pageOf(opt)
-		if not opt then return "system" end
-		if opt.experimental then return "experimental" end
-		if opt.exec then return "forced" end
-		local cat=opt.cat
-		if cat=="ILUMINAÇÃO" or cat=="CÉU E AMBIENTE" or cat=="ÁGUA E TERRENO" then return "lighting" end
-		if cat=="EFEITOS" or cat=="INTERFACES 3D" then return "effects" end
-		if cat=="OBJETOS" or cat=="TEXTURAS E MATERIAIS" or cat=="DISTÂNCIA" then return "objects" end
-		return "system"
-	end
-	local groupsRoot=make("Frame",{LayoutOrder=categoryOrder+1,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,Parent=body},{list(Enum.FillDirection.Vertical,8)})
-	order+=1
-	local parking=make("Folder",{Name="HiddenExperimentalTweaks",Parent=body})
-	local filterMode = G.tabPrefs.tweaks
-	local emptyLabel
-	local seen, pendingFilter = {}, nil
-	local filter
-	local function mountRow(entry)
-		local opt = entry.option
-		local row = optionRow(entry.group.content, entry.order, opt, A, function(v)
-			if G.benchmarkActive then G.syncRows(); toast("Cancele o benchmark primeiro", C.Warn); return end
-			State.preset = nil
-			setOptions({[opt.id] = v})
-			if pendingFilter then G.cancel(pendingFilter); pendingFilter = nil end
-			if filterMode ~= 1 then
-				pendingFilter = G.delay(0.25, function()
-					pendingFilter = nil
-					if not Destroyed then filter() end
-				end)
-			end
-		end)
-		entry.frame = row.frame
-		entry.group.flow.add(row.frame, entry.order)
-	end
-
-	filter = function()
-		local q = string.lower(search.Text)
-		table.clear(seen)
-		local anyShown = false
-		for _, r in ipairs(rows) do
-			local show = (q == "" or string.find(r.search, q, 1, true) ~= nil)
-			local opt = G.ById[r.id]
-			local unavailable = opt and opt.locked == true
-			show = show and Ext.experimentalVisible(opt) and (q~="" or pageOf(opt)==subpage)
-			if filterMode == 2 then
-				show = show and Active[r.id] == true and not unavailable
-			elseif filterMode == 3 then
-				show = show and not Active[r.id] and not unavailable
-			end
-			if show and not r.frame then mountRow(r) end
-			if r.frame then r.frame.Visible = show end
-			if show then
-				seen[r.header] = true
-				anyShown = true
-			end
-		end
-		for _, h in ipairs(headers) do
-			if h.experimental then h.frame.Parent=Ext.experimentalEnabled and groupsRoot or parking end
-			h.frame.Visible = seen[h.frame] == true
-			if h.flow and h.frame.Visible then h.flow.layout() end
-		end
-		if emptyLabel then emptyLabel.Visible = not anyShown end
-		G.syncRows()
-		if G.syncMonitor and G.CurrentTab == G.TI.tweaks then G.syncMonitor() end
-	end
-
-	Segmented(controls, {
-		items = { "Todas", "Ligadas", "Desligadas" }, index = filterMode,
-		accent = A,
-		size = UDim2.new(1,0,0,36),
-		position = UDim2.fromOffset(0,44),
-		onChange = function(i)
-			filterMode = i
-			G.tabPrefs.tweaks=i
-			scheduleSave()
-			filter()
-		end,
-	})
-	search:GetPropertyChangedSignal("Text"):Connect(filter)
-	nav=Ext.performanceNav(body,categoryOrder-2,{{"lighting","Luz e ambiente"},{"effects","Efeitos e UI"},{"objects","Texturas e objetos"},{"system","Sistema"},{"forced","Forçados"},{"experimental","Experimental",true}},A,function(key) subpage=key;filter() end)
-
-	local groupMap,groupCount={},0
-	local ordered={}
-	for _,opt in ipairs(OPTIONS) do if not opt.experimental and not opt.exec then ordered[#ordered+1]=opt end end
-	for _,opt in ipairs(OPTIONS) do if not opt.experimental and opt.exec then ordered[#ordered+1]=opt end end
-	for _,opt in ipairs(OPTIONS) do if opt.experimental then ordered[#ordered+1]=opt end end
-	for _,opt in ipairs(ordered) do
-		local key=opt.cat..(opt.experimental and ":experimental" or ":normal")
-		local g=groupMap[key]
-		if not g then
-			groupCount+=1
-			local frame,content=Ext.performanceGroup(groupsRoot,groupCount,opt.cat,Ext.performanceCategoryIcon(opt.cat))
-			g={frame=frame,content=content,flow=Ext.performanceFlow(content),experimental=opt.experimental==true,n=0}
-			groupMap[key]=g; headers[#headers+1]=g
-		end
-		g.n+=1
-		rows[#rows+1] = {
-			option = opt, id = opt.id, group = g, header = g.frame, order = g.n,
-			search = string.lower(T(opt.title) .. " " .. T(opt.desc) .. " " .. opt.title),
-		}
-	end
-	for _,g in ipairs(headers) do
-		if g.content then
-			local action=make("Frame",{LayoutOrder=10000,Size=UDim2.new(1,0,0,32),BackgroundTransparency=1,Parent=g.frame})
-			g.content:GetPropertyChangedSignal("Visible"):Connect(function() action.Visible=g.content.Visible end)
-			Button(action,{text="Restaurar grupo",style="ghost",accent=A,size=UDim2.new(1,0,1,0),textSize=10}).Activated:Connect(function()
-				local m={};for _,r in ipairs(rows) do if r.header==g.frame and G.ById[r.id] then m[r.id]=false end end
-				if G.benchmarkActive then toast("Cancele o benchmark primeiro",C.Warn);return end
-				State.preset=nil;setOptions(m);filter()
-			end)
+	-- Categorias pelo que a pessoa vê no jogo; opção nova sem lugar cai em "Cenário e jogadores"
+	local CATS = {
+		{key = "on", icon = "perf_check", pt = "Ligados agora", en = "On right now", note = {"Tudo que está mexendo no jogo", "Everything changing the game"}},
+		{key = "light", icon = "perf_sun", pt = "Luz e sombras", en = "Light and shadows", note = {"Sombras, lâmpadas e reflexos do mapa", "Shadows, lamps and map reflections"},
+			ids = {"shadows", "lights", "perf_light_shadow", "perf_light_range", "reflections", "part_shadows"}},
+		{key = "sky", icon = "perf_cloud", pt = "Céu, água e grama", en = "Sky, water and grass", note = {"O ambiente em volta do mapa", "The scenery around the map"},
+			ids = {"fog", "atmosphere", "sky", "perf_clouds", "water_waves", "water_reflect", "grass"}},
+		{key = "fx", icon = "perf_sparkle", pt = "Efeitos", en = "Effects", note = {"Partículas, fogo e filtros da tela", "Particles, fire and screen filters"},
+			ids = {"particles", "fire_smoke", "post_fx", "perf_particle_rate", "perf_particle_life", "perf_beam_segments", "perf_trail_life"}},
+		{key = "obj", icon = "perf_cube", pt = "Objetos e texturas", en = "Objects and textures", note = {"Peças, malhas e materiais", "Parts, meshes and materials"},
+			ids = {"materials", "textures", "mesh_fidelity", "reflectance", "perf_mesh_texture", "perf_pbr", "perf_material_variant"}},
+		{key = "world", icon = "perf_users", pt = "Cenário e jogadores", en = "Scenery and players", note = {"O que está longe e os outros jogadores", "Far things and other players"},
+			ids = {"render_dist", "accessories", "anim_others", "perf_ui_distance", "perf_surface_resolution", "perf_video", "perf_world_gradient", "perf_sound_distance", "reverb"}},
+		{key = "system", icon = "perf_gauge", pt = "FPS e sistema", en = "FPS and system", note = {"Limites de FPS e economia do aparelho", "FPS limits and device savings"},
+			ids = {"quality", "fps_unlock", "perf_adaptive", "perf_battery", "perf_background_cap", "perf_ui_economy", "perf_low_memory", "perf_hub_motion"}},
+		{key = "forced", icon = "perf_bolt", pt = "Forçados", en = "Forced", note = {"Mexe no motor; se algo não voltar, reinicie", "Changes the engine; restart if something sticks"}, ids = {}},
+		{key = "test", icon = "perf_flask", pt = "Experimentais", en = "Experimental", note = {"Testes por sua conta e risco", "Tests at your own risk"}, ids = {}},
+	}
+	-- Descrições curtas para o cartão; as demais usam a da própria opção
+	local NOTES = {
+		shadows = {"Desliga as sombras do sol no mapa todo", "Turns off sun shadows on the whole map"}, lights = {"Apaga lâmpadas, postes e holofotes", "Turns off lamps and spotlights"},
+		perf_light_shadow = {"Mantém as luzes e tira só a sombra", "Keeps lights, removes their shadows"}, perf_light_range = {"Cada luz ilumina só até 16 studs", "Each light reaches 16 studs at most"},
+		reflections = {"Tira o brilho do céu das superfícies", "Removes sky shine from surfaces"}, part_shadows = {"As peças do mapa não fazem sombra", "Map parts cast no shadow"},
+		fog = {"Deixa a distância limpa", "Clears the distance"}, atmosphere = {"Tira a névoa e o brilho do ar", "Removes haze and glare"}, sky = {"O céu fica sem astros", "No sun, moon or stars"},
+		perf_clouds = {"O céu fica igual, sem nuvens", "Same sky without clouds"}, water_waves = {"A água fica parada", "Still water"}, water_reflect = {"A água não reflete o mundo", "Water reflects nothing"}, grass = {"Tira a grama animada do chão", "Removes animated grass"},
+		particles = {"Partículas, trilhas e feixes", "Particles, trails and beams"}, fire_smoke = {"Fogo, fumaça, brilhos e explosões", "Fire, smoke, sparkles, explosions"}, post_fx = {"Brilho, desfoque e filtros de cor", "Bloom, blur and color filters"},
+		perf_particle_rate = {"Até 12 partículas por segundo", "Up to 12 particles per second"}, perf_particle_life = {"Somem em até 0,6 segundo", "Gone within 0.6 seconds"}, perf_beam_segments = {"Raios e lasers com menos curvas", "Beams with fewer curves"}, perf_trail_life = {"Rastros de até 0,2 segundo", "Trails up to 0.2 seconds"},
+		materials = {"Tudo vira plástico liso", "Everything becomes smooth plastic"}, textures = {"Some com adesivos e estampas do mapa", "Hides map decals and textures"}, mesh_fidelity = {"Modelos 3D em modo leve", "3D models in light mode"}, reflectance = {"As peças param de refletir", "Parts stop reflecting"},
+		perf_mesh_texture = {"Modelos do cenário sem textura", "Scenery models without texture"}, perf_pbr = {"Tira o relevo dos modelos do cenário", "Removes scenery surface detail"}, perf_material_variant = {"Usa só os materiais padrão", "Uses default materials only"},
+		render_dist = {"Esconde o que está longe", "Hides what is far away"}, accessories = {"Chapéus, cabelos e asas somem", "Hides hats, hair and wings"}, anim_others = {"Os outros ficam sem animação", "Other players stop animating"},
+		perf_ui_distance = {"Placas e nomes até 150 studs", "Signs and names up to 150 studs"}, perf_surface_resolution = {"Telas do mapa com menos resolução", "Map screens at lower resolution"}, perf_video = {"Pausa as telas de vídeo do mapa", "Pauses map video screens"},
+		perf_world_gradient = {"Tira degradês das placas do mapa", "Removes gradients from map signs"}, perf_sound_distance = {"Sons do mapa até 150 studs", "Map sounds up to 150 studs"}, reverb = {"O som fica sem eco", "Sound without echo"},
+		quality = {"Nível 1 é o mais leve", "Level 1 is the lightest"}, fps_unlock = {"Passa de 60 FPS", "Goes past 60 FPS"}, perf_adaptive = {"Alivia sozinha quando o FPS cai", "Lightens by itself when FPS drops"}, perf_battery = {"Limita o FPS para economizar", "Caps FPS to save power"},
+		perf_background_cap = {"Limita ao trocar de janela", "Caps in the background"}, perf_ui_economy = {"O painel do Hub atualiza menos", "The Hub panel updates less"}, perf_low_memory = {"Guarda menos miniaturas", "Keeps fewer thumbnails"}, perf_hub_motion = {"Só na interface, não no jogo", "Interface only, not the game"},
+		ff_exp_prerender = {"Muda quando o quadro é preparado", "Changes when frames are prepared"}, ff_exp_render_threads = {"Tenta dividir o desenho entre núcleos", "Tries to split drawing across cores"},
+		ff_exp_runtime_concurrency = {"Fixa quantas tarefas rodam juntas", "Fixes how many tasks run together"}, ff_exp_thread_limits = {"Aumenta o limite de threads", "Raises the thread limit"},
+		ff_exp_preload_assets = {"Carrega antes; usa mais memória", "Loads earlier; uses more memory"}, ff_exp_frame_buffer = {"Guarda menos quadros na fila", "Keeps fewer frames queued"},
+		ff_exp_gpu_culling = {"A placa de vídeo escolhe as luzes", "The GPU picks the lights"}, ff_exp_lowmem_mips = {"Texturas menores com pouca memória", "Smaller textures on low memory"},
+	}
+	-- Títulos que não cabem em duas linhas no cartão do celular
+	local SHORT = {ff_postfx = "Sem pós-efeitos (forçado)", ff_exp_prerender = "Pré-renderização (teste)", ff_exp_render_threads = "Render em threads (teste)"}
+	local place, byKey = {}, {}
+	for _, cat in ipairs(CATS) do
+		byKey[cat.key] = cat
+		cat.list = {}
+		for _, id in ipairs(cat.ids or {}) do
+			if G.ById[id] then place[id] = cat; cat.list[#cat.list + 1] = G.ById[id] end
 		end
 	end
-	local unavailableNote = text({
-		LayoutOrder = nextOrder(),
-		Text = "", TextSize = 10.5, TextColor3 = C.Dim, TextWrapped = true,
-		Size = UDim2.new(1, 0, 0, 28), Parent = body,
-	})
-
-	do
-		local memHeader = Section(body, nextOrder(), "MEMÓRIA", A)
-		local memRow = Row(body, nextOrder(), {
-			title = "Limpar cache",
-			desc = "Limpa miniaturas em cache; preserva registros de restauração.",
-			accent = A,
-			rightWidth = 130,
-			pressable = false,
-		})
-		headers[#headers+1]={frame=memHeader,experimental=false}
-		rows[#rows + 1] = { frame = memRow.frame, id = "__mem", cat = "__mem", header=memHeader, search = string.lower(T("Limpar memória") .. " memoria ram cache") }
-		local busy = false
-		Button(memRow.frame, {
-			text = "Limpar",
-			style = "tinted",
-			accent = A,
-			size = UDim2.fromOffset(100, 34),
-			anchor = Vector2.new(1, 0.5),
-			position = UDim2.new(1, -16, 0.5, 0),
-		}).Activated:Connect(function()
-			if busy then
-				return
-			end
-			busy = true
-			G.spawn(function()
-				local function mem()
-					local ok, v = pcall(function()
-						return Stats:GetTotalMemoryUsageMb()
-					end)
-					return ok and v or 0
-				end
-				local before = mem()
-
-				if Ext.clearPerformanceThumbCache then Ext.clearPerformanceThumbCache() end
-
-				local after = mem()
-				busy = false
-				toast("Cache de referências limpo · memória medida: " .. fmtNum(before) .. " → " .. fmtNum(after) .. " MB", A)
-			end)
-		end)
-	end
-
-	emptyLabel = text({
-		LayoutOrder = nextOrder(),
-		Text = "Nenhum ajuste encontrado",
-		TextSize = 13,
-		TextColor3 = C.Dim,
-		TextXAlignment = Enum.TextXAlignment.Center,
-		Size = UDim2.new(1, 0, 0, 60),
-		Visible = false,
-		Parent = body,
-	})
-
-	Ext.refreshExperimentalTweaks = function() nav.refresh() end
-	nav.refresh()
-	local function setAll(v)
-		if G.benchmarkActive then toast("Cancele o benchmark primeiro",C.Warn);return false end
-		local map = {}
-		for _, opt in ipairs(OPTIONS) do
-			if not v or (not opt.locked and not opt.experimental and not opt.ffFlags and not opt.manualOnly and not opt.exec and opt.id~="fps_unlock") then map[opt.id] = v end
+	for _, opt in ipairs(OPTIONS) do
+		if not place[opt.id] then
+			local cat = byKey[opt.experimental and "test" or opt.exec and "forced" or "world"]
+			place[opt.id] = cat
+			cat.list[#cat.list + 1] = opt
 		end
-		State.preset = nil
-		setOptions(map)
-		if filterMode ~= 1 then filter() end
+	end
+	local function on(opt) return Active[opt.id] == true and not opt.locked and Ext.experimentalVisible(opt) end
+	local function busy()
+		if not G.benchmarkActive then return false end
+		toast(tr("Cancele o benchmark primeiro", "Cancel the benchmark first"), C.Warn)
 		return true
 	end
-	allOn.Activated:Connect(function()
-		if setAll(true) then toast("Aplicação dos ajustes normais solicitada", A) end
-	end)
-	allOff.Activated:Connect(function()
-		if setAll(false) then toast("Restauração dos ajustes solicitada", C.Sub) end
-	end)
+	local function change(map)
+		if busy() then return false end
+		State.preset = nil
+		setOptions(map)
+		return true
+	end
+	local current, cards, items = "light", {}, {}
 
-	local lastN, lastAvailable, lastVisible = -1, -1, -1
+	-- ações gerais
+	local function allNormal()
+		local map = {}
+		for _, opt in ipairs(OPTIONS) do
+			if not opt.locked and not opt.experimental and not opt.ffFlags and not opt.manualOnly and not opt.exec and opt.id ~= "fps_unlock" then map[opt.id] = true end
+		end
+		if change(map) then toast(tr("Ajustes normais ligados", "Normal tweaks turned on"), A); arrange() end
+	end
+	local function clearAll()
+		local map = {}
+		for _, opt in ipairs(OPTIONS) do map[opt.id] = false end
+		if change(map) then toast(tr("Tudo voltou ao original", "Everything is back to original"), C.Sub); arrange() end
+	end
+
+	-- esquerda: categorias e resumo
+	local side = kit.panel(page.root, "Categories", RADIUS)
+	local sideLight = Ext.softLight(side, {r = RADIUS, cx = 40, cy = 10, rx = 240, ry = 250, h = 540, color = C.Salmon, alpha = .15})
+	local rule = kit.box(side, "Rule", px(0, 0), px(1, 1), C.White)
+	rule.BackgroundTransparency = .93
+	local function choose(key)
+		if current == key then return end
+		current = key
+		arrange(true)
+		sync()
+	end
+	for _, cat in ipairs(CATS) do
+		local item = {cat = cat}
+		local r = z(14, 13)
+		item.node = kit.button(side, "Category_" .. cat.key, px(0, 0), px(1, 1), r, function() choose(cat.key) end)
+		item.wash = kit.box(item.node, "Selected", px(0, 0), U(1, 0, 1, 0), C.White, r)
+		item.wash.BackgroundTransparency = 1
+		kit.paint(item.wash, C.Salmon, C.Gold, 8)
+		item.rim = Ext.glassEdge(item.node, .30, .09)
+		local slot = kit.box(item.node, "Slot", px(z(10, 7), 0), U(0, z(26, 26), 1, 0))
+		local _, tint = kit.icon(slot, cat.icon, z(20, 20), C.Sub, "•")
+		item.tint = tint
+		local x = z(44, 40)
+		item.name = label(item.node, "Name", tr(cat.pt, cat.en), px(x, 0), U(1, -x - z(44, 42), 1, 0), z(14.5, 13), F.Semi, C.Sub)
+		item.count = label(item.node, "Count", "", U(1, -z(46, 44), 0, 0), U(0, z(36, 37), 1, 0), z(13.5, 12), F.Bold, C.Dim, right)
+		items[#items + 1] = item
+	end
+	local foot
+	if not touch then foot = kit.box(side, "Summary", px(0, 0), px(1, 1)) end
+	local total, totalNote, bar, barFill, normalPill, clearPill
+	if foot then
+		local line = kit.box(foot, "Line", px(0, 0), U(1, 0, 0, 1), C.White)
+		line.BackgroundTransparency = .93
+		total = label(foot, "Total", "0", px(1, 9), px(40, 30), 23, F.Heavy)
+		totalNote = label(foot, "Note", "", px(30, 14), U(1, -30, 0, 22), 13.5, F.Semi, C.Sub)
+		bar = kit.box(foot, "Bar", px(0, 42), U(1, 0, 0, 5), C.White, "full")
+		bar.BackgroundTransparency = .92
+		barFill = kit.box(bar, "Fill", px(0, 0), U(0, 0, 1, 0), C.White, "full")
+		kit.paint(barFill, C.Salmon, C.Gold, 0)
+		normalPill = kit.pill(foot, "Normal", tr("Ligar normais", "Turn on normal"), "tint", 34, 13.5, allNormal)
+		clearPill = kit.pill(foot, "Clear", tr("Restaurar tudo", "Restore all"), "ghost", 34, 13.5, clearAll)
+		normalPill.node.Position, normalPill.node.Size = px(0, 58), U(1, 0, 0, 34)
+		clearPill.node.Position, clearPill.node.Size = px(0, 97), U(1, 0, 0, 34)
+	end
+
+	-- direita: as opções da categoria
+	local main = kit.panel(page.root, "Options", RADIUS)
+	local mainLight = Ext.softLight(main, {r = RADIUS, cx = 40, cy = 10, rx = 300, ry = 250, h = 540, color = C.Gold, alpha = .11})
+	local title = label(main, "Heading", "", px(0, 0), px(1, 1), z(21, 19), F.Heavy)
+	local note = label(main, "HeadingNote", "", px(0, 0), px(1, 1), z(13.5, 12), F.Semi, C.Dim)
+	local headH = 36
+	local groupPill = kit.pill(main, "RestoreGroup", "", "ghost", headH, z(13.5, 12.5), function()
+		if current == "on" then clearAll() return end
+		local map = {}
+		for _, opt in ipairs(byKey[current].list) do map[opt.id] = false end
+		if change(map) then toast(tr("Grupo restaurado", "Group restored"), C.Sub) end
+	end)
+	local topNormal = touch and kit.pill(main, "TurnOnNormal", tr("Ligar normais", "Turn on normal"), "tint", headH, 12.5, allNormal)
+	local scroll = make("ScrollingFrame", {Name = "List", BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3, ScrollBarImageColor3 = C.White, ScrollBarImageTransparency = .7,
+		ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = U(0, 0, 0, 0), Parent = main})
+	local lane = kit.box(scroll, "Lane", px(0, 0), U(1, 0, 1, 0))
+	local empty = label(main, "Empty", tr("Nenhum ajuste ligado", "No tweak is on"), px(0, 0), px(1, 1), z(15, 14), F.Semi, C.Dim, Enum.TextXAlignment.Center)
+
+	local function wrapped(parent, name, value, size, font, color)
+		return text({Name = name, Text = value, TextSize = size, Font = font, TextColor3 = color, TextWrapped = true, TextTruncate = Enum.TextTruncate.AtEnd,
+			TextYAlignment = Enum.TextYAlignment.Top, Parent = parent})
+	end
+	local function lines(node, font, width) return math.max(1, math.ceil((kit.measure(node.Text, node.TextSize, font) + 6) / math.max(20, width))) end
+
+	local function newCard(opt)
+		local card = {opt = opt, status = "", kind = C.Dim}
+		local r = z(17, 16)
+		local node = kit.button(lane, "Tweak_" .. opt.id, px(0, 0), px(1, 1), r, function()
+			if opt.locked then toast(T("Indisponível neste executor/versão do Roblox"), C.Warn) return end
+			if not change({[opt.id] = not Active[opt.id]}) then return end
+			-- em "Ligados agora" o cartão espera a chave terminar de mexer antes de sair
+			if current == "on" then G.delay(.3, function() if not Destroyed and current == "on" then arrange() end end) end
+		end)
+		card.frame = node
+		node.BackgroundTransparency = .965
+		local wash = kit.box(node, "On", px(0, 0), U(1, 0, 1, 0), C.White, r)
+		wash.BackgroundTransparency = 1
+		kit.paint(wash, C.Salmon, C.Gold, 12)
+		local edge, rim = Ext.glassEdge(node, .10, .03), Ext.glassEdge(node, .28, .09)
+		local name = wrapped(node, "Title", T(touch and Prefs.lang ~= "en" and SHORT[opt.id] or opt.title), z(15.5, 13.5), F.Bold, C.Text)
+		local short = NOTES[opt.id]
+		local plain = short and tr(short[1], short[2]) or (T(opt.desc):gsub(" · FFlags independentes dos ajustes normais%.", ""))
+		local desc = wrapped(node, "Note", plain, z(13, 11.5), F.Semi, C.Sub)
+		local line = kit.box(node, "Line", px(0, 0), px(1, 1), C.White)
+		line.BackgroundTransparency = .93
+		local dot = kit.box(node, "Dot", px(0, 0), px(7, 7), C.Dim, "full")
+		local state = label(node, "Status", "", px(0, 0), px(1, 1), 12.5, F.Bold, C.Dim)
+		local wide = z(46, 50)
+		local rail, turn = kit.switch(node, wide)
+		local linked = kit.icon(node, "perf_link", z(18, 18), C.Dim, "=")
+		local parts
+		if opt.choices then
+			local names = {}
+			for i, v in ipairs(opt.choices) do names[i] = v == 999 and tr("Máx", "Max") or tostring(v) end
+			parts = kit.segments(node, "Choices", names, z(12.5, 12), function(i)
+				if G.benchmarkActive then
+					parts.Set(opt.choiceIndex, true)
+					busy()
+					return
+				end
+				opt.choiceIndex = i
+				if opt.onChoice then opt.onChoice(opt.choices[i]) end
+				scheduleSave()
+			end)
+			parts.Set(opt.choiceIndex, true)
+			opt.stepper = {Set = function(i, silent) parts.Set(i, silent) end}
+		end
+		local w, h, big = 0, 0, false
+		-- cartão pequeno tem uma linha só: descrição quando está tudo quieto, estado quando há o que contar
+		local function paint(instant)
+			local active, cover = on(opt), G.visualCovered(opt.id)
+			local quiet = cover ~= nil and not active
+			local time = instant and 0 or .2
+			if card.on ~= active or card.quiet ~= quiet then
+				card.on, card.quiet = active, quiet
+				tween(wash, time, {BackgroundTransparency = active and .80 or 1}, EASE.Quad)
+				edge.Enabled, rim.Enabled = not active, active
+				turn(active, instant)
+				rail.Visible, linked.Visible = not quiet, quiet
+				name.TextColor3 = (quiet or opt.locked) and C.Dim or C.Text
+				if parts then parts.rail.Visible = not quiet; parts.Dim(not active, instant) end
+			end
+			local tone = card.kind == A and C.Peach or card.kind
+			local status = quiet and tr("Já incluso em ", "Already included in ") .. T(G.ById[cover].title) or opt.locked and tr("Sem suporte neste executor", "Not supported here") or card.status
+			if big then
+				say(desc, plain)
+				desc.TextColor3 = quiet and C.Dim or C.Sub
+				say(state, status)
+				state.TextColor3, dot.BackgroundColor3 = tone, tone
+			else
+				local speak = active or quiet or card.kind == C.Warn
+				say(desc, speak and status or touch and h < 120 and "" or plain)
+				desc.TextColor3 = speak and tone or C.Sub
+			end
+		end
+		local function fit()
+			if w == 0 then return end
+			local p = z(15, 13)
+			local space = w - 2 * p - wide - 9
+			local tall = parts and z(44, 47) or 0
+			big = not touch and not parts and h >= 112
+			paint(true)
+			local lineH, noteH = math.ceil(name.TextSize * 1.2), math.ceil(desc.TextSize * 1.25)
+			local rows = math.min(2, lines(name, F.Bold, space))
+			desc.Visible = desc.Text ~= ""
+			local free = h - tall - rows * lineH - 12
+			local under = desc.Visible and math.clamp(math.min(lines(desc, F.Semi, space), math.floor(free / noteH)), 0, 2) or 0
+			local block = rows * lineH + under * noteH + (under > 0 and 2 or 0)
+			local top = big and 15 or math.floor((h - tall - block) / 2 + (parts and 2 or 0))
+			kit.place(name, p, top, space, rows * lineH + 1)
+			desc.Visible = under > 0
+			kit.place(desc, p, top + rows * lineH + 2, space, under * noteH + 1)
+			line.Visible, dot.Visible, state.Visible = big, big, big
+			if big then
+				kit.place(line, p, h - 40, w - 2 * p, 1)
+				kit.place(dot, p, h - 23, 7, 7)
+				kit.place(state, p + 14, h - 31, w - 2 * p - 14, 22)
+			end
+			local middle = big and 34 or top + block / 2
+			rail.Position = px(w - p - wide, math.floor(middle - rail.Size.Y.Offset / 2))
+			linked.Position = px(w - p - 13, math.floor(middle))
+			if parts then kit.place(parts.rail, p - 3, h - z(38, 45), w - 2 * p + 6, z(30, 37)) end
+		end
+		function card.place(x, y, nextW, nextH)
+			node.Position = px(x, y)
+			if nextW ~= w or nextH ~= h then
+				w, h = nextW, nextH
+				node.Size = px(w, h)
+				fit()
+			end
+		end
+		function card.Set() paint() end
+		function card.SetStatus(value, kind)
+			-- a chave já diz que está ligado: sobra só o que interessa
+			local live = T("Ativo")
+			if value == live then value = tr("Ligado", "On")
+			elseif string.sub(value, 1, #live + 4) == live .. " · " then
+				value = string.sub(value, #live + 5)
+				value = string.upper(string.sub(value, 1, 1)) .. string.sub(value, 2)
+			end
+			if card.status == value and card.kind == kind then return end
+			card.status, card.kind = value, kind
+			if big then paint() else fit() end
+		end
+		function card.SetLocked(locked) rail.BackgroundTransparency = locked and .94 or .86; name.TextColor3 = (locked or card.quiet) and C.Dim or C.Text end
+		card.accent = A
+		cards[opt.id] = card
+		G.registerRow(opt.id, card)
+		G.syncOneRow(opt.id, card)
+		return card
+	end
+
+	-- limpar cache: fecha a página "FPS e sistema"
+	local cache = kit.box(lane, "Cache", px(0, 0), px(1, z(46, 50)), C.White, z(16, 15))
+	cache.BackgroundTransparency = .965
+	Ext.glassEdge(cache, .09, .03)
+	local broom = kit.box(cache, "Slot", px(12, 0), U(0, 24, 1, 0))
+	kit.icon(broom, "perf_broom", 19, C.Peach, "•")
+	local cacheTitle = label(cache, "Title", tr("Limpar cache", "Clear cache"), px(46, 0), U(0, 100, 1, 0), z(14.5, 13.5), F.Bold)
+	local cacheW = kit.measure(cacheTitle.Text, cacheTitle.TextSize) + 6
+	cacheTitle.Size = U(0, cacheW, 1, 0)
+	label(cache, "Note", tr("Apaga as miniaturas guardadas pelo Hub", "Deletes thumbnails kept by the Hub"), px(46 + cacheW + 6, 1), U(1, -46 - cacheW - 6 - 100, 1, 0), z(12.5, 11.5), F.Semi, C.Sub)
+	local cachePill = kit.pill(cache, "Clear", tr("Limpar", "Clear"), "tint", z(30, 38), 12.5, function()
+		local function memory()
+			local ok, v = pcall(function() return Stats:GetTotalMemoryUsageMb() end)
+			return ok and v or 0
+		end
+		local before = memory()
+		if Ext.clearPerformanceThumbCache then Ext.clearPerformanceThumbCache() end
+		toast(tr("Cache limpo · memória: ", "Cache cleared · memory: ") .. fmtNum(before) .. " → " .. fmtNum(memory()) .. " MB", A)
+	end)
+	cachePill.node.Position, cachePill.node.Size = U(1, -z(92, 92), .5, -z(15, 19)), px(84, z(30, 38))
+
+	local listW, listH = 0, 0
+	arrange = function(moved)
+		if listW == 0 then return end
+		local cat = byKey[current]
+		if cat.key == "test" and not Ext.experimentalEnabled then current = "light"; cat = byKey.light end
+		local list = {}
+		if current == "on" then
+			for _, other in ipairs(CATS) do for _, opt in ipairs(other.list) do if on(opt) then list[#list + 1] = opt end end end
+		else list = cat.list end
+		local shown = {}
+		for _, opt in ipairs(list) do shown[opt.id] = true end
+		for id, card in pairs(cards) do card.frame.Visible = shown[id] == true end
+		local gap = z(10, 8)
+		local rows, segmented = math.ceil(#list / 2), false
+		for _, opt in ipairs(list) do segmented = segmented or opt.choices ~= nil end
+		local extra = current == "system" and cache.Size.Y.Offset + gap or 0
+		cache.Visible = extra > 0
+		local least = touch and (segmented and 112 or 76) or (segmented and 92 or 82)
+		local height = math.floor(math.clamp((listH - extra - (rows - 1) * gap) / math.max(1, rows), least, not touch and 150 or listH > 500 and 172 or 116))
+		local width = math.floor((listW - gap) / 2)
+		for i, opt in ipairs(list) do
+			local card = cards[opt.id] or newCard(opt)
+			card.place((i - 1) % 2 * (width + gap), math.floor((i - 1) / 2) * (height + gap), width, height)
+			G.syncOneRow(opt.id, card)
+		end
+		local bottom = rows * (height + gap)
+		if extra > 0 then kit.place(cache, 0, bottom, listW, cache.Size.Y.Offset); bottom += extra end
+		scroll.CanvasSize = px(0, math.max(0, bottom - gap))
+		scroll.ScrollingEnabled = bottom - gap > listH + 1
+		empty.Visible = #list == 0
+		if moved then
+			scroll.CanvasPosition = Vector2.zero
+			if not Prefs.reduceMotion then
+				lane.Position = px(0, 10)
+				tween(lane, .24, {Position = px(0, 0)}, EASE.Quad)
+			end
+		end
+	end
+
+	local mainW = 0
+	local function head()
+		local cat = byKey[current]
+		say(title, tr(cat.pt, cat.en))
+		local everything = current == "on"
+		say(groupPill.title, everything and tr("Restaurar tudo", "Restore all") or tr("Restaurar grupo", "Restore group"))
+		local x = mainW - pad
+		local w = kit.measure(groupPill.title.Text, groupPill.title.TextSize) + z(36, 30)
+		x -= w
+		kit.place(groupPill.node, x, headY - headH / 2, w, headH)
+		if topNormal then
+			topNormal.node.Visible = everything
+			if everything then
+				w = kit.measure(topNormal.title.Text, topNormal.title.TextSize) + 30
+				x -= w + 8
+				kit.place(topNormal.node, x, headY - headH / 2, w, headH)
+			end
+		end
+		local tw = math.min(kit.measure(title.Text, title.TextSize, F.Heavy) + 6, x - pad - 8)
+		kit.place(title, pad + 4, headY - 15, tw, 30)
+		local free = x - pad - tw - 22
+		note.Visible = not touch and free > 90
+		if note.Visible then
+			say(note, tr(cat.note[1], cat.note[2]))
+			kit.place(note, pad + 4 + tw + 9, headY - 10, free, 22)
+		end
+	end
+	local sideW, sideH = 0, 0
+	local function menu()
+		local shown = {}
+		for _, item in ipairs(items) do
+			item.node.Visible = item.cat.key ~= "test" or Ext.experimentalEnabled == true
+			if item.node.Visible then shown[#shown + 1] = item end
+		end
+		local p, gap, split = z(11, 8), z(4, 2), z(9, 7)
+		local room = sideH - 2 * p - (foot and 138 or 0) - split
+		local h = math.floor(math.min(z(46, sideH > 500 and 62 or 48), (room - (#shown - 1) * gap) / #shown))
+		for i, item in ipairs(shown) do
+			kit.place(item.node, p, p + (i - 1) * (h + gap) + (i > 1 and split or 0), sideW - 2 * p, h)
+		end
+		kit.place(rule, p + 6, p + h + math.floor((gap + split) / 2), sideW - 2 * p - 12, 1)
+		if foot then kit.place(foot, 16, sideH - 138, sideW - 32, 132) end
+	end
+	local experimental
+	sync = function()
+		if experimental ~= Ext.experimentalEnabled then
+			experimental = Ext.experimentalEnabled
+			if sideW > 0 then menu() end
+			if current == "test" and not experimental then arrange(true) end
+		end
+		local all, available = 0, 0
+		for _, item in ipairs(items) do
+			local n = 0
+			for _, opt in ipairs(item.cat.list) do
+				if on(opt) then n += 1 end
+				if not opt.locked and Ext.experimentalVisible(opt) then available += 1 end
+			end
+			item.n = n
+			all += n
+		end
+		for _, item in ipairs(items) do
+			local everything, chosen = item.cat.key == "on", item.cat.key == current
+			local n = everything and all or item.n
+			say(item.count, everything and tostring(n) or n .. "/" .. #item.cat.list)
+			local look = (chosen and 2 or 0) + (n > 0 and 1 or 0)
+			if item.look ~= look then
+				local time = item.look == nil and 0 or .2
+				item.look = look
+				item.count.TextColor3 = n > 0 and C.Peach or C.Dim
+				item.name.TextColor3 = look > 0 and C.Text or C.Sub
+				item.tint(look > 0 and C.Peach or C.Sub, time)
+				tween(item.wash, time, {BackgroundTransparency = chosen and .72 or 1}, EASE.Quad)
+				item.rim.Enabled = chosen
+			end
+		end
+		if foot then
+			say(total, tostring(all))
+			local w = kit.measure(total.Text, total.TextSize, F.Heavy) + 4
+			total.Size = px(w, 30)
+			totalNote.Position, totalNote.Size = px(w + 5, 14), U(1, -w - 5, 0, 22)
+			say(totalNote, tr("de ", "of ") .. available .. tr(" ligados", " on"))
+			tween(barFill, .3, {Size = U(available > 0 and all / available or 0, 0, 1, 0)}, EASE.Quad)
+		end
+		if mainW > 0 then head() end
+	end
+
+	layout = function(w, h)
+		local gap = z(14, 12)
+		sideW, sideH = touch and 252 or math.clamp(math.floor(w * .26), 226, 248), h
+		mainW = w - sideW - gap
+		kit.place(side, 0, 0, sideW, h)
+		sideLight.move(40, 10, sideW * .9, math.min(h * .6, 260), h)
+		kit.place(main, sideW + gap, 0, mainW, h)
+		mainLight.move(40, 10, mainW * .8, math.min(h * .6, 260), h)
+		local top = z(64, 53)
+		listW, listH = mainW - 2 * pad, h - top - z(14, 10)
+		kit.place(scroll, pad, top, listW + 8, listH)
+		lane.Size = px(listW, listH)
+		kit.place(empty, pad, top + listH / 2 - 15, listW, 30)
+		menu()
+		arrange()
+		sync()
+	end
+
+	-- FPS parado no limite: ligar mais opções não faz o número subir, só alivia o aparelho
+	local warned, held = false, 0
+	G.TabTick[G.TI.tweaks] = function()
+		if warned or G.benchmarkActive or not G.performanceFPSAt or os.clock() - G.performanceFPSAt > 2 then return end
+		local cap, n = Fps.readCap(), 0
+		for _, opt in ipairs(OPTIONS) do if on(opt) then n += 1 end end
+		held = cap and cap > 0 and n >= 3 and G.fpsValue >= cap * .97 and held + 1 or 0
+		if held < 6 then return end
+		warned = true
+		toast(tr("Seu FPS está preso no limite de ", "Your FPS is held at the cap of ") .. math.floor(cap + .5) .. tr(". Para subir, use FPS desbloqueado", ". To go higher, use FPS unlocked"), A)
+	end
+	Ext.refreshExperimentalTweaks = sync
 	G.addRefresh("tweaks", function()
-		if filterMode~=1 then filter() end
-		local n = countAvailableActive(OPTIONS)
-		local available = countAvailable(OPTIONS)
-		local visible = 0
-		for _, opt in ipairs(OPTIONS) do if Ext.experimentalVisible(opt) then visible += 1 end end
-		local unavailable = visible - available
-		if n ~= lastN or available ~= lastAvailable or visible ~= lastVisible then
-			lastN, lastAvailable, lastVisible = n, available, visible
-			count.Text = n .. " " .. T("de") .. " " .. available
-			availabilityNote.Text = tostring(visible) .. " cadastrados · " .. tostring(available) .. " disponíveis · " .. tostring(unavailable) .. " sem suporte"
-			unavailableNote.Text = unavailable > 0 and (tostring(unavailable) .. " ajustes indisponíveis. FFlags podem falhar mesmo quando o controle está disponível.") or "A disponibilidade do controle não confirma o efeito das FFlags."
-			tween(pfill, 0.45, { Size = UDim2.fromScale(available > 0 and n / available or 0, 1) })
+		sync()
+		-- algo mudou fora daqui (preset, benchmark): a lista "Ligados agora" acompanha
+		if current == "on" and listW > 0 then
+			for _, opt in ipairs(OPTIONS) do
+				local card = cards[opt.id]
+				if on(opt) and not (card and card.frame.Visible) then arrange() return end
+			end
 		end
 	end)
+	Ext.OnShow = Ext.OnShow or {}
+	Ext.OnShow[G.TI.tweaks] = function()
+		page.fit()
+		sync()
+		if current == "on" then arrange() end
+		G.syncRows()
+	end
+	page.fit()
+	sync()
 end)
 
 G.onFirstVisit("farm", function()
-	local tab, body = TABS[G.TI.farm], G.Bodies[G.TI.farm]
-	local A = tab.accent
-	local order = 0
-	local function nextOrder()
-		order += 1
-		return order
+	local kit = Ext.sheet
+	local U, px, tr, label, touch = UDim2.new, UDim2.fromOffset, kit.tr, kit.label, Env.touch
+	local A = TABS[G.TI.farm].accent
+	local right, middle = Enum.TextXAlignment.Right, Enum.TextXAlignment.Center
+	local function z(pc, cel) return touch and cel or pc end
+	local RADIUS, pad, headY = z(22, 20), z(20, 14), z(34, 27)
+	local layout, sync, arrange
+	local page = kit.page(G.Bodies[G.TI.farm], "FarmPage", function(w, h) layout(w, h) end)
+	local cap, timer = G.ById.fpscap, G.ById.farm_timer
+	local function say(node, value) if node.Text ~= value then node.Text = value end end
+	local function wide(node, font) return kit.measure(node.Text, node.TextSize, font) + 4 end
+	local function paragraph(parent, name, size, color)
+		return text({Name = name, Text = "", TextSize = size, Font = F.Semi, TextColor3 = color, TextWrapped = true, TextTruncate = Enum.TextTruncate.AtEnd, TextYAlignment = Enum.TextYAlignment.Top, Parent = parent})
+	end
+	local function on(opt) return Active[opt.id] == true and not opt.locked end
+	local function busy()
+		if not G.benchmarkActive then return false end
+		toast(tr("Cancele o benchmark primeiro", "Cancel the benchmark first"), C.Warn)
+		return true
+	end
+	-- Base dos cartões de opção: vidro, degradê quando ligado e a chave
+	local function shell(parent, opt, r)
+		local card = {opt = opt, status = "", kind = C.Dim, accent = A, wide = z(46, 50)}
+		local node = kit.button(parent, "Farm_" .. opt.id, px(0, 0), px(1, 1), r, function()
+			if opt.locked then toast(T("Indisponível neste executor/versão do Roblox"), C.Warn) return end
+			if not busy() then setOptions({[opt.id] = not Active[opt.id]}) end
+		end)
+		card.frame = node
+		node.BackgroundTransparency = .965
+		local wash = kit.box(node, "On", px(0, 0), U(1, 0, 1, 0), C.White, r)
+		wash.BackgroundTransparency = 1
+		kit.paint(wash, C.Salmon, C.Gold, 12)
+		local edge, rim = Ext.glassEdge(node, .10, .03), Ext.glassEdge(node, .28, .09)
+		card.rail, card.turn = kit.switch(node, card.wide)
+		function card.light(active, instant)
+			tween(wash, instant and 0 or .2, {BackgroundTransparency = active and .80 or 1}, EASE.Quad)
+			edge.Enabled, rim.Enabled = not active, active
+			card.turn(active, instant)
+			if card.parts then card.parts.Dim(not active, instant) end
+			card.tint(active and C.Peach or C.Sub, instant and 0 or .2)
+		end
+		function card.Set() card.paint() end
+		function card.SetStatus(value, kind)
+			if card.status == value and card.kind == kind then return end
+			card.status, card.kind = value, kind
+			card.paint()
+		end
+		function card.SetLocked(locked) card.rail.BackgroundTransparency = locked and .94 or .86 end
+		return card
+	end
+	local function segments(card, names, fontSize)
+		local opt, parts = card.opt, nil
+		parts = kit.segments(card.frame, "Choices", names, fontSize, function(i)
+			if busy() then parts.Set(opt.choiceIndex, true) return end
+			opt.choiceIndex = i
+			if opt.onChoice then opt.onChoice(opt.choices[i]) end
+			scheduleSave()
+			sync()
+		end)
+		parts.Set(opt.choiceIndex, true)
+		opt.stepper = {Set = function(i, silent) parts.Set(i, silent) end}
+		card.parts = parts
 	end
 
-	local hero = make("Frame", {
-		LayoutOrder = nextOrder(),
-		Size = UDim2.new(1, 0, 0, Env.touch and 116 or 136),
-		BackgroundColor3 = C.Surface,
-		BorderSizePixel = 0,
-		Parent = body,
-	}, { corner(16) })
-	local heroStroke = stroke(C.Stroke, 1, 0)
-	heroStroke.Parent = hero
-	local pulse = make("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromOffset(22, 24),
-		Size = UDim2.fromOffset(8, 8),
-		BackgroundColor3 = A,
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		Parent = hero,
-	}, { corner("full") })
-	local dot = make("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromOffset(22, 24),
-		Size = UDim2.fromOffset(8, 8),
-		BackgroundColor3 = C.Off,
-		BorderSizePixel = 0,
-		Parent = hero,
-	}, { corner("full") })
-	local stateL = text({ Text = "Farm desligado", Font = F.Bold, TextSize = 13, TextColor3 = C.Sub, Position = UDim2.fromOffset(34, 16), Size = UDim2.new(1, -200, 0, 16), Parent = hero })
-	local timer = text({ Text = "00:00:00", Font = F.Heavy, TextSize = 36, TextColor3 = C.Dim, Position = UDim2.fromOffset(17, Env.touch and 32 or 36), Size = UDim2.new(1, -200, 0, Env.touch and 34 or 40), Parent = hero })
-	local caption = Ext.fitCaption(text({ Text = "", TextSize = 12, TextColor3 = C.Sub, Position = UDim2.fromOffset(18, Env.touch and 68 or 82), Size = UDim2.new(1, -200, 0, 16), Parent = hero }),10)
-	Ext.fitCaption(text({
-		Text = T("Início rápido liga: Anti-AFK, Reconectar, Parar 3D, Silenciar") .. (not G.ById.fpscap.locked and (" " .. T("e 15 FPS")) or ""),
-		TextSize = 11,
-		TextColor3 = C.Dim,
-		TextWrapped = true,
-		TextYAlignment = Enum.TextYAlignment.Top,
-		Position = UDim2.fromOffset(18, Env.touch and 87 or 102),
-		Size = UDim2.new(1, -200, 0, Env.touch and 24 or 28),
-		Parent = hero,
-	}),10)
-	local quick = Button(hero, {
-		text = "Início rápido",
-		style = "filled",
-		accent = A,
-		size = UDim2.fromOffset(150, Env.touch and 42 or 36),
-		anchor = Vector2.new(1, 0),
-		position = UDim2.new(1, -16, 0, Env.touch and 12 or 18),
-	})
-	local stopAll = Button(hero, {
-		text = "Desligar tudo",
-		style = "tinted",
-		accent = A,
-		size = UDim2.fromOffset(150, Env.touch and 42 or 36),
-		anchor = Vector2.new(1, 1),
-		position = UDim2.new(1, -16, 1, Env.touch and -12 or -18),
-	})
-
-	stopAll.Activated:Connect(function()
-		Hooks.farmStopAll()
-	end)
-	quick.Activated:Connect(function()
-		local map = { antiafk = true, reconnect = true, render3d = true, mute = true }
-		if not G.ById.fpscap.locked then
-			setChoice(G.ById.fpscap, 15)
+	-- ================= esquerda: a sessão =================
+	local main = kit.panel(page.root, "Session", RADIUS)
+	local mainLight = Ext.softLight(main, {r = RADIUS, cx = 40, cy = 10, rx = 360, ry = 250, h = 540, color = C.Salmon, alpha = .13})
+	label(main, "Heading", tr("Modo farm", "Farm mode"), px(pad + 3, headY - 15), px(200, 30), z(21, 17), F.Heavy)
+	local pill = kit.box(main, "State", px(0, 0), px(1, 1), C.White, "full")
+	pill.BackgroundTransparency = .85
+	local pillEdge = stroke(C.White, 1, .65)
+	pillEdge.Parent = pill
+	local pillDot = kit.box(pill, "Dot", U(0, 12, .5, -4), px(8, 8), C.White, "full")
+	local pillText = label(pill, "Text", "", px(27, 0), U(1, -36, 1, 0), z(13.5, 12), F.Bold)
+	local ring = kit.ring(main, 10 / 190)
+	local clock = label(main, "Clock", "", px(0, 0), px(1, 1), 40, F.Heavy, C.Dim, middle)
+	local state = label(main, "ClockNote", "", px(0, 0), px(1, 1), z(13, 12), F.Semi, C.Sub, middle)
+	local head = label(main, "Headline", "", px(0, 0), px(1, 1), z(19, 16), F.Heavy)
+	local lead = paragraph(main, "Lead", z(13.5, 12), C.Sub)
+	local go = kit.pill(main, "Go", "", "fill", 44, z(15, 14), function()
+		if busy() then return end
+		if G.FarmSince then Hooks.farmStopAll() return end
+		local map = {antiafk = true, reconnect = true, render3d = true, mute = true}
+		if not cap.locked then
+			setChoice(cap, 15)
 			map.fpscap = true
 		end
 		setOptions(map)
-		burst(hero, UDim2.new(1, -90, 0, 36), 8, 60)
 		toast("Modo farm iniciado", A)
 	end)
 
-	local categories = {}
-	for _, opt in ipairs(G.FarmList) do
+	-- o que o Começar liga
+	local starts = label(main, "Starts", "", px(0, 0), px(1, 1), z(13.5, 12), F.Bold, C.Sub)
+	local chips = {}
+	for _, def in ipairs({
+		{"antiafk", "perf_shield", tr("Anti-AFK", "Anti-AFK")}, {"reconnect", "perf_adaptive", tr("Reconecta", "Reconnect")},
+		{"render3d", "perf_cube", tr("Sem 3D", "No 3D")}, {"mute", kit.settingsIcon(1), tr("Sem som", "No sound")}, {"fpscap", "perf_gauge", "15 FPS"},
+	}) do
+		local opt = G.ById[def[1]]
 		if not opt.locked then
-			local last = categories[#categories]
-			if not last or last.name ~= opt.cat then
-				last = { name = opt.cat }
-				categories[#categories + 1] = last
+			local node = kit.box(main, "Start_" .. opt.id, px(0, 0), px(1, 1), C.White, z(15, 13))
+			node.BackgroundTransparency = .965
+			local wash = kit.box(node, "On", px(0, 0), U(1, 0, 1, 0), C.White, z(15, 13))
+			wash.BackgroundTransparency = 1
+			kit.paint(wash, C.Salmon, C.Gold, 12)
+			local edge, rim = Ext.glassEdge(node, .10, .03), Ext.glassEdge(node, .28, .09)
+			local slot, tint = kit.icon(node, def[2], z(22, 19), C.Sub, "•")
+			slot.Position = U(.5, 0, .5, z(-12, -9))
+			local name = label(node, "Name", def[3], U(0, 2, .5, z(6, 5)), U(1, -4, 0, 18), z(11.5, 10.5), F.Bold, C.Sub, middle)
+			local chip = {node = node}
+			function chip.paint(instant)
+				local active = on(opt)
+				if opt == cap then say(name, (active and G.FpsCap or 15) .. " FPS") end
+				if chip.on == active then return end
+				chip.on = active
+				edge.Enabled, rim.Enabled = not active, active
+				tween(wash, instant and 0 or .2, {BackgroundTransparency = active and .80 or 1}, EASE.Quad)
+				tint(active and C.Peach or C.Sub, instant and 0 or .2)
+				name.TextColor3 = active and C.Text or C.Sub
 			end
-			last[#last + 1] = opt
-		end
-	end
-	local function farmRow(parent, opt)
-		optionRow(parent, nextOrder(), opt, A, function(v)
-			setOptions({ [opt.id] = v })
-		end)
-	end
-	local single, singles = nil, 0
-	for _, category in ipairs(categories) do
-		if not Env.touch then
-			Section(body, nextOrder(), category.name, A)
-			for _, opt in ipairs(category) do farmRow(body, opt) end
-		elseif #category == 1 then
-			-- Categorias de um item só dividem a mesma linha.
-			if singles % 2 == 0 then single = { Ext.touchColumns(body, nextOrder()) } end
-			singles += 1
-			local column = single[(singles - 1) % 2 + 1]
-			Section(column, nextOrder(), category.name, A)
-			farmRow(column, category[1])
-		else
-			-- Linhas simples em pares da mesma altura; as que têm seletor ficam por último.
-			Section(body, nextOrder(), category.name, A)
-			local ordered = {}
-			for _, opt in ipairs(category) do if not opt.choices then ordered[#ordered + 1] = opt end end
-			for _, opt in ipairs(category) do if opt.choices then ordered[#ordered + 1] = opt end end
-			local left, right = Ext.touchColumns(body, nextOrder())
-			for i, opt in ipairs(ordered) do
-				farmRow(i == #ordered and i % 2 == 1 and body or i % 2 == 1 and left or right, opt)
-			end
+			chips[#chips + 1] = chip
 		end
 	end
 
-	local pulseTween
-	local wasOn, lastCount, lastElapsed
-	G.TabTick[G.TI.farm] = function()
-		local on = G.FarmSince ~= nil
-		local animate = on and G.isOpen and Gui.Enabled and G.CurrentTab == G.TI.farm and not Prefs.reduceMotion
-		local elapsed = math.floor(on and (os.clock() - G.FarmSince) or 0)
-		if elapsed ~= lastElapsed then lastElapsed = elapsed; timer.Text = formatDuration(elapsed) end
-		local n = countActive(G.FarmList)
-		if n ~= lastCount then
-			lastCount = n
-			caption.Text = n .. " " .. T("de") .. " " .. #G.FarmList .. " " .. T(n == 1 and "recurso ligado" or "recursos ligados")
+	-- desligar tudo depois de um tempo
+	local stop = shell(main, timer, z(17, 15))
+	local stopSlot = kit.box(stop.frame, "Slot", px(0, 0), px(24, 24))
+	local _, stopTint = kit.icon(stopSlot, "perf_timer", z(22, 21), C.Sub, "◷")
+	stop.tint = stopTint
+	stop.name = label(stop.frame, "Title", tr("Parar sozinho", "Auto stop"), px(0, 0), px(1, 1), z(15.5, 14), F.Bold)
+	stop.when = label(stop.frame, "When", "", px(0, 0), px(1, 1), z(12.5, 12), F.Semi, C.Dim)
+	stop.note = label(stop.frame, "Note", tr("Desliga o farm inteiro quando o tempo acabar", "Turns the whole farm off when time runs out"), px(0, 0), px(1, 1), 12.5, F.Semi, C.Sub)
+	local spans = {}
+	for i, v in ipairs(timer.choices) do spans[i] = touch and (v < 60 and v .. "m" or v // 60 .. "h") or timer.fmt(v) end
+	segments(stop, spans, z(12.5, 12.5))
+	function stop.paint(instant)
+		local active = on(timer)
+		if stop.on ~= active then
+			stop.on = active
+			stop.light(active, instant)
+			stop.when.TextColor3 = active and C.Peach or C.Dim
 		end
-		if animate ~= wasOn or on ~= G.lastFarmActive then
-			wasOn, G.lastFarmActive = animate, on
-			stateL.Text = T(on and "Farm ativo" or "Farm desligado")
-			tween(stateL, 0.3, { TextColor3 = on and A or C.Sub })
-			tween(timer, 0.3, { TextColor3 = on and C.Text or C.Dim })
-			tween(dot, 0.3, { BackgroundColor3 = on and A or C.Off })
-			tween(heroStroke, 0.3, { Color = on and C.Stroke:Lerp(A, 0.5) or C.Stroke })
-			tween(hero, 0.3, { BackgroundColor3 = on and C.Surface:Lerp(A, 0.06) or C.Surface })
-			if animate then
-				pulse.Size = UDim2.fromOffset(8, 8)
-				pulse.BackgroundTransparency = 0.3
-				pulseTween = G.createTween(pulse, TweenInfo.new(1.4, EASE.Quad, DIR.Out, -1), {
-					Size = UDim2.fromOffset(24, 24),
-					BackgroundTransparency = 1,
-				})
-				pulseTween:Play()
-			elseif pulseTween then
-				pulseTween:Cancel()
-				pulseTween = nil
-				pulse.BackgroundTransparency = 1
+		say(stop.when, active and tr("às ", "at ") .. os.date("%H:%M", os.time() + math.max(0, math.floor(G.farmEnds - os.clock() + .5))) or tr("desligado", "off"))
+	end
+
+	-- ================= direita: aliviar o aparelho =================
+	local side = kit.panel(page.root, "Options", RADIUS)
+	local sideLight = Ext.softLight(side, {r = RADIUS, cx = 40, cy = 10, rx = 300, ry = 250, h = 540, color = C.Gold, alpha = .12})
+	local edgePad, listY = z(15, 12), z(60, 51)
+	local heading = label(side, "Heading", tr("Aliviar o aparelho", "Ease the device"), px(edgePad + 4, headY - 15), px(200, 30), z(21, 17), F.Heavy)
+	local total = label(side, "Total", "", px(0, 0), px(110, 24), z(13.5, 12.5), F.Bold, C.Dim, right)
+	local scroll = make("ScrollingFrame", {Name = "List", BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3, ScrollBarImageColor3 = C.White, ScrollBarImageTransparency = .7,
+		ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = U(0, 0, 0, 0), Parent = side})
+	-- 2 px de folga: a rolagem corta a borda dos cartões
+	local lane = kit.box(scroll, "Lane", px(2, 2), U(1, 0, 1, 0))
+	-- id, ícone, título, nome curto no celular, desligada, desligada no celular, ligada (com número: a palavra que o acompanha)
+	local tiles, rows = {}, {}
+	for _, def in ipairs({
+		{"render3d", "perf_cube", {"Parar 3D", "Stop 3D"}, nil, {"Não desenha o mundo", "World not drawn"}, {"Não desenha", "Not drawn"}, touch and {"Pausado", "Paused"} or {"Mundo pausado", "World paused"}},
+		{"mute", kit.settingsIcon(1), {"Silenciar", "Mute"}, nil, {"Zera o som do jogo", "Game sound off"}, {"Zera o som", "Sound off"}, touch and {"sons", "sounds"} or {"sons mudos", "sounds off"}},
+		{"blackout", "perf_monitor", {"Tela preta", "Black screen"}, {"Tela preta", "Black"}, {"Bom para tela OLED", "Good for OLED"}, {"Para OLED", "For OLED"}, {"Ligada", "On"}},
+		{"hide_players", "perf_users", {"Jogadores", "Players"}, nil, {"Esconde os outros", "Hides the others"}, {"Esconde", "Hides"}, {"escondidos", "hidden"}},
+		{"hide_game_gui", "perf_window", {"Telas do jogo", "Game screens"}, {"Interface", "Game UI"}, {"Esconde a interface", "Hides the game UI"}, {"Esconde", "Hides"}, {"escondidas", "hidden"}},
+		{"hide_core_gui", "layout", {"Menus Roblox", "Roblox menus"}, {"Menus", "Menus"}, {"Chat, lista, mochila", "Chat, list, backpack"}, {"Esconde", "Hides"}, {"Escondidos", "Hidden"}},
+		{"fpscap", "perf_gauge", {"Limitar FPS", "Limit FPS"}, nil, {"Menos quadros, menos calor", "Fewer frames, less heat"}, nil, nil},
+		{"afk_jump", 0, {"Pulinho", "Little jump"}, nil, {"Para jogos com AFK próprio", "For games with their own AFK"}, nil, nil},
+	}) do
+		local opt = G.ById[def[1]]
+		if not opt.locked then
+			local row = shell(lane, opt, z(16, 15))
+			local slot = kit.box(row.frame, "Slot", px(0, 0), px(24, 24))
+			local _, tint = kit.icon(slot, def[2], z(21, 20), C.Sub, "•")
+			row.tint = tint
+			local name = touch and def[4] or def[3]
+			row.name = label(row.frame, "Title", tr(name[1], name[2]), px(0, 0), px(1, 1), z(14.5, 13.5), F.Bold)
+			row.note = label(row.frame, "Note", "", px(0, 0), px(1, 1), z(12, 11), F.Semi, C.Sub)
+			local idle, live, w, h = touch and def[6] or def[5], def[7], 0, 0
+			if opt.choices then
+				local names = {}
+				for i, v in ipairs(opt.choices) do names[i] = opt == cap and tostring(v) or opt.fmt(v) end
+				segments(row, names, z(12.5, 12.5))
 			end
+			local function fit()
+				if w == 0 then return end
+				local p = z(13, 10)
+				local tall = not row.parts and h >= 72
+				local top = tall and math.max(21, math.floor(h * .27)) or math.floor(h / 2)
+				if row.parts and row.open then top = z(21, 25) + math.floor(math.max(0, h - z(76, 88)) / 3) end
+				row.rail.Position = px(w - p - row.wide, top - math.floor(row.rail.Size.Y.Offset / 2))
+				slot.Position = px(p, top - 12)
+				if tall then
+					local base = h - math.max(8, math.floor(h * .12))
+					slot.Visible = true
+					kit.place(row.name, p, base - 38, w - 2 * p, 22)
+					kit.place(row.note, p, base - 18, w - 2 * p, 18)
+				elseif row.parts then
+					local x = p + 31
+					local free = w - x - p - row.wide - 8
+					local t = math.min(free, wide(row.name, F.Bold))
+					kit.place(row.name, x, top - 12, t, 24)
+					row.note.Visible = free - t - 6 >= wide(row.note, F.Semi)
+					kit.place(row.note, x + t + 6, top - 11, math.max(1, free - t - 6), 24)
+					kit.place(row.parts.rail, p - 4, h - z(41, 45), w - 2 * p + 8, z(31, 37))
+				else
+					-- sem espaço para o ícone, o nome fica com a largura toda
+					local free = w - 2 * p - row.wide - 5
+					slot.Visible = free - 25 >= wide(row.name, F.Bold)
+					local x = slot.Visible and p + 25 or p
+					kit.place(row.name, x, top - 20, w - x - p - row.wide - 5, 21)
+					kit.place(row.note, x, top + 1, w - x - p - row.wide - 5, 17)
+				end
+			end
+			function row.paint(instant)
+				local active = on(opt)
+				if row.on ~= active then
+					local first = row.on == nil
+					row.on = active
+					row.light(active, instant)
+					if row.parts then
+						-- no celular a escolha só ocupa espaço quando a opção está ligada
+						row.open = active or not touch
+						row.parts.rail.Visible = row.open
+						if not first and touch then arrange() end
+					end
+				end
+				local value = tr(idle and idle[1] or def[5][1], idle and idle[2] or def[5][2])
+				if active then
+					local count = live and string.match(row.status, "%d[%d%.,]*")
+					value = row.kind == C.Warn and row.status or count and count .. " " .. tr(live[1], live[2]) or live and string.match(live[1], "^%u") and tr(live[1], live[2])
+						or opt.id == "afk_jump" and string.match(row.status, "%d+ s") and tr("Próximo em ", "Next in ") .. string.match(row.status, "%d+ s") or value
+				end
+				if row.note.Text ~= value then
+					row.note.Text = value
+					if row.parts then fit() end
+				end
+				row.note.TextColor3 = active and (row.kind == C.Warn and C.Warn or C.Peach) or C.Sub
+			end
+			function row.place(x, y, nextW, nextH, moved)
+				tween(row.frame, moved and .2 or 0, {Position = px(x, y), Size = px(nextW, nextH)}, EASE.Quad)
+				w, h = nextW, nextH
+				fit()
+			end
+			local group = opt.choices and rows or tiles
+			group[#group + 1] = row
 		end
 	end
-	G.addRefresh("farm", G.TabTick[G.TI.farm])
+
+	local listW, listH, laid = 0, 0, false
+	arrange = function()
+		if listW == 0 then return end
+		local gap, tileMin = z(8, 6), z(72, 46)
+		local tall = listH > 600
+		local heights, used = {}, 0
+		for i, row in ipairs(rows) do
+			heights[i] = row.open and (tall and 120 or z(82, 88)) or (tall and 84 or 46)
+			used += heights[i] + gap
+		end
+		local lines = math.ceil(#tiles / 2)
+		local tileH = math.max(tileMin, math.floor((listH - used - (lines - 1) * gap) / lines))
+		local tileW = math.floor((listW - gap) / 2)
+		for i, row in ipairs(tiles) do row.place((i - 1) % 2 * (tileW + gap), (i - 1) // 2 * (tileH + gap), tileW, tileH, laid) end
+		local y = lines * (tileH + gap)
+		for i, row in ipairs(rows) do
+			row.place(0, y, listW, heights[i], laid)
+			y += heights[i] + gap
+		end
+		laid = true
+		scroll.CanvasSize = px(0, y - gap + 4)
+		scroll.ScrollingEnabled = y - gap > listH + 1
+	end
+
+	-- ================= leitura ao vivo =================
+	local mainW, said, wasOn, lastSweep = 0, nil, nil, nil
+	local function span(seconds)
+		local minutes = math.floor(seconds / 60)
+		if minutes < 1 then return tr("menos de 1 min", "under 1 min") end
+		if minutes < 60 then return minutes .. " min" end
+		return minutes // 60 .. " h" .. (minutes % 60 > 0 and string.format(" %02d", minutes % 60) or "")
+	end
+	local function read(instant)
+		local since, ticking = G.FarmSince, on(timer)
+		local elapsed = since and math.max(0, math.floor(os.clock() - since)) or 0
+		say(clock, string.format("%d:%02d:%02d", elapsed // 3600, elapsed // 60 % 60, elapsed % 60))
+		local left = ticking and math.max(0, G.farmEnds - os.clock()) or 0
+		-- com hora para parar, o anel enche até lá; sem hora, fica cheio enquanto o farm está ligado
+		local k = ticking and math.clamp(1 - left / (G.FarmMinutes * 60), 0, 1) or since and 1 or 0
+		if lastSweep == nil or math.abs(k - lastSweep) > .0004 then
+			ring.set(k, (instant or Prefs.reduceMotion or lastSweep == nil) and 0 or .35)
+			lastSweep = k
+		end
+		stop.paint()
+		for _, chip in ipairs(chips) do chip.paint(instant) end
+		local active = since ~= nil
+		local first, second
+		if not active then first, second = tr("Vai ficar AFK?", "Going AFK?"), tr("Um toque segura você no jogo e alivia o aparelho.", "One tap keeps you in the game and eases the device.")
+		elseif not Active.antiafk then first, second = tr("Anti-AFK desligado", "Anti-AFK is off"), tr("O Roblox pode tirar você depois de 20 min parado.", "Roblox may kick you after 20 min idle.")
+		elseif ticking then first, second = tr("Tudo certo", "All set"), tr("Pode deixar o jogo aberto. Para em ", "Leave the game open. Stops in ") .. span(left) .. "."
+		else first, second = tr("Tudo certo", "All set"), tr("Pode deixar o jogo aberto.", "You can leave the game open.") end
+		if said ~= first .. second then
+			said = first .. second
+			head.Text, lead.Text = first, second
+		end
+		if wasOn ~= active then
+			wasOn = active
+			local tone = active and C.Good or C.Sub
+			pillText.Text = active and tr("Ligado", "On") or tr("Parado", "Stopped")
+			pillText.TextColor3 = tone:Lerp(C.White, .25)
+			pill.BackgroundColor3, pillEdge.Color, pillDot.BackgroundColor3 = tone, tone, tone
+			state.Text = active and tr("farmando", "farming") or tr("sem farm", "not farming")
+			clock.TextColor3 = active and C.Text or C.Dim
+			starts.Text = active and tr("Ligado pelo Começar", "Turned on by Start") or tr("O Começar liga", "Start turns on")
+			go.set(active and "ghost" or "fill", active and tr("Parar tudo", "Stop all") or tr("Começar", "Start"))
+			kit.glow(mainLight, active and .22 or .13, instant and 0 or .3)
+			local w = wide(pillText, F.Bold) + 38
+			if mainW > 0 then kit.place(pill, mainW - pad - w, headY - 15, w, 30) end
+		end
+		local n = 0
+		for _, group in ipairs({tiles, rows}) do for _, row in ipairs(group) do if on(row.opt) then n += 1 end end end
+		say(total, n == 0 and tr("Nada ligado", "Nothing on") or n .. (n == 1 and tr(" ligado", " on") or tr(" ligados", " on")))
+		total.TextColor3 = n > 0 and C.Peach or C.Dim
+	end
+	sync = function(instant) read(instant == true) end
+
+	layout = function(w, h)
+		local gap = z(14, 12)
+		mainW = math.floor((w - gap) / 2)
+		kit.place(main, 0, 0, mainW, h)
+		mainLight.move(40, 10, mainW * .9, math.min(h * .6, 260), h)
+		local inner, tall = mainW - 2 * pad, h > 600
+		local top, foot = z(62, 47), z(14, 11)
+		local chipH, stopH = tall and 84 or z(66, 48), tall and 124 or z(102, 86)
+		local blockH = h - top - foot - stopH - chipH - z(12, 8) - z(36, 25)
+		-- anel ao lado do texto; na tela alta (tablet), em cima dele
+		local d = tall and math.min(inner - 20, blockH - 170, 320) or math.min(blockH, math.floor(inner * z(.47, .40)))
+		d -= d % 2
+		local lift = tall and math.max(10, math.floor((blockH - d - 26 - 28 - 38 - 8 - 44) / 2)) or 0
+		local cx, cy = math.floor(tall and mainW / 2 or pad + d / 2), math.floor(tall and top + lift + d / 2 or top + blockH / 2)
+		ring.place(cx, cy, d)
+		local size = math.floor(d * .175)
+		kit.exact(clock, size)
+		kit.place(clock, cx - d * .38, cy - d * .03 - size * .75, d * .76, size * 1.5)
+		kit.place(state, cx - d * .35, cy + size * .62, d * .7, 20)
+		local x, tw = tall and pad or pad + d + z(20, 16), tall and inner or inner - d - z(20, 16)
+		local lines = tall and 1 or math.ceil(kit.measure(tr("Pode deixar o jogo aberto. Para em 1 h 05 min.", "Leave the game open. Stops in 1 h 05 min."), lead.TextSize, F.Semi) / tw + .35)
+		local leadH = math.ceil(math.clamp(lines, 2, 4) * lead.TextSize * 1.25) + 4
+		local free = z(12, 8)
+		local y = tall and top + lift + d + 16 or math.floor(cy - (28 + leadH + free + 44) / 2)
+		head.TextXAlignment, lead.TextXAlignment = tall and middle or Enum.TextXAlignment.Left, tall and middle or Enum.TextXAlignment.Left
+		kit.place(head, x, y, tw, 26)
+		kit.place(lead, x, y + 28, tw, leadH)
+		kit.place(go.node, x, y + 28 + leadH + free, tw, 44)
+		y = top + blockH + z(12, 6)
+		kit.place(starts, pad + 2, y, inner, z(20, 17))
+		y += z(24, 19)
+		local tg = z(8, 6)
+		local cw = math.floor((inner - (#chips - 1) * tg) / #chips)
+		for i, chip in ipairs(chips) do kit.place(chip.node, pad + (i - 1) * (cw + tg), y, cw, chipH) end
+		-- parar sozinho
+		y = h - foot - stopH
+		kit.place(stop.frame, pad, y, inner, stopH)
+		local p, m = z(14, 12), z(24, 24)
+		stop.rail.Position = px(inner - p - stop.wide, m - math.floor(stop.rail.Size.Y.Offset / 2))
+		stopSlot.Position = px(p, m - 12)
+		local tx = p + z(33, 31)
+		local tn = math.min(inner - tx - p - stop.wide - 6, wide(stop.name, F.Bold))
+		kit.place(stop.name, tx, m - 12, tn, 24)
+		kit.place(stop.when, tx + tn + 6, m - 11, math.max(1, inner - tx - tn - p - stop.wide - 12), 24)
+		stop.when.Visible = inner - tx - tn - p - stop.wide - 12 >= 50
+		stop.note.Visible = not touch or tall
+		kit.place(stop.note, tx, m + 11, inner - tx - p, 20)
+		kit.place(stop.parts.rail, p - 4, stopH - z(42, 45), inner - 2 * p + 8, z(32, 37))
+		-- direita
+		local sideW = w - mainW - gap
+		kit.place(side, mainW + gap, 0, sideW, h)
+		sideLight.move(40, 10, sideW * .8, math.min(h * .6, 260), h)
+		kit.place(total, sideW - edgePad - 4 - 100, headY - 12, 100, 24)
+		kit.place(heading, edgePad + 4, headY - 15, sideW - 2 * edgePad - 114, 30)
+		listW, listH = sideW - 2 * edgePad, h - listY - z(14, 11)
+		kit.place(scroll, edgePad - 2, listY - 2, listW + 8, listH + 4)
+		lane.Size = px(listW, listH)
+		laid = false
+		arrange()
+		wasOn = nil
+		read(true)
+	end
+
+	G.TabTick[G.TI.farm] = function() read() end
+	G.addRefresh("farm", function() read() end)
+	Ext.OnShow = Ext.OnShow or {}
+	Ext.OnShow[G.TI.farm] = function()
+		page.fit()
+		G.syncRows()
+		read()
+	end
+	for _, group in ipairs({{stop}, tiles, rows}) do
+		for _, card in ipairs(group) do
+			card.paint(true)
+			G.registerRow(card.opt.id, card)
+			G.syncOneRow(card.opt.id, card)
+		end
+	end
+	page.fit()
 end)
 
 local Hud, applyHudPrefs, updateHud
@@ -18380,7 +18754,7 @@ Ext.run(function()
 		root.Visible=false
 		root.ZIndex=2
 		local body=box(root,"Body",px(0,0),px(1,1))
-		local shadow=G.glow(body,16,"wide",C.Black,.45,0,3,1,"Shadow")
+		local shadow,fitShadow=Ext.barShadow(body,BAR/2,.45)
 		local plate=box(body,"Plate",px(0,0),U(1,0,1,0),C.White)
 		plate.ZIndex=2
 		plate:SetAttribute("PerformanceReadable",true)
@@ -18391,7 +18765,7 @@ Ext.run(function()
 		kit.paint(border,C.Salmon,C.Gold,15)
 		border.Parent=plate
 		local edge=Ext.glassEdge(plate,.22,.05)
-		return {root=root,body=body,plate=plate,shadow=shadow,shape=shape,light=light,border=border,edge=edge,
+		return {root=root,body=body,plate=plate,shadow=shadow,fitShadow=fitShadow,shape=shape,light=light,border=border,edge=edge,
 			scale=make("UIScale",{Parent=body}),cells={},preview=isPreview}
 	end
 	local live=buildPanel(Gui,false)
@@ -18481,7 +18855,9 @@ Ext.run(function()
 		local rw,rh=math.ceil(w*scale),math.ceil(h*scale)
 		panel.scale.Scale=scale
 		panel.body.Size=px(w,h)
-		panel.shape.CornerRadius=UDim.new(0,pill and BAR/2 or 15)
+		local radius=pill and BAR/2 or 15
+		panel.shape.CornerRadius=UDim.new(0,radius)
+		panel.fitShadow(radius)
 		panel.light.move(12,0,w*.55,h*1.3,h)
 		panel.root.Size=px(rw,rh)
 		panel.left,panel.top=left,top
@@ -19445,6 +19821,31 @@ Ext.run(function()
 		Connections[entry.connection] = nil
 		entry.connection:Disconnect()
 	end
+	local function fetch(userId, thumbSize, key, targets)
+		local generation = cacheGeneration
+		local ok, image, ready = pcall(function()
+			return Players:GetUserThumbnailAsync(userId, Enum.ThumbnailType.HeadShot, thumbSize)
+		end)
+		pending[key] = nil
+		local loaded = not Destroyed and ok and type(image) == "string" and image ~= ""
+		if loaded and ready ~= false and generation == cacheGeneration then
+			cache[key] = image
+			order[#order + 1] = key
+			local limit = G.performanceLowMemory and 32 or 128
+			while #order > limit do cache[table.remove(order, 1)] = nil end
+		end
+		for label, target in pairs(targets) do
+			detach(label, target)
+			if loaded and label.Parent then
+				local current = true
+				if target.valid then
+					local success, valid = pcall(target.valid)
+					current = success and valid
+				end
+				if current then label.Image = image end
+			end
+		end
+	end
 	function Ext.skinThumbnail(player, imageLabel, thumbSize, isCurrent)
 		if Destroyed then return end
 		local userId = player.UserId
@@ -19467,32 +19868,48 @@ Ext.run(function()
 			if waiting[imageLabel] == entry then detach(imageLabel, entry) end
 		end))
 		if not start then return end
-		local generation = cacheGeneration
+		G.spawn(function() fetch(userId, thumbSize, key, targets) end)
+	end
+
+	-- Foto pronta antes de alguém pedir: guarda o endereço e já baixa a imagem. Lista, perfil e barra do
+	-- Espectar usam este mesmo tamanho, então escolher um jogador não baixa nada.
+	Ext.PlayerPhoto = Enum.ThumbnailSize.Size150x150
+	local queue, workers = {}, 0
+	local function warm(player)
+		local key = tostring(player.UserId) .. ":" .. tostring(Ext.PlayerPhoto)
+		for try = 1, 3 do
+			if Destroyed or player.Parent ~= Players then return end
+			local targets = pending[key]
+			if targets then
+				while not Destroyed and pending[key] == targets do task.wait(.1) end
+			elseif not cache[key] then
+				targets = {}
+				pending[key] = targets
+				fetch(player.UserId, Ext.PlayerPhoto, key, targets)
+			end
+			if cache[key] and not Destroyed then
+				local photo, done = Instance.new("ImageLabel"), false
+				photo.Image = cache[key]
+				pcall(function()
+					game:GetService("ContentProvider"):PreloadAsync({photo}, function(_, status) done = status == Enum.AssetFetchStatus.Success end)
+				end)
+				photo:Destroy()
+				if done then return end
+			end
+			task.wait(try * 1.5)
+		end
+	end
+	function Ext.preloadPhoto(player)
+		if player == LocalPlayer then return end
+		queue[#queue + 1] = player
+		if workers >= 4 then return end
+		workers += 1
 		G.spawn(function()
-			local ok, image, ready = pcall(function()
-				return Players:GetUserThumbnailAsync(userId, Enum.ThumbnailType.HeadShot, thumbSize)
-			end)
-			pending[key] = nil
-			local loaded = not Destroyed and ok and type(image) == "string" and image ~= ""
-			if loaded and ready ~= false and generation == cacheGeneration then
-				cache[key] = image
-				order[#order + 1] = key
-				local limit = G.performanceLowMemory and 32 or 128
-				while #order > limit do cache[table.remove(order, 1)] = nil end
-			end
-			for label, target in pairs(targets) do
-				detach(label, target)
-				if loaded and label.Parent then
-					local current = true
-					if target.valid then
-						local success, valid = pcall(target.valid)
-						current = success and valid
-					end
-					if current then label.Image = image end
-				end
-			end
+			while not Destroyed and queue[1] do warm(table.remove(queue, 1)) end
+			workers -= 1
 		end)
 	end
+	for _, player in ipairs(Players:GetPlayers()) do Ext.preloadPhoto(player) end
 end)
 
 function Ext.ensureGameName()
@@ -20055,7 +20472,7 @@ G.onFirstVisit("themes", function()
 		local zoom = make("UIScale", {Parent = frame})
 		local window = box(frame, "Window", px(0, 0), px(500, 310), C.White, 15)
 		window.ZIndex = 2
-		if full then G.glow(frame, 15, "wide", C.Black, .5, 0, 5, 1, "Shadow") end
+		if full then Ext.barShadow(frame, 15, .5) end
 		local paints, api = {}, {}
 		-- fn(paleta, tom, segundo tom) devolve a cor da peça no tema mostrado
 		local function bind(node, key, fn) paints[#paints + 1] = {node, key, fn} end
@@ -20466,6 +20883,7 @@ end)
 
 track(Players.PlayerAdded:Connect(function(player)
 	if Destroyed then return end
+	Ext.preloadPhoto(player)
 	if Ext.skinRosterChanged then Ext.skinRosterChanged() end
 	if Ext.playersAdded then Ext.playersAdded(player) end
 end))
@@ -21358,7 +21776,7 @@ G.onFirstVisit("players", function()
 	local barY = touch and -12 or -24
 	local spectateOverlay = box(Gui, "PlayerSpectateControl", U(.5, 0, 1, barY), px(260, barH))
 	spectateOverlay.AnchorPoint, spectateOverlay.Visible, spectateOverlay.ZIndex = Vector2.new(.5, 1), false, 80
-	G.glow(spectateOverlay, barH / 2, "wide", C.Black, .45, 0, 3, 1, "Shadow")
+	Ext.barShadow(spectateOverlay, barH / 2, .45)
 	local barPlate = box(spectateOverlay, "Plate", px(0, 0), U(1, 0, 1, 0), C.White, "full")
 	barPlate.ZIndex, barPlate.BackgroundTransparency, barPlate.Active = 2, .06, true
 	make("UIGradient", {Rotation = 12, Color = ColorSequence.new({CSK(0, C.Surface2:Lerp(C.Salmon, .13)), CSK(.5, C.Surface), CSK(1, C.Bg)}), Parent = barPlate})
@@ -21399,7 +21817,7 @@ G.onFirstVisit("players", function()
 		spectateLabel.Size, spectateTag.Size = px(column, nameH), px(column - 11, 14)
 		spectateOverlay.Size = px(barX + column + (touch and 12 or 20) + stopW + (barH - stopH) / 2, barH)
 		barFace.Image = ""
-		Ext.skinThumbnail(player, barFace, Enum.ThumbnailSize.Size100x100, function() return spectateTarget == player end)
+		Ext.skinThumbnail(player, barFace, Ext.PlayerPhoto, function() return spectateTarget == player end)
 		spectateOverlay.Visible = true
 		spectateOverlay.Position = U(.5, 0, 1, barH + 6)
 		tween(spectateOverlay, .32, {Position = U(.5, 0, 1, barY)}, EASE.Quart)
@@ -21500,7 +21918,7 @@ G.onFirstVisit("players", function()
 		detailUser.Text = "@" .. player.Name .. "  •  USER ID  " .. tostring(player.UserId)
 		if changed or selectedAvatar.Image == "" then
 			selectedAvatar.Image = ""
-			Ext.skinThumbnail(player, selectedAvatar, Enum.ThumbnailSize.Size150x150, function() return selectedPlayer == player end)
+			Ext.skinThumbnail(player, selectedAvatar, Ext.PlayerPhoto, function() return selectedPlayer == player end)
 		end
 	end
 	showPlayer(nil)
@@ -21562,7 +21980,7 @@ G.onFirstVisit("players", function()
 				showPlayer(player)
 			end
 		end)
-		Ext.skinThumbnail(player, av, Enum.ThumbnailSize.Size100x100)
+		Ext.skinThumbnail(player, av, Ext.PlayerPhoto)
 		return info
 	end
 
@@ -21627,8 +22045,8 @@ G.onFirstVisit("players", function()
 	end
 
 	local friendSnapshotBusy, friendSnapshotPending = false, false
-	local function refreshFriendSnapshot()
-		if not G.isOpen or not Gui.Enabled or G.CurrentTab ~= G.TI.players then return end
+	local function refreshFriendSnapshot(early)
+		if not early and (not G.isOpen or not Gui.Enabled or G.CurrentTab ~= G.TI.players) then return end
 		if friendSnapshotBusy then
 			friendSnapshotPending = true
 			return
@@ -21639,7 +22057,7 @@ G.onFirstVisit("players", function()
 				return LocalPlayer:GetFriendsInServerAsync()
 			end)
 			if Destroyed then return end
-			if not G.isOpen or not Gui.Enabled or G.CurrentTab ~= G.TI.players then
+			if not early and (not G.isOpen or not Gui.Enabled or G.CurrentTab ~= G.TI.players) then
 				friendSnapshotBusy, friendSnapshotPending = false, false
 				return
 			end
@@ -21785,6 +22203,7 @@ G.onFirstVisit("players", function()
 
 					local isFriend = friendStatus[userId] == true
 					paintSelection(info, selectedPlayer == player)
+					if info.avatar.Image == "" then Ext.skinThumbnail(player, info.avatar, Ext.PlayerPhoto) end
 					local free = UDim2.new(1, -textX - (isFriend and 72 or 10), 0, 22)
 					info.nameLabel.Size = free
 					info.userLabel.Size = UDim2.new(free.X, UDim.new(0, 18))
@@ -21900,6 +22319,14 @@ G.onFirstVisit("players", function()
 		listScroll.AutomaticCanvasSize = Enum.AutomaticSize.None
 		refreshRows()
 		refreshFriendSnapshot()
+	end
+
+	-- A página é montada em segundo plano logo após a execução: as linhas, as fotos e os amigos já ficam prontos.
+	refreshFriendSnapshot(true)
+	for _, player in ipairs(Players:GetPlayers()) do
+		if player ~= LocalPlayer and player.Parent == Players and not rowByUserId[player.UserId] then
+			rowByUserId[player.UserId] = createRow(player)
+		end
 	end
 end)
 
@@ -22045,194 +22472,119 @@ Ext.run(function()
 end)
 
 G.onFirstVisit("friends", function()
-	local index=G.TI.friends
-	local body=G.Bodies[index]
-	local A=TABS[index].accent
-	local function tr(pt,en) return Prefs.lang=="en" and en or pt end
-	local atlas=Ext.iconId("friends_ui_v1")
-	local slots={invite=0,refresh=1,search=2,close=3,check=4,enter=5,plus=6,app=7,desktop=8,
-		game=9,studio=10,people=11,loading=12,info=13,warning=14,private=15}
-	local glyphs={invite="+",refresh="↻",search="⌕",close="×",check="✓",enter="↗",plus="+",app="▯",
-		desktop="▣",game="◆",studio="◈",people="●",loading="…",info="i",warning="!",private="●"}
-		local U, px = UDim2.new, UDim2.fromOffset
-		local typed = Env.touch
-		local accent = A:Lerp(C.Text, Prefs.theme=="glass" and 0.13 or 0.02)
-		local hair = C.Stroke:Lerp(C.Surface,0.20)
-		local function box(parent,name,pos,size,color,r)
-			return make("Frame",{Name=name,Position=pos,Size=size,BackgroundColor3=color or C.Surface,
-				BackgroundTransparency=color and 0 or 1,BorderSizePixel=0,Parent=parent},r and {corner(r)} or nil)
-		end
-		local function label(parent,name,value,pos,size,sz,font,color,fit)
-			local l=text({Name=name,Text=value,Position=pos,Size=size,TextSize=sz,Font=font or F.Semi,
-				TextColor3=color or C.Text,TextTruncate=Enum.TextTruncate.AtEnd,TextWrapped=false,Parent=parent})
-			if fit then Ext.fitCaption(l,fit) end
-			return l
-		end
-		local function paint(i,key,color)
-			if atlas then
-				local n=slots[key]
-				i.ImageRectOffset=Vector2.new(n%4*128,math.floor(n/4)*128)
-				i.ImageColor3=color
-			else
-				i.Text=glyphs[key]
-				i.TextColor3=color
-			end
-		end
-		local function icon(parent,key,pos,sz,color)
-			local props={Name="Glyph",AnchorPoint=Vector2.new(.5,.5),Position=pos,Size=px(sz,sz),
-				BackgroundTransparency=1,BorderSizePixel=0,Parent=parent}
-			local i
-			if atlas then
-				props.Image=atlas
-				props.ImageRectSize=Vector2.new(128,128)
-				props.ScaleType=Enum.ScaleType.Fit
-				i=make("ImageLabel",props)
-			else
-				props.Font=F.Bold
-				props.TextScaled=true
-				i=make("TextLabel",props)
-			end
-			paint(i,key,color)
-			return i
-		end
-		local function action(parent,name,pos,w,h,key,caption,style)
-			local b=make("TextButton",{Name=name,Text="",AutoButtonColor=false,Position=pos,Size=px(w,h),
-				BackgroundColor3=C.Surface2,BackgroundTransparency=style=="plain" and 1 or 0,
-				BorderSizePixel=0,Parent=parent},{corner(8)})
-			local edge=stroke(C.Stroke,1,style=="plain" and 1 or .14)
-			edge.Parent=b
-			local size=typed and 21 or 19
-			local g=icon(b,key,caption and U(0,21,.5,0) or U(.5,0,.5,0),size,C.Text)
-			local title
-			if caption then
-				title=label(b,"Caption",caption,px(36,0),U(1,-45,1,0),14,F.Bold,C.Text,11)
-				if key=="enter" then
-					g.Position=U(1,-22,.5,0)
-					title.Position=px(10,0)
-				end
-				title.TextXAlignment=Enum.TextXAlignment.Center
-			end
-			local state={button=b,glyph=g,mode=style}
-			local function look(hover,press)
-				local mode=state.mode
-				local fill=mode=="primary" and accent or C.Surface2
-				local ink=mode=="primary" and C.Ink or mode=="join" and accent or mode=="disabled" and C.Warn or C.Text
-				local alpha=mode=="plain" and (hover and .18 or 1) or 0
-				tween(b,.14,{BackgroundColor3=fill:Lerp(mode=="primary" and C.Ink or accent,press and .19 or hover and .09 or 0),
-					BackgroundTransparency=alpha})
-				tween(edge,.15,{Color=hover and accent or C.Stroke,Transparency=mode=="primary" and 1 or mode=="plain" and (hover and .6 or 1) or .15})
-				if title then title.TextColor3=ink end
-				return ink
-			end
-			function state.set(k,cap,mode)
-				state.mode=mode or style
-				local ink=look(false,false)
-				if title then title.Text=cap or "" end
-				g.Rotation=0
-				paint(g,k,ink)
-			end
-			b.MouseEnter:Connect(function() look(true,false) end)
-			b.MouseLeave:Connect(function() look(false,false) end)
-			b.InputBegan:Connect(function(input) if isPress(input) then look(true,true) end end)
-			b.InputEnded:Connect(function(input) if isPress(input) then look(not typed,false) end end)
-			local initial=style=="primary" and C.Ink or style=="join" and accent or C.Text
-			if style=="primary" then b.BackgroundColor3=accent edge.Transparency=1 end
-			if title then title.TextColor3=initial end
-			paint(g,key,initial)
-			return state
-		end
+	local index = G.TI.friends
+	local kit = Ext.sheet
+	local U, px, tr, label, touch = UDim2.new, UDim2.fromOffset, kit.tr, kit.label, Env.touch
+	local SHEET = "friends_ui_v1"
+	local SLOT = {invite = 0, refresh = 1, search = 2, close = 3, check = 4, app = 7, desktop = 8, game = 9, studio = 10, people = 11, loading = 12, warning = 14, private = 15}
+	local right = Enum.TextXAlignment.Right
+	local function z(pc, cel) return touch and cel or pc end
+	local RADIUS, pad, headY = z(22, 20), z(18, 14), z(36, 31)
+	local layout
+	local page = kit.page(G.Bodies[index], "FriendsPage", function(w, h) layout(w, h) end)
+	local root = kit.panel(page.root, "Friends", RADIUS)
+	local light = Ext.softLight(root, {r = RADIUS, cx = 40, cy = 10, rx = 500, ry = 260, h = 540, color = C.Salmon, alpha = .16})
+	local function say(node, value) if node.Text ~= value then node.Text = value end end
+	local function wide(node, font) return kit.measure(node.Text, node.TextSize, font) + 4 end
+	local function icon(key) return kit.sheetIcon(SHEET, SLOT[key]) end
 	local function visible()
-		return not Destroyed and G.isOpen and Gui.Enabled and G.CurrentTab==index and body.Parent~=nil
-	end
-	local function spin(g,active)
-		if Env.lite or Prefs.reduceMotion or G.performanceReduceMotion then return end
-		G.spawn(function()
-			local i=0
-			while not Destroyed and g.Parent and active() do
-				if visible() then i=(i+1)%8 g.Rotation=i*45 end
-				task.wait(.09)
-			end
-		end)
-	end
-	local root=box(body,"Friends",px(0,0),U(1,0,1,0))
-	local buttonH=typed and 46 or 40
-	local topH=buttonH+9
-	local top=box(root,"Summary",px(0,0),U(1,0,0,buttonH))
-	local dot=box(top,"Presence",U(0,3,.5,-5),px(10,10),C.Dim,"full")
-	local count=label(top,"Count",tr("Amigos","Friends"),px(23,0),U(1,-255,1,0),23,F.Heavy,C.Text,17)
-	local invite=action(top,"InviteFriends",U(1,-205,0,0),148,buttonH,"invite",tr("Convidar","Invite"),"primary")
-	local refresh=action(top,"Refresh",U(1,-46,0,0),46,buttonH,"refresh",nil,"secondary")
-	local controls=box(root,"Filters",px(0,topH),U(1,0,0,buttonH))
-	local searchBar=box(controls,"Search",px(0,0),U(1,-392,1,0),C.Surface,10)
-	local searchLine=stroke(C.Stroke,1,.18)
-	searchLine.Parent=searchBar
-	icon(searchBar,"search",U(0,22,.5,0),21,C.Sub)
-	local placeholder=tr("Buscar por nome ou @usuário","Search name or @username")
-	local query=make("TextBox",{Name="SearchFriends",Text="",PlaceholderText=placeholder,ClearTextOnFocus=false,
-		TextSize=14,Font=F.Semi,TextXAlignment=Enum.TextXAlignment.Left,TextColor3=C.Text,PlaceholderColor3=C.Sub,
-		BackgroundTransparency=1,BorderSizePixel=0,Position=px(42,0),Size=U(1,-84,1,0),Parent=searchBar})
-	local clear=action(searchBar,"Clear",U(1,-39,.5,-17),34,34,"close",nil,"plain")
-	clear.button.Visible=false
-	query.Focused:Connect(function() tween(searchLine,.14,{Color=accent}) end)
-	query.FocusLost:Connect(function() tween(searchLine,.15,{Color=C.Stroke}) end)
-	local rail=box(controls,"Segments",U(1,-378,0,0),px(378,buttonH),C.Surface,10)
-	stroke(C.Stroke,1,.2).Parent=rail
-	local slider=box(rail,"Active",px(3,3),px(124,buttonH-6),C.Surface2:Lerp(accent,.10),8)
-	stroke(accent,1,.74).Parent=slider
-	local segments={}
-	for i,caption in ipairs({tr("Todos","All"),tr("Jogando","Playing"),tr("Na sua sala","In your server")}) do
-		local b=make("TextButton",{Name="Filter"..i,Position=px(3+(i-1)*124,0),Size=px(124,buttonH),Text="",
-			BackgroundTransparency=1,AutoButtonColor=false,Parent=rail})
-		local l=label(b,"Label",caption,px(7,0),U(1,-14,1,0),14,F.Bold,i==1 and accent or C.Sub,11)
-		l.TextXAlignment=Enum.TextXAlignment.Center
-		segments[i]={button=b,title=l}
-	end
-	local headY=topH+buttonH+4
-	local head=box(root,"Columns",px(0,headY),U(1,0,0,37))
-	label(head,"Friend",tr("Amigo","Friend"),px(6,0),U(.39,-8,1,0),13,F.Bold,C.Sub,11)
-	label(head,"Activity",tr("Atividade","Activity"),U(.405,-2,0,0),U(.30,0,1,0),13,F.Bold,C.Sub,11)
-	local status=label(head,"Status","",U(.68,0,0,0),U(.32,-6,1,0),12,F.Semi,C.Sub,10)
-	status.TextXAlignment=Enum.TextXAlignment.Right
-	box(head,"Rule",U(0,0,1,-1),U(1,0,0,1),hair)
-	local contentY=headY+37
-	local scroll=make("ScrollingFrame",{Name="FriendsList",BackgroundTransparency=1,BorderSizePixel=0,
-		Position=px(0,contentY),Size=U(1,0,1,-contentY),ScrollBarThickness=4,ScrollBarImageColor3=accent,
-		ScrollBarImageTransparency=.45,ScrollingDirection=Enum.ScrollingDirection.Y,CanvasSize=U(0,0,0,0),
-		AutomaticCanvasSize=Enum.AutomaticSize.None,Active=true,ClipsDescendants=true,Parent=root})
-	local host=box(scroll,"Rows",px(0,0),U(1,-8,0,0))
-	local notice=box(root,"EmptyOrError",px(0,contentY+10),U(1,-8,0,82),C.Surface,10)
-	local symbol=icon(notice,"people",U(0,34,.5,0),29,accent)
-	local noticeText=label(notice,"Reason","",px(64,0),U(1,-245,1,0),15,F.Semi,C.Sub,11)
-	local retry=action(notice,"Retry",U(1,-167,.5,-20),152,40,"refresh",tr("Tentar de novo","Try again"),"secondary")
-	notice.Visible=false
-	local skeleton=box(root,"Skeleton",px(0,contentY),U(1,-8,1,-contentY))
-	skeleton.ClipsDescendants=true
-	local bars={}
-	local rowH=typed and 76 or 71
-	for i=0,4 do
-		local function bar(pos,w,h,r)
-			bars[#bars+1]=box(skeleton,"Placeholder",pos,px(w,h),C.Surface2,r)
-		end
-		local y=math.floor((i+.5)*rowH)
-		bar(px(6,y-24),48,48,"full")
-		bar(px(68,y-15),106+i%2*30,12,5)
-		bar(px(68,y+6),78,9,5)
-		bar(U(.405,0,0,y-21),42,42,9)
-		bar(U(.405,54,0,y-6),122,12,5)
-		bar(U(1,-128,0,y-17),124,34,8)
+		return not Destroyed and G.isOpen and Gui.Enabled and G.CurrentTab == index and root.Parent ~= nil
 	end
 
-	local items,filtered,mode={}, {},G.tabPrefs.friends
-	slider.Position=px(3+(mode-1)*124,3)
-	for k,seg in ipairs(segments) do seg.title.TextColor3=k==mode and accent or C.Sub end
-	local loaded,loading,failed,partial=false,false,false,false
-	local generation,stamp,lastTry=0,-math.huge,-math.huge
-	local hidden=Ext.streamer==true
-	local pendingInvite,pendingFriend
-	local invitations={}
-	local catalog,render,load
-	local function notify(message,color)
-		if visible() then toast(message,color or C.Sub) end
+	-- ================= topo: resumo, busca e filtros =================
+	local title = label(root, "Heading", tr("Amigos", "Friends"), px(pad + 3, headY - 15), px(1, 30), z(22, 18), F.Heavy)
+	local dot = kit.box(root, "Presence", px(0, 0), px(8, 8), C.Dim, "full")
+	local onlineL = label(root, "Online", "", px(0, 0), px(1, 1), z(14, 12.5), F.Bold, C.Sub)
+	local gameSlot = kit.icon(root, icon("game"), z(18, 17), C.Peach, "•")
+	local playingL = label(root, "Playing", "", px(0, 0), px(1, 1), z(14, 12.5), F.Bold, C.Peach)
+	local status = label(root, "Status", "", px(0, 0), px(1, 1), z(12.5, 12), F.Semi, C.Sub)
+	local top = z(42, 42)
+	local refresh = kit.button(root, "Refresh", px(0, 0), px(top, top), "full", nil)
+	refresh.BackgroundTransparency = .93
+	Ext.glassEdge(refresh, .16, .06)
+	local refreshIcon = kit.icon(refresh, icon("refresh"), z(19, 19), C.Text, "↻")
+	local invite = kit.pill(root, "InviteFriends", "", "fill", top, z(14.5, 13.5), nil)
+	local INVITE, inviteW = tr("Convidar amigos", "Invite friends"), z(184, 176)
+	local inviteCap = kit.caption(invite.node, icon("invite"), INVITE, z(14.5, 13.5), z(20, 19), C.Ink, C.Ink, "+")
+	local inviteGlyph = inviteCap.slot:FindFirstChildWhichIsA("GuiObject")
+	local function setInvite(key, value)
+		kit.swapIcon(inviteGlyph, SLOT[key])
+		inviteCap.set(value)
+	end
+	local searchBar = kit.box(root, "Search", px(0, 0), px(1, 1), C.Black, "full")
+	searchBar.BackgroundTransparency = .72
+	Ext.glassEdge(searchBar, .10, .14)
+	local focusLine = stroke(C.Peach, 1.2, 1)
+	focusLine.Parent = searchBar
+	kit.icon(searchBar, icon("search"), z(19, 18), C.Sub, "⌕").Position = U(0, 23, .5, 0)
+	local placeholder = tr("Buscar por nome ou @usuário", "Search name or @username")
+	local query = make("TextBox", {Name = "SearchFriends", Text = "", PlaceholderText = placeholder, ClearTextOnFocus = false,
+		TextSize = z(14, 15), Font = F.Semi, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, TextColor3 = C.Text, PlaceholderColor3 = C.Dim,
+		BackgroundTransparency = 1, BorderSizePixel = 0, Position = px(42, 0), Size = U(1, -84, 1, 0), Parent = searchBar})
+	local clear = kit.button(searchBar, "Clear", U(1, -38, .5, -17), px(34, 34), "full", function() query.Text = "" end)
+	kit.icon(clear, icon("close"), 15, C.Sub, "×")
+	clear.Visible = false
+	query.Focused:Connect(function() tween(focusLine, .14, {Transparency = .35}, EASE.Quad) end)
+	query.FocusLost:Connect(function() tween(focusLine, .15, {Transparency = 1}, EASE.Quad) end)
+
+	local items, filtered, mode = {}, {}, G.tabPrefs.friends
+	local render, load
+	local parts, badges = nil, {}
+	-- quantidade ao lado do nome de cada filtro
+	local function count()
+		local n = {#items, 0, 0}
+		for _, f in ipairs(items) do
+			if f.playing then n[2] += 1 end
+			if f.here then n[3] += 1 end
+		end
+		for i, badge in ipairs(badges) do
+			local caption = parts.captions[i]
+			badge.text.Text = tostring(n[i])
+			local w = math.max(z(20, 20), wide(badge.text, F.Bold) + 8)
+			caption.Size = U(1, -w - 8, 1, 0)
+			badge.node.Size = px(w, 20)
+			badge.node.Position = U(.5, math.floor((wide(caption, F.Bold) - w) / 2) + 3, .5, -10)
+			badge.node.BackgroundColor3, badge.node.BackgroundTransparency = i == mode and C.Black or C.White, i == mode and .82 or .91
+			badge.text.TextColor3 = i == mode and C.Ink or C.Sub
+		end
+	end
+	parts = kit.segments(root, "Filters", {tr("Todos", "All"), tr("Jogando", "Playing"), tr("Na sua sala", "In your server")}, z(14, 13), function(i)
+		mode = i
+		G.tabPrefs.friends = i
+		scheduleSave()
+		count()
+		render(true, false)
+	end)
+	for i, caption in ipairs(parts.captions) do
+		local node = kit.box(caption.Parent, "Count", px(0, 0), px(20, 20), C.White, "full")
+		badges[i] = {node = node, text = label(node, "Text", "0", px(0, 0), U(1, 0, 1, 0), z(12, 11.5), F.Bold, C.Sub, Enum.TextXAlignment.Center)}
+	end
+	parts.Set(mode, true)
+
+	-- ================= cartões =================
+	local GAP, ROW = z(10, 8), z(91, 92)
+	local scroll = make("ScrollingFrame", {Name = "FriendsList", BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3, ScrollBarImageColor3 = C.White,
+		ScrollBarImageTransparency = .7, ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = U(0, 0, 0, 0), Active = true, ClipsDescendants = true, Parent = root})
+	-- 2 px de folga: a rolagem corta a borda dos cartões
+	local host = kit.box(scroll, "Rows", px(2, 2), px(1, 0))
+	local notice = kit.notice(root, SHEET)
+	notice.frame.Visible = false
+	local ask = kit.pill(notice.frame, "InviteEmpty", tr("Convidar", "Invite"), "tint", z(44, 40), z(14.5, 13.5), nil)
+	local retry = kit.pill(notice.frame, "Retry", tr("Atualizar", "Refresh"), "ghost", z(44, 40), z(14.5, 13.5), nil)
+	notice.add(ask.node, z(170, 164))
+	notice.add(retry.node, z(170, 164))
+	local skeleton = kit.box(root, "Skeleton", px(0, 0), px(1, 1))
+	skeleton.ClipsDescendants = true
+	local bones = {}
+
+	local loaded, loading, failed, partial = false, false, false, false
+	local generation, stamp, lastTry = 0, -math.huge, -math.huge
+	local hidden = Ext.streamer == true
+	local pendingInvite, pendingFriend
+	local invitations = {}
+	local catalog
+	local function notify(message, color)
+		if visible() then toast(message, color or C.Sub) end
 	end
 	local function resolveInvite(ticket,recipients)
 		if pendingInvite~=ticket then return end
@@ -22258,7 +22610,7 @@ G.onFirstVisit("friends", function()
 				if changed and visible() then render(false,true) end
 			end)
 		end
-		invite.set("invite",tr("Convidar","Invite"),"primary")
+		setInvite("invite",INVITE)
 		if render then render(false,true) end
 	end
 	local function inviteUser(userId)
@@ -22269,7 +22621,7 @@ G.onFirstVisit("friends", function()
 		end
 		local ticket={id=userId}
 		pendingInvite=ticket
-		if not userId then invite.set("loading",tr("Abrindo","Opening"),"primary") end
+		if not userId then setInvite("loading",tr("Abrindo…","Opening…")) end
 		render(false,true)
 		ticket.timeout=G.delay(12,function()
 			ticket.timeout=nil
@@ -22341,330 +22693,926 @@ G.onFirstVisit("friends", function()
 		end
 		if not Ext.joinFriendRoom or not Ext.joinFriendRoom(friend.place,friend.job,finish) then finish() end
 	end
-	local function activity(friend,masked)
+	local function activity(friend, masked)
 		if friend.playing then
-			local title=friend.where
-			if masked or title=="" then title=tr("Jogando","Playing") end
-			return "game",title
-		elseif friend.loc==0 then return "app",tr("No celular","On mobile")
-		elseif friend.loc==2 then return "desktop",tr("No site","On website")
-		elseif friend.loc==3 then return "studio",tr("No Studio","In Studio")
-		elseif friend.loc==5 then return "game",tr("No Xbox","On Xbox")
-		elseif friend.loc==6 then return "studio","Team Create" end
-		return "people",tr("Online","Online")
+			local where = friend.where
+			if masked or where == "" then where = tr("Jogando", "Playing") end
+			return "game", where
+		elseif friend.loc == 0 then return "app", tr("No celular", "On mobile")
+		elseif friend.loc == 2 then return "desktop", tr("No site", "On website")
+		elseif friend.loc == 3 then return "studio", tr("No Studio", "In Studio")
+		elseif friend.loc == 5 then return "game", tr("No Xbox", "On Xbox")
+		elseif friend.loc == 6 then return "studio", "Team Create" end
+		return "people", tr("Online", "Online")
 	end
-	local function drawFriend(slot,_,item)
-		local masked=Ext.streamer==true
-		local row=box(slot,"Friend",px(0,1),U(1,0,1,-2),C.Surface,8)
-		row.BackgroundTransparency=1
-		row.MouseEnter:Connect(function() if not typed then tween(row,.13,{BackgroundTransparency=.16}) end end)
-		row.MouseLeave:Connect(function() tween(row,.16,{BackgroundTransparency=1}) end)
-		box(row,"Divider",U(0,5,1,0),U(1,-8,0,1),hair)
-		local d=typed and 52 or 48
-		local face=box(row,"Portrait",U(0,6,.5,-d/2),px(d,d),C.Surface2,"full")
-		icon(face,masked and "private" or "people",U(.5,0,.5,0),26,masked and accent or C.Sub)
-		if not masked then
-			local av=make("ImageLabel",{Name="Avatar",Size=U(1,0,1,0),BackgroundTransparency=1,Image="",Parent=face},{corner("full")})
-			Ext.skinThumbnail({UserId=item.id},av,Enum.ThumbnailSize.Size100x100,function()
-				return not Ext.streamer and row.Parent~=nil and av.Parent~=nil
+	-- texto longo encolhe só um pouco e depois termina em reticências
+	local function steady(node)
+		local limit = node:FindFirstChildOfClass("UITextSizeConstraint")
+		limit.MinTextSize = math.floor(limit.MaxTextSize * .85)
+	end
+	local function drawFriend(slot, _, item)
+		local masked = Ext.streamer == true
+		local node = kit.box(slot, "Friend", px(0, 0), U(1, 0, 1, 0), C.White, z(18, 17))
+		kit.skin(node, z(18, 17))(item.here == true, 0)
+		if not touch then
+			node.MouseEnter:Connect(function() tween(node, .13, {BackgroundTransparency = .94}, EASE.Quad) end)
+			node.MouseLeave:Connect(function() tween(node, .16, {BackgroundTransparency = .965}, EASE.Quad) end)
+		end
+		local d, left = z(60, 58), z(15, 12)
+		local face = kit.box(node, "Portrait", U(0, left, .5, -d / 2), px(d, d), C.Salmon, "full")
+		face.BackgroundTransparency = .84
+		if masked then
+			kit.icon(face, icon("private"), 28, C.Peach, "•")
+		else
+			local avatar = make("ImageLabel", {Name = "Avatar", Size = U(1, 0, 1, 0), BackgroundTransparency = 1, Image = "", Parent = face}, {corner("full")})
+			kit.person(avatar)
+			Ext.skinThumbnail({UserId = item.id}, avatar, Enum.ThumbnailSize.Size100x100, function()
+				return not Ext.streamer and node.Parent ~= nil and avatar.Parent ~= nil
 			end)
 		end
-		local online=box(face,"Online",U(1,-12,1,-12),px(11,11),C.Good,"full")
-		stroke(C.Bg,2,0).Parent=online
-		local title=masked and (tr("Amigo ","Friend ")..item.alias) or (item.name~="" and item.name or tr("Amigo","Friend"))
-		local username=masked and tr("Modo streamer","Streamer mode") or (item.user~="" and "@"..item.user or "")
-		local x=d+19
-		label(row,"Name",title,U(0,x,.5,username=="" and -13 or -23),U(.405,-x-12,0,25),16,F.Bold,C.Text)
-		label(row,"Username",username,U(0,x,.5,1),U(.405,-x-12,0,21),13,F.Semi,C.Sub)
-		local key,caption=activity(item,masked)
-		local tile=box(row,"Experience",U(.405,0,.5,-21),px(42,42),C.Surface2,8)
-		icon(tile,key,U(.5,0,.5,0),23,item.playing and accent or C.Sub)
+		local online = kit.box(face, "OnlineDot", U(1, -15, 1, -15), px(13, 13), C.Good, "full")
+		stroke(C.Bg, 2, 0).Parent = online
+
+		-- à direita: entrar, convidar ou a situação do amigo
+		local edge = z(15, 12)
+		local taken = 0
+		local function button(name, value, style, fn)
+			local w, h = z(108, 104), z(38, 40)
+			local pill = kit.pill(node, name, value, style, h, z(14, 13.5), function() if node.Parent then fn() end end)
+			pill.node.Position, pill.node.Size = U(1, -edge - w, .5, -h / 2), px(w, h)
+			taken = w
+		end
+		local function badge(key, value, color)
+			local text_ = label(node, "State", value, px(0, 0), px(1, 1), z(13, 12.5), F.Bold, color, right)
+			local w = wide(text_, F.Bold)
+			text_.Position, text_.Size = U(1, -edge - w - 3, .5, -12), px(w, 24)
+			taken = w + 3
+			if key then
+				kit.icon(node, icon(key), z(17, 16), color, "•").Position = U(1, -edge - w - 14, .5, 0)
+				taken += 22
+			end
+		end
+		local good = C.Good:Lerp(C.White, .2)
+		if item.here then badge("check", tr("Na sua sala", "Here"), good)
+		elseif pendingFriend and pendingFriend.id == item.id then badge("loading", tr("Entrando", "Joining"), C.Peach)
+		elseif item.joinable then button("Join", tr("Entrar", "Join"), "fill", function() joinFriend(item) end)
+		elseif item.playing then badge(nil, tr("Indisponível", "Unavailable"), C.Dim)
+		elseif masked then badge("private", tr("Oculto", "Hidden"), C.Sub)
+		elseif pendingInvite and pendingInvite.id == item.id then badge("loading", tr("Convidando", "Inviting"), C.Peach)
+		elseif invitations[item.id] and os.clock() - invitations[item.id] < 30 then badge("check", tr("Convidado", "Invited"), good)
+		else button("Invite", tr("Convidar", "Invite"), "ghost", function() inviteUser(item.id) end) end
+
+		-- foto do jogo em que o amigo está; o controle atrás aparece enquanto ela não carrega
+		local key, where = activity(item, masked)
+		local url
 		if item.playing and not masked then
-			local url
-			if item.universe and item.universe>0 then
-				url="rbxthumb://type=GameIcon&id="..item.universe.."&w=150&h=150"
-			elseif item.place then
-				url="rbxthumb://type=GameThumbnail&id="..item.place.."&w=256&h=144"
-			end
-			if url then
-				make("ImageLabel",{Name="Cover",Size=U(1,0,1,0),BackgroundTransparency=1,Image=url,
-					ScaleType=Enum.ScaleType.Crop,Parent=tile},{corner(8)})
-			end
+			if item.universe and item.universe > 0 then url = "rbxthumb://type=GameIcon&id=" .. item.universe .. "&w=150&h=150"
+			elseif item.place then url = "rbxthumb://type=GameThumbnail&id=" .. item.place .. "&w=256&h=144" end
 		end
-		label(row,"Activity",caption,U(.405,55,.5,-14),U(.595,-213,0,28),15,F.Semi,item.playing and C.Text or C.Sub)
-		local function badge(k,cap,color)
-			icon(row,k,U(1,-126,.5,0),17,color)
-			label(row,"State",cap,U(1,-109,.5,-13),px(106,26),14,F.Semi,color,11)
+		local reserve = edge + taken + 10
+		if url then
+			local side = z(58, 56)
+			local tile = kit.box(node, "Experience", U(1, -reserve - side, .5, -side / 2), px(side, side), C.Salmon, 14)
+			tile.BackgroundTransparency = .84
+			kit.icon(tile, icon("game"), 26, C.Peach, "•")
+			local cover = make("ImageLabel", {Name = "Cover", Size = U(1, 0, 1, 0), BackgroundTransparency = 1, Image = url, ScaleType = Enum.ScaleType.Crop, Parent = tile}, {corner(14)})
+			local line = stroke(C.White, 1, .82)
+			line.Parent = cover
+			reserve += side + 10
 		end
-		if item.here then
-			badge("check",tr("Na sua sala","In your server"),C.Good)
-		elseif pendingFriend and pendingFriend.id==item.id then
-			badge("loading",tr("Entrando","Joining"),accent)
-		elseif item.joinable then
-			local join=action(row,"Join",U(1,-135,.5,-buttonH/2),132,buttonH,"enter",tr("Entrar","Join"),"join")
-			join.button.Activated:Connect(function() if row.Parent then joinFriend(item) end end)
-		elseif item.playing then
-			badge("info",tr("Indisponível","Unavailable"),C.Sub)
-		elseif masked then
-			badge("private",tr("Oculto","Hidden"),C.Sub)
-		elseif pendingInvite and pendingInvite.id==item.id then
-			badge("loading",tr("Convidando","Inviting"),accent)
-		elseif invitations[item.id] and os.clock()-invitations[item.id]<30 then
-			badge("check",tr("Convidado","Invited"),C.Good)
-		else
-			local btn=action(row,"Invite",U(1,-135,.5,-buttonH/2),132,buttonH,"plus",tr("Convidar","Invite"),"secondary")
-			btn.button.Activated:Connect(function() if row.Parent then inviteUser(item.id) end end)
-		end
+		local x = left + d + z(14, 12)
+		local name = masked and tr("Amigo ", "Friend ") .. item.alias or item.name ~= "" and item.name or tr("Amigo", "Friend")
+		local user = masked and tr("Modo streamer", "Streamer mode") or item.user ~= "" and "@" .. item.user or ""
+		steady(label(node, "Name", name, U(0, x, .5, user == "" and -24 or -36), U(1, -x - reserve, 0, 24), z(16, 15), F.Bold))
+		label(node, "Username", user, U(0, x, .5, -14), U(1, -x - reserve, 0, 20), z(12.5, 11.5), F.Semi, C.Dim)
+		local tone = item.playing and C.Peach or C.Sub
+		-- com a foto ao lado, o nome do jogo fica com a linha toda
+		if not url then kit.icon(node, icon(key), z(18, 17), tone, "•").Position = U(0, x + 9, .5, 20) end
+		local shift = url and 0 or 24
+		steady(label(node, "Activity", where, U(0, x + shift, .5, 9), U(1, -x - shift - reserve, 0, 22), z(13.5, 12.5), item.playing and F.Bold or F.Semi, tone))
 	end
-	catalog=Ext.virtualUiCatalog(host,index,scroll,1,rowH,0,drawFriend,0)
+	catalog = Ext.virtualUiCatalog(host, index, scroll, 2, ROW, GAP, drawFriend, 0, page)
+
+	local headW = 0
+	local function placeHead()
+		if headW == 0 then return end
+		local x = pad + 3 + wide(title, F.Heavy)
+		title.Size = px(x - pad, 30)
+		x += z(14, 10)
+		local shown = loaded
+		dot.Visible, onlineL.Visible, gameSlot.Visible, playingL.Visible = shown, shown, shown, shown
+		if shown then
+			dot.Position = px(x, headY - 4)
+			local w = wide(onlineL, F.Bold)
+			kit.place(onlineL, x + 15, headY - 12, w, 24)
+			x += 15 + w + z(14, 10)
+			gameSlot.Position = px(x + 9, headY)
+			w = wide(playingL, F.Bold)
+			kit.place(playingL, x + 23, headY - 12, w, 24)
+			x += 23 + w + z(14, 10)
+		end
+		local free = headW - pad - top - 10 - (invite.node.Visible and inviteW + 10 or 0) - x
+		status.Visible = free > 40
+		kit.place(status, x, headY - 11, math.max(1, free), 22)
+	end
 	local function updateStatus()
-		status.TextColor3=(failed or partial) and C.Warn or C.Sub
-		if loading then status.Text=tr("Atualizando…","Refreshing…")
-		elseif failed then status.Text=loaded and tr("Dados anteriores","Previous results") or tr("Falha ao atualizar","Refresh failed")
-		elseif partial then status.Text=tr("Lista parcial","Partial list")
-		elseif #filtered~=#items then status.Text=#filtered..tr(" de "," of ")..#items
-		else status.Text="" end
+		status.TextColor3 = (failed or partial) and C.Warn or C.Sub
+		say(status, loading and tr("Atualizando…", "Refreshing…") or failed and (loaded and tr("Dados anteriores", "Previous results") or tr("Falha ao atualizar", "Refresh failed")) or partial and tr("Lista parcial", "Partial list") or "")
+		placeHead()
 	end
-	render=function(reset,force)
+	render = function(reset, force)
 		if Destroyed or not root.Parent then return end
-		local term=string.lower(query.Text):match("^%s*(.-)%s*$")
-		local onlyUser=term:sub(1,1)=="@"
-		if onlyUser then term=term:sub(2) end
-		local matches={}
-		local same=not force
-		for _,f in ipairs(items) do
-			if mode==1 or mode==2 and f.playing or mode==3 and f.here then
-				local key=hidden and ("#"..f.alias) or (onlyUser and string.lower(f.user) or f.match)
-				if term=="" or string.find(key,term,1,true) then
-					matches[#matches+1]=f
-					if filtered[#matches]~=f then same=false end
+		local term = string.lower(query.Text):match("^%s*(.-)%s*$")
+		local onlyUser = term:sub(1, 1) == "@"
+		if onlyUser then term = term:sub(2) end
+		local matches = {}
+		local same = not force
+		for _, f in ipairs(items) do
+			if mode == 1 or mode == 2 and f.playing or mode == 3 and f.here then
+				local key = hidden and "#" .. f.alias or onlyUser and string.lower(f.user) or f.match
+				if term == "" or string.find(key, term, 1, true) then
+					matches[#matches + 1] = f
+					if filtered[#matches] ~= f then same = false end
 				end
 			end
 		end
-		if #filtered~=#matches then same=false end
-		filtered=matches
-		if reset then scroll.CanvasPosition=Vector2.new(0,0) end
-		scroll.CanvasSize=U(0,0,0,#matches*rowH)
+		if #filtered ~= #matches then same = false end
+		filtered = matches
+		if reset then scroll.CanvasPosition = Vector2.new(0, 0) end
+		local rows = math.ceil(#matches / 2)
+		scroll.CanvasSize = U(0, 0, 0, rows > 0 and rows * (ROW + GAP) - GAP + 4 or 0)
 		if not same then catalog.Set(matches) else catalog.Refresh() end
-		local waiting=loading and not loaded
-		skeleton.Visible=waiting
-		notice.Visible=not waiting and #matches==0
-		if notice.Visible then
-			local errorState=failed and not loaded
-			paint(symbol,errorState and "warning" or term~="" and "search" or "people",errorState and C.Warn or accent)
-			if errorState then noticeText.Text=tr("Não foi possível carregar seus amigos.","Could not load friends.")
-			elseif term~="" then noticeText.Text=tr("Nenhum amigo encontrado.","No friends found.")
-			elseif mode==3 then noticeText.Text=tr("Nenhum amigo nesta sala.","No friends in this server.")
-			elseif mode==2 then noticeText.Text=tr("Nenhum amigo jogando agora.","No friends playing right now.")
-			else noticeText.Text=tr("Nenhum amigo online no momento.","No friends online right now.") end
-			retry.set(term~="" and "close" or "refresh",term~="" and tr("Limpar busca","Clear search")
-				or errorState and tr("Tentar de novo","Try again") or tr("Atualizar","Refresh"))
+		local waiting = loading and not loaded
+		skeleton.Visible = waiting
+		notice.frame.Visible = not waiting and #matches == 0
+		if notice.frame.Visible then
+			local wrong = failed and not loaded
+			ask.node.Visible = not wrong and term == "" and not hidden
+			retry.title.Text = term ~= "" and tr("Limpar busca", "Clear search") or wrong and tr("Tentar de novo", "Try again") or tr("Atualizar", "Refresh")
+			if wrong then notice.set(SLOT.warning, tr("Não deu para carregar seus amigos", "Could not load your friends"), tr("O Roblox não respondeu. Tente de novo.", "Roblox did not answer. Try again."), true)
+			elseif term ~= "" then notice.set(SLOT.search, tr("Nenhum amigo encontrado", "No friends found"), tr("Confira o nome ou limpe a busca.", "Check the name or clear the search."))
+			elseif mode == 3 then notice.set(SLOT.people, tr("Nenhum amigo nesta sala", "No friends in this server"), tr("Convide alguém para jogar com você.", "Invite someone to play with you."))
+			elseif mode == 2 then notice.set(SLOT.people, tr("Nenhum amigo jogando agora", "No friends playing right now"), tr("Convide alguém para jogar com você.", "Invite someone to play with you."))
+			else notice.set(SLOT.people, tr("Nenhum amigo online agora", "No friends online right now"), tr("Convide alguém para jogar com você.", "Invite someone to play with you.")) end
 		end
 		updateStatus()
 	end
-	local filterSerial=0
+	local filterSerial = 0
 	query:GetPropertyChangedSignal("Text"):Connect(function()
-		filterSerial+=1
-		local version=filterSerial
-		clear.button.Visible=query.Text~="" and not hidden
-		G.delay(.09,function()
-			if not Destroyed and version==filterSerial and query.Parent then render(true,false) end
+		filterSerial += 1
+		local version = filterSerial
+		clear.Visible = query.Text ~= "" and not hidden
+		G.delay(.09, function()
+			if not Destroyed and version == filterSerial and query.Parent then render(true, false) end
 		end)
 	end)
-	clear.button.Activated:Connect(function() query.Text="" end)
-	for i,segment in ipairs(segments) do
-		segment.button.Activated:Connect(function()
-			if mode==i then return end
-			mode=i
-			G.tabPrefs.friends=i scheduleSave()
-			tween(slider,.19,{Position=px(3+(i-1)*124,3)})
-			for k,seg in ipairs(segments) do tween(seg.title,.13,{TextColor3=k==mode and accent or C.Sub}) end
-			render(true,false)
-		end)
-	end
 
 	local function privacy()
-		hidden=Ext.streamer==true
+		hidden = Ext.streamer == true
 		if hidden then
 			query:ReleaseFocus()
-			query.Text=""
+			query.Text = ""
 			if pendingInvite and not pendingInvite.connection then resolveInvite(pendingInvite) end
 		end
-		query.TextEditable=not hidden
-		query.PlaceholderText=hidden and tr("Modo streamer","Streamer mode") or placeholder
-		clear.button.Visible=false
-		invite.button.Visible=not hidden
-		render(true,true)
+		query.TextEditable = not hidden
+		query.PlaceholderText = hidden and tr("Modo streamer", "Streamer mode") or placeholder
+		clear.Visible = false
+		invite.node.Visible = not hidden
+		render(true, true)
 	end
-	load=function(force)
+	load = function(force)
 		if not visible() or loading then return end
-		local now=os.clock()
-		if not force and loaded and not failed and now-stamp<30 then catalog.Refresh() return end
-		if now-lastTry<4 then
-			if force then notify(tr("Aguarde alguns segundos antes de atualizar.","Wait a few seconds before refreshing.")) end
+		local now = os.clock()
+		if not force and loaded and not failed and now - stamp < 30 then catalog.Refresh() return end
+		if now - lastTry < 4 then
+			if force then notify(tr("Aguarde alguns segundos antes de atualizar.", "Wait a few seconds before refreshing.")) end
 			return
 		end
-		loading=true
-		lastTry=now
-		generation+=1
-		local serial=generation
-		local function active() return not Destroyed and root.Parent~=nil and loading and generation==serial end
-		refresh.set("loading")
-		spin(refresh.glyph,active)
-		if loaded then updateStatus() else
-			render(false,false)
-			if not Env.lite and not Prefs.reduceMotion and not G.performanceReduceMotion then
-				G.spawn(function()
-					local dim=false
-					while active() and visible() do
-						dim=not dim
-						for _,part in ipairs(bars) do tween(part,.5,{BackgroundTransparency=dim and .48 or .06}) end
-						task.wait(.6)
+		loading = true
+		lastTry = now
+		generation += 1
+		local serial = generation
+		local still = Env.lite or Prefs.reduceMotion or G.performanceReduceMotion
+		local function active() return not Destroyed and root.Parent ~= nil and loading and generation == serial end
+		if loaded then updateStatus() else render(false, false) end
+		if not still then
+			G.spawn(function()
+				local i = 0
+				while active() and refreshIcon.Parent do
+					if visible() then
+						i += 1
+						refreshIcon.Rotation = i % 8 * 45
+						if not loaded and i % 7 == 1 then
+							for _, part in ipairs(bones) do tween(part, .5, {BackgroundTransparency = i % 14 == 1 and .96 or .90}) end
+						end
 					end
-				end)
-			end
+					task.wait(.09)
+				end
+				if refreshIcon.Parent then refreshIcon.Rotation = 0 end
+			end)
 		end
 		local timer
 		local function finish(data)
 			if not active() then return end
-			loading=false
+			loading = false
 			if timer then G.cancel(timer) end
-			refresh.set("refresh")
-			failed=not data or (data.limited and loaded)
+			failed = not data or (data.limited and loaded)
 			if not failed then
-				loaded=true
-				stamp=os.clock()
-				partial=data.partial
-				items=data.items
-				dot.BackgroundColor3=#items>0 and C.Good or C.Dim
-				count.Text=#items..tr(" online"," online").."   ·   "..data.playing..tr(" jogando"," playing")
-				Ext.friendsInGame=data.playing
-				if Ext.homeFriendsLabel then Ext.homeFriendsLabel.Text=count.Text end
+				loaded = true
+				stamp = os.clock()
+				partial = data.partial
+				items = data.items
+				dot.BackgroundColor3 = #items > 0 and C.Good or C.Dim
+				onlineL.Text = #items .. " online"
+				onlineL.TextColor3 = #items > 0 and C.Good:Lerp(C.White, .2) or C.Dim
+				playingL.Text = data.playing .. tr(" jogando", " playing")
+				count()
+				Ext.friendsInGame = data.playing
+				if Ext.homeFriendsLabel then Ext.homeFriendsLabel.Text = onlineL.Text .. "   ·   " .. playingL.Text end
 				if G.refreshBadges then G.refreshBadges() end
 			elseif loaded then
-				notify(tr("Atualização falhou. Mantive a lista anterior.","Refresh failed. Showing previous results."),C.Warn)
+				notify(tr("Atualização falhou. Mantive a lista anterior.", "Refresh failed. Showing previous results."), C.Warn)
 			end
-			render(false,not failed)
+			render(false, not failed)
 		end
-		timer=G.delay(15,function() timer=nil finish(nil) end)
+		timer = G.delay(15, function() timer = nil finish(nil) end)
 		G.spawn(function()
-			local ok,data=pcall(Ext.friendDirectory,force,active)
+			local ok, data = pcall(Ext.friendDirectory, force, active)
 			if not ok then finish(nil) else finish(data) end
 		end)
 	end
-	invite.button.Activated:Connect(function() inviteUser(nil) end)
-	refresh.button.Activated:Connect(function() load(true) end)
-	retry.button.Activated:Connect(function()
-		if query.Text~="" then query.Text="" else load(true) end
+	invite.node.Activated:Connect(function() inviteUser(nil) end)
+	ask.node.Activated:Connect(function() inviteUser(nil) end)
+	refresh.Activated:Connect(function() load(true) end)
+	retry.node.Activated:Connect(function()
+		if query.Text ~= "" then query.Text = "" else load(true) end
 	end)
-	body.AutomaticCanvasSize=Enum.AutomaticSize.None
-	body.CanvasSize=U(0,0,0,0)
-	body.ScrollingEnabled=false
-	body.ScrollBarThickness=0
-	Ext.syncFriendPrivacy=privacy
-	Ext.OnShow=Ext.OnShow or {}
-	Ext.OnShow[index]=function()
-		if hidden~=(Ext.streamer==true) then privacy() end
-		if not loaded and not loading then lastTry=-math.huge end
+
+	layout = function(w, h)
+		headW = w
+		kit.place(root, 0, 0, w, h)
+		light.move(40, 10, w * .55, math.min(h * .6, 280), h)
+		local inner = w - 2 * pad
+		kit.place(refresh, w - pad - top, headY - top / 2, top, top)
+		kit.place(invite.node, w - pad - top - 10 - inviteW, headY - top / 2, inviteW, top)
+		inviteCap.fit(inviteW)
+		local fy, fh = headY + z(32, 28), parts.height
+		local rail = math.floor(math.min(z(450, 420), inner * .56))
+		kit.place(searchBar, pad, fy, inner - rail - z(12, 10), fh)
+		kit.place(parts.rail, w - pad - rail, fy, rail, fh)
+		count()
+		local y = fy + fh + z(14, 10)
+		local area = h - y - z(16, 10)
+		kit.place(scroll, pad - 2, y - 2, inner + 9, area + 4)
+		host.Size = px(inner, host.Size.Y.Offset)
+		notice.place(pad, y, inner, area)
+		kit.place(skeleton, pad, y, inner, area)
+		for _, bone in ipairs(bones) do bone:Destroy() end
+		table.clear(bones)
+		local q = math.floor((inner - GAP) / 2)
+		for i = 0, 2 * math.ceil(area / (ROW + GAP)) - 1 do
+			local x, by = i % 2 * (q + GAP), i // 2 * (ROW + GAP)
+			for _, part in ipairs({{0, 0, q, ROW, z(18, 17)}, {z(15, 12), (ROW - 58) / 2, 58, 58, "full"}, {z(90, 82), ROW / 2 - 24, 110, 14, 7}, {z(90, 82), ROW / 2 + 8, 76, 11, 6}}) do
+				local bone = kit.box(skeleton, "Placeholder", px(x + part[1], by + part[2]), px(part[3], part[4]), C.White, part[5])
+				bone.BackgroundTransparency = .95
+				bones[#bones + 1] = bone
+			end
+		end
+		placeHead()
+		catalog.Refresh()
+	end
+	count()
+	page.fit()
+	skeleton.Visible = false
+	Ext.syncFriendPrivacy = privacy
+	Ext.OnShow = Ext.OnShow or {}
+	Ext.OnShow[index] = function()
+		page.fit()
+		if hidden ~= (Ext.streamer == true) then privacy() end
+		if not loaded and not loading then lastTry = -math.huge end
 		load(false)
 	end
 	if hidden then privacy() end
 end, true)
 
 G.onFirstVisit("network", function()
-	local tab, body = TABS[G.TI.network], G.Bodies[G.TI.network]
-	local A = tab.accent
-	local order = 0
-	local function nextOrder()
-		order += 1
-		return order
-	end
+	local kit = Ext.sheet
+	local U, px, tr, label, touch = UDim2.new, UDim2.fromOffset, kit.tr, kit.label, Env.touch
+	local A = TABS[G.TI.network].accent
+	local right, middle = Enum.TextXAlignment.Right, Enum.TextXAlignment.Center
+	local function z(pc, cel) return touch and cel or pc end
+	local RADIUS, pad, headY = z(22, 20), z(20, 14), z(34, 27)
+	local body = G.Bodies[G.TI.network]
+	local layout, sync, arrange
+	local page = kit.page(body, "NetworkPage", function(w, h) layout(w, h) end)
+	local function say(node, value) if node.Text ~= value then node.Text = value end end
+	local function wide(node, font) return kit.measure(node.Text, node.TextSize, font) + 4 end
 
-	local live=Ext.card(body,nextOrder(),Env.touch and 134 or 192)
-	Ext.performanceReadable(live)
-	local ico=make("Frame",{Position=UDim2.fromOffset(12,10),Size=UDim2.fromOffset(34,34),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=live},{corner(10)})
-	Ext.icon(ico,"perf_wifi",25,A)
-	text({Text="QUALIDADE DA CONEXÃO",Font=F.Bold,TextSize=14,TextColor3=A,Position=UDim2.fromOffset(54,9),Size=UDim2.new(1,-66,0,19),Parent=live})
-	local stabL=text({Text="Medindo…",Font=F.Semi,TextSize=12,TextColor3=C.Sub,Position=UDim2.fromOffset(54,29),Size=UDim2.new(1,-66,0,16),Parent=live})
-	local stats=Ext.performanceMetricTiles(live,{"Ping atual","Ping médio · 10 s","Perda de pacotes","Estabilidade","Lag detectado","Jogadores"},50,Env.touch and 6 or 3,51)
-	Ext.fitCaption(text({Text="Região não informada · estabilidade estimada pelo ping/perda · — = indisponível",TextSize=10,TextColor3=C.Dim,TextWrapped=true,Position=UDim2.fromOffset(12,Env.touch and 103 or 160),Size=UDim2.new(1,-24,0,Env.touch and 26 or 29),Parent=live}),10)
-	local subpage="connection"
-	local groupRoot=make("Frame",{LayoutOrder=nextOrder()+1,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,Parent=body},{list(Enum.FillDirection.Vertical,8)})
-	local navOrder=order;order+=1
-	local parking=make("Folder",{Name="HiddenExperimentalNetwork",Parent=body})
-	local groups,byKey={},{}
-	local function refresh()
-		for _,g in ipairs(groups) do
-			if g.experimental then g.frame.Parent=Ext.experimentalEnabled and groupRoot or parking end
-			g.frame.Visible=g.page==subpage and (not g.experimental or Ext.experimentalEnabled==true)
-			if g.frame.Visible then g.flow.layout() end
-		end
-		G.syncRows()
+	local function on(opt) return Active[opt.id] == true and not opt.locked and Ext.experimentalVisible(opt) end
+	local function busy()
+		if not G.benchmarkActive then return false end
+		toast(tr("Cancele o benchmark primeiro", "Cancel the benchmark first"), C.Warn)
+		return true
 	end
-	local nav=Ext.performanceNav(body,navOrder,{{"connection","Conexão"},{"distance","Distância"},{"experimental","Experimental",true}},A,function(key) subpage=key;refresh() end)
-	local function getGroup(cat,page,experimental)
-		local key=cat..":"..page
-		if byKey[key] then return byKey[key] end
-		local n=#groups+1
-		local frame,content=Ext.performanceGroup(groupRoot,n,cat,Ext.performanceCategoryIcon(cat))
-		local g={frame=frame,content=content,flow=Ext.performanceFlow(content),page=page,experimental=experimental,n=0,ids={}}
-		groups[n]=g;byKey[key]=g;return g
+	local function flip(opt)
+		if opt.locked then toast(T("Indisponível neste executor/versão do Roblox"), C.Warn) return end
+		if not busy() then setOptions({[opt.id] = not Active[opt.id]}) end
 	end
-	local function addButton(g,label,style,callback)
-		g.n+=1
-		local f=make("Frame",{LayoutOrder=g.n,Size=UDim2.new(1,0,0,42),BackgroundTransparency=1,Parent=g.content})
-		Button(f,{text=label,style=style,accent=A,size=UDim2.new(1,0,1,0)}).Activated:Connect(callback)
-		g.flow.add(f)
+	-- "Ativo · 12 coisas" vira só o que interessa: a chave já diz que está ligado
+	local function trim(value)
+		local live = T("Ativo")
+		if value == live then return tr("Ligado", "On") end
+		if string.sub(value, 1, #live + 4) == live .. " · " then return string.sub(value, #live + 5) end
+		return value
 	end
-	local function addOption(opt)
-		local cat,page
-		if opt.experimental then cat="FFLAGS DE REDE";page="experimental"
-		elseif opt.id=="auto_server" then cat="TROCA AUTOMÁTICA";page="connection"
-		elseif opt.id=="lag_alert" or opt.id=="perf_net_cache" then cat="ESTABILIDADE";page="connection"
-		else cat=opt.cat;page="distance" end
-		local g=getGroup(cat,page,opt.experimental==true);g.n+=1;g.ids[#g.ids+1]=opt.id
-		local row=optionRow(g.content,g.n,opt,A,function(v) setOptions({[opt.id]=v}) end)
-		g.flow.add(row.frame)
-	end
-	for _,opt in ipairs(G.NETWORK_OPTIONS) do if not opt.experimental then addOption(opt) end end
-	for _,opt in ipairs(G.NETWORK_OPTIONS) do if opt.experimental then addOption(opt) end end
-	local profileGroup=getGroup("PERFIS DE REDE","connection",false)
-	local profiles={{"Leve · aliviar aparelho",{far_fx=true,far_anim=true}},{"Estável · alertas e cache",{lag_alert=true,perf_net_cache=true}},{"Personalizar distância",nil}}
-	for _,spec in ipairs(profiles) do
-		addButton(profileGroup,spec[1],"tinted",function()
-			if not spec[2] then nav.select("distance");return end
-			local m={far_fx=false,far_anim=false,lag_alert=false,perf_net_cache=false}
-			for id,v in pairs(spec[2]) do m[id]=v end;setOptions(m);toast("Perfil local solicitado: "..spec[1],A)
+	local function segments(parent, opt, names, fontSize)
+		local parts
+		parts = kit.segments(parent, "Choices", names, fontSize, function(i)
+			if busy() then parts.Set(opt.choiceIndex, true) return end
+			opt.choiceIndex = i
+			if opt.onChoice then opt.onChoice(opt.choices[i]) end
+			scheduleSave()
 		end)
+		parts.Set(opt.choiceIndex, true)
+		opt.stepper = {Set = function(i, silent) parts.Set(i, silent) end}
+		return parts
 	end
-	for _,g in ipairs(groups) do
-		if #g.ids>0 then
-			local f=make("Frame",{LayoutOrder=3,Size=UDim2.new(1,0,0,32),BackgroundTransparency=1,Parent=g.frame})
-			Button(f,{text="Restaurar categoria",style="ghost",accent=A,size=UDim2.new(1,0,1,0)}).Activated:Connect(function() local m={};for _,id in ipairs(g.ids) do m[id]=false end;setOptions(m) end)
-			g.content:GetPropertyChangedSignal("Visible"):Connect(function() f.Visible=g.content.Visible end)
+	-- Base dos cartões de opção: vidro, degradê quando ligado e a chave
+	local function shell(parent, opt, r)
+		local card = {opt = opt, status = "", kind = C.Dim, accent = A}
+		local node = kit.button(parent, "Net_" .. opt.id, px(0, 0), px(1, 1), r, function() flip(opt) end)
+		card.frame = node
+		node.BackgroundTransparency = .965
+		local wash = kit.box(node, "On", px(0, 0), U(1, 0, 1, 0), C.White, r)
+		wash.BackgroundTransparency = 1
+		kit.paint(wash, C.Salmon, C.Gold, 12)
+		local edge, rim = Ext.glassEdge(node, .10, .03), Ext.glassEdge(node, .28, .09)
+		card.wide = z(46, 50)
+		card.rail, card.turn = kit.switch(node, card.wide)
+		function card.light(active, instant)
+			tween(wash, instant and 0 or .2, {BackgroundTransparency = active and .80 or 1}, EASE.Quad)
+			edge.Enabled, rim.Enabled = not active, active
+			card.turn(active, instant)
 		end
+		function card.Set() card.paint() end
+		function card.SetStatus(value, kind)
+			value = trim(value)
+			if card.status == value and card.kind == kind then return end
+			card.status, card.kind = value, kind
+			card.paint()
+		end
+		function card.SetLocked(locked)
+			card.rail.BackgroundTransparency = locked and .94 or .86
+			card.paint()
+		end
+		return card
 	end
-	local restore=Button(body,{text="Restaurar ajustes de rede",style="tinted",accent=A,order=nextOrder(),size=UDim2.new(1,0,0,36)})
-	restore.Activated:Connect(function() local m={};for _,opt in ipairs(G.NETWORK_OPTIONS) do m[opt.id]=false end;setOptions(m) end)
-	text({LayoutOrder=nextOrder(),Text="Perda: — se não houver contador confiável. Distância reduz a carga local, não o ping da rota.",TextSize=11,TextColor3=C.Dim,TextWrapped=true,Size=UDim2.new(1,0,0,34),Parent=body})
-	Ext.refreshExperimentalNetwork=function() nav.refresh() end
-	nav.refresh()
-	local last=-math.huge
-	G.TabTick[G.TI.network]=function()
-		local now=os.clock();if now-last<0.9 then return end;last=now
-		local net=Ext.performanceConnectionSnapshot()
-		stats[1].Text=net.ping and string.format("%.0f ms",net.ping) or "—"
-		stats[1].TextColor3=net.ping and (net.ping<=80 and C.Good or (net.ping<=150 and C.Peach or C.Warn)) or C.Dim
-		stats[2].Text=net.average and string.format("%.0f ms",net.average) or "—"
-		stats[3].Text=net.loss and string.format("%.1f%%",net.loss) or "—"
-		stats[3].TextColor3=net.loss and (net.loss>2 and C.Warn or C.Good) or C.Dim
-		stats[4].Text=net.stability;stats[4].TextColor3=net.stability=="Estável" and C.Good or ((net.stability=="Oscilando" or net.stability=="Instável") and C.Warn or C.Dim)
-		stats[5].Text=net.lag;stats[5].TextColor3=net.color
-		stats[6].Text=tostring(#Players:GetPlayers()).."/"..tostring(Players.MaxPlayers)
-		stabL.Text=net.stability=="Estável" and ((net.lag=="Rede" or net.lag=="Local e rede") and "Estável · ping alto" or "Conexão estável") or ("Conexão: "..net.stability)
-		stabL.TextColor3=net.color
+	local function enlist(card)
+		card.paint(true)
+		G.registerRow(card.opt.id, card)
+		G.syncOneRow(card.opt.id, card)
 	end
 
+	-- ================= esquerda: a conexão =================
+	local live = kit.panel(page.root, "Connection", RADIUS)
+	local liveLight = Ext.softLight(live, {r = RADIUS, cx = 40, cy = 10, rx = 360, ry = 250, h = 540, color = C.Salmon, alpha = .15})
+	label(live, "Heading", tr("Sua conexão", "Your connection"), px(pad + 3, headY - 15), px(220, 30), z(21, 17), F.Heavy)
+	local pill = kit.box(live, "State", px(0, 0), px(1, 1), C.White, "full")
+	pill.BackgroundTransparency = .85
+	local pillEdge = stroke(C.White, 1, .65)
+	pillEdge.Parent = pill
+	local pillDot = kit.box(pill, "Dot", U(0, 12, .5, -4), px(8, 8), C.White, "full")
+	local pillText = label(pill, "Text", "", px(27, 0), U(1, -36, 1, 0), z(13.5, 12), F.Bold)
+	local big = kit.exact(label(live, "Ping", "—", px(0, 0), px(1, 1), 66, F.Heavy), 66)
+	local unit = label(live, "Unit", "ms", px(0, 0), px(30, 24), z(17, 14), F.Bold, C.Sub)
+	local now = label(live, "Now", tr("Ping agora", "Ping now"), px(0, 0), px(1, 1), z(14.5, 12), F.Bold, C.Sub)
+
+	-- gráfico: uma barra por segundo, a mais nova à direita
+	local COUNT, HOT = 40, 180
+	local LEVELS = {50, 100, 150, 200, 300, 500, 1000, 2000}
+	local chart = kit.box(live, "Chart", px(0, 0), px(1, 1), C.Black, z(18, 15))
+	chart.BackgroundTransparency = .76
+	Ext.glassEdge(chart, .09, .03)
+	local guides, bars, history = {}, {}, {}
+	for i = 1, 2 do
+		local line = kit.box(chart, "Guide" .. i, px(0, 0), px(1, 1), C.White)
+		line.BackgroundTransparency = .93
+		guides[i] = {line = line, text = label(chart, "Level" .. i, "", px(0, 0), px(30, 16), 11, F.Semi, C.Dim)}
+	end
+	local plot = kit.box(chart, "Plot", px(0, 0), px(1, 1))
+	for i = 1, COUNT do
+		local bar = kit.box(plot, "Bar" .. i, px(0, 0), px(1, 1), C.White, "full")
+		bar.AnchorPoint = Vector2.new(0, 1)
+		bar.BackgroundTransparency = i == COUNT and 0 or .55 - .4 * i / COUNT
+		bar.Visible = false
+		bars[i] = {node = bar, wash = kit.paint(bar, C.Salmon, C.Gold, 90)}
+	end
+	local since = label(chart, "Since", COUNT .. tr(" s atrás", " s ago"), px(0, 0), px(90, 16), 11, F.Semi, C.Dim)
+	local latest = label(chart, "Latest", tr("agora", "now"), px(0, 0), px(60, 16), 11, F.Semi, C.Dim, right)
+	local plotW, plotH = 0, 0
+	local function draw()
+		if plotW <= 0 then return end
+		local peak = 0
+		for _, v in ipairs(history) do peak = math.max(peak, v) end
+		local top = LEVELS[#LEVELS]
+		for i = #LEVELS, 1, -1 do if LEVELS[i] >= peak then top = LEVELS[i] end end
+		local full = top * 1.15
+		for i, g in ipairs(guides) do
+			local y = math.floor(plot.Position.Y.Offset + plotH * (1 - top * i / 2 / full))
+			g.line.Position = px(plot.Position.X.Offset - 3, y)
+			g.text.Position = px(z(12, 10), y - 8)
+			say(g.text, tostring(top * i / 2))
+		end
+		local step = plotW / COUNT
+		for i, bar in ipairs(bars) do
+			local v = history[#history - COUNT + i]
+			bar.node.Visible = v ~= nil
+			if v then
+				bar.node.Position = px(math.floor((i - 1) * step), plotH)
+				bar.node.Size = px(math.max(2, math.floor(step * .6 + .5)), math.max(4, math.floor(plotH * math.min(1, v / full) + .5)))
+				local hot = v > HOT
+				if bar.hot ~= hot then
+					bar.hot = hot
+					bar.wash.Color = hot and ColorSequence.new(C.Warn:Lerp(C.White, .12), C.Warn:Lerp(C.Gold, .5)) or ColorSequence.new(C.Salmon, C.Gold)
+				end
+			end
+		end
+	end
+
+	local tiles = {}
+	for i, name in ipairs({tr("Média", "Average"), tr("Oscilação", "Jitter"), tr("Perda", "Loss"), tr("Recebendo", "Receiving")}) do
+		local node = kit.box(live, "Stat" .. i, px(0, 0), px(1, 1), C.White, z(15, 13))
+		node.BackgroundTransparency = .965
+		Ext.glassEdge(node, .10, .03)
+		local x = z(13, 10)
+		local item = {node = node, unit = ({"ms", "ms", "%", "kbps"})[i]}
+		item.name = label(node, "Name", name, U(0, x, .5, z(-25, -22)), U(1, -x - 4, 0, 20), z(12.5, 11), F.Semi, C.Sub)
+		item.value = label(node, "Value", "—", U(0, x, .5, z(-4, -3)), px(40, 24), z(19, 15), F.Heavy)
+		item.tag = label(node, "Unit", "", U(0, x, .5, z(-1, -1)), px(32, 20), z(12, 10.5), F.Bold, C.Dim)
+		function item.set(value, bad)
+			local shown = value or "—"
+			if item.value.Text ~= shown or item.fresh == nil then
+				item.fresh = false
+				item.value.Text, item.tag.Text = shown, value and item.unit or ""
+				local w = wide(item.value, F.Heavy)
+				item.value.Size, item.tag.Position = px(w, 24), U(0, x + w + 1, .5, z(-1, -1))
+			end
+			if item.bad ~= bad then
+				item.bad = bad
+				node.BackgroundColor3 = bad and C.Warn or C.White
+				node.BackgroundTransparency = bad and .90 or .965
+			end
+		end
+		tiles[i] = item
+	end
+
+	-- de onde vem o lag
+	local verdict = kit.box(live, "Verdict", px(0, 0), px(1, 1), C.White, z(15, 14))
+	verdict.BackgroundTransparency = .9
+	local verdictEdge = stroke(C.White, 1, .78)
+	verdictEdge.Parent = verdict
+	local slot = kit.box(verdict, "Slot", px(z(12, 9), 0), U(0, 24, 1, 0))
+	local marks = {}
+	for _, name in ipairs({"perf_check", "perf_wifi", "perf_gauge"}) do
+		local node, tint = kit.icon(slot, name, z(20, 18), C.Sub, "•")
+		node.Visible = false
+		marks[name] = {node = node, tint = tint}
+	end
+	local cause = label(verdict, "Cause", "", px(z(44, 38), 0), U(0, 10, 1, 0), z(14.5, 12.5), F.Bold)
+	local hint = label(verdict, "Hint", "", px(0, 0), U(0, 10, 1, 0), z(14.5, 12.5), F.Semi, C.Sub)
+	local searching, switchNow
+	switchNow = kit.pill(verdict, "SwitchNow", tr("Trocar agora", "Switch now"), "fill", z(32, 32), 12.5, function()
+		if searching then return end
+		Ext.joinEmptiest(function(phase)
+			searching = phase
+			say(switchNow.title, phase == "search" and tr("Buscando", "Searching") or phase == "join" and tr("Entrando", "Joining") or tr("Trocar agora", "Switch now"))
+		end, G.pingSample or 0)
+	end)
+	local verdictW, says = 0, ""
+	local function verdictFit()
+		if verdictW <= 0 then return end
+		local x = z(44, 38)
+		local free = verdictW - x - 12
+		if switchNow.node.Visible then
+			local w = kit.measure(tr("Trocar agora", "Switch now"), switchNow.title.TextSize) + 28
+			free -= w
+			switchNow.node.Position, switchNow.node.Size = U(1, -w - z(7, 5), .5, -16), px(w, 32)
+		end
+		local w = math.min(free, wide(cause, F.Bold))
+		cause.Size = U(0, w, 1, 0)
+		local rest = wide(hint, F.Semi)
+		-- a segunda frase só aparece inteira
+		hint.Visible = hint.Text ~= "" and w + 5 + rest <= free
+		hint.Position, hint.Size = px(x + w + 5, 0), U(0, rest, 1, 0)
+	end
+
+	-- ================= servidor =================
+	local r = z(17, 15)
+	local auto = shell(live, G.ById.auto_server, r)
+	auto.name = label(auto.frame, "Title", tr("Trocar sozinho", "Auto switch"), px(0, 0), px(1, 1), z(15, 13), F.Bold)
+	auto.note = label(auto.frame, "Note", "", px(0, 0), px(1, 1), z(12.5, 11.5), F.Semi, C.Sub)
+	local limits = {}
+	for i, v in ipairs(auto.opt.choices) do limits[i] = v .. " ms" end
+	auto.parts = segments(auto.frame, auto.opt, limits, z(12.5, 11.5))
+	function auto.paint(instant)
+		local active = on(auto.opt)
+		if auto.on ~= active then
+			auto.on = active
+			auto.light(active, instant)
+			auto.parts.Dim(not active, instant)
+		end
+		say(auto.note, active and auto.status or tr("Se passar do limite", "If it goes above"))
+		auto.note.TextColor3 = active and (auto.kind == C.Warn and C.Warn or C.Peach) or C.Sub
+	end
+	local alert = shell(live, G.ById.lag_alert, r)
+	alert.name = label(alert.frame, "Title", tr("Avisar lag", "Lag alert"), px(0, 0), px(1, 1), z(15, 13), F.Bold)
+	alert.note = label(alert.frame, "Note", tr("Aviso na tela", "On-screen notice"), px(0, 0), px(1, 1), z(12.5, 11.5), F.Semi, C.Sub)
+	local alertLine = kit.box(alert.frame, "Line", px(0, 0), px(1, 1), C.White)
+	alertLine.BackgroundTransparency = .93
+	local alertDot = kit.box(alert.frame, "Dot", px(0, 0), px(7, 7), C.Dim, "full")
+	local alertState = label(alert.frame, "Status", "", px(0, 0), px(1, 1), z(12.5, 11.5), F.Bold, C.Dim)
+	function alert.paint(instant)
+		local active = on(alert.opt)
+		if alert.on ~= active then
+			alert.on = active
+			alert.light(active, instant)
+		end
+		local tone = active and (alert.kind == C.Warn and C.Warn or C.Peach) or C.Dim
+		say(alertState, active and alert.status or tr("Desligado", "Off"))
+		alertState.TextColor3, alertDot.BackgroundColor3 = tone, tone
+	end
+
+	-- ================= direita: distância e testes =================
+	local main = kit.panel(page.root, "Options", RADIUS)
+	local mainLight = Ext.softLight(main, {r = RADIUS, cx = 40, cy = 10, rx = 300, ry = 250, h = 540, color = C.Gold, alpha = .11})
+	local view, edgePad = 1, z(15, 12)
+	local heading = label(main, "Heading", tr("Só de perto", "Only nearby"), px(edgePad + 4, headY - 15), px(150, 30), z(21, 17), F.Heavy)
+	local tabs = kit.segments(main, "Views", {tr("Distância", "Distance"), tr("Testes", "Tests")}, z(13.5, 12), function(i) view = i; arrange(true) end)
+	tabs.Set(1, true)
+	local sub = label(main, "Note", "", px(0, 0), px(1, 1), 12.5, F.Semi, C.Dim)
+	local reset = kit.pill(main, "Restore", tr("Restaurar", "Restore"), "ghost", 36, z(13.5, 12), nil)
+	local scroll = make("ScrollingFrame", {Name = "List", BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3, ScrollBarImageColor3 = C.White, ScrollBarImageTransparency = .7,
+		ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = U(0, 0, 0, 0), Parent = main})
+	-- 2 px de folga: a rolagem corta a borda dos cartões
+	local lane = kit.box(scroll, "Lane", px(2, 2), U(1, 0, 1, 0))
+
+	-- ícone, título, o que faz e a palavra que acompanha a contagem
+	local FAR = {
+		{"far_fx", "perf_sparkle", {"Efeitos", "Effects"}, {"Desligam longe", "Off when far"}, {"desligados", "off"}},
+		{"perf_far_light", "perf_sun", {"Luzes", "Lights"}, {"Apagam longe", "Off when far"}, {"apagadas", "off"}},
+		{"far_anim", 0, {"Animações", "Animations"}, {"Param longe", "Stop when far"}, {"parados", "paused"}},
+		{"perf_far_video", "perf_monitor", {"Vídeos", "Videos"}, {"Pausam longe", "Pause when far"}, {"pausados", "paused"}},
+		{"far_chars", "perf_users", {"Jogadores", "Players"}, {"Somem longe", "Hidden when far"}, {"escondidos", "hidden"}},
+	}
+	local rows, tests = {}, {}
+	for _, def in ipairs(FAR) do
+		local opt = G.ById[def[1]]
+		local row = shell(lane, opt, z(16, 15))
+		local iconSlot = kit.box(row.frame, "Slot", px(0, 0), px(24, 24))
+		local _, tint = kit.icon(iconSlot, def[2], z(21, 20), C.Sub, "•")
+		row.name = label(row.frame, "Title", tr(def[3][1], def[3][2]), px(0, 0), px(1, 1), z(15, 14), F.Bold)
+		row.note = label(row.frame, "Note", "", px(0, 0), px(1, 1), z(12, 11), F.Semi, C.Sub)
+		local linked = kit.icon(row.frame, "perf_link", 18, C.Dim, "=")
+		local names = {}
+		for i, v in ipairs(opt.choices) do names[i] = tostring(v) end
+		row.parts = segments(row.frame, opt, names, 12)
+		local w, h, shape = 0, 0, nil
+		local function fit()
+			if w == 0 then return end
+			local line = not touch and w >= 360
+			local p = z(13, 12)
+			local parts = row.parts.rail.Visible
+			local top = (line or not parts) and h / 2 or math.min(z(20, 23), h / 2)
+			if not line and parts then top = math.max(top, (h - z(30, 37) - 8) / 2) end
+			top = math.floor(top)
+			iconSlot.Position = px(p, top - 12)
+			row.rail.Position = px(w - p - row.wide, math.floor(top - row.rail.Size.Y.Offset / 2))
+			linked.Position = px(w - p - 13, top)
+			local x = p + 32
+			local free = w - x - p - row.wide - 8
+			if line then
+				if parts then free -= 158 end
+				kit.place(row.name, x, top - 21, free, 22)
+				kit.place(row.note, x, top, free, 20)
+				kit.place(row.parts.rail, w - p - row.wide - 160, top - 15, 150, 30)
+			else
+				local t = math.min(free, wide(row.name, F.Bold))
+				kit.place(row.name, x, top - 12, t, 24)
+				kit.place(row.note, x + t + 5, top - 11, math.max(1, free - t - 5), 24)
+				kit.place(row.parts.rail, p - 5, h - z(37, 44), w - 2 * p + 10, z(30, 37))
+			end
+		end
+		function row.paint(instant)
+			local active, cover = on(opt), G.visualCovered(opt.id)
+			local state = (active and 1 or 0) + (cover and 2 or 0)
+			if shape ~= state then
+				local first = shape == nil
+				shape = state
+				row.light(active, instant)
+				row.rail.Visible, linked.Visible = active or not cover, cover ~= nil and not active
+				-- no celular a distância só ocupa espaço quando a opção está ligada
+				row.parts.rail.Visible = not cover and (active or not touch)
+				row.parts.Dim(not active, instant)
+				row.open = row.parts.rail.Visible
+				tint((active or not touch and active) and C.Peach or C.Sub, instant and 0 or .2)
+				row.name.TextColor3 = (cover and not active) and C.Dim or C.Text
+				if not first then
+					if touch then arrange() end
+					fit()
+				end
+			end
+			local count = active and not cover and string.match(row.status, "%d[%d%.,]*")
+			local value = cover and tr("Já incluso em ", "Included in ") .. T(G.ById[cover].title) or count and count .. " " .. tr(def[5][1], def[5][2]) or active and row.status or tr(def[4][1], def[4][2])
+			say(row.note, value)
+			row.note.TextColor3 = cover and C.Dim or active and (row.kind == C.Warn and C.Warn or C.Peach) or C.Sub
+		end
+		function row.place(y, nextW, nextH, moved)
+			tween(row.frame, moved and .2 or 0, {Position = px(0, y), Size = px(nextW, nextH)}, EASE.Quad)
+			w, h = nextW, nextH
+			fit()
+		end
+		rows[#rows + 1] = row
+	end
+
+	-- testes: só com as opções experimentais ligadas nas Configurações
+	local TEST = {
+		net_resend = {{"Resposta mais rápida", "Faster response"}, {"Reenvia pacotes com mais frequência. Gasta mais CPU.", "Resends packets more often. Uses more CPU."}},
+		net_mtu = {{"Pacotes menores", "Smaller packets"}, {"Até 900 bytes. Pode só valer depois de trocar de servidor.", "Up to 900 bytes. May only apply after switching servers."}},
+	}
+	local function paragraph(parent, value, size)
+		return text({Name = "Text", Text = value, TextSize = size, Font = F.Semi, TextColor3 = C.Sub, TextWrapped = true, TextTruncate = Enum.TextTruncate.AtEnd, TextYAlignment = Enum.TextYAlignment.Top, Parent = parent})
+	end
+	for _, opt in ipairs(G.NETWORK_OPTIONS) do
+		if opt.experimental then
+			local known = TEST[opt.id]
+			local row = shell(lane, opt, z(16, 15))
+			row.name = label(row.frame, "Title", known and tr(known[1][1], known[1][2]) or T(opt.title), px(0, 0), px(1, 1), z(15, 14), F.Bold)
+			row.note = paragraph(row.frame, known and tr(known[2][1], known[2][2]) or T(opt.desc), z(12.5, 11))
+			local line = kit.box(row.frame, "Line", px(0, 0), px(1, 1), C.White)
+			line.BackgroundTransparency = .93
+			local dot = kit.box(row.frame, "Dot", px(0, 0), px(7, 7), C.Dim, "full")
+			local state = label(row.frame, "Status", "", px(0, 0), px(1, 1), z(12.5, 11), F.Bold, C.Dim)
+			function row.paint(instant)
+				local active = on(opt)
+				if row.on ~= active then
+					row.on = active
+					row.light(active, instant)
+				end
+				local tone = active and (row.kind == C.Warn and C.Warn or C.Peach) or row.kind == C.Warn and C.Warn or C.Dim
+				say(state, opt.locked and tr("Sem suporte neste executor", "Not supported here") or row.status)
+				state.TextColor3, dot.BackgroundColor3 = tone, tone
+				row.name.TextColor3 = opt.locked and C.Dim or C.Text
+			end
+			function row.place(y, w, h)
+				local p = z(15, 13)
+				kit.place(row.frame, 0, y, w, h)
+				kit.place(row.name, p, 11, w - 2 * p - row.wide - 8, 24)
+				kit.place(row.note, p, 37, w - 2 * p - row.wide - 8, h - 37 - 34)
+				row.rail.Position = px(w - p - row.wide, 15)
+				kit.place(line, p, h - 33, w - 2 * p, 1)
+				kit.place(dot, p, h - 20, 7, 7)
+				kit.place(state, p + 14, h - 28, w - 2 * p - 14, 22)
+			end
+			tests[#tests + 1] = row
+		end
+	end
+	local tip = kit.box(lane, "Tip", px(0, 0), px(1, 1), C.White, z(16, 15))
+	tip.BackgroundTransparency = .98
+	Ext.glassEdge(tip, .07, .03)
+	local bolt = kit.box(tip, "Slot", px(12, 13), px(24, 24))
+	kit.icon(bolt, "perf_bolt", 19, C.Peach, "!")
+	label(tip, "Title", tr("Bom saber", "Good to know"), px(43, 13), U(1, -55, 0, 24), z(14.5, 13), F.Bold)
+	local tipText = paragraph(tip, tr("Isto é teste: o Roblox pode ignorar. Olhe o gráfico ao lado. Se o ping piorar, desligue.", "These are tests: Roblox may ignore them. Watch the chart. If ping gets worse, turn them off."), z(12.5, 11))
+
+	reset.node.Activated:Connect(function()
+		if busy() then return end
+		local map = {}
+		for _, row in ipairs(view == 2 and tests or rows) do map[row.opt.id] = false end
+		setOptions(map)
+		toast(tr("Grupo restaurado", "Group restored"), C.Sub)
+	end)
+
+	local mainW, listW, listH, laid = 0, 0, 0, nil
+	arrange = function(moved)
+		if listW == 0 then return end
+		local testing = Ext.experimentalEnabled == true and #tests > 0
+		if not testing and view == 2 then view = 1; tabs.Set(1, true) end
+		tabs.rail.Visible, heading.Visible = testing, not testing
+		say(sub, view == 2 and tr("Muda como o Roblox conversa com o servidor", "Changes how Roblox talks to the server") or tr("Longe da câmera (em studs), para de pesar", "Far from the camera (in studs), it stops costing"))
+		local gap, bottom = z(8, 6), 0
+		for _, row in ipairs(rows) do row.frame.Visible = view == 1 end
+		for _, row in ipairs(tests) do row.frame.Visible = view == 2 end
+		tip.Visible = view == 2
+		if view == 1 then
+			local free = listH - (#rows - 1) * gap
+			local open, small = z(72, 88), free / #rows
+			local opened = 0
+			for _, row in ipairs(rows) do if row.open then opened += 1 end end
+			if touch and opened > 0 then
+				open = math.clamp(free / #rows, 88, 180)
+				small = opened < #rows and math.clamp((free - opened * open) / (#rows - opened), 46, open) or open
+			else
+				open = math.clamp(free / #rows, open, 180)
+				small = touch and math.clamp(small, 46, 180) or open
+			end
+			for _, row in ipairs(rows) do
+				local h = math.floor(row.open and open or small)
+				row.place(bottom, listW, h, laid == 1 and not moved)
+				bottom += h + gap
+			end
+		else
+			local h = z(118, 116)
+			for _, row in ipairs(tests) do row.place(bottom, listW, h); bottom += h + gap end
+			local size = z(104, 104)
+			kit.place(tip, 0, bottom, listW, size)
+			kit.place(tipText, 15, 42, listW - 30, size - 48)
+			bottom += size + gap
+		end
+		laid = view
+		scroll.CanvasSize = px(0, math.max(0, bottom - gap + 4))
+		scroll.ScrollingEnabled = bottom - gap > listH + 1
+		if moved then
+			scroll.CanvasPosition = Vector2.zero
+			if not Prefs.reduceMotion then
+				lane.Position = px(2, 12)
+				tween(lane, .24, {Position = px(2, 2)}, EASE.Quad)
+			end
+		end
+	end
+
+	-- ================= leitura ao vivo =================
+	local pingW, pingY = 0, 0
+	local function showPing(ping, lagging)
+		local value = ping and tostring(math.floor(ping + .5)) or "—"
+		local size = #value > 3 and z(38, 30) or #value == 3 and ping and z(54, 40) or z(66, 50)
+		if big.Text ~= value or big.TextSize ~= size then
+			big.Text = value
+			kit.exact(big, size)
+			local w = math.min(pingW, kit.measure(value, size, F.Heavy) + 4)
+			kit.place(big, pad + 2, pingY - 40, w, 80)
+			unit.Visible = ping ~= nil
+			unit.Position = px(pad + 3 + w, pingY + math.floor(size * .32) - 16)
+		end
+		local tone = lagging and C.Warn:Lerp(C.White, .15) or C.Text
+		if big.TextColor3 ~= tone then big.TextColor3 = tone end
+	end
+	local lastBar, liveW = -math.huge, 0
+	local function read()
+		local at = os.clock()
+		local net = Ext.performanceConnectionSnapshot()
+		if at - lastBar > 3 then
+			-- acabou de abrir: aproveita o que já foi medido (duas leituras por segundo)
+			table.clear(history)
+			for i = #Ext.pings % 2 == 0 and 2 or 1, #Ext.pings, 2 do history[#history + 1] = Ext.pings[i] end
+			lastBar = at
+			draw()
+		elseif at - lastBar >= .95 and net.ping then
+			lastBar = at
+			history[#history + 1] = net.ping
+			if #history > COUNT then table.remove(history, 1) end
+			draw()
+		end
+		local web = net.lag == "Rede" or net.lag == "Local e rede"
+		local slow = net.lag == "Local" or net.lag == "Local e rede"
+		showPing(net.ping, web and net.ping ~= nil and net.ping > HOT)
+		local jitter = 0
+		for i = 2, #net.samples do jitter += math.abs(net.samples[i] - net.samples[i - 1]) end
+		jitter = #net.samples >= 4 and jitter / (#net.samples - 1) or nil
+		tiles[1].set(net.average and string.format("%.0f", net.average), net.average ~= nil and net.average > HOT)
+		tiles[2].set(jitter and string.format("%.0f", jitter), jitter ~= nil and jitter > 12)
+		local loss = net.loss and string.format(net.loss % 1 == 0 and "%.0f" or "%.1f", net.loss)
+		tiles[3].set(loss and (Prefs.lang == "en" and loss or string.gsub(loss, "%.", ",")), net.loss ~= nil and net.loss > 2)
+		local ok, rate = pcall(function() return Stats.DataReceiveKbps end)
+		tiles[4].set(ok and type(rate) == "number" and rate >= 0 and rate < math.huge and string.format("%.0f", rate) or nil, false)
+
+		local state, tone, icon, main_, second
+		if not net.ping then state, tone, icon, main_, second = tr("Sem leitura", "No reading"), C.Dim, "perf_wifi", tr("O Roblox não informou o ping.", "Roblox did not report the ping."), ""
+		elseif web then
+			state = net.stability == "Oscilando" and tr("Oscilando", "Fluctuating") or net.stability == "Instável" and tr("Instável", "Unstable") or tr("Com lag", "Lagging")
+			tone, icon = C.Warn, "perf_wifi"
+			main_ = slow and tr("Internet e FPS estão ruins.", "Both internet and FPS are bad.") or tr("O lag vem da internet.", "The lag is your internet.")
+			second = not slow and G.fpsValue >= 50 and tr("Seu FPS está bom.", "Your FPS is fine.") or ""
+		elseif #net.samples < 4 then state, tone, icon, main_, second = tr("Medindo", "Measuring"), C.Dim, "perf_wifi", tr("Medindo a conexão.", "Measuring the connection."), tr("Leva 2 segundos.", "Takes 2 seconds.")
+		elseif slow then state, tone, icon, main_, second = tr("Estável", "Stable"), C.Good, "perf_gauge", tr("O que trava é o FPS.", "FPS is what is slow."), tr("Sua internet está boa.", "Your internet is fine.")
+		else state, tone, icon, main_, second = tr("Estável", "Stable"), C.Good, "perf_check", tr("Conexão boa.", "Good connection."), tr("Se travar, olhe o FPS.", "If it stutters, check FPS.") end
+		local key = state .. main_ .. second
+		if key == says then return end
+		says = key
+		local flag = slow and not web and C.Warn or tone
+		pillText.Text = state
+		pillText.TextColor3 = tone:Lerp(C.White, .25)
+		pill.BackgroundColor3, pillEdge.Color, pillDot.BackgroundColor3 = tone, tone, tone
+		local w = wide(pillText, F.Bold) + 38
+		kit.place(pill, liveW - pad - w, headY - 15, w, 30)
+		verdict.BackgroundColor3, verdictEdge.Color = flag, flag
+		for name, mark in pairs(marks) do
+			mark.node.Visible = name == icon
+			if name == icon then mark.tint(flag:Lerp(C.White, .15)) end
+		end
+		cause.Text, hint.Text = main_, second
+		switchNow.node.Visible = web
+		verdictFit()
+	end
+
+	local lastFlag
+	sync = function()
+		if lastFlag ~= Ext.experimentalEnabled then
+			lastFlag = Ext.experimentalEnabled
+			arrange(laid ~= nil)
+		end
+	end
+
+	layout = function(w, h)
+		local gap = z(14, 12)
+		liveW = math.floor(w * z(.56, .55))
+		kit.place(live, 0, 0, liveW, h)
+		liveLight.move(40, 10, liveW * .9, math.min(h * .6, 260), h)
+		local inner, tall = liveW - 2 * pad, h > 600
+		local g, foot = z(11, 8), z(14, 11)
+		local top = z(62, 47)
+		local statH, verdictH = tall and 76 or z(60, 47), tall and 52 or z(44, 40)
+		local serverH = tall and 128 or z(108, 90)
+		local chartH = h - top - statH - verdictH - serverH - 3 * g - foot
+		pingW = z(142, 112)
+		pingY = top + math.floor(chartH / 2) - z(16, 13)
+		kit.place(now, pad + 4, pingY + z(32, 24), pingW, 22)
+		big.Text = ""
+		local chartX = pad + pingW + z(12, 8)
+		local chartW = liveW - pad - chartX
+		kit.place(chart, chartX, top, chartW, chartH)
+		local x, below = z(44, 40), z(27, 23)
+		plotW, plotH = chartW - x - z(12, 10), chartH - below - z(10, 7)
+		kit.place(plot, x, z(10, 7), plotW, plotH)
+		for _, guide in ipairs(guides) do guide.line.Size = px(plotW + 3, 1) end
+		since.Position, latest.Position = px(x, chartH - below + 5), px(chartW - z(12, 10) - 60, chartH - below + 5)
+		local y = top + chartH + g
+		local tg = z(9, 7)
+		local tw = math.floor((inner - 3 * tg) / 4)
+		for i, item in ipairs(tiles) do kit.place(item.node, pad + (i - 1) * (tw + tg), y, tw, statH) end
+		y += statH + g
+		verdictW = inner
+		kit.place(verdict, pad, y, inner, verdictH)
+		y += verdictH + g
+		-- servidor
+		local p, sg = z(14, 12), z(9, 7)
+		local first = math.floor((inner - sg) * .57)
+		local second = inner - sg - first
+		kit.place(auto.frame, pad, y, first, serverH)
+		kit.place(alert.frame, pad + first + sg, y, second, serverH)
+		for _, item in ipairs({{auto, first}, {alert, second}}) do
+			local card, cw = item[1], item[2]
+			local free = cw - 2 * p - card.wide - 6
+			card.rail.Position = px(cw - p - card.wide, z(14, 9))
+			kit.place(card.name, p, z(10, 11), free, 24)
+			kit.place(card.note, p, z(32, 32), z(free, cw - 2 * p), 20)
+		end
+		auto.note.Visible = not touch or tall
+		kit.place(auto.parts.rail, p - 4, serverH - z(42, 45), first - 2 * p + 8, z(32, 37))
+		alert.note.Visible = not touch or tall
+		alertLine.Visible = not touch
+		kit.place(alertLine, p, serverH - 40, second - 2 * p, 1)
+		kit.place(alertDot, p, serverH - z(23, 30), 7, 7)
+		kit.place(alertState, p + 14, serverH - z(31, 38), second - 2 * p - 14, 22)
+		-- direita
+		mainW = w - liveW - gap
+		kit.place(main, liveW + gap, 0, mainW, h)
+		mainLight.move(40, 10, mainW * .8, math.min(h * .6, 260), h)
+		local rw = kit.measure(reset.title.Text, reset.title.TextSize) + z(34, 28)
+		kit.place(reset.node, mainW - edgePad - rw, headY - 18, rw, 36)
+		kit.place(tabs.rail, edgePad, headY - 18, math.min(200, mainW - 2 * edgePad - rw - 8), 36)
+		sub.Visible = not touch
+		kit.place(sub, edgePad + 4, 58, mainW - 2 * edgePad - 8, 20)
+		local head = z(84, 53)
+		listW, listH = mainW - 2 * edgePad, h - head - z(14, 11)
+		kit.place(scroll, edgePad - 2, head - 2, listW + 8, listH + 4)
+		lane.Size = px(listW, listH)
+		laid = nil
+		arrange()
+		says = ""
+		draw()
+		read()
+	end
+
+	G.TabTick[G.TI.network] = read
+	Ext.refreshExperimentalNetwork = sync
+	G.addRefresh("network", function()
+		sync()
+		-- uma opção dos Ajustes pode passar a cobrir uma daqui
+		for _, row in ipairs(rows) do row.paint() end
+	end)
+	Ext.OnShow = Ext.OnShow or {}
+	Ext.OnShow[G.TI.network] = function()
+		page.fit()
+		sync()
+		G.syncRows()
+		read()
+	end
+	enlist(auto)
+	enlist(alert)
+	for _, row in ipairs(rows) do enlist(row) end
+	for _, row in ipairs(tests) do enlist(row) end
+	page.fit()
+	sync()
 end)
 
 Ext.run(function()
@@ -22974,7 +23922,8 @@ end
 		return pendingJoin==req
 	end
 	-- Entra na sala publica com menos jogadores; se ela encheu ou fechou, tenta as duas seguintes.
-	function Ext.joinEmptiest(onState)
+	-- Com ping: so vale sala com estimativa pelo menos 25% menor, da menor para a maior.
+	function Ext.joinEmptiest(onState,ping)
 		if Ext.emptySearch or Destroyed then return end
 		Ext.emptySearch=true
 		onState("search")
@@ -22991,18 +23940,27 @@ end
 				for _,room in ipairs(HttpService:JSONDecode(raw).data) do
 					if type(room.id)=="string" and room.id~=game.JobId and type(room.playing)=="number" and type(room.maxPlayers)=="number" and room.playing<room.maxPlayers then list[#list+1]=room end
 				end
+				if ping then
+					local better={}
+					for _,room in ipairs(list) do
+						if type(room.ping)=="number" and room.ping>0 and (ping<=0 or room.ping<=ping*.75) then better[#better+1]=room end
+					end
+					table.sort(better,function(a,b) if a.ping~=b.ping then return a.ping<b.ping end; return a.id<b.id end)
+					return better
+				end
 				table.sort(list,function(a,b) if a.playing~=b.playing then return a.playing<b.playing end; return a.id<b.id end)
 				return list
 			end)
 			Ext.emptySearch=nil
 			if Destroyed then return end
 			if not ok then toast(tr("O Roblox não liberou a lista de servidores agora. Tente de novo em alguns segundos.","Roblox did not return the server list. Try again in a few seconds."),C.Warn); onState(nil); return end
+			if #rooms==0 and ping then toast(tr("Nenhum servidor com ping melhor agora. Você continua nesta sala.","No server with better ping right now. Staying here."),C.Sub); onState(nil); return end
 			if #rooms==0 then toast(tr("Nenhum outro servidor público encontrado.","No other public server found."),C.Warn); onState(nil); return end
 			local function try(n)
 				local room=rooms[n]
 				if not room or n>3 then onState(nil); return end
 				onState("join")
-				toast(tr("Entrando na sala com ","Joining the server with ")..room.playing.."/"..room.maxPlayers..tr(" jogadores"," players"),A)
+				toast(ping and tr("Entrando · ping estimado de ","Joining · estimated ping ")..math.floor(room.ping+.5).." ms" or tr("Entrando na sala com ","Joining the server with ")..room.playing.."/"..room.maxPlayers..tr(" jogadores"," players"),A)
 				if not Ext.joinRoom(room.id,function(unavailable) if unavailable then G.delay(1,function() try(n+1) end) else onState(nil) end end) then onState(nil) end
 			end
 			try(1)
@@ -23018,230 +23976,206 @@ end
 	end
 
 	G.onFirstVisit("server", function()
-		local atlas = Ext.iconId("server_ui_v1")
-		local slots = { signal=0, clock=1, rejoin=2, link=3, more=4, refresh=5, check=6, info=7,
-			enter=8, close=9, location=10, warning=11, server=12, users=13, loading=14, empty=15 }
-		local glyphs = { signal="▂",clock="◷",rejoin="↻",link="↗",more="•••",refresh="↻",check="✓",
-			info="ⓘ",enter="↗",close="×",location="◎",warning="!",server="▤",users="●",loading="…",empty="○" }
-		local U, px = UDim2.new, UDim2.fromOffset
-		local typed = Env.touch
-		local accent = A:Lerp(C.Text, Prefs.theme=="glass" and 0.13 or 0.02)
-		local hair = C.Stroke:Lerp(C.Surface,0.20)
-		local function box(parent,name,pos,size,color,r)
-			return make("Frame",{Name=name,Position=pos,Size=size,BackgroundColor3=color or C.Surface,
-				BackgroundTransparency=color and 0 or 1,BorderSizePixel=0,Parent=parent},r and {corner(r)} or nil)
+		local index = G.TI.server
+		local kit = Ext.sheet
+		local U, px, tr, label, touch = UDim2.new, UDim2.fromOffset, kit.tr, kit.label, Env.touch
+		local SHEET = "server_ui_v1"
+		local SLOT = {signal = 0, clock = 1, rejoin = 2, link = 3, refresh = 5, check = 6, location = 10, warning = 11, users = 13, loading = 14, empty = 15}
+		local function z(pc, cel) return touch and cel or pc end
+		local RADIUS, pad, headY = z(22, 20), z(18, 14), z(34, 28)
+		local layout
+		local page = kit.page(G.Bodies[index], "ServerPage", function(w, h) layout(w, h) end)
+		local root = page.root
+		local function say(node, value) if node.Text ~= value then node.Text = value end end
+		local function wide(node, font) return kit.measure(node.Text, node.TextSize, font) + 4 end
+		local function icon(key) return kit.sheetIcon(SHEET, SLOT[key]) end
+		local function database(slot, size, color)
+			local image = Ext.sidebarIcon(slot, "server", size, color)
+			if image then image.Position = U(.5, 0, .5, 0) end
+			return image
 		end
-		local function label(parent,name,value,pos,size,sz,font,color,fit)
-			local l=text({Name=name,Text=value,Position=pos,Size=size,TextSize=sz,Font=font or F.Semi,
-				TextColor3=color or C.Text,TextTruncate=Enum.TextTruncate.AtEnd,TextWrapped=false,Parent=parent})
-			if fit then Ext.fitCaption(l,fit) end
-			return l
+		local function glass(parent, name, r)
+			local node = kit.box(parent, name, px(0, 0), px(1, 1), C.White, r)
+			node.BackgroundTransparency = .965
+			Ext.glassEdge(node, .10, .03)
+			return node
 		end
-		local function paint(i,key,color)
-			if key=="server" and i.Name=="SidebarServer" then
-				i.ImageColor3=color
-				return
+		-- Botão com ícone e texto; set troca os dois.
+		local function action(parent, name, key, value, style, height, fontSize)
+			local pill = kit.pill(parent, name, "", style, height, fontSize, nil)
+			local cap = kit.caption(pill.node, icon(key), value, fontSize, z(19, 18), C.Text, C.Text, "•")
+			local glyph = cap.slot:FindFirstChildWhichIsA("GuiObject")
+			local api = {button = pill.node, slot = cap.slot, fit = cap.fit}
+			function api.set(nextKey, nextValue, nextStyle)
+				pill.set(nextStyle or style)
+				cap.slot.Rotation = 0
+				kit.swapIcon(glyph, SLOT[nextKey])
+				local ink = nextStyle == "fill" and C.Ink or C.Text
+				cap.set(nextValue, ink, ink)
 			end
-			if atlas then
-				local n=slots[key]
-				i.ImageRectOffset=Vector2.new(n%4*128,math.floor(n/4)*128)
-				i.ImageColor3=color
-			else
-				i.Text=glyphs[key]
-				i.TextColor3=color
-			end
-		end
-		local function icon(parent,key,pos,sz,color)
-			if key=="server" then
-				local image=Ext.sidebarIcon(parent,"server",sz,color)
-				if image then
-					image.Name="SidebarServer"
-					image.Position=pos
-					return image
-				end
-			end
-			local props={Name="Glyph",AnchorPoint=Vector2.new(.5,.5),Position=pos,Size=px(sz,sz),
-				BackgroundTransparency=1,BorderSizePixel=0,Parent=parent}
-			local i
-			if atlas then
-				props.Image=atlas
-				props.ImageRectSize=Vector2.new(128,128)
-				props.ScaleType=Enum.ScaleType.Fit
-				i=make("ImageLabel",props)
-			else
-				props.Font=F.Bold
-				props.TextScaled=true
-				i=make("TextLabel",props)
-			end
-			paint(i,key,color)
-			return i
-		end
-		local function action(parent,name,pos,w,h,key,caption,style)
-			local b=make("TextButton",{Name=name,Text="",AutoButtonColor=false,Position=pos,Size=px(w,h),
-				BackgroundColor3=C.Surface2,BackgroundTransparency=style=="plain" and 1 or 0,
-				BorderSizePixel=0,Parent=parent},{corner(8)})
-			local edge=stroke(C.Stroke,1,style=="plain" and 1 or .14)
-			edge.Parent=b
-			local size=typed and 21 or 19
-			local g=icon(b,key,caption and U(0,21,.5,0) or U(.5,0,.5,0),size,C.Text)
-			local title
-			if caption then
-				title=label(b,"Caption",caption,px(36,0),U(1,-45,1,0),14,F.Bold,C.Text,11)
-				if key=="enter" then
-					g.Position=U(1,-22,.5,0)
-					title.Position=px(10,0)
-				end
-				title.TextXAlignment=Enum.TextXAlignment.Center
-			end
-			local state={button=b,glyph=g,mode=style}
-			local function look(hover,press)
-				local mode=state.mode
-				local fill=mode=="primary" and accent or C.Surface2
-				local ink=mode=="primary" and C.Ink or mode=="disabled" and C.Warn or C.Text
-				local alpha=mode=="plain" and (hover and .18 or 1) or 0
-				tween(b,.14,{BackgroundColor3=fill:Lerp(mode=="primary" and C.Ink or accent,press and .19 or hover and .09 or 0),
-					BackgroundTransparency=alpha})
-				tween(edge,.15,{Color=hover and accent or C.Stroke,Transparency=mode=="primary" and 1 or mode=="plain" and (hover and .6 or 1) or .15})
-				if title then title.TextColor3=ink end
-				return ink
-			end
-			function state.set(k,cap,mode)
-				state.mode=mode or style
-				local ink=look(false,false)
-				if title then title.Text=cap or "" end
-				g.Rotation=0
-				paint(g,k,ink)
-			end
-			b.MouseEnter:Connect(function() look(true,false) end)
-			b.MouseLeave:Connect(function() look(false,false) end)
-			b.InputBegan:Connect(function(input) if isPress(input) then look(true,true) end end)
-			b.InputEnded:Connect(function(input) if isPress(input) then look(not typed,false) end end)
-			return state
+			return api
 		end
 
-		local cardH=typed and 143 or 154
-		local ticket,outline=Ext.card(body,1,cardH)
-		ticket.Name="ServerSession"
-		ticket.BackgroundColor3=C.Surface:Lerp(accent,.035)
-		outline.Color=C.Stroke:Lerp(accent,.16)
-		outline.Transparency=.28
-		local dot=box(ticket,"Online",px(20,21),px(8,8),C.Good,"full")
-		label(ticket,"Current",tr("Servidor atual","Current server"),px(36,13),U(1,-390,0,23),14,F.Semi,accent,12)
-		local gameL=label(ticket,"Experience","",px(19,35),U(1,-385,0,35),24,F.Heavy,C.Text)
-		local ah=typed and 44 or 39
-		local rejoin=action(ticket,"Rejoin",U(1,-344,0,23),130,ah,"rejoin",tr("Reentrar","Rejoin"))
-		local copy=action(ticket,"CopyLink",U(1,-205,0,23),137,ah,"link",tr("Copiar link","Copy link"))
-		local more=action(ticket,"SessionDetails",U(1,-60,0,23),42,ah,"more",nil,"plain")
-		box(ticket,"Rule",U(0,20,0,78),U(1,-40,0,1),hair)
-		local strip=box(ticket,"Metrics",px(6,79),U(1,-12,0,cardH-79))
-		local function metric(k,key,caption)
-			local col=box(strip,key,U((k-1)/4,0,0,0),U(.25,0,1,0))
-			if k>1 then box(col,"Rule",U(0,0,.5,-17),px(1,34),hair) end
-			local image=icon(col,key,U(0,26,.5,0),typed and 24 or 22,accent)
-			label(col,"Label",caption,U(0,48,.5,-23),U(1,-54,0,20),12,F.Semi,C.Sub,10)
-			local val=label(col,"Value","—",U(0,48,.5,-2),U(1,-54,0,25),17,F.Bold,C.Text,12)
-			return val,image
+		-- ================= esquerda: a sala atual =================
+		local here = kit.panel(root, "Current", RADIUS)
+		local hereLight = Ext.softLight(here, {r = RADIUS, cx = 40, cy = 10, rx = 300, ry = 250, h = 540, color = C.Salmon, alpha = .22})
+		label(here, "Heading", tr("Você está aqui", "You are here"), px(pad, headY - 11), px(170, 22), z(14, 12.5), F.Bold, C.Sub)
+		local chip = kit.box(here, "Stability", px(0, 0), px(1, 1), C.White, "full")
+		chip.BackgroundTransparency = .85
+		local chipEdge = stroke(C.White, 1, .65)
+		chipEdge.Parent = chip
+		local chipDot = kit.box(chip, "Dot", U(0, 11, .5, -4), px(8, 8), C.White, "full")
+		local chipText = label(chip, "Text", "", px(25, 0), U(1, -32, 1, 0), z(13, 12), F.Bold)
+		local gameL = label(here, "Experience", "", px(0, 0), px(1, 1), z(23, 19), F.Heavy)
+		local pingBox = glass(here, "Ping", z(18, 16))
+		label(pingBox, "Name", tr("Seu ping", "Your ping"), px(z(18, 14), z(13, 9)), px(160, 22), z(13, 12), F.Bold, C.Sub)
+		local pingL = label(pingBox, "Value", "", px(0, 0), px(1, 1), 40, F.Heavy)
+		local pingUnit = label(pingBox, "Unit", "ms", px(0, 0), px(30, 24), z(18, 15), F.Bold, C.Sub)
+		local levels = {}
+		for i = 1, 4 do
+			local rail = kit.box(pingBox, "Level" .. i, px(0, 0), px(1, 1), C.White, z(5, 4))
+			rail.BackgroundTransparency = .90
+			local fill = kit.box(rail, "Fill", px(0, 0), U(1, 0, 1, 0), C.White, z(5, 4))
+			kit.paint(fill, C.Salmon, C.Gold, 90)
+			fill.Visible = false
+			levels[i] = {rail = rail, fill = fill}
 		end
-		local pingL,signal=metric(1,"signal",tr("Seu ping","Your ping"))
-		local stableL,stIcon=metric(2,"check",tr("Estabilidade","Stability"))
-		local peopleL=metric(3,"users",tr("Jogadores","Players"))
-		local timeL=metric(4,"clock",tr("Servidor online","Server uptime"))
-		local details=box(ticket,"Details",px(20,cardH),U(1,-40,0,48))
-		details.Visible=false
-		box(details,"Rule",px(0,0),U(1,0,0,1),hair)
-		icon(details,"server",U(0,10,.5,0),24,C.Sub)
-		local jobL=label(details,"Instance","",px(28,0),U(.47,-30,1,0),13,F.Semi,C.Sub,11)
-		icon(details,arrival and "signal" or "location",U(.48,9,.5,0),19,C.Sub)
-		local distanceL=label(details,"Estimate","",U(.48,28,0,0),U(.52,-28,1,0),13,F.Semi,C.Sub,11)
+		local function tile(name, key, note)
+			local node = glass(here, name, z(16, 14))
+			local slot = kit.icon(node, icon(key), z(20, 18), C.Peach, "•")
+			local value = label(node, "Value", "—", px(0, 0), px(1, 1), z(16, 14), F.Heavy)
+			local caption = label(node, "Note", note, px(0, 0), px(1, 1), z(12.5, 11.5), F.Semi, C.Sub)
+			local item = {node = node, value = value}
+			function item.place(x, y, w, h)
+				kit.place(node, x, y, w, h)
+				local m = math.floor(h / 2)
+				slot.Position = px(z(23, 20), m - z(12, 10))
+				kit.place(value, z(39, 34), m - z(24, 21), w - z(45, 38), 24)
+				kit.place(caption, z(14, 12), m + z(6, 3), w - z(20, 18), 20)
+			end
+			return item
+		end
+		local people = tile("Players", "users", tr("jogadores", "players"))
+		local uptime = tile("Uptime", "clock", tr("sala aberta", "server uptime"))
+		local function fact(name, id, caption)
+			local node = kit.box(here, name, px(0, 0), px(1, 1))
+			local slot = kit.icon(node, id, z(17, 16), C.Sub, "•")
+			slot.Position = U(0, 12, .5, 0)
+			local title = label(node, "Name", caption, px(28, 0), U(.5, 0, 1, 0), z(13, 12), F.Semi, C.Sub)
+			local value = label(node, "Value", "", px(0, 0), px(1, 1), z(13, 12), F.Bold, C.Text, Enum.TextXAlignment.Right)
+			local item = {node = node, value = value}
+			function item.place(x, y, w, h)
+				kit.place(node, x, y, w, h)
+				local left = 28 + wide(title, F.Semi) + 8
+				kit.place(value, left, 0, w - left - 4, h)
+			end
+			return item
+		end
+		local roomL = fact("Instance", database, tr("ID da sala", "Server ID"))
+		local distanceL = fact("Estimate", icon("location"), arrival and tr("Estimado e real", "Estimated, real") or tr("Distância", "Distance"))
+		local REJOIN, COPY = z(tr("Reentrar nesta sala", "Rejoin this server"), tr("Reentrar", "Rejoin")), z(tr("Copiar link da sala", "Copy server link"), tr("Copiar link", "Copy link"))
+		local rejoin = action(here, "Rejoin", "rejoin", REJOIN, "tint", 44, z(14.5, 13))
+		local copy = action(here, "CopyLink", "link", COPY, "ghost", 44, z(14.5, 13))
+		local hereW = 0
+		local function fitPing()
+			local size = pingL.TextSize
+			local w = wide(pingL, F.Heavy)
+			local base = pingL.Position.Y.Offset + pingL.Size.Y.Offset / 2
+			pingL.Size = px(w + 4, pingL.Size.Y.Offset)
+			pingUnit.Position = px(pingL.Position.X.Offset + w + 4, base + size * .30 - 15)
+		end
 		local function syncSession()
-			local ping=getPing()
-			local status,color=Ext.stability()
-			gameL.Text=Ext.gameName~="" and Ext.gameName or T("Este jogo")
-			pingL.Text=ping and (math.floor(ping+.5).." ms") or "—"
-			stableL.Text=status
-			stableL.TextColor3=color
-			dot.BackgroundColor3=color
-			paint(signal,"signal",ping and color or C.Dim)
-			paint(stIcon,color==C.Warn and "warning" or color==C.Good and "check" or "loading",color)
-			peopleL.Text=#Players:GetPlayers().." / "..Players.MaxPlayers
-			timeL.Text=formatDuration(Workspace.DistributedGameTime)
-			if details.Visible then
-				local job=game.JobId
-				jobL.Text="ID   "..(Ext.streamer and "••••••••" or job=="" and T("servidor de teste") or job)
-				if arrival then
-					local actual=arrival.actual and (math.floor(arrival.actual+.5).." ms") or "—"
-					distanceL.Text=tr("Estimativa ","Estimate ")..math.floor(arrival.estimate+.5).." ms   ·   "..tr("Mediana ","Median ")..actual
-				else
-					distanceL.Text=tr("Distância estimada · ","Estimated distance · ")..serverEstimate(ping)
-				end
+			local ping = getPing()
+			local status, color = Ext.stability()
+			say(gameL, Ext.gameName ~= "" and Ext.gameName or T("Este jogo"))
+			local shown = ping and tostring(math.floor(ping + .5)) or "—"
+			if pingL.Text ~= shown then
+				pingL.Text = shown
+				pingUnit.Visible = ping ~= nil
+				fitPing()
+				local level = not ping and 0 or ping <= 80 and 4 or ping <= 150 and 3 or ping <= 250 and 2 or 1
+				for i, item in ipairs(levels) do item.fill.Visible = i <= level end
+			end
+			if chipText.Text ~= status or chip.BackgroundColor3 ~= color then
+				chipText.Text = status
+				chip.BackgroundColor3, chipEdge.Color, chipDot.BackgroundColor3 = color, color, color
+				chipText.TextColor3 = color:Lerp(C.White, .25)
+				local w = wide(chipText, F.Bold) + 36
+				if hereW > 0 then kit.place(chip, hereW - pad - w, headY - z(14, 13), w, z(28, 26)) end
+			end
+			say(people.value, #Players:GetPlayers() .. " / " .. Players.MaxPlayers)
+			say(uptime.value, formatDuration(Workspace.DistributedGameTime))
+			local job = game.JobId
+			say(roomL.value, Ext.streamer and "••••••••" or job == "" and T("servidor de teste") or string.sub(job, 1, 13))
+			if arrival then
+				say(distanceL.value, math.floor(arrival.estimate + .5) .. " ms · " .. (arrival.actual and math.floor(arrival.actual + .5) .. " ms" or "—"))
+			else
+				local far = serverEstimate(ping)
+				local _, stop = string.find(far, " · ", 1, true)
+				far = stop and string.sub(far, stop + 1) or far
+				say(distanceL.value, string.upper(string.sub(far, 1, 1)) .. string.sub(far, 2))
 			end
 		end
-		more.button.Activated:Connect(function()
-			details.Visible=not details.Visible
-			more.set(details.Visible and "close" or "more")
-			ticket.Size=U(1,0,0,cardH+(details.Visible and 48 or 0))
-			syncSession()
-		end)
-		local copied=0
+		local copied = 0
 		copy.button.Activated:Connect(function()
-			copied+=1
-			local rev=copied
-			copy.set("link",tr("Copiar link","Copy link"))
-			if not Env.setclipboard or game.JobId=="" or game.PlaceId<=0 then
-				toast(tr("Link indisponível nesta sessão","Link unavailable in this session"),C.Warn)
+			copied += 1
+			local rev = copied
+			copy.set("link", COPY)
+			if not Env.setclipboard or game.JobId == "" or game.PlaceId <= 0 then
+				toast(tr("Link indisponível nesta sessão", "Link unavailable in this session"), C.Warn)
 				return
 			end
-			local link="https://www.roblox.com/games/start?placeId="..game.PlaceId.."&gameInstanceId="..game.JobId
-			local ok,result=pcall(Env.setclipboard,link)
-			if Destroyed or copied~=rev or not copy.button.Parent then return end
-			if not ok or result==false then toast(tr("Não foi possível copiar o link","Could not copy link"),C.Warn) return end
-			copy.set("check",tr("Copiado","Copied"),"primary")
-			G.delay(1.6,function()
-				if copy.button.Parent and copied==rev then copy.set("link",tr("Copiar link","Copy link")) end
+			local link = "https://www.roblox.com/games/start?placeId=" .. game.PlaceId .. "&gameInstanceId=" .. game.JobId
+			local ok, result = pcall(Env.setclipboard, link)
+			if Destroyed or copied ~= rev or not copy.button.Parent then return end
+			if not ok or result == false then toast(tr("Não foi possível copiar o link", "Could not copy link"), C.Warn) return end
+			copy.set("check", tr("Copiado", "Copied"), "fill")
+			G.delay(1.6, function()
+				if copy.button.Parent and copied == rev then copy.set("link", COPY) end
 			end)
 		end)
 
-		local function join(sv,rowState,isRejoin,auto)
+		local function join(sv, rowState, isRejoin, auto)
 			if pendingJoin then
-				toast(T("Já está entrando num servidor, aguarde"),C.Warn)
+				toast(T("Já está entrando num servidor, aguarde"), C.Warn)
 				return false
 			end
-			if type(sv.id)~="string" or sv.id=="" or game.PlaceId<=0 then
-				toast(tr("A sala atual não tem um ID válido","No valid server ID"),C.Warn)
+			if type(sv.id) ~= "string" or sv.id == "" or game.PlaceId <= 0 then
+				toast(tr("A sala atual não tem um ID válido", "No valid server ID"), C.Warn)
 				return false
 			end
 			if not auto then AS.invalidate() end
-			local req={id=sv.id,place=game.PlaceId,row=rowState}
-			pendingJoin=req
+			local req = {id = sv.id, place = game.PlaceId, row = rowState}
+			pendingJoin = req
 			if isRejoin then
-				rejoin.set("loading",tr("Entrando","Joining"),"primary")
-				req.onFinish=function() rejoin.set("rejoin",tr("Reentrar","Rejoin")) end
+				rejoin.set("loading", tr("Entrando", "Joining"), "fill")
+				req.onFinish = function() rejoin.set("rejoin", REJOIN) end
 			end
-			local estimate=validPing(sv)
-			local source=AS.baseline()
-			if source then remember(game.JobId,source) end
-			writeHistory(estimate and {id=sv.id,at=os.time(),estimate=estimate} or nil)
+			local estimate = validPing(sv)
+			local source = AS.baseline()
+			if source then remember(game.JobId, source) end
+			writeHistory(estimate and {id = sv.id, at = os.time(), estimate = estimate} or nil)
 			if isRejoin then
-				toast(tr("Tentando voltar à mesma sala","Rejoining this server"),A)
+				toast(tr("Tentando voltar à mesma sala", "Rejoining this server"), A)
 			elseif auto then
-				toast(tr("Troca automática · estimativa de ","Automatic switch · estimated ")..math.floor(estimate+.5).." ms",A)
+				toast(tr("Troca automática · estimativa de ", "Automatic switch · estimated ") .. math.floor(estimate + .5) .. " ms", A)
 			else
-				toast(T("Entrando no servidor."),A)
+				toast(T("Entrando no servidor…"), A)
 			end
-			req.expiry=G.delay(15,function()
-				if pendingJoin~=req then return end
-				req.expiry=nil
-				finishAttempt(req,false)
-				toast(tr("Entrada sem confirmação. Tente novamente.","Join not confirmed. Please try again."),C.Warn)
+			req.expiry = G.delay(15, function()
+				if pendingJoin ~= req then return end
+				req.expiry = nil
+				finishAttempt(req, false)
+				toast(tr("Entrada sem confirmação. Tente novamente.", "Join not confirmed. Please try again."), C.Warn)
 			end)
-			if not teleport(game.PlaceId,sv.id) then
-				finishAttempt(req,false)
+			if not teleport(game.PlaceId, sv.id) then
+				finishAttempt(req, false)
 				return false
 			end
-			return pendingJoin==req
+			return pendingJoin == req
 		end
 		rejoin.button.Activated:Connect(function()
-			join({id=game.JobId},nil,true,false)
+			join({id = game.JobId}, nil, true, false)
 		end)
 
 		local debounceUntil=0
@@ -23320,207 +24254,211 @@ end
 				return a.id<b.id
 			end)
 		end
-		local MAX_SHOWN=10
-		local rowH=typed and 60 or 54
-		local toolbar=box(body,"ServerToolbar",px(0,0),U(1,0,0,52))
-		toolbar.LayoutOrder=2
-		local heading=label(toolbar,"Heading",tr("Servidores disponíveis","Available servers"),px(3,0),U(1,-372,1,0),21,F.Heavy,C.Text,16)
-		local refresh=action(toolbar,"Refresh",U(1,-46,0,5),44,42,"refresh")
-		local rail=box(toolbar,"Sort",U(1,-342,0,5),px(286,42),C.Surface,10)
-		stroke(C.Stroke,1,.27).Parent=rail
-		local slider=box(rail,"Selection",px(3,3),px(140,36),C.Surface2:Lerp(accent,.095),8)
-		stroke(accent,1,.75).Parent=slider
-		icon(slider,"check",U(0,18,.5,0),15,accent)
-		local function segment(n,name,cap)
-			local b=make("TextButton",{Name=name,Position=px(3+140*n,0),Size=px(140,42),Text="",
-				AutoButtonColor=false,BackgroundTransparency=1,Parent=rail})
-			local title=label(b,"Caption",cap,px(8,0),U(1,-16,1,0),14,F.Bold,C.Sub,12)
-			title.TextXAlignment=Enum.TextXAlignment.Center
-			return b,title
-		end
-		local low,lowL=segment(0,"LowPing",tr("Menor ping","Lowest ping"))
-		local few,fewL=segment(1,"Fewest",tr("Mais vazio","Fewest players"))
-		local mode=G.tabPrefs.server
+		-- ================= direita: as outras salas =================
+		local MAX_SHOWN = 10
+		local list = kit.panel(root, "Rooms", RADIUS)
+		local listLight = Ext.softLight(list, {r = RADIUS, cx = 40, cy = 10, rx = 300, ry = 250, h = 540, color = C.Gold, alpha = .12})
+		local edgePad = z(16, 13)
+		local heading = label(list, "Heading", "", px(edgePad + 4, headY - 15), px(200, 30), z(21, 17.5), F.Heavy)
+		local mode = G.tabPrefs.server
+		local sortBy
+		local parts = kit.segments(list, "Sort", {tr("Menor ping", "Lowest ping"), tr("Mais vazio", "Emptiest")}, z(13, 12.5), function(i) sortBy(i == 1 and "ping" or "empty") end)
+		local refresh = kit.button(list, "Refresh", px(0, 0), px(parts.height, parts.height), "full", nil)
+		refresh.BackgroundTransparency = .93
+		Ext.glassEdge(refresh, .16, .06)
+		local refreshIcon = kit.icon(refresh, icon("refresh"), z(19, 19), C.Text, "↻")
 		local function selectSort(kind)
-			mode=kind
-			tween(slider,.21,{Position=px(kind=="ping" and 3 or 143,3)})
-			for which,l in pairs({ping=lowL,empty=fewL}) do
-				local on=which==kind
-				tween(l,.16,{TextColor3=on and accent or C.Sub,Position=px(on and 26 or 8,0),Size=U(1,on and -33 or -16,1,0)})
-			end
+			mode = kind
+			parts.Set(kind == "ping" and 1 or 2)
 		end
-		local headH=typed and 41 or 36
-		local directory=box(body,"ServerDirectory",px(0,0),U(1,0,0,headH))
-		directory.LayoutOrder=3
-		local head=box(directory,"Columns",px(0,0),U(1,0,0,headH))
-		label(head,"Server",tr("Servidor","Server"),px(17,0),U(.23,-20,1,0),13,F.Bold,C.Sub,11)
-		label(head,"Ping",tr("Ping estimado","Est. ping"),U(.23,0,0,0),px(108,headH),13,F.Bold,C.Sub,11)
-		local info=action(head,"PingInfo",U(.23,typed and 109 or 94,.5,-17),34,34,"info",nil,"plain")
-		paint(info.glyph,"info",C.Sub)
-		label(head,"Players",tr("Jogadores","Players"),U(.47,0,0,0),U(.25,0,1,0),13,F.Bold,C.Sub,11)
-		local expand=make("TextButton",{Name="LoadMore",Position=U(1,-133,0,0),Size=px(130,headH-2),
-			BackgroundTransparency=1,AutoButtonColor=false,Text=tr("+ Buscar mais","+ Search more"),
-			TextColor3=accent,Font=F.Bold,TextSize=13,Visible=false,Parent=head})
-		local hint=label(head,"RefreshStatus","",U(1,-255,0,0),U(0,116,1,0),12,F.Semi,C.Sub,10)
-		hint.TextXAlignment=Enum.TextXAlignment.Right
-		box(head,"Rule",U(0,0,1,-1),U(1,0,0,1),hair)
-		local tip=box(directory,"PingNote",px(0,headH),U(1,0,0,44),C.Surface,7)
-		tip.Visible=false
-		label(tip,"Note",tr("A lista mostra até 10 opções. Buscar mais compara outra página. Seu ping pode variar.",
-			"Up to 10 results. Search more compares another page. Actual ping may vary."),px(15,0),U(1,-30,1,0),13,F.Semi,C.Sub,11)
-		local results=box(directory,"Results",px(0,headH),U(1,0,0,0))
-		local function resize(h)
-			local y=headH+(tip.Visible and 48 or 0)
-			results.Position=px(0,y)
-			results.Size=U(1,0,0,h)
-			directory.Size=U(1,0,0,y+h)
-		end
-		info.button.Activated:Connect(function()
-			tip.Visible=not tip.Visible
-			paint(info.glyph,tip.Visible and "close" or "info",tip.Visible and accent or C.Sub)
-			resize(results.Size.Y.Offset)
-		end)
-		local notice=box(results,"Notice",px(0,8),U(1,0,0,82),C.Surface,11)
-		local noticeIcon=icon(notice,"empty",U(0,32,.5,0),26,accent)
-		local noticeL=label(notice,"Message","",px(60,0),U(1,-238,1,0),15,F.Semi,C.Sub,12)
-		local retry=action(notice,"Retry",U(1,-167,.5,-20),152,40,"refresh",tr("Tentar de novo","Try again"))
-		local skeleton=box(results,"Loading",px(0,0),U(1,0,0,3*rowH))
-		local pulse={}
-		for n=0,2 do
-			for _,part in ipairs({{0,16,92,13},{.23,0,75,13},{.47,0,145,13},{1,-124,111,31}}) do
-				local bar=box(skeleton,"Placeholder",U(part[1],part[2],0,n*rowH+(rowH-part[4])/2),px(part[3],part[4]),C.Surface2,6)
-				pulse[#pulse+1]=bar
-			end
-		end
-		local rows={}
-		local unavailable={}
-		local current,loading,lastFetch,partial=nil,false,-math.huge,false
-		local runs={}
-		local function animateWhile(image,active,shimmer)
+		local scroll = make("ScrollingFrame", {Name = "List", BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3, ScrollBarImageColor3 = C.White, ScrollBarImageTransparency = .7,
+			ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = U(0, 0, 0, 0), Parent = list})
+		local hint = label(list, "Status", "", px(0, 0), px(1, 1), z(12.5, 12), F.Semi, C.Dim)
+		local expand = kit.pill(list, "LoadMore", tr("Buscar mais", "Search more"), "ghost", z(32, 34), z(13, 12.5), nil)
+		expand.node.Visible = false
+		local notice = kit.notice(list, SHEET)
+		notice.frame.Visible = false
+		local retry = kit.pill(notice.frame, "Retry", tr("Tentar de novo", "Try again"), "ghost", z(44, 40), z(14, 13), nil)
+		notice.add(retry.node, z(230, 220))
+		local skeleton = kit.box(list, "Loading", px(0, 0), px(1, 1))
+		skeleton.ClipsDescendants = true
+		local pulse = {}
+
+		local rows, unavailable = {}, {}
+		local current, loading, lastFetch, partial = nil, false, -math.huge, false
+		local runs = {}
+		local function animateWhile(image, active, shimmer)
 			if Env.lite or Prefs.reduceMotion or G.performanceReduceMotion then return end
-			local token={}
-			runs[image]=token
+			local token = {}
+			runs[image] = token
 			G.spawn(function()
-				local t=0
-				while not Destroyed and image.Parent and runs[image]==token and active() do
-					if G.CurrentTab==G.TI.server and G.isOpen then
-						image.Rotation=(t%8)*45
-						if shimmer and t%7==0 then
-							for _,bar in ipairs(pulse) do tween(bar,.47,{BackgroundTransparency=t%14==0 and .52 or .06}) end
+				local t = 0
+				while not Destroyed and image.Parent and runs[image] == token and active() do
+					if G.CurrentTab == index and G.isOpen then
+						image.Rotation = t % 8 * 45
+						if shimmer and t % 7 == 0 then
+							for _, bar in ipairs(pulse) do tween(bar, .47, {BackgroundTransparency = t % 14 == 0 and .96 or .90}) end
 						end
-						t+=1
+						t += 1
 					end
 					task.wait(.085)
 				end
+				if image.Parent and runs[image] == token then image.Rotation = 0 end
 			end)
 		end
-		local function createRow(k)
-			local row=box(results,"Server"..k,px(0,(k-1)*rowH+2),U(1,0,0,rowH-4),C.Surface,9)
-			local state={frame=row}
-			local server=icon(row,"server",U(0,28,.5,0),typed and 32 or 30,C.Sub)
-			local id=label(row,"ID","",px(49,0),U(.23,-55,1,0),15,F.Bold,C.Text,12)
-			local bars=icon(row,"signal",U(.23,10,.5,0),19,C.Good)
-			local ping=label(row,"Estimate","",U(.23,29,0,0),U(.24,-32,1,0),15,F.Semi,C.Text,12)
-			local count=label(row,"Population","",U(.47,0,0,0),px(80,rowH-4),15,F.Semi,C.Text,12)
-			local meter=box(row,"Capacity",U(.47,83,.5,-4),U(.53,-236,0,8),C.Stroke,"full")
-			local fill=box(meter,"Fill",px(0,0),U(0,0,1,0),accent,"full")
-			local line=box(row,"Rule",U(0,10,1,1),U(1,-20,0,1),hair)
-			local h=typed and 43 or 36
-			local enter=action(row,"Enter",U(1,-129,.5,-h/2),118,h,"enter",tr("Entrar","Join"))
-			local function caption()
-				if not state.sv then return end
-				local hidden=Ext.streamer
-				id.Text=hidden and ("#%02d"):format(k) or "#"..string.upper(string.sub(state.sv.id,1,5))
+		-- Barra de lotação da sala.
+		local function capacity(parent, strong)
+			local rail = kit.box(parent, "Capacity", px(0, 0), px(1, 1), C.White, "full")
+			rail.BackgroundTransparency = .90
+			local fill = kit.box(rail, "Fill", px(0, 0), U(0, 0, 1, 0), strong and C.White or C.Peach:Lerp(C.Sub, .45), "full")
+			if strong then kit.paint(fill, C.Salmon, C.Gold, 0) end
+			return rail, function(k)
+				fill.Visible = k > 0
+				tween(fill, .24, {Size = U(k, 0, 1, 0)}, EASE.Quad)
 			end
-			state.sync=caption
-			local function style()
-				local featured=state.featured and not state.dead
-				local bg=featured and C.Surface:Lerp(accent,.085) or C.Surface
-				row.BackgroundColor3=bg
-				row.BackgroundTransparency=featured and 0 or 1
-				line.Visible=not featured
-				paint(server,"server",featured and accent or C.Sub)
-				if state.dead then
-					enter.set("warning",tr("Indisp.","Offline"),"disabled")
-				elseif state.busy then
-					enter.set("loading",tr("Entrando","Joining"),"primary")
+		end
+		-- k = 0: o cartão da melhor sala; os outros são linhas da lista
+		local function createRoom(k)
+			local best = k == 0
+			local node = kit.box(best and list or scroll, best and "Best" or "Server" .. k, px(0, 0), px(1, 1), C.White, z(19, 17))
+			node.BackgroundTransparency = 1
+			node.Visible = false
+			local state = {frame = node, featured = best}
+			local plate = node
+			if best then
+				kit.skin(node, z(19, 17))(true, 0)
+				plate = kit.box(node, "Tile", px(0, 0), px(z(52, 46), z(52, 46)), C.Salmon, z(17, 15))
+				plate.BackgroundTransparency = .78
+			end
+			local slot, slotTint = kit.icon(plate, database, best and z(29, 26) or z(22, 20), best and C.Peach or C.Sub, "•")
+			local note = best and label(node, "Kind", "", px(0, 0), px(1, 1), z(12.5, 11.5), F.Bold, C.Peach) or nil
+			local id = label(node, "ID", "", px(0, 0), px(1, 1), best and z(12.5, 11.5) or z(14.5, 13), best and F.Semi or F.Bold, best and C.Sub or C.Text)
+			local bars, barsTint = kit.icon(node, best and icon("users") or icon("signal"), z(18, 17), best and C.Peach or C.Good, "•")
+			local ping = label(node, "Estimate", "", px(0, 0), px(1, 1), best and z(27, 22) or z(14.5, 13), best and F.Heavy or F.Bold)
+			local count = label(node, "Population", "", px(0, 0), px(1, 1), best and z(14.5, 13.5) or z(13.5, 12.5), best and F.Bold or F.Semi, best and C.Text or C.Sub)
+			local meter, fillMeter = capacity(node, best)
+			local line = not best and kit.box(node, "Rule", px(8, 0), U(1, -16, 0, 1), C.White) or nil
+			if line then line.BackgroundTransparency = .93 end
+			local enter = kit.pill(node, "Enter", tr("Entrar", "Join"), best and "fill" or "ghost", best and 44 or z(36, 36), best and z(15, 14) or z(13.5, 13), nil)
+			local top = 0
+			function state.place(x, y, w, h)
+				top = y
+				kit.place(node, x, y, w, h)
+				local m, bw, bh = math.floor(h / 2), z(124, 108), best and 44 or 36
+				local bx = w - z(16, 13) - bw
+				kit.place(enter.node, bx, m - bh / 2, bw, bh)
+				if best then
+					local side = z(52, 46)
+					plate.Position = px(z(16, 13), m - side / 2)
+					local left = z(16, 13) + side + z(16, 12)
+					local x2 = left + z(166, 146)
+					kit.place(note, left, m - z(38, 34), z(160, 140), 20)
+					kit.place(ping, left, m - z(18, 16), z(160, 140), z(34, 30))
+					kit.place(id, left, m + z(18, 14), z(160, 140), 20)
+					meter.Visible = bx - x2 - z(24, 16) >= 40
+					bars.Position = px(x2 + 9, m - z(9, 8))
+					kit.place(count, x2 + 24, m - z(21, 20), math.max(1, bx - x2 - 30), 24)
+					kit.place(meter, x2, m + z(11, 10), math.max(1, bx - x2 - z(24, 16)), 6)
 				else
-					enter.set("enter",tr("Entrar","Join"),featured and "primary" or "secondary")
+					slot.Position = px(z(26, 22), m)
+					kit.place(id, z(50, 42), m - 12, z(90, 74), 24)
+					local x1, x2 = z(148, 120), z(250, 208)
+					bars.Position = px(x1 + 8, m)
+					kit.place(ping, x1 + 24, m - 12, x2 - x1 - 26, 24)
+					kit.place(count, x2, m - 12, z(54, 52), 24)
+					local left = x2 + z(58, 54)
+					meter.Visible = bx - left - z(24, 14) >= 24
+					kit.place(meter, left, m - 3, math.max(1, bx - left - z(24, 14)), 6)
 				end
 			end
-			function state.bind(sv,featured)
-				state.sv=sv
-				state.featured=featured
-				state.dead,state.busy=false,false
-				row.Visible=true
-				if not Env.lite and G.CurrentTab==G.TI.server and G.isOpen then
-					local y=(k-1)*rowH+2
-					row.Position=px(0,y+6)
-					tween(row,.16+math.min(k,5)*.018,{Position=px(0,y)})
+			function state.sync()
+				if not state.sv then return end
+				local name = Ext.streamer and ("#%02d"):format(state.rank) or "#" .. string.upper(string.sub(state.sv.id, 1, 5))
+				id.Text = best and tr("Sala ", "Server ") .. name or name
+			end
+			local function style()
+				if state.dead then enter.set("warn", tr("Indisponível", "Offline"))
+				elseif state.busy then enter.set("tint", tr("Entrando…", "Joining…"))
+				else enter.set(best and "fill" or "ghost", tr("Entrar", "Join")) end
+			end
+			function state.bind(sv, rank_)
+				state.sv, state.rank = sv, rank_
+				state.dead, state.busy = false, false
+				node.Visible = true
+				if line then line.Visible = k > 1 end
+				if not Env.lite and G.CurrentTab == index and G.isOpen then
+					local x = node.Position.X.Offset
+					node.Position = px(x, top + 6)
+					tween(node, .16 + math.min(k, 5) * .018, {Position = px(x, top)}, EASE.Quad)
 				end
-				caption()
-				local pv=validPing(sv)
-				ping.Text=pv and (math.floor(pv+.5).." ms") or "—"
-				paint(bars,"signal",not pv and C.Dim or pv<=80 and C.Good or pv<=140 and accent or C.Warn)
-				count.Text=sv.playing.."/"..sv.maxPlayers
-				local frac=math.clamp(sv.playing/math.max(1,sv.maxPlayers),0,1)
-				fill.Visible=frac>0
-				fill.BackgroundColor3=featured and accent or accent:Lerp(C.Sub,.25)
-				tween(fill,.24,{Size=U(frac,0,1,0)})
+				state.sync()
+				local pv = validPing(sv)
+				ping.Text = pv and "~" .. math.floor(pv + .5) .. " ms" or best and tr("Sem ping", "No ping") or "—"
+				if best then note.Text = mode == "empty" and tr("Mais vazia da lista", "Emptiest listed") or tr("Melhor ping da lista", "Best ping listed")
+				else barsTint(not pv and C.Dim or pv <= 80 and C.Good or pv <= 140 and C.Peach or C.Warn) end
+				count.Text = sv.playing .. " / " .. sv.maxPlayers
+				fillMeter(math.clamp(sv.playing / math.max(1, sv.maxPlayers), 0, 1))
 				style()
 			end
 			function state.markUnavailable()
-				if state.sv then unavailable[state.sv.id]=unavailable[state.sv.id] or os.clock() end
-				state.dead,state.busy=true,false
+				if state.sv then unavailable[state.sv.id] = unavailable[state.sv.id] or os.clock() end
+				state.dead, state.busy = true, false
 				style()
 			end
-			row.MouseEnter:Connect(function() if not state.featured then tween(row,.14,{BackgroundTransparency=.18}) end end)
-			row.MouseLeave:Connect(function() if not state.featured then tween(row,.16,{BackgroundTransparency=1}) end end)
-			enter.button.Activated:Connect(function()
-				if state.dead then toast(T("Servidor indisponível"),C.Warn) return end
+			function state.showJoining() state.busy = true style() end
+			function state.reset() state.busy = false style() end
+			if not touch and not best then
+				node.MouseEnter:Connect(function() tween(node, .14, {BackgroundTransparency = .965}, EASE.Quad) end)
+				node.MouseLeave:Connect(function() tween(node, .16, {BackgroundTransparency = 1}, EASE.Quad) end)
+			end
+			enter.node.Activated:Connect(function()
+				if state.dead then toast(T("Servidor indisponível"), C.Warn) return end
 				if not state.sv or state.busy then return end
-				if join(state.sv,state,false,false) then state.showJoining() end
+				if join(state.sv, state, false, false) then state.showJoining() end
 			end)
-			function state.showJoining()
-				state.busy=true
-				style()
-				animateWhile(enter.glyph,function() return state.busy and pendingJoin and pendingJoin.row==state end)
-			end
-			function state.reset()
-				state.busy=false
-				style()
-			end
 			return state
 		end
-		local automatic=false
-		local function hideRows()
-			for _,r in ipairs(rows) do r.frame.Visible=false end
+		local best = createRoom(0)
+		rows[1] = best
+		local automatic = false
+		local listW, areaY, areaH, rowH = 0, 0, 0, 1
+		local BEST_H, BEST_GAP = z(104, 88), z(8, 6)
+		-- lugar da lista: embaixo do cartão da melhor sala, ou na área toda quando ele não aparece
+		local function arrange(shown)
+			if listW == 0 then return end
+			local y = areaY + (best.frame.Visible and BEST_H + BEST_GAP or 0)
+			local h = areaH - (y - areaY)
+			rowH = h / math.max(1, math.floor(h / z(54, 50)))
+			kit.place(scroll, edgePad, y, listW + 6, h)
+			scroll.CanvasSize = px(0, math.floor(shown * rowH))
+			scroll.ScrollingEnabled = shown * rowH > h + 1
+			for k = 2, #rows do rows[k].place(0, math.floor((k - 2) * rowH), listW, math.floor(rowH)) end
 		end
 		local function render()
-			local servers=current or {}
-			heading.Text=partial and current and tr("Lista parcial","Partial list") or tr("Servidores disponíveis","Available servers")
-			hideRows()
-			notice.Visible=#servers==0
-			skeleton.Visible=false
-			if #servers==0 then
-				paint(noticeIcon,current and "empty" or "warning",current and accent or C.Warn)
-				noticeL.Text=current and tr("Nenhum outro servidor com vaga agora","No other servers with free slots")
-					or tr("Não foi possível carregar os servidores","Couldn't load servers")
-				resize(100)
-				return
+			local servers = current or {}
+			say(heading, partial and current and tr("Lista parcial", "Partial list") or tr("Outras salas", "Other servers"))
+			for _, r in ipairs(rows) do r.frame.Visible = false end
+			notice.frame.Visible = #servers == 0
+			skeleton.Visible = false
+			if #servers == 0 then return end
+			rank(servers, mode)
+			local n = math.min(#servers, MAX_SHOWN)
+			local top
+			for k = 1, n do
+				local sv = servers[k]
+				if not partial and not unavailable[sv.id] and (mode == "empty" or validPing(sv) ~= nil) then top = k break end
 			end
-			rank(servers,mode)
-			local n=math.min(#servers,MAX_SHOWN)
-			resize(n*rowH)
-			local highlighted=false
-			for k=1,n do
-				local sv=servers[k]
-				local r=rows[k] or createRow(k)
-				rows[k]=r
-				local feature=not partial and not highlighted and not unavailable[sv.id] and (mode=="empty" or validPing(sv)~=nil)
-				if feature then highlighted=true end
-				r.bind(sv,feature)
-				if unavailable[sv.id] then r.markUnavailable() end
+			if top then best.bind(servers[top], top) end
+			while #rows < n + (top and 0 or 1) do rows[#rows + 1] = createRoom(#rows) end
+			arrange(n - (top and 1 or 0))
+			local slot = 1
+			for k = 1, n do
+				if k ~= top then
+					slot += 1
+					local r = rows[slot]
+					r.bind(servers[k], k)
+					if unavailable[servers[k].id] then r.markUnavailable() end
+				end
 			end
 		end
 		local function autoPick(servers,request)
@@ -23547,168 +24485,236 @@ end
 			end
 			toast(tr("Sem melhora estimada suficiente. Você continua nesta sala.","No clear improvement. Staying in this server."),C.Sub)
 		end
-		local function statusText(reason)
-			if reason=="limited" then return tr("Limite de consultas. Aguarde para atualizar.","Rate limit reached. Please wait.") end
-			if reason=="timeout" then return tr("A busca demorou demais. Tente novamente.","Search timed out. Try again.") end
-			if reason=="cancelled" then return tr("Busca cancelada.","Search cancelled.") end
-			return tr("Não foi possível carregar a lista completa.","Could not load the full list.")
-		end
-		local generation=0
-		local opened=false
+		local generation = 0
+		local opened = false
 		local nextCursor
-		local consumed={}
-		local pageCount=0
-		local statusMessage
+		local consumed = {}
+		local pageCount = 0
+		local status -- por que a última busca não atualizou: limited, timeout, failed, cancelled, again, old
 		local function updateActions()
-			local left=math.ceil(retryAt-os.clock())
-			local hasList=current and #current>0
-			if left<=0 and retryAt>0 then
-				retryAt=0
-				if not hasList and statusMessage==statusText("limited") then
-					statusMessage=tr("Tente atualizar a lista.","Try refreshing the list.")
-				end
+			local left = math.ceil(retryAt - os.clock())
+			local hasList = current and #current > 0
+			if left <= 0 and retryAt > 0 then
+				retryAt = 0
+				if not hasList and status == "limited" then status = "again" end
 			end
-			expand.Visible=nextCursor~=nil and pageCount<6 and not loading and left<=0
-			if left>0 then
-				hint.Text=tr("Atualizar em ","Refresh in ")..left.." s"
-			elseif loading and not automatic then
-				hint.Text=tr("Atualizando…","Refreshing…")
-			elseif statusMessage and hasList then
-				hint.Text=statusMessage
-			elseif hasList then
-				hint.Text=#current..tr(" na lista"," listed")
-			else
-				hint.Text=""
-			end
-			hint.Size=U(0,expand.Visible and 116 or 242,1,0)
-			hint.Position=U(1,expand.Visible and -255 or -250,0,0)
-			hint.TextColor3=(statusMessage or left>0) and C.Warn or C.Sub
-			if notice.Visible and not hasList then
-				retry.button.Active=left<=0 and not loading
-				if left>0 then
-					noticeL.Text=tr("Aguardando o Roblox para consultar novamente.","Waiting for Roblox before refreshing.")
-				elseif statusMessage then
-					noticeL.Text=statusMessage
-				elseif current then
-					noticeL.Text=tr("Nenhum outro servidor com vaga agora","No other servers with free slots")
+			expand.node.Visible = nextCursor ~= nil and pageCount < 6 and not loading and left <= 0
+			if left > 0 then say(hint, tr("Atualizar em ", "Refresh in ") .. left .. " s")
+			elseif loading and not automatic then say(hint, tr("Atualizando…", "Refreshing…"))
+			elseif status and hasList then say(hint, tr("Lista anterior", "Previous list"))
+			elseif hasList then say(hint, #current .. (#current == 1 and tr(" sala na lista", " server listed") or tr(" salas na lista", " servers listed")))
+			else say(hint, "") end
+			hint.TextColor3 = (status or left > 0) and C.Warn or C.Dim
+			if notice.frame.Visible and not hasList then
+				retry.node.Active = left <= 0 and not loading
+				retry.title.TextColor3 = left > 0 and C.Dim or C.Text
+				say(retry.title, left > 0 and tr("Buscar de novo em ", "Search again in ") .. left .. " s" or tr("Buscar de novo", "Search again"))
+				local key = left > 0 and "limited" or status or current and "empty" or "failed"
+				if notice.key ~= key then
+					notice.key = key
+					if key == "limited" then notice.set(SLOT.warning, tr("O Roblox pediu uma pausa", "Roblox asked for a break"), tr("Muitas buscas seguidas. Espere um pouco.", "Too many searches in a row. Wait a moment."), true)
+					elseif key == "again" then notice.set(SLOT.refresh, tr("Já dá para buscar", "Ready to search"), tr("Toque no botão para ver as salas.", "Use the button to see the servers."))
+					elseif key == "empty" then notice.set(SLOT.empty, tr("Nenhuma outra sala com vaga", "No other server with free slots"), tr("Tente de novo daqui a pouco.", "Try again in a moment."))
+					elseif key == "timeout" then notice.set(SLOT.warning, tr("A busca demorou demais", "The search took too long"), tr("Tente de novo.", "Try again."), true)
+					elseif key == "cancelled" then notice.set(SLOT.warning, tr("Busca cancelada", "Search cancelled"), tr("Toque no botão para buscar de novo.", "Use the button to search again."), true)
+					else notice.set(SLOT.warning, tr("Não deu para buscar as salas", "Could not load the servers"), tr("O Roblox não respondeu. Tente de novo.", "Roblox did not answer. Try again."), true) end
 				end
 			end
 		end
-		local function search(kind,autoJoin,force,request,append)
-			if kind~="ping" and kind~="empty" then return false end
-			if autoJoin and (kind~="ping" or not request or not activeRequest(request)) then return false end
+		local function search(kind, autoJoin, force, request, append)
+			if kind ~= "ping" and kind ~= "empty" then return false end
+			if autoJoin and (kind ~= "ping" or not request or not activeRequest(request)) then return false end
 			if loading or pendingJoin or Destroyed then return false end
-			local cursor=append and nextCursor or nil
-			if append and (not cursor or consumed[cursor] or pageCount>=6) then return false end
-			local now=os.clock()
-			if not force and not autoJoin and not append and current and G.performanceNetCache and now-lastFetch<15 then
+			local cursor = append and nextCursor or nil
+			if append and (not cursor or consumed[cursor] or pageCount >= 6) then return false end
+			local now = os.clock()
+			if not force and not autoJoin and not append and current and now - lastFetch < 15 then
 				selectSort(kind)
 				render()
 				updateActions()
 				return true
 			end
-			if now<retryAt or now<debounceUntil then updateActions() return false end
+			if now < retryAt or now < debounceUntil then updateActions() return false end
 			if not autoJoin then selectSort(kind) end
-			generation+=1
-			local serial=generation
-			loading=true
-			automatic=autoJoin==true
-			debounceUntil=now+1.2
+			generation += 1
+			local serial = generation
+			loading = true
+			automatic = autoJoin == true
+			debounceUntil = now + 1.2
 			if not autoJoin then
-				if not current or #current==0 then
-					notice.Visible=false
-					skeleton.Visible=true
-					resize(3*rowH)
+				if not current or #current == 0 then
+					notice.frame.Visible = false
+					skeleton.Visible = true
 				end
-				refresh.set("loading")
-				animateWhile(refresh.glyph,function() return loading and serial==generation end,true)
+				animateWhile(refreshIcon, function() return loading and serial == generation end, true)
 				updateActions()
 			end
-			local worker,timeout
-			local function complete(batch,reason,following)
-				if serial~=generation or not loading or Destroyed or not directory.Parent then return end
-				generation+=1
+			local worker, timeout
+			local function complete(batch, reason, following)
+				if serial ~= generation or not loading or Destroyed or not list.Parent then return end
+				generation += 1
 				if timeout then G.cancel(timeout) end
-				loading=false
-				automatic=false
-				if not autoJoin then refresh.set("refresh") end
-				local nowDone=os.clock()
-				if reason=="limited" and retryAt<=nowDone then retryAt=nowDone+10 end
-				local background=autoJoin and current~=nil
+				loading = false
+				automatic = false
+				local nowDone = os.clock()
+				if reason == "limited" and retryAt <= nowDone then retryAt = nowDone + 10 end
+				local background = autoJoin and current ~= nil
 				if not background then
-					local keep=current and #current>0
+					local keep = current and #current > 0
 					if reason or pendingJoin then
-						if reason=="repeated" then nextCursor=nil end
+						if reason == "repeated" then nextCursor = nil end
 						if not keep then
-							partial=true
-							statusMessage=statusText(reason or "cancelled")
+							partial = true
+							status = reason or "cancelled"
 							render()
-							noticeL.Text=statusMessage
-						elseif reason~="cancelled" then
-							statusMessage=tr("Lista anterior","Previous list")
+						elseif reason ~= "cancelled" then
+							status = "old"
 						end
 					elseif batch then
 						if cursor then
-							consumed[cursor]=true
-							pageCount+=1
-							local seen={}
-							for _,sv in ipairs(current or {}) do seen[sv.id]=true end
-							for _,sv in ipairs(batch) do
-								if not seen[sv.id] then current[#current+1]=sv end
+							consumed[cursor] = true
+							pageCount += 1
+							local seen = {}
+							for _, sv in ipairs(current or {}) do seen[sv.id] = true end
+							for _, sv in ipairs(batch) do
+								if not seen[sv.id] then current[#current + 1] = sv end
 							end
 						else
 							table.clear(consumed)
-							pageCount=1
-							current=batch
+							pageCount = 1
+							current = batch
 						end
-						nextCursor=pageCount<6 and following or nil
-						partial=false
-						lastFetch=nowDone
-						statusMessage=nil
-						for id,at in pairs(unavailable) do
-							if nowDone-at>=30 then unavailable[id]=nil end
+						nextCursor = pageCount < 6 and following or nil
+						partial = false
+						lastFetch = nowDone
+						status = nil
+						for id, at in pairs(unavailable) do
+							if nowDone - at >= 30 then unavailable[id] = nil end
 						end
 						render()
 					end
 				end
 				updateActions()
-				if autoJoin and batch and not reason and not pendingJoin then autoPick(batch,request) end
+				if autoJoin and batch and not reason and not pendingJoin then autoPick(batch, request) end
 			end
-			timeout=G.delay(16,function()
-				if serial~=generation then return end
-				timeout=nil
+			timeout = G.delay(16, function()
+				if serial ~= generation then return end
+				timeout = nil
 				if worker then G.cancel(worker) end
-				complete(nil,"timeout")
+				complete(nil, "timeout")
 			end)
-			worker=G.spawn(function()
-				local ok,batch,reason,following=pcall(fetchServers,request,cursor,append and consumed or nil)
-				if not ok then complete(nil,"failed") else complete(batch,reason,following) end
+			worker = G.spawn(function()
+				local ok, batch, reason, following = pcall(fetchServers, request, cursor, append and consumed or nil)
+				if not ok then complete(nil, "failed") else complete(batch, reason, following) end
 			end)
 			return true
 		end
-		local function sortBy(kind)
-			if pendingJoin or kind==mode then return end
+		sortBy = function(kind)
+			if pendingJoin then parts.Set(mode == "ping" and 1 or 2) return end
+			if kind == mode then return end
 			if automatic then AS.invalidate() end
-			G.tabPrefs.server=kind scheduleSave()
+			G.tabPrefs.server = kind
+			scheduleSave()
 			selectSort(kind)
-			if current and #current>0 then render() end
+			if current and #current > 0 then render() end
 		end
-		low.Activated:Connect(function() sortBy("ping") end)
-		few.Activated:Connect(function() sortBy("empty") end)
-		local function reload() search(mode,false,true) end
-		refresh.button.Activated:Connect(reload)
-		retry.button.Activated:Connect(reload)
-		expand.Activated:Connect(function() search(mode,false,true,nil,true) end)
+		local function reload() search(mode, false, true) end
+		refresh.Activated:Connect(reload)
+		retry.node.Activated:Connect(reload)
+		expand.node.Activated:Connect(function() search(mode, false, true, nil, true) end)
+
+		layout = function(w, h)
+			local gap = z(14, 12)
+			-- sala atual
+			hereW = math.floor(math.clamp(w * z(.36, .345), 250, z(340, 400)))
+			kit.place(here, 0, 0, hereW, h)
+			hereLight.move(40, 10, hereW, math.min(h * .6, 260), h)
+			local cw, tile2, fh, bh, line = hereW - 2 * pad, z(76, 62), z(32, 27), 44, z(10, 8)
+			local y = headY + z(20, 17)
+			kit.place(gameL, pad, y, cw, 32)
+			y += z(48, 36)
+			local buttons = touch and bh or 2 * bh + 10
+			local free = h - y - tile2 - 2 * fh - buttons - pad - 3 * line
+			local ph = math.min(free, z(126, 104) + math.clamp(math.floor((free - z(126, 104)) * .35), 0, 50))
+			kit.place(pingBox, pad, y, cw, ph)
+			kit.exact(pingL, z(52, 42))
+			local a, base = z(18, 14), math.floor(ph / 2 + z(12, 11))
+			pingL.Position, pingL.Size = px(a, base - 32), px(10, 64)
+			fitPing()
+			local bw = z(13, 11)
+			for i, item in ipairs(levels) do
+				local bar = z(20, 16) + (i - 1) * z(15, 12)
+				kit.place(item.rail, cw - a - (4 - i) * (bw + z(6, 5)) - bw, math.floor(ph / 2 + z(37, 30)) - bar, bw, bar)
+			end
+			y += ph + line
+			local q = math.floor((cw - line) / 2)
+			people.place(pad, y, q, tile2)
+			uptime.place(pad + q + line, y, q, tile2)
+			y += tile2 + z(8, 4)
+			roomL.place(pad, y, cw, fh)
+			distanceL.place(pad, y + fh, cw, fh)
+			y = h - pad - bh
+			if touch then
+				kit.place(rejoin.button, pad, y, q, bh)
+				kit.place(copy.button, pad + q + line, y, q, bh)
+				rejoin.fit(q)
+				copy.fit(q)
+			else
+				kit.place(copy.button, pad, y, cw, bh)
+				kit.place(rejoin.button, pad, y - bh - 10, cw, bh)
+				rejoin.fit(cw)
+				copy.fit(cw)
+			end
+			chipText.Text = ""
+			-- outras salas
+			local listFull = w - hereW - gap
+			kit.place(list, hereW + gap, 0, listFull, h)
+			listLight.move(40, 10, listFull * .8, math.min(h * .6, 260), h)
+			listW = listFull - 2 * edgePad
+			local size = parts.height
+			local sortW = math.floor(math.min(z(236, 216), listW * .5))
+			kit.place(refresh, listFull - edgePad - size, headY - size / 2, size, size)
+			kit.place(parts.rail, listFull - edgePad - size - 8 - sortW, headY - size / 2, sortW, size)
+			heading.Size = px(listW - size - sortW - 20, 30)
+			areaY = z(66, 57)
+			local foot = z(38, 40)
+			areaH = h - edgePad + z(4, 5) - foot - areaY
+			best.place(edgePad, areaY, listW, BEST_H)
+			local fy = h - edgePad - z(32, 34) + z(4, 5)
+			kit.place(expand.node, edgePad + listW - z(16, 13) - z(124, 108), fy, z(124, 108), z(32, 34))
+			kit.place(hint, edgePad + 4, fy + z(5, 6), listW - z(150, 132), 22)
+			notice.place(edgePad, areaY, listW, h - edgePad - areaY)
+			kit.place(skeleton, edgePad, areaY, listW, areaH)
+			for _, bar in ipairs(pulse) do bar:Destroy() end
+			table.clear(pulse)
+			local function bone(x, by, bw2, bh2, r)
+				local bar = kit.box(skeleton, "Placeholder", px(x, by), px(bw2, bh2), C.White, r)
+				bar.BackgroundTransparency = .94
+				pulse[#pulse + 1] = bar
+			end
+			bone(0, 0, listW, BEST_H, z(19, 17))
+			for k = 0, math.floor((areaH - BEST_H - BEST_GAP) / z(54, 50)) - 1 do
+				local m = BEST_H + BEST_GAP + (k + .5) * z(54, 50)
+				bone(14, m - 7, z(110, 90), 14, 7)
+				bone(z(148, 120), m - 7, 76, 14, 7)
+				bone(listW - z(140, 121), m - 18, z(124, 108), 36, "full")
+			end
+			if current and #current > 0 then render() else arrange(0) end
+			syncSession()
+		end
 		selectSort(mode)
-		notice.Visible=false
-		resize(3*rowH)
-		Ext.OnShow=Ext.OnShow or {}
-		Ext.OnShow[G.TI.server]=function()
+		page.fit()
+		skeleton.Visible = current == nil
+		say(heading, tr("Outras salas", "Other servers"))
+		Ext.OnShow = Ext.OnShow or {}
+		Ext.OnShow[index] = function()
+			page.fit()
+			syncSession()
 			if not opened then
-				opened=true
-				if not loading and not current and not statusMessage then
-					if not search(mode,false) then
-						opened=false
+				opened = true
+				if not loading and not current and not status then
+					if not search(mode, false) then
+						opened = false
 						render()
 					end
 				end
@@ -23716,15 +24722,15 @@ end
 			updateActions()
 		end
 		local lastPrivacy
-		G.TabTick[G.TI.server]=function()
+		G.TabTick[index] = function()
 			syncSession()
 			updateActions()
-			if lastPrivacy~=Ext.streamer then
-				lastPrivacy=Ext.streamer
-				for _,r in ipairs(rows) do if r.frame.Visible then r.sync() end end
+			if lastPrivacy ~= Ext.streamer then
+				lastPrivacy = Ext.streamer
+				for _, r in ipairs(rows) do if r.frame.Visible then r.sync() end end
 			end
 		end
-		searchFromPage=search
+		searchFromPage = search
 	end, true)
 end)
 
@@ -31946,322 +32952,301 @@ if G.RestartEnvelope and G.RestartEnvelope.skinOriginal then
 end
 
 G.onFirstVisit("protect", function()
-	local page=G.TI.protect
-	local body=G.Bodies[page]
-	local touch=Env.touch
-	local U,px,mid=UDim2.new,UDim2.fromOffset,Vector2.new(.5,.5)
-	local A=TABS[page].accent:Lerp(C.Text,Prefs.theme=="glass" and .16 or .02)
-	local line=C.Stroke:Lerp(C.Surface,.22)
-	local muted=C.Off:Lerp(C.Surface,.25)
-	local atlas=Ext.iconId("protection_ui_v1")
-	local function tr(pt,en) return Prefs.lang=="en" and en or pt end
-	local function box(p,name,pos,size,fill,r)
-		return make("Frame",{Name=name,Position=pos,Size=size,BackgroundColor3=fill or C.Surface,
-			BackgroundTransparency=fill and 0 or 1,BorderSizePixel=0,Parent=p},r and {corner(r)} or nil)
-	end
-	local function panel(p,name,pos,size)
-		local card=box(p,name,pos,size,C.Surface,13)
-		stroke(C.Stroke,1,.28).Parent=card
-		return card
-	end
-	local function label(p,name,value,pos,size,sz,font,color,align)
-		local t=text({Name=name,Position=pos,Size=size,Text=value,TextSize=sz,Font=font,TextColor3=color,
-			TextXAlignment=align or Enum.TextXAlignment.Left,TextWrapped=false,Parent=p})
-		Ext.fitCaption(t,11)
-		return t
-	end
-	local function animate(target,seconds,props)
-		if Env.lite or Prefs.reduceMotion or G.performanceReduceMotion then seconds=0 end
-		tween(target,seconds,props)
-	end
-	local symbols={"≈","✦","!","☾","↻","◉","✓"}
-	local function icon(p,slot,sz,color)
-		if not atlas then
-			local t=label(p,"Symbol",symbols[slot+1],px(0,0),U(1,0,1,0),math.floor(sz*.78),F.Bold,color,Enum.TextXAlignment.Center)
-			return t
-		end
-		return make("ImageLabel",{Name="Icon",AnchorPoint=mid,Position=U(.5,0,.5,0),Size=px(sz,sz),
-			BackgroundTransparency=1,BorderSizePixel=0,Image=atlas,ImageColor3=color,
-			ImageRectOffset=Vector2.new(slot%4*128,math.floor(slot/4)*128),ImageRectSize=Vector2.new(128,128),
-			ScaleType=Enum.ScaleType.Fit,Parent=p})
-	end
-	local function tint(node,c,t)
-		animate(node,t,atlas and {ImageColor3=c} or {TextColor3=c})
-	end
-	local groups={
-		{title=tr("Durante o jogo","Gameplay"),
-			{"antifling",0,"Anti-fling",tr("Reduz arremessos por contato","Reduces flinging on contact")},
-			{"antilag",1,tr("Anti-lag de efeitos","Effect limiter"),tr("Limita partículas e feixes em excesso","Limits excessive particles and beams")},
-			{"anticrash",2,"Anti-crash",tr("Reduz sobrecargas de efeitos e sons","Reduces bursts of effects and sounds")}},
-		{title=tr("Sessão","Session"),
-			{"antiafk",3,"Anti-AFK",tr("Mantém a sessão ativa durante pausas","Keeps your session active during breaks")},
-			{"reconnect",4,tr("Reconexão automática","Auto-reconnect"),tr("Tenta voltar em outra sala se a conexão cair","Tries another server after a disconnect")}},
-		{title=tr("Privacidade","Privacy"),
-			{"streamer",5,tr("Modo streamer","Streamer mode"),tr("Oculta nomes, avatares e IDs no painel","Hides names, avatars and IDs in the hub")}},
-	}
-	local rowH,heading,gap=touch and 64 or 66,touch and 34 or 31,touch and 12 or 13
-	local columnH=6*rowH+3*heading+2*gap
-	local summaryH=112
-	local top=touch and summaryH+gap or 0
-	local root=box(body,"Protection",px(0,0),U(1,0,0,top+columnH))
-	local summary=panel(root,"Overview",px(0,0),touch and U(1,0,0,summaryH) or U(.33,-6,1,0))
-	local column=box(root,"Settings",touch and px(0,top) or U(.33,10,0,0),touch and U(1,0,0,columnH) or U(.67,-10,1,0))
-	local d=touch and 92 or 164
-	local dial=box(summary,"Coverage",touch and U(0,66,.5,0) or U(.5,0,0,99),px(d,d))
-	dial.AnchorPoint=mid
-	local segments={}
-	for k=1,6 do
-		if atlas then
-			local arc=icon(dial,7,d,muted)
-			arc.Rotation=(k-1)*60
-			segments[k]=arc
-		else
-			local angle=math.rad(60*k-120)
-			local dot=box(dial,"Marker",U(.5+.42*math.cos(angle),0,.5+.42*math.sin(angle),0),px(12,12),muted,"full")
-			dot.AnchorPoint=mid
-			segments[k]=dot
-		end
-	end
-	local shield=icon(dial,6,math.floor(d*.60),C.Dim)
-	local count=label(summary,"ActiveCount","",touch and px(128,12) or px(12,187),
-		touch and U(.54,-148,0,32) or U(1,-24,0,35),touch and 23 or 25,F.Heavy,C.Text,Enum.TextXAlignment.Center)
-	local bulk=make("TextButton",{Name="ToggleAll",AutoButtonColor=false,Text="",BackgroundColor3=A,BorderSizePixel=0,
-		Position=touch and px(128,52) or px(18,237),Size=touch and U(.54,-148,0,46) or U(1,-36,0,44),Parent=summary},{corner(10)})
-	local bulkText=label(bulk,"Caption","",px(8,0),U(1,-16,1,0),15,F.Bold,C.Ink,Enum.TextXAlignment.Center)
-	box(summary,"Divider",touch and U(.54,0,0,16) or px(18,303),touch and U(0,1,1,-32) or U(1,-36,0,1),line)
-	local stats=box(summary,"Stats",touch and U(.54,20,0,4) or px(18,320),touch and U(.46,-40,0,104) or U(1,-36,0,180))
-	label(stats,"Heading",tr("Nesta sessão","This session"),px(0,0),U(1,0,0,26),16,F.Bold,C.Text)
-	local values={}
-	local statH=touch and 26 or 47
-	for i,name in ipairs({tr("Arremessos evitados","Flings prevented"),tr("Efeitos limitados","Effects limited"),tr("Bloqueios anti-crash","Anti-crash blocks")}) do
-		local y=(touch and 25 or 34)+(i-1)*statH
-		if i>1 then box(stats,"Divider",px(0,y),U(1,0,0,1),line) end
-		label(stats,"Metric",name,px(0,y),U(1,-55,0,statH),13,F.Reg,C.Sub)
-		values[i]=label(stats,"Value","0",U(1,-54,0,y),px(54,statH),16,F.Bold,C.Text,Enum.TextXAlignment.Right)
+	local index = G.TI.protect
+	local kit = Ext.sheet
+	local U, px, tr, label, touch = UDim2.new, UDim2.fromOffset, kit.tr, kit.label, Env.touch
+	local A, SHEET = TABS[index].accent, "protection_ui_v1"
+	local middle = Enum.TextXAlignment.Center
+	local function z(pc, cel) return touch and cel or pc end
+	local RADIUS = z(22, 20)
+	local layout
+	local page = kit.page(G.Bodies[index], "ProtectionPage", function(w, h) layout(w, h) end)
+	local root = page.root
+	local function paragraph(parent, name, value, size)
+		return text({Name = name, Text = value, TextSize = size, Font = F.Semi, TextColor3 = C.Sub, TextWrapped = true, TextTruncate = Enum.TextTruncate.AtEnd, TextYAlignment = Enum.TextYAlignment.Top, Parent = parent})
 	end
 
-	local rows,failed={},{}
-	local busy=false
-	local function locked(id)
-		local opt=G.ById[id]
-		return not opt or opt.locked==true or not Ext.experimentalVisible(opt)
-	end
-	local function broken(id)
-		return Active[id] and G.Stat[id] and G.Stat[id].ok==false
-	end
-	local function enabled(id)
-		return Active[id]==true and not locked(id) and not broken(id)
-	end
-	local function totals()
-		local n,available=0,0
-		for _,r in ipairs(rows) do
-			if not locked(r.id) then
-				available+=1
-				if enabled(r.id) then n+=1 end
-			end
+	-- ================= faixa de cima: escudo, resumo e números =================
+	local top = kit.panel(root, "Overview", RADIUS)
+	local light = Ext.softLight(top, {r = RADIUS, cx = 90, cy = 90, rx = 380, ry = 260, h = 200, color = C.Salmon, alpha = .13})
+	local dial = kit.box(top, "Coverage", px(0, 0), px(1, 1))
+	local segments = {}
+	for k = 1, 6 do
+		local slot, tint, art = kit.icon(dial, kit.sheetIcon(SHEET, 7), 10, C.White, "•")
+		slot.Name = "Segment" .. k
+		-- sem a arte, seis pontos em volta do escudo
+		if art:IsA("ImageLabel") then slot.Size, slot.Rotation = U(1, 0, 1, 0), (k - 1) * 60
+		else
+			local angle = math.rad(60 * k - 120)
+			slot.Position = U(.5 + .42 * math.cos(angle), 0, .5 + .42 * math.sin(angle), 0)
 		end
-		return n,available
+		segments[k] = {tint = tint, art = art, color = C.Salmon:Lerp(C.Gold, (k - 1) / 5)}
 	end
+	local shield, shieldTint = kit.icon(dial, kit.sheetIcon(SHEET, 6), 10, C.Dim, "✓")
+	shield.Name, shield.Size = "Shield", U(.56, 0, .56, 0)
+	local head = label(top, "Headline", "", px(0, 0), px(1, 1), z(23, 19), F.Heavy)
+	local lead = paragraph(top, "Lead", "", z(14, 12.5))
+	local bulk = kit.pill(top, "ToggleAll", "", "fill", 44, z(15, 14), nil)
+	local stats = kit.box(top, "Stats", px(0, 0), px(1, 1), C.White, z(17, 16))
+	stats.BackgroundTransparency = .965
+	Ext.glassEdge(stats, .10, .03)
+	label(stats, "Heading", tr("Nesta sessão", "This session"), px(z(18, 14), z(12, 9)), U(1, -36, 0, 22), z(13.5, 12), F.Bold, C.Sub)
+	local values = {}
+	for i, names in ipairs({{tr("arremessos", "flings"), tr("evitados", "prevented")}, {tr("efeitos", "effects"), tr("limitados", "limited")}, {tr("bloqueios", "anti-crash"), tr("anti-crash", "blocks")}}) do
+		local cell = kit.box(stats, "Metric" .. i, px(0, 0), px(1, 1))
+		values[i] = {cell = cell, number = label(cell, "Value", "0", px(0, 0), px(1, 1), z(31, 25), F.Heavy, C.Dim, middle)}
+		for n = 1, 2 do values[i][n] = label(cell, "Name" .. n, names[n], px(0, 0), px(1, 1), z(12.5, 11.5), F.Semi, C.Sub, middle) end
+		if i > 1 then kit.box(cell, "Divider", U(0, 0, .1, 0), U(0, 1, .8, 0), C.White).BackgroundTransparency = .92 end
+	end
+
+	-- ================= as seis proteções =================
+	local rows, failed = {}, {}
+	local busy = false
+	local function locked(id)
+		local opt = G.ById[id]
+		return not opt or opt.locked == true or not Ext.experimentalVisible(opt)
+	end
+	local function broken(id) return Active[id] and G.Stat[id] and G.Stat[id].ok == false end
+	local function enabled(id) return Active[id] == true and not locked(id) and not broken(id) end
 	local paint
 	local function commit(changes)
 		if busy or Destroyed or not next(changes) then return end
-		busy=true
-		local ok,err=pcall(function()
-			local reset={}
-			for id,on in pairs(changes) do
-				failed[id]=nil
-				if on and broken(id) then reset[id]=false end
+		busy = true
+		local ok, err = pcall(function()
+			local reset = {}
+			for id, on in pairs(changes) do
+				failed[id] = nil
+				if on and broken(id) then reset[id] = false end
 			end
 			if next(reset) then setOptions(reset) end
 			setOptions(changes)
-			local undo={}
-			for id,on in pairs(changes) do
+			local undo = {}
+			for id, on in pairs(changes) do
 				if on and not enabled(id) and not locked(id) then
-					failed[id]=true
-					if Active[id] then undo[id]=false end
+					failed[id] = true
+					if Active[id] then undo[id] = false end
 				end
 			end
 			if next(undo) then setOptions(undo) end
 		end)
-		busy=false
+		busy = false
 		if Destroyed then return end
 		if not ok then
-			warn("[Silly Hub / Protection] "..tostring(err))
-			toast(tr("Não foi possível concluir a alteração","Could not finish this change"),C.Warn)
+			warn("[Silly Hub / Protection] " .. tostring(err))
+			toast(tr("Não foi possível concluir a alteração", "Could not finish this change"), C.Warn)
 		end
 		paint()
 	end
-
-	local function addRow(card,spec,i)
-		local id,slot,title,desc=table.unpack(spec)
-		local y=(i-1)*rowH
-		if i>1 then box(card,"Divider",px(67,y),U(1,-84,0,1),line) end
-		local btn=make("TextButton",{Name=id,Position=px(0,y),Size=U(1,0,0,rowH),Text="",AutoButtonColor=false,
-			BackgroundColor3=A,BackgroundTransparency=1,BorderSizePixel=0,Parent=card},{corner(11)})
-		local size=touch and 44 or 40
-		local tile=box(btn,"Tile",U(0,14,.5,-size/2),px(size,size),C.Surface2,10)
-		local glyph=icon(tile,slot,touch and 29 or 26,A)
-		local left=touch and 72 or 67
-		local right=touch and 88 or 78
-		local name=label(btn,"Title",title,U(0,left,.5,touch and -26 or -22),U(1,-left-right,0,touch and 26 or 22),16,F.Bold,C.Text)
-		local sub=label(btn,"Description",desc,U(0,left,.5,2),U(1,-left-right,0,touch and 23 or 20),13,F.Reg,C.Sub)
-		local w,h=touch and 52 or 46,touch and 30 or 26
-		local rail=box(btn,"Switch",U(1,-w-16,.5,-h/2),px(w,h),C.Off,"full")
-		local knob=box(rail,"Thumb",px(3,3),px(h-6,h-6),C.Text,"full")
-		local r={id=id,frame=btn,accent=A}
-		local function render()
-			local blocked,on=locked(id),enabled(id)
-			local s=G.Stat[id] or {}
-			local msg,warning=desc,false
-			if blocked then
-				msg=tr("Indisponível neste dispositivo","Unavailable on this device")
-			elseif broken(id) or (failed[id] and not on) then
-				msg,warning=tr("Falha ao ativar. Toque para tentar de novo","Activation failed. Tap to retry"),true
-			elseif not on and (s.restoreFailed or 0)>0 then
-				msg,warning=tr("Restauração pendente","Restore pending"),true
-			elseif on and G.Scanning[id] then
-				msg=tr("Aplicando…","Applying…")
-			elseif on and r.rejoining then
-				msg=tr("Reconectando…","Reconnecting…")
-			elseif on and r.live then
-				msg,warning=r.live,id=="antiafk" and Ext.afkFailed()
-			elseif on and (s.failed or 0)>0 then
-				msg,warning=tr("Alguns efeitos não puderam ser limitados","Some effects could not be limited"),true
-			end
-			if on then failed[id]=nil end
-			if r.on~=on or r.blocked~=blocked then
-				local t=r.on==nil and 0 or .17
-				r.on,r.blocked=on,blocked
-				btn.Active=not blocked
-				btn.Selectable=not blocked
-				if blocked then btn.BackgroundTransparency=1 end
-				name.TextColor3=blocked and C.Dim or C.Text
-				animate(rail,t,{BackgroundColor3=on and A or blocked and muted or C.Off})
-				animate(knob,t,{BackgroundColor3=on and C.Ink or blocked and C.Dim or C.Text,Position=px(on and w-h+3 or 3,3)})
-				animate(tile,t,{BackgroundColor3=C.Surface:Lerp(A,blocked and .04 or on and .16 or .09)})
-				tint(glyph,blocked and C.Dim or on and A or A:Lerp(C.Sub,.36),t)
-			end
-			if msg~=r.last then
-				r.last=msg
-				sub.Text=msg
-				sub.TextColor3=warning and C.Warn or blocked and C.Dim or C.Sub
-			end
-		end
-		r.Set=render
-		r.SetStatus=function(t)
-			if id=="reconnect" then
-				local joining=r.on and t==T("Reconectando.")
-				if r.rejoining~=joining then r.rejoining=joining render() end
-			elseif id=="antiafk" or id=="anticrash" then
-				local live=r.on and t or nil
-				if r.live~=live then r.live=live render() end
-			end
-		end
-		if not touch then
-			btn.MouseEnter:Connect(function() if not locked(id) then animate(btn,.13,{BackgroundTransparency=.942}) end end)
-			btn.MouseLeave:Connect(function() animate(btn,.13,{BackgroundTransparency=1}) end)
-		end
-		btn.Activated:Connect(function()
-			if not locked(id) then commit({[id]=not enabled(id)}) end
+	-- texto depois do primeiro " · " (o hub manda "Ativo · detalhe")
+	local function detail(value)
+		local _, stop = string.find(value, " · ", 1, true)
+		value = stop and string.sub(value, stop + 1) or value
+		return string.upper(string.sub(value, 1, 1)) .. string.sub(value, 2)
+	end
+	local LIVE = {
+		antifling = function(value) return string.find(value, " · ", 1, true) and tr("Vigiando contatos", "Watching contacts") or value end,
+		antilag = function() return tr("Limitando efeitos", "Limiting effects") end,
+		anticrash = function() return Ext.ac.hidden > 0 and Ext.ac.hidden .. " " .. T("ocultos agora") or tr("Sem sobrecarga agora", "No overload right now") end,
+		antiafk = detail,
+		reconnect = function(value) return value == T("Reconectando…") and value or tr("Vigiando a conexão", "Watching the connection") end,
+		streamer = function() return tr("Nomes escondidos", "Names hidden") end,
+	}
+	-- id, ícone, título, título no celular, descrição, descrição no celular
+	for i, def in ipairs({
+		{"antifling", 0, "Anti-fling", nil, tr("Segura você quando alguém tenta arremessar", "Holds you when someone tries to fling you"), tr("Segura arremessos", "Stops flings")},
+		{"antilag", 1, tr("Anti-lag de efeitos", "Effect limiter"), tr("Anti-lag", "Effect limiter"), tr("Limita partículas, feixes e rastros exagerados", "Limits excessive particles, beams and trails"), tr("Limita partículas", "Limits particles")},
+		{"anticrash", 2, "Anti-crash", nil, tr("Segura o excesso de efeitos, sons e explosões", "Holds back bursts of effects, sounds and explosions"), tr("Segura excessos", "Holds back bursts")},
+		{"antiafk", 3, "Anti-AFK", nil, tr("Evita sair do jogo depois de 20 min parado", "Keeps you in after 20 idle minutes"), tr("Evita o kick por AFK", "Avoids the AFK kick")},
+		{"reconnect", 4, tr("Reconectar sozinho", "Auto-reconnect"), tr("Reconectar", "Reconnect"), tr("Volta em outro servidor se a conexão cair", "Joins another server if you disconnect"), tr("Volta se cair", "Rejoins if you drop")},
+		{"streamer", 5, tr("Modo streamer", "Streamer mode"), nil, tr("Esconde nomes, lista de jogadores e IDs", "Hides names, player list and IDs"), tr("Esconde nomes e IDs", "Hides names and IDs")},
+	}) do
+		local id = def[1]
+		local node = kit.button(root, id, px(0, 0), px(1, 1), z(20, 18), function()
+			if locked(id) then toast(tr("Indisponível neste dispositivo", "Unavailable on this device"), C.Warn) return end
+			commit({[id] = not enabled(id)})
 		end)
-		table.insert(rows,r)
-		G.registerRow(id,r)
-	end
-	local blocks={}
-	for i,group in ipairs(groups) do
-		local height=heading+rowH*#group
-		local block=box(column,"GroupBlock"..i,px(0,0),U(1,0,0,height))
-		label(block,"Group",group.title,px(3,0),U(1,-6,0,heading-6),17,F.Bold,C.Text)
-		local card=panel(block,"Group"..i,px(0,heading),U(1,0,0,rowH*#group))
-		for j,spec in ipairs(group) do addRow(card,spec,j) end
-		blocks[i]={frame=block,height=height}
-	end
-	-- Celular deitado: "Durante o jogo" à esquerda, "Sessão" e "Privacidade" à direita.
-	local arranged
-	local function arrange()
-		local two=touch and root.AbsoluteSize.X>=430
-		if arranged==two then return end
-		arranged=two
-		local y={0,0}
-		for i,block in ipairs(blocks) do
-			local side=two and i>1 and 2 or 1
-			block.frame.Position=U(side==2 and .5 or 0,side==2 and 5 or 0,0,y[side])
-			block.frame.Size=U(two and .5 or 1,two and -5 or 0,0,block.height)
-			y[side]+=block.height+gap
+		local skin = kit.skin(node, z(20, 18))
+		local p, side, wide = z(16, 13), z(42, 38), z(46, 50)
+		local tile = kit.box(node, "Tile", px(p, p), px(side, side), C.White, math.floor(side * .32))
+		local _, tint = kit.icon(tile, kit.sheetIcon(SHEET, def[2]), math.floor(side * .62), C.Sub, "•")
+		local rail, turn = kit.switch(node, wide)
+		rail.Position = U(1, -p - wide, 0, p + math.floor((side - rail.Size.Y.Offset) / 2))
+		local name = label(node, "Title", touch and def[4] or def[3], px(0, 0), px(1, 1), z(16, 15), F.Bold)
+		local note = not touch and paragraph(node, "Description", def[5], 13) or nil
+		local dot = kit.box(node, "Dot", px(0, 0), px(7, 7), C.Good, "full")
+		local state = label(node, "State", "", px(0, 0), px(1, 1), z(12.5, 12), z(F.Bold, F.Semi), C.Dim)
+		local r = {id = id, name = def[3], frame = node, accent = A, status = ""}
+		local w, h = 0, 0
+		local function fitState()
+			local x = dot.Visible and p + 14 or p
+			kit.place(state, x, touch and h - 35 or h - 29, w - x - p, 22)
 		end
-		if touch then
-			local height=math.max(y[1],y[2])-gap
-			column.Size=U(1,0,0,height)
-			root.Size=U(1,0,0,top+height)
+		function r.place(x, y, nextW, nextH)
+			w, h = nextW, nextH
+			kit.place(node, x, y, w, h)
+			if touch then
+				kit.place(name, p, h - 58, w - 2 * p, 24)
+			else
+				kit.place(name, p, p + side + 7, w - 2 * p, 24)
+				kit.place(note, p, p + side + 32, w - 2 * p, math.min(36, h - 34 - p - side - 32))
+				dot.Position = px(p, h - 21)
+			end
+			fitState()
 		end
+		local function render()
+			local blocked, on = locked(id), enabled(id)
+			local s = G.Stat[id] or {}
+			local message, warning = touch and def[6] or tr("Desligado", "Off"), false
+			if blocked then
+				message = touch and tr("Indisponível aqui", "Unavailable here") or tr("Indisponível neste dispositivo", "Unavailable on this device")
+			elseif broken(id) or (failed[id] and not on) then
+				message, warning = touch and tr("Falhou. Toque de novo", "Failed. Tap again") or tr("Falha ao ativar. Clique para tentar de novo", "Activation failed. Click to retry"), true
+			elseif not on and (s.restoreFailed or 0) > 0 then
+				message, warning = tr("Restauração pendente", "Restore pending"), true
+			elseif on and G.Scanning[id] then
+				message = tr("Aplicando…", "Applying…")
+			elseif on and id == "antiafk" and Ext.afkFailed() then
+				message, warning = touch and tr("Não funcionou aqui", "Did not work here") or r.status, true
+			elseif on and (s.failed or 0) > 0 then
+				message, warning = touch and tr("Limite parcial", "Partly limited") or tr("Alguns efeitos não puderam ser limitados", "Some effects could not be limited"), true
+			elseif on then
+				message = LIVE[id](r.status)
+			end
+			if on then failed[id] = nil end
+			if r.on ~= on or r.blocked ~= blocked then
+				local time = r.on == nil and 0 or .2
+				r.on, r.blocked = on, blocked
+				skin(on, time)
+				turn(on, time == 0)
+				rail.BackgroundTransparency = blocked and .94 or .86
+				tween(tile, time, {BackgroundColor3 = on and C.Salmon or C.White, BackgroundTransparency = on and .78 or .94}, EASE.Quad)
+				tint(blocked and C.Dim or on and C.Peach or C.Sub, time)
+				name.TextColor3 = blocked and C.Dim or C.Text
+			end
+			state.TextColor3 = warning and C.Warn or on and (touch and C.Peach or C.Good:Lerp(C.White, .2)) or touch and not blocked and C.Sub or C.Dim
+			if message ~= r.said or on ~= r.live then
+				r.said, r.live = message, on
+				state.Text = message
+				dot.Visible = not touch and on and not warning
+				fitState()
+			end
+		end
+		r.Set = render
+		function r.SetStatus(value)
+			if r.status ~= value then r.status = value render() end
+		end
+		rows[i] = r
+		G.registerRow(id, r)
 	end
-	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
-	arrange()
+	local groups = {}
+	for i, value in ipairs({tr("Durante o jogo", "Gameplay"), tr("Sessão", "Session"), tr("Privacidade", "Privacy")}) do
+		groups[i] = label(root, "Group" .. i, value, px(0, 0), px(1, 1), z(14.5, 13.5), F.Bold)
+	end
 
-	local prevN,prevAvailable,hover=nil,nil,false
-	local function styleBulk(t)
-		local available=prevAvailable or 0
-		local full=prevN==available
-		local fill=available==0 and C.Surface2 or full and C.Surface:Lerp(A,.16) or A
-		animate(bulk,t,{BackgroundColor3=hover and available>0 and fill:Lerp(C.Text,.12) or fill})
-		bulkText.TextColor3=available==0 and C.Dim or full and A or C.Ink
+	local function totals()
+		local n, available, missing = 0, 0, nil
+		for _, r in ipairs(rows) do
+			if not locked(r.id) then
+				available += 1
+				if enabled(r.id) then n += 1 else missing = r.name end
+			end
+		end
+		return n, available, missing
 	end
-	bulk.Activated:Connect(function()
-		local n,available=totals()
-		local changes={}
-		for _,r in ipairs(rows) do
-			if not locked(r.id) and enabled(r.id)~=(n<available) then changes[r.id]=n<available end
+	bulk.node.Activated:Connect(function()
+		local n, available = totals()
+		local changes = {}
+		for _, r in ipairs(rows) do
+			if not locked(r.id) and enabled(r.id) ~= (n < available) then changes[r.id] = n < available end
 		end
 		commit(changes)
 	end)
-	if not touch then
-		bulk.MouseEnter:Connect(function() hover=true styleBulk(.12) end)
-		bulk.MouseLeave:Connect(function() hover=false styleBulk(.12) end)
+	local prevN, prevAvailable, said
+	local function metric(i, value, first)
+		local node, shown = values[i].number, tostring(value)
+		if node.Text == shown and not first then return end
+		node.Text = shown
+		node.TextColor3 = first and (value > 0 and C.Text or C.Dim) or C.Peach
+		if not first then tween(node, .42, {TextColor3 = value > 0 and C.Text or C.Dim}, EASE.Quad) end
 	end
-	local function metric(i,v,first)
-		local node=values[i]
-		local value=tostring(v)
-		if node.Text==value then return end
-		node.Text=value
-		if not first and not (Env.lite or Prefs.reduceMotion or G.performanceReduceMotion) then
-			node.TextColor3=A
-			animate(node,.42,{TextColor3=C.Text})
-		end
-	end
-	paint=function()
-		if Destroyed or not root.Parent or (prevN~=nil and G.CurrentTab~=page) then return end
-		local first=prevN==nil
-		for _,r in ipairs(rows) do r.Set() end
-		local n,available=totals()
-		if n~=prevN or available~=prevAvailable then
-			local t=first and 0 or .19
-			for k,node in ipairs(segments) do
-				if first or (k<=n)~=(k<=prevN) then
-					local c=k<=n and A or muted
-					local duration=t==0 and 0 or t+.035*(n>(prevN or 0) and k-1 or 6-k)
-					if atlas then tint(node,c,duration) else animate(node,duration,{BackgroundColor3=c}) end
+	paint = function()
+		if Destroyed or not root.Parent or (prevN ~= nil and G.CurrentTab ~= index) then return end
+		local first = prevN == nil
+		for _, r in ipairs(rows) do r.Set() end
+		local n, available, missing = totals()
+		if n ~= prevN or available ~= prevAvailable then
+			for k, segment in ipairs(segments) do
+				if first or (k <= n) ~= (k <= prevN) then
+					local time = first and 0 or .2 + .035 * (n > prevN and k - 1 or 6 - k)
+					segment.tint(k <= n and segment.color or C.White, time)
+					tween(segment.art, time, {[segment.art:IsA("ImageLabel") and "ImageTransparency" or "TextTransparency"] = k <= n and 0 or .87}, EASE.Quad)
 				end
 			end
-			prevN,prevAvailable=n,available
-			tint(shield,n>0 and A or C.Dim,t)
-			count.Text=tr(n.." de "..#rows..(n==1 and " ativa" or " ativas"),n.." of "..#rows.." active")
-			bulk.Active=available>0
-			bulk.Selectable=available>0
-			if available==0 then bulkText.Text=tr("Indisponível","Unavailable")
-			elseif available<#rows then
-				bulkText.Text=n<available and tr("Ativar disponíveis","Enable available") or tr("Desativar ativas","Disable active")
-			else bulkText.Text=n<available and tr("Ativar todas","Enable all") or tr("Desativar todas","Disable all") end
-			styleBulk(t)
+			prevN, prevAvailable = n, available
+			local time = first and 0 or .2
+			shieldTint(n > 0 and C.Peach or C.Dim, time)
+			kit.glow(light, n > 0 and .26 or .13, first and 0 or .3)
+			head.Text = available == 0 and tr("Proteção indisponível", "Protection unavailable") or n > 0 and tr("Proteção ligada", "Protection on") or tr("Tudo desligado", "Everything is off")
+			bulk.node.Active = available > 0
+			if available == 0 then bulk.set("ghost", tr("Indisponível", "Unavailable"))
+			elseif n == available then bulk.set("ghost", tr("Desligar tudo", "Turn all off"))
+			else bulk.set("fill", n == 0 and tr("Ligar tudo", "Turn all on") or tr("Ligar o que falta", "Turn on the rest")) end
 		end
-		local session=G.protectSession
-		metric(1,session.flings(),first)
-		metric(2,session.effects,first)
-		metric(3,session.blocks,first)
+		local sentence
+		if available == 0 then sentence = tr("Este executor não tem suporte.", "This executor has no support.")
+		elseif n == 0 then sentence = touch and tr("Ligue tudo ou escolha embaixo", "Turn all on or pick below") or tr("Ligue tudo com um toque ou escolha embaixo o que quer.", "Turn everything on with one click or pick below.")
+		else
+			sentence = n .. tr(" de ", " of ") .. #rows .. (n == 1 and tr(" proteção ligada", " protections on") or tr(" proteções ligadas", " protections on"))
+			if not touch then
+				sentence ..= "." .. (n == available - 1 and tr(" Falta o ", " Missing: ") .. missing .. "." or n == available and n < #rows and tr(" O resto não funciona neste dispositivo.", " The rest does not work on this device.") or "")
+			end
+		end
+		if said ~= sentence then said = sentence lead.Text = sentence end
+		local session = G.protectSession
+		metric(1, session.flings(), first)
+		metric(2, session.effects, first)
+		metric(3, session.blocks, first)
 	end
+
+	layout = function(w, h)
+		-- topo
+		local hh = math.floor(math.clamp(h * z(.327, .31), 140, 260))
+		kit.place(top, 0, 0, w, hh)
+		local d, edge = hh - z(48, 38), z(24, 18)
+		kit.place(dial, edge, math.floor((hh - d) / 2), d, d)
+		light.move(edge + d / 2, hh / 2, w * .45, hh * 1.2, hh)
+		local m = z(16, 12)
+		local statW = math.floor(math.min(z(330, 292), w * .37))
+		local statH = math.min(hh - 2 * m, 176)
+		kit.place(stats, w - m - statW, math.floor((hh - statH) / 2), statW, statH)
+		local cw = math.floor((statW - z(20, 12)) / 3)
+		local cy = z(42, 34)
+		for i, item in ipairs(values) do
+			kit.place(item.cell, z(10, 6) + (i - 1) * cw, cy, cw, statH - cy - z(14, 10))
+			local mark = math.floor((statH - cy - z(14, 10) - z(38, 34) - 34) / 2)
+			kit.place(item.number, 2, mark, cw - 4, z(38, 34))
+			kit.place(item[1], 2, mark + z(39, 34), cw - 4, 17)
+			kit.place(item[2], 2, mark + z(56, 50), cw - 4, 17)
+		end
+		local x = edge + d + z(26, 20)
+		local tw = w - m - statW - x - z(20, 14)
+		local leadH, bh, free = z(40, 20), z(44, 42), z(14, 10)
+		local y = math.floor((hh - 30 - leadH - free - bh) / 2)
+		kit.place(head, x, y, tw, 30)
+		kit.place(lead, x, y + 30, tw, leadH)
+		kit.place(bulk.node, x, y + 30 + leadH + free, math.min(tw, z(230, 210)), bh)
+		-- cartões
+		local gap, title = z(12, 9), z(32, 28)
+		y = hh + z(4, 2)
+		local q, ch = math.floor((w - 2 * gap) / 3), math.floor((h - y - 2 * title) / 2)
+		for i, r in ipairs(rows) do r.place((i - 1) % 3 * (q + gap), y + title + (i - 1) // 3 * (ch + title), q, ch) end
+		for i, node in ipairs(groups) do kit.place(node, (i == 3 and 2 * (q + gap) or 0) + 4, y + (i > 1 and ch + title or 0) + 4, i == 2 and 2 * q or q - 8, title - 6) end
+	end
+	page.fit()
 	paint()
-	G.paintProtection=paint
-	G.addRefresh("protect",paint)
-	G.TabTick[page]=paint
+	G.paintProtection = paint
+	G.addRefresh("protect", paint)
+	G.TabTick[index] = paint
 end, true)
 
 G.Loading = false
@@ -34394,6 +35379,7 @@ function Ext.restoreEverything()
 		end
 	end
 	State.preset = nil
+	table.clear(G.presetOwned)
 	setOptions(map)
 	Hooks.changed()
 end
@@ -34481,6 +35467,7 @@ local function Tick()
 		Ext.sessionPingSum = (Ext.sessionPingSum or 0) + ping
 		Ext.sessionPingN = (Ext.sessionPingN or 0) + 1
 		table.insert(Ext.pings, ping)
+		if Active.lag_alert then Ext.performanceConnectionSnapshot() end
 		if #Ext.pings > 24 then
 			table.remove(Ext.pings, 1)
 		end
@@ -34511,23 +35498,15 @@ Ext.run(function()
 		Tick()
 		if mode == "hud" then timer = G.delay(0.5, slowTick) end
 	end
-	local worst=0
-	local recent,lows={items={}},{items={}}
 	local function frame(dt)
 		if type(dt)~="number" or dt~=dt or dt<=0 or dt==math.huge then return end
-		if dt>5 then acc,frames,worst=0,0,0;G.performanceFPSAt=nil;return end
-		worst=math.max(worst,dt)
+		if dt>5 then acc,frames=0,0;G.performanceFPSAt=nil;return end
 		acc += dt
 		frames += 1
 		if acc >= 0.5 then
 			G.fpsValue = frames / acc
 			G.performanceFPSAt=os.clock()
 			G.frameMs = acc / frames * 1000
-			local stamp=G.performanceFPSAt
-			G.visualMean=Ext.performanceRecentSample(recent,stamp,G.fpsValue,stamp,10,2)
-			local _,low=Ext.performanceRecentSample(lows,stamp,1/worst,stamp,10,2)
-			G.visualLow=low
-			worst=0
 			acc, frames = 0, 0
 			Tick()
 		end
@@ -34557,7 +35536,7 @@ Ext.run(function()
 		mode = nextMode
 		if connection then connection:Disconnect(); Connections[connection]=nil; connection = nil end
 		if timer then G.cancel(timer); timer = nil end
-		acc, frames, worst = 0, 0, 0
+		acc, frames = 0, 0
 		if mode == "frames" then connection = track(RunService.RenderStepped:Connect(frame))
 		elseif mode == "hud" then timer = G.delay(0.5, slowTick) end
 	end
