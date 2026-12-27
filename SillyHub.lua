@@ -439,6 +439,11 @@ G.BRAND = ColorSequence.new({
 	CSK(1, G.UI_VISUAL.B),
 })
 
+-- Fundo da janela (e das réplicas que a abertura usa): ameixa escuro, do tom do tema.
+function G.windowWash()
+	return ColorSequence.new({CSK(0, C.Surface:Lerp(C.Bg, .38):Lerp(C.Salmon, .035)), CSK(.55, C.Bg:Lerp(C.Surface, .10)), CSK(1, C.Bg:Lerp(C.Black, .26))})
+end
+
 local function englishDictionary()
 	return {
 	["Espessura (px)"]="Thickness (px)",
@@ -1756,6 +1761,7 @@ ICON_DATA.studio_look3_synth = {40095,40095,true,"?jN8Z!ZZC[p*:-B!!!*!d!!!q}4#z$
 ICON_DATA.studio_fx2_base_dia = {31467,31467,true,"?jN8Z!ZZC[p*:-B!!!*!d!!!q}4#z$n$z2[OR%UI8Pc.F!R%5^7#j)igF&o<xZV,=!hQ(5kmoTeg'/B.h-(;Z?Q[zV!lui'5r8el{JwsNW8p#uBqJ*Z8B(egy#oC.hK*3(VQ{E!4#X#l!F!4#X#l!F!4#X#l!F!4#X#l!F!4#X#l!F!4#X#l!F!4#X#l!F!4#XJgR!EO2!Q%3GB!C!b8h!c'4O$)lC%!['j8d!$!!!!!!!!!!!!!d!x2eOL*)s:i/mX8d!^'3OG#!!!!!!!!!!!!2!7&JZ,$zo(!/$$!B!>&d!!!0m/MS(B>_vbGCOCqeAv=Nv&tXfTH7(.Uf;wrShSps{GTL>oM2C?x~?j,!C8V,^zHu2n:{AizN6|35d[s<VFUW;6Q{6r.3J0KF/:c}o9E+zaZ_61dz/%>/r+B5DDUI#/c%y3xK2ly-=ekK4mHr3+)P*z6*4BnaVWzmCAR}<^D~Ip.oDgMID2R'SA1)3.]k%_bgQbG7:#Gl[N(<&D:Jn*B9yRu<^=P2FZ9hg?l)z:vRt:)KO1^i=X[ti!JZ*kY^J1dQ;Kie1+#%nd4j8}Ib6SR4XK(U>XCY(Puk]|79.XEl1P4;m]lsJjutU>_Q^?J1yXikEetgy~,d=RgE!3#qI<RZRl.9#+:;!Z:2>Us>ZBQFxi2E2.KZa$|2&LL%)E<GJSJ2W9adPV!]zvd6*izvX?vllZZ7&xhm'Etw83%G3JP+iium3RHk](o'R[rF7^c^*a%~4U9Z9WF9oJ?~i,_nTdUf$,$-QWWl!?45%<!q#l!EYd[n?/hPbnKP]}7FuK[ri4!%36_T!E>KbHhbBz.]O#E.$!!3O'5}IsTBd<tQgz!3!n)YXS::[fonx;wcw.![!LD1@g[/YNkuB#Ooc.9W#&!!!+9$,gTTq8/T<4!6&d!O;LEATgFZaKL:uc>W)-/A_SS:_SY4^kX$.)_D6U*^P!!iC!!!!:0#R7B^<!4s#%.&)i)m!eBaTVz*nm^NbNewDJ<GAd;|w>@VE)G3lPJ:'0.^8T##(2!Sg6&;OwTC/^B&,Yh!!!!!!#OE&Bu=/wX{iMBZ7?Fsb|B+%2>FT#f'K0*qQH;qigeW<yvx)R%!!Nb-$,l|U3>!!!!!!!!5Y}-/g~%L!kB{jLmz?<K)i>yUl<JM8^Kw<:?q$QgC6P@tj:gNvZkSZx>l.20r;wV):'!!!!!^g6&ng-7;HX5GF87ZYNVR$4sas1<!6lVv$N&B_sl/8Gr[4:H-alqJ+^77,?o7?Hxb+e,0R:g!V~G=k%sc'B!P8q#)Xizf0qW]W.]VI$WeZ['iCecuL_.}UuwL|>UHHjVojr}.H:L%Q<CB0Yv~1#KGZN^M^,*7mw?+!6).=F.&noohyIY6:kf>C%i_a)yAsO<Hqww&=Sj++S%W;J*NMZMd<BJWo){T'G2k,CoV2_mx|*c?7Yrbn({|/nS-xilte$Y4Z0e*G;#E3fJ'gay989c'l=Ve.oa_U5fT#%N/=*uJ(=j%6Lk9r>qW878@g:Y+g!qN+&M)sq}},TP89>4t2_6Z7Ud)YXGI2=Hif,U-=KfLDVX&1TuwVc7zM<kuHGr~;*L=%}4A_Z=g#L{K$htpt+&8lV2U7qi%NMTQNMc{jzk{n@)dm)7pzjc8vr5Tzy-?v@6fy9*8l|V?fC)y}Lm|9AJ'OeLK}5Cj|^cFCq{(EDK~Cwue*r)^,$mhl_Prm$xyfzv!m:8Ba0B|f,B~M2f1{yt>y]ZUu!e#xDdjm_G<6eVL7ZTcFjE9C~{%m$_Bnd@If.AphZG9ya:s3')bvc,8B^i_mwZ/P}(;/Psl.+@[G=9gJTS5e:,0a4Ugf:v7p_>NSSBOizJ3W'3];JXNq,Y..9<KfC=Xd0We6JE>=HB.zCX_7TO~8*zmoF,iyu)=}:Lk7OoU8GZ(5Q;q3^#ud=yxsmHxBb<|g2@eFf]v'e8.(tZW?ee%HD;f_]=#CI_DzB[<us''OOWTR75fa.unBCj00.hrc<7!?~G%oXJC)$;{|+{bmA@V(,!f+h;6<QCxM,m4g>e1d-+,Y;z0,LR{hOkgt$}*Y@.]?SIJMOb@.GVd!WfotGnf**!EI(X#D4e$IJfTi9f~ECD<|_hQNRFy=t,9Y{rU_B.^g:j4rfhiH4cb=&E&bjKA1^FfYvW/^{Ng]JDk,@<ndLJ9jE2s0e:P(K7$Re,/[gG%w4?[FwB$w|H.Cg39;:nB}*n?b$0#z>lRC}Lptr#D3'T*{ssL<J%N7pvZXTYqhX7~MpU}XUiByvBJFUo*aD6BNVT!q=,6yDYPuZ91:79T!_!'}&P%OG;MoMW4cw;*7Lz|jm/MBSLexf]]X>*fIPTD{'XFQ&v+_tFHeXWDkIRJOJ3a9ti|4gu{.%KEp'C@]fY@W3K=d-FFU[u8v&j*vCaY%]$Ttk@~0oq9[,9wTp-6=C2rmUfz|(JR|?N[x6gmHr9Ju#TLJv{{W1)0Kolz4/B(9yT/fDyfX,EI7Pn>GvbqvGu1JlBJvgCVcba0=T/=D7gYy@8=*!P?:$OB<62]sK@7K2mW67W'g/@[===f{G?gx6xglGM5#Em$kK5CYo{WA6l|8drrWW1s<Sr/y,dtLQuxv?:)O_#S@J3!S/MqURvEXM[OQm>AJ;L(3U)Y#19]L($oP(R]dP-#$H1Sqe#lYJLSu:XiohaVco)?qE2b/bt6+c0$n<YlH;nN<pI&Rzxn(Fu6g2CV!DxjfJylSj?1s9BD{Z<dr%yoY+K7Y^0voOPX(c16!i}csP.*k!$[Sp|0ayrZ{H&{{8j5Wp}(g;w,f~t[U7zx+6xdBU|q4+TlaN@Slj9NlTyJTcHsiEL9Fvy[uy^2AaG'Ka6O}ZT&uGaMZdZP8@%*t6^?;$srA.e7Bmo>k]'7Z]_e{M}mrqkFt6gacbMInf+])$&9fz|BIn9^Vc2tiPIZ7wUKNAtrN(0A1GbGooH$PfIM^q^c,Y?XB3>0G6D(/4L$(jMsP<:z]foez__c1P^4J@.XlyM^NW_ZAw4Bu06JzUL~]6AHdQ&_<6pqBc0+1W=,aRkaEw2,ngtwoiUJmQX2z=gZ;tZO;tA>V]D$!_!]Lc)T;UsR>R*x;I-N}va1GITFeXHhKx<#rs|Wa+i0'9xMR*K_^DNV+Cm@9YdNSzxgLOH),Q|q&)6oKkfk#+/K7+nW;,0ddhyR1}.J03U*%v$FIj>6[kJFdKMst>@Yvq@,K*ryG?agD=jAn^YAlItd:A$B&Fj[,EKP&'B0t[sQrwr*!#OHH!RPP&w,}/u7?B>@An-y)RGvnb*FDmzToJvvr[C/X;x]x(xHbcGJ,N:XAu,&P(7;2OIF;HFQpdtw5uP7EZSfif2LP)^c8G)>,zjIN%+2Ht_Nj%%-e*KvV=L.ZLpvx:/O=HJr;3*=Ugoys'fH@*+.Q_$?<PATxX+fWTSyj'4y-(!7EyCe.WSSdU6ZR$(c;t!6)P0jdBcEMfm+jGMwR;7@g-X0!jpM?X,][[h1nTbi)v?j2mw@.z|0FE?0(h)KU59zqDH6?1A'zh133I3_)~%,=s_zLdr;r}BFR,%FTm&T6)^0qhc0naRwF(3_q|*9$MA!:Es<a[xw,W(#iKUl%t8z?G)<+&!uQq;aG4tZCDAf{lL))>Wut:LrB)otZ*MC8gUwSEmR^9&&&R&LY6vv0gxR;Ph9Prjw-QG,H>)RUg<h.p&wkYQkazyZ[)?%_/V$W.Du.k63IW&#@7Pd?YS$jXl6&W*|OUc2U.CZTvua'x,&/:$r8D%(#7[SZ?Rc97X2{R2+fXHN>DRvgJ9-7l(-zeEJsW46>s^O:k8hu9PJ@>3Zh?#[nC+~JGRmqzXA-2%w?e3-]RBhRu=DYWTms0ZLE16fO]nBlL|Y@%*Y3$l-!MGlCGAU9N.LTHJ|=~b*+G.W1:h8<>>W/1Ke:7?_BZrL[>+<K(W{-8a6=8$IH}OKOj!5D!$[)swQsQU4bWUUg:XN:gMrtm0n{k/qDe0I(bztjr.Xu3AykRVz1JC;p]a]Ipm?-3=22)%$hoAP1oQj#u#/0o!sQ{PdRImhTjt25s|I;,*-]N<bH{LSV3/X(gPxRo}V@'?Kd}IG-lR.O5+g)>FY!_!0OSgXKk%fbXg,0#w>NTxtl8{^^}Zik&ES%?kRAO/81DGGrHp}]^&K!hU@SU#X!gO(.a@n*@RL*:ZAF%OFqQ%}W3c^gLJANth#'L]Z!{m!_%BP#y;)D]a8M,9krwTy#RRo[t2v<l:>.EaO:gTY?m,'9Iq=Xt;w+;0tt2jY,,uWW:0F2L;;SVHgb{nXS7M)P2LR;.>r*dhBZ}P;'fTaZ^TXFV!S[3+d!SG={!:o9v!p|cY<MlL$ow6y9>FkS.BAeBagr3l+!w2bW3!!w)0c5y%&!f5&)T-KBN*x&~D0OBB')&((C6b]J!Xe(W6%cvmHa>CRan:h'g<>$N%t0p)W!t2P&_!kgEZ%!~:_O$O4/v!Yg(K.>m7MxBY%6*A,0S0&}>3BBB!3O7&]8i#s$X8d!$!!!G#P8'#sQW#G/59oTSg_:!4r'*%0Oy9]Z~'fC=!v$*!d!C-VxUOpcFEzaQOor)9I%[wr7NCuOfRNn<wh&16nm3W3R?;p!K]iZ=AvPr/fLo5~w=/lBYvLdi=2)3rh+YrPW4[81=GucBczmE.#4:OC$kP(Pa*DG-5<<'cTp+9>rm^Ks%&9(Oc%nZ(:kItcAcrFxGAAug:RoB;-MYG*N~1jwO1}Jevao}N[wMHL3ybVbAz>D':XaHwl!@Jut9qY>*?X6d0{zrS1T&r'A{F:qM!=4::1=rC<GD0pep1XwDKbyM:.ZI<nlnTY?ug<iiA]}+[>z@W>xUyhHhR3o':+swQW7$>jMT<@e<Xfba1Ca{n,2p[.&Q7YOu_=KC_*}W8JI8ou#G?c-Rg2)n$8J>Lt|&9ByPw9}Y]sm6:L15YSgge{uJ$bJ[|MI,V@$/v21aD.ceEgN)@bzAWC_8Y3$$wSK_&L;LJ%|'DUHE#)C6L%v9{GMU0Yiiu$gX.2tzqi:Wo=lMcp)_aA$O@A5!(=VB_er-L1HVVK=+_y3QBBVC@(w#@*w+@Iv=z3og_qEZ)FgH_PVoXO)#VrBLK9>(oVn/]<:^]JweAe.zp1#$uc8.en;P_QG0PwU*<_6n28o[Cz09nb&1z{Quwon{])wl?Y,u5-r@T%.Zn?*@Gxvd@G8Zr*]Md@^Lp@^Pp5_T:-<JW}v-9&$A;?tE4^ewDeZ[cli2XNPw'm8V<5J6]^6=3s#:s'wCi}|*@=|,@,Mafmc0z3_dWLAJ}<0Yb(1mCKiD:r_^E21xWW<+r@l@,%@Y]9chx[,,QVR;grA$^L@P0y<[ea<#o:N=se/NPqy_A]q=SCwt<;W/B,xWEoip[?#qFmB!gTioG@O(a+&sEU(Op'A1&sD./}_Nf4[.@Io{mg4#}]Ql)cV#b7#/MTodK'qAEeboj7/x)<@8]5Tu[jx}?luS{D]{<N4!#(6[%#p4dWU,Yv+QEx%eza)|-!a0Azu7B12vj>p[^y1)taxYjWQaC~i@YHIW),S0F'qsH,G+HlR{@;*&o0_Ej0NI2B@r54AsQs)D/(oT_qYD+0o*2xH@KdS&1pxT6&e>b[l_]U=K|ItZ]]Eu_pt%4;DVa$[Y^zfpGIpV@$pzp<kLy^{+Iy,hYQ8)?^8T6W@WeuyY{E!~.ZnjpNtFfm+[IlTmbR0boR0AZtV*dULSBsHNwK.d[&tCdGS>v_f!1mF<|T0@Tgm,&hw5sFj?FIE^e^^jL0.^WRqa)J_Y>+.1h8A/:$@wMZ)a_bdT$OO+k:+:4}/}X]Ch)10pq0$cQ,G4gwADWv}meq03LtR3*ixPT|8l).vp){x2M0TsD[Gm^DHC=.r#z$lJ3iQ!3O5[c>1K@DxwXzV@?1i;eThUCxR^%2xjDqp|]{+=OZve?gp8jcWR_skFLRE/UspDn)$g1b<W<JqmcEs%hK!NZ[5-c9*)G8(memUm&3&Z^Fy;/5X:jX,xi;,Ov[S|xnn~t*t-ejaOk8JV:4C;GIVZfjTG9bVZ^e*!N$Bb7H13xmEsbffwOkmBUA^6iev$&zez88i}F,Gvv]!Q^*Q>r(EU]aQm}+de]UT%}n%VEovkj>nE%h/4U/6$:T+<Q(J{PvwHQ=Br}Nn^5?RTa~1h^#(zY9C/Wv>0*cEf-o*[)N+GZ|Lq:6=nI[ft#2)D>CDO=8D~##byQV_E>.>BWv<Pe!UCD?k+i%77I,<5%{}/>K*sfRr0vK=]I'Q^fua4HJx[59slDUaFUJz<1rW2?O9|&:Yy|u?8G'@gu]tvZnWgFoYrt*Vc?tEoJxD;3&;1F_b.zIN_^ooVsV][Mc^9H^E<[S@{U7L4)c8y&Jvwvg{5<&CRe21HE#1pnOgP2qt$I^s+>~=1)kGercZC_dZ!4Xq{$~76a?#N^01^0%_5O/9Vi!QA$1'@2}1f4?KlM_1*^'5dsMh-FZ5pXy{G,RGg6JGT{sp4{C0D8ivkDF0EVgCc!566U4>Tdr18,I9endBVBT;0KtF>Aw**td@_e2@hK?p#W#JTx@ch8p(0C{;i#CK+UfD'u;=;!l5'7<=s(y^v{6J%6cHir5e^CvwV5B|yeP[MaZia5~p=?MihI:IJlU_[;X'>{QI{;Q?+tg(W2,Q'sV@nqpv+Ykt:NqPH^MzJ}T|*5D|{ze6I}'tUll4r7?RoR.<SGG<rAfI^VzO{aa3t0j?!l?xC:S}:-~/);?(RZP5UCbz_s^RYdI@@[b};eo{@l4lVG&*Ed|da:lq$},]iXK_-T3eDo)53*'7GBx4Uw|3<Y']gVf$x1fgKE#2(tQnAANbAvjypb}J),Mt<>i8h4?J/rQLs[;dYf=X%5I/?xMmn&Q]w:JJ~pvfGeYu+AK&Hr1ITYt*JV,@RzuA9OT<XC@S@OTm{pTq$o2*aifde!o.O8XbPC=E~$NG5wj&I'=ILUeq@efJtZcz+FqBuz2O{z{K2Rn>%%VYo}1!I}lcK86'PW9ma7ON4{Y(%jxUk4:_:Mw]&n|CdclOoDc<M]!rQr8|A1nD9nMve{5O_U{Jcj-DrZaklE*zEH{Uj3{9{*L]fnz[|Ju!/:m/uwwt%QpMiMoPtns)|ig5Rk0;(nl?%2$z:i7-9|md9EB4<oUdee5jcL6tUpDx?IIH@+Sh4Ue#w{2$,$5WeU=[+]U<q9$/y'dB41R$7!kdhm6YLT0;hx$:2XF/XPHG%i}&5$<$nj-1MPk_~dgw7,z[Jc]a*M*]/^PuX}'AgEKHVG;@#hjc4vHJ4)rEB*$d2blY}1'D@(wRCEZQ2Kq}.Wp0m{4AcB+TA>E3Ab,C;3%;]RUN~:p<T6y#&[KHt8&x$Y@A+Fz7~$inNT#Vb585.sonGacUF?5SyYu')e1uQ]8cmK+&81'!lufjLdy?6YHddmFb&UyUk]Q?Ut(SMT}S5?.MX(@ugJMF551X/3gc746=SIH|@%'L2X0]jv'BMpak=CFz'aH%Ad{]YfQk*=7RN2p(nprB/8p,yJ{EvKsK@u:oLcf3oJ[drKRbT2~%$zLK~2O3CU=X^RmjEcALZ.xNdl>n1LZI])raNM-cF4Q<i_/2n#ZwX{nUS@5TEmI(_p'GM417C=[<S;s)x924a=GkwEUlTWI'HF~g@.%aht6Zj{])9|A3z+y,&-?n1;~VvtoMy;0aK8Z:C'58bNS]>ep-bc<]fSRAOhw;v:!x32oP%UWd*3ovc6B@xz%l+d2lmR7BPq8[rL~1+SvYl#q#x%a[EX<=#Y=r9}lCqy;ykx|#g?=7q.NsC;%C=<EcQ:M1$:%:ua(MTgqga,V_.R'_mCGdd{o1@O:kcA-]5A7Ih8)f<3k_7M=0)*%hS=P9#D0G+H;<RdWug(JmL:nh+ozSG3_W]xA3vqbe3oI(Bt'^]0jbumKJOh><u2SO-@zh_qE3cL7YdXos4&y=T#X:@i1Gaa@c5S3.w@N|gzsG%0<zn_#e_o36SkkLZ5Z>PJ!SF%f@?*01MHXAZ+zA?&EB<oz2_r_Dgl@goIsddzK(*B4f1V_g]7W)ULx;L:|($Hd@3k<?6syc?_n#%*tC?dgqJ8t1FoDrVk$2%1csob~#Nb}%YGS@Ro0>n%(BJC%|c%Ziw^sV>=o<NbqR7%3avUhEwN;2&0Zh8)ir)&DjubRP#%N'+@}bNvX}GHw:uc&Oh/*hzS]e,&[rXaF}ZkZH}j?n(83$F.ben$uv=9CXWv'eks.DC{(u}P;V|SGL21'!Ps'wOZ&-fr9}<K#x=J*-Y_Cub-mo_i^2+Z8a1/05OoUzKK5S^T#D9ptrQ{IP)bW?U*P_ps;oxeIiyBmXWa{^2l@n-k92>*aPi_lz==-ujOKKu}J*0s~GYvZ]sjysp)1_{1ra=KG2?k/{IuRq%$v>27_=biAD^?aP&;xugGz'a>mi#KxZ%<,d7:i,o@}aF_!D6Ucdlc:11I[&uim$-IPoEhu=eY.uDJ.a>J+6.?#M!qiAyp=d^oxrPLg,.Y1Q7y:4D97N_+62'%tz1C~:@*m>0@$$aS93#.-H:p15%w_yB}TgO(Q:#dhlzr2*yDmVo6^m_zqR3oHa;KnGS_Q4aw?eAX_<96_,Q1PI#29a2:h|KZUH]@|m!|OeX!q>YY5^{hB%DHQHKH!Sx25q_mEJ;@EhQs!ybL[u+M0C}k#Sk7YXE++@ubbh9nOgEqQqztW@:2YLn8!#F:Zc}cCe<!OZpe@A{tP3aii/E^}WRx*+bx68e|PDw2D0>Y^Sdwo%u8Sr<'%>}@%o(2/=Jm^76HUHM!MHT;XDOM~4#EoWa$Yw#hapT9<_-oh2(*:nWc*%8MG.0BrqMydDmR+>NZMHUx_Z2U4jg|j;0ocQ.t6esD@YEn-<y-=Akwu5iwhEsk(WasweE{b[BK&zXD#KdZ+l0h@hjxo)<dUc7dO_aYFfPJ91-@q|PV5_h;$GO[LSk1JXC<$fsHl-ePA_kEb|*cg|ub$V3!yg>geYd&weE{n%yObV,a-DoGYg^bss$v6%{1qXl!ngC2+Xd6$D7dD31XVd>7s6tA-a/f?*)(.-|qpj;yn;jt-awzg4:+Yvq:h+E@$e[6~W$1I0cB9_}_pJ)dmmlwl-^;VAmG$BGMB,D[YNhi8%tK!Sh>Y+p#5,#<L'LBnzY9XJs'Qi(2FHdE4=.riO<za?$zxW-_GkO4Esl@szZ+j@_F@,GAngX3C@{A]U&=VZRq04r{D9%hS2AWbNU&E,Gtm$U1rjI.iIRp8B>k1C.j]6Xfh^A9(<&$/T'BT=TG0_'M[ltVDuE+q@koMyuARig1.,ziXk{!.;DE0c({DX]^qtqpc88ToB|66#6}AHT#*LjuEx:iVFP#d!?-t!I#/O'#!!!!!!['!!x9.!B(1%g<z$+#NZxQO/s#q''A?Zy{OH9-mCB!6{,O?=yggwPDm:z8S616OZNU&.Y&%R.2LQ4Es#?OR_iIr.#[/4i|I)[io9e}Q$#0'vyO&s;|*%^[zhXD0Y)QV8TYQz[Rb[BV.R9DSXZ|j(8rTovMq1{PK'KE<q1B]B7.gmy;c>$cbXzRdR/ss'Y?P@Z,L+L}%!_JoP1(FX{.>U@Tmq)2OJ;E{[]9}r@|+#^v;7;D*uv^fvGkwaf,8PvWu5;p?7!pO;2p5r@P_8Y=tA47hDHntLKh4DZJ/,VWoa}^a;>=r0^#}(I%,pXJWX*CCUYF.:^@%Q}w4AN4dFZ[_wwwYpn?1e#RnggR*3*rYFNVg>^ZotV>7:Y452**kw_</o#^(5NT>XX__$Oj)n'DixV=MH59]d_D6)cR>9i@d^V:E23.m%n(M1]iEnetTOT<07WA'r%v(H{&8BWi/T08XCKOyB2g'?/b{h&</4gJCQ}24;%56X~s{uXrRVR$_>E8VQNYu])7c(p2ga2*-S.=g@S|o0I6-ad%73IiCYt71Z_0|0Ing89cfl5J-]u4Q3?*umczpx<G;qbjsU<:V9fn(,d{%oQ>^KunEE@#qaSBn*3^_2?bz;4y:j3&zai[;OSU{a*xT4MV4Q79Km:vh5H6'$s$L){bc^fluK'WJqf_*.LOG&D&?Z3C~+^4Cf*^l;E)B59?(1e$ap{^lFG5J?Tv<1UBMA:MS?m/Zx0V6J}VGZC)>'.hK@cgT%C&fKqCkg1K'orj9u=?sDlLmS_p1p:RM:/)8?:5iq7yIhLmY/uDZXPbh4eXRP9Wk/*X/;)AK=b?n[3<t(_O84f&BU{/>9-5Ep[_X8z(^yq#(3zjsb;R=Bl,9O}/e:xBe-mbZBxQS6'X/:s^j_3Yb(0kjZVd_@IRD$SWv|+Awa^O5Fm90$VJ<3}ag+N(7d{x>iDX9T7uB7#J]+maL2WS/!OCKzctbIFQ;0m&$RF5NP(Hm*sbAyPWgZbDra,nQIDKcetpT?4}i)_lP-4q))jfPht.5=4g24{$?{M=SE%UuE$6'h0BA+&*:ckX2u>dI#@PN1%(j6Kl%Hga:}0u_wM;}^=1nT<:mU[>V>eift+/1Ge{0b@B_LF=iV)[gOt_D>9OM1C!B4lp0>5OR6:&=yu^dRY<cW{ip>+ap,PnG|T3&*9(q_8a<*C>RYg'9c*2waodR5OxdZ!{!]i+sO]H;wSS#AQ4gP?%0O(xbn.r@it4l@-twu)anMh;t:Qpz8<f:(nh$dGj<4Jb8yf}9(:PlwN7jc{t'0(!(.9-CO6&FZB!J**!!!!!!!G#A-^'aT?;qC{3m*i#)<K#S%Wn~c$O2!H#nrI!a2$*A@S(4Cd0,m*Z^e@m5b#vtP;sfoK[U(VbVs%h%gzF0,iXHrNw=blW8Y!Emebhjho.{c'7[VZBr3bM;?o[9wV<$5p?CyOtj}B1mL8;vJs*foqE6eh:ww[7tMjz&UenDT9Tsjj9]dw(,K{}['4<sK+Hz|]0GX5VJ8>q3S*jJ+BuvQAe{!7ww/;sm#VuO4WlU'*;euoUAvuNHk|q*u.o0:gP3uO}<-}=n7cvo]'vWs4=.kEca]kp02SD5y-=xc{D#|XgnOF.E(ZjF_!-*t7j=Y4ks-Kr}taZB:rUg>(Ng&_mv1*1WHPn&l{<*e/5jXQQ.0ty{IVSHN!bf0IEB6duu$K7$lKuxFIm?_X]H^F?uS'YGSpz./ln^9eBchvjBwud%gs!<;twBQ]0-F/eUz[/x>7$5LUHWqlac-P$9*-K71vIqg&g]?+TAksgf}mewyo+]6c0(-_?9{PNVj,w1KYUTpUA7mV+lQcn;yTd8t%/Z72*gZ))WeC98aij^m4i(CPUBI]7q:jaGj3{bjfY#}|URNkAH*wC2|{SH-pl_:i;Ew%[r6>e{BBn9IY'<DI.Ib2AL2gC|xm7-.vF'3#{okEJ{c?lvNKW3AG0IaETe21_mlB8_n_3:'e,256Bc.ovQ+L'$RAdhX'_v4ALj|hp.<t511&;U&!phN7?$|/AsK!>SH0Nf,G_NOyzS.BMv3P7l0K,BGv@6:A,=j6?)UH+$@*+-'36#+Fw1uX7^3%W(vKXX'aVZtl]l:Re^APn@Q,sA8VL3*GS%-f(@w@bNkGi-rzsL9V/>{+e@QeDiQ_[9rVzY>p;WXzmB95)%LAn!FO55F7}s<0V+Ev||+TyQ'}cz[[jRP{<,YncD;M3-}:|Phw/!%*jUf7*h<T0|DBsnO5?.SksFSGQ}q~h!^&NzHALWY3D=Cg9uKy:Xv.2eUR:?_6i9[-U|=F:4f}CuQX,?ncyGRTXdi1/'TgMHh{3#qf41CGMOGIRM^LZc3z,i7}IZ%A&yj6khE$UxcfDCW6(D}i:mobkb,zY3m$/L_MA;%md(=c?+5w?tSWmD|]Ew(QV.Ni9v)Wo@_uV#FwK=l+>qRe7km;[;jJqL{L6*$R@,ogG-a;eP>xL$cEr'AoP{7,&E_N+PPmQP=P|@ajQXR7Du#RF.m[GWr-@DaPBeQDhXIbaM]x@fI?tz^dbmo0IZgntp4JGNBwn4rKe,&9j56hS+ov{eS!A'0)OG-['CO&)RZd!>-X8#!!!#O!!A-[-TOW#9E(6~Tb#o0%3Q%tCm/K#M0KRm)XDH&I!a:F.%s|G%!C!#!&hV#?'30CWxkzx')FERt5R.ykYBWU65D^Qgcm$rvg(HCPxDi->,/ZI=sv)HFf|rZ<7NEfks-)fZ.[Urxdm>[ahcR|[ET_:=v#8a,HK]oOBt8$e$kHqQt*r>_[uIKj)v>!=2wU]@xNFG>twx)pe&w$8>qO)n1L19$Bw.29Y^wES<>Us9f2:'mR.q16zgOTCluSv%[5T4|h5N,;.lK;S?$NcxG1-j@.(vbt%L^xtm7ZP?/=b=jzez}EcaiKb!A:-j8>9@'cgjS6%SD4N(x3!pvU_^xr?'p<_P_]okdy6A}K(2l]e8:=a;#h]Lq2dahiU:sS20jz4..|r;c}I}c3yZT$:r]QQx&{Uor2}OvRo35_2QVHO?&Bb_#4,zq2M#rI{fF@]83[C{0&@h%?5xqGP>:3Xk]I]Ke[KA&E4Q@CUn#&B>^2H(8d'6FR%-zv)^z'u+n3%|!{(${(2'yh-;LxS*(+P&YWybD-3al7_O#mufd^9qG#}y1a?G9-d]T=%Fp0>$2(][%&V5*#@%_!@#_!@#_!@#_GAPW^e<_*Wpwp3ij8<E7n{YJ(p-$]b9;$XK(F)NIM8S?toVEx5XXST+FSjE|u4@9l|I}BGm$XHA,7'Z@%63_*@#_SU=?/]xnE)}<Nj0WHzf5lz*YT$oLBg#GTZ!#Ymp>$(iktc~+__t*Ix>%*Y37}!{!)0H{V0feCcUc@cop[s/@,}_?^]SjEJO/)*lhNo<o}({:OK<TI+uimigPN5RjSO#BO$rH*q/m6vb#CANy{yyUcT_'^H4QQ<E)4TuVgivI^w*Aa?$ea*vcjeB?s%7EZ>t)E0'ZFr(d2)n99c3phxn-YwvHXS_J_J_o|MCqSRYo,wZ&j))C|Xd}%w-H,8{QL*=e1>a?sh'=}h1}s43)+eor4p(d:@+OCeKAr.1@A.:3WRU+Z+yNmCwEKH();jGgI$18l{5HDdte;!g]M,c2G/~BNkGbqy(Mop?^]N*3uzG+fl5TL#d+t2c0-Emgkt#e9NbB>SNgg/1421eDeC)D6M8Al0C_F#6t4O66l!wEl;3edpTz1:H^Wf2Vt'b1]3;<pkx6|q{Kr6FU{DoqB+l:G8:w=5)O9iEA>=iX&o<{=JI_jgb2Vwx'*{I?}wf-K|QN-X<MY8rITK;yW7Hr$+m$L$n0>zVs*+h/KPOX#hvN!T]z71~?#_D:@}4OK>{P0%7fMi@BRsc!KC{,mPzJ;Vo+7*d{g_.&ndHP[8p&~XxhsbB,/B!|hP0dxSjv[k1.:fe7;r!5=dFb5xVO=@09dQ2.=,SvrE[n0dy0}mD62=#ic>TDGR1dV:y4D:T>@/#gnd<%w9Iwa/h6f4j7})+9OS0KgJ}SQIxUy?b^<5+Ar%Ods[I@X,lv^EJT6D9Y:TvpUCzNvj*S{W'*SDd-'W_1!37vts-|?4hq2a)Ds!Gg-X_Nl384[jr#:sY}vn)pKq/]+HbO6rw}(}Qxa2pE:T5#Pf,jGhb/#_}E.OuVEjBrk:cJ0&h5{)eVK'Wtt1M-'oxcR4qcG0k=-5_v%%,k;ckD0)IjZ]Y+=i/oJjFPOAd1P1+:sQSJ0.^j<1$v0[ro-^T|SfnMc'=lSp;El_DJu^IV+3K%_84>oj)(}Y@R4X9'QVaxfG[E|-O?V&q6)0.$ed#2@0H!-FqibBQe?x@b0u4<[V%?GBTjCg>oRFlg&8B@]u/SJblH2JLX>:e_KwGR//BARG=A-k]e'oI#Km_0z^J%gBfelR~VW&FK]f'b&|jfd&2JKhisM!(EL|ZUyFV%{W,)A[IV)bdg2lf@{Kr0aH-ac=uRW)2XN/{)GwXp?#~L4}l}#-cAmPKSQVNDP:kg|HEKCN)kDsfhNoJu:2Ho4[4<DOtF=|fcIf/=Xk1Kk0L3]*FHnlY:D72ifZ.>#/'/-/FdB^%*kG(mn_Z?9./FYVWJBl4O<_/2*M-9HyV)}B{OrFk6.eX1,,D[74sbX>hUaub&KC~r.5Rr#J!1b9@BRbB4S=wW1g%)ny;M3[G)>^NV#_1V=Gw{|g5'!J#Qi-=T_^.aenJsN|u#X?/_Ymegs@r7zOVHl6ZMf[u?~HMHS0jn&Tp<.wTE1w;qVG_C<Bl^ict[}$rRW&j#|8XZpO+:)+:/Z}||Vd(&<ifD.VlD_-oiQW';ll|C[EE0y2-]eZAEaL=4'*Gae>fLmCebX'fl/7P)'|PnuvHqp#K|xpAGc3G)f[,;X>eR!b[?3[G)>^1=&?3/*@p34Jsb@,jBY]j8M,>[jHiwJ*&vP<.'CtU7'L>V4[[&5WwjH:l.yy9O6<~VEUW]QVj1cBK6q>~Re?%<#_,]IC4>2.UmoAU,XN{j-i~n)Y#p1&]A]}lC=X=uzL31)]P6/693Df|)<vQc^bmyR}vHo{$n=>hK?.?<Qe|H@hG)nu%4V;8^373%ri!SqVW0Ht^RFbz9?*flGRTh{)rFK!L9:tYHc0A!6Zz2,_uOrOh[yGF!IV20Dsk[Au,ESiz2crA;=Ej+JKv[z?4tFM(_*UAsWG&aC/QV#(#|c{K9:t<iS$Z#0+J99_rd%J+A8']Cd%*g^?t!z)V(j+H9E*IDu<)S6@YsPv[+!@G?iQ6/%PJj7Dx'r%YW%)lAJ)h^nLg};ZB!h3'aAQ@>@r$%y:.tmYH6[8x_G#Dj}0cBC_{q@FB!SL+A1aam@p~c^CN_MV#A+fpTCMADpl(>c@<Pwe|?XnrIDy1=BA=USUa]F<-]jC?/{hg){;dIt;d!ENVcTIYYbJmJ'*{{8k&V4[G)<[-?ACG.n,i(^b?Z|0cB$m[QnBAPo#aPJ|%$6:j%JYW/2=qM//BpBVK2>QSMMf@F.OV19xa>/^1KthNG)[EC0arL_]gxhT8w?5mQhR'g]hLWBj-s'wmU/H*=#QgnGRLpA_w7Sv*o2ojUGL&5hBab:5K9yf,CeGXO~l5A$voFSX]^iSHMttmz'A~G!$qx(n++nEYUR,x=>2^o3A;Iix(:8h5{Y]@FcQ)}gENeuj)Vua{0NO8#K$#/hYQVZwkRrbr_$*zyArVj+1b^2bHBQ>f33O;MA:S(by!&Z^|n7mrs8HT6r)+P+g3^n'&RQd~1AC#=RUBB8;P/Ii]r~6vDbdi5@bAcz$&Kpp/_2]Tp{i'&1Z00[I@-zQuV>@Mly@&ABDL1u-ycB9uV2s9?Qw3qOd>sl6zW%X'^@X%JXG]5bWqSoxW3ZSKL38'FORp#LY/F~T1V}@!$B>:k<_ER;;yOT1pI;c8f@@<R;*rKQ5ZWR0;KZ6,]]W+c=BjU&?i;;TT7u9tIO_60777wTSzJJb9$D=x2rm/rfbS_>*9'Le.<c6V<nd@YOVHBqdZtGlo9NMCD>1puQVw8_@}+#ETmh/c6dJx6<MP$ts[5h/OOr}yN)#m#$!p$kgn$=-SOG#!!!!!!P8{-B(L-!:;&kI8S^Ms9Y&1pMQZu!qP8X8!!HxqTgT;3^/cP473m%<49MAncY/1+@S.Y:6bZ&.tVZ;H@MSwm@0I]9z/>V($3q.&<HVu_~@-/$>XT~Gh<vx=^;7>nvfm#&8[=J6L6O9z&Gs%R4h)V}'p*K[tPa3Rw{#p=xLzShTx6qP.D=G/)@%l[ZprJ[UzK-y64pcuA%/(k=sQIm^3AOG9cIO9IsmEz(/nGy9t[4>mj8RI3_1VRX#jHY(|.O#rf*Qd%|P_ZwZ/d$(jRuie4]XQ6dKbSY.o3C;]4gU|Av'c]/(WAS>QBR;1KUER8$nz1FwpJ?Y59z]@ue[82.!A.v%MoAsb4jFLkrAy&naSsZR#i&aF.hZxByD)z7T0x'/K0.:eN508[nii/k.L;^lFBf.<+[KaSWUrhr(vWrP#ku#wtb-MO0_fn^ya)Su%J&.WEcu*26#zf[|N^J9u?:yZ,P6?N_:5;zLY8HE35{;:b<nQhbDV)DX{QW;/'Tvh[~}.>S#:zkx1!F/f#G.q^9Ri(Daj/{SM;QG9D)^)5)_*oou8-_.'3T2XBZ}Z-)#se.avg.egUsOb'k&<9%%}'W'WSfb,:7>dUJS_>fugq97eaQ.}>+.fZ<AQ;eYSlh|%!YPD4JUmC46d?rCKoXRCOuMQENQxJ|-4,.<xTaEdA;7Jf|RsojPWh50zi0b|Nt299cDc-c(.O}CKO@)[5HxuOFCqG2'?x)EIJ(zf0U,]A]5!ZgLMc~MRxQ]{ThnBOfu7ffo|:o4}Un?b#;,z#y_VxEiIRo1PIXN,lVKzFlLx0&$gR_ZQ+Sl8?2%Rq%I8XM0BwRzmW?E8>}8{pQ<5G>QfDq]f=|=lj9%T/O#I[4s,h:7^{5V@nS]mjLx}|+ha^Pf2JX4[6!([jr*VOe$#J[;Smj]p,I,PN85$i,ff'QXI4~>wU/KBi8Vyq0GzH||2OST&Ni}Wub$zLY|9#?|bKQ.3n5.M]vWX$#A53o1xB7)P_ins8EHS2cCDC4(X<@JlNH6(#{XN+o/e^PlrLQV+aE9y&.rrZKc?VfqGC='K^EI1;|]l!QGx.1@;aJYU5(30:fBb;v2|SOW/Z%4YP>j>X['k0RB9*koY[ZUtVz&0qz_Ke-9#etgTF?m2xh.cP6:f(u,cC!w(k=uOT/=HEQCz{F?U7,k.{xOv6f=5--Q{mkc<f(YOIa^/9E0#h6wd;coyOy9Eq|l3EK.EaCP+7mdqxdz,0^v-GKEg)v:q1wU,UT#FsT_bKbrADjDf8shGw;3M-tZ3.@TG7ci;.9h,*FfZn-V4Z1|j9t9*}z[/D7vn#y(]O~:Ml]'Plc0]i[!=hWp)]1l&PQ1gzLbpN}x1!SUhX.H%HQK|+3,t>j;cVtZ<ai[^>@n>ww[j<N61NF-KP=G.y?PamY^MU??W(U,1:}Z>y|;|Q|k6=]XUi}?'iUX#3-zZ0/KLUPBWPWnE7oNWKfYnUQiRPy?yn#;Xr2Y+FA0D>jsQ.1w!v,v=I_7!-Vs,9!C%al6T(Hh~;g-iKD:ugn=p]oO%W6)-3]B:_U1YL'-7,Y_U(~'l^gj^$8Yt:kUY.QjnT6TtBQZ1V6Vpin:1vs3P-g8B2/4GDrrA;J#t=~b.Jwao|yL4*48_Pkk?FH)Yz<|=]Aoo}?)@!zszBk9rFGa/u'TCB/'lS6&A+(wtaD14K%&r%9Vk?Htr[<S?>{R/!asW9/.-Yb?!rk#s$cmPKjAsTxG&FpH,r9/LSH%A?~V#wA!;h+.(:+4Q7&<x$ndC2I$/YOL%0[>zcx(8rc>JVHH(kO)P;&nOYW+9FK|;tpvi>dk$MVOm3mGt._eWAwAC)+Y*^<}E>6vT%2A'lj(JM<]OB$i!=r2oz@@-bQ%DAHz<bnhx:QVOC19k%[(%XG[f,PD26'sJ9(A{RUsQ|HZ2@U=,@%ppNs8a.u=-$l(64Y#$PdAFP7uK^2I#sh(_)2dds(6F8iZm_Ip'F6if?_Zg?]IYjZY<4xU+RDhvB0z+?:bBgW^jl:U@*M#!MWBj4(N<'GDT.K<i?eSQTp&)xl[ZDDcAf3(aSG:>Z'VL/vy7LwjCiAhS,Q(3Wy*pw?V-#8n)3#o5$Sq{),9!&~*'KWnOks[<YFZ}+6{og}/:>CUNdb@,4urJq[>-THQ*%5vL9KaDNQ|e''1~]g(96Lq2M$O]f_Tp7[b~(axwHNs[?z;Gxf%F6@:a|9<~1j[X/=&ivK7Eb$[9;jSXjXH:_ZVjx9o[LIm.PIE&G6?(|Uj;|5!>dGMJ0qI7#,[J;M(#hL9#!<>aDIF]liPw:/@SQV,l2~h]=SYSWIAMS~OW2QbpFF4np:AvL@|dJh<UKylG#pRfaF2H}'v(hr^&iQ0(u[#!Ke^V8pLnvm]Q7@39C$B]<}u,#;h%B~$<8rV1>RU0J9P)N#~9-N/%7.U2D-/I2WVQXx8$UH8RKx+.53wOr'TpSnKGXeFj%tjrC<%cV@CTmLG>LL9nb|J;^^,DpMl>r*#ACW[44x.FSup&#XU^]g*1aPOzJ(ejN.diH[A!miMus!+VS64s<>uRW@8]SQFEze[LP7i'.Gyyho_vN(eUXg|w]WPF}0rGF1;+Mj*EsKJtj4@4VjM&pf-L/$1%RGh_MaSd0,xs@}9Kqs%l)W>z>Y4@3cSm(UE$:F:j/PwmTzYi+,5extuzNDcBOJz2OY&]1&O:P|Sdb76:6z4m[{%4!.8|A6@DJ;tn@8Sh%KA~5;Y'2N|QB-mO{4!8piK2_D_jboq'%02%{WIVB#kvG>cUY5#ODu*I8hlF;]TW=SRZ}Q8^;ob<1o[!X=oU}'iVfvxH%7II5<bBz}M3+z67op];:iNety]xY'2n]WlS8G*MGbawkE0~2OJY^uJDTn]6NP)p^j13ym}a:yea^y9Ky]>wG4ElB3G/B06E#WvUtmtQ?{yq[=DU7Uqe9w^-HXBj^8:A)Q/*)f:+-Bg>d*|)jQvPc|]l0@#G_<Y;.mzt$$Y1>&,0Yy_|L^FEz)<6!c_Z'gu?GB9w8j(8Slf}-!$kSCimZzji%!6$xIS%[^#5HUlJkv{zm**g!(bK+Mz1MYdZP9(b<G:[%(<#_g;3kC;~qX*3y}3vb5+|V<<{%k[[DR<-H0}tG/o@!OlixU>6EsNKZW];SiyN^{{h@b1L0G{DUGV!7UYXBPi+hFH5q?oFShZ>Qy{K_d%Q6yW!P-MfqM7~F1^Y'buIiBt{#,GoBq<L&{[C:88$?2kW#46^W*<6a_p5@2aD)*,mF^Z6^>YLdf0TSdT0bF?w'T6sumZDqo(ALkw;eitBSJUG8La/4ZCK2X(;{9!nhc']II<:;4c=|%]PbN!'B=wgMI,>g;/v(&>zr9/.YDf.I4c?YqWu?7_q8PEuX/DGWZ#.]U:79AVGAR+]BJmIAJEd7:S(+bf5'q/|ne.CfRBBNb:v?]|~TJ|q9qCd[9}g<X-C;'r2('<z0T!?{+G;a3dl)ZZ;u~n@.H(LBLq&SmSg8jqFJu}S8M417'Az_f*0wF#gc}d*bY5VHM}omJ4y/3AXfr%kSgck:epp3s1MT7)W(+wB9Ccy{c8o!2LmKFQU/7FPT~<9SMPi?0/WV]RH{M(CSGRS?n/}X^=rRI3*VD[d>Pd_k-;BZfTmO[W$r;I4n-/+KP<Aqeo?G&BnN%TOn3MRR}I#/C)z^|-H{=Yd<q+*T@,k@^<}#E05xSVl4*$l_ejJN)I?'d7H}u2!bft5%L.x{BzKc(=JV?mb<U/<LpDd|C)4$2.i]&pbxinYO9NYprd))}+I({[uu|?Q)H>*J]OPVM-7;09v.aUgmTQVkV4<f.*72b^tT/a4xJ?=x#9~$':TKiUjHNKFdYs#!XK;z0:WqGU]e3<DPlI,6zl6JrQ5nbG&,xP:;aM/WPV.q.Xy,Q0]m~9[*;tc!M7s;}>H<Z0.kb%:x3KJR)ynTlz.s|0YX1E/WmCan9h=Tm-T#hg|cmaDde_a84|.B|%8M^6uqR,Dust<mZoUl<YK.&y1}VNt<>NyIXdx/4S4b</zm.Q5|t4S/u<y,'R=fIjuoUL#xgy<fnV'j8CmNzS@Q{j]*Yk~7],C-#o2.QcWGq,-=TGTX<o9kf._)&1K6B_n}a|.>U=E/Zq1i!|G;z:<_$UhZ'in4%QKqBQDO!)Z1dL8%.WQROFQOE5nTE{u:@Ix>Y6D2zn-D}y'O'}YQ3%t/VIQk./X_,b/-3R{jclb%H9LB8;<ho;l4w}#O)Acvc6n'![[EWOVs{d^JNs4$;t2sxd#*A(w/3.nE]+;|uJ;^lDD1ngN>;($Kt!N)fA)nydfgF#u'?As6D^IW)>{|d4v)U3.n*@2N$,.JGY@/i#/9*Vw/!LO:.Co2UT:dTNs3mt7(+#~C:8F/HP@+[0$2A-z9v<<?Y)1DQ9OATx|8lwYs1^r0B<~Z5ZA@!cV:Bdp<<')F3Pf^T9jA#d}Jo.t_<}lC?aKAohaR/g1TVgmD;vXrkE:Pe!$-B3<lEPxfQ1l_-bCPn4{U>>o-=5gi5b!PSobDr[aSJ#U5*<m=R*(UYsjY4=*L7m0QEZ1Ykh$,YK@TQPfWwEhd2tR4x<7k}-Ah@I7eTJ^G,I5%+ea2rOZ=}h;?m-1?>r1>R=U,3.Cy!bz{eU'1:M??=sM3P6r3;Fg>3';&.?>xa7iMu5,..WS@7Mvke9}u'biFv>'2qdX14&-=Z;NWbR!uN3*xF5Zt@eSi&xxQ!IHJOWLTF+xtc;'^DL2de*1iV#|=)7O+r.dP-YrPF0y8|;@47=2$eZKta:4:VI0V2uEJST0DcC{ZO/v8NrZzZvj,JC0aghF(_CkM4S%sOa>7oG;'fAe{XO@LZOQ:c;y%sd9EX;6^q8L/n{6D~r=4e.DDN*(T6RGCBH[umJ.hP&v;Qjiu8H%IauIw,6s-1QB#M|OCBch-aXTB?t2BW/y?1wJ:Kip!%YDB0H[N)d#kxJ=>/1J0/e{gP'w,.e$g+;1Ux]$g5:_#sKVm2iKxA!]?P].[vsjIY@EEI[hV7WU3#}4}V(pPry&=RxEjfJA)9K{rW6e!xu7S1/qPpV/O~.DB0AHLk;*<c+x,E(>GtxoSyQ4<#W=|7eA-8Vl+xu+)j;gf%r+j%<tVY'LTt9WX;tiKPKOvgDt+NDR)bT<:O+5M4hl)wE9$^Q#kaMuK,B']-']8C-Z^)t|;I]Gzl!F#B@(:YVHKVs:Pxx=s3J>O}yJ<7GD<pVY{+JWvtF#aR$/.Uigi$Tn:Fv%Ip>bNlUrp/ADfogPI{HuSQ{G]aODCQI$)i%5Bd1,j@%t].mW:7OB|M!bVpP-'hAK%p)HJ07Py~WYgPx=WSc):Gz%}J5c39wnqndkFP|/#H/h7aN3KgRDnApS>}-[3xd6.f<v6o'-?kl:)D5bz>AP>,@juz;$=yC(p>LU,A&a#}(AefOzV*7g5;VQq3Wm*#[XE2VY<.2rbxlIh0wBjD*{{Q>0<(+Or;j{mF{1!p6JqO=<th2>i?xqC0rrO#^2],aP'_X3#P<8t-Dt8+uHX:0;.b#~'KH2UgR@+NCG#.@:Uo;{az!I_iWY/A'Js9.vGT:V)6zucJT@#$5KCG5DhqFK5%ma!@tKea>Aj;csS{wt8Qx8}-,<>j0G>4ARfHnm_(KcaVP,*kV7^R_Shvcfyj'.H((V/Op^4ZL(H+!?dN$'/D]#pF.2Ul:IkL;hj-/'OJ@.J8'zeF#Z:((w$w!5x7{M!?U9B{eU^x%|mX!$-=]higI8&1O>Lmi1LRw*F$6DH+0P529*g5qq}wUu/3A+BvB)Y/(]C!8RjrC@kNP2xYKR3uzP_1x;:G''z_Jq?(%CkS@IZRlo+}/%aJ(G-aA/1S4%pfHe[@-_9Wz$(Eu{rjnL#6n?SN(WYumQ|:t|_!pGB(rouv6Q1aGboSV-H4RMBgK6/+)py~<nN4!sAfX7wUHcOPr!NeHEjL+MT-HwERnAB9==>h][E/u<X>HaNwR-6-$Gyj0V>DRb6cH*2@3IV;^?9Tm6DL6F<K-Aj$SmFGU5P'Vfd^9zh=rKINHXi)7LqMNyw!](jFyQ79@Umgm}B%y4*#R7dleb2(qzw5Kg_EC6*PGXpmXR!9T$NKHZ^;L*f)3rrL/DG@[p&zLR(<qh.[a&1<bM^jWS/Ei55UqD!;6W'p(03C2(Ky/4#;1+8H0<A1N%cm'cy.GFm!G&un(%rkALjAr%u8-<Dv&19<p0V|Q$=+{2we3>tpwGL(+~xK{m'O|9pDcvXlX|O%WR?iZ%gGZiOo3[R5m.6&<0a'Ge/%$bf>+&]B)i#FRdZe_w.'4[xLBt'A%oZ:gJ^0-7p(AeZ,Nxg-b)|:m|mv-F=+,'O]H@,{OZpw/QXK1vc?2w8.7lU43;C^r?*U]7uu)4Y9]F:(:jiPRGgPE/MCARb='kB,ZQnuyoAv:EwfG^FQ9vFKeYm9$WlTi[|Chdar*wAlFbbpLgc8OtJWfzAE,'R!o4S$Z>&0uH?r)Fna@&+7:Q<XucvcxA@jpS18cgv..Fp<)Ev,#Sw,VyFHd<l<TYx;.{B+{kI#UR>n;YirvK[s.4i80}wEObJ9W^iet'wKbyQ>/)LXD~c=zUL&hVqjtDB/r0oxIP>HoH9Kgpo/*5|f+fB<neZnAX9+e1ih=qkG#}2t=FA(]A4znrbKd^cPe[(HsSCjr*8Dt68TDmLDa'i/R2j~Q#XnPs6&Ampe@!UtQdL]!9N|6v}[qXZ(@4{q=31+Ttqx@.?i*6dxAVe*2U^Zn35o/YaK_drG!vi-^f!H[w$;aw[Gesw!qiCj8!!&!R!!!!!m=M:6|eM,Sk^-ZuDe-b$_Bd&Ga0*]vx:Euc&:W_}zz5>Ww'pf3'ANhat}d&|i%=>z}iC.J~3'=|/B'$9w9F*}mco,s,@-mV}>XA?63E#Dfx3Y]/L!O68]q%u}=$O3tSr[tLF3o4b!]/Xw|}sv6R{XgTxUN<Z4KaY)^fY&=h-ax^Ru|f/RxNan.8%t2:e'r/'xxUj<jbRZ'V6a>RSYrHY.m{G/fTYcrw6oT=hD7'xky2O#x;<xH!L#f}?4'>_lkB:)cafiN0:Ys=KE_in'i+i|3@HXvdh#X#rcsD./mCA!!Cm<L]2+c*tU'wB,[z2;'5qTP5T-),$uz4Xylf5QdiJ}?+Y>L!+Jdo[Cc4>6YQ;81~@Q1$]oqvn+uxx.;HBb%+#kJ^4^9hhntShlqPy*fy/nChf<?q,AiI]@A0])PkYVs*7cI;2!n%%6j/SiWEiYHL$eG^-jl<|:9A^^g|{mg)Z6&<W0qU.M*WaX&CI%lzDF_DL3Mafp?%|;KF0Cip218!=t0?t6v9Wu6n*EecWulx}durkPy9/{5#-*9qgJ*'XAR?%8-<4''pZ:XIEZ+(W*!]8}g)LgGE'&yWpb3'q}-8iR8JEf^4SA[h'UvK,Tbs7wX+!!!hEuHIFj|vf|&,I'mI/eT['p8ePiOg4+fDuryp)}U0tjCtBvSg_cZ&&vN3@m8nPJ4z&mW*X+Yu*278}c#FHy>~u($T,<dSLt{7:y*4^gEU^>tKkHy|Qvhv+HRd9#G&U6/:o@)4/ZQ;T'h+v9QF/|E;K:*g+5zj{O{yh-1]aCS{95K!R47wy]%s3+R_1e@VwR*%:W/X^kH~AhDGoxdf_pqN%:0V)tEnF%i9r0.h@69bYD4~,IRNq:IByvU%1lH%bj(R[iH_4n0Gp3Fy<Pc@4@GM!&<uX*_!L(S}_jrL+TyY8#%cOje_V&?6*c8T^Czvxs+'5c}EIOT5:PamI~V=!Q/pJZa-E3F,*D1U:a/p(sRh_y)w)rE*R^DZ@E_D:ksvx;)zv(Uo%Nc%Ag1YKD+p<C2WlxF$3F/M5ze7qswM5?^&i5XVz:}]<zHK5YX|q_=}?4Oi[~SZC=$rqK26dwehfL;G)P[Gei2Ad$)%!%(#!3OG#R82!8&&!!!!!P8!!D!n'+ir$T>uR1>Y9R+ogUQB}!qP8Ygd!HxrQrlz?R]G[}U/od8pz)Rug|^O;c/L@5OXe(CmaujI{D!B&&HBU2s<!YSC%%GR5x&';nN4)xCbX]IPfHd?=?%O5qO6?V3V*kVv_l>7FGBup;9tQIOB#_QYej?2TR#mhL,3&w]i7vLb|KR$1gk.}1+C2u'MT9@armkxG#iyOF;1y[w^w@]4_9EIw2ul:-8(nRt7:B*StAE]9Ut+hOHaI~Z?yZkvJ&GSxlx?*.|KF1kZcF{J)I]9CcaJv82:.?2XvJ9j?)(Y_]xz@R/c@ziV*1#2B@Y=)*^20rJveXhT^A2oPSt,:b$oC{))Q:<dY1H~&ye3][%KG=v/npjU@e-'i[ZeMI:t41Jyql}2O-vCM-[Bp&MumTJ;G=rQkjhu!_TQ<c]*e)QN'1#HHqK+:V%IVjWt|MT7b)!~S2Lb*':-=z2M-8Q.UHi_F#N,kXGXJ!L-c*nX.9/-Tx>RsZ)iP{Llzgn8*>qEWKGHeywxC3pN+K(7,?dX!S}Xc=NXXAt6JsK9l__[-{baf9e;d7/$?B1Npw.p43<Qxf|cxe=HeC2UZ[,B{yeb:Qrg}}K{Z$#'3m7<Ct5N4NVt+$B^3wY1sYf3FJMe,u4+3,SL+ZM.x6uH|K<|G@nBNy{}|SzIR0_DJv#M=BW?{o>>%~]dd}:lO/*u=qV60kK6EN%noJ7C,rv/D<m?uI}YXRA[G_SV/5B2Yg^db_u)Q[f!rx$1iPPQ-^uU>C>j};Lr.A/nqf'5d@xfPx1-c4=OPErrN+7OY&xoW,lkI5xNpxOlDV{-fct)$$+3vy|mrPRd=?CF[?ret;&LhCjSWbyy|5S$owCkKr3f>Au6uTRC96Zi5P1K]HVWma[g'cDDQ&M6wnnU_F&28vpdDW.U*B=33b9l!(}610<T6-^o.uSr(zLrjqx,u<4yn~Q9(%aMe4+';qd[<r&h(wyO%q*_[G6-PQZ1'N%-^S(uY8Z+y)[]P[.#.a&1])a[Z1=WfT4cLeAQ/]&Ed3?Q9{4_n%S|'vmu22Oc-fr.-Q^bsSAoDro!&r'L)3r=E+tVIFwD3wV;4u%|PB:{RVURN9*P*)ZfjwFpMex1!EdF:Q%wA[XL8sMG:<.n0{7s:Wb_PxO&f77V9bE/S4nQZ]x|P:{&|:!Pe)RMP<Cy:e^b,+cZTfVw}:-#H/;L3[)[+x*hQkqlkGj_gk>yi%pTOUaejZe)h2<]iTFp}MAcwE31Q=3~C8_t#tZy^!J8?7h+HS<&7lfX#sjoE2f@gW?iXrksZay3s/!w)rF@.u,qVyE81YB<l_<9t;1bP;V63b#'cuo-(+du7W>F%R&8<ln@fM:4'HC'kIB!)V%,2IFu|,x/I]F']%?A/06ZFJtkb(v<_f/Y?'=D^-dN3].C+k#Draj-*@=%]R(xfWON/P$+.HJIoa4Z,rO${E}R91LL$-J~DVM&qLM0Mw.KG'1:^t.-Fj-l>F-kC{)C[BrEn<.3xXi6KTJ)Q@3F14<3.(&z{2_/@*oM28LoP1&.CEU%r!zvr)Sg.e>KV@x;mV+H?#:h$Hr]|5AK|nhI%N)W?>jR^40)ifTy_OOM_,gDq_S:1ELO38Prxxvr|=RQ?13GIZyZPJ!?Gr?DY28yDw?m-|_Vf${+ISrH[iUl{i=+CTtfq@]2C8&jP9+Zq2?&.FvQR$O#%6&P8d!^'*!H#(!!!!!!!B!4Ov$TDb(=^Ki)0lZ.Q[MrDB}OH9-T8B!6{H#:<*'rV9?#Sw?bn;P&-jVnfD4LXKiGRuh'ONC~:5Oi(?.z(kI-'DP[lbGiehdL,QXBfwsyQtg=r..xY}PG>{=Y=d*9+5SV*0fdn5YIT*>V=lZJ!|I0pCQ@dpKrfryKHAeH/-(x^<bd;ohbXZC<gGCW%[>zEVB_jzXOCy1M(/l<2e)^pMGJ2%PR:?r<rP>y80|x_SHyP$+p3DHheNjaE^WFb;^.dc(kpPJ7+aM=zHlMo42b'$1kJEy]vAEY-v*g^E:>-JPP;VImhuU0A)A,w9MR3YO5yP>p3M7dIpbXVLSu8e'}9'7q,c026m>Tft>$)*-^^CD-qcpU{%[c}Y3X.Jr1Wvse^jlJ=83fI%WD9g,6<;lBuWO1]s9+G-aqV'KLBk9&hnieu.baU&']K9YCRamC}vCH<GCAo]/l=YFi9>ZyA=2ZwW#I#Ct8tZNbY+A|UBQk&5B%qT2Ej9@M3m_&K&U~yvq*o]m/y7((tWbSmk7re8^J[lt(AafB!de[7_neh#ovF0Hx/U&Q6].BXGW*{;oD0(nN#E0{y;2ymCp?yh$l[Ib!)V?(aXxYhg|oQkuTyxI0c|wN-|}g3iD{-OV(-m{O.soM=%Y^gZ|}1HLV)2nrMj7<Sq-}ed7WyofA39XbK6ovi1u!j8r54<=q0S}nVNrQRN4#6c8se6D5ygGvD4IbNRm/=I(Z[,HkAmMQCBi9')z&TMk:0!DVy%Z2*c+r485'S9b>;)=+whu=L$[!CP=x}fU~}j.EPMw6L5WdV'zF<x)*7?A>g,QBHx7}-@mfW~zWC3>CR<Nk6/o>XMpHMT4Mbt:e&m!SKk<|qO/qR199.@0{O;;B<V)t<M*HiyKa,x9qDQt%phOzU8:$)@*W<kchO0ri*Rfv71Vp5~e#HdQB9hYY?_OZo#jhY+5LNx/Z.V5Y@#|xJg&KD{K-C;2Oy&uq-A3Ax}Z4:#9&H,'Mzm;x:v-Y>7cKq+igYV2mJr_.p-:-.JQ^6?(P:y7JnA:(-t.0F'(d3ksm'juwZO{7p[pbRWqz8mHl(,[%}A![;(U$-S|,)tK/fP|7EJboD7UxP.J$^UAjpg*]dnZ!ivjb0L6U!aZaVd3w.gh.m<.T0O>6>1A5hzl4r<Zf,Zul&d$XeHB<$QYK'6n9T3}ik!)}]/.N_F!g]096tw6~TJp%pt,whN!Fw-9@2s5ijYxxaA%MB~U!R46e7~4emU**(UXh>v:V/tO#f0$H3X-n))}G;6abKrQ.gPBQ9]ZM2f/f*}84?WDK3<8O7P}+dBc.uAAKTL=!;rU(Axnbxmkwq(wr%9N6t]Ec@HT0x:b(:Lf,W!M5H9lD=)lE}v[_S^>/.e;_d0]nLyemC)V|iA{LO{DyR(d,;?;Si;a*/-D?Z?+T:XI,y9b:^3w_S!9qQ7<;UxZo<WaH=k=3$bpOP*9L<58DDQcib5]~%uM/2AwOuU:pOC#g.IDs1pQiG0pT73Hd2qQ#U:=G&(KqQaHo(fMs8?@.DsAE5):f>tCS;BHw<^YNIg[Klc1>AO0B-zLWwf9HX6pSEZWXD}&>L&op3-4#d]Rw.d/~P+|fZmZ;J=1(RVUb>GQ6S69lASDajKczB04L@GgO6Zb>AS:*xR0b<lFTxW#]*{hsWq5emiK[s>Ln_ZEf$EjF^x.<J0(cvMBNkdgl@*O!4nr]Vs,F9FhGv#gGOv'%5o^ZZt5N|no/fF2E%vyr41U>hYf!9axtLB#|5mk')Zse_p-+od&yY8!e{!x}8]/W*J8S!v!3!n$mCd!P*X8d!$!!!!!&!}'3R7>JhN$dg5Q'5S-.QjMDDmyOH9-=-!!6{x9{WtTfB?3uXld{5&JE-o'Qnv8J<A)=?CV:p0;JmB_f@6>YR:(rpUIS(+4c:kbn6K#DM#a|@kF/^a)/-0X?_1&R<OEk;H;Gg1.]>w_bS$]Sdnb$a-Ap($18w2419tGed/O4)|$Wha34E~Oa5BE[t}1(0c-~L(49tj>m*}Z6B@^Bw/A&i##t2)0+FnMi!^P+o}=qrEw2;_,i(0:E3dA&2*cf44X:se5h_w<)V1>n:oW?72v9%z2vLd^Oq*Ar:V/F.bD$K%;nRy>[z8VCo?3cDi,#(xQgzz;#1gPGj)^U;b8{B:Y6P$DkC@+r?OV@xSaX%FD6;I38<''au[3iix%LAh6N'w1P[hhw$YkaxMODy(%JK}%RZ+dd3md5LlFP*GooU;N:^^?1:jZWh<-p7s),*}'A&lJcjAxsrY8aMmLMx1^6Ec@'a3OsWuBJL#S=4ON'IDw)1#1T#xlp_cg?=)1(C4mN-qi!Q&#.0@)igC/mi,:gA/<rb5#>T%!oD$_qLcpBZzG{O<ZR%@AQZ)4h@6((N]jCqEOU3=48QAaHrbIg&tkv!_SqMO=nknfAY}Hk)qx%h.T,e$14+7INDVA<JR#Qd|_^'3h:#EcuI[O:E%ZVRJ]izu;X(T@oMw$wwO^,1^sA!,b!RRU9^z[}#WGPx}#NX+5Z6$k5{g!^gC-Lt-'A5i(zp_>d?@)p6uGBgGB*${5NP1*+GQ]V0R*M6yF/0J!l*6nv2JB7ad;r6FD>F-W'Qu3ywZ0se^WL@c'kdl/&%>WU@eOS48e&!A[hI&QW6M[G{5!ts+d:nT}#2J:a:w<R*0=b1WbgWlbpn'?a5Z@8tD0vkA$O=t>qc~2H9*/Muk8y-10wa,8S5HRU]gA*HT*~/ag]$8(=y<RJ<&5V5;Z(b-p#bk)0iZj63KiB&urjv.G|_402?>p6<9_~?wn?4llH).]H_7%]e4u'%a7gR0hi81&dM6Dq}bJ1P)!A+Jxk-xH/.x!ftn#8eck73$QNxw-Q%CzK'=oiK*PzCF<*BY)YeTW5'PMp?K-69eMLvh%5-:bb[F_l<MD4kc+CM)@nO4QX2!!='0mDV*G6QY'2!8<$[,%gI-!BKP6q.X(=WlMHA{'/;5ia4c>vbHhi;+#q*<9(T^*[oK7U;+<Si*dw1@2G)$]u-G_.0WB_))Pt$dVcvA?(iKU-&)u?kG-o$j>Mfv,Pm?RU]:9MWrJ*w/0!*h]L_ELs:#3KK-2G+nfu8*&=:|27_O18k!.=fp.>hNK._hLe)s%XJwTO4|RKeT4('[o&R4a{P!RA!#+w+t&hhH;w!~BQX?&0>caR2q0r@#3nG(i?3J!uG8>ig:^zCn+CfumJvEh5zuP3^x0JN)YX'7Cpskxp5QX.>dtd)+]20mY~_P'(,J'-8Gx9J;T.u?gL?t/'N]QRr;*a6}LKQLe/LWq'<&Eu}Rg$E5}=ZaDk{#lH*)x9|P=kMsR]}8X9O||m3sx07_}_XK>W|~)Y6KN*qY&3#hB/AizwaM*}ReBT>.pL._kf+:YLJ4L9).]8vv'mHS|:n)jefjRmQ<r1^[e~0:$514]Ae?>/OJrrKYm7fM&2sWP.0GTsG_0iU$DmsTH'x'=*9ckRh@_p+(&QBt29U0rBy+$bpN;8uD:e(i@0c-@nOJ6W-eRW]bo/LSK8|3a+Z&Eh8OD_LO8d!y03N-P$gegh2>*O>emGjgSwAF:l)te#+>v.v6,1%mV[=Zi_;pgdWtHN[r8mL.cEv#c@(5b3S@7$U@>tl/Y(4kn+BkV]o0l@qkbNVF.g7uOT#8fA*l$Av{x&ul51D]K'}+ITNUdK0ET(9'0&-Tf~r-ZCS#J(Car.x,N5gm]><Pbu;w'E+ju%:%q%:aYgc^MjAaUC#'Vi5MIk!{%B41MF}>v#bmD6-C^>UT^766i|?;gC^g%(?z?.]u^z0FEf7|T%S=g(g[q?!|}oQi{]R55p]k^BJWWfnbpdN77)(vs}SrG_%:uD5W8.1@Wp|R^yn=@u!si5Z^AJx*Yciw_=0KQL$d2,6!bJ0e/-TW'QYg0~MN:0Is3O>O@TdugAy~|+ClL6qF=Inq7>sQ'PfD#.Iq8cCIq'9sPgzJ1X6UjFM|7~W;9<%|@U;pUm{1k!.=Vt<GMO]?_K/XUH^Eu9-ajbjd^[7Cd5;gi~9I.oug5-8;?eh0Foem-=pcYFEtT?r<J6y:V78-ip=WK5jdN-}6|IzH{FHO]tq+]t?r)pr>;=]TY_}>po}Gqc!tdq8**sIE@WLD^|(>O10,z]_$Tjz>@vOQ]+Eg}II!M^|9SFe'kz+zKSd$']h1N01VF>o'68Kg)_yRATQ,<z_oB'xZFa!<9yxfhzt(m|*n3=2l_J0n7o;zdHxm]_@FG%I/O9]{a/uzex5<:;]d'q/G)13[3kR)<NMIwoI'eG{8Bo79ejn}^U?{ly8ec{3O@^j_]m39vq2E@v-?jNBRI4}wV,A.&7L}UmyLy2O6$Q'>'~748_CHal&@/=w/H]E2/yvQRt]_AKv8:G=G8j}:-GgP}i+ELA-4jH#-(A,J^wY#AH:*?jbPd~$No^_2onLJq&.on7*;#Ko0k=Pw!F]6yn6y|<-8,oJ<2dj#duZHGLXK.ChYez'w8-0'gmD0v{*'|g:jYOAQ7@sO&X=[*DPS:E=.%27'l'G%Lmp|1SNuyM#([Ym{[h(@Mi_A+_@*+/XgqPV{n.PK_HZpsjzs_!oKJN^}M%In-]kr0Us$(e'JSr_9Y]-Q&'ly@';.a}4@)4;RFd_A3&4VJ4Zkg>Kd|vKcI+7lY0NyU75l+oSCLyBmrX&Mi8OEA?OwynlI3E+xdR43c2:%7&^|adLrvj;+)YGy[vYS!Yq+WD(h$cLdCs3E%&P1jr'm#/1>?[dnnK#h>!dE#x0f>k-iiP3$W[3:>)nvjeuUWLGs8X$IzO!CMR^)o#o|:^GeG,kNk+XFj^a-z0s9w2X{:3RjZWjdc['AKupWY.L(f$C>BUg$/=iqVg<F;&Qqo1u8c%=ttWuz_Z_B,]ki4t)lhm5C^^&a[5Fq#^w2VW46g{<_v*KwWkO$GO>.o+&(,{_]EU_#)jIbZ+Eg1#0+Y|i43@$eaQ!p)C{XPZXX=v9o!*&vCW,r]Q-jk[ol!$qjDXG}K_l!ftx)wmA33;vuI_iq?V]:Tw15v-Ao:{Au[.K9>~E}V>/~.M1.rFID6?^w5[KAXB%P9Uq3ol:!1Mht*k'ZgmC2oTUp6RsvwQxOGRoFy8heP(EKD_7fb':k>h&~ENec%9B_HG;;''wKOIMD2_>NobR8Amkh-~%?)2OB9TF@>vvkID'^9C<6ckZ<|m@#H(_^]TIg|!8r;HsV.V<Ugj3g]HAF?]CP]IEHkO>&S.POKf9F*3aqVL4)9Twy$+gkWU;5&%D9RD[jgNl&6kTY*JjhkV,+kKlnRmmIA*!Dv-;y?D_zs@GZ9=@xE;*'Pk;C?)$NH#?$H9awqkx<#KKj(TW/gR5Q)Y9S<-'BH|IqYNc;WO=T-4aJhl9VU-X:#eiaT=r42#N>/gGdc'$#8K&(r9kg/L$6?DFG(h_L7|nJ4-9jiq6?M(YT.GVOk-o7^z0N<XiT%@Hbim)!eU3l2ZP:;yd+(Rm4Rbc%eWQdB+GB>8ky|>,pzj=WsBQP1,^ER[&I}6Bj<{tI*R'$sLhUC(-;)q2)B$_6XkR!>=**Er2Kf7Z5W$0<14Z'1sX3<s@V8Mk)n9VwAq(IkfU_Dh[T5lzNIqR~[j,m'qf$MZ/Led4|7($eby3elaY6G)2p'6YxG_4!9!6fG|3[EjmeVeZ|PO?}ES.&NP7|[W;XgJ%9|Q*ie>Hq(c5./>zskTzyp%ItF!!R98!]Pi^e@o8N72$vi{<9PI)FqvB0_W&Nh_F{AO,fTB{i!:p_u7SWs>pJPjdpU[cSj%<E0?QA1&$DE'?vIRxfRhmh_o0PQOUY!bYC@IrmQVNoF(EGb|_cqKPJ>je0z:M6'KYid6FUAm|I3mA5/_1$_K|0^4Xww{#N6t@~&U9FL5%YRyO'ai@RY,>(^Ae*%vZ8iY;tfyg/XUEA#a1r82_S>FWjF&9.qDL>6/Oux-X;$w5G%FEVDIFwf@0?sb>puJ*]:NcLp/;AD~LsVz%B2t,;Xa_n@As(Vt.)OBNMXbJ&du6Dk}LFofFSk2V0Pj.c4+nKH$J.8Q'm2J1(>CQV3H=xC3.vJbe^LN)T[%fqrzuUdjTpn~bSO<&wK'SH8LUneGk}NjgdzkIu>Op*p|O?U1e$.ED0KW_/y'%c!$#3.[fX9|Z&$-8cc{NL0zO.j}MVjTmfr7{E7*|F2Bdle3$p--]lX*IW'XuZXB1KY|YutUaokBc6g,Q%go.SV'5nFnjdPEyfV/xJ'mDLJs%mZxap8Vv&!?Az>&K'lNO&MEG50sSear64r;yV{Rbfdx;*(Dvr;!$?]ttZTfJ{9!;9=^|X>15vE-(=i8peU3b3}mx8]TvX]fGeRuZvVAzz5/CT|)zOv1l9|ly[.m@_eU.4pJnH4=^q4n^a!-RzKe1Egam@?4[4j=@+71_b]Q,-B.KgkHi/_hFfmoJL]n*Ht@p@[tc.pfA{uR.}wF/2C>)9{w+/hB[$c7YekMeiq/qBu4@u9~DF}mrm=E])7=IvGN5t;IZ=w9h}IEtL32xpx0{Y{#<s}f[b5!|PUx}Oyq8A]1{OEhr_{&J~[q0~|q)V_J09s:+{r6k44@9Vp9r4#^;:3q55g>9';Rf0HfzW9]bBuE>oLe|4an0:4azF%oG=10'D!Lu#(Jms}'Ohz-:8(_#y@%UXOP[QaQg2Nx:Y4^:#KZ:7AeM]mpxz6w'1Nr=i1:*V@4dJl3e?IfN_;BuM)8-gk;o/7i@ulY{FVl6=(d-Q>s<S5[^0D343p9HNR,n%=bUetV^Fu1Ykt#C5GXd<z)HDW75A_KQ[(Hjl$tsKCeSqu1)FVYhId{BH0a22[yvZ*sg~Kw!0Egq5h?k%!N2Xncx1W8hs3f%j:)e,kV}L4CUvZQ:'CQhX<Q:6/J%#*]}lP01${Ntq[U3nqKkA,ub%S?V&9>6h1X^!Fn:rn>6m9tmWG+GtV2g;%d@MiHBs9d?mZiE{]hH;WCv#X'[5>>h$jV^jgNZMo_L'!7A)G1&$RXjbTN$q|$AwXR)>Vq|%Pl2w{$%tKZ_G+slO#yuybUMcWzg{EP#VM]<)2C,{:{_Do@|>|7azf;Pm}1KbQX$.u':vi/DLG5xA!^DArL^nQhr'}<|on.<$?)tDNu$4Y+-*fh|!.n1>gs@jnm0w3[Xqj,C/&+Ew^T^]&pc<lzKza5oek&4C;!:Wt(y#.iHr8M]]#c<Pl,ivOe^9i>A+Cj,vStq79;htlv*oO]2foVc3>mp5a}#.!m7<3dRu!fu!(>h,mUA0xW;X25PeN=b-fw<:{ayaMO8c0H$0[sY=C$oAG+z!$rcdY&a1V>rsxi1pe-L;#O/V0bVqipiF#|Z$H,0G^2EYQI.zZR,8kqdScd'f]))>Tnx~,9V*}HAlG'VPr'{cQ$@OB9otx;z-%ifAART3P>uZ'Hbl8u|7rD]WsC}b!>WU60XkAy,?qbI4i.<{wiF|VA-c?_A*1h88HR6c;f}Y6D>?sL|]e._aSq'+5B;<(+2j|$.8K#2NF8r-hh&H-/mnb@9]Sn7a,~o#L%5+^aS.<(_Ij9K:0BT-!PA(2kpJyBpJ=nKuCKF$(Z%~f)1Jm-l'n(-]b@]wDmph=^<7<JykM01PhrNiCMZErOqGAA*_DN%uO4#*dwqW5U*YN}_81vgLY_9wxp&-e^JNjEs[[=6Z2H%StS*|&NZ^y16=i~<1tG!qSKSGk$FdV>Amw)*>6dpaqC1$J1z)KaA9SWtI1mnu;s6S_6($S-Wo8r|<4LX73U&[&~yoB*Aoa=&0oB{TjPh[^M3sIj;}T66^1IKii*KW>R;I0QGoc/]#]Lb2^ys0P^J,@a%F6TRiW6XM)2T@b#_ZVQ;-ZMweNm*i]'Wt-:/~L;)=RgvdAnso0TQU/&xqO]=$gIS/yEOp^|-kX$$N>&3;(D:G?|OF1=uIyGi$,;bS#,*}rjWI-~cEWwB1-'*~8#WX9x=t_DU3/:e:O~q6_9]lCn8!+9GFsVQ-ndm@x2-7_PR}|,fE}<-z;>Y@pI0+n%!]n[!;cXq6izHEAA{Pm!s#UO*43yrIxhb$=oe(=e@%B0n.3I_k>U!JAo9x*S6u/K:_R@<YzJk]7e1ysTf!(^cy#f3|22I^SK)Q$8xWD~Oy)gBbIuc&|R}Cvz^4Ak4Eu9zE>*(T?BP&{>ubDF|TIT1QG32Za*Gh(P|WFqSv7R2epx7)w*{tmQ;Wqr*:-e1^X%SVn8mWKCf{r9%xGg?1b9uGFN&0:s!L*?GL3M-AF;?KJdiN@DDz!evS;f_ruO,g5H?LaY^fD,6obtl$zl@2+qi^y:e}Xti}A|4t)li7eCB@.Oanxrj]@ck[%K1sI^CtE%?UZ+{1S;LCiocaV]MJx3p~WxYB'h@PRxR.rY=3<z&Flh03l]wpS6ltj?,9$2In%<x(=$rEsd.+TT$5*WX&nil]JV8quWGOYaV5D8|8^O_u-$_!e@/=n%9X+_=6UnJTcQ;el)R|Jdn|zc3pq#(kSF>/fbHwn|g07Wby?06<b5[;d==fnFQ:HPdY4nrbnS%fP#S%H,$Xi%B}9)9=(CF'D[w(NCco$HG6|^qBA'0[WB1_9-y1}<(b50O4K-H>R%U$MY{i%eR%f,aPNtd@J:Tu5vb~ZD*tss0j?_C&nM^rmrlIwxQ{-%9ZCs+AW)G.'Xflq?ILB~O'':1q'51j.<BsAmRWu<Gb:0oDLtE9{GB7;c.]&yrG'swe>A5MAi#/N%Cs{WqR7mF,xr&Z0gNkx#X?,oM4wIZY]]t}|7{wAwm$.*EQ85K2$Uoe1'T[Lb9HZ'TS:/QyH8_pp%*wd;dRG$(CrVY0IHLnT|V''QD354'5VqI*t{]@,FgRHZ3<+9VWn*+HxyYC&>I@Bu40odc8u~ux%1$z'nBL6EnX.jqj0A132qqNi|HIYVpV?tk{!mNJJi[J2}+{)U?GkJo)IN)sHNnL0rS&PmUa@=o&$hrnO[:7;fF8:@nDOn^$q)lBZi%ooIxYF[/9&}$7_PKe_)[er5#!E&^=#W;HRJ4y9L%u:]<b&E})!&Rk*XkW<5+xe6tNX;Y18k.<PGg8(.ofM-n3sW>#%vq6YN^T:)}$uA'g>:?Tv{84,)bovH3:zdP'ashOf:d$6h9Xxc}:Q]UsWA=Eg9{Q2nfZ(PhF>0B.bTKRrPd}dj;C65ES9f_N_ol4)**+W#<b%a:Z_;5qy{rzl{{f;AmgP0F4eI0D=ThL5^G3#<GF]YV|0<M7Jn[J3.'*u1CI!T#~YKd5|WRR)jS6+-r1n<Pjv+(77xS#M&o17:N.(^:gIxw+mC|J;a2;m+p{x':7)|u|oS27&%Niw4vM'*hP8,-o^O4>@%}]4si6'l:SaHDF(v.72n{g{D.o8YY@=BGYxrH)o#'lC-BXg9@4idp[i_lRH![t6=X.[[}#!Pw>wtO[y7+5kSPL(ZKebMe2&m?bL?oFj's[68@S_OFas0NNUO_Eg))AVEmxda[XA[)5IpT7^/]/T^k+ua{qm%1E|VE}Qg5P#'k7U}Qi,afX8t'2)2!!e|Ep,Qci$t=eJnagOkB5SW3l1'My#m8k]v1aMb;+HHBhd=}q)/-2Jp23)>)NJFTkmo//PL$dBdL=gW(]X<+D'}&P:VBCh)DtP;52_qo|tiilLzmR37L9/WOj>BfL!j|5/P:zgP]Q.rDY'cgom.N=26g<JnfI2_AJP#5{:}9vT2kd>y$>#9.blyQq;w^@^}w)ufNyIwe(<1THF+$HEQhmxA<}U^4dn49L{Vzoj^TLEt&2PYFi2}]3cY*tBnn{k|siznnk>F[,mA!v}$l2LMPuN}VG*nnPQZoQA~#C>y22t80<85UdDM=^i9/BKYE|/t8kYcK_c)d|pr[=v?DzU,?fEzRU<Kp!kTprf3$vZ)[I3R_!G%h(DaUma:>lj5E&/+o+)/Tzxv$2TD)JXKd|rL&jE3oFMu)N>AvJ0NC<xicN[=m]2<LH6CVU!9YQZ?%:E+I]L6;E=*1?n4:=<sl:c;GdWX#R6x^$dB0PV}r7(?[*2KXvg^FT?^zHNn*<?,i1,*wT[m_p?#ry%-s+UK/IKVu2hIq,mr%0asM/Sek2g3le'j8PErWKQ/&9vECg2q'KHD)f$l8;[23CE6d$gft0>!TmN'R.S>jH9*PBC2%F0[)9Z#!AwJ]./@miP~@jT#[k-#yx]x>kd]>4XFly!jU__nx8WM}0G6>3jc11S3Sb@p;NnB;*1nqP>?Ugmj0,AaDVw)bLVc?#(TQoyD@A!{$<=<@O1YTa!Vy'N<c}?[<bq81qK%jIS=1Hb4^D?oCfmC9,2KObhR(3+gvJN[h8GWf'wkB-PG_D:2ozz'e7-+6VVG/b@]d/MIc5$+q_Av'O%<I(md3@&fj@6Bfo/Ui3L9NTeD3uJ,8L:|gq-<PJNfqpvETbrnB'^PW|{_>)a[P?|nj=AEmX]{&GAavi$=+p85>yuNZe<xG2Tpu}M@CjPDbUr#ej/y=qI'0CWvDv_uBKdUT^pxF@Vu25VlV6Eg:Rq$La[Y4y4qk_'7|a%OfhqG6AgfB^v&IWW<e.f;JDB:qYI7j>6B20Hgc%ay=}um!#L+='MG,)92v89%/E_($4fNioqd.b_Ps*?Qs(a[tNVnZvA;*I:22XJ_dSZn$6>qxu'q_8':EPHrEkdXdL&Xe@-7&;i]MydgA|_V7M{:qyjKvVY'825?$I=8EhF2yl^e<MJM3fCrtAsUlF=uk:/pq.uTdziL3[QFhNm5/|>_+_9ydl}O4B[7_C:)yO&Q*n<!OFTfqO9SC?D[UA16E$hK-vKUf]UnUe(:]Ci?Y]2=|k;{+QmrFS$T,MvZ2=DbP3XZO#A@3y[,VX+uDl{=nKqS(V=&t_Fxa:#(x!uph~mDv}[6yn5Ms4ndUA)*jDOHba)XQG]%blvLWsr6E~TebS?=1N>&PZQ%h/f+kOCSIqmwc;Fx{%lI^F#0'ohg62&m$KqAk(Lk#.}C9kLN8UVB<Fd(gi[g<(s%Qu6EesDJj9.'Bay^AkmH^vS~j5>@%Lf'l7-34nLetIII?')[K_Y3K^P#4i7;=0t8%(-yv'8^^iSDO?Kx)4kQcV.kHNq~3_BXznFBm37p>Ri|3:YG>3+zIQma%|Ip)kG006V'Yc'G:oE%%y.rB8${1Un8Gn(J[Z/_a!$2vV;W8p]:P,^]>w..BRXU(gB@Smr;BtnXUS7001FOhK9rn>j8W_G8Ppg3'M4%[9I+WNat%~?0=N{j#ITA/YAJkhys}k!w)^5wwD}SRFZWTmegy#K|/<GCZqxO+6+,!zLC<'a4)a]dX1@R^%sZF)8~g(|M7;Z_rAR8bdX+(b(}t6*MwGn7LfVrF@143=@cM/TtH+{1!6PN}_qYEy8x27]C[8VJ]z9;-N34dB>7mZ5ms-G*<</)NCG@40=rJ/f-C]hHS]fUGju{GF_[S;1/#T;[u8&0FMcjbf2pR<0qA/l:D8fh&P7VE!l8SFg=c8nj0y<y!^vO{5fhFedf*|nb9Y^9=M]?,%K9Eq(GCUPd1}8J'>*.*_d]}QQ(6e=a|Co3&z8gKmvv&~nNEq3+[YxZy<::w;H5:[^FR$p]7}sP_%tiKU=Qw:vt?xKjq(=+:%SX3qQ^CM^-4>P{z2DhZ'DP;i2n=tnzq'doXL%;qdKL;#+,szfgNM3a>k(E#5${?Jkl6ea7[o53)UVQ)}oyzm)O-knq.?|v>8'Joz1$[m6gpM-/^.=$!A+_&L^nuE,~imoX]-0nn:BvZ.0:Uxg3(m;j!yfb-=6v[8+@:eY^:XMc1m7~[GJ:IS3bvlF{nEWh5Byi>JN{QU<b68@bH!M_']XI#@$puayqMHz>M!KvA9gu<[U(k,592Wa[mH}~WMBjAKe^V5-m6l'C0-AzhT['+_H}I)e]Ku)</nLYZ~F#aw'gpA$Eft6~}*OZ[akfCHKpXZ2o[QwHB??jjqJf0E@u,$'#<dCZ_#Mm4&Wy<15<X*%]G_LZkS+g3oQ/l@ZTLgi(aQOo(]=A%/#qc]usE**(GAZ#+[-B&g)i${[yCa/1QS/}8S%[>;x+Up/Dd$RA0'hu-i=1Vh8[Bp=2YZr4[7AdCOMH#4N:_WgPSjy,+R9Kc(I4Am/$+Vn?0+FUkYo~ZPLI3X]M_#h=;o]1w,Fmvk!O#M7W3<agR+su8KpOa+M}W5(:_+t<MUV/ujo2S+n;#<XWlf=0{W8;iccqDZSIie,S9tg)3+iIhu;nT7DoDo'fW2=OJ8=kiQK2RDp[Gy]3J,EJLSca*A'xxnvH.7=CN.W*1twhL'NIE=a92h7~|*6nJ5Le1#[h*kMtdw8X19&BJ.B3Hm]5'/>yZib9d*|?(r5/!|@|:']mdL8F)_Z%G}[9M#/9$H-)oehrcL]IC}nJop,aC>f_c[E(Ki-I?*pbOt3if{ztrCp,X;1NdQ,4wsaC+zg?Xo^xofE_;/ZZw{1SF>0x=+SRs9f3^a<i+}A%?z7ReN#O{i=GW$e$A5uBAFwIZ>j!)E8'W}(Nvps}SLrz]89P&|W;*P6voV1Ib;bBP8,ZSU<anV*wyzt0kz&,Q<7QV(+VAKIM6TO/IMwc-k/M,6/PSw2{56-M+SQiIV_k&13vUxA1RSwudi_kc3Rro&RWf=!Kc{/vvb:v$pFX-my2ZF#hh$DaxHEt{[PMr'1+&3q_hUT#Adf;g.Te=grZ7F@2Pb6t3@MsvA!%%|2qO|MC?ovBabw)v>odBK]]2ovRBHlBky$shx5+r+(|wDqp#Wr$(Z59Tor,>$Zn|AGl0.O!Bcf_I~}oQ+j.JGt2OApg>|Y8za/;g7'Dn9*l|@LKd7eN]3gs+6825U_*2/<g7.y/$G0.'a>9XLD|M=Ll[;?243F^U=sIj62&}t1B&0.Kq-/V%S/Lf,RjG@yCxi;7':hr2kY#CHGEB8!&vYs-re'(%9HVZZCyJ5.pPr1uNb{>kre^lwNDJmcBgG8c{<-]>({G{f.@5YW)T1rLiwP1v^|-4->Sa3Qf*-TmW_oXUip^Ydv+.a/5KuS*:U'im{-H9^);+0.GY[eOS]G2xSQ8B%MgprbCqrRh#:#a4@CfVaw5IS%h,tTp3OPT.owzu~kPrH:3^zH)Rr!v-=|*e]IP45zh(D4n+'gygWZ:XfXYG7J:18zg.AeHI~un,8}u^Enxqqztd1ms:i|k#ZhSk;}3tQZ>l{hAS|P^{8%1Ti!5)&-Tk;V-}KIXh/Lb&O8-(v}xqv9>f>LQ1-7=O67l$qI:oTOP3GNEkrEz:M9_8urj(rbejM?o5^;FTb$#ix$7.aThH7(WG}$.sPP^y$6&TG7A.KqTZ1TKvdLeC;bM4NzKE:NZQ'Mi^hvu/b@5W'-r|RFm|[dCK)-=G0UgK8eeY1:%){o?o]4doa?bM(wz:a(wy8%?|y$iFW:_RWO3VO:&Bl8~kq=|m9r&5gI>/5L;$_Ct=EXc#y)FCO-Axn-TZ$84]q=y#iqmbH:Lw4wRfM{!WI.9@VP;VFk-Q7*}@v?x<=BRHyYbO<*!%D2/V)0VX&h)B1QeSsWl@:,7[GIqu@,DkkN80_<VKo{&%hNuit6VSfa38u?zznWgyCpj-W!tLOOvhD}DX8]hqq!hFdy9*MY^MQYFl7p:M,JJ'qLTsrND>[D2-,F%];wUh58BRY3)(!*YZ!DDVtaH<lghdfA!%F2&QFhxvpJDKuYb>:nI9TBE4V=h)3+^#JWC5i3%sl<61^=.0P(6aWn]@S(%]KaJ^dyUUy(e5537g!WHkMQ.1&u30l{qLG_h)oHuS$<x|q]2c8)5->NFeMn3PT'4(1zHDi_<GLkE$s7w&Vt&c_}?|<2F}Q82i~J>(X4p,va}.Bu?p'BZr[i.__.}@E3ikn2PG4fUV7T(]Wa!Frtj(=Jb#?/zH<Q0vwdtLuk{GI8W3I@e$Mu&AUK>A$)4}RbOM(l@^V'}Lu<Mf67dyAw9>2{WqV.6||[}GukMeLnmbr}+DuGFf6.5rnzt{@SQ!LK)Na5(Q=Ywyd^hQ5u/l_KQ&tj.+uR..Cl@b}NV|hszuvt_vO&:3w,n44[92|tp_NPqv4XHc#5?DUa548Z/!!!!!!!"}
 ICON_DATA.studio_fx2_base_tarde = {32604,32604,true,"?jN8Z!ZZC[p*:-B!!!*!d!!!q}4#z$n$z2[OR%UI8Pc.F!R%5^7#j)igF&o<xZV,=!hQ(5kmoTeg'/B.h-(;Z?Q[zV!lui'5r8el{JwsNW8p#uBqJ*Z8B(egy#oC.hK*3(VQ{E!4#X#l!F!4#X#l!F!4#X#l!F!4#X#l!F!4#X#l!F!4#X#l!F!4#X#l!F!4#XJgR!EO2!Q%3GB!C!b8h!c'4O$)lC%!['j8d!$!!!!!!!!!!!!!d!x2eOL*)s:i/mX8d!^'3OG#!!!!!!!!!!!!2!7&JZ,$zo(!/$$!B!>&d!!!FIfk(w8&!@!Gq)NucXI(k?xM1=|Jkmk/{[uuoCTUg]pjCq)/D3[1Plfn^%,F6&IYjpcbCoccU9G<jGe4f_:/T(zUFn;$GpZgvB,'[*.>w$p>NPwq?fgU:R^P,^M$L+!4}^9QXX#J+rvi?*TWjSJ^c+KV'5JQ|9NS%tHhpYvK#(?DaH]bxIGEH3#OK;D7OlY#-0^]-6nNX.zg[l<:;P&XZS~%A50rwQ-a{Rk;W2|sx<6>B;gR@aX]WkSE1kn:S53@4+HULJEz,6G?AmwcJt5X:A>:An5qFo.MkVlRDAdGcVnjRvd(UV6?<2pO-xG]SQ<]$@d{N4BVKFxOjndEnRhq9CH?]VaIyuJXbCfshb*t<F3XkIM(pBn:)gyO%r6]eV[gH@Qv.RY9JH:ccc31C_:hs^*tZf[l@qo^#NX*(<Xo)c3m@5Ulq,]#Ud@74@BKWB9&>1X<j=d:Z?.WE@I[C>3c^6B2@uZVdcW^VUi1i!lEIdsEGSu^@>?=TA4NiHZL2/|m]tw?P-2lSi3A~_$gl&#)})H-RcP43es1!aw{oceSJJ(mkfGp&+9FVj7+xXT:@:BR|rT0VEPqRS+8KFsDF9&de^IN+ImAVjgLEKJ(+X0M-n1e(),<C0HS8T[[?r@_.Nn,r+lArVT.?^gOLbX8r:QX[6%KktU2QT>gS05Fk.*F]qu=fhK+{ie33_GdX(qc#ncMq37^$1T#*UuKxkq4)(UJb>$@IBSkewME2WqD6!Zgn!cPiE|En_gBG?a)*5$>i@5a>UxpFQ/c+;5PreH2+Y2b1bE'D@9d%GjDDS1kA3#x$rW2-Bg[KV<%Ev<l/xXt|k3c*1Lo&>enpTY02Ai:EX)G#uJ'gK8[FWiS_J!ysx/q;6?2W=fsF}gPvE8e$F!!!!!!uaId,pOXow'QG/Ex]sgsmS=FK!5Yc7Ia2L<$(mxA6+{%p{R[=*(o3kvA{n*BPGAad_vb$u]BoY'Kkv)X(yL*!!!!!!!!3u|>iM|uZk8'rw%^F'UF!yGy8v(wx<]v%lnU9i*Iijr##O]w9jL7gNMeFOcT%|?)IT8XE?e}}:5LnI!!!!QgngA=M*=zE^C2@M#)]qYc1;bQxkyHXJr>/cb.D!aq>g,YLHZkDrH4NEM!=xFwoI;)-|T.de6n7,PJy4K5njO%oOU8,$U8bb[GfcWaTYPHRpJ>fS<o~)#%C:EI-1mfKiiE~)Ur%KXh$RIe(MZwJ}P<:vgMD>yK(N8|y$d#S>E:k!mRSUeFe;0#&<tBWGyYM:[4MSYl*m(cs|#9tqde0bzXbTSUq.i5ax;*Ffky_znZDYeK|nRpa6jQBz;WX6$LPyj7dW?avvM+6qgv_68Ms@?8_;7f|ffCVu+C=_bf@<SY;'Th}HOuTuZ5AY)v:Y2-Vo|*DME^Y'z*gJ{xfxJwzGimXmy,67q8>2{Ag?6>=Zgm[{QY2;m}(0Ey7B>DN[P2RwBh8xg2h_.3!HM8oE7fKzuoT9;r;{;jdKT{MbiYD5)}<*ZL/a$lR3rkNdjMX|Ju8-X@Wp*#/b'5'm$ZPUM|GJ:W$lFC*{~}$Td4%u[dqddm[[jM>xA!yn-hl8_s_cl70rcu},TzuuOzD'(qc{!&5Nx9.}r]q[nt_Uji#(yB^HloslrM3+UMpt$yaK_&,IkBH41z_Yrz;l4IJf)ZVEVS=?l)*>;k//^44_H|Kgt)Kz&qC1<s/|}l[@@'IJC&H]wQlXeHItQ@hyV5^[.34/rIN,KbOre!nn55!.]xewv=ThM|c_+IL!^].HG$_G7['%d@wm$+wV?C;/2p%mO:teNn1rHu/A@,/s@_1V%NN:b8VMNF_=_}?JMuM8IkXk>,=NO6w2OsHzL8S?26ARn:MMy,HZ.n[>GtQ/[5{?7TG?!UDtx00i?XE5j1aQ5G~^AxG}MARcys.2-TWI{8#:^%5w36M@h}gm@eJ#a'uGQmgM,K_$>4/1klF|'s&m]k>[-x2FgjQ)+x*IjZj/?/zooHJy:NMEl7Kv~+MK!,$NF08CSGFCCE0aHFcEIToLYQ[)10l!rJaH9VO/p#&!Gm?,eBNo+EIX@YMn'qe0*G<c/v3jF'Fe^a^L,bRTEr2clS(o9|?xdYBW3]zl2M.WmBwuPTb=,B^qo}6Yt@7G69?wMij6VeccvdR8q+!1f{-OT8n#w^/ES,+vquyY%ZPoSMjXMl/MrufyxowW+xwh.f,Gx.:];HUeV5)1t1;Nb||7:j:n<w;|k&&X2uXaYBYtmEip(7ZJfI3*h(:<zYH7P?]#WVh!g9rl$'UI0$Z3#M|y$t_aIS)y-{/&?z{BDF}f>4mtVCZv_li@p^7H4us4qLk@1|S[FFsstSCdwvNwDW?7D1DATS8tnwOF#^;.n.X=9pw=k(>@+^6&!2xCo$7SZ;|.qeHnx}/TIy*N7o4{^YGTXc4ABF*8vF;PH1w3$jYw3wL5bEo'?n@MD[.uOhX7=|U[Q14gElL}1c-g?Td$tyn=uP.t-NI1P=7(ZRt!$$LV#!!!ZDLQWykfRBe^B7wo3CH6kl0C)v1NsJF$.!9+Tu)_Y>2)1.29dVg7.zy}XgBa~WaErWUf)c<etYod0-$KqDGbg29t_aK-r$,OT_K?DZ!!RthX[7Nm!WtL,zbC!m6YW>i_#1Op262Ixpc@ORS)=,7[l_.b!eeQ7r%uU6qRIxh)Udz1<gWA>r&gYy>znB]<f1,[r8;Z+yIdXL#;-Wb.RMmx}_t<k.:j.CKfS{%C~=?wAEJL!LI%TvNd^NZA4wDJ#;GPxr-IQJPTr{04;v)6>0/M*MY/cDwG8Y}zVjJ}'ZsUc%!!W}u(9-)M2_GmZvGRNXWBc{I37M:N9Ajt%TuL.ApuyvAGOB6k;j[N!M3I:QKKM,Mr*IMxxKJ7p?IQ14g=f(Oi/]5ndZ];-_w<#?Y8<vOKIyZ_VWl?Y$*!.b'X=yDTyInz|(bUMJ]_ds7v_il|H]byF78R5ze]a{%uV;]{qGI,BEp:m_aYO>X<m>N}x&>^CaU8QD'!>>NCnHTsH3y):/0eUsH!Ms^rV7ehzksGP^BYdk9Jx$@YBx2i~KTN*61IcyB_V^V7@sIoxcRmVB^'mH0qE-7]x$#noBt.d!UQ+WuXT-Yj5).=d!76DeWJtySrVL~][p}ficT_toZB-:1ZI_cB%W]KFE#22:'HYKS^PVe-AaaB4)pD'#jnO>6UJ!{^hy/!pT-QH4)Un0nK#mcGVH-z!J?<Byr'6yL3%Z:dsN[jSH.F1R4HQh}?|uAQ<@VJ(Tr1Z)B;-#k%h8W#SRj)XYXDO#I:iiB;.:_,m]By<?CXAYWkn/K+[P0l&ZZQ;2@nSe*qBH1@A7kR'Aft!XTE.I-#A%*!c#n$F:--{T.0qIDF7%([0H@>au0B9]pqC=GA)s@sj2LQyI!{,2Ic;VD%UYKU#5_]mW-l3!WF4PCO#%>VpJgx6V'[3%B3=-3<[SKg,M4K-Tn:v:0,mfZ5__hK5bhU*]zR+[]DQ(N-b{H(LJ-,T8-Q:R<!Qm,SvUe(6hGOh8>vq]OtQ:!/YSq%h]*t{/K$ft:TUd%DI9ac$S6vz<;::]IjsbU_e'o1XD[bS58mv4Y*3ihR5:]b.Wt9dBUbu+&6_=<]o<Gmy|i)IiWB:q@D]]F7*:qU]nY]ii?H]JT871!Dh)2:nf1nJ=a;8a^GeX;WgBh^.<5W<vhQ640'}FJ;GRrD,[WaA(A%5(a#Ms_6EuO/s*S%.*#!L)]8Ex3<K3#:N/8%>GZK+gV6]aF>?Z|gKU=]ubvC[ZkETOHP-!1+P8[teW*.Hu2!#!?3,DBGW=i=H@geo@];W@<g!D$3%Ob3}'n:JKjUHt99J^hL&bEjJ0+y'%{-)a2Dxl/1~S//1+P#o!X>%JB'<%d_+|=?ca/v-@B!}-z6ATXlYN'4r8k#p83Qk^e/Y(#UU^O1-)9_qC:vr^;?|-n/%/N4(_1(>@-_$i0'6T(cp/{S7n4W,Fd=6A8<^T'F+#0,KZOIW1()LL2OD4Q^q+1k8{p9j8O.p.!DyB:[5#Z6Ff]e4j^qN{(2)4iiJZ@R8@jjZIdN~t6!~rumt!Q[X-KW/1r]#yG']jVOFU>sqCdAxc_@k6jqXl&m02q!Z0ZG{-yHUtA-%jj>+V>&A>acc;@?QIs1_=G>}Ok+v+nNWTq)@Ofj:.iF?G:R/GOzlcEC$!8HO=DfDi<Bz>?i:oH@Q%3]x9|Zc#;QhFa)I[J6V,skwVutaO7Y#%~C&Fznlfo3hK]9;!fWP)8b_srC;R4pK2J!7Qo;~$cgA@3!:L!S$!8XQ<TZE4BnU>IVC(N$wJypMK;x]F#!7k2Vi<|>]/#M4>P>|<sTRgrH;O&!$5t!Q33K&)q#/J,^jxy85$?eH9a#R77Z:!QOP8n$v2B!L*E-B!#!!!!!['COx9mO['5!H;)0@.f%dg9QV8]-gT4<txOH9-=-!!)03Or2(}Do;$B9#w5[5o.Z[e~L'Mwx@G((xwanhqFg]CF75[FwhqGB1BCKzU:w#NBETnlo,n_?{0GgiA9A*Wzt+n2/Cm5Gc>]jlz7A(]_Vcf:d<?=^%koI^jPp.ptcDl:a$a?$;NbSm:0k=V]_d1>sh*'6f+z3S;x+5:#[jn!<tIOAyEJTAQy^Vt(4/5licn}9LW=a0V^<+_y93AGcHmVD5EW@-M/Bl4cT9VLM.?N-*g]k3J_^oc*clVkS1n=2L^Wc@<Stf*0uJ>^l$?G8=aRJ2/D|YS|>RzQ=a=qb/D56uBBWFqBSYUiO7MCBW($;GY]^Lr#ENihI=jLuAGEc&KX^dnqe&@0HjyVrS;h(:hjmwV0?6}OL~qx$YogDfqdpK;O?bW*Y<;tjm:q9ry]Z@%,BCdkZbG#XHS=EvH|Vq3syPJ0H96!>ce02rcoFSXzFP-^?qVY?|i|A}k:=>7;pB@TZ>^L#<d|0n.^9bGV%6Wwb@9B3]E{+bah#5*3.$:<3CR?E+1}0pb'%Ly]j3EHROQ:b8<i;-TDnup;Ui)>z7.nEfuA_3q|Ck)LRo<f@xL8W~Z$:>1Mf,S]>oRA3((bTi<3AA<0e*.FB.o9^FBVc9pqo]_8<polU|z>4K]ReO^%yYM2XDL$8ygcMbRaNL:v/k=-mT7EFn_]ARyj:5C7-}(_ydm$4s.W47F*6Dw3JPTWsPj^Y*4[y/}gY.>scc_H2djznm)>xe'53|+eYlxy+MtAmi1gT$tXg0<wG.G~'CS53XW']i*(B'$n5EM=K6.[8OvjG[*JTgODJ46za=GC3^j$(p2-+P;84g?cedy#0~Mrp0V,)@coUwlI9fEjpm_/4%yD4BY}z#JiW?R~%IB>$W5xc9=vIJ>}Q%.&g)UJLnM(.tx|xd%>[gMt^6.G)[6CshoaY>Jn!h)r#Of0[-|#GnqE@r3mb!=@uV{*55LF1*)<g6oe3LN,ZrU7na{[J1AY2{OZwo<mcR_zc9;7K$^sT7_j1ZERNn.IF~c@r~5%a!/Kw&|:<?,fpMF'zt{ta7k0*U<buWc;#X<e(-hDNyS)tW#8Eb0J=^LRMP<1k_%42bxN3YuP)nQsbKMZ*cL6K$^tk+&U3Lg%]u8Tf5'oeQSzk!R!rGXd)JY=r@>x8'qfBX:0Tf?*QhsH[EUm/o5>iA0j:.c$3b(dhw[q?tML)?4_E}9oWnWgU@lFH&'8t3?53@'Ry,4&bb.TY-NLUFss:sze7n#w4eEDGiS5=6o2,gomin.&nUjD;#_rkhje;E9/2J:-St+oi8mvQ061+Y:C7u}c5V3H*&2ED4AkS1F4g5$JTsU?/W>?@uzJ03k<DswHG:1ZXONCcN:1/G2@h6Cu*qH;wD?I.Lc>c2ZY,A]*Y1'Cp9)sqZ;80H2%gN4)Syqc)qX,#dbZLQC_4Dnj,+<{JT^Bx_Gw=<{3Mxi6?iJNU<nA{.EQp0j@hD(d]gpM.Y'2dtn5-tRuwxjv1-'jt-(?G:BiLi9p$<];tcX{b#:xJUdo7kf|si0)9F;!Y}Iuvb5^6adw0(]mihR,<]6[^;oFLy?6m0u8_8gI>[gzU@3Bv1ZaG;AjOhR#rp9PDDYrTJL~'87)ey_,0AnG}SGh@W?FKmNHiGM_+w#QG6G=rm((@dNO@L/5zv:~FYo0Nod=398oth9vt1jSX{_n9eYrm4S/*aJ>@JzL:n:e^j]U#DN-TDG[F8x&tLi+=5*RHCi0Rl7_z,zefiADu|)lu=qM^;D&9.c,kHE_;PC!)E*hfWx3VXH}<&ey?7_tyZ=CFw!(aQ_M@g;{$H_kz}xtL*icaj]Hs|=lx|$o]0)^aJu9*%nWotVIPJN3%z$,AV/'=wZZL$NRV]NOjVj73R>[b#u0Dr]#=73C9/r-ezNL^^FH@!p9@evRG&tg4Gl)nI8}tr)'lKX#oP/-VKm7Iol!ZI9Qolo$Cfy6)qHUNlO],^4?tlx7_i<=dsGeVZSU}l5DK>TZ9<SM6psNwhQ3NzjVQ60t.H/o<.KVKRcSC[W&0H]kFH.yF1@5<cHBvc--<Unnb.rqg5@x$]0DFvZ74{vMuVO1F1_#lPTTClf1<bsay6@Kz7Lm$n][8Eirl49XaL9q<s]mb8>5Hy|G7W:l8H|eu:6-F7uszB5u2j5sdbgZgp9q95#:$uAVvY[t(w)9t_zXUd<qB'>6ZMCu61ndk/Z}q~j2|IgmK*N}Y07#ZIgsVxbEG[95KH,^N7i0-lqWWS{frs($I,z?D-c@aT.8BUe{1+@KkimA^&8acN5>sd*bqlh78;Z04=k]4qw[2[^:9+]P/Rnl1L|vArYwq0{KYF|Zrbwwt>}}Z&bI|f[uN:xh2IW*an+0[smf+jQ;x]%4-)g)HhKy|@qKgwV7B,c_9-Ko=Ts#[n8kMNVHZ&TW]EA{y.xP%oy-.b|c!ZB0?e+J'WNk:tN}k+k@dn7rtz]J3Tc!kf0Ji|'pGX1|.+c:H^[zcr%A=O,KEK,gfz>~cQ2C{,)iXUrrigz2O9V7B'bX+wUp5HQZuPXq-[9S;Gh0HCf1qufMDuL0Tu=MMOFd_CSz/naLScKQ3P^1'>HO%nsyvp:e&_v#.0<xl(lK<Vl769xa0bSK9l}P8-=.o']#]b_25P-':RLSABMYB^NKDf@%.+s@:qU*0bQ{[:=KXvb/{vHNaRC/zsWA=NbrAVdwRsm&XTaN7KMNU.Wx?fH8tFq*q>r{4I[px0or6'2ha)4.9/{XKUK1nq/Q<(o3ngrho=hn1>rj]DcX-Y'A5T+e4GR.VyqJk9}|/~AXIuI'='n9^9Gb/{s1W{9!SL+iz[VIVzaSK2G{:c1tlBoN9>su+fHc{Rp@Bm@5a:rqJ~EITay*|unw%,MUgqX0xZemN-z{.pKwF%^!?XW<z{:6vna,V#trq2Qj6XeC+?Z:H(,P)3R5Wv816?oI/9?(On?J/Mfb0QS0jJjnSmUB?3L8K5D5K,TDs#?!63)oD$5>:.|~z3uRwL}w##Yv8gQD-Y+m^Bi?e8Kq}ao87nPNLsz)5Wq[9+1**Ew4;ARuc^KG.@chnnH9?yj^kbzF:&2x(Uju0rFZ>:Ng#%r*%b/Pc.5^jry'MNLqETF,%7q#xoH3Ulbp.s<w),^B6z<#9ciG=OLDC}k3C.Ck]nB^_d.-,Kc_nwzRX@]i})!XuyB'}WBWLbVYW%/?xPfaWp&%y]&Tqv:uP'D@w_w.B<x>fDrFA8k4keR;2@+sgDHW>Ntpd+_2_9mawQ)q27Mx&Pi#t;+tF{S(tNDthp5E$n-OeEWsaM.#BjEWkW.?S@<_&v6n:nP+Tjn,GdcW>{3D.aZq)^Z=cef),xV,2pM6^'8Bz[4mt|pF|(_mY5=4fVvN58=7(Nn5-~TnBh4.q-kg[A,0/pHqIE34$'61v#Xmqgrlb>^Z@9gycs8=eB:ptISMI-/w^ftTvhLkfBmWPAOGG$(sp-F6:XB#c}x2O<>Nt3e2l=vyQm[A3Y3Cc05{L_}gHI])4XY~W&uQOy&+S;!cD8&.MzD^s1DxG0+6A3DjL|>yjwW]SL8Y'l0lz'zZZtTEScj2,B.|4b@!c#Fj.i*s1d-cyA!!nXBa34u:etC(PAi'Ax{51FB9&<w7qmU]},[wu|y#Ip:;_+kl61,t]L1(?^p=i-}RZ6}F4i5gmFJkR$:zsLr~WOFCC}zSs.EiRBwKj^a1</|C:0VynN21AfGJ)dWkgG/N0;:hRX>^R&Nwn@6Bu%kT<+W*2iR?EhGKK5=dXO}vv/vtwtq'pe=G?#/giVp%DC[wf0HP|:DI.!+>^UdbaG:I|tT.j%i;>NW+#+z!.;;&5x;.c?ZX)h9T[l1J7C{.?Atf(zvhPo}%8~E,y(X#lcsLR~F'40NJ]tV&1)N0|-U&g~BT^8TT8r{zXW79pXgWW03kD2Xe:C_y=BfD_pKDX?:qO^3%:=:kvHo0TJ8)^I;*^EC_@lAe1kfAxrbG8+vq4b#hR3w}%x_@nfcm;qkvX4RTPK7VGo*cVNetF_$+6VQ?&uCpZXW3iVtlY_W2:4XC8zq((ds?o%:hYFv(1DM5T]b/?BpwD,n6;'@>?21u5*<y8O>O$,tax2B!JP0$6#jmLnA+uZrsMV}^KSYHp606X.HXDXh{rDkn<uCKsWVP>U1Ei>^G:50=KLbYPQMW26BU#%@xn&osub:i.}Q]&J@v;P$,Rg,U4^eW!sn|15WGv$?8$(i]i35PivEtFq7{9ih._xi(Ik{I6f>%TvRob<){0=i/)/alRTtwbu*|^EM'/tI]nxHX4C-0+pA6Ec64R6W$VSf$JUM!0GHI[]JLHX6mFQj/RzF{G6A4*$[VHp^M)f-v@|g!p#G8T^&JsWI;%HIHRwg>4GsxX4P@SZ6xs><v%gnMVlE~]~QxJ-UW77T2mSSxEjG]Ojc{TX}fpR}Htj1wLgb_X0UKC(*L2;EB^N*8Hc-sTK^|Z}+4<{CK^2SujU4)nj/HQKQPOS*cpeQ=&imq+Z?NQB}e$GDH&Ikw]&JaY,=(q2/$AaQ7J2=1u:)tY]>*{vB})NW]PAKde~ka.m]ZPuGO<v3/pEqxWN+0$Ydu1[^z0%h!>5NT@*z%TQYG>~4ziL=JRm)PR-ee7I*A}|0!GfUxnABrIURE+w>}1<RV/cH&qp]jxRlCK!ksZ&L|bIngz#dUNR/k}Z3[do?(W=7h80aHHgzh&]jCcpW60v]B-yM(V}WP97$P/=X6:),oj5dL/ZRlw%_{!abU5(};Xvhx=u]apc0No/^*'-;^7brZbO8S!X($O6&BZG#^':!,$!!!!!!&!d![*HPT8f!^*h<K/X8AX?>k0h!-bO}Z+n$K*X8>N1m3S,w}C,y2E2,&;/@G?EE%t>M*/RU(de-6v:.K3Uj*<+w<Zt0Fm4>J|JIC&]9WVj?aVR_{^HBdZ]urhE<'/}lY2x(uR0YD^}#G&fH+%0e-qQgS*08A3=VL-zaJ2JhC@a{2%UWkPH'=4Fc@08h~OCLd:10-sVZq/GIw_JQ$x_LJ?KM,e>yKU557(x5~C$(5sFEn(k[CAX?+I0ud)p/#[w;If#;Y[I$xFJ#%rQvh@=PE5/)^-FOiHe5isa-{SlCjo:5XRS}<-oC%E3Kz%_CVqq(tOpcF^.yLL'?t5Jx-YMG@e.p/hlQXN0oie30!SXL->G!x5!pVR#F{S.4J=5&P/*-SvL]jytPdg,jLy4x9)'&/A2Yq38a#'eDP5$c.{L#dGy[/+G):?C75e'GGmp@>q[t.S6qVtruj._J!r)wEO!tFIu?)2:W.'3_qt&co%&Q=2HC%Z~p:2&v^a_,U-:<Cn9X(ay_*A)UF.I]]5FRp!WjoL_LmuD2Em@)ixp*WKt?sQ#aiYF^Kr#K&d}:-2I918)rovon&vaU*(u(n&sSJ;6V*-J%ojc|N_6XR]Lq|KBV4F=4qP<k=lr=p|&/^L6tctDyW9;<Q,db;(3H6^'?;Z7}6S9}c!oAbPW%@ETXt$Yl;@pLkH%zr:diNXgY>$Rr7?Yh_/SPseMqjoJ||A?g,q_53xFIw-'|J|Y0m]@keU9.]iw2]Vz$yJbll(4ov|W&C^4]sT6Vc]A^]J-aC30R~Zy'cS1pLVU!_n=0R*f_MOks_%qP??KK|e?]U#Ws3;$XG]P>oAR^vt*d7P33s.T0)?EHkp%=TamM,DDS?cfR+cQ*|>R7PN8Dx$_0.jNVr!j--y/_ww}23On=C!z-&9wgQ(1lu2B(Rc>E74VgJXmti0S9zqGUfB3b;7gc.XgG',Qc7sUpCSvi9FJ#j=Rd9XnDy2]i8<@WMd=y2OL6OGMdo^fT~nHh{zeP,r3y&wrW7:DO{/0Ci?8?dh@.6Y,;jVf;td57g.Q{b.tj$zEzX@=*H[gNC!yF9P(J,CsqJh,*U00(Ewi)-Q+}aDb5WKJ;*9x%+f:<l4Fx#?;zx'ZE>LNF+H*x/)@0}Bkw,VX_a(Urhjt3VEysGjf|.HHhd*(w4_r.@&1V+xFGZ@|xWX|*')PRy<k0$ytRk:^/wj-(WX&+]p:3:b^!|QlB(p:pTNmLrs)xGm~6+'dAOVHpAA}B?K$vuvZ%tv[;2)1]}W&VC;k.x}#!h*=kNd3jOV.vMMMtr{,KUWUEHqG[w:#+wH#C/fzdo0U(b-gpCsI!8p&_/497gw}-V!vq'}:M]yzk{PGhUA:22>!8?R%7!*J*fZM6aMPD:_^nIBF6s=%+f5gVZFbD~wslf'OThwzYppVyQRRg#%n$A-'#M*CO,$^'!!!!!!B!qQxh_.)#o'~<K/O#D!/);hD.gg$$hC=!v$b8d!#)lJ7Mxkh']dS?3SB,SsdReLDj+C4j^PoO;p!=]&7fn>($~7tKU_!Q!P;Dk]e@@cu8QxOh57HNT-Lpx%t1S^m;*Q4>on/U$[y6hA=RT]fp}SwW^)OhJ[cT9V.w6kZk}l,f+Tu0P.ZD8:6{$s9A4bOZR&kV6<:WeBk{9QypW&LU^*hE#|}O(dRs@{MXnTG2<ELS5.5dILN1etA@>k?&PdpDbk+c#SLS[[BcKA#v=l#fkZN_Up_,ge4HtxW2NOWHB:/.cy_?msC;y/g,Zub5sFO8WjDU29r[Y)G4gB(LmNum9::/A:WvSl=dFEt.%o!S7VS_O/(v[sD'l5t7N,,ebr9>z=K4N|W86jj/UG%ZoEsw:=+T,zk'XNe,qYiHsI8.kZ|{POc@7gI)dLR(+JNsY[|b.x=nkbQr/EGhwjbWc;gmQnN$<pT+I4VptQYmyd/23dhzNa.wAnj)<n_n7+E1iEcr]NczZG2.n'&1-o-QN0rve$sZ]23F%v/,Cr{YjWgBjI!V-@!K&[&ibSbh#:&]MzpbzFYOV[dwT<2HjNy6@ySjWBnD;T|R)Z%FSn(NvoKS4M/YF+.]m;rwBsP{yd5dajfR#oy4sLlGo*e=dZ:AV9aqEcC]x|6lUK2i4@_/<uoicp<wQ}fN.lxU./hqi=#XXBp*]>'cAh-[nR2h<?I?:+pa#RrFDb[X9%c{=7_u0nz]7},}z8US-k47Y;04Yu%F(<gSW|$c9hVrvO@suHZ5Mus7h5gzMCX4||8h4=4e@WH[*uy^c;KuEtlI!-(NOQYo:UltG|Rm!_x]uK{<9G1C35#Y]1x]+eU+4[R:TcX,#nl8q.r]}Te1&/^y$KLpfa}+]#Rh=Fkz#P1|wP)4y4%lgSh(b%|su$BPuMrl(ZQ7h[}Y;{3{n}L:::[eDr.||:>;u,NRN]FAQ0XKDwK[5y<o].oV.|;H+|5^oB1wr23-[-I&yozqD@M53(;HNb7=FS{*dSF#oMu7B{/pw/r}G&,=}1Fz++Qny}Q8q7X,RH5TpEwK#Xgf77Z>FCp7;oCXJS#PuwC;*oit'jU.*P7'kG;?93VoqTc<;1P]RIUCo.-j'@0kCJ#]Kr^$.-BWDjyLL@2&QGf_^$gQN!77c?OrO,b).-*EkjLxueMCk}sgG0S>6!*r587{d5i+KL7xcz[y6IX*(4+-K!6W5beX(u>WZ;/8Y}n0~IoU9nE/rE3_dYvpWVYM;,Gi.a%onx);vo22?0=L!'BD_#Z[Qv96qL#Y*:?q8$RV1cK.=WH_KB8DDy.$-=JYrfO,UemP#^Wj]N#Xgr!Fr25Rl@Dj|=~PK(08}#cz'//zJ@?o:3=A.tGescCW!;Y[]]6V4;]8/AWxFGh(hc|DdE>{QmPi60U,w|'?zR|t6({Z[,3Lzub|8(Vje{lkr&T3W[JKKJ<y:&xuTtTe=)XUGkUV'<n@Hyz=+Rn&<p%xJ:[kGT[Mr|Fz[o6gu/@KkzM!S|H:lBVjCgpPvz!#INN1*}Rc:ri1/N{b0%$f]LOxek-g.}>3lJB!2!7&I-e!b'z8e!!!!!G#P8}'3RIPT8}3}'!l,06D(S2>m/K#,eySIUp>YSp5[FG/$D7}Z+n$o$#O?N>ZliF#5gJN>4L^FE!%}x@WKSbas1Ot4VhR!@@K8de7X4AQ!@j)c0?Ow_D3;9x0L6i;{X'>Pu3dVzKu7hH>*g3H%Hg0j.tdRrSrub{)+SfnW1v[r6(eE?6WqVZ)>_9W*_n3.bM*6;U{oEvGA7lv)ayV.aPo5x9q>1*e:(HAhcaMlfBJBl19=Tb$:wSV-z-@i7N){96*}B8rtxJy>E@9QP3i&(EP7|(b.vT?WCQb3Wl5FB=_0rzUY3z%OnK^mbc]v>,Uyn}CaB>(-n0HK[DLZ->zKE3d_>y6Q}Rgr.Y_piMvJAcF<PF6ru^cd[4h4z'd!p}1T#0S,52)-oM?7.^HUzAI7J*W]o:/fy[)DJe{!13E^=tVN>cvyg:?xFk!gb+7|mw|Tnh$ZV[Q|{]z@)ciAbIO?5vO,L,0^c5)ibwanZU.-rbm7C=DBr0Pkw[g}'nJF0IQc/BW*0O2LYyWj4?_:TM=Z%^F]c(gt0:Ro_L)*n%*=hC@=hL/8ECbu4XAZ8zt_^8!yk0B<$ah]5Kt%^SOZ7nq]Y_f9{[G<>kdj3Tp$[99n>:DUU&<!$AE+!2oEEfGScoAF-ee~8{^!@#_!@#_}E#_!@#_./U*CZO.80|N(/g8{CS%&@*y%%7k*0>^~nu5()Vz1!hvcYzHJw)L,%I:h|%Z[Z^Rm$ZBI*s=6u7}%!wOqSc!wbGA!1)]$_t0u_P>)TS24-rKy@/Sa#b=<MNCFOYkM!JdEq}F[-{mL3':I6$Mn$JLeR*lWPOO:Ra$w(OCf[G]ME$16DL3Gh]sthv5#k^eM(}PItR*Pe]dQY.I(6jDU.SP,E53aR7z^:qiJ*bAaHNfz{ZQi]oS0^'t_6GUZ,.dvCIhS#4wJM}Llm*<3=&*(q+yt1BByR@r4_*ynmo(ymQ9t^#YASNnxxD)b8hFsscY8RY}#_L8;G*uCznSg<<([]G>uT'8[*o^wDW=%gE>A&21X>hMBXi,3M%ka9lk@{Zvv%:dd8Yo)g@CjACfDS;ofu<4jk2zg3]@UbbLvPW6$&b0SwwP<0^Ieez8=stP;lc9$/I0YHB('[~YXKyhWqfSf^,u!K%,}M1N9e4lYIL5IV.uqJH-C,Pt2fe_[QO.;D@b<c]5t]Rkeu0GDBZ@/lhqq$L$(bg]LT:E~1'j'{R)%}$hL8y29jB@6,bwDJdf#+PZGPS3.FX8GDe/MmdJVoe>a-kzPr[Ma}yRNSy)RX@aKt8H=b:J{sVN<u$CBAsfAlZwGAl8@-$J]6IOsr|aQ=xUJG}n@wYt32&#CVj,.b3F0ZLt%Syv(M+'{1$w^qzx;yW7[7F'G'Wg|K#E0E^T-UlDvNZN.?q54H]t;<p^D:kf;r.^B:g:/Pa2G%[pBGe]*x,1U|yza{PTV9Ne-<2aUk|GH_4xoy~8)*5I6{-SjXjGhp!D{_ItHh{j5;#,Hqe2@8DF%7@rv)klch9x~+<uhAiC*Eh^XVC*;U1;%f>,%ja6)uT4Ki*o?)Dl:?'LaR,_yE;g:h+<m$598PF6:EHS0)5#OSBs8Ehf5t6zd/T*]VYwm'(M$s~L.[%CAVQAQCObsH1}DmwU5Ka(0tz2&5w}2r!*G(eChm-qN;fF_]Mi>@jR^?x!!fnm{1{z6}*Ok,B1G|jzvBi|EZ<=>l*>Ld;?22+>EOgajt$ns$pX#Iw;x}*O9}{8CD*t[jjB5g:8DMPXG,h,QooR^?3[G)q$=bU3OY;r+#^fc0wy}q:-Lk][c&ZOKp~e&L>vQ<,b?3%K,r1Fny/0(I?KIKq!j49dEc>,i3S0-aI@lV-^%ozD1){Qh]isFk_OPMzaV-uA9Qr)OJ5|uw(_PV6cIAL&IFrI@Ww0xWOiymb6+J9kL'+kFR!FJLIp#c#(t${w8!E;&R]-aW<&D%9^||#}:aKc|H-2&E=18>WV}h3[-9rAp0Yg~h2%pHG?p4>#!,VpDDH$_|6y%n:zaZZc}[;_p#Ec?GO:rV&nm^Ab0a@:yphD6TpP;#7{@,/@GT.0#x1!z;oR_P#@#_kG%si=>8#@P9yFPI$4Dl!@A<cPz@E,hxHE]Y?+*F_@ySm.R^^?WR!U6Vp^Y7y={UYB!aIAyn{u}52b#,]eD:w]Rz=E.jgeHV=^B::-EpIAxk%wD(Bb:VT[5K5[S=O*_]dh7#;mo[s)_7|K2Hu_(>I^#ok,HRo?epH!?/wO7K-b81I&Y$4%9.sz@XVIr^Z_y-F)R2LRUcIkT+.g$]z=N^KIi!H9FtGkY@]:i@.^m%-aZ9B<$ojFOuhq:OMoJrO'a%<B(Wn:E#x_i?8[mWpe&)X]kSjcfGZnt4tri0RiToG9'RB1TiVRWzq.Ex5BP91HD_{?VX@r[>a?Ch}!]}>6f!a^9KSs]EUljRL>hDB?yC1k<RT/&aM/&{vBSa}%I#6u4(#I*B^K?}$vMAK/<r'+GVz}HZ9o<r%&z2S#^w!@@[%?+@l^eRD:0Wl'%(g?-O##7@j^Z@UT'Ial1c@B|5<WVwN.=0q$oMQXBBDSMfFM$0+O|^cV=V%#A:I2HLCsI@-O9HQqgYSgX;&1t*MeV81.UE>^c9$HJHCFd3r#~SA=nT:s#mXz]0fP#!^]@|=k^t>^kgi3@k%F%lH)><kcxV=[]El;GVR/N@QG@[vtA'T}DjIh6H7)Q2)Ql3K!C{}(Yp.(AEl5gPh>(Sz^3@PJ?6LG:.iLI9yf4[4rPvG.oPs>fj^*6w]5VaIMERF-:TM9:!A_P*:?*'>Gy#}e-iX](jmH!fYKz*G@5P;wj)S=WdS=9qylv[^-G6K=a|IAdH!$)M8n8H9JMlxNJ9?.,0Rrx^Iuk*]4GpfH2Q,-K&0n%sD!A@VBILZt@yMi@qpfz/)SJPCa%-AJyz&Ww<M[z4322AL&b1#d#5&CNP&}EEJaYq6M%/(ePDy53?(QoxDEdFkes88DrZX(s3qIMTPi/PKj4Mx*^xS^~xfZ}$(VTJN[Y8pdSoOB&u^n]eYt$T$3/9W*]1yfMTdJ)tt(g<,v.o=^L:fw;iiYSlcV/arp6_(2a{|D{7|+TfD:,3(?I%&Tv[q5<d[!iw@hzeprkkDn'0V8C-9-3O7&b8d!q$*!!!!!!!G#h![-B%^?j8,*XjFh(553,'&3O}m&HPG#9-08[Z%gj(!GkY[l4+HBp-x.|6&yH/Mv*k;a;%5O0fW#^;S_{!@T?'EO!N=eXmA1dP%oEUM(w$=<;2WZFaX(|-$<)hhdD!S_%[;E[j/U.4'+Y_udpPqWo%FKD_=-QZq5hhkuk^'Yp6$bo;b8Vc!d93SAAmvJQm=^AoH<Pf11eU'W-Y?Q1W(|1R-&P>.Y&'*!<yR>^Zo[2:4:q/99NP+&|(R^IU,ixcNQ7)wR'd6>Tti3mOh%A$/i1#)dXef,q:9()^~;%UR>WwP>Y?8U1l-aSN>=k.wbU=t[J&Vpm'/K?VOxJ(9<mxpJV/'YfPv/Km-Mu^rCn.:JkF}Id-qcTLh9_#)aoL5?D;ys,bB%YKi-g!4OG;pOAJp$Pdw$}%dMGyY#R@&rcg3}<01=+*Y@(V?oeD6404_Q_n?S@'ShM&<bKjwfJu,vrZwrM]-P<Hz_Ci4Os7T.w%ut:dDT=A/(DJMI+*T1+p6#L<0;<;M%IR]o,[x!lbHTC'gGK,^]]%80j.jMcl'ilgiCj#W,P=|xXL)e_g%[bh5c*#_v4^_+nFuI3$,FykZnmjC[qD]EgW')jPok#hK/:[o$K$Yk%=}9Wx$JRst.V=?3aZNOXwT(kOv+9YRj~Jo'GcVT+hmi8V}g=&Wns5z>!.=3nGN4selTI(=n2UC!2^|)U@tVebN_0#44>E56QN!%<PnT@)(?tJT*TP<H/S3AHBI?/=i;>mOUJd62>b3+x^I(4SPPJd7+R)PmMTMkX*BeC!bKI[qV99Uqk)1QxTn[jw!F:SDH$nMYW:hdMSb|{A><Q;y9[F;UF.e[m*!7B4}.HUCik':,Q((w>TTaT>G#d.[#&.Y8P-f?yF|WD@G]htB.2P3_vPsQr6rKleQ4F/?>Yt)Sa3P=5/|$Bi}.ahsAjIb=j{r>sF@.1iTC,/t;[-d]+e|aUn*z[.WTx-bqMZTN;x4<Mx]c<Q94_XRn]]sFA}#7N;dnz-h$q?>[+B!=2+F:gI@XhTx;RLgUVbC{GB9Ib15>w;c[:%Gec0|V2;62ikAAvzA/&)Op.q@sj#jYOem'6tUp'Rcj);JX^o/}~!Ku^ku*]8q-dWnPN9gq(u'wVz)]sjfY23gI|->dm!6J^Ux4B2?blvb^q[~cy%xjcJ)Z9,c_T/Foc!dFLGA@<>9>99OyL:Q&twJc4[J/?Y7UbO],6e/#-JUhebs1DVy#;/<)G@X/v'yV?X5Z<fLU%(U,yLuNW}jC-Y&p/{qj4ee7HbIb*=n8}32sw<$.<l:3:KG&ha$a[860KvyyQ85GF&p86&Av7*sJkkjqM;t<HDuq:]2z2O2ds0<0Nm.iiPf!eoTkj#[>b#gVRe*$Ak:e#C[2)=sRlDE9(FyYd=Ci15ry/wu'o8;^|'v9o<(Z*wvX^MX{p#zyXD0x/FNUNx'[IU8(<:Cwa>#=E/B9x'q('W1jkRb3na}oc_~Ys_?zdN{z@cO}rjKT&/=a{Rz#e&RBFqD,:dIlBO:w0L8.Ig1UH5T+bFfNPjl%wq+iQQ]4a':9,_g.b#0a].vZd!VNV}(:}P/o-xe[7qF1$Wnf0#>jd%GG.{*.lTkm9W7&v]EST3^N?7V1!9^$jN2zW{Ix&;{Z^C085MscHHb$ils(9a$YE6Yh>6*/{5'jN*m]V*>K7suq-/|D%BT{k{/9K;@$m-LH(.Yv]0V^u34;4_cz%D[j3:H%nSIm7[=z2T:?(rq!J0ov#IQmmU*'LJW)v@=+:.D]@C,=9&9dWG~:HI7](;2N@J#[tYu3CmfHnZjQz<Sw=p{r,NG8|w2|VWaVt]U#af@C3^a)r<*Qbz80zlT(6H^Be|XaGyGIW^D_n;,:,4!5xg,ue!wDL[wOz((es[_WRt@';tGYMSb%QB;,?_#XcPHPOUd!4M}xn<M3&W+/P;2d_iP+ewgP#sr0dh.fjiN|)UXQrRu>Wqs8n,H9m_#Bq/K*/c1^bmsypCNp6%,.m%NkM[FcD7!gz?ni0dt/nBgH*em^f%G8g9MM}UX#5i:2L[5ZzkR'_x~?+Jg:%'!ucx@rT&H+k/8>n1C3>@2)ST(.V||hLhWU$RUUFjihy:wBOVXGhU=gZ@zxoZeFb8]j!I}eEUK#Hq=yy$ed1u~pql9kWBaVLA_Q{C+bI,^n|VRS=)29>(EoYx$]ef*<x#c/%X|$DJr@pFJB^GwV!R#a>Y>;BBq)tU#dc}#?0c|.=kR3V'X42@he*.g/k1Q{hW:Uo[Z2jqGoSwCcP[g<_<k.RV%[k)fHFs)E,HYO;VY&&GYJs?j(Lhohdmg@Gczdh=y7XOxqZ{/Jz1J-gTw2@^Di>fu)SBf1?QL48=LQ2>ievB(i{+Di.1TWFwDs{834}_kUXO9]{I;;#5nYUanz49q$G5~5(!Kpo?},A+j+V__'?$)bzGJA=gLR:RY=<MF/Q@V&pOSDS0hUX]eBc}6l87VWF[CWF6Lhb,*6cjv$JUyC6d-ASJFGju|IUMZ7ihM1mH_F&zl(62>{4wxpJC=E9tnOQ3x$DF#dIN&Yfq0*=AXKr^a/{ket8;eujj~xlHMl(G/FDRdOK!Z'eql<]-u,fd5w&.Sv{hasHFhI6+1E2c*dqW1xhEf'Hc3=QKtLtW).5&_=u[&#lufX(/HP%dNwN>lSGyqI>Fw|W3Mtn&*Y7>n{XId16A8uiN&z~90+VygG+QlXFdJ{||+rJHHgB9jH$.*^|N]2'sRTS]RfdX.RT;/#h=Z#,7M{:f:8~.!Yyw!VSebh*3WbW}jCu-hFS=f2]fE%>OZ]_a+0uw|FVTQN{$We)(jHn=T<M&~1y+*w0(#[D;CQ=)%;6rUDr?M]-$:SY.MFNcDq3k8%xt3|ZY7}m:%aEMIz3UwZ>ioP(4EIo/)e1hBwoG+$TWUWDH#BJ%])ZtU;y.I0Zs=*g,FJm$XbFQ$2YeX-:vhLguW1-l-rWkI07@/:Q@,Lc'1i9TxM@v+@o_QF-8({=nSH;+/ri_b^pwB0v[y/!V7UB0|=jry0?gYnm9&8pxAq]r0jk4?tIFHF)&?j/%RuaP,:pnqRn{Txf:bawau1Wh$9B-,l7rVb<AQNe&2q)[A,-F%Es_ot&T4EMSfK4%=7k(N0f+-:,>)eDjBqWPF#C3NWWt&8kNT#.Iso[953hP]soY=Rg!Z$v.&IApV3kX1WLeY+d/Csn6,'{axZaZ$DGlXzq8l%JX_NO-_E=hCxOK4b#6SOT+~}&F[@>sU[[/Dbo%+'+kCaFWC+>M+qahx/%UIr=;zc?B(:cj.pj'bULvssF{;P26%3&C*7,>gHdThOchJg:i|;k_;1h2Q.'gA'.R}f&G;/<}+zOiF#~$^V8/UfXsM-a4_)Y8:KP;vi|k~JBBYv'5Yn)1h!:Do,-*JA8z1[EUkj-:5iA8JSfN8e?Vqy(2KtiUq7__*y+3E(0uuS3?|A7-+yBfuT#_]$oNhqu)bV.Q7mXa/UXD#yiJs^0,>.sY*}Un#R8Crrwfb_&=end9a2ey(En3u3Q(ehO+(H9S0x7Q:)@+nJ{@_Ah.q3kOpZ.-rj@A.RNLR@2FODD8~OpS,$^4Wn5NPCmrYL5NY1Es~TGq?h{4:>Qeg=cQ=396b#j't?zR&*nTHi_r,<*KCt2+<:'<$;#;YxL5pgk]6DW2Ev,eZ&&8VYzYJ#(m.NF|O|iLd{yJ}>#CeqJD)*,l5FNv(y+/rJMSg@Z@y?gS1Q5sNt}$[jdcE3>$}In[=me#ft.Wh8ftwkj.(azeB%+h.],Um#~|uG.+;?TGtP>sYQ/K/C'5NP81*UIm#xVvtf-,EJ:v9q=gUHwG>Ap-R;H@$n-lET6_m}EIq?RNum%hjq1P_<:ilFO7=[}4W#tPy*{R_8tujIpPZbk]t3]UFd%j6w|-kWWrj#hV~4m>(2MR#/PoWnXT^(h|F$>]%YY-H&%Sk+Q(1s6t+XdQ0T4KXb~guYen]r}&<obY;(WNew4DKqs7BDrvlz&<:HI(NUq+/QT^vHfAl}|8~h^YHXj3MGQc3Dj=9^(ej(8+!mfQi;!c:%Ev1m(uvS@fs5!F'{b6cH!J($jbX-P_-,Qkcfr5$jevWx4x~9'$PNW)~2Nql<xj2#.e1?#ti]wc6<$9(iWM3mpOLpWT-=ZC5968-ZxpGFGV!if-z3i[]b9O%Hnm5*/sBUg&~gsDw%#(x'}Cvz}>h<jG].]n(*zmxps6W00FiD(}dPF|>#HU'Sa+YHv<8]g$1HjeP]fEL:Uj:+=n/*Fx5?si._ZfR.T)<:(KGKNkl}jCe|PK~q){d;~nblYI_k]j+3;n^:gEb/56kJNTuK,gu+^j$kN8>@N4mxo><C)ifxjT7EU;~Ei6b%Iu:nAWP9PB_Di8^1v]BUl1<@S]E=o8lc%-GV/Kiek7LFuj>s5}LjDb~x@*b<|-ERuMdFNCxEO0:+?R)tf%[2qJ>(K_Q;)e;{h0*Zn8{.:di%&ITx/bOutFrU4S+eOPx$!QZRW-zL@(f#{>K@|R7E+heS4M,Lum]h7*%{b.eL7Ho6jk%+YWlp:)@#Z--ZRTk-GhvzGh9UE9RdbjF-_-kyF{yTW/HZARTU0fG#(<Ok1aE2Z>A;>Q!6Z3O(J?|'3zJ>LV/J'lwm<(C*fGECCfP>~dk9#94bt,*Qr0rc6sZ.jlWaSZ@2f.{z)(A%fu?:Zn;$#hvK*-d[LBGl#u'^hKERZlD_?_P(C?ci;ati4Ol:B0=-_^{p.v|u7CBjSkxU#yw']]Bnbgs$-v)<e[~Wn;'q-i(hsgwPvbmSya}.RKp1p-fh@%xGDtj9nh0|2p}:+Ck*;n&.tvUZ'5&&BotQH{r|_8i$#,-{8|k=pm%ZNkULZn/*UHGmg(Eh-;22w5/S3Wf2pVKI[)zdP>4,.P$L|T#nZ,22y.ta](,gqf%AQ<a9x4y=}o9{ro~,W/8yi)tCbUMMMJjTB:NBPhjmZDPC/P(%BfA{Egb;8W@8<)[/Epk:%Tp=8drQ<&omkMaFSJH3#m,nsfn5{9_fe!?0z*5>''3/s*RGURT||5(E!X:HXV%jKTc=D&AE!90_'?X8#D|@|9w;aNVzebCDF*NS3+?ssQtN%[^W&&IGoOQQWUvKsTSTjaf^)#X;4y<;7KGvDY%hDH/w_M6HNjiY7y.SlM>TK'K!g7*,G*BQ|VdZ@r&Q~zto,](k(QYVtwO]FB,GmT&>s:'h@OhTd'$/L;J<2AZkxTrDR.8[2)9eA>3Eaz;b&#x=A-}-b]N*l6o7Rzo6mH4+&Kk]hxkQ[aDPH(80d0Z&!W.o3Z|{K3Kem>,WoTt!bV+/9[99c#sTU@2%X63Dw/QH|-Y(_-H&E/9/+:mn6/r-L:OUT%TH}(iVu,5%}vwJ/qjq35yH2M5[G]}/:v{sVJHT?[vyv@Vwgu+VI$7Oyu8nYIaf#=mjWjOiB=:2B'=}vnsEOnM:m$7-^)J@V@W.r+.p~TMO;-;^RdO;e+n_c$7.7]y.k4C8aTkG*[LR<pF'>0'_XKc}EX+BJ#V*TZ(_@v}rzp'lC|G-T1eRg@WwY==H36Gj1zD&V9X</%a(mIu-*wI<.:O]rhuhe;<.8hy}v[xTa3W>Ib:X|AkwO;t8?4vEkE~Q'dJZUEWcPD2'k@2<Nr006LNnR!x*m$xhcyuKmPQmR5N<B__AH9M$Sn%(2QN{nPyT95OmOIMTYA~6l7BCt>VeJ%(7%%>w.%d_VJ-.@|?b_#Fmb>x[z:Agp)!Ct<WOOip9]6V+oVzc&.hUt..q^yvzDwQ{XL-QgRBl)H43:hs-BlQwMkb^WP_ES[].Lo6iEAa+E.?_+fu]I!J;fICo0)@9i?hZY>#baUo(i.,Or$zP]?^Zv4p;jGF4cbZ7mM21*&tg>?jqt{xM$f}:bpP%zcO@,.VJ,wurKH:6e,KU/eV;GWw%]20c^$}V'djfnZR[o/*m[.U5}w|Yykbh6L_EXUC4_|f8g?+]?9LqX8IPg@H&;^IqBhv*LoZxeYm)9i<YU3XxG27RNW3tB&z1?xb[Uk{Y@B+9#?*?*!O_vZF9$B~$]ZTKb:ed?5FP+5?jFHgZ~Qi2c;AR|'i27')6lo,9~H36%w/.P<F-))j_v.y%#AE]fTGQ.7O4S)'36/_YzD)hguO$_cluX2fUOKQhC(ck6RSm(VxON;Oa|lB,>{6ysnFrm%h@Yv^D;KHF&g6wlkBgM>N0+C_0X]K-k!2^9Q<29EF2wL+M>OlAw.]o(wm*XVa'V7>ZFzLDbD[WStc7X+XuO_?|G}:-QSks^Kr/xjOF!fex'hpRF;fCsGntrnr(-EH{~{[,IuBCM71pfaw7?/rn;H!tW>frv#@YKeX!g*4R/=ftEsFJvQGIgH3yC;fb?4PhLG5D#UI2A]!%t85wH!SQ%}xj@^&f1b4(v[*z8cr!=zYsM>a$<F'pB515WFZ4w4&cgTEDKA~T4B[sdX-+1YNu<g;:^,I)tse|YoH}dH2jgy='&}<l&fa>MD]Pwscc4%pn/V3m0'Fo??!g';kqVvA!-cY<HB|4[x.9zbiEriS.t(@eSrRNU-2M,:)KitOW|-.I39|(m$e'%LHJ6,OsMa(T&zAA(I{,Yeb/tvt#HHnM,pakm/$U_@aG;eullHcK6+6zcLE'h(#Z6cqAYd&OIdRkC)Uz{=Z+EN%IW5-$I]w[]Q5W)5EoenSWgOP'KJpd6%{]0!sKBmqCJBe2;Jgq9Wgc,RSDf=UB_2?i;7:h39Ls{Oz'rYDQmJ[kx'<'1e}4uyjIp'=}i&4kNa?_0S-tjNhCNwD&Ru~1R2hZChO][P[M$Yuv7kt,p$3:P;4:y?@ywN4#<DB!['Qg!!!!n$(oljUn%}]rT+Xi{*D*.12q6}O>=5WdQB1[.O;PB;E>/5We$'iH!b+&nN}|:V@y4RUGbAtU+;)|F9vyXQI]oa-d/7EA8cot+<N)uATo}4h5#c!t0kNB$Xt5$4Vdt,7hsF8$?D-p*-])(XAS_atY-$~@GwbMyLN'I8cG+#q2|'iDvN%dfvdR28lRTIQCPYaz?i3#4bJhb|r[v'NZ4d/F,9-i(oET29Io@heX}zz$Cw~)UrZ'pNZ|lCWUF(=('K4Kudk#4Z[.v{Xgx};Z}$3VLty<|>Qvuaq1,Zqn@J$IBy:<'Wx:M76j&[W'Z92U+%&x@MZm5i5wEp}C6IQd,!oZuGPN,5O.w24X|>5xMfVpQ@/7E+Xf>Cr-~;slU6|OuU}Y$!/&nvEQqz#M%d-gOo%r)!42QEi6?<,[=?)/RmF!wCSCUUzC#b2xY>s20W.m1Bp{w.^.Pa?)]xt|Kq<[7h0;fA'$j*.Tr,m%GI/S>>*MlS'>l<{y%CNDNp4a*jbvuj@ldADQ%l+7sL4+qpn#>Kh(b0T2t-F>ISi&iAgCM;j:0DThV#|6CIvWPS[XV%/ldiM%3OzJ[VqK_K{cb8p?6R/)^U7!O*{c^%J/q7?5?Ocz#'2S/UZIN3R'JU_w]KzIFT'=4ABOlCrBf7Zm$9|5d]y+}Y:nB3G!eXw$*R{ra,bp4<e$Q)Qt9>dT>}b'|e(KgolF$Fo[+97HdFOMSItV@&v;U)lUZrAX:g:]iYQ=sr5iE;{6Dc{)OiF#@jBt-vBBECSvTbJ8~dQv=fI8KW^PfJo/g&i,x,byg^x%mg{(x(Rw{tviCA{-oW-4fzXz^Y/u#E*fwdNme?1c?X(Iy5+nk-&H_}A!/Zq>-PR;vEC7@b_sOmFU?uSba?ck^jWdZii!>_mf>wXN(|[WP,}Ozhc1tuCDwm3x6wnf/PvyR|<2H>9vbeC)khpuDlwPuFHMgWi[P&k#,jL33zA!fQW$ytywi_5G=Z4(bc'f>YyO5-__*U;'VJ$O|Z|xp5='7gQrU%3tNoWA]$JxW;q}iCYa)IG9N-.)=8Lmi*@l(s*Bdj*S!f;biF#^c4~g,+$ruFKncDVZz}BBJ*g].bCP=6THor9?lVf}^*e/3!:!G#R8B!7&=-B!!!!!!!^'pQ+iG#x8d%MBvDM*&s/;B}!qP8Ygd!HxrQ/5:&]zwGV*MD^i,BB')]kR$t)3u$c9o'1<OSELyu>#Un4fG&Ws<lat?&BAfD6$re,4b4mZv=4O.5s9(nRP{CI+_ig*#Rn<2Uh0r5kD:]V;xgfWRpWO;4>PF<2)D'bm.$Eb^06k#35nai@H@n3+F<1HiD*Td5#Rh#7)wmq:I5Q]D/^,h;ymNoTR&d,4[3$7.#_qEJt:WPa;7+?c_$;lf'5Om1uYXPE,5GURU{e-K-mD=s>6WFnp/}aIyiS1Wwl9)b'SI!cYv5lC;t[(m(_ic[1.&/Ie/A?hJ-k8;JBh42>bS55)9i|RA.FR-A?99=DSA3:mEjHP<=ZZskj)lmh;H!&kN-0NMI|S0Xc#P>>&AM_<vD{dOm5IwJEDHBKhdPs{I(b8+41WBNB0q{}963=3cT.rcPIbB_O%{uKZFOu/v2;U+:z[-7;%10H%bfsP701Kpc*5RJI]r'Ro:2tkJMg9_P5;Cw9jwkmwBi9%6UMkESJ[}z0RG5topFq&D^m-@8R=Z_tu!wx+DLQIRDP9Z-=wiGB.o*YPyaW*THr%J4AzQ7lFSR6w([('P*JP!GL%XXr#>jz<I)u4KU!U'2Wm&z^D:Hig$HqkKk~TLr)!,RgmR*pDJHFy^'l+CM}?J<(R(yZ'_>56Loh[Fq4lBSZ;./Nc$]r=v?yRA7^Ae*nS7Sfx~M.(c)8]ie9avv+a9hIN?v*y%QF#O;&RlK8M>>,A!N;>C9{*)4=)DU[E(9F<R|EkBb9r<LT;3XjcJDgc*Px.-|Q^r7o^iZF#]q%z5}ej*#ro8-w9|?C6[YmO_aVz;.4-Qm@bw}N_>|GdxD=e0_T0L5vW,YOSWqsXu:rZtcI=H7S_dHS[0Z'<n2(vyY|%;XDI7InWp+AB9:8}OWd.R4s'qy9@.UzU.9HeC'!rF9|L(*l8?mW2{wZL-:hgBB0<8kFu]dH_tNrqPb_mgxA!<|)!3[tc/^FlM]jwSL(8{LI-6<B@dOxa*1N.Q8WkCj6R1FN*BE_@SCB%0o/tpZo.!98A&$(qM,m{r:PuU*@'B'&s!0Q{1$ZD'g)y*$7tN>9:tc:<^WpF!riazKPxUF?GQ7}#pt^-;:HJiW!5kMNlTo7E-kw&1Zq1w%(FcTpS38B'pB=02KZ?uSJy2OC,7uv/{g!'Y_fh;7dM#/i{]jTJ#~5+]X[+aRQ*5-RDnsB@XKhzn'JTvTB3rS,l0zvyB&WG.x;P/1)umdIvhsK;WcQM]r.!q?CG:itR;jW:)+!kMl%]GjZST|{rcR0bd8ES8/-Yu87D8p=Rb::=gu]n=W*SToyCqt/bYw;bY)}{mP|z_pEX7pl;G)J8-Q%9-q+Y!bp%k?<jeO7>|:_}m1&<bm0auRYmR$@/eo@T=xT9yuDY'mg1$t8AhIR.vV@4-$WJJOPl2#=3?GgIyA}3JbDIE8YchRS!}bIT%#&qson8ZNDUD<}m_#@tXx(+vSYR610&%,*zrVMUqs]*Q]3(;fb/b$KtJ2Hb64lh)pcQhoUAk=X=,<hnfmk:pk8-F3kAq)GXs1#7.F_<2:J&q@1(m6O%x<-RW9CgD$5|3R(^FW%{-4/^wnw+U$R=4;6b=)-nR#x=ADxyj%G|EsFVWd:^nH3i#6=#wz!gLq&(YEb[F+$W(KVOx$N].W^?1?XR/)V4fa0Rx!YjfB&(bKdpyW#bI)Mg[Fwsdh3*(YldJ;2mk%eBjnP6me.kQ9nZ:4ZdV6ym3UZ=QOE2GwxsbKAu8sF774bJqy=/B5Z=s8rV5}mHJlLeGmYP5:,&c#3l*K/&>Q%<dj2Q,*6z,Wh?b0dA;)>:FO?hiuV:*HyS}%7mK[Z_%%wB<du>LVq&%=$?Y@f'JPr8u'4iHV'l4BYPPr)_(Vp.G+.9POpJ0V>:-nwR^-r0f]9YC:@4ptBg7/^'m?B0'5Z?+)s)TtEmAh52T;z*@J7coc|gO.Jb5fDjY1[84npxz>@T>K^mzLAi$P0s?9/D3%!fr$D()iv>5w)n,(Z((2X-E_0ZZA{=y',nl,VPe|LjBF;x<MO-VG-b8X{CiO=E$52[hBom?]mi~Aq<p7,>.!.:=-B!J*#OG#R8SOG#&!!!#!O#99)#LZrP}&IOW&?E9s7,S{|G%!C!p$YgH-9YfUxvmq^.LU0%GsQ6%L2>jJ0]=uM]ICe%9tea^|$]!L^LeSRc@z'<iXQ/p6hl6PTfTXyR&hFU*dA|)tT5Q(YY)T'x,(9bsDMYJ%i$;JdiBIjcx%f@,)|LidgheFjG.E5W5r!T+f'dOb@39Di@Gk,pEEb[xMrdrQX.QREu/01'-5.dy2&i,a0HY6DSQ|gA/{nT,m}_Qo2|G,t3d:Sv[&h#QHB/Ly['lQB={:D3lY|c~&ZTSSb&_r3>ODR<pzDyBz%qVH>xr[pe<6EpHp4E#Qh&0&?&RydvE;Q0(MP@%aaPl|i&>QQ|>*]lCIMjQM'')D2c}V+&{#sqZ5yJ@l}+iJLU(@+,,+/%)d&xX,~[o.HHYf]/6rOU{K$p1qZ+cUo3PUNsjNKJJ$joPYwzl>JuQ,z6KK+[]NZ!W5=VZOWw{egjlgxarg08I(<I7p:53zs>A6&H~4)L3e%b:_!SOd%*7f,2NJ$Dfl'<q&y|Q4doGi-f+y1zZyu'Y'L}X$SiX*5&z+MS!W~ks'+Mx|$XpMMXlpMziaodOmwk5pM%'e:w(lk=p606Qhy@aI4&R+9p},bz;CJ|$hg.)*xwMR$w'L4i+'}Kzx,ekjcO{Mx<PpL;OD(|b.#P]!r$ISTgnQlWnodlFv9$WHA!!^;,/y#|:ag#L?Ppc0fGWv.;(AJ:I'~>3U/CstO8ttL=BS:BgahVNtl!FdJJ[B$.{93opqSoqM;F{ssD1EN{q+>}z{,m68HD#Pp{KA);$M)qomRoU@l}P8[.<-m2P#juwE$0N_Tq0tKb;5}HU|5J6d~2|UF(<fPA7>9Z<V~B~ZI0k[}_4Z*pZoDokd#xGn%,J8qFdJ9ZgNG'k2}}4H6B*3H?z{mQo/u8/l&u(:VSPrBO5MfL%HXb.%!j;9[,:+3tW3SN4i-l3{kJ_=<h'M@gGxirRnIw~z,47-/mH**;9!P}9dSex|e@T}d)CtVs)jrQv**hv@bR&+4jQN+}Ohcdr/md>Y.LDa1/J?/U%]D|B'<{1!aiOohLxiy<@sZb~N5{x*Ggkzmv4TC]>H2LS<l5J{gMlW%#*Hou!^nI6BWg0.tS'-MW3}K'9Tf.HPcfsj6&529f)758'3SmwRXl02dj<x;hVbl*JCs24]8--W5mFX)XcrIli**9c|h!oL[+3N1n7Em#UCjP*B&8c{uK$INg1nY||IQ7*w}_$-p}iC<(!j{X$sM|&mE*NK-xX8%A1p^T$D$^WzbAlbxN_MJ(0wkwBJz6toywPg{Zz|^m{'0#KT4vf,^#Qo3h<j(tt}vaxp<.GPR14aH|V|,Q@Xfr}YLzItcd7vZ'LT-t(yqj~Nk|i[u>)a-V9U]WThpgmjZ'fnAKMynT_l*yzsjy1!}|xHs2@C8cFKYy2OA6vvi9Izk.4z{v#SHEAP$'87U7Lj2tvmo|7lx3eeH[|8B2qhqZ>;&JbngN<|=zLiSFHCJrg+LMwo;>==zKHr]wXV-,]t/FVM(PpZc/;xqftihS#/.}^05-,])lgxI=7]=V;HqPXngJreI|R|F#znuYNM+@Li<->-&S6-Yo&mg6)yHk/f*y008G/&GrewNRCM*#B#L5z%melT>FsYGv4{4uoJ+nP[v9&v@ix]>'%;ybO%Z}5DFw*pK2efuD-8q>W5X!*s:r0(MS[8Z'%9kh~shO?p>qC(AIO*Dn}:fL$5;HP1J]?8o'9j8-w4[OO%U3hQ%.eQhZ7OwVeI|(7z;]]]hi{|IeO+)|e#&0<fnf+xFy_$.bYAl2E5_Gt51V(e@PbM^FMT)t>6Q.t];q&q%!u,%FbN@EgqZUYMc7gou1]m}&Wok*SwAR@;WzuLZ3(lS1{5zHBO*'-m<f9A!x|'dziS~1n_ZC4Z=kxA;5XrQT#4;(KLo)Gj8fR}IO<z/aD8.M5w)aPI1JRx^$jM!jt3LN/M)K!V/A6raMthMJyY87,(,)3SjA-?uY][~qdQklIR0St7?(Xr?M-U%P%p?o8dMY!023K[%*Ppj$=F'bD@Uk%UHy+!YFl_OAsOU25v;sGk'&l/~nZ$Exx&[T&c3G%p{f:STEv.=aGfVG]wTpweOdC&MNs@(qkA,$z7eG)c7t,euIkdOd)L^2aw$T/dxi9p8D,$,8#GxkV'vv_{.h!L0O}w='2CbT25{pF!#J.i:%)|E5Gz!MP^1{zJ?dOdv'CP{=!JoPjGr1WtG2CudDr}1g<{B_d5=|:P$2Th&SPyyUzY]FMw{e,!&AvhhWYL.h?3q;8ta)q-<2Pp{YPE%mm,<Na@vc2cNSP&?/*+UC(7irZ:KlVue,R|1P;Q<5lKIo<,PcNc4nk2zs]OB'M}Atc$3,&itmKC,>/Oe8&!d!K*3O-$^'!!!!!!!!#!!:TD')-b-9x2nZjSE;hhw,!O4#Y-B!n$S'(<&1d#Wq;JvB>9jtl#hEQWSZ$T=ydbqpOG5n3t53:!'gr[4$CokFf:E2kEL,a-3=-D:$@%e'l)YxWIl)hV+k|ZP#8=7dP(DgUwS!Lvu;F/kL{3u8:EOlfM?!,%~WL#AR}G.R87~2$AT1<+M<|E{i[WE03Rb8J@{#}h>b7Qm8m-Pp}hY09m~k=0mFU7?S@l2>A90p0Mw?XlvAUWQSapU,>ob0R>[!XhgllC{gO:tduy[-%vcCY3=:Wfo'E)t?i'*PIS#}n!xV.7H2KhE!xUujpC/NnQx?69DS?LKW9==0^1o]x;~i_Z)[L+13j[E/sDbT&c}))+Mst5C_k_~X:e6_b9l8{;FB[8zss<+[s12hB#Rv{XalrDY?15eT~&b]o*xt6g<@ocQ%k]!2,@_TBPllj%C>s8Y1wT7LKL@$jJ&r2NP33yOt6Jf*{Sk8&XW;d&U!:*b90JH&=<fzzIH+5J^U+=9kEhgZ-Y^FR^_.Qs8%=?44VJW[~X0%/3n/3<RHq!]tv@%w{LHe?o@y(rPZH4JkSs24jS&1YqK[a#06A*,3/;%D5K&h@O'FkHHJv@F]v4IH2R9S:32VBY}IDh7C_>I(uSCoa+jPGz&R$^!p9/n,IR9S.,;2W%a#NSiDhQ4u^8cQyAdLg#9m*Ru1|a+Pml0bg=,7!_a1uSz?MD1_WeGDuR3Ta36?PHHLE0)yDfp)aL&I04'::v'<9_A79Kzb>Xu8Jqjd9e@Rq=Z!o<L-kSJa)(GU9/<HJ@Y(*#)uxRh2uW;LNW~/REvq.noDOC2d*F(PImCb*lh:M%MW$/kMczkrjeEUa[z3:J#Gr4)nb9PZ{g4#Sy@%unY^#ON]btx4_]OnJJR6a)i4sB*'u4VHO+m?LMl1/wQI8FzKr).R^=fH$sW2V_@Gdiz?~k1U*E+us)9MP_<=7HWdl#[7u-HsSp#rf[9C$26[aohL6R%.J9b7Sa[AyVLOG^_8:d[I4r1Mn0e'Cpsn%(bbcfW2r3$o23C9n0{ua#YBeC];-B>(>9'|@o6>_1-&8$@XzOLgRU'&,!@lDO,]/U=#1E'?2(Y='vS;Z%/(>27{s_bNnCl[vH-rE;5r(@*+Uhz@{:A@ut(0Cc,Q2sAFH&M&''s4DfIV)bZtwUlj@!B.5i5kQDq31xSZ~-}?b2>LB@1q:,{nB)Qpdcr-a/7sC-gK1zd,S)#s~30]gS<<9A?Y,*TB-sN]:R5SdcTW7IfS^PU[Lbfx4)PxW'.l/>H3c{AOsYS!lPDS/q0Wvjg3AF&U(;^sgL~v/p?aoAsP1uxb%qD*nJY?=OEV9L?MD5ogROxnh_HJf./>z9!.Hlc.wqt-+[0]LFr.oiB;]'~4V[$EL<GQZ4%KQ_M%:V.Qm1jnC>[*J5G}]#q'1&*c!Ue.|2L)$ECHJ@,GyEq3#FQ3S*i,pn+!pO(XWVMc@VoP92Uo-0i+Q/T:$bPk0&_R,$>SI3O$WO73|#xj!HcPtdcPhP%#1z_-](IO-(4aQ+1v(<e+0'LvlHbAs!Vm>Z;|w(2bk'j<U|XZ:l[/EZ8P;|JlYDr&tC(iqW8t@8ZXZ/=Z'{g|TPc5#=BCAX]za>LXuP^KH9sK|&5sc,mP6V]3|R){yW_#::W!xEb.(nV;9{e1yh0[@iStP_~B_-E$yP8:=7)FqNkVTgf!O+eORy<@mTAEyfyaxCGdWc775Jf[8(w:3d&Rb-]0BRqmE/%,}OmbxdqKXHU;0@M)KPRx6X7DIVLpG)>#ZwHDbOwKYm*PK:OH}u[3)FNl'JKI)W:)f#Mk+d|=6VGRdKKqr.'.7CaSoxzPw$E&4@6d-E.{[*>ygdMx'an9IwmQsVhNL-.&+jp7Kr}l(z=0y:ypjm2-9S0g~f~O2}OlK8slQ}Az/mI$jXvQ]9!cq5f}ddhVp=7ZElqI.-zxiJ<31ScXF9a3#R};IhO]/1I<h#b5s7<uw:>u{Fyb<UrBk@6G3{:1!+4&!1SroO]u&vQJd7b_RoWAy%u@;l,(r.Ob+;ahC$8TxsNs7TkoZ$TR!|$f@c.(I4=8I0x%h6h8-GECTmrxD^^?wgrk1OiuUIf;%it$6DV5imf0~I:1D#AKTD1:J23FwOk[TEph'_bEG|WomIJWV4mc>.MBY,%(D'ayT|[8noFmZAi}J>isG!ByuPS^|0(?PyeH&=fv:%R7(er_j@(tA@nN&IV-kODQ=y-^|m}!a;S6lf!(BcwryOw!|ZNk^n@<jT4^FhI8.HlCgqD_4z:S{?(ScLYhZD^wRmVjq|n*E)A5p<^n,!ko&wET:UI-?>+LGLkY-'>l>YaeJ-u0@oh'~gC#.Z8z7:5mHWN3KJ[.Xd1B<xeT8@S-<7bgXm3_Ai1CyDDJL6{nj6O1^R4SbK*eY.$$Zm5w2#N6UnaA{;j/yy!;N,H(scga(vgGn8iUb}x^wKeqB/2<:FY+Bhe4#X#lrL~]u^8<j?v?.]t05ng0<0sK_eyy:{X:P4bvZ4CN]v/^Tx}#RAxmwI&J^U/=)V[!%MU115%tsQO5g|ndf>-Y.>)V;kFDJR@7370,q_nF!SOK9Cj>}UE#DFbg_de5W+e$11p$n@z17*7meLuj'Hde=KJ{VX]R~]cM%i/A%g6vm{W8,M;xqbPDZuA!W/>;{O_o%4u*Jb/!;eL$#7WQqm7oEiHAnn*kuc#h|LQeLa8D5X';qV?xe1w[Z7gjv=4yM?>f9Wb'/zs[x##Duo*[[fzf#B/}'NQN$9v}{BQ}0Nvy5wtjV#^dfr1JmDTen+PZ9NVl-Zh4:o-_-p3^E</9Qf1J^FcDEo*vZn?7$+UZfSzE3!=Wg.r=pBAV%Lk:Q#M3*}$R^''v@?fElTm[+Kh+r<gn-AgHOagT}QB</[Lns?&][bL@n5OVH>(5b?ru$w.m-w-cyg:@MBh<@yFH@i&td+=%RNfaG4z${mC$Kqs)@$8;!Cu1u:p&WOC+'$Y3'2vMBv-fMSoB,g9#t&Ff0![zJq]AYsxxkof,=C8|JJq;cTy)N#A8V9FS1kLbmjKn3$H8LDmbbUwx6-SaFpuLWb=:X6~]SQ^F9xAj{O>l0H1?z/IRx,@Cw,?P6NO>Jqq6N2O;gcr&>5FG;O&^O9i8/Vb6;Ty8I3W[*N<R5Kzd(_bG7D-=+?LYB!eT>^^c:BwacC0xjU/{b[AGMSK]E1n=3*M&''ioH38vO/,UL#5D/pF#BdBRHVlL0q@,D/In?m{OL$V!QcA>^?9O&RvjX*Z8dp'}f15aQCRUBQX2/qnqb*VWOOvp-#-)k_yiOFRF>725YT;}&Y~Z_hhH*Hxa@N=P=W[kf-koE<B_QuwyN[)+uw(d:_CPpZWFIW~aVVq#-sH&cP:a4mxc:6PWR#RkvP-d0&5xNleU:5z20Ohv>APi<yCsu21gn?:Id_bzZ_bq^=WV#HaWuVE3,LW_v;i6_2!reg[S|IeFU^i'<[)1c_G]0=>LGev%4]Zx1eh_R]g01[5RznYF;6Qy{oH7Cc!;69xA]P{EO2+g^Qw1[bW*;GZ149nWOc!r,L'fwc0x['KG.0Hq[#Xq7I20[8<wrm~#V4iLi&T@7kME%NB!Ixi10)QLYj|ZjtzwOh*;=a*6c3u0LpA[skG[]2Y,&n'BU:{aJglxI]^+{;ZikhrA!uVn{Cb=psLdD$tW(|57BH51VE!i[Dnf{#%3zI:%xRfu;^3MX-54Wb0%z7O^7-f<^D9+xI9<(=16C2o4us'?5l@Rk9S_.Jd_E+9Dph9We:RdAi5A+?4NQ>R<e0^s/Y|<%)jPH3g#[iRj:?=r;l0o)jxn~6}>{?6r<_-Wf?RN7=>H9TWJr>.2ODi]EpCQsS[4_.IQ6L^s9Rwba-B>Bo39x!bX42I0TgziCF9O0Y7a:*u<-WAOObctqc:sQ}$?vRP:+BTsVBm6s^I0qD!!1/I$ddRj+UWIJa7Y_(zhzUUR.)z5BD$(%IPX>k0@@mI$:+.B-=hW7/{+0f$RKJ}>CEQhA.P{*ls=qKF$@wxj8RVXc{<@}t*1v<y<9pAc%1O7s:W#]4Z1Y;U&AXjtjIF9IuE#TBkU'FEdb9m*c+flB$^upF'xXh7,F)KJec88C5QbNW[+f@OMS(Up?|9aqc1n#3E'co43R@R+kON!KU#22U7]AZ]v[-K[:r!U?uO+fFS!]6c>?Qq'TmDQ0*w2xCv'|mN.q{y8I;Cq,az-$HcTl?I{%et!e36&4mhx?ywSAL{Nh;k@/$2,lh!jutq|s4p&+ks2'-KRj%9NNY))'=eqiobT!u%85vqrH{G}|Y,}!NiYrBH}M&S+3v]#}r_.dK#BtUc'T%NpI-/gNvo;!#',rHocpj5ew%Rb7gN0x4kL+s)#iLHV+,mNweNL~78#5[w9nSD^dTyTk_)l0k}d8jRVSoOSfp5Aa8_?]0<.Qe8dlCPaF]1PR)I&BcPqVDz!2FRcpLTg318s>Re5VlCOiBbh':A3y+DMY0[>f4HO,+gx4Oon=5K+4d?QDHlPUc9v)%)Km+5?ADB[}&P#(&g1tB^}=#m^!2@]zcq/{WgU=)}97Q>#jH'%{Ll+oW,[(W!kDJ6kW-$jaF<b<A@5OSJ{-DpLZMvtyddN62oocDJVyg1P}w#Q8mpJA'9bJ*^P'<_Qc^)IoX|H)L(>B_.M<L{K5wx(oV$!85tfg;NBaID4g_KT#Noj1$GMwnX!q'vBbIACo&l+#sY_L**v,Sguo$fB1^yEteR!BlY%^X-'bR:?e(ZL2|nCnJH.vK,<eOhP]BqJAJLGoqAJz_>6l.w0)npVHB:/2?2WdvTxMfAg;:UT.:02>/Mz%]q;neg)FcRr;dFi8@|vL*/m-vU0g47,yp/$3#7;7^ee5p(2%15FMBF8;#T}m.16|m=P#T9kw(~^q^86$M665E%rpZf_-RKHf*pJ&a/D29$X1Ek$ILid{Rz*E7K$|'x^WLun!3fC'hh$Fv7R./b1gi6k;5]hFG^hQl0Y5X6-WIa9Tkkmx3*z_P2P2U|]WF8g}t<y{Nz|vI/!7$|'Kl~SH&o3[Gw]*!%}Tg4fsoluy=IE>YRH@&U@F6hn(A]H4a<&$)^tfT)'1DT*Knu[[*2$jSJig-2$tIf[3,qVVhSpH:hgT<;kc7?g)U0&}1|}Lqmf]}=v7-p}idu]sGIpR#r)0oCJ$'v(MwbKP_G[S&jktJE#S.UxE!U1%#fW6YaieV#D*oC5_;8?-*X4<:]n&@yDj9SwD;0o.>.I>?xk[8e%%K'}I%hT|Dv[3R)!WIESS9OeIW-(Hv2np29uPd]t+*}rYBs4s|75n>soY$i0ECp>rnN)]LjQ6xn.m2eWz}&X8ZCn;4]N#z/Xu}n_'0yNvnr}/mL{PEpaGao_8)x#VB}!k@t@Z,4R0[^9dV$!Z]MS#c9AFr-(S^0;Y)3Qstrm!=xC[>O<L=fnrB^.QUfN&J[@$'K)/X7|;b4|>G}/E;In@nx<EN<uX@1vQ)@;mKRx&2U.V:YqNy7?VR.oKavQAJO;%t(?f&E^D]yd+u*:1;hi!B;QZEhoN4P_//D6%X$CB>4OVHJ,9?IK$kAXIO4M0+b(N%)]MLedB6t=b-M@)K]ns/H.i]1.Uy3Yr<Ud04XlJyS_fVSNe2,}d1$uLl&U/a3N_cUxmxsd)>.Jys#=mE}}1!v!Tey<tA*+0:}%<t^iO+:_r#./8%Xxb6tl<UTx2(^#i327BUv-$s.&dWJYiTweK?;bm:A@iap/||o'aIuhJWB5s[B[(=9K;|;b&AUmdR[),o=g!Y4cWGtCAD$jA#jnIe=_qsCp:^5do4V,SdEt+@]V$$bq!n}3B/mI09:i,v_;tAU1XRU?'8$n.ojI]%qb0S2[(/u?^m*$bQOUxWu{tyf[2=*3K1V%x=q6r)3UN@+=S7>;FKi[}mUD{tozfQ>KCJDYVLm}{o0js:%ntO&J/T*KvSpN{7B8sh5WXTP]ZK;QnJzRl*7P:x@u7tV#h0n/XS}N%<]P|eG4q^Iab>q_7XIC{(qd6mvmi2q@L6~'N-Fooa?Nna($*l5a0sF$#?B)i2eaJkx'+C,EN]zdv[,av(o^EJk;;q{['DN|HPp-pCEO{t'$qM[53A#_HK07avoS(:atI3zaY34lCr=1G{3;k15KjHtAO@[BpR#F)zc),3P'Bay;*},lj?,CCt;EvNP_,*TRVPphP[2}BXJM>#+J?#A+J6xgq.J|_k}?XTIvCH,}JuV)t76WYcR'},xfEM{(A)81w)Jke<qCJspG&PAP]QT8HJN=rc3&[&-!+Df_W)bcK{~&AW!AB$b9fJQVTjHM)*{6'GhL&rq(/7I0D|;B&,dT]V-e-C>&_]C()6l/ptp.Cg)#y%tQQeIIJnb4=x*ADZl0=(#G#r*3gk$3'J}2q,6MN-;kSr~bQ<Gh.H)2Vg8qlJUB'8ss)Vjm]9as=^>e]S|xMiL&uM+#_a7E[am?EI_#,^I#S2JdFJ'aDKatcIN}e:l-dB>ps7I,/pf4mXM.CHmTudOKGNWPeAIJ3|;L/i]W1LO1k@^FoXc[Y]c3VTFA2LP0P%Iz[4iv(v!$3u*ik8]hvNpwfI3-'K5S-]iw+yaT;l=X*|VgRBZ2yl2'ic>[QS4%5?q:6fz?VlegQ3n5h647>jX4,f:B}^-U4l)l(WN-);r&;k#5C[4pOC4gq;=,Z62QK|4dTUZ{Gv:9k:ZZY@+2ElUSoP2Y]g5@-?)lcb(,sOXZt'v#4[5P>ARZLj-%^!y*C%f4V*+n=Qc>nVDkbqx|fi9B&Lq5g&/<%v7F.[^b1C4u_oyt4w;^A)O]Vf.AF%xJ;LKdm$FiI|QL{A{f3%{i76AJeC[lL4}?hG#O+1;>x*(@HlbUHVYZx@sK}Ed]9>HPyYbHoOi8>G0+cv8hIm;}%!Spy*>DB0|w4*SV:[}>jq]l(cz_>uvA%:<eV@!CGkF)3xan3R/+EJT=I6T,Y9VO2m9v:^n_+zouGYP|N1h%B=&$g(G)!cfsNc=ZB0sKQTI-l0]>z!5i>n6_dhr/3&TbOi?*1OEX#u['YRMb3ERhE:YN#.w[P7[6e,7D4Wsw1Ih@LywMZ{ynrg@^ZNxOCG7'(Aaq6'H|+<Sh8a0RVz/h$vz(4naONxvsi#=X#Tx_S(K{QcOG)mI^'C5(JJyesQu=:X@vADNzeg^5N0_[buBJ?)_c#Px?%_0sob@25UY5%7$9.,3*vDb*CoFxT/PesZQAsI[mDSK!(<_9<=?(0EM=}7*}Lvu-3kyK>?@_*.Ti6Yxx6fBub5}gRR)Iuf0<XC}]5rT0S1QLKo)=m{9:#B5CtsIS|]aejbU-]VF3&>E^R9{{,)s|%!t7dHmyt&;lvV87dKddUQ(jalpCMuWBV*)O^q93/qShFw'Q*{xB#k61'2;<CP1V30pXE@yw%3U4rmyXs(n<vc:EU2Q;^w!;Hjk3,T^+9<Ad:UkW.Z=;|wx$z]-zzQ-}ddO!Qd#2t68j!S!zOSe[N(2EnBqDHpO.p>3+di-:iBWL}KPZf7,m>YT?h:#]5]?f8]4T|&ex}Qft.ee@6IQ9b=Fv'|gjok8$0,/K?&c&fuXP@L>gg3sva{RcwlNe>$9okrBn4!xjAW((qXroTrbE_hR/2|Qe1[RZtOG|dmTsd$rwbmVNlJ[*.;0u[l#b11DCs+CLo%5n}EJ-2n!(TH#F!Vb6<[e%GVNnmTbBT^!CApugV.v?{dHzfh(Vo:H|97VF;s~xgFpAu]C#TgV8>YS#r1ZVt'Ta?b|ZwE3ZW_ZQ'#zjucg^FA_yNJWR=(?CNm,r{r4VmEPFC3-G:6/!{Jc1d3wh,0*%T/Lj[c*/mY@yn<@:l)oGdbV[6XQy~3e616#F'Y'Y{{$V=lL)<%|'dFXl&]?PM8mRQo*M+<X?EalbIXmwQKB#1G+l7ayu![-3g2L!*eLMDu6V}B-64hZr;,)OLLV=lq+C35~xE<]G.Ghg(XrQ=O??dh#>6l,,&CytGYY51QIZw*k(}QrSZ?zH89|eBbGg2l/{1!S+<8V}6JxT[Gps3n%Be8ne6%Ps*.}$.'&yW;$:280C'n,nxXHiaex&PNxEB@wzm/{(de}LNRSKWU%P3hSczi6G7V_LA8V=$2wwD@Y7LfZC#KPC?QrI*vPAp(J$sLxfsj6rQ_R9lCN#%Mo8TggxDVrKQ0-hZQxpX6MO^^28S[sDt>gI-<W.XlMXtNk8~h+iuX.vFTWKX-f#A2}4hpR.8C]G!+;K8b'n}VN4jbNxzC6k~EfVR6aV=BGBsCzs'$St}a~e*NDH'EC|*G7&AHf{Z-DkSJvz^y=gKt~F)UGIe?~3hdYP]Mt)->j?BU#9R&tz%,s)<XjUzghvm?14^-<NzUJnw7qjE>SI?@TmHPN'KS#bBBxHpAqZL,.&%1.3p-:f5']2'Ta=%>Rq8O#{WK4^u*teXamj7)1Pc%BK]qV;A0I1i&u7y-Th+A$lS3ieK|wWVGBIVjBm1{nO&CyFG*5cW>XYmn$:<_]GZK3Ypv^yP*a=H((_(A1j3iGEl,EHo.>''kW9bK1FUwgR*[_@{$olD+{^(_qojL[C0&[qWbB:k!.W(Cr!,GJ'?SnbKX1<o&6WvkT[}'W=$'r1jGWrG+]Zy$JLBnWBk[wVIkWC[EZc+EVRu.6eBzC^)L!>Oj#H7K++ZO8,w9nG6Ptn{AG5dAM9,I$DMVwvrX^Z477VkZ%WB,!$Kc[@1.&-n<Wr,]S4nd+Qpb[Qyb~>KFrM:Z=<-o.I~Y=D){K8!!sSG0sF5Znb*ZL@=h,?VBr(]cVVM9A3KU=:wBWA)}+0yD0@A$^z7yV&06P8ai5qSCYPykK.7-qm:oXXi/zA4:!&>-FGqRG<}[/=YpQs5Lwf3H1eyl$]3['WD9f7ZRZ<dD?#$*FBvS6wnTq(]F&qo=zzAGfgW.=u?bZ>~G]Y?gBM8Iw'?P7q|9Dnr/Uk|D7bu$TIt)Sy=4-8-@yCAD/:D.NU*oa}P8nNj>QW%_rVLw2P#xg>9#l;@]QCYwI,_4=FoJ{!~]-gpMVZp^C7?MN=:i2!Ie]vS6$FZ6JH'4G7EkO$TliN6d/2f;Q'$fU%0E~b2$w3|u]F$;.PICNQOEGNdxvEJ89)$GDf;@MMCO+dz2/@^$#/W;H$P;yt5U$>PWy;/yJ(]I@:ehc>Mb#.aC&dG,{D'B<;M6qmeu%-hL5H@LR'.:/W+y_3{H9+g)8|ud=RB-V0NF)@I<c-y)8=D3M>=]R_S9Af]*8,gNQ&-OG#:)*'0mMaPj{d^Cb<L1XQ/[P-N*4]olyQ;]I.H*qB9giY/m5|G{Z|u_YM0fe<p*oA8@PTXe>;xDC3bG1HE:0|kOF*zEBlr+2R,;vUv@vSkew^R-zK##b:?K5kUU[>d@mC6H8kk>6P#Jumfmr1z3'W#[?ye(c.h$d_qyqJ#=.Y_Jj$5e(.aTm<u(IMm<$3A*2ddiChCQBm>.og8>O_?c,]4-_)Mp)UFQ)s7t2B.bE*kh/xl;XY({Z#n{>GQETMIhrMmxuMvY>G'0Q3BAM8ekbjd(ly:+aCUX_w-%j{~|OcmHm*j:loQwcZr5}$ovL{nfe1e5Tjo<;>{4n.Oeo:/.#jL/4pH6r>pRut(Ec'Pk1T%Uhkc3C1>c7vSSvl{%M3VDuD'CXKScIpXRA5mBGz(<i7~u0$OPRhU?*@).H2eU$?OfcMpgUdV_1O|IgnwmtdI@4E+,>O|9tD~9~5H#hZmHY:8aL@od2|o!N,v@V>pTv}fC{X16mGduYqn+jFAwMnnfb&kH(DX/gk@7@b>'!|]=k%L7&QA*(j1?j7R&?cmG)THjqM-t6-,|upkZY'Ui?cFV?JH#~NQtRhaD#^Gim9W;RD_8Wce%/B?14OAMnCgc~v<V/1_=|J$(X.jw'uSW[)1R=<Ja|pNxn0ggWe6>5AapgSnd24}oKem^KhBFkH{k}W!3y*vV1<D@%b1(N2MT!V~]kG&dgEAE|<Jn@uBL]!<Z#!fs$eh[-Tt(_87]trG/EG@kV5m1a4~Bt6n-]C;BkXX'xXN(:DwBZOAW{n!CCZ5+EHK4;{l@-7G3b$Z'[Jtbsb'b3nCVWa]-@fy[E9A<pGv'gKr?{+6lYjj:d%qz~C=&vth[ahqdO*,+{kwP2M#j-d@pg|P*bYeyH:^J;a@k]XdA{H7$:#U(p:WxU)ux6=7&2+r#iIl:Q@q92>L&dt}()[7<Gc(a,0xU]N4VRs6xfBMK~a~6@},r1-$GD%t3HD6]2,xuHAZ'CQT7y^GCqpFbfd7m99xK^;q+HX]lz[&+2f92r1YEv>$=^zRt?7GPHq.n}>FVbQ8,4YZF(7~a!(Zn6cT}w%DkgxC^7U#qGTQ*U}m(C{6g%Q;ZXZiCm=/;!)oFORt6g]7<Q1X;MVGCyDW.u^&B@f-+$OrpaF4t6.[ghd~n4cx_ER2i:#obJ6(r9#7Fpd7]Pkkv<tOL3<;!3Bp&mKQ1u|1!08|Y/#Znq!RCwE^n}697F*HWL8EI~Qh1}fp8Z$,(R5Y[.!t,(+c[H!SWn8PD!AeAXixE/n[G}V:b[FHksi)Qk#L<YKzQo@DBBGBAAK%g;]wcGKM];Q=_Poy6731SD:_4hzvJe;$!@U%c!,X(#A1XJB+I]TDR??G+lV@upFk??%c$1cHHPAt1@(zS:@:p*2BC-wOs~l5xq$!!q-<yLC-K?Zmv/K#,ey/s|SO6!dp4OZ#!33dT&!'vpJ:eiP6-MM:bJe6A*1u]zq}J#:}]z;zLp}oQvR$V1Z}tn*0+!/#2:4$;4Q1]:W=!foP}qK??BS/osT]KXqkZ9i,+_XiGd:PEd&/vA{AFv7ApRLSe:=LGQ37$]8!'y[nUKQ.FLn2z~b1RzdAHY3zf;sO-=(63zS&m*F7Vcz3mppLt4#_ld$.l_tJAe|JlVNx0r8nG8<aP'TCf2g0&bFI[q:Q)se43-Ez:c&tKb5r/n0XB1H891x<nSH,+0H[/MjT>.]q^MuIAFYWk!u.k6/IPkx_F$!Q?Bvu_+kAe)Q5MKBYT_o2:Th,2Lh}xjvoe]InAgzaD8T0H|,WNTm7r~QvTA0QJOvrr5}K|Ch6;W[0({euunuo>Len?bD,s%PiOrD!f8hChvZd:.*b2Z##4pu;))Ws%>l[P1n>P<GapwMGvf:+_bH4D)S,]/$_UMQbcl9}Btc$?l$mp]k*Rap[e{5G:L2IOJX2vT]PDM;cOsAS?Q9yR]o8s>yaEN}B?7o>VX}]}ft):Ago9H}8s#?s|}IX!],4?z?C-z%MJ9f~91/y;6)EaB:T8gIj9h.jkF[n5#(#N:ZZCDXKG>!^./)(Ie&F:5fW#SXMtY3&D+&buUiMlN4=-;>;_.:dva^daX0j@@#gHxHxvn;^bv:-Tr$09k8Rpe!rzH!uy6-'go#T3llHE2eH76Kvp2/q8YP:MBAYSkR1<g#yQukY+IV?_F5#719{qUDq$V!_{oDr/1>2Gf|jyriu(,_!/o{ueO}&e2{k{$9^mv&.hot.O]OAC#23OOYLo^@kjWFnWF*t>URNPa()$-RE;u:S8HipLUSu/=Q[g7kr'R2bP-=UcL&[OtdT=ax]R3<^?3mRTBC~y9.N+7Gw?7K%/)i.W,:.|cE487jk|2C%p;ZI8w?ARBu6=P8zaYDf(qG$RNd'PV#E?q8Zz'V'KHDn&#n[E'*P@ix7AKvEH:5lX@#9h'=[,Z]Dr.*ub%$c{)!Z/3Q1FJc,P'bPNS*duDVG25!HE&ylj/FF]<Wl*U4,)-Rl=I,IbM/Kst1b&1Aa:qbrp&8|:THS!?yM1z8-^sV{K!B]NVk)Vb=@|xOMkf}Sx~rr>D$T}i/DFK,x5].ajss@cC]h:.9fY<]&8Pal>BuAs'NJ}Hf5br-|VXVbRUyGU4:0=ox}R[7Aq|sdB:Fwgm_pAlI9Lbcvy9J'9SZpjN#-W/<=5-B@0wZal{nrGvT^WD3j-?MQEsjJ-A_|dfWhdOa;%k2Zjp$3=Q3!S~UJ-|bXM*fw'6=Dl7E8BjR}$}>??vx$6)s=s!^=u$yB]T{XTQi{*W9^!na!/J2fAS7y-3vB_?g*fDLC+xOV'Y{01@{WZ8S64fz:>Fg?qog4)q+W3@;46AgC+v?F53E#lvW/,.Dn+[%8hW1><dib6_tTza54u48OsUjQq}}n?_5JgE${fZOqV]k28+0-z9oOtYi|uWc<v_A]2>c)pQY#y:m-UqR_T&|QRFI/|V@zM7JlIF;1{5RH(}|OsAOzPk*~&1+%4CD9xNl9Tz<gs<SfnJIn3M6gk:!YYXa*n2f/[vGu{^p"}
 ICON_DATA.studio_fx2_base_noite = {30780,30780,true,"?jN8Z!ZZC[p*:-B!!!*!d!!!q}4#z$n$z2[OR%UI8Pc.F!R%5^7#j)igF&o<xZV,=!hQ(5kmoTeg'/B.h-(;Z?Q[zV!lui'5r8el{JwsNW8p#uBqJ*Z8B(egy#oC.hK*3(VQ{E!4#X#l!F!4#X#l!F!4#X#l!F!4#X#l!F!4#X#l!F!4#X#l!F!4#X#l!F!4#XJgR!EO2!Q%3GB!C!b8h!c'4O$)lC%!['j8d!$!!!!!!!!!!!!!d!x2eOL*)s:i/mX8d!^'3OG#!!!!!!!!!!!!2!7&JZ,$zo(!/$$!B!>&d!!!o$EFCYj?Mc,:=<GU})$(z8iCi#D!V1o')%Y1y)XO[:!YM#'#y'P>b8=4g6[V_:>0)YYE?>#!!!/!'#yC*!-Y>&*3,[X,e;DRF!:!2!3ONr>d7|93::0ySEdZAe]#}'B!{#,OX88&J!,:^'[g(!@(6O!!+OBM$a.Wqe3m,bP]Hn,hy#q9Z!a._Zq.%O#!!!%!O>/>$bI#R*H!VF@(h8(a>daZ7Q(&|kZ]gAPOX8}-a3%0:obKg'q1E-h<6Oq>1$Y8l!Sg&!l9%Ujb7q&][Sm.d'z15UcT9<{-S#|8IRVG3;-R/+G#:!B!AK&)S8%)!!d!4Lr3>k;f-Wpe>l$BTWy4Ro7DMq2XA</!^;{Qa?DS1#e!038PO;n!FR7&6>G#E-,dmKN-m(=Rmk'#ZS_:f!$!#Ox9uCiCK#cg'OvO13>>(!!!B!i*8]5r~R}-{hK!7!/[%^F-B!!!R!|2X0:Z'#q;#!'#!!!!D$TuiAsP!IVt]UGO#_CZF-b8+#i:u'O!gOx&+}f(&93VP8m<elbGP7D_+o0<8E!!:!IDn_/TW)953:0_>$Q3?AcEo4*%/!!!!!'#6Y^S#b/>FHHfEZsbEoZ]Dm$ZyxYJm%+Vt8#Q(iT$SO.0P]Z0s'B<!S{g=,:!!!!!!!Z:H>'@hj0-n:!e|6At5}<jtMg7}](l@*s|RJ'!#Oid6nGgA9%%0ILU$_>]fDO)m6(wB=#!#O#!iSoHmRW_Wy~KxP6v;'|yeiuE+I>eI%+2xOYPe!2l%2u9P$g)JRHH=av5RYXdP]lIFo2H,Iz[<u#=_9$]M#sgY=8@@i?a3,C{F'RUUS>Z'f0D'lg?1Y{9c5k=dbuD/!<4[yrlLXEp&E#N*v7rMcE$HY0'5aKStlOR1@.V&IjVQ=QR.umLeh%V'IBq.76-E_U@_r-r.fMkF18RXI;nq[::_$_j0]'D=)h5is@4lw7NAu/jjY-BAqlKSV&}w-[2i^z_tKjGrN5FRM@zn7Xz2>8vfM'g&|B{wU@thc3fpG06;NY'/;Zl=6A2en'g[YC)Xy|R38|l<S-4_BNQKOYI~4?['aSCtR'Ito<V!.3wVM/F)N#zk+%cV}>L1h)Ff{DG.{a&_aKuV}&c+s/9.bgt)yv]uLU}Vl|pHDG6Fsv=JfLFx+{fuvReaclz#)<1%ZI73n}tIIzjR}{Lns2'4>c)F}A!V0UhePwePV?W/SUa6U>:x]&U[(#-aH<8&=:7z|%6dHJuMnT5=YY|^,YSlE&?fSpa4YrtS|%L<w1@*u8W.ffro5/fx_X}Zf|v4Y.MsH7s'_C'tWl5(mxA?-|*^Y%9kS-X7/(<lSe2/)R#m.NH5o)G9J[Y7c#1qDa^l-%e-n,[^vo?z<vBTjKBhyg)v;rqxLw6jNwoCGmH'fZjr=,c>C?5$E/eLvUiPke{J$[M)J?R&r';BHn#$hbYR0SX,D<E!$sV:yftUIfA(Ya:j1L_X]aJGp8Xrr38&}R:ptDc'c}t}p0{V<Xe[%UFa_Go.<'6qw6A#:fPy1$cM|[KD&!!2(#bxZx'IrXBn{K_.{4{4$C2EpL[DLS[E2!yq]6tCCD|+mc@gdlD6C}(c|2YX{rNiIlcQvC<W|K<Y$rn{)U2Ix[aNB~iU#P8uV/eDRn$!!nyk[zA0:?B]b*[1lOnr}<;-,H|s@'c|rTHC#?lzYcqT4VCbM'lHuL_Kbt7tqj4Mtk]$YlVWaa5JKol9'g##D)C~IETN^nGZUL!)O)t0$!!G#.T3k]]CnQbpgE@&yK?l=V}zuDy2{s@NryfJM9QjGY*+K=gJ>:Yc]8GRu5CGXIHZr%PXY(ZSnIzFn#W2K{4>BAtH*$AOJ+IHy$Z,?^h?)n$@6]$*!!!s%LkVa;A1Wcn+&zcQu.dq/s|il?zuhiDLG&Mcrv72evo%,Zp:cyyAQ.SZq|52{XY_tfo]H/[&WDoPd#LD0ROoDyiX]$)9JPSy9c5qI7i!!Qg+J;}{Y7ysqO=g=$^E2(h$u&fjlY^y^$@ZqUu$g@tDYzjHQEn3AG''0nYdxypwj$I^l~u4|;do{LK88Lcig7HNQ)y/klS%DfL@ZNscg01<!!!6FKL7vVX/,$?2,3xy,ht]7<g7aDlL9{6Z9GX!Erwf3TdH^WLLozonArwta|iLX!t.v6d-INuC}O2=1/DFq4fdY;/=JU0_'T$/+?bo$UZ|B_2.@>jp0sBmY-NNEU0Pij_8C&PWFDsCFKrhgPmhHMb_BYN$r$59|'Fs@UlKmFnh+e6{pilRw_z}D9wK}Pt&8aD9>&)F6SIF:I#V&c@rhWd/ZDsD_26(M[jy7rlvBJ7q:,n_==p/x2l@J0?;E7Xtx~=zs01[Ll6y<,8;sa=}t%oXY)o[A.grEM0JdYYFVw$(P4-#(9-g?F_vHr6BuRKk;NuEgR{KkGfh_&c+@Ds5O)2Gzgi|L@l.z%fn3cd/v-ZU}Rqww<Ff{hR*e!J%sO|Zf$PE:-tk;tAWlB(>of?y#qSod?;*,F&1@s4zV0FaFoy3SVEV5@tCH4e(|G3Hn3CsU5jWt+N5ZLKn)ix/xE'~AGV}x~Xv5(m7Q|S1Fk2Ht+AC_,AK|2]o_:U-OFx^Wr0EGg.]7GjB9Bbhp1HT6K_@tdE/vYM[z{,F1kI3hLf+b&rV51JCgj7{8>,{6611Cxr$u}0>xyw1,^)4bF-BwR[z6iz1Hs%=QIxD$~v8V^JpTB!MZm]}z2CaBy,FKcc.z/cPNCWyP@KXK^py%pc[4hu~Bu;lUhiPs*F<pn7dhu,Vo'zR*<-sQ6YRi2*O;;Z7$1UY4T5?sXZ3R+0LyohFo.|3FRje='417Ro[B{hLY'fpxI54{dgFv9.:(JHaakJmtX2[<ABD2+4Yty2iOhRp:ziq-Wwt.d/]-P#oWP4A%n<j_|7;g72li0CGXr+xyw^voG4]alg)BH<T;gjlI]IxM!^bezT}SNSqh/!U8b'X>*_Xg#Ov8O>_b+VC[mmFvKo.zCMJH-W*[BL~HZB@QRZ#X.(*t0ehaF!.jZ*:erxx/Q8=oN&GV:ob.#..k^92+_1t*d-^n>gT).oVibDT4dR2CQJW*eUz:Q3Oc[V-c<kjNk8rd2|'+]_f20%a+:%_/d;3[BBV&nr]'5%)3/vV<Ep*v/Ga'>WpDz7Kf5u/3X]ORO.Qf1Pq.3:q:+!_K$ETJQ+XJ0(#2o)q#Z*$!G/{a8S{9Od7qg,30PjVUcmih1FqcSiJo+K01N=)?x:*AQ4J#.?yj>2:3(lB(g*SSdpN]ZRp>>!La;?/;Cu|wcXyVd!@TN&5[^1_?4dt32u6oBU2X$O@ncoaEZ<vA''et)CB(0/d;n'4Tf8bJ1DaI/:bZD|;]1'43Q(KBskz%%@/dHvzrvX5vim+NQ]7!I/@cGAUJNTcBXlMIr$*0X*t%^/^'.J<pjGNw9':O1/R12)YS8!|R}!pg20u2l4eG-]JV%&J#9I'tA1uns(aj,:P+EO91!.#PU1V<Rm,]ET#^Hsm99<#@{%9o8!iieE:Rc@TqM;S/VK1nZ1iEsCseB_OB60no7@Fs~Tq;|&OG8/2t80VDMzRAsLY*M3i-fTpqoyG)w'z?$Z9Lz)!!V+6K7_rRM5>ctFfmrx3*~kK/d^@[{9!irrD:XPIcif{H]akDbg/Fp.2iV4{+WV;V5zMj?1t@-R/kt_{C}]kQ-(i;[YsGd$(Yq.YyuX,DEUI!7am#s8gZjon>O!RPEtd=%nv4~B%%NO25L*D$dAket(Do.<%Nf>TwuJB@;o55~2hhJ7WIKQ%5X8U/hd~ziE,o42M)wm(9XVnU})4R=v>l>$rP,u=/H0'_X_)H2.WIbS#[m8(Dn{z,)b%2;-C[!.hY*vJC{.2Ony3OA6Qsn_R.%[0;n1<-u?-R=-4a3#PbPbN6dI83;wC=Cj*=2h3Dc.s18_pJ4MI5|K~QE).:?%T=h-szXF_>|X]#M!]:_Q!!AGMGsId0C2u[!YYSO:I0fjdi7F-+K(#%e}^*732!YgG#C-'#7&9-i#!!!!d!9-!R@;2!d(1%g<^%c-oWb#=$M)]-'VN1z>^Z|G%!C!#!X8H#TL/)EjOKO*9&%TdS#'-+[kR-;---R=nHi*nOq{Dr?FMK|$;<o|=I{<dcCs[CWi@Wi=V#rXlYc*^Kr@6[!H.:MP!9cHeR)4vJ}Lg<RO}.6p2+h^27)|RG&^8=~r$;1>^>yP0_}#O*#:WY2O&DJG-kQ#q9M#&(Jv(C1M%7|qb6~dGmO=LF)GSFz!<JoVK35HdAXU|h&&b=]S1[~:N>B:dpWzWIcm%ByKw4PmT!v1FX81.Ye6ls]rV*_Ik9B>J10_z0U?:F.UQit]XpH4Uc#;^tPh+*:9#25XIuh>Zc2x-=7j&p[((n;Eh^)7?uNCK7uQS:mr7?T?==Hc!x0v7!?^@$MbmuI1]<{G8Q,D)@@bYe;4B2*+bnHnZfq7rwfsW4*s#1qfV/#;Sjjj1e#-_tH>~Z120=McTZwbg8KZZ;469naFxDJ!m'.fLzgLu|$85gQi3_vvKnLsoh~E9k}&x=IxY(R)7Q})onP>l;;C>r_Bg85eFJ6ot0WB5eFJIzO)8#=7qK0k6)%[l<RssF>DQVpN.3ghiYgh;g)n%ZPfX(SWDc}gs6('NkKUB_2,qKwXEz)[z%WB5euv#b9=(G.Xd@Y|}UUc/v,@4C#jVMvFYKI=(_4<G>(xu^<C[f~p$@f44GA>wEdBNXu=A)Dp_Ag(vm8P]*&%/JU&hSsCC6(Zo-<5!EVq-uC&tzvRsBYA17US&/YI=0*Pfq}:ckKem,FSLkWa/0,[/<Y[+q)F4eZXCv:6mpQVXt7s:9))<C^=].9k-@)yU76_(*d1Y;Dm_t2I>k1|bVbtr;3yV.j<$;5Hk]4?u<v^Y]S)ScQSeh4]lK&bQ4;.4OStE|E.>9FHK:3>DFzB+FyA/V-smiSBv?RP1G]maeo4CHjpQc>FGl~2'1m9$1k,PG1@(u$oF_SME+Piw1QG)@HcZ]>=[X})0a=B]o@.IK<<UB%cOcl-R|9'RUJ/Ufn*696)k[*0^s=MgVS^I]U_0<Gt6zw4v'_|(I8t5x)}#}cO0MP@?c?gew<k?*|5~?RUH<<mtC7_cKj/spU!=^N]+G>he#ijO5EV~kNm=s)(:7'<ZcG_a|g^IoPA32U0ht&6Q.6:V4~0-|P0oK{tbJ33Hq'NkSM&eY/SO=7D#&vf[kp+UDFgk.XeR)S$|%^Cd|)!xpajRai%URBDfvus4]8Q*^b,3)hZWs|W,pl<WV:.9OP{g{*OIfLJuO:3d699sM)i1&(-DRF[CCa!v*02&%{lm6V|,]d%cR^h7+*t@'qiUJzBoswi5?%]q_dRlQ62mFtT@DFjFuemoiv4}4sd=[yQ59&cFwtDS]]I$$U}Pi|0(K9,$[GXl4oqu6OHhx~PtqQ3N]Cited,87.rH[HTEO-o}/AZw}Ua;s>d2'poAc35F_HhNQ{F+5[WM3TBv0hm*%u--8^wB-r:5-QED9xB*-]2SU=$qfhdnH=T0CTZ+?^&nV$2F>(:4R<YY[xxH$ern948rr8^S1&zjjr-()R4?KEtJ!G8D:lh]?)<[D3^Ltf4&oUWUGPo'ca1'Jg5J$rd6T-Sg-+OW)|zjZ!@yFxzH]0WX@YqAnC>sfu-9JNSTD@]UW-@?>91w4#7F_s^wf0C}>gHG?4Wntz_X%$eS:jbl>A8<Ltf6f$JFRMQ;)9>O|1U|0(i~;,o0Vz1]{l8c5mL7e;/61q;XL?u4smmFzXT(VnQdxmji]{_80xUU.jz-e-hRcBa.W(/sH*w()IzGAsa*(-xEh,1.;!@6!S?j?TNSB:KI/lr'e=7q}0Ly9qAzvYl[G;Ca&SMQe-6M3heW350gmEnxG&YLZ[7k}DGyb'm($tNK}Lq(!yocr{K3,t|vxfI=cS<pg9laMa-YBTVV<ihR'BL-ad/7>?59OtF{*0mb9?cxO:b}cDI@'#o_YQsH_C>mcUOp>?XQ[{!L@Gx!L0pSG>=NB7jBClmEi[RAlknvF<M[}@z.w>+K?rdQ$A}a{<w_N4eA8,n{{zlAer%$k}4#uW/QPw_mbPH;,Dx'H>qI0a52)8^TrR=X'./8'|lTY9j=*!Vt{)!y|>(?N#W+wA!egJo?fTVMQ#8g52<Y:o#xfG#%oAWC_nGxs,1qNQC#,-15ju3Moi>J'3{k9^pJ|{g;t5_Kwn|E@Vc%qa0H9.Mk,/AcnE5ux=V)}n[{_6=qqw3UzTQu}2,,2I.y<aOwe'Iv<aV)}2Jyo{[]UBA>JwhZpLiF-}4;C$wK>cBM6s,YK>.SWSV$i!qc)rW)_)z5-S?ne5/E3l|*rmi.FjY0}Rgog-oD]xI#+!bX/B=9l?sUEtV9oMI#|*O)>]G6[$9~hpyuh=jRd;0,TLJ8K0gON(go^|XwwbSn%iBc1iq/k6E@qIqQOz>j-^S#-G_epQ[obw)U/[{_yO^j?{d|,5)V>j#0V56B#}Ssy6(P5RB|7ErX^%dnm<.m^(T&O^%~]LYx];,vs&lR1TW*@edS.on:p80,aUfGSZAIcX6o[=#8_N:JV>GoG-@}hPVoWOpvUP6o@b%cBg%R4'4[D+[<Bj>Zpnad0oh!fUG.o8_^'xh=)@3GlD8XgwbdWEkrA<>ja^)tknK?y.Ynv7D9<T%{IHhKy7H2USBT^wR*=<C9D0_+:hjQ,Swb?,QObdIn&v<0)s$v]7F36!S3[<!Qv{owstAz?2JsB)p}uR...x1&LMh.*UU4ku.p:X9Tz,,?|A+(cJ0t8Hm7f1jzBN-plo^f'pZ5ahR3FjvhzQ=c(1h[aDSp*J[6XTjr'Te})|IZh1).),nv|XG:j})h5Z,hz#-+'=@T^%G/[hjUH+Uy6QJ1ct.,B[7#2B==:qI7%#/MANv,NZ(Y]]Yk_EG@I[Dcx)'5,1,#w1Hbg&tDfaq-qEW+Y<:Oyf@{Bm@}/*gOrq]@l%_Sl}_g<OoQ4=bMF?^bfZ0HuW?:{!pZZ30jTj6l0s#fOG)R9}#tJu8oH7=Z]_:.]R$^9/iFQqv(E:<d/:;7iW/o*[^A=.7g8t>H>6=b(W&|32F%zos*g'iDLbM>Ya16BC>S&+*4lYPiGd.1=t_Z<Yx@:g'6?McwDxiGe8<Q4vJH=v!A0Q[8>t.K3oHeP2Xv5t!_=}5enQ[Q4|jf8a7N-mK4X:0S@::>)v(nu,VP8SX-[Q;ov{^ANY's@2-f0E9k<$,X1o3bSD_)[Qv!6K+/J}B,]*6h&_'sA5@1ed6i6xf)Jo/>cLfo]Y_i3m!jwz#_8W=x&^tee)V!<cVrrD-xOuF3@4?!k6}r6&)G;pH'bv]c9ZoR0YTZcMYJ0HBJ(OS5$#iTi,/;DCwo,9eE?iN8!]n(TnpFsnvj?PhkR7{f(97wTd0FC'/y>N397|6lU-ScDLeBkeAk4wy=StI<fu^t]8G7E>)uC7vRdud9^)u{oizP);u>uu:r6cI?.,+]6GBbVR0]8We:<2MF{FEI['pL#nk&Qt4;YD%<v+(q:RN#GpFBUFwVd&*Qsv.J)PBV>b8X@?@g8$@R>8j*[>2<k1*I(dIj?=<JH[clh~#kK*'XtV]iS0WaO%;Xqz?3AaTP&b=bcLLtAH:(jQjMVN?w:Q.Cmi4E_{#U=6/D=PK;1^K%{SVi>.]+wMEF0^m;aAqavdpF6];/wFT!1+GW?6mTJ71v8,Tb.zS8<knR^3.g%%@4}s#6sil)%6^MJIu3.{FadDHaEY^=euAq*RuF$s{_6258d6^>.#OqZRLpY=5BIc_00jR$oUc7_lA@?cF'5L]Bu6_9'>+9Fh[<Sy]]4?)#v9-umU;lMUG;C~nI[lFR?L!T]87E;dlOovAlg4(>,y^Kn?M4Ds)FeEE:HXjDHbELxs3'}'uZ]iut2rXy1gGuO)@b'{_7s$D6[,@sR)pY:6W4sqZ+;*o*c3APi51^/N%vn|1(Fabu]]&uX7o_]y4>e]6v+sS7]&B+0gTF])ulfX!ot4>[G[_cB!BZI%@,6A=y)SPbFSVs1M6d#($7C?mfEgc:<Z)G(AY-CBQ-d0ocdGG&7)T^=Hu82Ak6nCuGa/!V0[_]+eoV)9Qn}*#C:rL=j~|__RI=]z7n%>@q:lc61;+lUc{qf/}9pK)WR|J^hCH:X?Q3=';=dS;W3#MPXtvadQvZ4^gXN2qnkWY7o5MLU8Sv)qFZKXRwtrFQDq!21hFv;NkU@hR#ounhv~OjB(?;f$o)SJP9r-2Qvk%[9dy2|:;.@gF~o*cKbCh@aX7&AN8S!X($O6&BZG#:-cg!!!!!!!!&!d![*HPT8f!^*Bj(0j(b'!=~0))WgO}Z+n$K*X8>NHx1!~gAKV%/Qo0p:@#.Dc&TDAE=i17J>UHP-yq=E>9/Qcvxr8*<ZqzoS^Dq|QXourF#LXOG)/<375WU-Y[f+=s7:;gb:K5{[[&an|,%wV:rjsI/1{J*80=t6.p84cM>V!wRHpg%.#d3Bq?2ScocV;&~e]ed?WM?;qJ~Z%=4'Mt4D7>$KSwwQ,C?%~A/z0F<>5Y(_9#/]V3.l5uMof.lF5U@lO>|YC=jHRP,JAOYm$HQaV<ev!79,QH.h%SC><TswDz<z>LBc4:rT3(Yk@3UMb*jWdpqU5.Qf+]TA*l6skn@r#0$|n#kz7t+j:w|n(?]Q'Y-.%aZSu^['t}=>|}2O:1/4>6Up~HF)[9;.U?Tkz]sA]x]Umyq0*c/2V&(VqD-DPFG|=+;v60U>4^P(>2kMJ4B<N)BkoL-H}u+(C<,(61H;906y|.)G)rT=afw_XSw'?L;h|2M,cHWeTY%^(tBfr13Qdr=8h&?CO5k!N^Hu9):TfRb9pg<F5I~d7'Yy,)q8#M#/vF%z<SV,vm~MA&t9}?X%z4aD%zg/B^x4L[c;<-pNtz<SOH+<zs/;.IUZ;m$NF7UZlAw&lEN3X>MVyzS+Ko7Gz!p@a|AH~LS]Sq)Ghd[3pM=%caz<#I(9/Z1f[tFXrPBYD>yFXX=JxKahI/[+B>KAOj(IZ-p0|h'R=1;JA6S?V#t>~Y{.!b(<.]=6#_HWMP.m4s~Rm#[|4_n-T@V*jjsI/e_%:+%>^BB:i>k+-gJ?fyFq1zMH>yWP0ru?s]d^%>u_gz8qA+%v#[~*}Oo^X^?ad6]KQ:seriw_*uv;vRJ:6SRHH$l6J/t^Z6tVU)i|:5H$=%Q2wX*/NG.5/PGYzk*2$*<c;Bq,khI(g-}Wi]:6F+]SHgw||wQHrdODneE=#Ns3ofG:{h]A(6+>1$rFmJ173/Q8X@e0(;_?)EP+Obx:x=j+KN)x76IB{3EG%w3JsStGXZU+fS[q-C:F;PBIIl(bwt@S0ML=X$!%c+!Y]L;6[a&-1.J.s=-Yy8u:,EiiLE7;337{_YYrL8S!]($O6&/Od!:-YgQ%!!!!!!&!d![*w9l.@(MWP#6Q{-RRP&Rse5wa&h:{!qP8+Od!Hx6OF#uK;}:FN<Cy.(Ef%:NHBAX3{?Ld*MNv5((n~H6=9z!R&|H1QmLC32h;P/5}&W7Ar'2A@sw16&6#'LQj4@O/'1qmu-xAhi~T)dJx#&t&VGBt+F)>5uXDfAnDkZo0'nW0V]z8fTA471$,[Ze!#QBE^m=XNbX<BQdjT^z0H?U}~_:FAf6sdHIIz0D_LBL2mU8st4:1sP,}t1+r1<xnSD!_./5UV/q-'U(&zCzE#=<W_^9p'|SBT&8w=>~,k[Y}/>}J5sp+?x^/J{<V*1.(#iqp!Hv@6-x>J)dU>ur9M:.OUsPJ-<ru5Z/CWc,4Qk8!Z+L92z@5J|?yh%!{G9N/Qz;1RJkn3Ry^^[B*/G!E)1Fw!%k_FM{PTRD,Ci9i%dR6_{2OzLM(#YOQ|^Awg6?>-]BwoE|'yGwG:fUA{<P!#Q#kd%?^izq[n2I58a/bzU~G^IrVb=<jy1AQnR~0h-7ZM0[#.}a42e+uJ*|$]yL&>%[5kS~rmK:k,50fdZ]O8q=-4q!x5a,=@0T>f+!:s7>C2k*1Cg8/ABhy*hTozgel+)5.94OQQU%H[f^;J_#^6f#~T26!O1*?G5r!-p$*F&xYSJXZ}'jV^;w7-D1^Oh+Lv=v@w@idIEOQG0:#*+lpS_9M-5vxf|),Ta$|Jx:mDh2;biGB'bE/H7/C4<t?q}C2+=Pjtx)tj3^G~IPE5'-Ggdc#Nxj61>6o#-<hD{z<5*31grEnHnk./Kk9oi!*HV}:Dn}bg+P[*fZ+0d,$icnZCZfl4^fFYDf>Q4{LvX;=V&El)yS?P[*>'5nM5e.]>ZU+Wbzlr(9)f3}V[k/*:X!UYabc-y<iN]E/Tjmb)-[z,0+<8RQG@M_LSjg$dQIYm#edXPkA3;(j9W,B[%(,?c|M?v[n)$SMZA|1r4n:-wW5T6?MoCi6$@b+ZZ1}DVxG$dJ%zT;w/@o.v^/7#WmjZ1$;&A[xiR]^-23kkg/_lMcZ[$52kkiw)ASX0s^G^GH1.k7dh6*qxO;X;snV14]HgwhESM*I7G3:&PE9zndId!60Y'<D&bQ#wa!'GL'y[('6BZ4TGHJ4M.M5#63uGh=Z%tI,@^1OiW'[,tJ0RY!{H8t2#e1l.iTM*O!,+x/,.w9EVrRdKc]s?,/UF2AgN&On$RL8>Pw,If-lzkM|fN'0V8G-['CO&);O,$$!&h!!!!#O!!A-[-TOW#9E>4KWrP720.U!cu_:K#,e@(x>oOi&zJ3GG/zN4#Y-B!t2TTyS_?SU%s!z2,LYJ5')1lJMjpbF;'k>7vf&]}dC-DXQ[L_+NeVA?A-ULo%%%[lFI$Zr{],YsZ?VYSc_PVRV:@u.Q0V+g[HK&e)+rQuGIqhYtPh?7[eaO39&C5(/:OAXkF{%4P<BbNWzq$}*W0A,xUL:@>AMhEzOUJ#_V4+64>1^ZP(Q_b;AG<Kh2M|8XaEZ=M,PV9>n,B4nF-q'<w).^Cp^O=3k5*^LtW7rV^rnFU}Gr:1rtwO^WWIV(V}mEr7%GU~R^Qt^d%!@7dp6dkAXL,@x$J7OcPeT/u91#?OD^g<oP|n%LvCC5m?[9j5sZ%cSB)tb,$w.?l%/s@G'c5/.qubiT*?(737{g#hnvgp4EUb)V(p9t=t=e0v-4qPDR:o0+U^kQa~;SOd4=Vb=7/C=Z%nAIL6@lt54.r:KO*2d*og:Qg3i(j[?ZQs9Jiu;~5u5z8q8~o2dBsG9)+_FU{C1*.^;1]YILk]:KVZ]-!i1-$iYGAy0']:c;UgbcVpMqb8x^Kcqdl>qx[IACJl@_b~zTvwJa/]!,[O=ai9:ez~^C76bj2$VhEY?*{6%6hdD;[YMyW#?PYB>$2_.:+_f_1_fB7^7ScvBXdF,.ovRVRi1l^hLe1sVLyIAe1wt'_M)zAwW20M)<c}yTZX8HDE(l0^Ug]j?{4Bnn1pRK$LH9<;Wai4ov'9}q|gxOzC5xrf/JBi+nH]3#@o0M@.<M@y1S>)T[24->k*7U:9Q#jh9V9'_M[93z0+jocmPL&ZQA(,Upu].Gi:{mbenC3V-km59aWJ,L>D=9RNhc5F&:^fMSr(K.P52~6$}:6~&}<g]kQ'R7!!Tr|HR#I/x.*X)X7Jp7$nJv087pFN[EsFUu=F7!v)UwcL[vpdT%MvOwS9c^O_+E}Lo}i8hUOAD{[Ru@s3|;gY]eNw*obO.rx&D0e!=nVbjY!|L=hGqVf^?f!WMw_b+NLi!m=HBovON{O:1H#@R6cyZf@3uH*ngtBt28dX>|QN)iR#QwP3A-UG[m:(1i'UO/RFrxBce8[=8M!X?ZT5;YH03hZh0BYYF&t%m/Iu_iLc9z+Rjh^~cdhKw2GTBtz@%^zNd{@FO5K5^^]ym^VsMl^12MP[%Z^km(*xzk;eR}y@*<!^xB6eJ4VH;c7^dh6mmfk-W!*KUQ/>u&LdLnVy(vymWEFdaRwMK4R/I0cvoo:>#X{$isj8$1x668<6vgCW6Xq2/_%Pw*]HW(K,IJ|#v}=$AO[YH{&qNC.f)0yOnlYm91{fs8K-|AOy=5*;[q1q_%21$'XRsGYMhB6wGm}]TIv}(w&6HP%fWy=RioN77rp.5#_bZR?j>eF-pp2e}9A/rJtnlYJ2MW7wHmq~^}nvuhP#nz{cx>@'gu%rjK-p]H:6#S__u'OK6r*2&s[L4AN%k>?>/_d{n;F{)$ddr%.If,h_=kop^l/scyVoB{HcFOLILj6M)x71so<t%3NbN;K|L0P1JEX5}mz2O|jlvhi9aQ:i|?{-t4l.]I86QuaRSq.dls6vLS9B*)$w<-G4ujY{NR{@c;;E<yHO2WC58<6Rk^T/Mdt04o</SQh?Sj7*R>h,ltwb[Om<>XNe7Gi0d<>@SFUZJ3MM2]LrX1.b]Bl[enUH::6]pNN!kX:(lCaD@C/WY4>6AyX-_|1ABx-rk.ZoT,lk17{~z;yFM_4V%)!#:K2eg'6x%!ZEiJAe|Ft)*t<{vMIzUN'FJ$t8_;-$T&cvS06EpYDMFki>#qrjzLU$Y1M.GjGJ=|2R8[xR1_TiRDB=0]TNJpDwGv#j><h.VYBy)IIrP;5Z}0mkaQZIDBA^Y/}*Jg(kA#m)/%2L%@;N-B!D-']eJpD/9MHLS0DNq6=@sGLsU?D+&-pdZep}xT1Md)Z*)F/6w|1B%JUP]/[tJI94Ti?#?-033!bbfo>{RE4CjF8s4@Cz1<0{?9Quao_b%'Sy?XGw#S}VA/_52!@gzUM!87[jr[6]W,:GKoT50q:3?.V'?..fAD_?txU@GejlXo;LGUqs406uBI][?gz1r!@3[fnU921i:2dS]xgg*T[n&F*_5Od[VzOLSZ@TGXj&1X>yVF({c<_OV|8f?#_ljjA#[0pMJvc8VGR0*YQf1L5;<L/T>V^sbZL#o<kw?81/aB:8^E>}Fh?dZQc?N*H7Vb'YxsCRp91Pp_2|YM/rFTHdLG6:z?K-1Y^MiQBmr$P/;VwnkL0y^hMe85f]Q%3+_b(3cwP$ed!C_x=[VA^wE=Rt)a:Le+5tAe9%|0S(V-O^7wHoqYRZ?=5%l[AT1_?gmXX[/<9&xE(-/q4m?/n7b_P9>0K-bUjghJ*]eb{{g8abIL_4hmuK8t#QX%^9?uCp|1Mrq[eP)C-=CsSZ>d={_hgR[h$~e}KLa^u$s>^DZx?0^nEyjV(l0|ken)V:kK-@1pJ$v0YO!4V,pDD)$Rs+B]I+!fri25CdQU$TnDXWdC=e_PVuA6.Yme%GA!Q@+a]/_7O',A]mE'ZiduqbX5@kdeJ(C=][b9&1A&</Dt1_<Pa(Zv#U>Q,i_kVUv9]1+swU>o0}vi)MSBL(CZK|k8!52(/PJ^)iy0wHSq7+7^ZGiO[eu@U/>wTL->^ZU|z,?_JUj,(7wi^K3V7})a1Y9xCk2)m5/.FZ8(7{d'@c-%.V>SL~cV%)VrOfoBGJm.=32X>q.YU{KM@#_B@%:A@^_e./,Fp^FR:Khg%]-:xmSE<^FGR[@?OL(MX}^oLl3+)CREAL#u^S|z_QQM1+jje8_UPFD*B@e/>:!TSQxQaxI{&)#MlqKNl1&)J3[fBKa71BeH]QvjPnRylJ<AjPGYE#_k#T34Q4)uIsJXkZaz{[Da[d!d!K*:!H#x23O!!!!!!!!X8=-B(MZrPa.QOG&hM9sc(ex'#fC=!v$*!d!#)~lKOkUQ1.siFC(11v*]4OYiBER4W36L?2{7e3>;+W]_I<uW&D=-R?k%@aS0]7KtZxU_Rnd<a^O/_PFAFm^gqanVDVs-]C0{:vm=3K|_mz?|:!a&NRc<&O:vcsuF9k$;$@)_=y:p)l&s/<eE%lrSpJj_##*u*)q7tEbO_c#BrtX14s]NGewnu(p6(BvX&NYH!poL!w6#n=o6,u1;5c<7vq[N0dgWU|]v7o(E(27;XmLnO|A&<^;sMFTi_>=lio|A+H%/@WsC+UY)Bf8~i[d~u[@FnpUP9Rl'kx-<:!jLjusJEcIlj0'yKGNpeiWc3{mgGny;YWE}qmhpmpDIwNkV7S0$?Y@&yNlc3^8>Xr47^a=%:.^E:PYZ7,7Uet-43=aNHt0RwV}bZ8+590k3#jvLWbX3'A^?>}^GU2C52,A,<tAH@S/kJW36^v[i5S;4Zjhs8A=XDw0pIbW+^E[2AlI=}AP4dU$hs[PDhce,=j-rl/<tj;C?W&X-+hLbkexrnf'>]Ad15j=Wuym#)JDi1Yh&<~&e>LP7L0Fvie1a-DpxEa<,Pa&,xqi!DFJvXbm2=k(+tm=zFc*<RzjvzcW>OcZYC_By-DH21?ia:V=2)k:;)ZsP:Vm5vHPrNn?*6vu)/Yc0x/W-[Z+^>gYOUuHJaL@B(cCFcp5a!6UpY}>Rl>$&iv;_.bO$Z:*,O(,30aThH*LvpXzP;V9.isx|j]*:F?JbReUUwa0I9{Vz60::[:pQ7a3*n2>)V37;56BBlLbD*Ud*E^:=;Xocf&&s,k>x_if=YrwxswOXyQ.XTS.giP(FJ0PRmOwGJaQdwkP4D&x(hPS',z%HfMDh-Bgn|.#FGLvY:4yVISo&2lxDaGEh2(I.U|cDPn*DX)y'8qS|.TiK0c<nUCc#(r/u6Z=r+.WjKn>Hwsu.=u2e*qFUX4'..}-d=F]k$_i@4=4Xe=2^3vHiLe>Xw)aNXmd]Ko#5Pd4j*s/|$aDi|_+'.IT0#dk.VmQJl1B@)n|#b8;9dJ9Z1fzREN[Du69}0!)eX*i$t0hhuq]AAAZ9qgL}@ADHgtU{^'B&qsj:NpJ8D0;:y|L@{'G$*eN'R|uM9t?w1jL^>;6YS*e@56$P(KVYQ'4)u*v57?@Y<JXiWkwxLF+<xu-#l!wU3S*pv;al)TJ@]Cs8v_pdXJ4ArC!}o17X*bJ!6)AK(U>+^Fs)?R+ke)^!t=={bvs4dGO:a=V:EeFvVu3v';K/er#Es<D0N>Aq[MZ7#gb?|}P)Q$Qlx/VHy5P0AHOlO:$AV^ci9(r;$nV=2pSf+xatb~{kv,;{9)HH8@jN?AJPh?C8i,'daw;mibzluRcq6/$0ne1:As%p;&&t4ZBr.'%BKU!-a1fj:V7lg{Ek!&o'h1VMZpU#R5e!%%0xmA?fD:5Fki-]Cyty1USck])1iTASEt+Jb*YA5?6kg<si<oQ}'{-O#c8qQMZJ(2ltglw%/Kkg(5aQD,A,r5]f_xnohO7[;t>PJQ_0dZbEaa'SbB#3#c30'8Oxd@<Uq!fTqZYpbvC.&+cQ]cpHwG%!VM&n[.&*2YzL58PM&>9?s~jc:iotQXF}}9-AEQ;-eTzDYMf}lZ6XzWLo>~Y|KjGK_5fv7t7I@^0'7_!xd2#y_B#5B>IN:Dz>T_Zcp_FfNPjfe5YgmCCMGdgH0,.;(!Q['k^e3vXZ]kB[=2e+roy6(s2B;^/S9vlXPVXTK$bfy.xmZv)z;sI-$4gtfG},4WuW{6{rsKxz{<9EN9kzK>mP'*hSTn=NCtVVI}Q(3*T&(D*:nqj0jm;4>[CqAI=m=_4e$LJ@hC<hWQc]mdL8.ZnfhK.8eG&G5KSpS7<Y;zD4XPbT(NUrYYj!3Esf)n6_DXDEUA-7,YeuRh;K^>]&FhwK_A9>lARF#}yM}cV6Z(2%K,0kX8(~zuD8m@VdSuqUs,DsYmB]HMtWsT{WeX3enCc:vI=,4d8@)_7-^8Pus_.]M}riT2|XPB%YSc([NaO@,j6DGzi=EE/00{%]@y,wbhKJ;#:VhH,dH0Nm-WIp[v4;FWsj;/pIS@I2F1WD<FiHia-%-OmNfaYOP<.Q;Q;wqVIc'JmQ0&An|Mfo0qBZB.wF89KCj7.^(Hr'@^.K5oj4$hkdz<bK$mduLtMq8O*glYWLZSc]>3E8I/ybdh>SbhgLEme>Lz_g%s6z+GJ;&K4y8#?>>~)4'(6i6K88&wgqzLBLm*$-;zX;H(6,/f'kufg#/uBt:$occH%K(MTi/jq>|O!%CM&=].OjFRPE-E@Ol;UU?IwG3s)/DkXO9JH!7MSe[Glxg/v0[N@qnT%%S,i|_o#ACgS^.%-=[oBh((&A?7U*l.8Yg{:^)zlyt^h!iBL93Of.:J@3*B(ZbuRKL#'DSjtKKKii5b=Yn!2ko_!nKIrs%WH|a>G[I7-Vhd5h'#:l4RjkkWR~_r=O$SVU/0TGT#'yTy:zMgwztvKl6e1H9%tp==F/Rl*63/C:BY%EN4z[6,CBi|W;NkB6$8VrR+K$61yY+iL%?w<=G~'-=0.#%bi3s2j*6tw:'jQ#h(8:u_#:huM?E'[T8%iq..)tGX9?)KUP9$IdxqqZD=$hW1pCc}F;.KbVo]$D}'G@z1-x?7+thgY;oUjLmYbcnD0Ty_]E/=U+7SPs%YD{C2$l#Miq6RIVAz6+bW'mQ)5[7&J2h)[}=Ea*bKbQhnMK.FD?4yCd7uCtZvBCq#Q,FJ2trvktj<U2=HcPc~CK/v[!pC<8Q)iPXb>bxwEf'g6g:i;v1n6;}Qo';Zr~<ljKY%&D+bPMLH!ZZfM4|?.C}=Zd>YZ8:=Gq0m)TGtYu%T5^wDJ$7>?)SIjCe=|*O)W#KXW&}mrs1-r4Ex>Qm)[r*e3-AW'm!bY<6KlLlj$5B0jLndoXXf/&;e4uTTVIcvZ_q&[1I'H*?0P#TX<dy^oTI}JQ;zVP%dD-Pi(WDg&#u:)oUs3,[d:w5LCFI;>t'dJ{1C8Tbf0)8%IHKA61RVMN+sbgN/WMbJpHz'}gqB@UJP37VQi+vf9oN*iN9DHaW]rltiSI+s.7t?9?TVEm4/:qM4!AP5/mM!x.^d1~le3Zqpe{PkVhqU;=7q^G==v[5l-[2w4KlLDyy0/|H9s>+?g-7Liuk.aZW|S@W^Ukl&D;A:;aX=8zxa>{b--d/%Y~56fRa*i1E6-r8X+J#gW;@-;}%?O.U<%5}!pnOE,0K}/]t2PjDp:Z4[BF=l!{y!(XV#6J6=+>:RP(Tmag-B/i@2J^Nuy~qK<g_BUG7i7}:%Vf;#&1:pGB=~$,R$6Zr}NVjN4rMY}cp%52F)9<A$<S|0sHSk;O%/5/}Bc2=XYOx,#C=fu.E!<-fAARhPz>SkQR<Ww*xm/Mtn<k>It_b'k!>t(OXukq/h;&.f5Z'!tK!%LC{UqMD[Z+N7XgVOP}Q?(Qx44~%O(Jc1{n>r}z{TV0YcAK5Ui}.|lCq0K*UZ6m3Gj6ET&%Rpn9s3.f)T[KOPK0<fKf!2xsjcbz+p+YbQR{')o=kDT$qiX9=e!@k,>KR(/DGrWT5+JEr%0V#G7Vxlb*J[*10qWF#{5*n2-1l*MOE#,vbx)7_O5~hyg?uS:-M=UV/KxL4wa]PNRP/WYYR<+{Dnr277A[*D7S:TV@C9V9&Gv{#/);dDY.lJA'UTcGF<4es|,n&|&'dv8HF/zt>wI69DpJf:i+A?iowW{0,xe%K)H$'FBr-5821R3pf3TiG*.%s$uRi0&sPn%O2dgXsuH*;^4X?Ct6<JbA*mjQI(&Pn~F[^+?-1K7FSAJc077uI#l,:'CJcL/|@pnPPskohvflB,33Go.[aB1T*R>26qc]8c-=)|aD(z%_QTT46^.d&ven'?=>{c/JV0h0Fo]fmjWu?@Y{?|''Uu>g;WZ^bd&WBldK+&(G5G[/1>zzx(60UBW3ia^'5!hfB]L%UkW?0/cuB;qmH-MYFEno<xG!3Hp[/b.&XfReT(V8X*:UwM:|EU=T>P>bxw0fy2ZeUO}_9nn*-;EOL:E0xH]{Ei/hkou+Eq!%1YxlD-'6$ImM#l8Ifg!n6kQ^aVJd_!w5v~D@m'Ir-XSReFQ[Daof,#j/Foc|['axX0!mt]ZjO<bdJ5-<v(y;wpj-rz^i{1!W3RHRURhwc{YGCa'PK9_VT;,UV?;ZVUgK/607sl'}hP/h0gD!uA^>QwR9Sk)E)+QzE'z/YVq(dafw+$(q<fA6v$>Q9OAxS799=Vqz(@%Kj|@7nf1hh|18t5580|_QPR;Y_GtUkgN;@7a=$h3H[0Xrp:,^q4a-X9z5o;&8G6l-g6!?;wgEWPxIx].p=c5&3#|BoHU$rGNo48+T+/=mwUmaP#:>Vg|y20*N5M7lp$*^d)>?YzH?-a0&(nHWRr9Uoa.U6uI&bW)~KdQ=HJI%cx9@n(ah17X8?[Lk'6uEU#1>[L@-[92c;JP(7|$ca*=-v>L3Kb9+fxp<TqU%G.^chCJ/?QvUZ#na<.&dg9H}oTmw(M<55+^!S;aYA@&=0BXLJCEBS$b1]5O4[[={u[Tr+$/DET>$BV3#LqLn]5^w9#.f'SM1^h0Lo%1}oqmp:_1!Mq$xQ>HK32=qFL)>JD3Ff1OXXp2gERi52RHOG:2GEMr.m#1rz-mTgRYYbjzDeJQ'o00Xe3i;^<9ccEO=A-zMYB*feKC<wanPl~Q4%1<O))3dSgM,rmtMvFJXz[cN)c+9!fWf*0Y{L6^aI04^p%ZmmA'lm>5+kijpDrYTEaAHL3%Maks.eF|!}o<Fnw&16IOHBpJ;:5F~%k'wV2[$n#lmtJ:y+V-KSGjiqBmA$2)_s7REPq3y'i.6>2QGx:%NcDQ</$G$wUO_T}k|zH0-t)D=b+&k/B/{B{M}lXxDe^Oxk+>zMl@S)Nk]J#MsZPW2#Uc-sjDv(~#iBb7R8;/00qyS)^@lW:)mcKxXS{(S%|%Z/_0G&g7p'O%inu[t'hWyaDzL>6j?i(dvQ_4L%#QC=Cq/An--*Um_Y((C;5aok}'Z@y8Z#a20>@${J[W-|C^uK&p?BbX(D&+;6<wn0v-iSoyC3G}.IW&)b_7K*#5[,H4jufVUy.x7nO}],ji(:y<e^PK1SFTQHkewFTM!UOv,(;AI<A5be8hmP5R!RGhmKR;ss+xz0iE7Uu/Bjx!<b@.wWP;4tV4J-fSoH]{xpewD5B0qQ#xG%6Oe0yUp^->oqo@~6|}(HRXIR/Sz;HEFmMdo9DT@U3[6E@/k6B<3]6Pp=]J5Yzr|,eS3#OZBS^[#(x.VUN9H0_j2R*2WDdS2,/GIHQ-UJfjgj[9qp|_n;b:hUR>@k_B9%i{J}7m49yTVR!D(n;5P0ak/^d7TDWe#KP@(%ty'hVI5}*6PJlNPHtJTColOl=$)NL/:EdC3'Ch.,Q;X+*3sm@0qRcmmPb*HXN<GA(<&(x*?%n|n*K.t4K:It1/#9n6]8&xY#rM_Y;]beDs.Gzpxb,_=FW&Q}'pCtola+wStD!NI8X#A@F9So]nPIz#a'wu{J~QDUoB|U'g#$!-#}^cn8>G-4Nz-0xXn=Lbp/@[!U7[L(wV=A{'?V/eTL|'D1*5MXzmp(Q2u4Y=&2'_|FaatWCU}p]jF#OGw2ZJM^&&q:+0sT1,a@ffQk2;4RzPKL^(cLOj+%u1XhaZ&Aj2bzrf!UeNBPG<+LU>7BOC#Q4B$+TqYu(:zkd%+Gk'dUb]HxSIx.)n^os'49B>5!!/#bA<0?N&z6C>7/r.%?]AKqE!%A:Q6/+[SYq.DO]7j<Y&6P?]ADjj,(oVnyP6^={waZ8(5[<F$y0W;[dhJet<by[]vFv6S'sOyk7K1-{D{e&6>Rf>[-|F+.8KK#lrH[~SV*&EKHT6c-LiAh1M!S2]s*f}:-HXayAW/I<]lP2MGvX#>,!r*UG81{GI}B|vok9.kE.)$tHd(WOU.?$XOS{=4RR.5M9]2V=gk&oY=QYu1_+o~h/ujdSSZ8_9-$o8]?-$JUA9o-}}htJh^|D7a.:&:YUlX$ABOj?jrQn%N)hy~:H($RPlI8}Ju,B;{;2F[snRlwin>u/TZJ;S]bM%a<#tjlL98}fu>85X6OgV+QPRYJo=)]3H[PTmz_X>G3V-OYm[k;n-L]M#Wdh%F<5#}jme@3v+L=D,%>p*FX{X?Bz)Qeyq7ek$k}WuJlBHu8~qL:L6*p'60+;(Mo,Rda8:b1e?ReB<p2]dl9I9F+/X#-ySE#M.brfHxVA!644c*[LW%d69*@GOyLI5y>M%:DXP'[cGWy]JT3+*D.=}SgNqF*mH#}Dv8<p28D@Dg;^6+4]>f5#2Ke|+z*hEtKud=Q/5Ec/B;1uecMJbU*,y1@jUZDk&eh%V^PNTRh^RH4Yn,|L.]b#cr>SSb@d;$M_kVS6.C%*&xL/(BNm#+)w;b=m$h_<T2}10d4lY)FF45p87s[B{%6FS}aq/cnV'!4ai39#ciP;w^]{-%(S?MMoLeW_J>cJK5Rf*qJul?-EDr.b61hc=Z@8Ke[C/$HVpR<2:Sxh,ceK,-p3X>|?*/._hD{f;e-6SfJim![7f%nC,Xs39s*Br:x'<zpX%8AM$Q';a+zy|w8wSnjT0BGj(A}4BnqQv!kg]-tWNiTHV!KHm&FOv~BGhYBvy9,?5H75:i9Nr@%$[Zb9M6TMBA|?a2w.j[]W81'l!mDQVs;UQ}g=?*y#[iNU%Gu&;::9j-MImQ*U}0!dy$PrioSjB9wB.7<sW%z|n}K+GinhFJes&SW}pp]{*3CKAt9F>I3oE$YcDY'XPod*#$2g_{K{M(QW/}Z;E$>5)5i89|gRdyyX0O#+)NE=6n)kxewj!vp?X2.lr!(r2r&1@EvhnO%DJ-vl1U*(;+$k:6mesSoXk:CcQoDN^dAB7>]>}Ncw+UB?*)bB&%vWN=Ss0wUo{L(PDVaT-$:R$%U+|85J*c'!!#!.!!!#OOKD5YP.:S#u!Q;r6l}<zb/|8T(r(P#X8h!qQV=eW.R#i!.l!.4)(YgC/+#7D*6?J#_#i4[r#|(~WP;L(IO3y^Z>)gR5i?<[gj!/>qS[>[rJ/GvP>RU^7vV*Mr64K(F[fO8k^2_wCt2U<R@Tw*)8Fd@il;KP$SZLDR|k3Ymxw/j<1%+#R%Yk<P8mOxK+IJCH^[BmKx}zq63^*!!BLm?N#}sC%CdAQV|w&{%Z!}ahYp}Wa9[A|*O~z@Y/d41klC:LgilhUBNrNZ|mrA!ht0C'px%#utz5go7,*Cl*cyto+y3=x]/>8/x^xL|1!8=<9_l>je}LY*FEWUX4f>IMqPK=Kt*XhHG=?2Qf?kxW-}X[v~JnSp5KhVfW>%0/!G'%6gF}&7oq@777'Sjw[)YH=+p{XpdK;6_=.;F,)>_#Q0tO4>gP.y;p71CuLu[~zC'prS&9*~=D>a/v.pvX-^DEwu5dda#WsXq{2=P!0,@wqMI,L}v]kl=c}JD{g]h7AA06&a}dd9HUI-//?RoG|MgY$VQ.!iM.+;OH#-}$E^;:V8(SYOO|rJ5]^Hr,7x7o|BxZUvFVz4sIuYyuQtB$E7Ea{TV#/GZ<4NrN%cz#>VcS#6QN>yYc9J/A9Dx;ZkpQ.$bMUDv-F}:6!>h|NZ|Z0:t5_U5r!|/KIld%h$Ox2q--3o#kBSY%[mM&o441APSOAjrMIDPFC/uq'}m.PPkh{u'ee*25/nz1!O(WS&k|&zHKEaV?=hjRq+I}K&epU?9rf!-7*WaZ.Ys,x2ZFl]24ui|k}j:*aKIiurZK'n&Rj~*~4G/ymYeg81*}RGuL:r_?%U/E#wv^)GksK;:hF1qRSj$#+{>,$z^-*14Kk0aoMzl*zOc0{2qBy%u,@UGF2=@/GA5'0V5y2il2zg0o=%XLY)&|U&GG/U<XO>[*v5'fNwxjg?je//,!$y%>+_[<vZrPja?4S8g=ecGq}kr;3FqOc3oDm]%1:S*w)zyhF5G79R_&{]$A.0Vq!6IxAeZcMGabiLTC'1eR)HiQc*09pO1iOe|?I^JfGaGOx+!:w+Uw]I8!!h_~-n6MNz.='@&T%IBohByC2]4LS#k-gq:&hS-dR5yTVU3#~?&FV*!.!d!p$:!H#(!R!!!!!!!pQw9]8B(OWrP72nZz#~2##{&mFy}Z+n$K*X8>Nhx2OcMqN;hm$59/V/[>;g%g;9hzxnO/'fU|:4)*vIxn'}?NnT_uMl>Tm-;;DskxPZt=!&^a/6B:&fOI-:LQAJMw5%K{JFxHwWzIq+ea/Nns<KB24T!()[H2FNdSJy!&bJ#z=69z>0)f(r>0.:(/r&:L^c?Q>%+G&9x()4N!3u=A9:zS7|1#.bu!0#[O;9[_h1HacdP<d]*xwvHTql}2OUtx(+NzNs-PQlJP/h-GY~h-6{.1FI=|=^4#/UvbI-.S[XAZTEN7CuJj|?o3izYt(Cj?O40K5Tbe;7*%P&mY?Eg&qP'VnV4<-a(m34)%gh6L=s/mz=;}-je)*H>Lu+)CtBf?Sr%JDp<9h;oy39<n1EaTz25[RAs_q-/#*lz<zA6y5~(D7jSLY92+,/Hv3Qncr&0SwtOD<F<e'EW=4|L+Y4=4$]aO[epm+zfW=QIV4:3{[Y1jm{Nj6crhN+N'a.qOjF#'}OvF^3G|Oi+<w|yp5;}viXk0y{q}'v%u8c;8:BbqT;l+w9RyK3m-F0lZzJ[|MAm>.SL#yD:7WYsoDHdA}aRR}h$+{dgI3D9X5D$!Mmu_:-rcLTO<c2&u,8V^Hv8f@%ESH2+(G)Y)j$K^|F#>&2Q5Q]e=Hj:?U$vKTo1buN8=c7P]LlL8@Y:Px80V.^,mhVlRfbUB4Ho)],uGFV+3>XMZF@#8t(Hp3T+7j!hs#Z{F:Ox@nP,~k,n%BT0EHGJ@{g7di%@IR{A~z|A'}LWmm@Tj3W+?c6DzsUZD'#wZn1<h5,Td7Dwr9SB?6*&Xp:VMYQt{4p1B_2oB_df18MWh&@4r>vDYUMO,<sw^_7SlfAM5aHa[{rd>6x(W7:mh4kyyJ/(-+Zr![,%WG<^R%%bv.<|>wT,X_t9Iwgt-rq;0Ri=1=W*dmn1v}c:H52+v:=EO$KX51oZf-[3DGmom<][%Mn[POiWw8~6DOgP9^n7cz4I@Qr1yQ>86ttJ{Z<%u=vqh>v%AvL]'}W8y|MBn,I-j)Xyi*SV3m[s&:kx_:D1T@6t^hY'q[$8|*pqNEd}wz)(i:q1]nq.peAS}8m{R>3<5//92>bz(,GEf)2xml)$_Ara^-r,ITsjFSW>*!bau2eaC54qJB|b)H4u#S(Rn.w4qi5G1Me;o0;s{#Y@Ks,E99IYo9EK/ft1#y_M,6~Gh('#87D7tTynb@:}Ik&N+C;o0XL5GBQz.Tv:Pm_f*h9u{P|'=9iOpcUP12[wrH[u[94TF32r%#BP90@rc+6(a5ws|AeEU6xaGCJvhH^V.{,WP(O9@-yldWt1'AA{%UjDCHvXA];@nd0x>@@0HKBHg)TVdv$5!:}|x%&pNRIfDO>72VB]SQ2?K:csE,oF%P6Fiw5+yQJ?a?fPx3}G]p/;lIp<eA@L|(ENi;T7nhJ#PQKB7Gl@$|E-/|XhzQ-YJ<B.o3Q|wG^NqQ@35p&&Q#Ut7/wDC*Q4l^ODF{),_o>{OayN^To*=h^Pv[g}nC9yx%[hQR^T#%6&P8B!M*CO,$$!!!!!!!B!4On<X8b(=^Ki)0nZi&@LO[w,!O4#Y-d!o$S'qyv^PaqZN+)mGwp^+i:j;rsP6fjlDzZ/K#gl>WasP+;xD(-#3R:y_:Ja12{bz(M%Zqsn]+bWo^w^+J!g6G}-?$]RQaE%S9Mf*'Z|N]K.WJXn'[:7IcQ4@IMm^96,hJ:&)24p1M+(ELP3KZGT*O~u.G},<txP4--e~&gLU#Nt.'SVT&6jDO,1>:nm4ayK|+E5jwCldpvSNvS#Xsg$+S%<ryo+.v6#p+>Q+4s$PBRp>N7tu+L:gb+|b0#{Oq6iU?WsI)Hto2W|L5=@&Jvt3dVVE4RKHr[9%cFQM+xGcs4UGS=EB._W#?d*e$[}<NW.b=L/6xNmX%U%^;K2CO'?THIT=3OA3+}x@->R~58]$]R]Q^etu(&?n3W-WS..'C@c8G;{K7:x'V|*/3f1V<KMNUy&!,{&A[.8}{XCBN,mCAXO}yx?X|~a;SBnCSTBY@gJrCPp@a,OPtH?i#(Eg-[Ev)/(|[wMBIMAP{@XXT4L!Pl_YsC5vobsW2!:IqVS?3;j@Et'N8^'TZ-.!|*A#*UDi]@P*r7w$[?8za}]iQ6ceWrD608QTY88M{HW|JS/&jIcCODUU}'-{Xe|/yaC,ybO;sqQ/4=&A{XP=i#N,[~+yU[&m&_(_XC+;[OTaTJV!.~@*9/V<<Zol+q/X#$Gj&;|}>A3{a5Ryh.p+/xSUX&eJLE/0VeUCaY_O7=3}dME)9}K[^_hkj)r{)?ov:{I^b4EK-Arvpj/Z76U;rArHK}>Ck/ulsVxGuijIml?4ny<}SU5-Q-z{S+O&=^u|M(LwwMbQZ>%cbO/X{F.o.Sn9$q.r0sg!vE!5?%@P.KKeNN#**}[A5@D,5wonT8ksL#}-rQljiIT~VF#l>]N:Zf(-)5;p&T-Hrsss}hFOGtgcP{@'0-sUV%Jr][?ZN@vm!AtJX#3HzL0m&}#2oO>OLlzk7NVyfaFC;8es}!LFhV+(#~5.%S/h3gSR3_2NiFjG??3KBZ$=ZliX)eWGUl-*J=w[W4nL>]P6@[>%Um:q1i;[0>DS+;Ub8t}LQVPPU.$+FamX]P3!~k)w@V0jsqSZb=4E<h]BoLE*Qb(T=BJzDG.TXz&9!svYM~2lXl(4}#b!S!Ijbylphlp!HG1O3/?>9d&:fQV2S|hJ,,[xLt[Y,2e&SA<)q})4QTXeboC+phYP-HDgF+<'UBRouBvb:B)@]1MH,$jcb}9*)IGwLCP.IY1fl7xRmlp=jmx4<*sRROC392)~.o6{[BS0>U,S/pZ:[3PM$Ir.Drn=9,V>7ORu>i[RV{+]A8sB4&8LeJqBpv8.a6+rc'C'CoCe*=JBT{<B)P>g0eO2@6HdAsPx8b-dLwGzx[aYO;C[?Tjc([*]Pz&~_8S>iHc{CsO/f6h5@~R{vAEA0w#F-S:%>L/R(]sk#P7_j!TX1?cd8bDeHgqle#i.]y{6w5LLbSAR>HLh]z1E-x4fGaM43kkzswarJN#pu3iP=zNhyWk*e>XLPsEdZ8ku=>R<z~Zi'@9mJaA4]z%b7Cq!(ob7KS:>OGB/lC=E>hRo]2SqO%;>%2i{5not9_h:?YtCjC:@&T*TPMb;K>07;4s=ozS7v5n.2?yf0,Wq[Y$Zkryo]J4.,xZA(/6qUGZVy7d]nW[f44*ow$4w%Vee)gxQU)*ur}2z$QBTce'$:=rm<+%?2yTg!=4kIV1BzKKPyXVp?ip:FhJev[@z6D9kV$TE[f(@)$-XUqLHy!B[+)y[D:Z{-!!^'Yg,$g'3OG#!!!!n$P899d(=^Ki|-1U1%-HO[w,fIt|Z+n$o$P8>N73{mp%J%_9c3'WnTF%o?b7.<3D6WgfX*1]/6!Gf$RV?<EV=F/BIwwc/Wk8/NK]@d&nLUqzi5O+Kek=/(?;HO%q[a'67s&ROMo2h+*+dv%loSpZ72dM~>oIY0OLi7t>mhXk#-lpvP]w&W)/cpY[RCPHT3ljLSl9B.~L+Cr$+M^@uOfhRC*B5qwy#GYqzG?$$[*4eF99BzjVt1L]1fG7H%I>Z&a$htCi>geBK)?u>noj*fO7S%NhZ=k-O#DWTV<8%[X^{qqj@fkz{bZN~{lm9u!@2AO(G9Fl6rn32[2XW-'Li(b/e5<fe8jeeOm<$j9H:>FLcQcH;Xa_?]W^A4*cjD^HN+g'K!Q<;T_x'se4=e8HWvq<tu4Wi.KG2w{(4VA|vV9[hw?3#@<oM&&z-yGkGN~T}g=!?aPVFJjQh?q#%l5e5:S@{qe7o+<1<XqV}Ii[XF=Kg[!#nRyt1bmq$RN?0[R0c{n,yhTUc[Gn$_uDY8L#Y^nEesQU!YH6]jc)Q)x#$588I[_,+h|vd^Bag=-dn/DW;82@q(0v@R7OFp[F2nuQ|A7;lp3/='_a[ubWE]iYS-~LM1L41Qf$3!A3)Iy[%.XfZXq9G/_jCp<S7$Xw#Q,/(%ruP9s.?WSK+R;l]x#f_FUal0SPjA#MKAX[z!_vrY_#AUByoH3_opjE(Md^Tc5K?tu5*v^P%k/=oX-o}<oVP-7PA0?VO-So%]1^-@P/:')gn,@i}aRoJTNcB!6FzYn>4.b1R7{]I9PpQf1:[u>]m;73gr@bScWQXgQC{h%G-5^JLqZ>pBHl6$s)|<zTxk/Z'.SX&BeRZQHm-F0I,,eh6-/d?vP3VaR5WeTs'(:0+&HD3y'A%=Ef.OrdKWrqXUNFd.%U8>pGv94,SUX.B5e:t)@[A!|n}hIKW/QiBUP*~!Eao/4BKh5uCLJFuA(</p#VHpq#XvZ2jsy8L3)3!cTY4^$p9;Jaycg&tt6$LVZaroXEY}6wi3w!.o%g}Q9O[A>^0i0xDo8C=cDZqjZzy#qw^i3}-KUKTCB?5.~V'h+y*g21'tOR)&A^7QRa8VaZGV*!jau:v%Kuhi}!a_HfL9Q{=<o,myT+@>ClhaQw%fZZq>-M7,Az0RM}P;nM;^&]G1E#Cu@bJ((T:9cHL=/VrU{VQKH?4yOi|n>r(q]f&dQ%G<O<;_oWuI9sv=XIPD><+q=KWBgk44:o%iA8kuV&l1pqsGeB<PD@Xv$#iFSVDfaW.z6)d4*hwzx3V>L#.m+&I#)n}]*??ow'+v.Tk@9k<$deS%J>odV]]D[Afo&xZ1h<{mZkZh?$Ko#N73dol#:Cz)3=@XLS]Z=]4K[g55sM[<??!Mn2)@n?'(bOK=&r,gQ%8Sqxq;Hg1BI<{R^6gr~0HZcn8;_El3bqMfx;N?RjSDP!K{S#Cuwid*jQ4F?c^+6%~QV5fiR}RKb3%6WP5Zt6?R'.I@UD~<=(zd/0UzD[2Y%)sEndUl}i~-lg-Gk[U#;hf.X%+H:vBn>4+Kv.dW}>1[[H2;wTV;>+V^=K!A3TE2S3$l8>yXk>tMq8g%|@J8R#ZmDQGy!^imFB{5@)*.u&z#g#B:Qzoo<W;gNG3_OF(WS)7(P0UXIu%ZPWYf3N&x=AhJXDmDuJ{)H6%S3Pz+Z{|].>N(<kH0~z2O!m+gTH?k6Q_@<]^(n&%Lqo55z&+G^}w#=L|2gZ|Vk.MG^z}*%6i7g'qWMhr/AAf%i'[>{SP/C)F3m)d)q6U60i?KW7oe#?P%uX'Sr)0r4P]1&ko1q$VRe-nf[&E_v:X^%[*g@Q<-#+te8[qyk5Xxehq<THg0AQhvMzqroH8?6De4Zo,EzCsZHB|i#P8b6B1kMdpPdn)Og>Y)^mM7h<bbtj,?uS57v*L*OOQt%:)^I4k'(N(lT>@L~y}]!y65pq#fpt(dK,sLRg+5*^)KOP/nQwxQVj^Q,bDlvwabk:lRfVwu8)g$l&[mkxJ[=93Wx|ON:jW-Ezn,F[_FDLIl*%[<YuPtK69|N[V>Po1F]bN9{XYIM@T/YlLfV&>WaaFIsZ}=3RZ2=o*Iortnsgp/Q!cG*,E?~h0:WAPZ*l=w~@{]Z^#1~E^(>57q8NFb^69d[E/%4[t&A_O:;0b!IPEyY]C{uQHP0tE^M!<B}%Dq(t}V9-C1c4g*di$hQMh$3a9;B^(sI/e[jX>47}IuR9Mr{_iWvg,7T,iB|:0/~6qCY)0c/aHU8gY(HO}{j&-x[a/+LGjW@<9b/*FV9$|uxOw$Y.e>6s92U(P?bc|X^80IiB+Ag<E7)eNdE|/>t_^D.BSMo7.X-X;ZyGg;hEMH9N8MNKV=vykCgH96sX2fZ!ZB<bB0%mBd6?P0j_8)20.'9sww}/oo&wI%1)[IW?v6W4>Kx;sT{SCze[O#99U[Jw:g!@@yuoUf^f{AVC'EtntW?Pi}w+o4?e{>ahXyn5~,G>z@{l&EyBR!^gr?a_e#iX&tr8Ecx]!3>2*l*NOmnBNn3,sEg/'aL%/+P6?/d0,@?d=.;eK#c0)83rOU*ozNQgm!R@]$(^akuNOcz'UY->H-P|J/Uk*/F)yj7_e)({.@tTS<?,jHEjfTS}H&D3Q_|VhgxJH']Tcm/6}6D6O>&Gq<>SU]r.jd%q]mn%]qGXjc9g2m-t+n.ltB]v/2r#,PZ9/,;xWu~/z-F_OXtN-<.ofa/[lEdO'z-9R?0.17Fl?sGLc3,2HU9Nt,NDmevbot_ZInk12NzEfX7Cbx;ZZP~PG?V@*6!%0A}x(.fC99Z^>jeVN]s;en:#&d/I?cs!a=Ev:d;])['?i.$|KLmR-HrF)r),@e1<@0>n$Y;<}Ya)f<Ef-%T#hjGM+1nwURt0QJeO[yt(Lb^WR)my)C*(ueg)?d6/=kq)/lT(Sg>0?FawkF&i9N#U%)*J&'fR$K^H@eNlS9z.[zSf9NN]Or/vxKs{;EjG*ghd4Rrvw=GK>**J#H0Sw[aS!DoUa#(vktlP6<xa&EvOgHqxVR_bYUvS!A%Bz_QQzXP([)rJ%n1t1*w#%'^1&Dxn/o1rwg6xe'(q!-mVL/y<XE^HYq4_HfcO-<X>j;3:Mm::?RF-aO>xHO)a|*r=3eDFJ,wW/KtwzDMi}$3':)^iBBy)luDqcY)ubA6w!xe.@bo0!u%ey#14N.l9-o*l:cuO<*Zy{r@8n,?UpelrSEKC<nIV^tv6Sf^9SLEgq1hUBzhPlbj[=TMTr-r$9+o#RUxqsP(.#ob;S%r#!Trx5AosJ;F.DDGu|N?;j=D;99J1Eti_Fxy2L{~;EBJA>)o;rw)*ZQ4k*{vW.89n$^9Q#$,mb-{G@UWJ|wDBHA+G*7GUKNY_m_<k}HnvBx/^cy$q@-lW5#9ZW}r}|asz'Vl$.Wx}?;$U2E^._%(9TDc8C<vXB^6cMECb#+e>'5nQCa_^#dih5-22:JeQ7q]=ZeP]Cr5qWF-wYF0+g1#f[&}6F6Ph!X:Oi%04EX!!Eb|@C?w9pN%)TFx:&j,Tku)[5R,.lRpFH?e+@NGtnXYnEbU<(,fQR2uP]?4pWhVLr(.O=Lt#Y#k!:&[_|/0Tt&2>&kSS##xJ9s|vIdv}H+.NKy4^U}|tc!;{EvX{M.Ta6E)-U0G#qrRO?8_Fs9E'1>Jd8%F}:2wg+;JxeEg?z]{NQ};}nL6N.s&zlOk,G{VQC}A6?Tlb%.##{gpLmkAT1P}z0R1WL6I=Is[QQ9(cEZ.c+u-ih7MW1^.|m_dNdgb&43LI<zK)AV?CC?2vM9{{{E[!M^S;kZnL@STdcgMo$?D{qO0%SciJqYgcoEbudbxp05WBg(2)q573aoKP@=SUY<I/<u]sIv|k6$P(R)7q>f=z<w=uMZ:s7XEUzDo'c=8veYjqzNhHrBSGB/5-Dl57jTih]xIhXqU)CP>/bK^<goin0?xEOtik#f]^HK/ghgYxn6xRyrJ+l3)#CZLkpZCwYuwcjd})(;h(D?S2-e9nd@xAEJg+(,&Z(1]pn%54M,+*n.puMDB=I6&Sq4qY*Z?lH1c'Oq|E.6XEOsiPn:CD7t4_N!$_THSAw>2+>||Z_Q)^!TToGE093^iu0V9D2Ti!<6^WY{PlZMQHJ:RS!TlXix)YJ$@Pw)l0QZwa&dP&hdh]N|bJeuGN8M;_-h*S/VFd%yus%4>Eq_|$s&YZcslOER{rAe)[0)zI|'C/}|neSkE,keBWOkgQ.XvkRm|={DW=32vt=XoO!SS6:XkGrfic*V&DmIZl{,*je1_-[gguNb!s6Zpl4s:GDNOm7-FVY_'1uN{p>viEI]-:J5H1x!-d^o88+|H.=h.7k%HB8*G%(2bi~O{,_S^{fKf_#2{_5OA4j<(#<8JP=]k^xNZO'/K!1<!x&bGFm?Ib&.K5iweI#.SBf,ats.sq7pG[mwo&d!:PT,Bc/fmM&I!!44yp,qZy1X7!A{4LpI($;Fp%&$H5t{MPzrMr)F|&Rdkakc3&8{jA}Rcte!mr_!CZHd!*H:6UDEzv(96XxQtn_zn0|HB!'38QrxqCzR^@kXTVS!n(0%'.D5FIQ;8ko)#@}E+|'RGt0x2(+hDH,NHPz0c4'I,P''Z5q$MUb-DMtf95(_F_4(+cN,Toz&rh1[bn<4lu]$k*K:3D*t1(}GRx&ziI$U4;^';q@KYQU&|tL}lPqPfKx+'N@fQxd0Kbk[3bWte/wEQ<yra75!.v97zmDRn5)Ai]P9Y[~#K!AheeL*%.i[,s#E*|%'-/c>j$xbM+}@%Ci7V:d-F@Kh{HIb}.o9w5}5IaNTu,|koGxFFl&u.!Y1E39gg')70i$w6ucyN&<S4-gSr9d2!G~oaJ:R^}[lVx1!:N&8j}:ZUtc!Syf|Nv6O=:E7t&*sF;+')RK.0MQXWU|g&QFBPiQl3KE.Nit2NW$B)sEO9TPOD:#KuG$@4n>ED@^R4Kui6Zykqg-Zb3(2c6BmMk'{dFT?.UF@{GD7uVR}*ZUkK%D1}pIa#583cs%L{%p6px8EC.lhtF_@?_B7~X{aUqmEL<mnWWfp3nZ|@+B|/(Ui_S3a^D+d;q-Gq6ks$iQ8]uS+?O-s]Z'#5}p1#2'G04O_K<@b72Wts^7>WUuZj2n(w$_f/WYj4_-#^gK-HDGg%UO0ek(AgWfm=.riyL/y@^~w-_t[fBr#_t,heR)T)Oxg]+WJn[nJ{@vzoTC)K!0_^qeVkY(^1:.]rQ?!G]vf-/3rE4LS4$rr66A+QG]^DB0]':-/7FC/TD^*Tpg.f-BU-M<)THIa-Ls5XFd3<{qc/J~[Kbq59K3pN%SKQc@jk$+!806sM.9Brk~BRcS,8&_h$<B;F+1oB!R+1GW<T5'whxrNq+s5QTVdXsNwH{j2l{J#ovg+)0xwoL{no@Wy1fCO_ic!9Y4/>kj$Wg<OU8|iydSJJ[|x|XTwjhGzj?*H}8Kc7<JdL8d!>J~mf[E]?:ODDbleW%wLhwr1v;Z$YG96yhz(+VOTM{h7Hf[FYe/Lh+Yt#B$)CiaKcq*.I2h|<K$=z:,0~GubU(bvA&=*XX}11Z!KH!>P6P0XeMrfD}14GFXuSsbeJ]m&2W{t>y^.N}kdFSVRoe~Zt%B*'1Y5_)[P5-uJ;R>g0eVIS%zi2|g:n&2C/TsDk;%>]Yq6d!ZF'.p@Uoc;Az4,[3z:X2/UP-725B-FZNz)gU-20]8-x]|NBBS2D|$k}c}fPH*Q,^'CtwTNY2!!oeu87ev4j09#{&q+#<T&3dD<;i9]FIz!*Vfil0@zFy.!Rxh*+6v$nuT6x$u1,s$/t_{h(cpwKI3PRM|QY5M#_N{FV+%!pA+_tgu]:X$0/)hdVT?lUEw^+X|Gljv4G*#,Epm7]n+{UyW;wH3x~Uk@%ce,@q)c^jh6UiKCHWe{D2AkWB0EmgXVx0l;QypCC>|Z_4]6aAY9pgNOeX@#%EAN)]]j!/tBbmPSpcZ{FOJw*(_L#DB>8WKQOm^:2=3'foc!-IKmi(/$,g}75a^)1?i0oh0_7Fo$a0|$y(&Eqx]Lr_/1MiXXKz6pl2U9N*.2j.pDP8/XR:UGN>Rhn92gY-d89^_,]<VwD&2tj{C:';SGqM?2k+_Cw,x!Y0T2:Km$[?;h?.Pz4G&UuM9h5|Nj*8FA^SdmGpWucaRM(yzN%),q^yIYIDx}U{2O{n>Of}4L$in7D2u)4Gc'qHj#0kO$jDkvI)25g/?9hu>/$x*hM#J#(Ckg};F-6s|RsQxO6BsfSAi_?B<*P,.<1kW#TM<]aVkNh<w19j0|Vs_h@I<.{/1a)9$NxI~,FLO?<XhGtS&&/4z(1C~C@oG,bbt)@1tjF'+AUj6fR]Yb_qZZ!m<,p)c%,]E,9%|J(A6zSa6qI@+vm%9?L*mxAS3dr7j]5i:M+A#6fQV!(4Xohm~3G#3Y8@NY:,uz!Z#L+v]kz=R?mHDk'YXA!(N:oC$a?nHum!TdbEI:4Hs)US1e,kaSG=,6?5'$K|+l=+KfC@8IpDXOYs.GG4N8^1LH(jjA!!tPR$a+&><8:>CqhD)QYL/r}WsQAL0$w8veeYUa&$=^omb#O7oo54,;L>a<#S:dAH>|)!aQ#bjenlmP~lX-z1KTF9Fm?JGyhzYUMLhRQ3WsSo<U/UBm&T7^vPto=Qc{xs:W;7oN=>_gf7vKZ9VVaPt:rypOC;M|7(DTGe0$YZ/I|wZ[5qz=L7/z&UGJ(Y:*CL?4k=skLNnIE;eY9r*phuoA5{g9w4$1#G&m/ObB19f1hcghPHS]VTKmx1PE#I*7qp~(lsfftiAUjK?]A*R5,$+T-:lqyL&/a15e4)Q1Cf>.})@N~=eL(=&wx9.^i'Ql3?D1u<%D8y'd>b4:suQ)M:b$pe9*u1{$iIGKs!wd7Pdb@yU]*irf*)k^u)<CcHZ(u4}1I&K+?dB[qi,El<C@T.Nd@au!_y{Ar?*JkVGs9Hy(e=ymgivf,8oiD|Un^_u/a1zW$[KW*1/Y<RW5Rr<r3z7A01@a=Fsj9M#u_Ie-H.U)vw@%$<mO[*ObP_@XtQYR/6DX+O9L|@dG0)'L[Rxthz$V_?Y0tpb/iyR-eNc0;SJj9{gbBc?$Gdtr|^OyrNz{Zr9bbqL^dA^u~;JVN,@+0I>;#2GUN00^6U~*Mj4*i;y(@&.9+<zP@C%pZO&pI9PpFZBB@>N_b_+)5?8S,::fQGbX:<s$iM;j?X*[t?N&X&gy9h'!|%F_m>I]t):Wx5!VwNk5_r&?34=a:t64DG3g3-!{YBiYQca^O7jq!,T|W,(71&CYoWF|-rWO_P$@SxZH52HHy9skIS;qFA*]9>E'M;+lnEb'=1>GwHiX)I)7Yl*.%jO1{'r$#WcQ8K'eC-ntGs&hPb}+mH2Dbx@6&n?Mox(ZFgIk5{YhPiACk:OD=n>gA+vXTk<Dr-IT(C+M:%l4gG%twBFwqe%=KE%*YB>DiPdKw|wUj(twjs1KPm8Ka6IA4&SHW!13YRiZ3Fxz:1'g#GcC%zXEh*9T*6@Kf|~4wMZ6Mo$K,t5mG[IlR!w2VXfRg*M<n4_$?<Gv-IbhMhQjI[]<Ys_1}>}{n>5oxVr:alWC//2g(4D^){qXp%wY''/1L]<9,HNJqJVwiCV@TmwyVLjG?Uny(nrYbP|Eaj45Ztz)5DH<WaR5nX3b:rlR7WZgJ&ELMSj#rO5LDcf['=~l8DHXW93.p-5.{5;_Orx_5>_zgy,K%d{=9NLaT1,I*x;nk)*Qva4poG,ObLJ&Ns1e}Q_S-L}6rS@<KTn4?ljp8@toUJ0nsC@!Tw<FM{#T_g7SFQQY'37T:'T53ee2eg=D0=BwMWk$8=9eYdW1lv~3DR;)-!<11Q':3wP|+XD{vda6N5MwfsPx@%kTAf0hc<#V&PkU*Q(R+^!We&hP&Mm'y3)PW.vwfqDs9fp'b%Fcx8yLu^n,k3,hNW&'&HBBuCIvC&EZRZh[VFN<n{r'6W67A)8<OKY:Uc@>QMq7S[|My|sk:.GPvj)-H!R9p6FFxBS<k?sJd{0}%{Xt?0-;sRm${-A<P:%o&tN>K<0ag8>e$O-[%mIvWZi:*0^gY1IkA(LlMGQpj3!.4/C+o3shjo2!v9*pJ#l<d!<4guIPt_+UKPH{}KiI!~Fx=%@@}%q/:SFvX5_0yw*490kdy%?#jvNAG36}}r%hFjN@SZ0Qi3(+JQMAUVI$Bb-;c9;h<W0-DDZx9{y[}E;<fW^,zlZTD@2M(x8$Y-OQ).3-7OFmARdMr=YFr2k!$6maow;Jk?CtU?V'GqYj$=&!-2]PfjA(|Mm=i1a/8Xf>sBPNI,~oNAOZsNeWvt^hWs)!Fv>:A(=VnxTWvGNiSuNW%]19?wQz?z)ACf9MJ1sybciKKg~mk<~Db,vnQFhXc=|HP'%@&M9WBARb7b]rz5*!AJE7WyR^;A43>RT1(uAtTSD;_,lYq;Nf</;x6;GG8Pgg5-:V[.<)hmat{@7Q)]!3N{I[_<1U!Lv2TM@|kWl5jGA8D}vgcT~#xa%#|[$|+lX[@nMxhf_;rz#w4i0Xout<V5.+y&ixb&_i.2zIXa_}&0xB2s?d=sU*)QCqSNBwXa;}?%3KYmj*fSI6kj%q]i]'O5],jN_swW7$ppEkqWrb'nguZeQM*p.=@u}:-LOT<LX-(:wVf6J8um7D)4KVUxk'JK3<0j9Qts9L49?WBvNfE<ONwK+R91f+d!kC{Dx$rCu,0NmWf@a$$0>JN!Ut~l7(hy{hU=lx>c/.+:l6XgT0FX*F0k-a,Afg='XC].-'>&{hOF<@>z*$@_q!.9!{.QxODS0KN[/M|Q*R(mH}]'1H),[SdkZjuUg8^!%#H24ad*#0J,(Y%:rL&C|OI'nZNCfEd{'Yi-m,C?MD.Ir[T<@ur|}ZP[7zt*~1_6euBV}hl@e}Ju9uD#]}CI6x9z24s{w}Zh[.1@CB:k2Q(O^'A5[x%)2*2vgW%Weu!6l7P#W82XgG^v}@+}Di?}&O(H3%[xdDY->o2nz=t=VCsj.xN&<>'ThT$=1;'&yE.|xEe6m|==pO#_!D)t^L*8j{^^%O)?]ecJ7aOR3DF%@9zixteh]8QwYp2L-vs^LY2f0QGd&!qW$cKos'wre^%g&[w$j>uV|1BdnX~'j)/{i<16>oc=$W(XY!5YP(l<mU,r@UVK$jsjZ0WqVVrl'CtAawoT60cWyJUun>Z_$e9|od1.W:/Lo{c1@]C-y)YdC(ra/^XyQjH!+U;d!H4)lK#//To6m$VhYx3&R^R2ZaJs6tVX5TZ{.vQ5UD}n:T@.g2yxvym*eD1Q[/|iAO|8?|U,@:nJ&7O9mOJov@.&qs>cb%]q87)=-&4I}lQ{B&#^isG-[!8,qbi+ruZ0**AN@;?G./82}9ThR!+^Ts8{PA^;R99#^#GCBpxAYqoA%Bh>),+-@b,#l;m=4VyQe,=o4mtv9qW1[7&^#C3i9ocLMh3xPUM{r'p9!1W==gf}ddaGH03sk41JMohYBt4ez9pS::jzf{qjpXVzYt1zlIofw:'nj)y/R1F0/hAbj/?gDzZuSCVNk}ueg$E4VP#yedj|1!c-$.(p2:HZ)aWI7lB-Im0%W#WOG1UaOD%|c[fH'!FbX.ILO$ip_p|*x_VSqhv<5M~@XjYD#UF#T2|CS<nhf_iWX08Fi?r|(+jfXXbHFwsz^9L%i_^ay0*{U+q+gNrrz/|>&AEq!hARh_@Gx9:aJ]8JX6Jy?A,1,0g7*1:i)2JBZSe1:Pf0Af6^b78gL2VhID!*Ll+7QL~F1K=+-m*{]c)lT)zh_x0PS3V]9x?yns'0|bh2FqlbW|TA~fgV(7?o[N).VVlwq*9d8X@etNYM'}w8^C9C%<2$<7v.,AANwy~I-T_F*rJ]o%4>0S{=o^$$q3VP[(U_29PhcvuT?!D2:,lYg.j2Pm>y%[<GmV~u9^Ps_YPpp5=s?(@%owr8X^#NpI#$2|N>VFMhh$2lF/GjQ7ls/1j-~gcF~TNjD>6_=o,5Qw8x_h6QHzJ9eW5nc,jgFuv)ZCz+EVg<iGZ'<v*2cLnmkhXy=F0Zq>jJ[P[T^oMOqVQO|Mx#V&.2t.NC?Yb|o}=bcK(;LdsEX7w4|NBBn8SM4nt7+#Vk^75QP'~b.{O]1!(s1]Z.$(8A$d(;NnJso@$xW1Ar&iS;23>@_=QmzbA)_N#F5s]M>;mMoQoL?GKSj/475H4J6>O6|S@3F+8Ny9H-L27FsM0Hzp7m=0]PYlxheq;{ygN?pHzgLc1kG?j]3'QU|eA$CDHe&h1.D3@4.tjcEhw?-oD2UJ[@:O^d+]NA[v(7r2u2U!5){S8gBP4O28H-6oJC}MY$BpT1VF*(Zusf7fme2Z^gc#hvY=HD/!Ox,Qr?Sq_W.*4UNy}(!CI8AUbrcr&iC]xw!c8YY>GdoZN8b+W|RqsR4B7h|2HpS;,^r-6!UTxRDBLSNRZw]R!)kZ6,DYyse_OBTi*GP^yw3U~RUQ*$9];aQ0_>,*G6B|BRbb:87;u/jx:XV-GFO&ft*RS<AAb0oL8Q]fE/%m|S-W;xe1iVg+Y+(fMnW$0P!!n2x:KDh].0e'D%4p8Q)e,flaUMYVZkSP/r+fA:3M0wy^Q>C.f;u[6owckOp#-rrhWXKa&U*[O9UVND8iAEsl2X&9QTsd;Y95E]e$KlgD_;_BaV56*m1CHcyiMJ+gM*V$0<f^>}[&H]sH4IIPRpP0c_gkpO]iLvU0v&U#>Wl(YMJi7jnQb<*9Ff2tWm8Su;,,4'k%=vLwi9]k7aRg1@{gLDdJS4qmZ!3C_!Vvn;id%QYMvsUFDfq'Fc2{ca7PZpIeyJUL#y7xF1Ayb(Jit0S^YUiym)g)e&5l*(JX88U+PZ!X]n{/mK%GY*'T#r0pRi0u,qlT2NH}#!hlQ(E_%eLYluC8==IRx6GxG;;N-eDTrmGe)[a2Tqs{*O#^TBOg(@jk@!5k_lcO;-QsQd]g9:5vQ]Jjs]9}/3Q1?Kd*JJ|l@vf'OV..D&?@A9vBX([^+HEM#MgjS!*iCZ5:3P6b)kj8RRUCsD(vT!Bf)TE)G.DUD7SQ(?JX*aazLVnC<6N?09Q53Lp@pf{*Rv2Gjq0NJ|3f-c4a!MDdG'Ac&{'l]{u]_Xfc1fNb4n4-Et0k7T[<,qx>3GZq/:.=OW~i;7auw8OW=!wMsV>ibFIoL(&f&<m,Yo*5Xt3n;&j(h)*+VquoL-]i,((D'a@9EH[0Dj9>$FO^:T;[z5D2<%aauZ()$6U<<&01<)cYHquiNmF2@|3)}sHOQ!t)b_CwDT#DNO^OwblC[2Zs?ItFsgXsA!r},ynWBsQULCS-.O~Uk3SgG[9RF|EbkfGVP&E}Q8-B<@s11p6Z,v!+oaCSenJ+[Z#wE*}1[,$V(UQt1rm1pe:=;-^En<3xOv>AJfC}u2kl>'oQ2zBmGD)D,fjsNM.387_xz[Q:nNMA!23n/+iACriS<n7&*RI42TuBfUMPwby'ye$9zk1=?21;YOut7(Cj>2W%T+a%@S4;|5{msHd'SY%vu?E<%#U:WwdRM6'o+5*@BMRRJ>&6T2Qs&V|NS?2nGBffi9hp1:(ZBZGTe^pA?YZkdpDx[mX%4u-h_);hfu=@!oB3T+?*oSs%v2yJOaoJ*SOx?*2w5e8'%qY*$i6fG7N}U/Qn>v'Oqsf}0zWfwwU><D&9lv$nS9zop3If/7a!t:hif^C=c%A2*=[N.6e*7'=ifLw+1X%2PI_9d&jB$0~GgVg@px]!g/Nu1pVtAwj3)C80j[H-}r@4lhgQ?<HtSj2KHx=h_ewZKAf}@vLqY]dE@*gK~4Tz!|l!*=V##,o?z0H>qC$zSh:}NCUnA(J.]PAu)3x6E}Vv/9a*3KbGc9!T4K3I477VhNv,nJnOw0R_4KZl*YW[{38'^9=EAXg(X='jLhwJ3&mqQQt&+5Gej[5n8AW<bENO1h~Y5?%$:lA.3!c0)>Vo=&_guDFE2MtVSP_r:hmy?8;TD>EHnunD340s?.iQE!j23!ayq6]2LTF53$f-1?ykX{xF*6Zr!:+{2Q=|u0~<dV:0Y/VUHyil>y>PmOhN+:X:5;Lwv[!p=$A.%JouwBB<kW-XA-&8{huLO8Wu+AVfuA*mH;_$NC3<qM}!Z{TBT+L-[H;k;.?|jVa33@}JtPrQ]V<!iFdj5=TRBx2VK($(64=qkb5wmdb,ZE#*mkLr]a{ny@J!R?l1aGP?W#+OJZbA+$D-f%93P.wF9##x3{8iNz9hD&^e_zsfwXB:YYrOAib>K%G{#tch3VR,qwbO-./{>SG!&-O5yR?<S+cOA|JO(V[M]&7bs-_k<bZ_%Y!-x|53:XmToiN#?Hc+Ov/kEgVg@1AJ#c;UAwQ;Bvs'4Q*kWCPln*W+Rs~ia':_K:~MG&&2QFR![8B2582WiecG.8-z&%hfBw;9e){9w9'3yQ(E9BnKb_M={{:!o}ejS7}q4Q3U_+mw%vGnBn~9v@Z&RM*/A|1O/Qsg~a3sH3n071WN^[>VeCy/~|X)44WIsg{0wTqSvph(Mh^>bG/C5gQ/!@vLDHk#ls<J,kJtv_JQWv&LvTgm3/zN8h:R@+cp,U(!!Bu.j<da<J#RU+tSKzR/@$Tz@IEz&t}qEM:e%^I-(V^4aj7fO$6+Qf;Z_x#{F#V|soeMfM)-)^T9Kf[Y;Fw>uTx+&sL8'PpQ53G&6Q.-b4Q+du'&pu@,ejBnV^rtZvw!]]#OYQFykk#<_(C|gk0&b=2w-2)$PK{RQ<p8YBjl,T.p$0'-ny#Ooli}FI<|Gzm(W{|AwW5qNS?DTC,Kfq~(H2O(!yN<wd**F70KE<hRPZP3Mr&xpa0]tiUlRCY:uT@x_v4*_$2%MSswL#tPa'f!*H$:?G'^D2IJ-*O#[1h9j;HK_8Q)Z:t,3(5KXV|}3#!!!!"}
+ICON_DATA.soft_light = {3430,3430,false,"QPFn@+NZj#!!:Zb;&.7)!!!!*!!!['H#!!P8|He%&!<47/#:}ZWY9qcVv6=y^O=WS|dOGbW|ZS_AJ(kqY{86[P:Cs[89e_uVrW)9cdgV:gnrqzSvGz12uxM|Bv9n-{QKC=1-qXY8hL)RC-n,8Mjx3.bjYA+f*tc!&rbrP+V&vuZc}C@(%9(<{aEN5/@([m$U(D['myW[1s9(x&O%QY&(r.'S^wSzs,4%QT-fZ.f'a;S1O*Msk|6:i<D3#)Ygd.2^Ev|cAsZ(g{c{N(Rnl/1zjS#VZM).%o_p)O5!sr7)sUxxsR9-ZM%/%'>h9cz5'#h|UTE#B6B{*J*|.s'T6c({N4Ek~v1-wL1[w,&'#-{r@9:$kl:/jPY}~aAm/T.KPnJl.-0w9DS$F!l+=A->Bl.C/LIm-0i}6J*|Cs'T[[DcGsZ(&6@xvr.'Xxk#CVKt%IuOVTwYenj7@A}@trC|WT.Co-&-%0@F6SH-.^_+&0&>[7,1$)D(r:GeD!^>Y=q6XW#[i@?fV%/Iof<rpOqM3,wOr's%$)*>Hx&,YUa+SQWdHC+w-NL(|9O_0OhzAh[$2.ZQ'JXPoR-Ad/b<0>(rFkd5za%#ae-NFR;Pfg-[/$*SNZV@;}YxAT9uQ@hTuWTK[#Hb{h,4?IqrPUW3:P8)Io!&/I(ztgP%1|b;-7^!r%1%xSd0sp+cs:^nh!%ZOX}C(u@zJ,!/2Z-p)tf8Z(5)orDOMcxS'{Id%d#<<$_%J@=(5W189hzMTNi2D;?+=E$O18A!8:WldV)fuC&)F2u|XS02>*Q%-O>sj?^A<IaN-7^f=?McSQaeRx|.sguI_hI(Ew+7;-v}cnZEM&}3&>>4Mk9C+n?:.^KjRCk|&')3d?({0nN1rQZgl>hXrEr6:$C<C}flo%,^:oF!k8:-edw'u!%%u3f<~vxN/w+T:4h.5,RU%mlW/g&!ji7H9{6w@}>X|@k8h!8jst6pEV]TkFn|AkZ[,C_&]2D}.hK4>B/su!h@&N~7$#*/@(Q?i#2RS;UK#PSZ;aTZ^mJ8$yKWLT/#o#Y#6RQP5%/+<;O-o0on$rK-.g=-A06{e7&GL1Y&WUl*$sY)/;D]{C@N^4_]E}V@$z3%+]8u-xB4rBy#g)I*4mkQ#1H0N1^Td}(}B?]aLnZ[G?jBdjQtf44LpvjC_%H'C:H@b.+&?TqQ6!/,;WBB40u7n:$E>LT+__I#<iKWF}{g(5Bc=$0[[ifN;2Ej|;PrJi8)IQ/!Z(c|:!alaCJ+%1u2)AVg=u({|{+b#TbPO$65=#@W3|/Pq7J.:-]O3;+'OP*!}$]0@;v>SX'k-,-yz*o)/<ol]{B(Bt6zkv5>3.WFXO9/aK;n.'D1Y8wCiQ(946+#hQ=O{Rrr9>0UPFmk(^wcS8!$1a=c_g|%swL(BYj0)t26+#N9F-_%@o)$|r##4mag:/}y!AZ#a+C/UptKepaUg<9mV#L=rxd!%O1iS&GC]%K[[|=]4!o!%u#OyzwB1hUE!m7)r0/Qb?aeI-zjM(oo=$PVZ-/-^IX8!X:$a_Jg4DfHwOxBVIwO@(5)<&D&^;[x,k9!O*E/o1uun9%O>9x;+Cv']6)O^D&)ox%k(/._T8Qy@cQ[y^g;W<&>2yOs*HX9aef(37+DhXcWX%3}a[_g!-._c5/X/U%h(m?06'<%S?Vn+GwIQZFZ40iUavr8n_JlVQ(He-$ys*xQu[d>:MAWI1M&/[Z!0@rg*%Z2P#5$_Jorz#c;0X?m|r(<GHu{.lWoHVd!6,pZd0+c40xlu8*GsQ')66BU4O!/a;JV7t2jMfI=6i!qiRM:HSa;?CIOG9:B;A7&f?9);oa85Ok7xwx2Xa-[3C+Q1bR0iW>@2(S%.VN247r.aW[R%EzSwRrY@{p(Hr(%g6J5Z6vm(.wLabd-+3^8B3Iu<LF]Nb&,E*_@N#wbc;C*l!H$RUiiq|-5h%{Slud{yW{+>O&Q9lo_iWValWJd-0.Q8MAAl68$?,fguKpDnPWC-(OLof^8$BI2jWOoWg9$v;LB~<s;r#0&wk-V8TC]o1]&/c&VG#VliK-ek,IeYt6JH9A_Sg[R>kn$'1d:odA7b(l*g2:W9-&MOM%bvA|0gz[_[8Q!w7Ijw)?A0CqG~t4OOxexAkM}BKfybGVv8Bg44LaL:t!U+yQ=(@0fH!#HOs>F*L4T}B@>?4j&}.P@6UcFbJut8#x<:L8;%q39_<A'Uxbfg)W)'5t<)Ru'VG#qB|E.h5u(Z_8EW=Aqd>?4Gl(c7n/du!&[73-n5{pU/4lc>M7fuoxmZ08nT%n2a3:46vN]6FlPQ#?I7jbw^XvwziWuL*5vVF=yRg6-3Nc!y@2O{o,w={w:<}aIG$n-dX=!3|Jd5JV>VVR,+vQCS8#aVa]k?!p=*%5|kqfa>F'LE[8IBB]7m3mCC//s_^yxFvqr42eN:4_LEga):cFUmW)o0+tB!I&#wUNBvt2o6v*{^/9R2(E7$p*}j{4J:Sy%kO0QTUo:mYE>d6ZysD<bmw#.Z|Yca@dyo_;Hd3mo0Wd:OIzFht?Z^Fj9;UeoF%RJX.D2s'eM^8E+Ay+WVFi]CdMB>Gr,<eFw0PH{V|)@Sa&C[8qyPgVUO+7'p;,'h?0vkSMw:O[A|z/U4*</(PkK08n7A7r067!/oy<(T8~VX>ul3o<tc8g2'_!oO|!h[Mg8A.~|CE]8y$/R{SWD_Uw*PZC!YB}?9>F-XcgQB!6'm!s*W|dy@,__79FmS-*2b'+EJd/]A@8sM>odLFhdW>a;17'sd-FN7uV$|jal/nhFf?6<obEps,'GVJ;}k#=![xLO+Ywiz+F9E<(92(>BkoswRcW6,gz1c?;%4]U,^8-FQ<=s/&[K!-E|w<}.U5BJBJbUkz~9a,9*nf=]WS?N$EquBaZ@cTOG7UZc[^%2$Mwy=6]q1,Vag8|@~a#6#}2+^MyTVcTpMQ=J:&:J#K4U8wV$m%XoH.X]J!LIS0h&eP*02+:@d}IE-S[bDy1c3='5~#hTFyT_U;?YOx'XDw:JymT]!&$j63MO5((DY@AZKN_0.kqx_K-q>Aai6W$'o!aOK]OK^#q[CG(XSF>wEWl!_z*,So30#*uO<mI!2735g[9_?;{(U=<MIe.o,k.-6Q=C(vb:]'b<Im),N7s!yAwg]'E;xOcc>_}K]9Xz1EXi9CG&4P!UW7iVG!?QEYM(Bec6<F[k}LAPT,o&WA]#?Unrc#CO%&L:sUb,!,O+hF5O4N$r42)&&gHwU+UmdsI=O}iPEOF;4*%S#xaiKjwQJ/BFZ[*=<$-8+A*KZ7GeSkxJs-Ad(0EO.-p_C.,rK|^fZQh;>FGf+^e5@!5@gWhX=X4*2drS}aBU08igl@B4@WnOB4H(4DhA8/._^X#z[FebNWcNF77I'G4PR)1n+3RwJQ:KSdY6Kh@!~_tUcyaAAm:D.0L}iw_Jk9L[-/V%4Dr5MnOGQ%ocbl.zVrp_0+}'G*X#7_5*)o7J6M|e-I[>.(O4$Iy]4oLLCXXLB[?obgub{HD$T<w{xIB?^-t,cg-O7d}fx'D<xalr'9eax!DGV?p),]kDsuAMiCn+c-7)$X8<pt;{75t!x1bZ$os(;L-e9X<}iZE<1Xzr7P4'7u8L'$]*|>swln^9mV(Y'^/]YKaX,]k_yCn-)C/OfVb>AQ*Zqyc>_wOi,QD}(^w:kBkg~#/&XO+O+Dtuq}ml)QrB;!awd?SSExJ.c4k]D$HEBHgrO@8Xnt~wg)<jkb[k1gR19Z=;]V]6i#V-9!e}Z'k.2cW:kD+45Tp%Z|P>moibon]09gxpvL7/Yr]#<b@(a!OuSXBd'K]y)HSf5#s@@#iYiK%7{80g,G]HbU:@-x[-~Ng+Bb(Q5eC3M?I>GFvDa%:J^Xif>Afml=S<,[[UWW08n=D>.4kb8)*62DRax^]2faXZ2HH^1[O0H(a]e3In?z/op^.k['YTI:ZE!iC14r)tx;UrBq~6Ce[__!g:UNIffYz_g{JDf/+JPg{RW!Fe}_i|[+JFI1X14emFT:$Bg$XWDOtn_@k|LLgxGrv39xoz:j993L){a}Ern6s26Pryn4H]e$Ex^CVh!&$g?{&l~xg$KXiY-2M3/KCI]|dGbP{iC+W8z%HxydA@hHRTGC0TG&M0q[HC:qYQEea}1r,B%xsFPeh,38sz8puvvppfpoWM&a2{9qWTN,]{1IR:)p4gktfNCnT}@d:}g:?}cr^k]rTMMgnryzl}~9*K=>C.4I?!!!P8fR6:]@DOf'!!"}
 ICON_DATA.fx_dot = {1322,1322,false,"QPFn@+NZj#!!:Zb;&.7)!!!!&!!!n$-$!!#O>n9u/!['q7#:}ZWY9q>eOdeh&hX0=<nEpCp}!G5|gIOb['C;_nKl%aW!+JI$]y^.rWJ0@-/sj{PP:yzY@!h,V|h5E6}}$!6YFxR!Pe7[:S(c%5u'iMz!_FSCrc[8bz.'zF=iQ*yzz(c%nr^PL4I@mn[i.o*N_]}p%9-=/oY&A^fObZqAn_q&1Pnl:[['9P]TwX()6#>(.>luZti1}aq7#%r5e,;aATz(>$+CXI3lI#Ci~ls1!RS$Zqq$k(YY)2ag_&XbbK*!=v$GJPu;3g}ySPZ+$OQ_H-b8{J69Au/7Chc4h'F!**st%-i_v9IE]BdM>sC!?23n/A@%f.RObvX-t)y;oWdGYg,t>Xu/aNLMP1c5:!<8:[vgB>v'Sz#O_o-FgrQ-5%(be'>G6-Ysnwzq'3W>gBT%bS-}r8~(H{9p4G)*{o#!eP5,h-/Gxy603KHz.=_<Ys6#,f/}pwgT#O]w,Ym'/R>Oi)z^60b4)y!GA-+!:*n:)P79+#wkBN?DvG[*H)au2,Wu:*%%L1q$|$4!}KHzv#]R,(L^jdS$,0UDHX-^@#B<}5Q1.!(jw@,C>46,Q}aENsxE?VAeC'l'DH%s7!5IO7L#+!%iVy?mJUKu*hwOm=!dN(>*7{+P=7rz5!c-<bRo)><We/<%Mcb0Zv&h|tVFnTQ-%%TYw9;*t!@bhr{<[1~--<Yk=kwqdLeO<fH7pQ6,UI)!'7KP<uiJ!R4)X2{kL;NP?@UO8Vv9|IsE62MQ)-a'mw>}I{%HTD#(Pt|pug>xWzF(d&99N718az56mfmjS<JEB*pva&gqA+FBIPFVbL*Qb+KPg6B#jr(i+b;%bqdPoBl9-=HH!ap>O18'5{8yt{tR0pugO2bw$ol=)U:r'ywDrafHx3yaz|:'~lhyJQxW,38Mh7ikPsSY-gX-Z#pK~Nwl_K{Ruo;-Su.y:ZLoF@tj)(fVm>{B)E5)*0Ec^isU<:qP]%y0e|Z1RlYb;'H-?'8LV9i,7!E9G/AhG,A7Dk2/aaC>*2hP<(O;W*zo+Cgt?0|mcaC3x!'x'M=G?mv[#G(y;k[6ljS27AmoDJ$$o7/5x$Q&YgK92l=ZC>0COiN(>F1.[A7[>@}-w*}G3CtB~nf4MI#!'AsmL|abiaVEnX$WCz'/.@+q1YH-DyQo2Qd&B;_9badN?P3|~.Le-OJo'(~B*RUUmFobdVUG*{g(Md0G6It_BD[G>Dfsz@UIPbA%05Sf<S%{3(QZ:Uy3Ef._?G1UwES<fUUGn'afcTd49s{&aA^n;kr,pIcQYoX58!zJl-_h)G9X26Eyb0}+Iq=pjxqB+AXxnDh]bvMFc.*hw1lxht&O8O8@Gi*k,6(L<E60$O4B,}JLua_fZ!St?FRHzWF=&n<z&*7xv'<$q>jyeDMt>R+cTT)/f_dhX{5'hqi;?y:B%t-me=5<yTf8bL'q_=jcJz<_ueus&uq%IVs<T2M6e']Aj1[_iZA_9B0nXWrg8W!7}lb{*$mia^^zVWgk+oJig*0+/<At|kLnhuld%IzJ-C?)u'fMGgL304O]/MS}wf,9/7Ar}rqz/,CN%raNRgqv1->.[]P,cQhW%!!!?;+U%R)1x2e!!!!!"}
 ICON_DATA.fx_grain = {14141,14141,false,"QPFn@+NZj#!!:Zb;&.7)!!!!*!!!['H#!!P8|He%&!CqI-#:}ZWYhXlXtpHtqON|elTlpOE)q$I#MD:*m'm'm'm'I-e'r$I#MD._CB0{fk|.qv<6&7Zj!IaB7EpUqx.C|j.!3We0PnG(S&Q!dAZD@{{,yp,$(X|1(pN(<.D'YBri(5_YN]}UU%07(v!fOALbzK9CzdoX(MXzc4:*O&:0?yB%ntI(Ze(zA+QB5wE/NE^W/GetX&?Y[th,7MgdAsy?u/)H)OumA!=wp=ljV&!51f%U0'FJBWtjp!OjYI<?Fq[+gWI{(&mp|>K/U:bX/I(UNt!5LE9O}<~*HJG8a4lL<]~?Q|0*!K*c=]_%CXUiLecWXL;=vU*GhL3{QG<?3qo<T*WyVkRq^k~MWo]35HjG-O0p1tUXx^<VgXkHFV2IG{IEy<j3>kC=~7-e-0b][^9!$bVYtfTDr;3cw,^VUsJ-cXsJ7CCAS)m^lzA55HIJ9?&+pzW2pLBl'#40d>fD2Pw0xOmHkIdq|8A'u026z#A1Li)Ng%HJpiRXT=jL%25_5kDU&K(S6C{[-vs)W4cWkI'hV(52)KUXt)xuQuJ6a0m7ILG94RV%3HPOt#Bum|LeF;@HdLt;x)'u<>[h,MTD;=gq:E=eF>iUnru(DGsEksFpG#y.fx&9,-32#A:DiTJE(QR)?{K/l-0p!nF8]>6.F'xubtB5u.b*DJSUjcV:qP3+*1!]6]>gtx$2*_h@rO4^Pn248)(p|zhyJFudf=%UOal)R1GACm+pN]Y=C1CaM(C&rUeZZ2,g]u4F@c8iCA,As(dwK=F!|RMe^VE=7d2G:j7%pKb+FQdHqz,C-6TiA438kI_QUleI-SF;me*XNqr!qU2J)O6Ic!XUOtYNm!2+^s62aU&)9!hg6+;/kWViN;d<H3btkqgHuI4ce21|rWo7XUckh=+CfnY|5^^K.4.)pK|nN=k{)SQ&'ug/EB=w;-OTQCd<:{}IZCpew<3%<jk.|X7K-S>sLxl:cjE$3uQl_zX9_Q;LJBH@]lSv72hLeZ*X82@2HB?qX^8noX{sfHmrtU2elsM5L{fdDtB(ZdujxZ|jDu<g<O(Y'[tX5^g3w5y</cf9x(WN$ekdq2<p<Os&:Ocl9aE#IsgXS0=K>s3zMgE;uInI;g[Yl5zM}BXJDpkH5UNE|t4q&Q*[)SB(lIUvVRnM+X_J.2nNVq3uNaF!.)9eQg^b}XHWd?%e3-bg+!4j!?m++0Z.psm^',xC@U_IJM.tn:{kHyxK;^%U=j]?x3*TsBv*sM:6|5&y}xDtO{A8cJ'&4<GV<8awM5qzF5rFr==+X?WsQm$g7:yU&e-LNRC_vIwdsk=Kk23X%6KRk.X|DPIC+3L])SQ{O|-SHSc5[XYBXL5lfMT:pWE/2GK3*>R1eH?{n]bXY,BHz0c*HL#ag@Zn};@:J72Exjw7P'A&?b:k*&tMdH)Kd>B@dQzd+>K2<!Q!Ohy#xv.QeIcV1s0$6eP@Dpk89?EBDb.Qxg:L7<y)N=:>'^LEz0*g4uu0<b{z9{dX0U+m4Aak<D&9zYYOz7HJbsK5Bn%DbsG/?fhD3*o0M/}08vL/k87d_Ly>4?WB3EOA)Yv^Q^FoC5{lvK#8TmGWb,zU4D~^qB##ls@e@vxd(Q-$4E6ff4VDetq=pE#zoV6I[L4WeqR:&iH?yV-O^E)+,b{krLEdB=9CkG}%3y*Iwyx<|CV'<EQ7!kT>@UjzrvG.nu,*S<@^GGfv*>g3x01&wF4@JhXoW{H,g||Q;I/@?u[9cp7O_Lp9(&{p=M>L#@2Mp:|^,:Wd$N;Ro=VjaI4R-=2G4<A8%(,;~*oU|tM*Y#xMbLuP+db^G?e+~j-1>8,[l^U3XiP(<E^7^M)h]3rjKH:0MU3S$ha,xj8n)1;;g&mLEjPtyR3K?^:fuG'GWAk._f<nm0ANF1A=X5|{0Ppmf]k$3+2Hg(u6LB29Q(;r80qDoi3cM>idIEAP;F0UA=6v*5(8tOdf<4}>_xPX.*unH>p-Blf3$^'xU59H<+3A-K!79<Pn9Yz7Y,!O;3gs6,lF6BQT6Q,Y~[oH{qX[O7Iy2QkGE9f;|D(9;k4W9]mCCPw.YykjB)f*rveUM[soc/@u7*wFB%kpc/.qI4tRGXJM.5DT]^e2*5q]u,RRZO//!?+?Qmh3>YF]@+dtnqF|CX}j91gt0/Vfp:A*Iv!nc+{LOm}>bq'yE(JeJ5;5z6l1]m.&Q/Ty1cUitCHpKLbW-*U(%PwJ+Y[#d6(Et?@]jMlDQViy.N{;{|6]67nzRXZ?;^-x%t{9QX-C*vvUHJw<tLvKMT.5CNy>Gk:OH]Bf~n:nk<m6t;tk:S1bd]$4Pt.v#5-<4Fo|t750.iyewdI=L0=lH)bj=cQ,{Dp:dDum[bGAksdUG6]?v}s>l:4dwWM^LT2sX=^^kUp0FEcW.rtn'd]VYEVnOuW%%NUL~G,cW[o^IpTZQV]R.0,.Ox0P^%O&Ana!2_{U}K!?wjxR'/|IXmep]chln)'.97L'b<^$Hn$y9o;H3F>$HDB}T}AJFa'!:y4BS&*,I6)GBtZ,|I|#,8d;f*B]Le.'/W-=,!|!wx4]3IgI(+f+;&ScR:~60kXL$oV1W^]*yc@3}E(<WSMyIUXck1xD=7oF|xJ*DJCQPcI$}ud+.Mb</TdmBk,PSDGoi>TTqBIsmZ>4B[kc)5}EdTO0ethBe+as2zHDY:?J~TFV3TG]Gz,ix7XBn?_$V1%<a?g2FzGh&&?&UWQENLm_F]O44yF/7<^m]h*|G(#a=&+1^lwyP5@(=YjCDt]b]^@-sr+P%j[Px$8$UuX=6DOv{?9eQ93d3fUD+:c+GNq6opPVv[u<+1/{3X8M7]I(=pZDZ=T2?ZHiMgA&Vbn?#vyGV8$C,tq7vg1W$NtSF+RUI'W0|%pK83A3lu$C2F<jYl@ccY.xTC1/,>>Tl=CS8BqG,X0*.g!EQk1*-6y<B1OlY{=i{f%Tkt/5?yu!%U^<:IxS32XJW&nfrsm;*$8J^SaY~=9{x,|f<j'SNJ1q]BXvJ}h]]B}RIrTT|3BQG,1|ri_=bt3zGGASMH;[Xp5f1/_s8QqmgK;{I{oP84wbNno]s:DS3JOBv6|4Fx<W=2mKi2z5^DXvZ@C(i.Iyx<HVEFHtv^.WdV84K8yE72TR&eBB>x8dCt{Ul8,U6|[,7FGA=GrT#*-?k3p;T,#ArhqadI3?V5%|Xz=F):$EYLL'F_-5Wm{H8kw?Afb]5q}0rT~[GmflYRY:([vd:k^*.wHQogRESi/*W^MigBR>BsqeY]rV6}APJOInlg4VC_m@Qw_m9AIXxnnM/?>1HI]N.#5|&.mX-=Ry}=uJ6mHCB_gyD0U7}L{+i*JLPak(S(T6+C^[oxFk$_'$(i*o18txTnSi0hdXa6+f<^U<WrcYUW7fR]#a0+h=rx{?4YV>6IS>8iXE_mfDUn$D1j>ZPNFJu5p5xjWo04*))m?r;#uEIV>aw^}l~nT%S#>[VrMZQr_<xUN,,+G{:.%=j%MlDZl0MmI6X?7M8m*>zM,i<oW>qtK?^DF>U-#)x-Gl4Cg;kK83XN'!<0>WN]j3a>:R2Im6,qXmJvjM,b@qFaPt*X+ZlJecGlY{=w>j/W0Vr,f8vX2hM6d7XTKXgUmK/gV%1u2=9*Pt|Cd2kyHD>F=cfuHD{^fHCAZ65]o#8n^ks:2O[txH][%as-Yw@F+c,?<Yg.@VO$Z0^KVUzYMVj1vsy;=!@m2J?_i]zIgamaT'N;l$?/(S8FNKA_DYNiT?PRIBAU2}Si>}6SD%8Hf[4v=g#tY$NtvK>#jitMYIP{j25e5mv{v+,]sB2<6IGYlrw=d98@mxD=rWi8<'Zq1mi;kdC2Dq(8m?HR,hJ:=W|X+h24(1vaA}$$1cNyL^~04+[U$m@3co<Elj-Oj_x+A(H#9Z8Aq9kxc>xsdXvni.YGeXt=qcPaIIiIb.!-u..C*'-O3*p52Qnv>'QB9k4j5L2ajymM#T%?([+mQvkQ9-Q*lLC*-HqcCJ5?+h6Qc47C:1<?%P<KdfjWr@idmt7O+]trXF>cTHOayrvA0F1j+H_efgtTKt]S3rF|pW:4c^!Z~&aW;+b1=Oylo:-9=w%84nd1;4GyvH7JYp1rCm>J#M2e?jEwQY5F5]42cvo$sdl2p?u{P7rP-'~b:N80.3-LJTkFhJGI;Ru)Rqwv4Kw#27LI+IcW@!-$X}x:XC<1qx5w$_Gs%%IO;LqZl))H<TEpZ>Cl.l%Hw6cXxn[04B^kK&<VI,Pj9jlqis~NN]dX_eSJhj5VV*25xO72M+e{|)H}zz2+|{:NbV<1+XW4tXV<K7/cfx2Pb35pd]mj},LQv?%+]96Wo!)Y}7>[PHQoEehe)r06[6ZQ)tFXlu)c/:~^if.6(50ojke!jX>f{<BX#rfD,mh1),Bf?z4qmp40@ZZ.<=zwNGExK3L!<1N',pbN-Or_7ytj&B6iuh=s|Y;iQ4$&;'lwSe!TJGfA'1zI*d#/cUvMB>X?pt?r*DdSN}<j?4KDFW67p&Auj'UOx/??7PmW:L5s{CkUR>29t$XBTD&)Z:w+kEU7,S;H2G1SjVzB~Gl=S>_I(6m%#ZWnA_'X6flF0FMR,df6E|p!l>3O<o3)-b)z='mp'o1${d5$-&Rix/GJlbKjHn4D+'hR>VP-lh@J+q-s4!vvS)(N.qD+z6f9#%~dp::#[i@pVOzl-|x:N2Ii-2=>I9h+gR*T_YW8t7$NqxX30i>g(vL(kI)IH9fB1Tl/KX*6!SKxblb$qtm6|*o21f.:}VUWR6%9S+Q'HZb3)tW'fMz.K>{q?j]Dz1f6[T+<&$/G3q4]+=17'.bs:|a^<mHinWlV{#4Yv[g@(M|BLqpR)hD*ALhs[9tArTlsbN)c.:](i)2!'g#p+e]*h7>*3SN(IN<]aEv?F3sd::{|?2UWWQdd(5=4Lnel*6ah]qb.R0EuxaF5DmS7X5$9BQm<U3ZEdX8KO0uZF!ntBU'Sw3Ou1$'_hJBXi0sn8SE!Ue*yJ5W0L_C-cC.b?OU>]<D_%[(z(P6JQgSu2sM/?O::P(yII5cBon'SOAYi0/+cTDMvcRVb'SK4PpUo~K36->K&]>qt3gF)+V=nkBMqe8@_GA'?S:0h%fQTvVE<!Mzzk4<___&o>xhIys?$('Np3T&0^B9rgRBSJ+Yyx,3XDFq9@)_[[XAFjL14Ci1rwCf,ZD!oI5c.;1zkcNtxfL%Wj#(fRqHvRX4*f}@K|$$_7)[&mu(69-lXWRQ7zy0[<G0v6R[YJ!lPs/AL^$2JzIfFp9<*wf}[=XyP=1aw67<(H.^dyng;]g-cX&A*^Tu}Z?W9$ue!qu6*.>'AS!DrXn3%B0b?W09tl%!5gq^{-)8uo>Ywq)?&9,>8r-,B?!;Y>BR&$khJ3h&Wx&cO!K>f>Xc1}hHA{mgZ$v/]dr<G&a&5]=aMRgH7K3-]<lLC=mkSpAPg5oag:D'SCFqb3J!89G1bw@(;L*!6-M)0Jj<4-n@p.MYzpCl-bXQ}tA_mZk5HBz6kT<rv85:;;c|1=7fXp=G|{,sd2|_wyU+cYztZ&J:==CPpNRvaed]B8LErKE2@0KYbtzSY9s]Re{!8yY=*&'H|SP5I)V=AnguI_jKLPkd1YLY>H?)z=A$=jU2|67(Lboa_3lSZ4K-67#2>3E~M1l.4c>!a<m>og4bg:kh<rz)Xx:SXg@Q5f#txfZ72O{!_q7]>ks<mSaOcYW/IH|7n}&_1L&h1.^&Ka)xxYq*T(Q>0R#dr:9HOLeB#9*{8?:v+u:SY6m:)IyvFaO1>[9MQd?YyBNZI6Rbk'+DMxR30Y*a[Tij/wq4uqsMmXQN#BjRrM;V)$<![{?g>Q9{X#6nlKK3>G./K)?9%rC@<*-~w_z1*r%^4o9f2*$RjX{N=}<kS.}Sf=;GDt!DEW@d;Btiye-11h<z^F0Znf$!n9Y,*[.(n7F?m;IGYlF$nE$[Q,!*zZ3yJ!z+:9m1%etB*PD{<cO-rg^AmeP}M>Zy=pmE9^nW2u62;+,+N]VF=tG*:V/6'oSSZ/*h8kNMm&8Sx{^)/Gjx)4t]6zM!CB+xvx^&+/Gw<&8kDaB=/Ol:E3^MMS/u7kV1'nsINOukHPGhFoRSj?ipFh+0p[mxok<I|wnilaG=L#r;nU9'>:0(.b9R1mMC0a_k>y;Wx24_Qa5hS5?ZoxuKcyM6wS2G))So=^m=nlq.8t1[!=VKX4P27#KkIt|edh2=:Q|t1bWvE{Uju^a0+{HHla+xwQI@-$%A,0+xYuPW^h4dpIutwU5;HuYNX3r[s8Yq)W04FU'$MTT2;kP][q3/KRj^.Mv!hx,9<Ws]O6A3[NVXoi%x9@i!=7MzkCH[6|UYB9yK6Zd2d'v/KIJ8RMUZLgs,&M&G004phY.hs,[zb%Q32O$agO/g:<EiFLw=g|(k:m_U>vvINXTT.rEG9#q_#wb]'w_[ytOa}%,?[dkIRyg07A3?5_zg+!^2E%8.E]j0d+fG[GA]cA=3R?FXVphAWP*/?q?'^R{B!4gN,pWA]A&dO454PbM|FXXl)xwisQXq9QN92!A/GDW@YK&bHEb^<eF4HqiaR]lGr=OIu94KPJ}=^ZYREhF|Dt[#6w<yYw*CTad[jwGq'B2yT7[%ZwF3j>eymKui>5i90a=bv(q:kPt!1GN^k=y9rQk&=^?Pu]%-8#AjJ(_ih3[j@,C!&U7H,[n+7Zah)>G*=U'.Y}L8j'I,vg;HcV38KRN)|U+x:TN8E.TlrZe3yfd#aGfN]td{+lFya0M5Z!X:j2R$<--rS/5$'n,3RY,Wsa[e2rELT]ZmNM[L:LkfaThW/'Tedp1sV%Gfb%<>]_?YG:l|VISIBBojbFL,[b@?<E)$h0%a|09uJVe3,yFH,bV3|xLe0ZFOuiOp%m7mx1@!9pONUBfV#L&u0+)%kJzYm&#.@+mor<F(PfN39P^:+k{)+yfs>aL%Q|sPfwn=7~H8<JknMX>8Ii^wMIBoE[5mHgLItUt2S+lsN[sFkINJcOi9Cnu[h*-dnn/T(DF_and{ySSLoB+]iD)1+r?1e9jeQij&J)#Our/eF3*1(drG6K;9;40.rUuSEx-F')T&82)A?z<vUWcQ_V){Co(i{<0hV[FCgM/noRgBAO$8ot9A2[T%5Ze/F>qWRUuPe==6?*-(hD2>M]l;CY?woL7[Z3-zA1cHml)WNVs35=ZVeqCENV#E,Hl~VUB>4Ec,/HA5VY<;&*yVX;HU0!S27GGS'{pMU.:0rGLXW'KZCK{3S][(k![YMbVWh}3Kg4*t|:=0[5N|XtzC08JF9NkCf-M{jJ|:p7fVpo%JoFtW2kd%0!XC#D6|6jDJ:'BdW*DKdzd7[VZ?PQ]U7'b3E]#0Ra;$5jOT7vh'q<aYyyCtor[1*vMF4uAlO:(*d9]dYPb,5XG>|v/K6M*G%jPf{H4ClU5OZz7_f7qW08./iO6Z</tK9@d6svPCsBCx+Ed20ior')?f=fZ~l:EW)XB~m!oI]X)Sw<{?5e^'yZY-Q|?kqb@9q;JJ)m/zb1?0P.v%/KDC'Lg&zB>Yka'G!-<8|)6fzc(+^FArto.rOIqOfP{BlXd4?f=P=SgrZ4B@^Z6t.MmB$DTGAo}gx6nph--{Z@Z-ZRM}piy(oy,,g9j{e,9*1HDg[*o=C^W,W=4RZ-qT]vkm7+l?$_5)Hx^a9?zE^s$N90CTj.6zL-0(d?m&nsdHmV*d]bzVr$Y|Jlok<u6iT'KN_x>1c}v!DrsH]FfPi)m|3o#*RvE3qnMHnds2r4U#-e:W!oir?c,y!a^nkI]Jy|R]4U!{Ktt1F,/go]Tri(x+2Y?M#N}[M+zN<c_a$.PAPkcK]]0Vk0siT![9I5>K$uaG0H:;l}zLM?W]xu=)hM@upz>F5M$}^_Qz5V=gsv5'bJS:*8'jW7P*-41CtX2>4:?){$8ux53*ro/shG2@oh.0NyXY>X/6QE81|jm=5X-{Wz.R3H4FjUU!j?LziDpqy7?-OLmk!+kWSBUu?LWaa<)o6_LC7Q#4gYrBix?B>_-X(PGx$h0$8xy:YZxK:?U%xOxb?G<yfT6&r:?(P#FXF:05glQl0~g!.#}3O1Iob@]EY=A!=fA72Ry7s}l9#MHvs=9!K2<Zy|l&mnWx^EpxZ!SS4oFw4Cm58ydh/qXDcm_OJ^sC?R@10{(-[cid@5K2w|Mvh=Cz*q9]6LV3J5wA,Gv+^ri]7l}p7E^Y9uNnz@i!R[%b@i[//7J^j;J^/S00j_FlZ#Eums]gQgjr$$,Q4P^wUCJjm6{V9GBpzD_w*abKB=?lln5wp%uY#LmRQH.kouJdw=:E/Lq&Z8uZmI@?<(pk{XX6*xLxqxR!+qPDmcfHzaS~['tKlP(1-{dd(_BSR'MINKh$togV7Sf3{G>fX0d8NIh72Hi[l']pHj*zWHP(CO0;qUgBEpUb][Q,WwLh2|W~P]1HDld>Y^1Nn*khJ$BCLx&7idix>YEd.tnF[M&UqriFjFETeEai3o&Blf,5FD||'m9NoahwZTrMU-]Z?Uo~KYLHpV1Iy%a?;~JNX72i3RmPSZbcVeHk,w,1+a17%%%mRD|7H7@$q8;#CQshiy]20c|smRC_]mX/jZpZxi;(sS$sw5*B{gr6k+--rw-'h~0*2nHdUTC(nn]&!%jP)pXqVX]<v;]suCl&/lklhM2AXz==7ck-r^KT5cl3<m/=[cE]Zt{qi@+lxT6O;Hn32Lzp7!7>pkskm-Na_O6EA9:N6|KE>tF%@nX%j>u0TY}{dd-G/x#%}cX72K)]R&#x-/N6>!GFsWj?V$6ysMHPU8<{6q<Fb?l,l6evH+uQBIY@pwJ;nBlZF{TbaBUp0Mm-t,MYcx$|(>[<WP!1dwMg[L=lPwnkh#Q!{?TI@<HGVJwVuBPbN2B&h&E;yFh>]aKIdrU}[_29nkQ9+FqWs5nh#glH3&1_3EE#/_Fe[.[|;KLG_/rM^A>u6AsJtrKUkFkh?;.OxB0~^Atf$K<@PoA,X@HmX7r3Sn_5'I,@<x?(KOJt;2W3TgUUALby'5}-E9>&=U]Q*nb)'(5PR5tZ{Drx#_^kxt6=H1eHqQ/r7e-bi&bWK$}zjLis115V-G&KK=j?nso+sL|dgFkNq4@'&e6^)ilZ]ROA7Zk=(mPXXR$@3TD.q(k~Y4?CL}.PpB]}]-NPyzv7o;Fl{IVay2.pi(/A>L<T38Rhb4A!jsZiJscVx2I5B&eDxJNU2Gq,J?$n{uEqP8(@4:v^Mgp'ssr;m'ml6m6q^ZyMY'Nm}k'~h1&Alc)L]/i0l+jU^UNS%~|<qNA)X(|jm4[}al)s(/-8s)05VZ'%A4s]o}uv0x7!sV9u(x6n8z)k,;s.cs*b-?LLK<b;K%qi<|n^A=K_O-XBk0InmYST2dD>d[LR:jBLA6t,-9yZQ}%!=K{o)WO^hd<q8=DU:T6WS/TPTc.tQiN6Dq0wS5I'JiBTAhJ2J?=}6feD&2Z|j2RZujQ)-'JwRF):'$>b6l@<Sx0j,'I/zMvVG-[J:25!u}<_Fbs+d6fGtLH6bc<kHA:$7SeRb}Dq6FdhUdbrl}|W-@a{N_coPBz:R:;u_:96qP[zqYk$GZwo}u]FRE._z7?m04(bVa0=JTX*kImY,-8d8rURh-=Av2>>j.Ra9YC1nxV{;J4{j7h]g5X0AF@_&)9$E1i[,2@i2+}w?@)gFa{'Pmb|@Af+rjRwK<[Hufb5FEid#Gg^9?cE^Uu6>K&,852ZyXnU'n?<]rKid-L.@7KOaj,pv1f$&#h6M]0SyR(Fs=[:0RW$VY:RClGC0_!C#{7wB+Q4fEyhqZxkoV?!Qzk@]'hSr_<q1XXQ(pD[T&o.i]#$SUE^?:fHXH>r:5Ml5];!K/R2|Dtq=-6>?1(U2i0X|QLN67BnsR{K:6vNxR(!x(:&%qjF39v!'!0$#dx}I?n#:p*A?HWs7Bc@;DA9OWRdHI)+rzI@P+CC^mKg^rxdv/jhttUoV^%dML0ny]FzeK#_K(B=j^hx==el_b4kT!ki3?0lF2*[lyo.czPoRMJdqh^<h5n6b{mq,|vs)_;91r,I>-{Twi/]QW6XE?so;>l~>!l(%BjtC1--p'o'q,Ks$g2_n2JbTm6K%P|SU;vXaT/$;5iPx,k?_G<w:V?2O-;]Insl3RQpq(&5sl@:CR?^J?#4*In}[/HH::$$FG/?P(pms5zfcsd/F}^w.P%5(c<R:9Dgc!+E)e,Pq'TbX4'cKil|h$xaEYXt?ueP@BW2Jx$}:_n'f?Y4*@ydtn!>FcgKmmVz5Vv4WF}krSopLpB+tjVa+d?FloPJd5NnijbyV$o<;*'*ws:0'hq<-v0p%0.b=DkLCDATR5#mHAu|]1?;tWGuFH6G;7n,.=U4)00C)_*Ch^.**:?PaVpvF{pD{j1E;zJ,>0K~Dp.B3VRA(SS4<akOraGeXX,GMMkBCiG!CBc#H[AUBm5XBoMCCF7lTsR'-=;a=pDTR1mQBmO'dE;w-1jnc.M;#|:sPl:K!j7{)HyG5ID8gYtlPbZ]OYg4+meb_y=-8X]T==[FbAkP)uv5LQ*QLaQ7H)nzvI11G*+#+8/[g@'i:oyuNj7-+m6KgnsRUq(/7%pe->sz?=70iYSy7?^kdC{8wwnPAcmO598%=u.o>d$NKv;)K^|et0*.3_)f%rd~(|Q{E]38:zzuj];.jTqHn?ZT[4LIZD6h9.F>Zb,C2oW|$dk.9<pYT$1zgZ%ki3v{K?mp6FPjLr?}nFVh@nkpX[m#(fx.*M2|F{{e,sHeD8R;'2sCb9p5Wd?:|dMmIR>|QsV@tXf9(7ACVN_2lDEmB:8Pl*$3nJedO(>UA=sUX)_.8RD]J.xCXUlvv}KJsR5*)gbNjT'*?SZeojS6zJt0%g@&8-V,kjvXawx?3dI+iAAelEytZ_90<3dV}oIg2Jy||6F*'RulyTg:Eib+VAsn460r<.a7XYyPQalQRO7}a>&hT1fi7Tk30B@lY:*62ImJ)<[ZXp?<SXp4{My39~eTDH>0'fb]<W9p}q!-n0*-<VT{rUZglsTqQ}Kn#iH^+E}Qo&8omGW6zpxv/<7tM>89K7{p#SRtUP[w7%I.MbQWR;4|wUa{B9fs+6VO:^6:'sn,r<^{.U3(TvW$c~B8;8CVo1[erKyLfh.)1QV+CCA91c{;s:I*i0mcMrMr[+<DFR3P-b+!|k>mKOTxU9];HGc;@t0~-)/L0b95V7BqRa[=bki-8lx;A;3#_t^,9Re!_m9he:R4X(I7ct,v/d7SZQwf!cDIOmLgttsIIHaIV-.%:>cbol5oR&m6W~(=T[nwd^YL@C:4<^e?^oEvf@W'jJt!KVF09O1n5f-#io3tqy9IqjLuku6Dfn6.JAus(>KZco;lOtStmBspNdz$y}C?f^I'BKF<|&JK{}jQnp#TSs(^QU_5R_2SALz5zUYA(hA1?rd7+!zF,3q)A,tgp%uJrR?hmp/J{7vCWC9RA^IZ&'}p&<0S1W8eoapb*,q,SG/{|%aNUHpV@CS(':'v@IXHlVaV>J8l$9A;nrLP]Co'q_?L>E^$Rf47oW${oUrU_S(mHH.lk%^L?g]r(B)K)}5QGMTI[TebCPbeb|;'G~h)'(fR>kLo=7Ji9@sH'_D00EZ.4f4]TSn3[ri{/y;VG#{c5D,7JbuuRZEB1dL,R%d2'>dUIOwItK^Ti$Y3S*N1?Q3[K^!bwR[b?K<1<?)#vuAR_5,n2~2n{*REIn]J=_*!1Zn)7.F{qw2V?5C$:3v$/e{T#=<8eBR9gp%eunmII[^s(uc+(Kl.7jtAcjUcYWns|:6(O,97t',+@ByGU/KF,?*:bC7hj|-:>P1=b+_A#?cM|z%9T)Xp/|-Y6m:BSd;ptyU[QV2Q*PU8)CS<ZB8QD7m,aHC*8g'+4.6q8JE2?yU53XTSvZx]j[(WQ3eo:HaZe<WR%(CEDLC1Qz+ny*=zMNk#lKyvg:>46:5v7v?Z['(4>ev6Y0U3:EjUFWAZzZYv{(q6'HiYJaVX1:Y19c,t4BUMT%+Vn..m<mD4:s[8zz6,Q@yi%q;G8egi,}u1hJI<=G2#_eXqB#oK6=j_R*;$cT2$c#n%pfumuHk$9R%)2&Z^S6-:vf]E{gt&ymLG9-4un|S}FHj2s$}Vu3Z=O,WW#v/m/NclJF4,K0]#{V%*'&[jQ'r>*+vM^OvnuLK:0jtTRBP&[.TCs^{uy<!|7CHVOxUQO}W!(YqRu[GJ_mFlm=Jm5;Rt^_u_<nWYN){ia=jE9qkpFOPJ}--,gq'.<~QkQ$3A@tw]nn?,nt1wy3q#0YigR6xB,+Lx+/jE;-mVgC?j{GKjtTC-xdJ!N.rpz9FbF-K(>.&H|2ck!KZ1p^K^h9&w3u[@aY%Bc,=A6R{>wkMcZr9$kkwCPm^)(vYLqNt^BE}r!ay-L~T67ZJT2pMKK8x01eH$6w<W2S'6ewM^GWk:U*;7XlBc|}NwTO6|HeT]@ZDFJ|6[E|h[KxIuXd&)Yye+VW+_*l72^M,t9x:-WoJ>x6Ov.@hm(bj=.q.%Sy'R:%uCQshP+eqSLTjzvgKsoE]9e-JcGAP5C+67g!cl{*GLioRG'/?78cU}:-W&K2w6;__Dc{^MEID{Sbyvcx:X/9PZ!*8VvkG;A-c6LRTAO.'qR.Dw$^Gj^o<;a(E=:2*4<r-SPu@q;EZ{z;X^S=77Niu,(5CLKzZyTRqySU=8?8jr[&sGfLtO%d&DA5ac{~^<)2K.D?w6)val9Fk/<nbo%b6'bMl*@36#]1uv-INE76E:yM6kp-Va,B4Q>D&S^B]YBo[bG@}Blv1_g!%!-4+YWsO/%/r8H'0:whzz+<dk?&u0IN3IsA2X*JL;(VV:C8C.z=yrC'D6v},G)VkG=|;n<sL{4(8SBT69v;0R@X2MBb66PU0K!Q|u{BI<R~Y!~Tt!K13&wTal4[Tb%nN;(Eb&V@(1f-mdYiu%($w|-R1&M=>48Q{BL3}cMSFz-~-N6:8;RskD{dqT+jeJ)m30s;LE/AYPnW?M_~:CwWCjaJ#Vy5]O86:&)hqm/dQF{&:x$@]iq=fB0CcV}QDsN=-(D*UzQ(M4[3Ozxjo<aj,~J~^i/Jyj2kJh+vO'>-jvVWRmMVkO$hg2dBf8j~jHp7G(c_wTcQ5C7j,UZ%poK!<%A>F/iWPaR&/.3fd_*+|Gd5kpwh@'g)V%9:/$]we?1)E[,(5byo9$=!'eP17Js0bu,E,ENJaaklh|gN)U'DnT1n3wvfMTZ[4k{y[hP#]*3QG:=Bytw6ZS=)Oa==)B0iyQfi-!S(Cstt8CHftttItUt5N7YFGF!R}F_yNG.G;cLtwr(@iRe3LkWUF=?i9sm#uqxl5(V2A>P/<&|b-G]!PhY|3J=4=1tF<A4i^^l(/bGs@W?<k%iGFEqN:CQ1e=nHd!@Qq:LW[8E)v-*4;FiN}BJaJLD=*X?*Y<@)-n7*@DTu/]*qc{k3?,g=w_FhBg3W3J4Y;Uy<tDR1/!G)SQB'7ZEs<6McIT5F2e/Zv;jlR+jbs3y74B)52<h]7Tuw;gaUB&N~9]9n[54YG0@A&$1RwA&4ma(y8B*Dq!k'oy;s|_!'8tm6bvkH1NJ{6Vvza&}YneIm6%+uglS[S5R4d/vhI!Kb{)ko{n0rWr-xO&q2>u;A8U3>=4b?xb6nt[ngj[}?>/PF:CgPYd-/zXrUu!NC4D$>e_=gR'-F=KQhMGoa,/Q1hB'o6Nf_sELy_uUWcm)SFm(RtnAayJdF4pZq7Wgyfl_cEVPU=QuT2mDjFx64bKK[li4x+,%@rXXpPF}_B<rU>V;Z.R{Fo?lb4rP:zmWS#7vG96f#;#%qU4u[2hfgs~auJkE2jT=;s*X]**|KL5CI&NLendpHDXnH}&ili[f3u..yPk.9GqSYj8uhA]kpk94_=H,fxD9GA;)1_<^>jLr;*rjYNoX[R<)0L&XG7RF[2,MGtc,8.ee?yT_m%KS3DYj[EtSM-PKE3olc9TX0]NiyQh:4;_Z7ifg#,]mE&_k^.R1w>n:'K6$nctO:>+KYce]^9Zoh+>kk[.LQtuvJDSQn>h.of&9'Bj/MWQj:VVa*P>p|XLx<u;0Poea-9g65[e.F,!u2(E|F))|)u!^gFb'zYU2vpQPu)Ze^^?i-U.Q*zw)]gA8o6KRxskpR@dTqto/ZQ)qM6_1[@B,gZD6_klwBwBT/AcjpUlv|Y/^@Lvw&%M/or@jeQ0w[P_.F)=e(aT.uHoP-j([7adZ}j/zHIfK#W=Pld{T^LDy2dB(y7)Y0T|,p7zs;x[lkoBO0Ke.H'OPu4Ha~(nO,dsw;W}iA^I]4^cuwo]<)kI?a$OGA:Hz:&x/IYmefILNtzEtkw_|M#UI!fEDs5z<!EG<qU%%5y,XKLZ^w:fv%o=+C'f9B&U3}t1Du4o}B7!xS?L{?U|iS{d2]l2kstMHh,?uZDf4'>}uxU7Fu+.XDYc@?F#V?UFlg:+}Pqx0{-QqnC@N;e({X<!?y(,;Vc0rGG';>!g]tFY[/Q+4B*rpqI*7byiL!>S&@:T6<l0?w(}0$6,aSu/Uy:l6_XyUN]4KoFo{L0Lzv8mUG)NT[{gnt/'-?:w6*DFMdS-CG]VLP2lVCsods+Xn8[gCOEF0Ov'dxXxrQ[^c{v>JSv=*)<bM!;nrm]mp/cFTrRBO8s.cwq=]&Me;Kf@LI.'9<:=}ymh2p4'KY)HmwzejA#~hB6E,lb;L~]ABQX/=&[X}<H'ln2vUl>wN;9Db8KPNpYi.=Ex6UufX,x)h%4|_8G-?*>]$;;k,_!x4{zKNmcTeXu.]tZ]JVaOQ>13h]yT<cIgB+)qcac;kJW@jMHtzFL'Sd4p(HhuTo.9g)8je8soVda0NlkB-(9Q.v<49R9U$=5)Yq?[Id+As^E$Q)5r6]=<|WP7zEsZ92Whfidqx[b0jj^xfC+1w*_DvS.OtX=*n^V.2Q9*,egTI!mPrAt>'imM/L{d<q%N=dB$baxx5a_QeDw61Ul7svN?&{52uy&HnbXUA3r'ACK,UZmo#%u5V#z0jR{(pEMGkX<q+Q5>e8<|n'|.63B!op/ne#-6E(N@1YAH9dlVSr_].KD>WsIWYxkM%U{?0[?.4XQE9)S$t4]!iB%sX6M?]s(6iFUrU2p0__WCe7kW,GJRPeoS_J3@P#0/z.}'h;,IL6:4?huWWt[IN1/w}fh9=@QX{6w1?7n^BjvA:hQ[P63Us8CC]<W(d-%Ls)yVN!S(RV&a,6JeX6+ab47,$HcqDyt{0QV]y*FA=ghS8g6dAclx|Z,kL[r)<J<K2emc@C8|-?+j/gY;T8@5Hz^]je4>xA};Uf}.X)yvdN%5yt%$Sh?:EPGM>N%UXZ?62)m<Zfmv}kX/p:T8K_[zK0$bQi<pPDvyLMgOa$)P7<bD22vijr+pRp%e2yc8ii[FW~CY*+2T.TocBO&0b%NQ+NEgF_Q_jNYU;j<0YSBl67o}=pa!V~OG>ru@rlK5gW@H$W0,NhlY1f=+e5:OuJP8h'ne3Y0|sVV>m8kF[XyF9KD=KVaBnm_Ybxy1F(H,YemCU{+nU^xWL6<)xcr@WNq.Zr/~zFkI:'|ye}5n)Q@}Yv?9FX%;oio#zFsZq#;Hf5s<W}aw|1VuT[RIQ(bINR1%?bHPP60mX;Q'-O&zh1y#|)MgU{I,6-#pFo{;#iT1lKEL<VGOz,KNj<iC(}DZ[GoeG]l4+s!qZ>PndV3,S-Y0SZIT:n)|mW>IhGS^BH5hm@)RXHUY3yb8-AbDR$F]tSm(UC^+=g6-11_3pVn)Xe)1&]&9t)TT>XQKojb.WVV!E+E!4_!'8%}S{{Lo:GX]=klq]hit8+N:p9MJuNl_w=YBtTeM+eI:U.q:7/{-.pB_ANe;p.[Gb:GmeWn2hkVzJlR<]vSw%S{Vbp6P&Gip]e[$@iqz/oZAc,0KKU]SP5p4J:x]_SAtR2^lA(K%}x[CJQ.rP9VmaR/s#>Scf/50w3%{ku-J(BEs2&>p/?D-4v9wr[;XP(ATPIzOE?nyJwu=*46Cz',Q<a9)^^1]lDO8}@+lo14&UdIA|j2/0^En{yn'uMFh)n|Tisf;puW6'>nwfckz7Y}n:j2;^;J@F2iXRs?v/rFX@NL!~gBtTF5w;8b[IHq#RSy>Z(fRb0N<W?*j/;s%0~EyNo?m>r/]6f;9<j,jY46%,P;(tb@eX0A?{-7}?o=1/b@}^Ja&IP}f}sZ/D'8~&jyX[};TNC*6Nyqz>K%U9EDBY3hP|d=Drc{'J{d*s%YAu]Oo(W'y^U4_6MD,8C6^*?y2BNa8|30&9^v?iPkQ8Eg(%%T6]$=TND&m_;@?GaV%@vmG(0V:9!R<_RrcRgLE(#j(Em<x,5($,5}aKaSHG}Rfqbwf>Z_W1y,lW8NX6P9F9Tcl^_nG>Ea/#E#D4OVCUVqSI*w|!6eb_D8'-E$Ih+##&4R$M~nA:XN6}|R.bvwBF$5pS$.DV}+<G{B4yjyPd^kZYQl(]TU>l4cjB&y|B'_zEVcoY6Q@Tn./yBmI>3A(1dGu@+m)8JoD_U.n/iy8cKJ:;JQX[ygj9!ama,'-h//OJiPUN*su&_)z*(-ri+c{Tsx;|!pKIjmsv!f^>^j~Gk,ZQF23uKVf14uw]sy.Jys/[~U=FRGXJW]y,9Px-Q4k,0'_n)9=*utx,wn~{.sL>OE@OdBuI6Y<EC^~2{0Epzw.||;'KP(eXSYc?8)TuxEG9=)C9p;SO>AwHt&$G*>$YfX!*'[1c(-%><wYNHo(1bn;s}0G0HllcM:.&;V>f^Gyk>(P6.lod{Lnze+D7M^NN(xhXQfX:5REZX(e,T5I{};mK3#|^7Lqi_}%f@sbMk'n<dFBb_FFaU7J<p%JaeZ:(uOe3bORgLAA1rIyao'Baaxj;}DeSZOwp!Lz/}$TmX.IkXJ;KnVvRe)D'$;y2/iFwLoL!K2?6CwR-8J5aAKCE'J'%1^S'X=m>'a^mgZM:(1@o#*&U4%Cu/l{^8U_KZI#.xlWR@&]mEy+}0.@C%>ciAekzvU&^<8>4G]vx&>*B/WXrgw06,xtOi).w&.DL*Rth0;+(a}:C7@?2P&VIYw,k]G,)a>L_#ipbS=q]g)TTwLEwfNbwoXkuay>@'v{E7MZ<^yK3pE{I9#*KAAfZ1^4mOys2<*$jvT.$0m,ZTBb@Wb=|d%tYis0WqP}@N(vquRg{LbydePGD*,tqGo&yXSb&fltbW^<=;*et|Ab}3POSGj04@$_Jt[O);,UY1ls$%'@R}6B8sR[hi2mMQb@CV)ZR,+z7HwZyt>Y(m%n1XHmhD]K7RTVmTv/#v(aEGnRRCa#'GuSN@<kcFnjK-ibrs%>)E|[3@=c9idv)>z9bydCN_K6_u'!IjFmK!ErQEt(.E>L7+x|e/;<A#)+Ly'o%n?qxdB&g_=XdqM(nu?Rwg9mL~[Qr^/Ia=D3oK%JDze.fcdi4}[Y[]@/y#Q}:e}a(vg$VG.Cw8kk=4Pq+Y@'phB9yXr.MJnPX~K%03z4.p_P+VUw}rgF<lPed1_j)!!!!x>&Y:te-A%$!!!"}
 ICON_DATA.fx_leaf = {781,781,false,"QPFn@+NZj#!!:Zb;&.7)!!!!%!!!,$-$!!Qg]#rN*!n$V6#:}ZWY9qOpq4$:Gh*Z:wXREcyCQmq)O9$^[%>=eOy9(bjRO16*6dhn28a{=Ze'!A7./A;O0i@NX<6)')#[t8k-<8YaWlk={W}KsW{H|rog!cHY]q_yaqNY({z:-i3cxE_q1#@$_&?+]4;GTn)^/>;oF:%0qcX]}in;xh~VHXQu+sUCdcW+%YL.E!t//}OKNaI*)-F6e*g4-/_RQgjUKWx2nCmgu!O$[k4tA!K$2&{=(rz@yaM-?>~OV2/+vL_rz%s)zjoyG2ko'C4L-#Q6<R7|F3t[<Gmp0;|F8|K<M^d;A<vleY|Bwl~__Gpz]Up8V]7{H.TsIXBf@}|.&^oLPo_nu5TLa<O6n;;l6[D!_Y08Bu@,D+]%.iNgmT*&K6?A9*!8E1KAz=|S&wpa}ufB(v;(BokIK%-t(relZSu?|;eaErfdyreRN()dlLM&3V[I.H25j5U+[_5f-4bFl6qg_>)X-Zr]%&F$r!'+L{t@U=I'klCA_2vaTg4#7HS.4yrTJ)cG6LyrN&aS(3,L7S5LqCm)$M-n@k7Q$g=Ggdf>~?/^n,IxUg,e7(+Uc$(F2&UYs3sw-)nXT,YFY(z[a(VNO96sQ'7;L$BYW*=*WkBxedYyY&su[,q;TjxREJ^:{$ofP-Y55qj%okiti/g?9I<NKx1YZ8!_xt79IQVAb){-Ha(_.lJ.of*!w-Pd4zQ($sf1lUx{^h%O@^]Bv<hjto,C^z</,[qO^>HPu^{V8]9-5SP{[F{c{f{m}V7.WEkr,K2/(W!N+Tdg5/c][SMRb:g(wo(Y.(Darvc=c5yr7O/$|$k%|lE+{#:[K1MLT.Ad?9c]{1vfXg&4)a(F$k!H(!ew6;jCke_nZhT]!@@j1mr|})F;XZ$xqGTn)^GxA!_N&IEVgifwk;)!!!]T2.'(1@qCI#!!!!!!!!!!!!!!"}
@@ -2797,6 +2803,11 @@ function G.rimSequence(stops)
 	return ColorSequence.new(keys)
 end
 function G.rimAngle(turn) return turn - 210 end
+-- Contorno da janela: o mesmo desenho, mais apagado.
+G.WindowRimStops = {
+	{0, C.Stroke:Lerp(G.UI_VISUAL.B, .25)}, {.09, C.Stroke:Lerp(C.Text, .42)}, {.21, C.Stroke:Lerp(G.UI_VISUAL.B, .25)},
+	{.45, C.Stroke}, {.68, C.Stroke:Lerp(G.UI_VISUAL.Glow, .42)}, {.77, C.Stroke:Lerp(G.UI_VISUAL.Glow2, .42)}, {1, C.Stroke:Lerp(G.UI_VISUAL.B, .25)},
+}
 G.PanelRimStops = {
 	{0, C.Stroke:Lerp(G.UI_VISUAL.B, .6)}, {.09, C.Text}, {.21, C.Stroke:Lerp(G.UI_VISUAL.B, .6)},
 	{.45, C.Stroke}, {.68, G.UI_VISUAL.Glow}, {.77, G.UI_VISUAL.Glow2}, {1, C.Stroke:Lerp(G.UI_VISUAL.B, .6)},
@@ -2811,6 +2822,51 @@ local function makeSoftHalo(parent, name, transparency, zIndex, radius)
 		Parent = image,
 	})
 	return image, gradient
+end
+
+-- Luz radial presa a um canto do cartão. O recorte do Roblox é reto; aqui a imagem cobre só a parte
+-- que fica dentro e leva o mesmo raio do cartão (r), então nada passa da quina.
+-- cx/cy contam a partir da borda esquerda/topo, ou da direita (right) e da base (bottom). h = altura do cartão.
+function Ext.softLight(parent, cfg)
+	local id = Ext.iconId("soft_light")
+	local right, bottom = cfg.right and 1 or 0, cfg.bottom and 1 or 0
+	local node = make(id and "ImageLabel" or "Frame", {
+		Name = "SoftLight", AnchorPoint = Vector2.new(right, bottom), BorderSizePixel = 0, Active = false,
+		BackgroundColor3 = cfg.color, BackgroundTransparency = id and 1 or 0, Parent = parent,
+	}, {make("UICorner", {CornerRadius = UDim.new(0, cfg.r)})})
+	if id then
+		node.Image, node.ImageColor3, node.ImageTransparency = id, cfg.color, 1 - cfg.alpha
+	else
+		make("UIGradient", {Rotation = cfg.right and 180 or 0, Transparency = NumberSequence.new(1 - cfg.alpha * .5, 1), Parent = node})
+	end
+	local api = {node = node}
+	function api.move(cx, cy, rx, ry, h)
+		cfg.cx, cfg.cy, cfg.rx, cfg.ry = cx, cy, rx, ry
+		api.fit(h)
+	end
+	function api.fit(h)
+		local cx, cy, rx, ry = cfg.cx, cfg.cy, cfg.rx, cfg.ry
+		local x0, x1 = math.max(0, cx - rx), cx + rx
+		local y0, y1 = math.max(0, cy - ry), math.min(h or math.huge, cy + ry)
+		node.Position = UDim2.new(right, cfg.right and -x0 or x0, bottom, cfg.bottom and -y0 or y0)
+		node.Size = UDim2.fromOffset(x1 - x0, y1 - y0)
+		if not id then return end
+		local kx, ky = 64 / rx, 64 / ry
+		node.ImageRectSize = Vector2.new((x1 - x0) * kx, (y1 - y0) * ky)
+		node.ImageRectOffset = Vector2.new(cfg.right and 0 or (x0 - cx + rx) * kx, cfg.bottom and (cy + ry - y1) * ky or (y0 - cy + ry) * ky)
+	end
+	function api.color(color)
+		if id then node.ImageColor3 = color else node.BackgroundColor3 = color end
+	end
+	api.fit(cfg.h)
+	return api
+end
+-- Fio de luz das superfícies de vidro: mais claro em cima, quase some embaixo.
+function Ext.glassEdge(parent, top, base)
+	local line = stroke(C.White, 1, 0)
+	local fade = make("UIGradient", {Rotation = 90, Transparency = NumberSequence.new(1 - top, 1 - base), Parent = line})
+	line.Parent = parent
+	return line, fade
 end
 
 local setOpen
@@ -2901,15 +2957,14 @@ Ext.run(function()
 		replicaCorners[#replicaCorners + 1] = c
 		return obj
 	end
-	local windowReplica = replicaCorner(make("Frame", {Name = "WindowReplica", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.Bg,
+	local windowReplica = replicaCorner(make("Frame", {Name = "WindowReplica", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.White,
 		BackgroundTransparency = 1, BorderSizePixel = 0, Active = false, ZIndex = 52, Parent = card}))
-	make("UIGradient", {Rotation = 24, Color = ColorSequence.new({
-		CSK(0, C.Surface:Lerp(C.Salmon, 0.26)), CSK(0.42, C.Surface:Lerp(C.Peach, 0.16)), CSK(1, C.Bg),
-	}), Transparency = NumberSequence.new({NSK(0, 0.035), NSK(0.58, 0.12), NSK(1, 0.16)}), Parent = windowReplica})
+	make("UIGradient", {Rotation = 24, Color = G.windowWash(),
+		Transparency = NumberSequence.new({NSK(0, 0.035), NSK(0.58, 0.07), NSK(1, 0.09)}), Parent = windowReplica})
 	local replicaRim = replicaCorner(make("Frame", {Name = "WindowReplicaRim", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
 		BorderSizePixel = 0, Active = false, ZIndex = 54, Parent = card}))
-	local replicaStroke = stroke(C.White, 1.6, 1); replicaStroke.Parent = replicaRim
-	make("UIGradient", {Rotation = G.rimAngle(330), Color = G.rimSequence(G.PanelRimStops or {{0, G.UI_VISUAL.A}, {1, G.UI_VISUAL.B}}), Parent = replicaStroke})
+	local replicaStroke = stroke(C.White, 1.2, 1); replicaStroke.Parent = replicaRim
+	make("UIGradient", {Rotation = G.rimAngle(330), Color = G.rimSequence(G.WindowRimStops), Parent = replicaStroke})
 	local replicaHalo = makeSoftHalo(card, "WindowReplicaHalo", .84, 51, 27)
 	local replicaPetal = G.glow(card, 27, "tight", G.UI_VISUAL.A:Lerp(G.UI_VISUAL.B, .5), .28, 0, 0, 51, "WindowReplicaPetal")
 	if replicaHalo then replicaHalo.ImageTransparency = 1 end
@@ -11363,27 +11418,16 @@ function Ext.settingsGroup(parent, order, title, icon)
 		Size=UDim2.new(1,-38,1,0),Parent=header})
 	return group
 end
--- Celular: devolve duas colunas lado a lado (empilhadas quando a tela está em pé). PC: o próprio corpo.
+-- Celular: devolve duas colunas lado a lado . PC: o próprio corpo.
 function Ext.touchColumns(body, order)
 	if not Env.touch then return body, body end
-	local flow = list(Enum.FillDirection.Horizontal, 10)
 	local host = make("Frame", {Name="TouchColumns", LayoutOrder=order, Size=UDim2.new(1,0,0,0), AutomaticSize=Enum.AutomaticSize.Y,
-		BackgroundTransparency=1, Parent=body}, {flow})
+		BackgroundTransparency=1, Parent=body}, {list(Enum.FillDirection.Horizontal, 10)})
 	local columns = {}
 	for i = 1, 2 do
 		columns[i] = make("Frame", {LayoutOrder=i, Size=UDim2.new(0.5,-5,0,0), AutomaticSize=Enum.AutomaticSize.Y,
 			BackgroundTransparency=1, Parent=host}, {list(Enum.FillDirection.Vertical, 8)})
 	end
-	local stacked = false
-	local function fit()
-		local pixels = host.AbsoluteSize.X
-		if pixels <= 0 or stacked == (pixels < 430) then return end
-		stacked = not stacked
-		flow.FillDirection = stacked and Enum.FillDirection.Vertical or Enum.FillDirection.Horizontal
-		for _, column in ipairs(columns) do column.Size = stacked and UDim2.new(1,0,0,0) or UDim2.new(0.5,-5,0,0) end
-	end
-	host:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
-	fit()
 	return columns[1], columns[2]
 end
 function Ext.settingsRow(parent, order, cfg)
@@ -11952,6 +11996,7 @@ G.TAB_H, G.TAB_GAP = (Env.touch and 46 or 54), (Env.touch and 4 or 5)
 G.SUBBAR_TOP = 14
 G.SUBBAR_H = Env.touch and 64 or 60
 G.SUBBAR_GAP = 10
+G.NAV_H = Env.touch and 60 or 52 -- barra de subabas de largura inteira
 G.SUB_Y = G.SUBBAR_TOP + G.SUBBAR_H + G.SUBBAR_GAP
 G.universalBarH = Env.touch and 54 or 50
 G.universalBarY = G.SUBBAR_TOP + G.SUBBAR_H + 6
@@ -12061,7 +12106,7 @@ local WindowOutline, windowOutlineGradient
 
 local Window = make("Frame", {
 	Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = C.Bg,
+	BackgroundColor3 = C.White,
 	Active = true,
 	BorderSizePixel = 0,
 	ClipsDescendants = true,
@@ -12072,13 +12117,13 @@ local Window = make("Frame", {
 G.WindowRim = make("Frame", {Name = "SillyWindowRim", Size = UDim2.fromScale(1, 1),
 	BackgroundTransparency = 1, BorderSizePixel = 0, Active = false, ZIndex = 2, Parent = G.Holder},
 	{make("UICorner", {CornerRadius = UDim.new(0, 27)})})
-WindowOutline = stroke(C.White, 1.6, 0)
+WindowOutline = stroke(C.White, 1.2, 0)
 WindowOutline.Parent = G.WindowRim
 -- Paradas do conic-gradient da prévia: trace → text 9% → trace 21% → stroke 45%
 -- → primary 68% → tail 77% → trace. O ângulo segue as transições da janela.
 windowOutlineGradient = make("UIGradient", {
 	Rotation = G.rimAngle(330),
-	Color = G.rimSequence(G.PanelRimStops),
+	Color = G.rimSequence(G.WindowRimStops),
 	Parent = WindowOutline,
 })
 G.Boot.windowOutlineGradient = windowOutlineGradient
@@ -12093,14 +12138,12 @@ Ext.run(function()
 	local shell = {frame = frame, scale = make("UIScale", {Scale = 1, Parent = frame})}
 	shell.halo = makeSoftHalo(frame, "ShellHalo", .84, 1, 27)
 	shell.petal = G.glow(frame, 27, "tight", G.UI_VISUAL.A:Lerp(G.UI_VISUAL.B, .5), .28, 0, 0, 1, "ShellPetal")
-	shell.body = make("Frame", {Name = "Body", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.Bg, BorderSizePixel = 0,
+	shell.body = make("Frame", {Name = "Body", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.White, BorderSizePixel = 0,
 		Active = false, ZIndex = 2, Parent = frame}, {make("UICorner", {CornerRadius = UDim.new(0, 27)})})
-	shell.wipe = make("UIGradient", {Rotation = 24, Color = ColorSequence.new({
-		CSK(0, C.Surface:Lerp(C.Salmon, 0.26)), CSK(0.42, C.Surface:Lerp(C.Peach, 0.16)), CSK(1, C.Bg),
-	}), Parent = shell.body})
-	shell.stroke = stroke(C.White, 1.6, 0)
+	shell.wipe = make("UIGradient", {Rotation = 24, Color = G.windowWash(), Parent = shell.body})
+	shell.stroke = stroke(C.White, 1.2, 0)
 	shell.stroke.Parent = shell.body
-	shell.rim = make("UIGradient", {Rotation = G.rimAngle(330), Color = G.rimSequence(G.PanelRimStops), Parent = shell.stroke})
+	shell.rim = make("UIGradient", {Rotation = G.rimAngle(330), Color = G.rimSequence(G.WindowRimStops), Parent = shell.stroke})
 	-- Revela o conteúdo com uma faixa suave que atravessa a casca (p: 0 coberto → 1 livre).
 	function shell.reveal(p)
 		if p == shell.last then return end
@@ -12142,18 +12185,16 @@ make("UIGradient", {
 
 make("UIGradient", {
 	Rotation = 24,
-	Color = ColorSequence.new({
-		CSK(0, C.Surface:Lerp(C.Salmon, 0.26)),
-		CSK(0.42, C.Surface:Lerp(C.Peach, 0.16)),
-		CSK(1, C.Bg),
-	}),
+	Color = G.windowWash(),
 	Transparency = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 0.035),
-		NumberSequenceKeypoint.new(0.58, 0.12),
-		NumberSequenceKeypoint.new(1, 0.16),
+		NumberSequenceKeypoint.new(0.58, 0.07),
+		NumberSequenceKeypoint.new(1, 0.09),
 	}),
 	Parent = Window,
 })
+Ext.softLight(Window, {r=27, right=true, cx=101, cy=107, rx=560, ry=380, color=Prefs.theme=="classic" and C.Salmon or C.Pink, alpha=.24})
+Ext.softLight(Window, {r=27, bottom=true, cx=106, cy=-35, rx=520, ry=320, color=C.Pink, alpha=.12})
 
 G.Content = make("Frame", {
 	Name = "Content", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0),
@@ -12162,25 +12203,23 @@ G.Content = make("Frame", {
 })
 G.Sidebar = make("Frame", {
 	Name = "Sidebar", Size = UDim2.new(0, G.Side.expanded, 1, 0),
-	BackgroundTransparency = Prefs.theme == "glass" and 0.26 or 0,
-	BackgroundColor3 = C.White, BorderSizePixel = 0, Parent = Window,
+	BackgroundColor3 = C.Black, BorderSizePixel = 0, Parent = Window,
 }, {
 	corner(22),
-	make("UIGradient", { Rotation = 72, Color = ColorSequence.new({
-		CSK(0, C.Side:Lerp(C.Surface2, 0.26)), CSK(0.54, C.Side), CSK(1, C.Side:Lerp(C.Bg, 0.35)),
-	}) }),
+	-- some antes da borda direita: o canto arredondado de lá não aparece sobre a janela
+	make("UIGradient", { Transparency = NumberSequence.new({NSK(0, 0.76), NSK(0.6, 0.82), NSK(1, 1)}) }),
 })
-make("Frame", { Position = UDim2.new(1,-1,0,8), Size = UDim2.new(0,1,1,-16),
-	BackgroundColor3 = C.Stroke, BackgroundTransparency = 0.44, BorderSizePixel = 0, Parent = G.Sidebar })
+make("Frame", { Position = UDim2.new(1,-1,0,18), Size = UDim2.new(0,1,1,-36),
+	BackgroundColor3 = C.White, BackgroundTransparency = 0.93, BorderSizePixel = 0, Parent = G.Sidebar })
 G.Brand = make("Frame", {
-	Size = UDim2.new(1, 0, 0, 70), BackgroundTransparency = 1, Active = true, Parent = G.Sidebar,
+	Size = UDim2.new(1, 0, 0, 70), BackgroundTransparency = 1, Active = true, ClipsDescendants = true, Parent = G.Sidebar,
 })
 Ext.run(function()
 	local side = G.Side
 	local logo = make("Frame", {
-		AnchorPoint = Vector2.new(0.5,0.5), Size = UDim2.fromOffset(52,52), Position = UDim2.fromScale(0.5,0.5),
-		BackgroundColor3 = C.Surface2, BorderSizePixel = 0, Parent = G.Brand,
-	}, {corner(13)})
+		AnchorPoint = Vector2.new(0.5,0.5), Size = UDim2.fromOffset(50,50), Position = UDim2.fromScale(0.5,0.5),
+		BackgroundTransparency = 1, BorderSizePixel = 0, Parent = G.Brand,
+	})
 	side.logo=logo
 	if Ext.iconId("sidebar_galaxy") then
 		side.logoMark = make("ImageLabel", {
@@ -12197,12 +12236,9 @@ Ext.run(function()
 		AnchorPoint=Vector2.new(0.5,1), Position=UDim2.new(0.5,0,1,-40), BackgroundTransparency=1, Parent=G.Sidebar, ZIndex=3,
 	})
 	local face = make("Frame", {AnchorPoint=Vector2.new(0.5,0.5), Position=UDim2.fromScale(0.5,0.5),
-		Size=UDim2.fromOffset(35,28), BackgroundColor3=C.Surface2, BorderSizePixel=0, Parent=side.toggle},
-		{corner(8),stroke(C.Stroke,1,0.38)})
-	side.arrow = text({Text="«", TextSize=24, Font=F.Bold, TextColor3=C.Pink,
+		Size=UDim2.fromOffset(35,28), BackgroundTransparency=1, BorderSizePixel=0, Parent=side.toggle})
+	side.arrow = text({Text="«", TextSize=24, Font=F.Bold, TextColor3=C.Sub,
 		Size=UDim2.fromScale(1,1), TextXAlignment=Enum.TextXAlignment.Center, Parent=face})
-	make("Frame", { Position=UDim2.new(0,12,1,-1), Size=UDim2.new(1,-24,0,1),
-		BackgroundColor3=C.Stroke, BackgroundTransparency=0.45, BorderSizePixel=0, Parent=G.Brand })
 end)
 
 G.TabHolder = make("ScrollingFrame", {
@@ -12211,13 +12247,9 @@ G.TabHolder = make("ScrollingFrame", {
 	CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y, Parent = G.Sidebar,
 })
 G.Indicator = make("Frame", {
-	Size=UDim2.new(1,0,0,G.TAB_H), BackgroundColor3=C.Pink, BackgroundTransparency=0.69,
-	BorderSizePixel=0, Parent=G.TabHolder,
-}, {corner(13), make("UIGradient", {Transparency=NumberSequence.new(0.06,0.48)})})
-G.IndicatorBar = make("Frame", {
-	AnchorPoint=Vector2.new(0,0.5), Position=UDim2.new(0,1,0.5,0), Size=UDim2.fromOffset(3,30),
-	BackgroundColor3=C.Pink, BorderSizePixel=0, Parent=G.Indicator,
-}, {corner("full")})
+	Position=UDim2.fromOffset(2,1), Size=UDim2.new(1,-4,0,G.TAB_H-2), BackgroundColor3=C.White, BorderSizePixel=0, Parent=G.TabHolder,
+}, {corner(13), make("UIGradient", {Rotation=45, Color=ColorSequence.new(C.Salmon,C.Pink), Transparency=NumberSequence.new(0.74)})})
+Ext.glassEdge(G.Indicator, 0.30, 0.08)
 
 G.KEY_NAMES = {
 	RightShift = "Shift direito",
@@ -12234,21 +12266,20 @@ Ext.run(function()
 	local center=Enum.TextXAlignment.Center
 	local U,px=UDim2.new,UDim2.fromOffset
 	local brand=text({Name="BrandName",Text="Silly Hub",Font=F.Heavy,TextSize=24,
-		Position=px(77,8),Size=U(1,-84,0,32),Parent=G.Brand})
+		Position=px(77,8),Size=px(side.expanded-84,32),Parent=G.Brand})
 	local edition=text({Name="Edition",Text="",Font=F.Semi,TextSize=12,TextColor3=C.Sub,
-		Position=px(78,38),Size=U(1,-86,0,21),Parent=G.Brand})
-	make("Frame",{Position=U(0,13,1,-89),Size=U(1,-26,0,1),
-		BackgroundColor3=C.Stroke,BackgroundTransparency=.48,BorderSizePixel=0,Parent=G.Sidebar})
+		Position=px(78,38),Size=px(side.expanded-86,21),Parent=G.Brand})
 	local platform=Ext.fitCaption(text({Name="Platform",Text=Env.touch and "Mobile" or "PC",
 		Font=F.Bold,TextSize=12,TextColor3=C.Sub,TextXAlignment=center,
 		AnchorPoint=Vector2.new(.5,1),Position=U(.5,0,1,-13),Size=px(58,22),Parent=G.Sidebar}),10)
+	side.brandTexts={brand,edition}
 	local function update()
 		local compact=side.mode
-		local show=not compact and side.labelsVisible~=false
+		local show=side.labelsVisible==true
 		brand.Visible=show
 		edition.Visible=show
 		edition.Text="v"..VERSION
-		side.logo.Position=compact and U(.5,0,.5,0) or U(0,41,.5,0)
+		side.logo.Position=U(0,compact and side.compact/2 or 41,.5,0)
 		side.toggle.Size=px(52,42)
 		side.toggle.Position=U(.5,0,1,-39)
 		platform.Text=Env.touch and "Mobile" or "PC"
@@ -12326,27 +12357,14 @@ local function buildPageHeader(page, tab, group, hasFooterSubbar)
 	elseif hasFooterSubbar then
 		bodyY=G.settingsBarY+G.settingsBarH+8
 	end
-	make("Frame", {
-		Position=UDim2.fromOffset(0,0),Size=UDim2.new(1,0,0,bodyY+110),
-		BackgroundColor3=C.Surface,BorderSizePixel=0,Parent=page,Name="HeaderWash",
-	},{make("UICorner",{CornerRadius=UDim.new(0,27)}),make("UIGradient",{
-		Rotation=90,Color=ColorSequence.new({CSK(0,C.Surface:Lerp(headerAccent,0.46)),CSK(0.52,C.Surface:Lerp(headerAccent,0.14)),CSK(1,C.Bg)}),
-		Transparency=NumberSequence.new({NSK(0,0.04),NSK(0.58,0.28),NSK(1,1)}),
-	})})
 	if tab.id=="themes" and Ext.iconId("theme_waves") then
 		make("ImageLabel",{Name="HeaderWash",Image=Ext.iconId("theme_waves"),ImageColor3=headerAccent,BackgroundTransparency=1,Size=UDim2.new(1,0,0,bodyY),Parent=page},{make("UICorner",{CornerRadius=UDim.new(0,27)})})
 	end
 	local motif,motifScale,showMotif=Ext.buildMotif(page,tab)
-	if group.id=="visual" then motif.Visible=false end
+	if group.wide then motif.Visible=false end
 
 	local left=20
-	if grouped then
-		if group.id=="home" then
-			left=14+5*G.navItemWidth(5)+12
-		else
-			left=16+#group.subs*G.navItemWidth(#group.subs)+12
-		end
-	end
+	if grouped and not group.wide then left=16+#group.subs*G.navItemWidth(#group.subs)+12 end
 	local right=motif.Size.X.Offset+16+8
 	local align=grouped and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left
 	local title=text({Name="PageTitle",Text=tab.title,Font=F.Heavy,TextSize=Env.touch and 26 or 28,
@@ -12360,7 +12378,7 @@ local function buildPageHeader(page, tab, group, hasFooterSubbar)
 	Ext.fitCaption(subtitle, 11)
 	local measuredText, measuredFont, measuredWidth
 	local function fitHeading()
-		if group.id=="visual" then title.Visible,subtitle.Visible=false,false return end
+		if group.wide then title.Visible,subtitle.Visible=false,false return end
 		local scale=page.AbsoluteSize.X/math.max(1,G.WIN_W-(G.Side.mode and G.Side.compact or G.Side.expanded))
 
 		if G.FitScale then scale=G.FitScale.Scale end
@@ -12418,6 +12436,7 @@ for gi, grp in ipairs(GROUPS) do
 		end
 	end
 	if not G.groupSub[gi] then G.groupSub[gi] = G.TI[grp.subs[1]] end
+	grp.wide = pos > 1 -- a barra de subabas ocupa a largura toda
 end
 G.TabHolder.CanvasSize = UDim2.fromOffset(0, #GROUPS * (G.TAB_H + G.TAB_GAP) - G.TAB_GAP)
 
@@ -12681,16 +12700,16 @@ for gi, grp in ipairs(GROUPS) do
 		Parent = G.TabHolder,
 	})
 	local sideTileSize = Env.touch and 43 or 42
-	local sideIconSize = Env.touch and 36 or 34
+	local sideIconSize = Env.touch and 34 or 30
 	local sideLabelX = G.Side.labelX
 	local tile = make("Frame", {
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = UDim2.new(0, 10, 0.5, 0),
 		Size = UDim2.fromOffset(sideTileSize, sideTileSize),
-		BackgroundColor3 = C.Surface2,
+		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		Parent = b,
-	}, { corner(12) })
+	})
 	local tileScale = make("UIScale", { Parent = tile })
 	local img = Ext.sidebarIcon(tile, grp.id, sideIconSize, navIconColor(grp.accent, false))
 	if not img then
@@ -12704,7 +12723,7 @@ for gi, grp in ipairs(GROUPS) do
 			f.BackgroundColor3 = navIconColor(grp.accent, false)
 		end
 		for _, f in ipairs(holes) do
-			f.BackgroundColor3 = C.Surface2
+			f.BackgroundColor3 = C.Bg
 		end
 	end
 	local label = text({
@@ -12722,10 +12741,10 @@ for gi, grp in ipairs(GROUPS) do
 	b.BackgroundColor3 = C.Surface2
 	local badge = make("Frame", {
 		Name="ActiveCount", AnchorPoint=Vector2.new(1,0.5), Position=UDim2.fromOffset(sideLabelX+24,G.TAB_H-12),
-		Size=UDim2.fromOffset(24,16), BackgroundColor3=C.Surface:Lerp(grp.accent,0.16),
+		Size=UDim2.fromOffset(24,16), BackgroundColor3=C.Surface2:Lerp(C.Pink,0.18),
 		BorderSizePixel=0, Visible=false, ZIndex=5, Parent=b,
-	}, {corner(6)})
-	local badgeText = Ext.fitCaption(text({Text="", Font=F.Bold, TextSize=10, TextColor3=grp.accent:Lerp(C.Text,0.28),
+	}, {corner("full")})
+	local badgeText = Ext.fitCaption(text({Text="", Font=F.Bold, TextSize=10, TextColor3=C.Text,
 		TextXAlignment=Enum.TextXAlignment.Center, TextYAlignment=Enum.TextYAlignment.Center,
 		Size=UDim2.fromScale(1,1), ZIndex=6, Parent=badge}),10)
 	local sc = make("UIScale", { Parent = b })
@@ -12766,7 +12785,7 @@ function G.Side.rowText(ui)
 	local hasBadge = ui.badgeText.Text ~= ""
 	local compact = not side.labelsVisible
 	local width = math.max(20, 12 + #ui.badgeText.Text * 6)
-	ui.label.Visible = side.labelsVisible or side.moving
+	ui.label.Visible = side.labelsVisible
 	ui.badge.Visible = hasBadge
 	ui.badge.Size = UDim2.fromOffset(width,16)
 	ui.badge.Position = compact and UDim2.new(1,-3,0,12) or UDim2.fromOffset(side.labelX+width,G.TAB_H-12)
@@ -12797,59 +12816,136 @@ Ext.run(function()
 		tip.Visible = true
 	end
 	G.TabHolder:GetPropertyChangedSignal("CanvasPosition"):Connect(side.hideTip)
-	local function labels(visible)
+	-- A página muda de largura uma vez só, antes de o movimento começar; daí em diante ela apenas
+	-- desliza colada na barra. Mudar a largura a cada quadro refazia todos os textos e cartões.
+	local running = {}
+	local revision = 0
+	local faded
+	local function tileX(ui)
+		return side.mode and (side.compact-16-ui.tile.Size.X.Offset)/2 or 10
+	end
+	local function capture()
+		local scale = G.FitScale.Scale
+		local pose = {width=G.Sidebar.Size.X.Offset*scale, window=G.Holder.Size.X.Offset*scale, logo=side.logo.Position, tiles={},
+			names=G.MainUI[1].label.TextTransparency}
+		for i, ui in ipairs(G.MainUI) do pose.tiles[i] = ui.tile.Position end
+		return pose
+	end
+	local function rows(visible)
 		side.labelsVisible = visible
 		for _, ui in ipairs(G.MainUI) do side.rowText(ui) end
 		refreshKeyCap()
 	end
-	local running = {}
-	local revision = 0
+	local function settle()
+		revision += 1
+		for _, animation in ipairs(running) do animation:Cancel() end
+		table.clear(running)
+		side.moving = false
+		local compact = side.mode
+		local width = compact and side.compact or side.expanded
+		G.Holder.Size = UDim2.fromOffset(G.WIN_W,G.WIN_H)
+		G.Holder.Position = UDim2.fromOffset(0,0)
+		G.Sidebar.Size = UDim2.new(0,width,1,0)
+		G.Content.Size = UDim2.new(1,G.MM2Only and 0 or -width,1,-2)
+		G.Content.Position = UDim2.fromScale(1,0)
+		if faded then faded.GroupTransparency = 0; faded = nil end
+		for _, ui in ipairs(G.MainUI) do
+			ui.tile.Position = UDim2.new(0,tileX(ui),0.5,0)
+			ui.label.TextTransparency = compact and 1 or 0
+			ui.badge.BackgroundTransparency = 0
+			ui.badgeText.TextTransparency = 0
+		end
+		for _, label in ipairs(side.brandTexts) do label.TextTransparency = 0 end
+		side.arrow.Text = compact and "»" or "«"
+		rows(not compact)
+		if Ext.fitHome then Ext.fitHome() end
+	end
+	local function glide(pose)
+		if not G.isOpen or G.Boot.active or Prefs.reduceMotion or G.performanceReduceMotion then return end
+		Ext.cancelNavContent()
+		local change = revision
+		local compact = side.mode
+		local scale = G.FitScale.Scale
+		local width = compact and side.compact or side.expanded
+		local page = G.WIN_W-width
+		local from, window = pose.width/scale, pose.window/scale
+		local logo = side.logo.Position
+		side.moving = true
+		rows(true)
+		if Ext.fitHome then Ext.fitHome() end
+		G.Content.Size = UDim2.new(0,page,1,-2)
+		G.Content.Position = UDim2.fromOffset(from+page,0)
+		G.Sidebar.Size = UDim2.new(0,from,1,0)
+		G.Holder.Size = UDim2.fromOffset(window,G.WIN_H)
+		G.Holder.Position = UDim2.fromOffset((G.WIN_W-window)/2,0)
+		side.logo.Position = pose.logo
+		for i, ui in ipairs(G.MainUI) do
+			ui.tile.Position = pose.tiles[i]
+			ui.label.TextTransparency = pose.names
+		end
+		for _, label in ipairs(side.brandTexts) do label.TextTransparency = pose.names end
+		local current = G.Pages[G.CurrentTab]
+		if current and current:IsA("CanvasGroup") then faded = current; current.GroupTransparency = 0.3 end
+		-- O quadro em que a página se reorganiza fica fora da contagem do movimento.
+		G.delay(0, function()
+			if Destroyed or change ~= revision then return end
+			local function move(object, duration, properties, style)
+				local animation = tween(object, duration, properties, style or EASE.Quart, DIR.Out)
+				if animation then table.insert(running, animation) end
+				return animation
+			end
+			local time = 0.3
+			move(G.Content, time, {Position=UDim2.fromOffset(G.WIN_W,0)})
+			if math.abs(window-G.WIN_W) > 0.5 then
+				move(G.Holder, time, {Size=UDim2.fromOffset(G.WIN_W,G.WIN_H), Position=UDim2.fromOffset(0,0)})
+			end
+			move(side.logo, time, {Position=logo})
+			local names = {TextTransparency=compact and 1 or 0}
+			for _, ui in ipairs(G.MainUI) do
+				move(ui.tile, time, {Position=UDim2.new(0,tileX(ui),0.5,0)})
+				move(ui.label, compact and 0.14 or time, names, EASE.Sine)
+			end
+			for _, label in ipairs(side.brandTexts) do move(label, compact and 0.14 or time, names, EASE.Sine) end
+			if faded then move(faded, 0.2, {GroupTransparency=0}, EASE.Sine) end
+			local slide = move(G.Sidebar, time, {Size=UDim2.new(0,width,1,0)})
+			local function finish()
+				if Destroyed or change ~= revision then return end
+				settle()
+				if compact then
+					for _, ui in ipairs(G.MainUI) do
+						if ui.badge.Visible then
+							ui.badge.BackgroundTransparency, ui.badgeText.TextTransparency = 1, 1
+							move(ui.badge, 0.14, {BackgroundTransparency=0}, EASE.Sine)
+							move(ui.badgeText, 0.14, {TextTransparency=0}, EASE.Sine)
+						end
+					end
+				end
+			end
+			if slide then
+				slide.Completed:Once(function(state) if state == Enum.PlaybackState.Completed then finish() end end)
+			else
+				finish()
+			end
+		end)
+	end
 	function side.setCollapsed(compact, instant)
 		if G.MM2Only then return end
 		if side.narrow then compact = side.narrowExpanded ~= true end
 		if side.mode == compact and not (instant and side.moving) then return end
-		revision += 1
-		local change = revision
+		local pose = not instant and capture()
 		side.mode = compact
 		side.hideTip()
-		for _, animation in ipairs(running) do animation:Cancel() end
-		table.clear(running)
-		local width = compact and side.compact or side.expanded
-		local duration = (instant or Prefs.reduceMotion) and 0 or 0.22
-		side.moving = duration > 0
-		labels(false)
-		local function move(object, properties, style, direction)
-			local animation = tween(object, duration, properties, style or EASE.Sine, direction or DIR.InOut)
-			if animation then table.insert(running, animation) end
-			return animation
-		end
-		move(G.Content, {Size=UDim2.new(1,-width,1,-2)})
-		for _, ui in ipairs(G.MainUI) do
-			local x = compact and UDim2.new(0.5,-ui.tile.Size.X.Offset/2,0.5,0) or UDim2.new(0,10,0.5,0)
-			move(ui.tile,{Position=x})
-			move(ui.label, {TextTransparency=compact and 1 or 0}, EASE.Quart, compact and DIR.Out or DIR.In)
-		end
-		side.arrow.Text = compact and "»" or "«"
-		local slide = move(G.Sidebar, {Size=UDim2.new(0,width,1,0)})
-		local function finish()
-			side.moving = false
-			labels(not compact)
-			table.clear(running)
-		end
-		if slide then
-			slide.Completed:Once(function(state)
-				if state == Enum.PlaybackState.Completed and change == revision and not Destroyed then finish() end
-			end)
-		else
-			finish()
-		end
+		settle()
+		if pose then glide(pose) end
 	end
 	side.setCollapsed(Prefs.sidebarCollapsed, true)
 	side.toggle.Activated:Connect(function()
 		if side.narrow then
+			local pose = capture()
 			side.narrowExpanded = side.mode
 			G.fitWindow()
 			clampInside(Root,nil,true)
+			glide(pose)
 			return
 		end
 		Prefs.sidebarCollapsed = not Prefs.sidebarCollapsed
@@ -12879,7 +12975,7 @@ for i, tab in ipairs(TABS) do
 
 	if tab.id == "home" then
 		-- The main panel has no separate minimize/exit buttons; the floating button controls it.
-		local bodyY = Env.touch and 84 or 82
+		local bodyY = G.SUBBAR_TOP + G.NAV_H + (Env.touch and 4 or 6)
 		local body = make("ScrollingFrame", {
 			Position = UDim2.fromOffset(0, bodyY),
 			Size = UDim2.new(1, 0, 1, -bodyY),
@@ -13361,35 +13457,39 @@ function Ext.subBar(cfg)
 	end
 	local f = make("Frame", {
 		Position = cfg.position or UDim2.fromOffset(16, G.SUBBAR_TOP),
-		Size = cfg.fillWidth and UDim2.new(1,-40,0,h) or UDim2.fromOffset(w*n,h),
-		BackgroundColor3 = C.Surface2,
+		Size = cfg.fillWidth and UDim2.new(1,-2*(cfg.inset or 20),0,h) or UDim2.fromOffset(w*n,h),
+		BackgroundColor3 = C.White,
+		BackgroundTransparency = 0.94,
 		BorderSizePixel = 0,
 		ClipsDescendants = false,
 		Visible = cfg.visible == true,
 		Parent = cfg.parent or G.Content,
-	}, {
-		corner(cfg.solid and 15 or 22),
-		stroke(C.Stroke, 1.1, 0.24),
-		make("UIGradient", {
-			Rotation = 90,
-			Color = ColorSequence.new(C.Surface2:Lerp(C.Peach, 0.07), C.Surface:Lerp(C.Bg, 0.24)),
-			Transparency = NumberSequence.new(0.035, 0.16),
-		}),
-	})
-	local initialAccent = (cfg.items[1] and cfg.items[1].accent) or cfg.accent or C.Salmon
-	local pillStroke = stroke(initialAccent, 1.15, 0.38)
-	local pillGradient = make("UIGradient", {
-		Rotation = 0,
-		Color = ColorSequence.new(initialAccent:Lerp(C.Surface2, 0.34), C.Surface2:Lerp(initialAccent, 0.26)),
-		Transparency = NumberSequence.new(0.04, 0.14),
-	})
+	}, { corner(cfg.solid and 15 or 21) })
+	Ext.glassEdge(f, 0.16, 0.05)
 	local pill = make("Frame", {
-		Size = itemSize(3),
-		Position = UDim2.fromOffset(3, 3),
-		BackgroundColor3 = C.Surface2:Lerp(initialAccent, 0.26),
+		Size = itemSize(4),
+		Position = UDim2.fromOffset(4, 4),
+		BackgroundColor3 = C.White,
 		BorderSizePixel = 0,
 		Parent = f,
-	}, { corner(cfg.solid and 12 or 18), pillStroke, pillGradient })
+	}, { corner(cfg.solid and 11 or 17), make("UIGradient", {
+		Rotation = 15, Color = ColorSequence.new(C.Salmon, C.Pink), Transparency = NumberSequence.new(0.70),
+	}) })
+	Ext.glassEdge(pill, 0.32, 0.10)
+	local function tone(selected) return selected and C.Text or C.Sub end
+	-- cfg.center: ícone e rótulo juntos no meio de cada subaba
+	local function centerItem(item)
+		local shown, size = item.label.Text, item.limit.MaxTextSize
+		local ok, metrics = pcall(function()
+			return game:GetService("TextService"):GetTextSize(shown, size, item.label.Font, Vector2.new(1000, 100))
+		end)
+		local wide = math.ceil(ok and metrics.X or #shown * size * .56) + 4
+		local icon = item.iconHolder.Size.X.Offset
+		local start = -(icon + 5 + wide) / 2
+		item.iconHolder.Position = UDim2.new(.5, start + icon / 2, .5, 0)
+		item.label.Position = UDim2.new(.5, start + icon + 5, 0, 0)
+		item.label.Size = UDim2.new(0, wide, 1, 0)
+	end
 	local items = {}
 	local api = { frame = f, index = 1 }
 	local pillMotion = {}
@@ -13410,7 +13510,7 @@ function Ext.subBar(cfg)
 		local ifg, iholes = {}, {}
 			local iconSize = cfg.iconSize or (Env.touch and 34 or 32)
 			it.accent = it.accent or cfg.accent or C.Coral
-			local iconColor = navIconColor(it.accent, i == 1)
+			local iconColor = tone(i == 1)
 		local iimg
 		if it.topNavIndex ~= nil then
 			iimg = homeNavAtlasIcon(iconHolder, it.topNavIndex, iconSize, iconColor)
@@ -13434,6 +13534,7 @@ function Ext.subBar(cfg)
 		local limit=make("UITextSizeConstraint",{MinTextSize=10,MaxTextSize=cfg.labelMax or Env.touch and 16 or 14,Parent=label})
 		local pressScale = make("UIScale", { Parent = b })
 		items[i] = { button = b, limit=limit, iconHolder = iconHolder, fg = ifg, holes = iholes, img = iimg, label = label, accent = it.accent, scale = pressScale }
+		if cfg.center then centerItem(items[i]) end
 		b.Activated:Connect(function()
 			if not cfg.onChange then return end
 			local body=G.Bodies[G.CurrentTab]
@@ -13483,16 +13584,13 @@ function Ext.subBar(cfg)
 		local d=(instant or previous==i) and 0 or 0.30
 		for k,it in ipairs(items) do
 			local selected=k==i
-			local color=navIconColor(it.accent,selected)
+			local color=tone(selected)
 			tween(it.label,d*0.8,{TextColor3=color})
 			if it.img then tween(it.img,d,{ImageColor3=color}) end
 			for _,p in ipairs(it.fg) do tween(p,d,{BackgroundColor3=color}) end
 			for _,p in ipairs(it.holes) do tween(p,d,{BackgroundColor3=C.Surface2}) end
 			if selected then
-				local activeAccent=Prefs.theme=="classic" and (it.accent or C.Salmon) or C.Pink
-				pillStroke.Color=activeAccent
-				pillGradient.Color=ColorSequence.new(activeAccent:Lerp(C.Surface2,0.34),C.Surface2:Lerp(activeAccent,0.26))
-				Ext.navPill(pill,pillMotion,itemPosition(k,3),itemSize(3,k),d,previous==0 and 0 or math.sign(i-previous),{BackgroundColor3=C.Surface2:Lerp(activeAccent,0.26)})
+				Ext.navPill(pill,pillMotion,itemPosition(k,4),itemSize(4,k),d,previous==0 and 0 or math.sign(i-previous))
 				if d>0 and previous~=0 and previous~=i then Ext.navIconPop(it.iconHolder,false) end
 			end
 		end
@@ -13504,7 +13602,7 @@ function Ext.subBar(cfg)
 		if pillMotion.animation then pillMotion.animation:Cancel(); pillMotion.animation=nil end
 		local d=instant and 0 or 0.20
 		for _,it in ipairs(items) do
-			local color=navIconColor(it.accent,false)
+			local color=tone(false)
 			tween(it.label,d,{TextColor3=color})
 			if it.img then tween(it.img,d,{ImageColor3=color}) end
 			for _,p in ipairs(it.fg) do tween(p,d,{BackgroundColor3=color}) end
@@ -13563,10 +13661,10 @@ for gi, grp in ipairs(GROUPS) do
 				},
 				accent = grp.accent,
 				fillWidth = true,
+				center = true,
+				height = G.NAV_H,
 				position = UDim2.fromOffset(20, G.SUBBAR_TOP),
-				iconSize = 28,
-				labeledIconX = 24,
-				labelStart = 43,
+				iconSize = Env.touch and 26 or 23,
 				labelMax = Env.touch and 16 or 15,
 				onChange = function(k)
 					local view = views[k]
@@ -13582,6 +13680,12 @@ for gi, grp in ipairs(GROUPS) do
 			G.SubBars[gi] = Ext.subBar({
 				items = sub,
 				accent = grp.accent,
+				fillWidth = grp.wide,
+				center = grp.wide,
+				height = grp.wide and G.NAV_H or nil,
+				position = grp.wide and UDim2.fromOffset(20, G.SUBBAR_TOP) or nil,
+				iconSize = grp.wide and (Env.touch and 26 or 23) or nil,
+				labelMax = grp.wide and (Env.touch and 16 or 15) or nil,
 				onChange = function(k)
 					selectTab(G.TI[subIds[k]], false)
 				end,
@@ -13598,11 +13702,13 @@ G.HomeNav = Ext.subBar({
 		{ name = "HUD", glyph = "panel", pic = PIC.hud, accent = TABS[G.TI.hud].accent },
 		{ name = "Configurações", glyph = "gear", pic = PIC.config, topNavIndex = 3, accent = TABS[G.TI.config].accent },
 	},
-	position = UDim2.fromOffset(14, G.SUBBAR_TOP),
-	iconSize = 28,
-	labeledIconX = 20,
-	labelStart = 37,
-	labelMax = 13, -- "Configurações" cabe inteira e os cinco rótulos ficam do mesmo tamanho
+	position = UDim2.fromOffset(18, G.SUBBAR_TOP),
+	fillWidth = true,
+	inset = 18,
+	center = true,
+	height = G.NAV_H,
+	iconSize = Env.touch and 26 or 23,
+	labelMax = Env.touch and 16 or 15,
 	visible = false,
 	onChange = function(k)
 		local targets = { G.TI.home, G.TI.players, G.TI.themes, G.TI.hud, G.TI.config }
@@ -13611,17 +13717,14 @@ G.HomeNav = Ext.subBar({
 })
 
 Ext.run(function()
-	local accent = Prefs.theme == "charcoal" and C.Sub or C.Apricot
-	local bar = make("Frame", { Position = UDim2.fromOffset(16, G.settingsBarY),
-		Size = UDim2.new(1,-32,0,G.settingsBarH), BackgroundColor3 = C.Surface,
-		BorderSizePixel = 0, Visible = false, Parent = G.Content }, { corner(15), stroke(C.Stroke,1,0.42) })
-	local outline = stroke(accent:Lerp(C.Text, 0.22), 1.15, 0.17)
-	Ext.settingsLight(outline)
+	local bar = make("Frame", { Position = UDim2.fromOffset(18, G.settingsBarY),
+		Size = UDim2.new(1,-36,0,G.settingsBarH), BackgroundColor3 = C.White, BackgroundTransparency = 0.95,
+		BorderSizePixel = 0, Visible = false, Parent = G.Content }, { corner(15) })
+	Ext.glassEdge(bar, 0.14, 0.05)
 	local indicator = make("Frame", {
-		Name = "SelectedTab", BackgroundColor3 = C.Surface2:Lerp(accent, 0.39),
-		BorderSizePixel = 0, Parent = bar,
-	}, {corner("full"), outline})
-	Ext.settingsLight(indicator)
+		Name = "SelectedTab", BackgroundColor3 = C.White, BorderSizePixel = 0, Parent = bar,
+	}, {corner(12), make("UIGradient", {Rotation = 15, Color = ColorSequence.new(C.Salmon, C.Pink), Transparency = NumberSequence.new(0.76)})})
+	Ext.glassEdge(indicator, 0.26, 0.08)
 	local buttons = {}
 	local icons = {"gear","bookmark","settings_monitor","layers","settings_chip"}
 	local widths = {0.2,0.2,0.2,0.2,0.2}
@@ -13653,7 +13756,7 @@ Ext.run(function()
 		Ext.navPill(indicator,pillMotion,target.Position,target.Size,duration,previous and math.sign(index-previous) or 0)
 		if duration>0 and previous and previous~=index then Ext.navIconPop(buttons[index].icon,false) end
 		for i, item in ipairs(buttons) do
-			local tint = i == index and accent:Lerp(C.Text, 0.45) or C.Sub
+			local tint = i == index and C.Text or C.Sub
 			local property = item.icon:IsA("ImageLabel") and "ImageColor3" or "TextColor3"
 			tween(item.icon, duration * 0.7, {[property]=tint})
 			tween(item.label, duration * 0.7, {TextColor3=i == index and C.Text or C.Sub})
@@ -13679,13 +13782,15 @@ Ext.run(function()
 		local gi = G.groupOf[i]
 		local group = GROUPS[gi]
 		local nav = group.id == "home" and G.HomeNav or G.SubBars[gi]
-		if nav and tab.id ~= "murder" and group.id ~= "visual" then
+		if nav and tab.id ~= "murder" and not group.wide then
 			local right = nav.frame.Position.X.Offset + nav.frame.Size.X.Offset + 4
 
-			addHandle(page,right,G.SUBBAR_TOP,G.SUBBAR_H,tab.id=="home" and 112 or 0)
+			addHandle(page,right,G.SUBBAR_TOP,G.SUBBAR_H)
 		end
+		-- No Início o cartão do perfil também arrasta a janela.
+		if tab.id == "home" then addHandle(page, 0, G.SUBBAR_TOP+G.NAV_H, Env.touch and 110 or 200) end
 		if tab.id ~= "home" and tab.id ~= "murder" then
-			local top = #group.subs > 1 and G.SUB_Y or G.SUBBAR_TOP
+			local top = group.wide and G.SUBBAR_TOP+G.NAV_H or #group.subs > 1 and G.SUB_Y or G.SUBBAR_TOP
 			local bottom = body.Position.Y.Offset
 			if tab.nav then bottom = G.universalBarY
 			elseif G.settingsIndex[tab.id] then bottom = G.settingsBarY end
@@ -13965,29 +14070,22 @@ selectTab = function(i, instant)
 		if settingsIndex then G.SettingsNav.Set(settingsIndex, instant == true or not sameGroup) end
 	end
 	local d = instant and 0 or 0.4
-	local indicatorAccent = Prefs.theme == "classic" and (GROUPS[g].accent or C.Salmon) or C.Pink
 	if not sameGroup or instant then
-		Ext.navPill(G.Indicator,G.sideMotion,UDim2.fromOffset(0,(g-1)*(G.TAB_H+G.TAB_GAP)),nil,d,
-			pg and math.sign(g-pg) or 0,{BackgroundColor3=indicatorAccent},true)
+		Ext.navPill(G.Indicator,G.sideMotion,UDim2.fromOffset(2,(g-1)*(G.TAB_H+G.TAB_GAP)+1),nil,d,
+			pg and math.sign(g-pg) or 0,nil,true)
 		if d>0 and pg and pg~=g and G.MainUI[g] then Ext.navIconPop(G.MainUI[g].img or G.MainUI[g].tile,true) end
 	end
-tween(G.IndicatorBar, d, { BackgroundColor3 = indicatorAccent })
 	for gi, ui in ipairs(G.MainUI) do
 		local sel = gi == g
 		if sel then tween(ui.btn, d * 0.4, {BackgroundTransparency=1}) end
 		local acc = GROUPS[gi].accent
-		local iconColor = navIconColor(acc, sel)
+		local iconColor = sel and C.Text or navIconColor(acc, false)
 		tween(ui.label, d * 0.6, { TextColor3 = sel and C.Text or C.Sub })
-		tween(ui.tile, d, { BackgroundColor3 = sel and C.Surface2:Lerp((Prefs.theme == "classic" and (acc or C.Salmon) or C.Pink), 0.24) or C.Surface2 })
 		if ui.img then
 			tween(ui.img, d, { ImageColor3 = iconColor })
 		end
 		for _, f in ipairs(ui.fg) do
 			tween(f, d, { BackgroundColor3 = iconColor })
-		end
-		local selectedTileColor = sel and C.Surface2:Lerp((Prefs.theme == "classic" and (acc or C.Salmon) or C.Pink), 0.24) or C.Surface2
-		for _, f in ipairs(ui.holes) do
-			tween(f, d, { BackgroundColor3 = selectedTileColor })
 		end
 	end
 
@@ -19030,37 +19128,45 @@ G.onFirstVisit("home", function()
 	local U,px=UDim2.new,UDim2.fromOffset
 	local center=Enum.TextXAlignment.Center
 	local mid=Vector2.new(.5,.5)
-	local accent=Prefs.theme=="classic" and C.Coral or C.Pink
+	local touch=Env.touch
+	local accent=Prefs.theme=="classic" and C.Salmon or C.Pink
 	local function tr(pt,en) return Prefs.lang=="en" and en or pt end
+	local function round(r) return make("UICorner",{CornerRadius=UDim.new(0,r)}) end
 	local function box(p,n,pos,sz,c,r)
 		return make("Frame",{Name=n,Position=pos,Size=sz,BackgroundColor3=c or C.Surface,
-			BackgroundTransparency=c and 0 or 1,BorderSizePixel=0,Parent=p},r and {corner(r)} or nil)
+			BackgroundTransparency=c and 0 or 1,BorderSizePixel=0,Parent=p},r and {r=="full" and corner(r) or round(r)} or nil)
 	end
 	local function label(p,n,s,pos,sz,fs,font,color,align)
 		return Ext.fitCaption(text({Name=n,Text=s,Position=pos,Size=sz,TextSize=fs,Font=font or F.Semi,
 			TextColor3=color or C.Text,TextXAlignment=align or Enum.TextXAlignment.Left,
-			TextWrapped=false,TextTruncate=Enum.TextTruncate.AtEnd,Parent=p}),math.min(12,fs))
+			TextWrapped=false,TextTruncate=Enum.TextTruncate.AtEnd,Parent=p}),math.min(11,fs))
 	end
-	local function button(p,n,pos,sz,c,fn)
-		local b=make("TextButton",{Name=n,Position=pos,Size=sz,Text="",AutoButtonColor=false,
-			BackgroundColor3=c or C.Surface,BackgroundTransparency=c and 0 or 1,BorderSizePixel=0,Parent=p},{corner(11)})
+	-- Superfície de vidro clicável: véu branco fraco, fio de luz em cima e realce leve ao passar o mouse.
+	local function button(p,n,pos,sz,veil,r,fn)
+		local b=make("TextButton",{Name=n,Position=pos,Size=sz,Text="",AutoButtonColor=false,BackgroundColor3=C.White,
+			BackgroundTransparency=1-veil,BorderSizePixel=0,Parent=p},r and {round(r)} or nil)
 		b.Activated:Connect(fn)
-		if c and not Env.touch then
-			b.MouseEnter:Connect(function() tween(b,.12,{BackgroundColor3=c:Lerp(accent,.11)}) end)
-			b.MouseLeave:Connect(function() tween(b,.15,{BackgroundColor3=c}) end)
+		if not touch then
+			b.MouseEnter:Connect(function() tween(b,.14,{BackgroundTransparency=1-veil-.045}) end)
+			b.MouseLeave:Connect(function() tween(b,.18,{BackgroundTransparency=1-veil}) end)
 		end
 		return b
 	end
+	-- id: nome do ícone, número (studio_icons) ou {índice} (home_nav_atlas)
 	local function icon(p,id,x,y,size,c,alt)
 		local slot=box(p,"Icon",U(x[1],x[2],y[1],y[2]),px(size,size))
 		slot.AnchorPoint=mid
 		local art
 		if type(id)=="number" then art=Ext.studioGlyph(slot,id,size,c)
+		elseif type(id)=="table" then art=Ext.homeNavAtlasIcon(slot,id[1],size,c)
 		else art=Ext.icon(slot,id,size,c) end
 		if not art then label(slot,"Fallback",alt or "•",px(0,0),U(1,0,1,0),size*.77,F.Bold,c,center) end
 		return slot
 	end
+	local function write(node,key,value) if node[key]~=value then node[key]=value end end
 	local half={.5,0}
+	local muted=C.Sub:Lerp(C.Text,.12)
+
 	for _,child in ipairs(body:GetChildren()) do
 		if child:IsA("UIListLayout") or child:IsA("UIPadding") then child:Destroy() end
 	end
@@ -19068,133 +19174,136 @@ G.onFirstVisit("home", function()
 	body.AutomaticCanvasSize=Enum.AutomaticSize.None
 	body.CanvasSize=U(0,0,0,0)
 	body.ScrollingEnabled=false
-	local root=box(body,"Dashboard",px(15,6),U(1,-30,1,-22))
-	local hero=box(root,"Profile",px(0,0),U(1,0,.43,0),C.Surface,14)
-	stroke(C.Stroke,1,.3).Parent=hero
-	local banner=box(hero,"Banner",px(0,0),U(1,0,1,-46),C.White,14)
-	make("UIGradient",{Rotation=13,Color=ColorSequence.new({
-		CSK(0,C.Surface),CSK(.52,C.Surface2),CSK(.82,C.Surface2:Lerp(accent,Prefs.theme=="charcoal" and .055 or .13)),
-		CSK(1,C.Surface:Lerp(accent,.04))}),Parent=banner})
-	local mascot=Ext.iconId("mascot")
-	local mascotUI
-	if mascot then
-		mascotUI=make("ImageLabel",{Name="HomeMascot",Image=mascot,BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,
-			AnchorPoint=Vector2.new(1,.5),Position=U(1,-14,.5,0),Size=U(.185,0,.86,0),Parent=banner})
-	else icon(banner,"sparkle",{.9,0},half,54,C.Peach,"✦") end
-	local avatarBase=box(banner,"AvatarBase",U(0,24,.5,0),px(132,132),C.Pink,"full")
+	local root=box(body,"Dashboard",px(18,4),U(1,-36,1,-18))
+	local zoom=make("UIScale",{Parent=root})
+
+	-- Perfil
+	local hero=box(root,"Profile",px(0,0),U(1,0,0,198),C.White,22)
+	make("UIGradient",{Rotation=8,Color=ColorSequence.new({CSK(0,C.Surface2:Lerp(C.Pink,.09)),
+		CSK(.55,C.Surface2:Lerp(accent,.15)),CSK(1,C.Surface2:Lerp(accent,.46))}),
+		Transparency=NumberSequence.new(.50),Parent=hero})
+	Ext.glassEdge(hero,.26,.06)
+	local heroLights={
+		Ext.softLight(hero,{r=22,right=true,cx=116,cy=90,rx=320,ry=215,h=198,color=accent,alpha=.42}),
+		Ext.softLight(hero,{r=22,right=true,cx=61,cy=190,rx=270,ry=135,h=198,color=C.Gold,alpha=.16}),
+		Ext.softLight(hero,{r=22,cx=79,cy=10,rx=300,ry=205,h=198,color=C.Pink,alpha=.14}),
+	}
+	local avatarBase=box(hero,"AvatarBase",U(0,24,.5,0),px(132,132),C.White,"full")
 	avatarBase.AnchorPoint=Vector2.new(0,.5)
-	stroke(C.White,2,.15).Parent=avatarBase
-	make("UIGradient",{Color=ColorSequence.new(C.Surface2:Lerp(accent,.65),C.Surface:Lerp(accent,.26)),Rotation=55,Parent=avatarBase})
-	local avatarFallback=icon(avatarBase,"users",half,half,45,C.Surface,"?")
+	make("UIGradient",{Color=ColorSequence.new(C.Pink,C.Peach),Rotation=45,Parent=avatarBase})
+	local face=box(avatarBase,"Face",px(3,3),U(1,-6,1,-6),C.Surface2:Lerp(accent,.32),"full")
+	local avatarFallback=icon(face,"users",half,half,45,C.Text,"?")
 	local avatar=make("ImageLabel",{Name="Avatar",Size=U(1,0,1,0),Image="",BackgroundTransparency=1,
-		Visible=false,Parent=avatarBase},{corner("full")})
+		Visible=false,Parent=face},{corner("full")})
 	avatar:GetPropertyChangedSignal("Image"):Connect(function() avatarFallback.Visible=avatar.Image=="" end)
-	local online=box(avatarBase,"Online",U(.85,0,.85,0),px(19,19),C.Good,"full")
+	local online=box(avatarBase,"Online",U(.86,0,.86,0),px(17,17),C.Good,"full")
 	online.AnchorPoint=mid
-	stroke(C.Surface,3,0).Parent=online
-	local identity=box(banner,"Identity",U(0,180,.5,0),U(.62,-180,0,120))
+	stroke(C.Surface2:Lerp(C.Bg,.25),4,0).Parent=online
+
+	local identity=box(hero,"Identity",U(0,180,.5,0),px(300,122))
 	identity.AnchorPoint=Vector2.new(0,.5)
-	local name=label(identity,"DisplayName","",px(0,0),U(1,0,.38,0),38,F.Heavy)
-	local user=label(identity,"Username","",U(0,1,.38,0),U(1,-1,.20,0),17,F.Semi,C.Sub:Lerp(C.Text,.37))
-	icon(identity,"perf_gamepad",{0,12},{.71,0},23,C.Text,"◆")
-	local title=label(identity,"Experience","",U(0,32,.595,0),U(1,-32,.23,0),16,F.Bold)
-	local age=label(identity,"AccountAge","",U(0,1,.83,0),U(1,-1,.17,0),14,F.Semi,C.Sub)
-	local stats=box(hero,"Stats",U(0,0,1,-46),U(1,0,0,46))
-	box(stats,"Divider",px(0,0),U(1,0,0,1),C.Stroke).BackgroundTransparency=.35
-	local function metric(i,x,w,glyph,alt)
-		local cell=box(stats,"Metric"..i,U(x,0,0,0),U(w,0,1,0))
-		if i>1 then box(cell,"Rule",U(0,0,.25,0),U(0,1,.5,0),C.Stroke).BackgroundTransparency=.4 end
-		local inner=box(cell,"Center",U(.5,0,.5,0),U(1,-12,1,-6))
-		inner.AnchorPoint=mid
-		local offset=i==2 and -79 or -47
-		icon(inner,glyph,{.5,offset+10},half,20,C.Sub,alt)
-		return label(inner,"Value","—",U(.5,offset+28,.5,-16),px(i==2 and 144 or 86,32),16,F.Bold)
+	local name=label(identity,"DisplayName","",px(0,0),U(1,0,0,46),39,F.Heavy)
+	local user=label(identity,"Username","",px(1,47),U(1,-1,0,20),touch and 15 or 16,F.Semi,muted)
+	local pad=icon(identity,"perf_gamepad",{0,12},{0,102},24,C.Peach,"◆")
+	local playing=label(identity,"Playing",tr("Jogando agora","Playing now"),px(32,83),U(1,-32,0,16),13,F.Semi,muted)
+	local title=label(identity,"Experience","",px(32,99),U(1,-32,0,21),16,F.Bold)
+
+	local rule=box(hero,"Rule",U(1,-449,0,36),px(1,126),C.White)
+	rule.BackgroundTransparency=.87
+	local stats=box(hero,"Stats",U(1,-425,0,0),U(0,224,1,0))
+	local cells={}
+	for i=1,4 do
+		local cell=box(stats,"Metric"..i,px(0,0),px(112,56))
+		local value=text({Name="Value",Text="—",RichText=true,Font=F.Heavy,TextSize=28,Size=U(1,0,0,34),Parent=cell})
+		local dot=box(cell,"Status",px(1,42),px(6,6),C.Good,"full")
+		dot.Visible=false
+		cells[i]={frame=cell,value=value,dot=dot,note=label(cell,"Note","",px(0,36),U(1,-6,0,18),13,F.Semi,muted)}
 	end
-	local duration=metric(1,0,.22,3,"◷")
-	local occupancy=metric(2,.22,.32,2,"●")
-	local fps=metric(3,.54,.23,0,"≈")
-	local ping=metric(4,.77,.23,1,"▴")
-	local heading=box(root,"ShortcutHeader",U(0,0,.43,0),U(1,0,.116,0))
-	local headingText=label(heading,"Title",tr("Atalhos","Shortcuts"),px(3,0),U(1,-244,1,0),23,F.Heavy)
-	local tiles=box(root,"Shortcuts",U(0,0,.546,0),U(1,0,.196,0))
-	local sessionHeader=box(root,"SessionHeader",U(0,0,.742,0),U(1,0,.11,0))
-	local sub=label(sessionHeader,"Title",tr("Sua sessão","Your session"),px(3,0),U(1,-8,1,0),23,F.Heavy)
-	local sessions=box(root,"Session",U(0,0,.852,0),U(1,0,.148,0),C.Surface,12)
-	stroke(C.Stroke,1,.4).Parent=sessions
+	local shade=Ext.softLight(hero,{right=true,cx=113,cy=112,rx=112,ry=104,h=198,r=22,color=C.Black,alpha=.34})
+	local mascotImage=Ext.iconId("mascot")
+	local mascot
+	if mascotImage then
+		mascot=make("ImageLabel",{Name="HomeMascot",Image=mascotImage,BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,
+			AnchorPoint=mid,Position=U(1,-113,.5,0),Size=px(176,176),ZIndex=2,Parent=hero})
+	else mascot=icon(hero,"sparkle",{1,-113},half,64,C.Peach,"✦") end
+
+	-- Atalhos: levam às abas do hub
 	local function route(key)
 		local page=G.TI[key]
 		if page then selectTab(page,false) end
 	end
-	local function sessionItem(i,caption,pic,color,key)
-		local b=button(sessions,key,U((i-1)/3,0,0,0),U(1/3,0,1,0),nil,function() route(key) end)
-		if i>1 then box(b,"Divider",U(0,0,.22,0),U(0,1,.56,0),C.Stroke) end
-		icon(b,pic,{0,35},half,30,color,"◆")
-		label(b,"Label",caption,U(0,63,.5,-24),U(1,-100,0,21),14,F.Semi,C.Sub)
-		label(b,"Arrow","›",U(1,-33,0,0),U(0,24,1,0),26,F.Semi,C.Sub,center)
-		return label(b,"Value","",U(0,63,.5,-2),U(1,-100,0,27),19,F.Bold)
+	local function headingRow(n)
+		local row=box(root,n,px(0,0),U(1,0,0,43))
+		return row,label(row,"Title","",px(4,0),U(1,-260,1,0),19,F.Heavy)
 	end
-	local current=sessionItem(1,tr("Perfil","Profile"),"layers",C.Peach,"presets")
-	local protected=sessionItem(2,tr("Proteção","Protection"),"shieldcheck",C.Good,"protect")
-	local optim=sessionItem(3,tr("Otimizações","Optimizations"),"sliders",C.Pink,"tweaks")
-	local defaults={"friends","copy","hud","clock"}
-	local order={"friends","copy","hud","clock","server","profiles","players","visual","network","themes","fab","config"}
+	local heading,headingText=headingRow("ShortcutHeader")
+	local subHeading,subText=headingRow("PreferenceHeader")
+	local tiles=box(root,"Shortcuts",px(0,0),U(1,0,0,178))
+	local defaults={"presets","tweaks","network","server","visual","camera","outfit","protect"}
+	local order={"presets","tweaks","network","server","visual","camera","outfit","protect",
+		"farm","friends","players","themes","hud","profiles","fab","config"}
 	local catalog={
-		friends={tr("Amigos","Friends"),"users",C.Good,"●"},
-		copy={tr("Copiar link","Copy link"),"perf_link",C.Peach,"↗"},
-		hud={"HUD",6,C.Pink,"▣"},clock={tr("Horário","Time"),20,C.Gold,"☀"},
-		server={tr("Servidor","Server"),"server",C.Peach,"▤"},
-		profiles={tr("Perfis","Profiles"),"bookmark",C.Pink,"◆"},
-		players={tr("Jogadores","Players"),"players",C.Good,"●"},
-		visual={tr("Visual","Visuals"),"eye",C.Pink,"◉"},
-		network={tr("Rede","Network"),"wifi",C.Good,"≋"},
-		themes={tr("Temas","Themes"),"brush",C.Peach,"✦"},
-		fab={tr("Botão flutuante","Floating button"),"sparkle",C.Gold,"✦"},
-		config={tr("Configurações","Settings"),"gear",C.Pink,"⚙"}
+		presets={"Presets",tr("FPS em um toque","One-tap FPS"),"perf_rocket",C.Salmon},
+		tweaks={tr("Ajustes","Tweaks"),tr("Otimize item por item","Fine-tune each item"),"tweaks",C.Gold},
+		network={tr("Rede","Network"),tr("Ping e conexão estável","Ping and stability"),"perf_wifi",C.Peach},
+		server={tr("Servidores","Servers"),tr("Ache uma sala melhor","Find a better room"),{7},C.Butter},
+		visual={"Visual",tr("Céu, horário e shaders","Sky, time and shaders"),"perf_sparkle",C.Pink},
+		camera={tr("Câmera","Camera"),tr("FOV, zoom e Freecam","FOV, zoom and Freecam"),16,C.Salmon},
+		outfit={"Outfit",tr("Skins e animações","Skins and animations"),"skin_hanger",C.Peach},
+		protect={tr("Proteção","Protection"),tr("Sessão e privacidade","Session and privacy"),{8},C.Good},
+		farm={"Farm",tr("Deixe rodando leve","Run it light"),"farm",C.Peach},
+		friends={tr("Amigos","Friends"),tr("Quem está online","See who is online"),"users",C.Butter},
+		players={tr("Jogadores","Players"),tr("Quem está na sala","Who is in the room"),"players",C.Salmon},
+		themes={tr("Temas","Themes"),tr("Cores do hub","Hub colors"),"brush",C.Pink},
+		hud={"HUD",tr("O que aparece no jogo","What shows in game"),"layout",C.Blush},
+		profiles={tr("Perfis","Profiles"),tr("Salve suas escolhas","Save your choices"),"bookmark",C.Apricot},
+		fab={"Interface",tr("Botão flutuante","Floating button"),"sparkle",C.Gold},
+		config={tr("Configurações","Settings"),tr("Idioma, avisos e tecla","Language, alerts, key"),"gear",C.Apricot},
 	}
 	local function validate(source)
 		local result={}
-		for i=1,4 do
-			local k=source[i]
-			if not catalog[k] or table.find(result,k) then return table.clone(defaults) end
-			result[i]=k
+		for _,k in ipairs(source) do
+			if catalog[k] and not table.find(result,k) and #result<8 then result[#result+1]=k end
+		end
+		-- A versão antiga guardava quatro atalhos; os que ainda existem ficam na frente.
+		if #source==4 and source[1]=="friends" and source[2]=="copy" and source[3]=="hud" and source[4]=="clock" then result={} end
+		for _,k in ipairs(defaults) do
+			if #result<8 and not table.find(result,k) then result[#result+1]=k end
 		end
 		return result
 	end
 	Ext.homeShortcuts=validate(Ext.homeShortcuts)
-	local draft,selected,render
+	local draft,selected,render,layout
 	local rows,choices={},{}
-	local function run(key)
-		if key=="copy" then
-			if not Env.setclipboard or game.JobId=="" or game.PlaceId<=0 then
-				toast(tr("Link indisponível nesta sessão","Link unavailable in this session"),C.Warn)
-				return
-			end
-			local link="https://www.roblox.com/games/start?placeId="..game.PlaceId.."&gameInstanceId="..game.JobId
-			local ok,result=pcall(Env.setclipboard,link)
-			if ok and result~=false then toast(tr("Link do servidor copiado","Server link copied"),C.Good)
-			else toast(tr("Não foi possível copiar o link","Could not copy link"),C.Warn) end
-		elseif key=="clock" then
-			route("visual")
-			if Ext.openStudioTime then Ext.openStudioTime() end
-		else route(key) end
-	end
-	for i=1,4 do
+	for i=1,8 do
 		local row={}
 		rows[i]=row
-		local b=button(tiles,"Shortcut"..i,U((i-1)/4,(i-1)*3,0,0),U(.25,-9,1,0),C.Surface,function()
-			if draft then selected=i render() else run(Ext.homeShortcuts[i]) end
+		local b=button(tiles,"Shortcut"..i,px(0,0),px(230,84),.05,18,function()
+			if draft then selected=i render() else route(Ext.homeShortcuts[i]) end
 		end)
+		b.AnchorPoint=mid
 		row.b=b
-		row.edge=stroke(C.Stroke,1,.28)
-		row.edge.Parent=b
-		row.label=label(b,"Label","",U(0,6,.59,0),U(1,-12,.34,0),17,F.Bold,C.Text,center)
+		row.edge,row.fade=Ext.glassEdge(b,.17,.04)
+		row.light=Ext.softLight(b,{r=18,cx=30,cy=40,rx=130,ry=88,h=84,color=C.Salmon,alpha=.27})
+		row.label=label(b,"Label","",px(62,20),U(1,touch and -62 or -88,0,23),17,F.Bold)
+		row.note=label(b,"Note","",px(62,44),U(1,-72,0,18),13,F.Semi,muted)
+		if not touch then row.arrow=icon(b,18,{1,-17},{0,32},11,C.Dim,"›") end
+		if not touch then
+			local press=make("UIScale",{Parent=b})
+			b.InputBegan:Connect(function(input) if isPress(input) then tween(press,.10,{Scale=.985},EASE.Quad) end end)
+			b.InputEnded:Connect(function() tween(press,.20,{Scale=1},EASE.Quad) end)
+		end
 	end
-	local editor=box(root,"Picker",U(0,0,.823,0),U(1,0,.177,0))
-	local cancel=button(heading,"Cancel",U(1,-212,.5,-20),px(100,40),nil,function()
-		draft=nil render()
-	end)
-	label(cancel,"Caption",tr("Cancelar","Cancel"),px(0,0),U(1,0,1,0),16,F.Semi,C.Sub,center)
-	local edit=button(heading,"Edit",U(1,-108,.5,-20),px(108,40),nil,function()
+	local function link(row,n,w,fn)
+		local b=button(row,n,U(1,-w,.5,-17),px(w,34),0,12,fn)
+		return b,label(b,"Label","",px(8,0),U(1,-26,1,0),14,F.Bold,muted,Enum.TextXAlignment.Right)
+	end
+	local cancel,cancelText=link(heading,"Cancel",112,function() draft=nil render() end)
+	cancel.Position=U(1,-226,.5,-17)
+	cancelText.Text=tr("Cancelar","Cancel")
+	cancelText.Size=U(1,-16,1,0)
+	local editW=touch and 164 or 130
+	local edit,editText=link(heading,"Edit",editW,function()
 		if draft then
 			Ext.homeShortcuts=draft
 			draft=nil
@@ -19203,46 +19312,166 @@ G.onFirstVisit("home", function()
 		else selected=1 draft=table.clone(Ext.homeShortcuts) end
 		render()
 	end)
-	local editGlyph=icon(edit,"sliders",{0,23},half,19,accent,"≡")
-	local editText=label(edit,"Label","",px(38,0),U(1,-38,1,0),16,F.Bold,accent,center)
+	editText.Position,editText.Size=px(28,0),U(1,-32,1,0)
+	local editGlyph=icon(edit,15,{0,touch and 22 or 18},half,17,muted,"≡")
+	local all,allText=link(subHeading,"SeeAll",120,function() route("config") end)
+	allText.Text=tr("Ver todas","See all")
+	icon(all,18,{1,-10},half,12,muted,"›")
+
+	-- Preferências: os mesmos valores da aba Configurações
+	local strip=box(root,"Preferences",px(0,0),U(1,0,0,84),C.White,20)
+	strip.BackgroundTransparency=.95
+	Ext.glassEdge(strip,.15,.05)
+	local stripLight=Ext.softLight(strip,{r=20,cx=120,cy=90,rx=330,ry=110,h=84,color=C.Pink,alpha=.13})
+	local editor=box(root,"Picker",px(0,0),U(1,0,0,84))
+	local prefs={}
+	local function pref(i,n,caption,reserve,fn)
+		local cell=fn and button(strip,n,px(0,0),px(230,84),0,20,fn) or box(strip,n,px(0,0),px(230,84))
+		local line=box(cell,"Rule",U(0,0,.24,0),U(0,1,.52,0),C.White)
+		line.BackgroundTransparency=.90
+		prefs[i]={frame=cell,rule=line,title=label(cell,"Title",caption,U(0,16,.5,-22),U(1,-16-reserve,0,21),15,F.Bold),
+			value=label(cell,"Value","",U(0,16,.5,1),U(1,-16-reserve,0,18),13,F.Semi,muted)}
+		return cell,prefs[i]
+	end
+	local themeNames={classic="Clássico",charcoal="Carvão",glass="Liquid Glass",rose="Rosa Pastel"}
+	local themeColors={classic={"Salmon","Pink"},charcoal={"Coral","Dim"},glass={"Coral","Gold"},rose={"Pink","Peach"}}
+	local pitch=touch and 28 or 27
+	local themeCell,themeRow=pref(1,"Theme",tr("Tema","Theme"),pitch*4+14)
+	themeRow.value.Text=T(themeNames[Prefs.theme])
+	for i,id in ipairs({"classic","charcoal","glass","rose"}) do
+		local hit=make("TextButton",{Name="Theme_"..id,Text="",AutoButtonColor=false,BackgroundTransparency=1,
+			Position=U(1,-12-pitch*(5-i),.5,-22),Size=px(pitch,44),Parent=themeCell})
+		local palette,pair=THEME_PALETTES[id],themeColors[id]
+		local dot=box(hit,"Dot",U(.5,0,.5,0),px(20,20),C.White,"full")
+		dot.AnchorPoint=mid
+		make("UIGradient",{Rotation=45,Color=ColorSequence.new(palette[pair[1]],palette[pair[2]]),Parent=dot})
+		if id==Prefs.theme then
+			local ring=box(hit,"Ring",U(.5,0,.5,0),px(26,26),C.White,"full")
+			ring.AnchorPoint=mid
+			ring.BackgroundTransparency=1
+			stroke(C.Text,1.6,0).Parent=ring
+		end
+		hit.Activated:Connect(function()
+			if id~=Prefs.theme and not G.ThemeSwitching then G.spawn(requestThemeReload,id) end
+		end)
+	end
+
+	local segW,segH=touch and 96 or 86,touch and 38 or 32
+	local langCell,langRow=pref(2,"Language",tr("Idioma","Language"),segW+24,function()
+		local i=Prefs.lang=="en" and 1 or 2
+		Prefs.lang=i==2 and "en" or "pt"
+		scheduleSave()
+		toast(i==2 and "Language changes the next time you run the script" or "O idioma muda na próxima execução",accent)
+		if G.ConfigRows.lang then G.ConfigRows.lang.Set(i,true) end
+		Ext.syncHomePrefs()
+	end)
+	local seg=box(langCell,"Segment",U(1,-16,.5,0),px(segW,segH),C.Black,"full")
+	seg.AnchorPoint=Vector2.new(1,.5)
+	seg.BackgroundTransparency=.76
+	local segPill=box(seg,"Pill",px(3,3),U(.5,-3,1,-6),C.White,"full")
+	make("UIGradient",{Rotation=20,Color=ColorSequence.new(C.Salmon,C.Pink),Parent=segPill})
+	local segText={}
+	for i,code in ipairs({"PT","EN"}) do
+		segText[i]=label(seg,code,code,U((i-1)*.5,0,0,0),U(.5,0,1,0),13,F.Bold,C.Sub,center)
+		segText[i].ZIndex=2
+	end
+
+	local motionSwitch
+	local motionCell,motionRow=pref(3,"Motion",tr("Animações","Animations"),76,function()
+		Prefs.reduceMotion=not Prefs.reduceMotion
+		scheduleSave()
+		if G.ConfigRows.reduceMotion then G.ConfigRows.reduceMotion.Set(Prefs.reduceMotion) end
+		Ext.syncHomePrefs()
+	end)
+	motionSwitch=Switch(motionCell,accent,not Prefs.reduceMotion)
+
+	local keyText
+	if touch then
+		local cell,row=pref(4,"FloatingButton",tr("Botão flutuante","Floating button"),34,function() route("fab") end)
+		row.value.Text=tr("Tamanho e posição","Size and position")
+		icon(cell,18,{1,-20},half,13,muted,"›")
+	else
+		local cell,row=pref(4,"Hotkey",tr("Abrir o hub","Open the hub"),108,function()
+			Prefs.keybind=G.KEY_LIST[(table.find(G.KEY_LIST,Prefs.keybind) or 0)%#G.KEY_LIST+1]
+			refreshKeyCap()
+			scheduleSave()
+			if G.ConfigRows.key then G.ConfigRows.key.Set(table.find(G.KEY_LIST,Prefs.keybind),true) end
+			Ext.syncHomePrefs()
+		end)
+		row.value.Text=tr("Trocar tecla","Change key")
+		local cap=box(cell,"KeyCap",U(1,-14,.5,0),px(86,32),C.White,11)
+		cap.AnchorPoint=Vector2.new(1,.5)
+		cap.BackgroundTransparency=.91
+		Ext.glassEdge(cap,.22,.10)
+		keyText=label(cap,"Key","",px(4,0),U(1,-8,1,0),13,F.Bold,C.Text,center)
+	end
+	local shown={}
+	function Ext.syncHomePrefs()
+		local en=Prefs.lang=="en"
+		if shown.en~=en then
+			local first=shown.en==nil
+			shown.en=en
+			langRow.value.Text=en and "English" or "Português"
+			tween(segPill,first and 0 or .20,{Position=en and U(.5,0,0,3) or px(3,3)},EASE.Quad)
+			segText[1].TextColor3=en and C.Sub or C.Ink
+			segText[2].TextColor3=en and C.Ink or C.Sub
+		end
+		local moves=not Prefs.reduceMotion
+		if shown.moves~=moves then
+			shown.moves=moves
+			motionRow.value.Text=moves and tr("Ligadas","On") or tr("Reduzidas","Reduced")
+			motionSwitch.Set(moves)
+		end
+		if keyText then write(keyText,"Text",T(G.KEY_NAMES[Prefs.keybind] or Prefs.keybind)) end
+	end
+	Ext.syncHomePrefs()
+
+	-- Troca dos atalhos
 	local function ensurePicker()
 		if choices[1] then return end
 		for i=1,8 do
 			local col,r=(i-1)%4,math.floor((i-1)/4)
 			local item={}
 			choices[i]=item
-			local b=button(editor,"Choice"..i,U(col*.25,col*3,r*.5,r*3),U(.25,-9,.5,-3),C.Surface2,function()
+			local b=button(editor,"Choice"..i,U(col*.25,col*2,r*.5,r*4),U(.25,-6,.5,-4),.075,13,function()
 				if not draft then return end
 				draft[selected]=item.key
 				render()
 			end)
-			item.label=label(b,"Title","",px(6,0),U(1,-12,1,0),15,F.Bold,C.Text,center)
+			Ext.glassEdge(b,.15,.05)
+			item.label=label(b,"Title","",px(8,0),U(1,-16,1,0),14,F.Bold,C.Text,center)
 		end
 	end
 	render=function()
 		local editing=draft~=nil
-		sessions.Visible=not editing
+		strip.Visible=not editing
 		editor.Visible=editing
 		cancel.Visible=editing
-		editText.Text=editing and tr("Salvar","Save") or tr("Editar","Edit")
+		all.Visible=not editing
+		subHeading.Visible=not (editing and touch)
+		editText.Text=editing and tr("Salvar","Save") or tr("Editar atalhos","Edit shortcuts")
+		editText.TextColor3=editing and accent or muted
 		editGlyph.Visible=not editing
-		headingText.Text=editing and tr("Selecione o atalho a trocar","Select a shortcut to replace") or tr("Atalhos","Shortcuts")
-		sub.Text=editing and tr("Substituir por","Replace with") or tr("Sua sessão","Your session")
-		sessionHeader.Size=U(1,0,editing and .081 or .11,0)
+		edit.Size=px(editing and 96 or editW,34)
+		edit.Position=U(1,editing and -96 or -editW,.5,-17)
+		headingText.Text=editing and tr("Toque no atalho que quer trocar","Pick the shortcut to replace") or tr("Por onde começar","Where to start")
+		subText.Text=editing and tr("Colocar no lugar","Put in its place") or tr("Suas preferências","Your preferences")
 		local keys=draft or Ext.homeShortcuts
 		for i,row in ipairs(rows) do
 			local key=keys[i]
 			local item=catalog[key]
 			if key~=row.key then
 				if row.pic then row.pic:Destroy() end
-				row.pic=icon(row.b,item[2],half,{.5,-12},Env.touch and 30 or 34,item[3],item[4])
-				row.label.Text=item[1]
+				row.pic=icon(row.b,item[3],{0,touch and 28 or 33},half,touch and 29 or 31,item[4])
+				row.label.Text,row.note.Text=item[1],item[2]
+				row.light.color(item[4])
 				row.key=key
 			end
 			local on=editing and i==selected
-			row.edge.Color=on and accent or C.Stroke
+			row.fade.Enabled=not on
+			row.edge.Color=on and accent or C.White
 			row.edge.Thickness=on and 2 or 1
-			row.edge.Transparency=on and 0 or .28
+			if row.arrow then row.arrow.Visible=not editing end
 		end
 		if editing then
 			ensurePicker()
@@ -19264,27 +19493,99 @@ G.onFirstVisit("home", function()
 		draft=nil render()
 	end
 	render()
-	local zoom=make("UIScale",{Parent=root})
-	local function layout()
-		local h=G.WIN_H-(Env.touch and 84 or 82)-22
-		local scale=math.clamp(h/580,1,1.28)
+
+	local laid
+	layout=function()
+		local side=G.Side
+		local w=G.WIN_W-(side.mode and side.compact or side.expanded)-36
+		local h=G.WIN_H-2-body.Position.Y.Offset-4-(touch and 12 or 14)
+		local key=w.."/"..h
+		if key==laid then return end
+		laid=key
+		local scale=math.clamp(math.min(h/600,w/840),1,1.2)
 		zoom.Scale=scale
-		root.Size=U(1/scale,-30/scale,0,h/scale)
-		local compact=h<490
-		local d=compact and 94 or 130
-		local pad=compact and 17 or 24
-		local start=pad+d+22
-		avatarBase.Size=px(d,d)
-		avatarBase.Position=U(0,pad,.5,0)
-		identity.Position=U(0,start,.5,0)
-		identity.Size=U(h>680 and .66 or .61,-start,0,compact and 100 or 124)
-		local bar=compact and 40 or 48
-		banner.Size=U(1,0,1,-bar)
-		stats.Position=U(0,0,1,-bar)
-		stats.Size=U(1,0,0,bar)
+		root.Size=U(1/scale,-36/scale,0,h/scale)
+		w,h=w/scale,h/scale
+		local heroH,headH,card,gap,bar=198,43,84,10,84
+		if touch then heroH,headH,card,gap,bar=138,34,66,8,62 end
+		local extra=h-(heroH+2*headH+2*card+gap+bar)
+		if extra>0 then
+			heroH+=math.floor(extra*.36)
+			card+=math.floor(extra*.17)
+			headH+=math.floor(extra*.08)
+			bar+=math.floor(extra*.12)
+		else heroH=math.max(104,heroH+math.floor(extra)) end
+
+		-- perfil
+		local small=heroH<176
+		local tight=w<900 and not small
+		local face=math.clamp(math.floor(heroH*.667),70,tight and 112 or 132)
+		local edge=small and 20 or 24
+		local art=math.min(heroH-22,tight and 128 or 190)
+		local statW=(small and 102 or tight and not touch and 98 or 112)*2
+		hero.Size=U(1,0,0,heroH)
+		for _,light in ipairs(heroLights) do light.fit(heroH) end
+		avatarBase.Position,avatarBase.Size=U(0,edge,.5,0),px(face,face)
+		mascot.Position=U(1,-25-art/2,.5,0)
+		if mascotImage then mascot.Size=px(art,art) end
+		shade.move(25+art/2,heroH*.56,art*.64,art*.59,heroH)
+		local statX=25+art+(tight and 10 or 16)+statW
+		stats.Position,stats.Size=U(1,-statX,0,0),U(0,statW,1,0)
+		rule.Position,rule.Size=U(1,-statX-(small and 18 or 24),.5,-heroH*.32),px(1,math.floor(heroH*.64))
+		local cellH,step=small and 46 or 56,math.min(small and 60 or 78,heroH*.42)
+		local first=(heroH-step-cellH)/2
+		for i,cell in ipairs(cells) do
+			local col,line=(i-1)%2,math.floor((i-1)/2)
+			cell.frame.Position=px(col*statW/2,first+line*step)
+			cell.frame.Size=px(statW/2,cellH)
+			cell.value.TextSize=small and 24 or 28
+			cell.value.Size=U(1,0,0,small and 28 or 34)
+			cell.note.Position=px(cell.dotted and 13 or 0,small and 28 or 36)
+			cell.dot.Position=px(1,small and 34 or 42)
+		end
+		local left=edge+face+(small and 18 or 24)
+		identity.Position=U(0,left,.5,0)
+		identity.Size=px(math.max(60,w-left-statX-(small and 30 or 34)),small and 96 or 122)
+		name.Size=U(1,0,0,small and 40 or 46)
+		user.Position=px(1,small and 41 or 47)
+		playing.Visible=not small
+		pad.Position=px(12,small and 81 or 102)
+		title.Position=px(32,small and 70 or 99)
+
+		-- atalhos
+		local y=heroH
+		heading.Position,heading.Size=px(0,y),U(1,0,0,headH)
+		y+=headH
+		tiles.Position,tiles.Size=px(0,y),U(1,0,0,2*card+gap)
+		local textX=touch and 52 or 62
+		for i,row in ipairs(rows) do
+			local col,line=(i-1)%4,math.floor((i-1)/4)
+			row.b.Position=U((col+.5)/4,gap*(col-3*(col+.5)/4),0,line*(card+gap)+card/2)
+			row.b.Size=U(1/4,-gap*3/4,0,card)
+			row.light.move(30,card/2-2,130,88,card)
+			row.label.Position,row.label.Size=U(0,textX,.5,-22),U(1,touch and -textX-8 or -textX-26,0,23)
+			row.note.Position,row.note.Size=U(0,textX,.5,2),U(1,-textX-8,0,18)
+			if row.arrow then row.arrow.Position=U(1,-17,.5,-10) end
+		end
+		y+=2*card+gap
+
+		-- preferências
+		subHeading.Position,subHeading.Size=px(0,y),U(1,0,0,headH)
+		editor.Position=px(0,touch and y+8 or y+headH)
+		editor.Size=U(1,0,0,bar+(touch and headH-8 or 0))
+		y+=headH
+		strip.Position,strip.Size=px(0,y),U(1,0,0,bar)
+		stripLight.fit(bar)
+		for i,cell in ipairs(prefs) do
+			cell.frame.Position,cell.frame.Size=U((i-1)/4,0,0,0),U(1/4,0,0,bar)
+			cell.rule.Visible=i>1
+		end
 	end
+	for i,cell in ipairs(cells) do cell.dotted=i<=2 end
 	layout()
-	if Env.touch then track(G.Holder:GetPropertyChangedSignal("Size"):Connect(layout)) end
+	Ext.fitHome=layout
+	track(body:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout))
+
 	local privacy
 	local function syncPrivacy()
 		local hide=Ext.streamer==true
@@ -19297,34 +19598,44 @@ G.onFirstVisit("home", function()
 			avatarFallback.Visible=true
 			name.Text=tr("Jogador","Player")
 			user.Text=tr("Modo streamer","Streamer mode")
-			age.Text=""
 		else
+			local days=LocalPlayer.AccountAge
 			name.Text=LocalPlayer.DisplayName
-			user.Text="@"..LocalPlayer.Name
-			age.Text=tr("Conta com ","Account age · ")..fmtNum(LocalPlayer.AccountAge)..tr(LocalPlayer.AccountAge==1 and " dia" or " dias"," days")
+			user.Text="@"..LocalPlayer.Name.."  •  "..tr("Conta com ","Account age · ")..fmtNum(days)..tr(days==1 and " dia" or " dias"," days")
 			Ext.skinThumbnail(LocalPlayer,avatar,Enum.ThumbnailSize.Size180x180,function()
 				return not Ext.streamer and avatar.Parent~=nil
 			end)
 		end
 	end
 	Ext.syncHomePrivacy=syncPrivacy
+	local unitColor=string.format("rgb(%d,%d,%d)",math.round(muted.R*255),math.round(muted.G*255),math.round(muted.B*255))
+	local function metric(i,value,unit,note,color)
+		local cell=cells[i]
+		write(cell.value,"Text",value..'<font size="'..(touch and 15 or 14)..'" color="'..unitColor..'"> '..unit.."</font>")
+		write(cell.note,"Text",note)
+		if color then write(cell.dot,"BackgroundColor3",color) end
+		write(cell.dot,"Visible",color~=nil)
+	end
 	local function update()
 		syncPrivacy()
-		local function write(t,v) if t.Text~=v then t.Text=v end end
-		write(title,Ext.gameName~="" and Ext.gameName or T("Este jogo"))
-		local mins=math.max(0,math.floor((os.clock()-Ext.sessionStart)/60))
-		write(duration,mins>=60 and string.format("%dh %02d",math.floor(mins/60),mins%60) or mins.." min")
-		local limit=Players.MaxPlayers
-		write(occupancy,#Players:GetPlayers()..(limit>0 and "/"..limit or "")..tr(" jogadores"," players"))
+		Ext.syncHomePrefs()
+		write(title,"Text",Ext.gameName~="" and Ext.gameName or T("Este jogo"))
+		local rate=G.fpsValue and G.fpsValue>0 and math.round(G.fpsValue)
+		if not rate then metric(1,"—","FPS",tr("Medindo","Measuring"),C.Dim)
+		elseif rate>=50 then metric(1,rate,"FPS",tr("Fluido","Smooth"),C.Good)
+		elseif rate>=30 then metric(1,rate,"FPS",tr("Razoável","Fair"),C.Peach)
+		else metric(1,rate,"FPS",tr("Baixo","Low"),C.Warn) end
 		local ms=getPing()
-		write(fps,(G.fpsValue and G.fpsValue>0 and math.round(G.fpsValue) or "—").." FPS")
-		write(ping,(ms and math.round(ms) or "—").." ms")
-		local n=countActive(OPTIONS)
-		local p=countActive(G.PROTECT_LIST)
-		write(current,State.preset and T(State.preset.name) or (n>0 and tr("Personalizado","Custom") or tr("Padrão","Default")))
-		local function total(v) return v..tr(v==1 and " ativa" or " ativas"," active") end
-		write(protected,total(p))
-		write(optim,total(n))
+		ms=ms and math.round(ms)
+		if not ms then metric(2,"—","ms",tr("Medindo","Measuring"),C.Dim)
+		elseif ms<=80 then metric(2,ms,"ms",tr("Conexão ótima","Great connection"),C.Good)
+		elseif ms<=150 then metric(2,ms,"ms",tr("Conexão boa","Good connection"),C.Peach)
+		else metric(2,ms,"ms",tr("Conexão lenta","Slow connection"),C.Warn) end
+		local limit=Players.MaxPlayers
+		metric(3,#Players:GetPlayers(),limit>0 and "/ "..limit or "",tr("Jogadores","Players"))
+		local mins=math.max(0,math.floor((os.clock()-Ext.sessionStart)/60))
+		if mins>=60 then metric(4,math.floor(mins/60).."h"..string.format("%02d",mins%60),"",tr("Nesta sessão","This session"))
+		else metric(4,mins,"min",tr("Nesta sessão","This session")) end
 	end
 	G.TabTick[G.TI.home]=update
 	G.addRefresh("home",update)
@@ -26278,7 +26589,7 @@ function Ext.buildPowers(body,A,nextOrder)
 		local options={}
 		local cell=touch and 59 or 53
 		local function place(w,h,scale)
-			local columns=total>5 and w>=456 and 2 or 1
+			local columns=total>5 and 2 or 1
 			local rows=math.ceil(total/columns)
 			local ww=math.min(math.max(1,w-16),columns==2 and 500 or (touch and 318 or 274))
 			local hh=math.min(math.max(1,h-16),61+rows*cell)
@@ -26287,7 +26598,6 @@ function Ext.buildPowers(body,A,nextOrder)
 			local y=(pos.Y+api.chip.AbsoluteSize.Y)/scale+6
 			local above=pos.Y/scale-6-hh
 			if y+hh>h-8 then y=above>=8 and above or (h-hh)/2 end
-			if touch and w<456 then x=(w-ww)/2;y=h-hh-8 end
 			popup.AnchorPoint=Vector2.zero
 			popup.Position=UDim2.fromOffset(math.clamp(x,8,math.max(8,w-ww-8)),math.clamp(y,8,math.max(8,h-hh-8)))
 			popup.Size=UDim2.fromOffset(ww,hh)
@@ -26343,10 +26653,8 @@ function Ext.panelMetrics(body,padding)
 	w=math.floor(w)-body.ScrollBarThickness-6
 	h=math.floor(h)-4
 	if w<10 or h<10 then return nil end
-	-- No celular deitado o conteúdo é reduzido até caberem as mesmas duas colunas do PC;
-	-- em tela estreita (em pé) fica no tamanho cheio, em uma coluna.
-	local pixels=w*scale
-	local zoom=pixels>=430 and math.clamp(pixels/720,.68,.88) or .88
+	-- No celular o conteúdo é reduzido até caberem as mesmas duas colunas do PC.
+	local zoom=math.clamp(w*scale/720,.68,.88)
 	local factor=Env.touch and math.max(1,math.min(zoom/scale,w/348)) or 1
 	return math.floor(w/factor),math.floor(h/factor),factor,w*scale
 end
@@ -26665,8 +26973,7 @@ function Ext.buildWaypoints(body,A,nextOrder)
 		local n=#points
 		local term=normalize(trimmed(query.Text))
 		reset.Visible=query.Text~=""
-		saveLabel.Text=n>=32 and tr("Limite 32","Full 32") or
-			(save.Size.X.Offset<143 and tr("+  Salvar","+  Save") or tr("+  Salvar posição","+  Save position"))
+		saveLabel.Text=n>=32 and tr("Limite 32","Full 32") or tr("+  Salvar posição","+  Save position")
 		saveLabel.TextTransparency=n>=32 and .32 or 0
 		local shown=0
 		local targetY
@@ -26739,25 +27046,21 @@ function Ext.buildWaypoints(body,A,nextOrder)
 		panel.Size=px(math.floor(w*factor),math.ceil(h*factor))
 		zoom.Scale=factor
 		canvas.Size=px(w,h)
-		local stacked=w<585 and h>=300
 		local compact=h<292
 		local fieldH=touch and (compact and 48 or 54) or 44
 		local padX=touch and 14 or 16
 		local inset=touch and 12 or 10
-		local bannerH=fieldH+inset*2+(stacked and 60 or 0)
+		local bannerH=fieldH+inset*2
 		local saveW=math.min(touch and 180 or 158,math.floor((w-2*padX)*.4))
-		local formX=stacked and padX or math.floor(math.min(w*.41,340))
+		local formX=math.floor(math.min(w*.41,340))
 		local formY=bannerH-inset-fieldH
-		local showHere=stacked or w>=550
 		place(banner,2,2,w-4,bannerH)
 		local badge=touch and 48 or 42
-		local center=stacked and (formY+inset-6)/2 or bannerH/2
-		local infoWidth=(stacked and w-padX-4 or formX-10)-padX-badge-13
+		local center=bannerH/2
+		local infoWidth=formX-10-padX-badge-13
 		place(locator,padX,center-badge/2,badge,badge)
 		place(here,padX+badge+12,center-24,infoWidth,25)
 		place(hereXYZ,padX+badge+12,center+1,infoWidth,22)
-		locator.Visible=showHere;here.Visible=showHere;hereXYZ.Visible=showHere
-		if not showHere then formX=padX end
 		local saveX=w-padX-4-saveW
 		place(titleField,formX,formY,saveX-formX-10,fieldH)
 		place(save,saveX,formY,saveW,fieldH)
@@ -26766,10 +27069,8 @@ function Ext.buildWaypoints(body,A,nextOrder)
 		local stripH=touch and 50 or 44
 		local headingW=touch and 132 or 126
 		local countW=touch and 70 or 66
-		local tiny=w<408
-		heading.Visible=not tiny
 		place(heading,6,stripY,headingW,stripH)
-		local countX=tiny and 3 or headingW+12
+		local countX=headingW+12
 		local badgeH=touch and 32 or 26
 		place(counter,countX,stripY+(stripH-badgeH)/2,countW,badgeH)
 		local searchW=math.min(w-countX-countW-15,touch and 318 or 275)
@@ -26897,19 +27198,17 @@ function Ext.bindPageNav(index, onSelect)
 		if pixels<=0 then return end
 		local total=#bar.items
 		local touch=Env.touch
-		local split=touch and total>=5 and pixels<480 and page.AbsoluteSize.Y/scale>=570
-		local cols=split and 3 or total
-		local cell=pixels/cols
+		local cell=pixels/total
 		local compact=cell<116
-		local stacked=cell<88 and not split
+		local stacked=cell<88
 		local h=G.universalBarH
-		if touch then h=math.clamp(math.ceil(44/scale),h,split and 122 or 88) end
+		if touch then h=math.clamp(math.ceil(44/scale),h,88) end
 		local font=touch and math.clamp(math.ceil(12/scale),16,32) or 14
-		local mode=table.concat({cols,h,font,stacked and 1 or (compact and 2 or 3)},"/")
+		local mode=table.concat({total,h,font,stacked and 1 or (compact and 2 or 3)},"/")
 		if lastLayout==mode then return end
 		lastLayout=mode
-		bar.Reflow(cols,h)
-		local top=G.universalBarY+h*(split and 2 or 1)+8
+		bar.Reflow(total,h)
+		local top=G.universalBarY+h+8
 		if not body.Position or body.Position.Y.Offset~=top then
 			if G.navContentMotion and G.navContentMotion.target==body then Ext.cancelNavContent() end
 			body.Position=UDim2.fromOffset(0,top)
@@ -28321,35 +28620,6 @@ G.onFirstVisit("camera", function()
 		end)
 		return true
 	end
-	local offset={}
-	local offsets={Vector3.new(-1.5,0.4,0),Vector3.zero,Vector3.new(1.5,0.4,0),Vector3.new(0,1,0)}
-	local function restoreOffset()
-		if offset.hum and offset.hum.Parent and offset.hum.CameraOffset==offset.applied then offset.hum.CameraOffset=offset.original end
-		offset.hum=nil; offset.original=nil; offset.applied=nil
-	end
-	local function applyOffset()
-		local char=LocalPlayer.Character
-		local hum=char and char:FindFirstChildOfClass("Humanoid")
-		if offset.hum~=hum then restoreOffset() end
-		if not hum or not nativeCamera(Workspace.CurrentCamera) then return end
-		if not offset.hum then offset.hum=hum; offset.original=hum.CameraOffset
-		elseif hum.CameraOffset~=offset.applied then offset.original=hum.CameraOffset end
-		hum.CameraOffset=offset.original+offsets[tuning.offset]; offset.applied=hum.CameraOffset
-	end
-	local function offsetOn()
-		applyOffset()
-		offset.conn=LocalPlayer.CharacterAdded:Connect(function(char)
-			G.spawn(function()
-				char:WaitForChild("Humanoid",5)
-				if Active.vis_cam_offset and LocalPlayer.Character==char and not Destroyed then applyOffset() end
-			end)
-		end)
-		return true
-	end
-	local function offsetOff()
-		if offset.conn then offset.conn:Disconnect(); offset.conn=nil end
-		restoreOffset()
-	end
 	local view={}
 
 	local function viewCompatible(cam)
@@ -28404,6 +28674,157 @@ G.onFirstVisit("camera", function()
 		local head=hum.Parent:FindFirstChild("Head")
 		return head and head:IsA("BasePart") and head.Position or nil
 	end
+	-- Deslocamento. Com a camera do Roblox vai pelo CameraOffset do humanoide. Quando a camera e do jogo,
+	-- ou ele ignora o CameraOffset, entra no quadro pronto e sai antes de o jogo calcular o proximo,
+	-- para nunca se acumular.
+	local offset={}
+	local offsets={Vector3.new(-1.5,0.4,0),Vector3.zero,Vector3.new(1.5,0.4,0),Vector3.new(0,1,0)}
+	local lift={conns={}}
+	local LIFT_UNDO,LIFT_CHECK,LIFT_PUT="SillyHubOffsetUndo","SillyHubOffsetCheck","SillyHubOffsetPut"
+	local function ownHumanoid()
+		local char=LocalPlayer.Character
+		return char and char:FindFirstChildOfClass("Humanoid"),char
+	end
+	local function restoreOffset()
+		if offset.hum and offset.hum.Parent and offset.hum.CameraOffset==offset.applied then offset.hum.CameraOffset=offset.original end
+		offset.hum=nil; offset.original=nil; offset.applied=nil
+	end
+	local function offsetByHumanoid() return nativeCamera(Workspace.CurrentCamera) and not offset.own and not lift.force end
+	local function applyOffset()
+		local hum=ownHumanoid()
+		if offset.hum~=hum or not offsetByHumanoid() then restoreOffset() end
+		if not hum or not offsetByHumanoid() then return end
+		if not offset.hum then offset.hum=hum; offset.original=hum.CameraOffset
+		elseif hum.CameraOffset~=offset.applied then offset.original=hum.CameraOffset end
+		hum.CameraOffset=offset.original+offsets[tuning.offset]; offset.applied=hum.CameraOffset
+	end
+	-- Ponto deslocado, sem atravessar parede.
+	local function offsetPoint(from,rotation,body,cam)
+		local move=rotation:VectorToWorldSpace(offsets[tuning.offset])
+		local reach=move.Magnitude
+		if reach<0.01 then return from end
+		if not Active.vis_nocollide then
+			if not lift.params then
+				lift.params=RaycastParams.new()
+				lift.params.FilterType=Enum.RaycastFilterType.Exclude
+				lift.params.RespectCanCollide=true
+			end
+			if lift.body~=body or lift.seen~=cam then
+				lift.body=body; lift.seen=cam
+				lift.params.FilterDescendantsInstances={body,cam}
+			end
+			local hit=Workspace:Raycast(from,move.Unit*(reach+0.4),lift.params)
+			if hit and hit.Instance.Transparency<0.5 then move=move.Unit*math.clamp((hit.Position-from).Magnitude-0.4,0,reach) end
+		end
+		return from+move
+	end
+	local function liftWrite(cam,pose)
+		lift.writing=true; cam.CFrame=pose; lift.writing=false
+	end
+	local function liftUndo()
+		local cam=lift.cam
+		if lift.output and Workspace.CurrentCamera==cam and cam.CFrame==lift.output then liftWrite(cam,lift.raw) end
+		lift.output=nil
+	end
+	local function liftPut(cam)
+		local raw=cam.CFrame
+		local _,char=ownHumanoid()
+		lift.raw=raw
+		liftWrite(cam,CFrame.new(offsetPoint(raw.Position,raw,char,cam))*raw.Rotation)
+		lift.output=cam.CFrame
+	end
+	local function liftGuard()
+		local cam=lift.cam
+		if lift.writing or not (lift.open or lift.output) or cam.CFrame==lift.output then return end
+		if lift.open then
+			-- O jogo escreve depois do hub: passa a deslocar em cima da escrita dele.
+			lift.after=true; lift.wrote=true
+			if lift.budget>0 then lift.budget-=1; liftPut(cam) end
+		else lift.sim=true; lift.output=nil end
+	end
+	local function liftFrameStart(dt)
+		lift.open=false
+		liftUndo()
+		local cam=Workspace.CurrentCamera
+		if lift.sample and lift.sampleCam==cam and offsetByHumanoid() then
+			-- Outro script move a camera depois da do Roblox.
+			local moved=(cam.CFrame.Position-lift.sample).Magnitude>0.3
+			lift.moved=moved and (lift.moved or 0)+dt or 0
+			if lift.moved>0.5 then lift.force=true end
+		end
+		lift.sample=nil
+	end
+	local function liftCheck(dt)
+		if Destroyed or free.session then return end
+		local cam=Workspace.CurrentCamera
+		if cam and lift.cam~=cam then
+			if lift.guard then lift.guard:Disconnect() end
+			lift.cam=cam; lift.output=nil
+			lift.guard=cam:GetPropertyChangedSignal("CFrame"):Connect(liftGuard)
+		end
+		local hum=ownHumanoid()
+		if not offsetByHumanoid() then
+			if offset.hum then restoreOffset() end
+			return
+		end
+		if offset.hum~=hum then applyOffset()
+		elseif hum.CameraOffset~=offset.applied then
+			local now=os.clock()
+			lift.strikes=(now-(lift.strikeAt or 0)<3 and lift.strikes or 0)+1; lift.strikeAt=now
+			if lift.strikes>=6 then lift.force=true; restoreOffset() else applyOffset() end
+		end
+		lift.sample=cam.CFrame.Position; lift.sampleCam=cam
+		-- A camera do Roblox aponta para o foco ja deslocado (o ombro do Shift Lock fica a 1,75).
+		local focus=tuning.offset~=2 and hum.Health>0 and not Active.vis_cam_smooth and viewFocus(hum)
+		local wrong=false
+		if focus then
+			local gap=focus-cam.CFrame.Position
+			local side=(gap-cam.CFrame.LookVector*gap:Dot(cam.CFrame.LookVector)).Magnitude
+			wrong=side>0.35 and math.abs(side-1.75)>0.1
+		end
+		lift.wrong=wrong and (lift.wrong or 0)+dt or 0
+		if lift.wrong>0.5 then lift.force=true; restoreOffset() end
+	end
+	local function liftFrameEnd()
+		local cam=Workspace.CurrentCamera
+		local hum,char=ownHumanoid()
+		if Destroyed or free.session or offset.own or tuning.offset==2 or not cam or lift.cam~=cam
+			or not char or hum and hum.Health<=0 or offsetByHumanoid() then return end
+		if lift.after and not lift.wrote then lift.after=false end
+		lift.wrote=false; lift.budget=6; lift.open=true
+		if not lift.after then liftPut(cam) return end
+		-- O Roblox nao avisa quando o jogo regrava o mesmo valor; um desvio minimo garante o aviso.
+		local raw=cam.CFrame
+		lift.raw=raw
+		liftWrite(cam,raw+Vector3.new(0,math.max(0.002,raw.Position.Magnitude*4e-7),0))
+		lift.output=cam.CFrame
+	end
+	local function offsetOff()
+		for _,name in ipairs({LIFT_UNDO,LIFT_CHECK,LIFT_PUT}) do RunService:UnbindFromRenderStep(name) end
+		for _,c in ipairs(lift.conns) do c:Disconnect() end
+		if lift.guard then lift.guard:Disconnect() end
+		liftUndo()
+		lift={conns={}}
+		restoreOffset()
+	end
+	local function offsetOn()
+		offsetOff()
+		applyOffset()
+		table.insert(lift.conns,LocalPlayer.CharacterAdded:Connect(function(char)
+			G.spawn(function()
+				char:WaitForChild("Humanoid",5)
+				if Active.vis_cam_offset and LocalPlayer.Character==char and not Destroyed then applyOffset() end
+			end)
+		end))
+		table.insert(lift.conns,RunService.Stepped:Connect(function()
+			lift.open=false
+			if lift.sim then liftUndo() end
+		end))
+		RunService:BindToRenderStep(LIFT_UNDO,Enum.RenderPriority.First.Value-1,liftFrameStart)
+		RunService:BindToRenderStep(LIFT_CHECK,Enum.RenderPriority.Camera.Value+3,liftCheck)
+		RunService:BindToRenderStep(LIFT_PUT,Enum.RenderPriority.Last.Value+150,liftFrameEnd)
+		return true
+	end
 	-- Quem a camera segue: o humanoide que ela ja segue (inclui espectador), depois o seu personagem.
 	local function viewTarget(cam)
 		local subject=cam.CameraSubject
@@ -28452,7 +28873,7 @@ G.onFirstVisit("camera", function()
 	local function rigPause()
 		-- Camera parada do jogo (morte, cena, desligar): volta para onde ele a deixou.
 		local cam,pose,back=rig.cam,rig.pose,rig.game
-		rig.pose=nil
+		rig.pose=nil; offset.own=false
 		if pose and back and Workspace.CurrentCamera==cam and not free.session and cam.CFrame==pose and not viewCompatible(cam) then
 			cam.CFrame=back; cam.Focus=rig.focus
 		end
@@ -28563,6 +28984,7 @@ G.onFirstVisit("camera", function()
 		if cam and not free.session then body,focus=viewTarget(cam) end
 		if not focus or focus~=focus then rigPause() return end
 		rigCamera(cam)
+		offset.own=true
 		if rig.byType and viewCompatible(cam) then
 			-- O jogo devolveu a camera (fim de cena, volta ao lobby): a normal do Roblox reassume.
 			rig.calm+=dt
@@ -28584,10 +29006,11 @@ G.onFirstVisit("camera", function()
 		if stick and math.max(math.abs(stick.X),math.abs(stick.Y))>0.15 then rigLook(stick.X*dt,-stick.Y*dt,LOOK_STICK) end
 		local rotation=CFrame.fromOrientation(rig.pitch,rig.yaw,0)
 		local at=focus
+		if Active.vis_cam_offset then at=offsetPoint(focus,rotation,body,cam) end
 		if not first then
-			local reach=rigReach(body,focus,-rotation.LookVector,rig.zoom)
+			local reach=rigReach(body,at,-rotation.LookVector,rig.zoom)
 			rig.near=reach<rig.near and reach or rig.near+(reach-rig.near)*(1-math.exp(-10*math.min(dt,0.1)))
-			at=focus-rotation.LookVector*rig.near
+			at=at-rotation.LookVector*rig.near
 		end
 		rig.at=focus
 		rigWrite(cam,CFrame.new(at)*rotation)
@@ -29396,14 +29819,6 @@ G.onFirstVisit("camera", function()
 		local rowH=touch and 134 or 130
 		local flatH=100
 		local function place(id,x,y,w,h) cards[id].Position=px(x,y) cards[id].Size=px(w,h) end
-		if width<600 then
-			local y=1
-			for _,row in ipairs({{"vis_fov",fovH},{"vis_cam_offset",210},{"vis_zoom",rowH},{"vis_cam_smooth",rowH},{"vis_cam_view",rowH},{"vis_nocollide",flatH},{"vis_cam_shake",flatH},{"vis_freecam",rowH}}) do
-				place(row[1],1,y,width-2,row[2])
-				y+=row[2]+gap
-			end
-			return y
-		end
 		-- campo de visao e zoom empilhados, com o direcional ao lado na mesma altura
 		local side=math.floor(width*.38)
 		local left=width-side-gap-2
@@ -33040,6 +33455,7 @@ local function applyPrefsToUI()
 		st.Set(Ext.hl[k], true)
 	end
 	refreshKeyCap()
+	if Ext.syncHomePrefs then Ext.syncHomePrefs() end
 	applyHudPrefs()
 	Ext.applyFab()
 end
@@ -39321,7 +39737,7 @@ G.onFirstVisit("murder", function()
 		for i,item in ipairs(nav.items) do
 			dots[i]=make("Frame",{Name="On",AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-8,0,8),Size=UDim2.fromOffset(6,6),BackgroundColor3=A,BorderSizePixel=0,Visible=false,ZIndex=4,Parent=item.button},{corner("full")})
 		end
-		local chip=make("Frame",{Name="MM2OnCount",AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-20,0,G.SUBBAR_TOP),Size=UDim2.fromOffset(G.murderChipW,G.murderBarH),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=page},{corner(15),stroke(C.Stroke,1.1,0.24),
+		local chip=make("Frame",{Name="MM2OnCount",AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-20,0,G.SUBBAR_TOP),Size=UDim2.fromOffset(G.murderChipW,G.murderBarH),BackgroundColor3=C.Surface2,BorderSizePixel=0,Parent=page},{corner(15),stroke(C.White,1,0.88),
 			make("UIGradient",{Rotation=90,Color=ColorSequence.new(C.Surface2:Lerp(C.Peach,0.07),C.Surface:Lerp(C.Bg,0.24)),Transparency=NumberSequence.new(0.035,0.16)})})
 		local bolt=make("Frame",{BackgroundTransparency=1,Position=UDim2.new(0,11,0.5,-9),Size=UDim2.fromOffset(18,18),Parent=chip})
 		local tintBolt=Ext.mx.icon(bolt,"zap",18,C.Dim)
@@ -44114,6 +44530,7 @@ requestThemeReload = function(themeId)
 	G.ThemeSwitching = true
 	local previousTheme = Prefs.theme
 	local wasOpen = G.isOpen
+	local returnTab = G.CurrentTab == G.TI.home and "home" or "themes"
 	local layer, envelope
 	local childSession = {}
 	local ok, err = xpcall(function()
@@ -44136,7 +44553,7 @@ requestThemeReload = function(themeId)
 		if G.stopBenchmark then G.stopBenchmark(true) end
 		Prefs.theme = themeId
 		Prefs.lastVersion = VERSION
-		envelope = { data = writeSave(true,true), ui = {currentTab = "themes", wasOpen = wasOpen}, transition = transition }
+		envelope = { data = writeSave(true,true), ui = {currentTab = returnTab, wasOpen = wasOpen}, transition = transition }
 		if Destroyed then layer:Destroy(); return end
 		if Ext.takeSkinState then envelope.skinOriginal=Ext.takeSkinState() end
 		session.layer = nil
