@@ -26742,6 +26742,31 @@ do
 	end
 end
 
+-- Move todas as peças numa chamada só. Se o motor recusar a lista, vai peça por peça neste quadro e devolve false:
+-- uma peça ruim não pode derrubar a skin inteira. Recusando sempre, para de tentar.
+do
+	local refused,told=0,false
+	function Ext.moveParts(world,parts,frames)
+		if refused<5 then
+			local ok,why=pcall(function() world:BulkMoveTo(parts,frames,Enum.BulkMoveMode.FireCFrameChanged) end)
+			if ok then refused=0; return true end
+			refused+=1
+			if not told then
+				told=true
+				local odd={}
+				for at,part in ipairs(parts) do
+					if typeof(part)~="Instance" then odd[#odd+1]=at.."="..typeof(part)
+					elseif not part:IsDescendantOf(world) then odd[#odd+1]=part.Name.." fora do mundo"
+					elseif typeof(frames[at])~="CFrame" then odd[#odd+1]=part.Name.." sem posição" end
+				end
+				warn("[Silly Hub / Skin] BulkMoveTo recusado: "..tostring(why).." | "..#parts.." peças, "..#frames.." posições | "..(#odd>0 and table.concat(odd,", ") or "lista normal"))
+			end
+		end
+		for at,part in ipairs(parts) do part.CFrame=frames[at] end
+		return false
+	end
+end
+
 -- ---------- boneco da prévia ----------
 -- Um corpo só do script, dentro do ViewportFrame. As peças formam uma árvore a partir da raiz: cada
 -- parte do corpo gira na própria junta e o resto (cabelo, acessório) fica preso na parte dele, então
@@ -26832,7 +26857,7 @@ function Ext.previewPuppet(rig)
 			node.cf=node.body and up*node.c0*node.turn*node.c1 or up*node.rest
 			frames[i-1]=node.cf
 		end
-		if world then world:BulkMoveTo(moved,frames,Enum.BulkMoveMode.FireCFrameChanged)
+		if world then Ext.moveParts(world,moved,frames)
 		else for i,part in ipairs(moved) do part.CFrame=frames[i] end end
 	end
 	-- Posado: quem manda é o script. Animado: juntas ligadas, quem manda é o Animator do próprio boneco.
@@ -26851,9 +26876,18 @@ function Ext.previewPuppet(rig)
 			if joint:IsA("Motor6D") or joint:IsA("AnimationConstraint") then joint.Transform=CFrame.identity end
 		end
 	end
-	-- ease: 0 a 1, quanto anda até a pose neste quadro. source nil volta para a pose parada.
-	function puppet.pose(world,live,ease)
+	-- ease: 0 a 1, quanto anda até a pose neste quadro. live nil volta para a pose parada.
+	-- Com dt, segue o personagem de verdade: igual a ele quando a pose muda em todo quadro; quando o Roblox anima
+	-- a pessoa aos saltos (longe ou fora da tela), o caminho entre dois saltos é dividido pelos quadros do meio.
+	local warm,since,period=0,0,1/60
+	local function moved(a,b)
+		return (a.Position-b.Position).Magnitude>0.002 or (a.LookVector-b.LookVector).Magnitude>0.002 or (a.UpVector-b.UpVector).Magnitude>0.002
+	end
+	function puppet.pose(world,live,ease,dt)
 		local lost=false
+		local exact=live~=nil and dt~=nil
+		warm=exact and warm+dt or 0
+		exact=exact and warm>0.15 -- ao ligar, chega na pose da pessoa sem pulo
 		for i=2,#nodes do
 			local node=nodes[i]
 			if node.body then
@@ -26868,8 +26902,21 @@ function Ext.previewPuppet(rig)
 						elseif away>link.reach then goal=node.loose and node.turn or goal.Rotation end
 					else lost=true end
 				end
-				node.turn=ease>=1 and goal or node.turn:Lerp(goal,ease)
+				if exact then node.next=goal
+				else node.goal,node.from=goal,node.turn; node.turn=ease>=1 and goal or node.turn:Lerp(goal,ease) end
 			end
+		end
+		if exact then
+			since+=dt
+			local fresh,share=false,1
+			for i=2,#nodes do local node=nodes[i]; if node.body and moved(node.next,node.goal) then fresh=true; break end end
+			if fresh then
+				if since<0.2 then period+=(since-period)*0.5 end
+				if since>dt*1.5 then share=dt/period end
+				since=0
+				for i=2,#nodes do local node=nodes[i]; if node.body then node.from,node.goal=node.turn,node.next end end
+			else share=(since+dt)/period end
+			for i=2,#nodes do local node=nodes[i]; if node.body then node.turn=share>=1 and node.goal or node.from:Lerp(node.goal,share) end end
 		end
 		place(world)
 		return lost
@@ -26968,7 +27015,6 @@ end
 -- set{player, kind="skin"|"clone"|"motion", revision, headless, korblox, selection, clip, feet} mostra; set(nil) pausa.
 function Ext.avatarStage()
 	local FOV,PITCH,FRONT=28,math.rad(4),math.rad(18)
-	local INTERVAL=Env.touch and 1/30 or 1/60
 	local REBUILD=1.5 -- jogo que muda o corpo sem parar não pode refazer o boneco a cada golpe
 	local frame=make("Frame",{Name="AvatarStage",BackgroundTransparency=1,BorderSizePixel=0})
 	local kit,side=Ext.sheet,Env.touch and 44 or 42
@@ -26988,7 +27034,7 @@ function Ext.avatarStage()
 	local dirtyAt,settleAt,nextBuild
 	local tries=0
 	local version,worker=0,false
-	local beat,elapsed
+	local beat
 	local view
 	local angle,zoom,wantAngle,wantZoom=FRONT,1,FRONT,1
 
@@ -27106,6 +27152,7 @@ function Ext.avatarStage()
 		G.spawn(function()
 			local ok,why=pcall(function()
 				local animator=body.hum:FindFirstChildOfClass("Animator") or make("Animator",{Parent=body.hum})
+				pcall(function() animator.PreferLodEnabled=false end)
 				mine.track=animator:LoadAnimation(mine.asset)
 				mine.track.Looped=true
 				mine.track.Priority=Enum.AnimationPriority.Movement
@@ -27348,7 +27395,7 @@ function Ext.avatarStage()
 				if puppet.animated then puppet.drive(false); dropClip() end
 			else lostSince=lostSince or now end
 			if not puppet.animated then
-				if puppet.pose(world,pose,1-math.exp(-dt*(pose and 26 or 9))) then live,whole,nextFollow,followWait=nil,false,0,0.5 end
+				if puppet.pose(world,pose,1-math.exp(-dt*(pose and 26 or 9)),dt) then live,whole,nextFollow,followWait=nil,false,0,0.5 end
 				-- sem personagem para seguir: fica parado respirando até ele voltar
 				if not pose and now-lostSince>0.5 then play(puppet.hum.RigType==Enum.HumanoidRigType.R6 and 180435571 or 507766666) end
 			end
@@ -27359,12 +27406,14 @@ function Ext.avatarStage()
 	end
 	local function start()
 		if beat then return end
-		elapsed=0
+		local average,waited,count=1/60,0,0
 		beat=RunService.PreRender:Connect(function(dt)
-			elapsed+=dt
-			if elapsed<INTERVAL-0.002 then return end
-			local passed=math.min(elapsed,0.1)
-			elapsed=0
+			-- em todo quadro do jogo; em tela de 120 Hz ou mais, um a cada dois ou mais, sempre no mesmo ritmo e perto de 60
+			average+=(dt-average)*0.05
+			waited+=dt; count+=1
+			if count<math.floor(1/(average*58)) then return end
+			local passed=math.min(waited,0.1)
+			waited,count=0,0
 			step(passed)
 		end)
 	end
@@ -33284,7 +33333,8 @@ G.onFirstVisit("outfit", function()
 				checkAt=now+0.1
 				exposed=true
 				for i,part in ipairs(parts) do
-					if i<=#poses+1 and part.Parent~=rig or not safeVisual(part) then return false,part.Name end
+					if i>#poses+1 and not part:IsDescendantOf(rig) then dirty=true -- acessório que saiu: a lista é refeita no próximo quadro
+					elseif i<=#poses+1 and part.Parent~=rig or not safeVisual(part) then return false,part.Name end
 				end
 				for _,p in ipairs(poses) do if p.follow and p.follow.Parent~=char then return false,p.part.Name end end
 			end
@@ -33295,7 +33345,8 @@ G.onFirstVisit("outfit", function()
 				frames[n]=p.follow and p.follow.CFrame or frames[p.from]*p.left*(p.src and p.src.Transform or CFrame.identity)*p.right
 			end
 			for _,p in ipairs(fittings) do n+=1; frames[n]=frames[p.from]*p.delta end
-			if rig.Parent then Workspace:BulkMoveTo(parts,frames,Enum.BulkMoveMode.FireCFrameChanged)
+			if rig.Parent then
+				if not Ext.moveParts(Workspace,parts,frames) then checkAt=0 end
 			else for i,part in ipairs(parts) do part.CFrame=frames[i] end end
 			local alpha=head and head.LocalTransparencyModifier or 0
 			if alpha>0 and torso then alpha=math.min(alpha,torso.LocalTransparencyModifier) end
