@@ -462,10 +462,6 @@ local function englishDictionary()
 	["Movimentos coreografados de dança."] = "Choreographed dance moves.",
 	["Não foi possível restaurar todas as animações."] = "Could not restore every animation.",
 	["Visualize e aplique pacotes de animação do Roblox."] = "Preview and apply Roblox animation packs.",
-	["Animações em uso"] = "Current animations",
-	["Catálogo de animações"] = "Animation catalog",
-	["Pesquisar animações..."] = "Search animations...",
-	["Nenhuma animação encontrada"] = "No animations found",
 	["Prévia local"] = "Local preview",
 	["Pacotes de animação precisam de R15"] = "Animation packs require R15",
 	["Pacote sem clipes disponíveis."] = "Pack has no available clips.",
@@ -8967,6 +8963,7 @@ Ext.run(function()
 		char=Ext.skinBody(char)
 		local targets = headlessTargets(char)
 		if not targets then return false, "cabeça não encontrada" end
+		SK.headOf = char:FindFirstChild("Head")
 		for _, t in ipairs(targets) do
 			skRemember("headless", t, "Transparency")
 			skWrite(t, "Transparency", 1)
@@ -9099,20 +9096,205 @@ Ext.run(function()
 		{id="sk_fiery",asset=215718515,name="Fiery Horns",desc="Chifres com fogo laranja."},
 		{id="sk_frozen",asset=74891470,name="Frozen Horns",desc="Chifres com fogo azul."},
 		{id="sk_poisoned",asset=1744060292,name="Poisoned Horns",desc="Chifres com fogo verde."},
-		{id="sk_stormbreak",asset=76479271580913,name="Stormbreak Horns",desc="Chifres da tempestade."},
+		{id="sk_stormbreak",asset=76479271580913,fromAvatar=true,name="Stormbreak Horns",desc="Chifres da tempestade."},
 		{id="sk_hpbar",asset=10159610478,name="8-Bit HP Bar",desc="Barra de vida pixelada."},
 		{id="sk_extralife",asset=10159606132,name="8-Bit Extra Life",desc="Vida extra pixelada."},
 		{id="sk_tabby",asset=10159617728,property="ShouldersAccessory",name="8-Bit Tabby Cat",desc="Gato pixelado no ombro."},
 		{id="sk_coin",asset=10159622004,name="8-Bit Roblox Coin",desc="Moeda pixelada."},
 		{id="sk_crown",asset=10159600649,name="8-Bit Royal Crown",desc="Coroa pixelada."},
 	}
+	-- Nome de uma parte do corpo -> onde procurar, em R15 e em R6.
+	local TWINS={Head={"Head"},UpperTorso={"UpperTorso","Torso","LowerTorso"},LowerTorso={"LowerTorso","Torso","UpperTorso"},Torso={"Torso","UpperTorso","LowerTorso"}}
+	for _,side in ipairs({"Left","Right"}) do
+		for limb,pieces in pairs({Arm={"UpperArm","LowerArm","Hand"},Leg={"UpperLeg","LowerLeg","Foot"}}) do
+			TWINS[side.." "..limb]={side.." "..limb,side..pieces[1]}
+			for _,piece in ipairs(pieces) do TWINS[side..piece]={side..piece,side.." "..limb} end
+		end
+	end
+	function Ext.isBodyPart(part) return part:IsA("BasePart") and TWINS[part.Name]~=nil end
+	function Ext.bodyRoot(model)
+		local root=model:FindFirstChild("HumanoidRootPart")
+		if root and root:IsA("BasePart") then return root end
+		return model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
+	end
+	function Ext.bodyPart(model,name)
+		local names=TWINS[name] or {name}
+		for _,n in ipairs(names) do
+			local part=model:FindFirstChild(n)
+			if part and part:IsA("BasePart") then return part end
+		end
+		-- jogos que guardam o corpo dentro de outro modelo
+		for _,part in ipairs(model:GetDescendants()) do
+			if part:IsA("BasePart") and table.find(names,part.Name) and not part:FindFirstAncestorWhichIsA("Accoutrement") and not part:FindFirstAncestorWhichIsA("Tool") then return part end
+		end
+		return nil
+	end
+	local function socket(handle,model)
+		for _,a in ipairs(handle:GetChildren()) do
+			if a:IsA("Attachment") then
+				for _,body in ipairs(model:GetChildren()) do
+					if body:IsA("BasePart") and body.Name~="HumanoidRootPart" and not body:GetAttribute("SillyCosmeticHead") and not body.Name:match("^Korblox_") then
+						local b=body:FindFirstChild(a.Name)
+						if b and b:IsA("Attachment") then return body,b.CFrame,a.CFrame end
+					end
+				end
+			end
+		end
+	end
+	-- Anota no próprio acessório onde ele fica no avatar de origem.
+	function Ext.rememberSeat(accessory,model)
+		local handle=accessory:FindFirstChild("Handle")
+		if not handle or not handle:IsA("BasePart") then return end
+		local body,c0,c1=socket(handle,model)
+		if not body then return end
+		handle:SetAttribute("SillySeat",body.Name); handle:SetAttribute("SillySeatSize",body.Size)
+		handle:SetAttribute("SillySeatC0",c0); handle:SetAttribute("SillySeatC1",c1)
+	end
+	-- Lugar do acessório neste corpo: ponto de fixação do Roblox; sem ele, a posição anotada; sem a parte, a raiz.
+	function Ext.accessorySeat(handle,model)
+		local body,c0,c1=socket(handle,model)
+		if body then return body,c0,c1 end
+		local name=handle:GetAttribute("SillySeat")
+		local size,at=handle:GetAttribute("SillySeatSize"),handle:GetAttribute("SillySeatC0")
+		if not name or not size or not at then return nil end
+		c1=handle:GetAttribute("SillySeatC1") or CFrame.identity
+		local function scaled(part)
+			local function k(a,b) return math.clamp(a/math.max(b,0.05),0.25,4) end
+			local p=at.Position
+			return CFrame.new(p.X*k(part.Size.X,size.X),p.Y*k(part.Size.Y,size.Y),p.Z*k(part.Size.Z,size.Z))*at.Rotation
+		end
+		body=Ext.bodyPart(model,name)
+		if body then return body,scaled(body),c1 end
+		local root=Ext.bodyRoot(model)
+		if not root then return nil end
+		if name=="Head" then return root,CFrame.new(0,root.Size.Y*0.75,0)*at,c1 end
+		return root,scaled(root),c1
+	end
+	function Ext.wearAccessory(accessory,model,anchored)
+		local handle=accessory:FindFirstChild("Handle")
+		if not handle or not handle:IsA("BasePart") then return false end
+		local body,c0,c1=Ext.accessorySeat(handle,model)
+		if not body then return false end
+		local old=handle.CFrame
+		local target=body.CFrame*c0*c1:Inverse()
+		for _, d in ipairs(accessory:GetDescendants()) do
+			if d:IsA("BasePart") then
+				local offset=old:ToObjectSpace(d.CFrame)
+				d.CFrame=target*offset; d.Anchored=anchored; d.CanCollide=false; d.CanTouch=false; d.CanQuery=false; d.Massless=true; d.LocalTransparencyModifier=0
+				if d~=handle then
+					local weld=Instance.new("Weld"); weld.Part0=handle; weld.Part1=d; weld.C0=offset; weld.Enabled=not anchored; weld.Parent=d
+				end
+			end
+		end
+		local weld=Instance.new("Weld"); weld.Name="AccessoryWeld"; weld.Part0=body; weld.Part1=handle; weld.C0=c0; weld.C1=c1; weld.Enabled=not anchored; weld.Parent=handle
+		accessory.Parent=model
+		return true
+	end
+
+	-- Peças e efeitos lidos dos próprios itens no Roblox (dezembro de 2026). Montar por aqui não depende do jogo nem da API de avatar.
+	function Ext.catalogModel(item,effectsOnly)
+		local function sizes(...)
+			local raw,points={...},{}
+			for i=1,#raw,2 do points[#points+1]=NumberSequenceKeypoint.new(raw[i],raw[i+1]) end
+			return NumberSequence.new(points)
+		end
+		local function colors(...)
+			local raw,points={...},{}
+			for i=1,#raw,4 do points[#points+1]=ColorSequenceKeypoint.new(raw[i],Color3.new(raw[i+1],raw[i+2],raw[i+3])) end
+			return ColorSequence.new(points)
+		end
+		local range,spread=NumberRange.new,Vector2.new
+		local function flames(r,g,b,r2,g2,b2) return {class="Fire",Size=3,Heat=8,Color=Color3.new(r,g,b),SecondaryColor=Color3.new(r2,g2,b2)} end
+		local function pixel(props)
+			props.class="ParticleEmitter"; props.LockedToPart=true
+			props.ShapeStyle=Enum.ParticleEmitterShapeStyle.Surface
+			return props
+		end
+		local HORNS="rbxassetid://215680403"
+		local data=({
+			sk_fiery={mesh=HORNS,texture="rbxassetid://215676264",scale=1,size=Vector3.new(1.23,0.76,1.41),at=Vector3.new(0,-0.7,0),
+				fx={flames(0.9254902,0.54509807,0.27450982,0.54509807,0.3137255,0.21568628)}},
+			sk_frozen={mesh=HORNS,texture="rbxassetid://658646189",scale=1,size=Vector3.new(1.23,0.76,1.41),at=Vector3.new(0,-0.7,0),
+				fx={flames(0.20392157,0.80784315,0.9254902,0.007843138,0.2509804,0.54509807)}},
+			sk_poisoned={mesh=HORNS,texture="rbxassetid://1744057070",scale=1,size=Vector3.new(1.23,0.76,1.41),at=Vector3.new(0,-0.7,0),
+				fx={flames(0.35686275,0.87058824,0.26666668,0,0.33333334,0)}},
+			sk_stormbreak={mesh="rbxassetid://134354530974462",texture="rbxassetid://86907564297975",scale=0.4097,size=Vector3.new(3.48167,2.443528,0.636963),at=Vector3.new(0,-0.6837635,0),
+				glow=Vector3.new(0.041784,0.316742,-0.004242),fx={
+					{class="ParticleEmitter",Name="plasma",Brightness=1.5,Rate=10,Lifetime=range(2,3),LightEmission=1,LockedToPart=true,RotSpeed=range(20,30),Rotation=range(0,360),
+						Speed=range(0.2),SpreadAngle=spread(360,360),Texture="rbxassetid://18521281223",Size=sizes(0,0.27322412,1,0.8743173),
+						Color=colors(0,0.84705883,0.96862745,1,0.373057,0.6117647,0,0.9647059,1,0,0.34901962,1),
+						Transparency=sizes(0,1,0.07268841,0,0.18225549,0.39890712,0.47781938,0.77049184,1,1)},
+					{class="ParticleEmitter",Name="electric_arcs",Rate=2,Lifetime=range(0.5),LightEmission=1,LockedToPart=true,Rotation=range(0,365),Speed=range(0),
+						FlipbookLayout=Enum.ParticleFlipbookLayout.Grid2x2,FlipbookMode=Enum.ParticleFlipbookMode.Random,FlipbookFramerate=range(15),FlipbookStartRandom=true,ZOffset=1,
+						Texture="rbxassetid://83849516819734",Size=sizes(0,0.8,1,0.8),Color=colors(0,0.975906,0.9976806,1,1,0.975906,0.9976806,1),
+						Transparency=sizes(0,1,0.24361949,0,0.33990717,1,0.37819025,0,0.60208815,0,0.63573086,1,0.6867749,0,0.81322503,0,1,1)}}},
+			sk_hpbar={mesh="rbxassetid://10138542374",texture="rbxassetid://10138542409",scale=2.3,offset=Vector3.new(0,-0.3,0),at=Vector3.new(-0.017795,-1.447275,-0.005994),
+				glow=Vector3.new(0,-0.28065,0),fx={pixel({Name="8bit_heart",Rate=4,Lifetime=range(2),LightEmission=0.5,Drag=0.3,Shape=Enum.ParticleEmitterShape.Disc,ShapePartial=0,
+					Speed=range(1.5),SpreadAngle=spread(360,360),Texture="rbxassetid://10126328062",Size=sizes(0,0.4,1,0.4),
+					Transparency=sizes(0,1,0.31182796,1,0.35215053,0.28402364,0.7311828,0.29585797,1,1)})}},
+			sk_extralife={mesh="rbxassetid://10146991265",texture="rbxassetid://10146991288",scale=1.75,at=Vector3.new(-0.022532,-1.052136,-0.089878),
+				glow=Vector3.zero,fx={pixel({Name="8bit_sparkles",Brightness=2,Rate=3,Lifetime=range(2),LightEmission=2,Drag=10,ShapePartial=0,TimeScale=0.99,
+					Speed=range(8,10),SpreadAngle=spread(180,180),Texture="rbxassetid://10127639931",Size=sizes(0,0.5,1,0.5),
+					Color=colors(0,1,1,1,0.4342762,1,1,1,0.72212976,1,1,0,1,1,0.96862745,0),
+					Transparency=sizes(0,1,0.45245397,1,0.57822084,0.24590164,0.76993865,0.24590164,1,1)})}},
+			sk_tabby={mesh="rbxassetid://10138267681",texture="rbxassetid://10138267708",scale=1.5,offset=Vector3.new(-0.1,0.2,0),at=Vector3.new(-0.03338,-0.415177,0.371409),
+				socket="LeftCollarAttachment",glow=Vector3.zero,fx={pixel({Name="8bit_cat",Rate=2,Lifetime=range(3),Drag=0.3,Shape=Enum.ParticleEmitterShape.Disc,ShapePartial=0,LightEmission=0,
+					Speed=range(1.5),SpreadAngle=spread(360,360),Texture="rbxassetid://10126284831",Size=sizes(0,0.48,1,0.48),
+					Transparency=sizes(0,1,0.19951536,1,0.30210018,0.26775956,0.7124394,0.25136614,1,1)})}},
+			sk_coin={mesh="rbxassetid://10137325131",texture="rbxassetid://10137325168",scale=2,at=Vector3.new(-0.024609,-1.692659,0.036908),
+				glow=Vector3.zero,fx={pixel({Name="8bit_coin",Rate=3,Lifetime=range(3),LightEmission=1,Drag=0.4,Shape=Enum.ParticleEmitterShape.Disc,ShapePartial=0,
+					Speed=range(1.5),SpreadAngle=spread(360,360),Texture="rbxassetid://10127633227",Size=sizes(0,0.6,1,0.6),Color=colors(0,1,1,0,1,1,0.7176471,0),
+					Transparency=sizes(0,1,0.31182796,1,0.3467742,0.37278104,0.6970921,0.6721312,1,1)})}},
+			sk_crown={mesh="rbxassetid://10138606900",texture="rbxassetid://10138606949",scale=2.5,offset=Vector3.new(0.015,0,0.05),at=Vector3.new(0.030322,-0.138029,0.052495),
+				glow=Vector3.new(0,-0.467602,0),fx={pixel({Name="8bit_fire",Rate=15,Lifetime=range(2.5),LightEmission=1,Drag=4,Acceleration=Vector3.new(0,2,0),EmissionDirection=Enum.NormalId.Bottom,
+					ShapeInOut=Enum.ParticleEmitterShapeInOut.Inward,RotSpeed=range(0,10),Speed=range(2),SpreadAngle=spread(40,40),Texture="rbxassetid://10126369396",
+					Size=sizes(0,0.81967235,0.44785276,0.382514,1,0.3),
+					Color=colors(0,0.5137255,0.99215686,1,0.19467553,0,0.8352941,1,0.44925123,0,0.47843137,0.13333334,0.47920132,0.23148148,0.59916484,0.102469146,0.6289517,1,1,0,0.82861894,1,0,0,1,0.7764706,0.16470589,0.043137256),
+					Transparency=sizes(0,1,0.05573506,0,0.42003232,0,0.53634894,0.4875,0.70113087,0.875,1,1)})}},
+		})[item.id]
+		if not data then return nil end
+		local function effects(handle)
+			local holder=handle
+			if data.glow then
+				holder=Instance.new("Attachment"); holder.Name="VFX_Att"; holder.CFrame=CFrame.new(data.glow); holder.Parent=handle
+			end
+			for _,props in ipairs(data.fx) do
+				local effect=Instance.new(props.class)
+				-- uma propriedade que o cliente não tenha não pode apagar o efeito inteiro
+				for key,value in pairs(props) do if key~="class" then pcall(function() effect[key]=value end) end end
+				effect.Parent=holder
+			end
+		end
+		if effectsOnly then effects(effectsOnly); return effectsOnly end
+		local accessory=Instance.new("Accessory"); accessory.Name=item.name
+		local handle=Instance.new("Part"); handle.Name="Handle"; handle.Size=data.size or Vector3.one
+		local mesh=Instance.new("SpecialMesh"); mesh.MeshType=Enum.MeshType.FileMesh
+		mesh.MeshId=data.mesh; mesh.TextureId=data.texture; mesh.Scale=Vector3.one*data.scale; mesh.Offset=data.offset or Vector3.zero; mesh.Parent=handle
+		local seat=Instance.new("Attachment"); seat.Name=data.socket or "HatAttachment"; seat.CFrame=CFrame.new(data.at); seat.Parent=handle
+		-- corpo sem ponto de fixação: topo da cabeça ou canto do ombro, na proporção da parte
+		handle:SetAttribute("SillySeat",data.socket and "UpperTorso" or "Head"); handle:SetAttribute("SillySeatSize",Vector3.one)
+		handle:SetAttribute("SillySeatC0",CFrame.new(data.socket and -0.5 or 0,0.5,0)); handle:SetAttribute("SillySeatC1",CFrame.new(data.at))
+		effects(handle)
+		handle.Parent=accessory
+		return accessory
+	end
 	do
-		local templates, loading, equipped = {}, {}, {}
-		local respawnConn, generation = nil, 0
+		local templates, loading, equipped, retry = {}, {}, {}, {}
+		local watching, generation = false, 0
 		local function cleanTemplate(accessory)
 			for _, d in ipairs(accessory:GetDescendants()) do
 				if d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("ProximityPrompt") or d:IsA("ClickDetector") or d:IsA("JointInstance") or d:IsA("Constraint") or d:IsA("WeldConstraint") then d:Destroy() end
 			end
+		end
+		local function isEffect(inst) return inst:IsA("ParticleEmitter") or inst:IsA("Fire") or inst:IsA("Beam") or inst:IsA("Trail") or inst:IsA("Sparkles") or inst:IsA("Smoke") end
+		-- O item escolhido aqui sempre solta as partículas: as otimizações do hub pulam quem tem SillyFx.
+		local function finish(item,accessory)
+			cleanTemplate(accessory)
+			local lit=false
+			for _,d in ipairs(accessory:GetDescendants()) do if isEffect(d) then d.Enabled=true; lit=true end end
+			if not lit then Ext.catalogModel(item,accessory:FindFirstChild("Handle")) end
+			for _,d in ipairs(accessory:GetDescendants()) do d:SetAttribute("SillyFx",true) end
+			return accessory
 		end
 		function Ext.catalogPrepare(item, rigType)
 			local key=tostring(item.asset)..":"..rigType.Name
@@ -9124,24 +9306,31 @@ Ext.run(function()
 			end
 			if Destroyed then return nil end
 			loading[key]=true
-			local desc=Instance.new("HumanoidDescription")
-			local rig, template
-			local ok,err=pcall(function()
-				desc[item.property or "HatAccessory"]=tostring(item.asset)
-				rig=Players:CreateHumanoidModelFromDescriptionAsync(desc,rigType)
-				if not rig or Destroyed then return end
-				local accessory=rig:FindFirstChildWhichIsA("Accoutrement")
-				local handle=accessory and accessory:FindFirstChild("Handle")
-				if not handle or not handle:IsA("BasePart") then return end
-				template=accessory:Clone()
-				cleanTemplate(template)
-			end)
-			desc:Destroy()
-			if rig then rig:Destroy() end
+			local template
+			if item.fromAvatar then
+				-- malha com superfície própria: só a API de avatar traz inteira
+				local desc=Instance.new("HumanoidDescription")
+				local rig
+				local ok,err=pcall(function()
+					desc[item.property or "HatAccessory"]=tostring(item.asset)
+					rig=Players:CreateHumanoidModelFromDescriptionAsync(desc,rigType)
+					local accessory=rig and rig:FindFirstChildWhichIsA("Accoutrement")
+					local handle=accessory and accessory:FindFirstChild("Handle")
+					if not handle or not handle:IsA("BasePart") then return end
+					Ext.rememberSeat(accessory,rig)
+					template=finish(item,accessory:Clone())
+				end)
+				desc:Destroy()
+				if rig then rig:Destroy() end
+				if not ok then warn("[Silly Hub / Catalog] "..item.name..": "..tostring(err)); template=nil end
+			end
+			if not template and not Destroyed then
+				local ok,built=pcall(function() return finish(item,Ext.catalogModel(item)) end)
+				if ok then template=built else warn("[Silly Hub / Catalog] "..item.name..": "..tostring(built)) end
+			end
 			loading[key]=nil
-			if not ok or Destroyed then
+			if Destroyed then
 				if template then template:Destroy() end
-				if not ok then warn("[Silly Hub / Catalog] "..item.name..": "..tostring(err)) end
 				return nil
 			end
 			templates[key]=template
@@ -9149,89 +9338,79 @@ Ext.run(function()
 		end
 		local function attach(item, rig, template)
 			local clone=template:Clone()
-			local ok,err=pcall(function()
-				local handle=assert(clone:FindFirstChild("Handle"))
-				local part,c0,c1
-				for _, a in ipairs(handle:GetChildren()) do
-					if a:IsA("Attachment") then
-						for _, body in ipairs(rig:GetChildren()) do
-							if body:IsA("BasePart") and body.Name~="HumanoidRootPart" and not body:GetAttribute("SillyCosmeticHead") and not body.Name:match("^Korblox_") then
-								local b=body:FindFirstChild(a.Name)
-								if b and b:IsA("Attachment") then part,c0,c1=body,b.CFrame,a.CFrame; break end
-							end
-						end
-						if part then break end
-					end
-				end
-				assert(part,"Ponto de fixação incompatível")
-				local old=handle.CFrame
-				local target=part.CFrame*c0*c1:Inverse()
-				for _, d in ipairs(clone:GetDescendants()) do
-					if d:IsA("BasePart") then
-						local offset=old:ToObjectSpace(d.CFrame)
-						d.CFrame=target*offset; d.Anchored=G.outfitVisual~=nil and rig==G.outfitVisual.body; d.CanCollide=false; d.CanTouch=false; d.CanQuery=false; d.Massless=true; d.LocalTransparencyModifier=0
-						if d~=handle then
-							local weld=Instance.new("Weld"); weld.Part0=handle; weld.Part1=d; weld.C0=offset; weld.Enabled=not d.Anchored; weld.Parent=d
-						end
-					end
-				end
-				local weld=Instance.new("Weld"); weld.Name="AccessoryWeld"; weld.Part0=part; weld.Part1=handle; weld.C0=c0; weld.C1=c1; weld.Enabled=not handle.Anchored; weld.Parent=handle
-				clone:SetAttribute("SillyCatalogAsset",item.asset)
-				clone.Parent=rig
-			end)
-			if not ok then clone:Destroy(); return nil,tostring(err) end
+			clone:SetAttribute("SillyCatalogAsset",item.asset)
+			local ok,worn=pcall(Ext.wearAccessory,clone,rig,G.outfitVisual~=nil and rig==G.outfitVisual.body)
+			if not ok or not worn then clone:Destroy(); return nil,ok and "Avatar indisponível" or tostring(worn) end
 			return clone
 		end
 		local function remove(id)
 			if equipped[id] then equipped[id]:Destroy(); equipped[id]=nil end
 		end
+		local function intact(clone,body)
+			if not clone or clone.Parent~=body then return false end
+			local handle=clone:FindFirstChild("Handle")
+			local weld=handle and handle:FindFirstChild("AccessoryWeld")
+			return weld~=nil and weld.Part1==handle and weld.Part0~=nil and weld.Part0:IsDescendantOf(body)
+		end
 		local function equip(item,char)
 			local owner=char
 			char=Ext.skinBody(owner)
-			if equipped[item.id] and equipped[item.id].Parent==char then return true end
-			local hum=char and char:FindFirstChildOfClass("Humanoid")
-			if not hum then return false,"Avatar indisponível" end
-			local template=Ext.catalogPrepare(item,hum.RigType)
+			if intact(equipped[item.id],char) then return true end
+			if not char or not Ext.bodyRoot(char) then return false,"Avatar indisponível" end
+			local hum=char:FindFirstChildOfClass("Humanoid")
+			local template=Ext.catalogPrepare(item,hum and hum.RigType or Enum.HumanoidRigType.R15)
 			if Destroyed or LocalPlayer.Character~=owner or Ext.skinBody(owner)~=char or not Active[item.id] then return false,"Avatar alterado" end
 			if not template then return false,"Item indisponível: "..item.name end
-			if equipped[item.id] and equipped[item.id].Parent==char then return true end
+			if intact(equipped[item.id],char) then return true end
 			remove(item.id)
 			local clone,err=attach(item,char,template)
 			equipped[item.id]=clone
 			return clone~=nil,err
 		end
-		local function syncRespawn()
+		-- Mantém os itens no corpo: jogo que recria o personagem, troca o corpo, apaga acessório ou desliga o efeito.
+		local function keep()
 			local any=false
 			for _,item in ipairs(Ext.catalogItems) do if item.asset and Active[item.id] then any=true; break end end
-			if any and not respawnConn then
-				respawnConn=LocalPlayer.CharacterAdded:Connect(function(char)
-					generation+=1; local ticket=generation
-					for id in pairs(equipped) do remove(id) end
-					G.spawn(function()
-						char:WaitForChild("Humanoid",8); char:WaitForChild("Head",8); char:WaitForChild("HumanoidRootPart",8)
-						while Ext.mapVoting and generation==ticket and not Destroyed do task.wait(0.2) end
-						for _,delay in ipairs({0.6,1.4}) do
-							task.wait(delay)
-							if Destroyed or generation~=ticket or LocalPlayer.Character~=char then return end
-							for _,item in ipairs(Ext.catalogItems) do
-								if item.asset and Active[item.id] then
+			if not any or watching then return any end
+			watching=true
+			generation+=1; local ticket=generation
+			G.spawn(function()
+				while not Destroyed and generation==ticket do
+					task.wait(0.4)
+					if Destroyed or generation~=ticket then return end
+					local char=LocalPlayer.Character
+					local wearing,changed=false,false
+					for _,item in ipairs(Ext.catalogItems) do
+						if item.asset and Active[item.id] then
+							wearing=true
+							local body=char and Ext.skinBody(char)
+							if body and not Ext.mapVoting then
+								if intact(equipped[item.id],body) then
+									for _,d in ipairs(equipped[item.id]:GetDescendants()) do if isEffect(d) and not d.Enabled then d.Enabled=true end end
+								elseif os.clock()>=(retry[item.id] or 0) then
 									local ok,why=equip(item,char)
-									if Active[item.id] and G.Stat[item.id] then G.Stat[item.id].ok=ok; G.Stat[item.id].err=why end
+									retry[item.id]=not ok and os.clock()+3 or nil
+									local stat=G.Stat[item.id]
+									if Active[item.id] and stat then changed=changed or stat.ok~=ok; stat.ok=ok; stat.err=why end
 								end
 							end
-							if Ext.skinRefresh then Ext.skinRefresh() end
 						end
-					end)
-				end)
-			elseif not any and respawnConn then generation+=1; respawnConn:Disconnect(); respawnConn=nil end
+					end
+					if changed and Ext.skinRefresh then Ext.skinRefresh() end
+					if not wearing then break end
+				end
+				if generation==ticket then watching=false end
+			end)
+			return true
 		end
 		function Ext.catalogOption(item)
 			return {on=function()
-				syncRespawn()
+				retry[item.id]=nil
+				keep()
 				local char=LocalPlayer.Character
 				if not char then return true end
 				return equip(item,char)
-			end,off=function() remove(item.id); syncRespawn(); return true end}
+			end,off=function() remove(item.id); return true end}
 		end
 		function Ext.catalogPreview(rig, selection)
 			for _,d in ipairs(rig:GetChildren()) do if d:GetAttribute("SillyCatalogAsset") then d:Destroy() end end
@@ -9247,14 +9426,12 @@ Ext.run(function()
 			end
 		end
 		function Ext.clearCatalogCache()
-			generation+=1
-			if respawnConn then respawnConn:Disconnect(); respawnConn=nil end
+			generation+=1; watching=false
 			for id in pairs(equipped) do remove(id) end
 			for _,template in pairs(templates) do template:Destroy() end
 			table.clear(templates)
 		end
-	end
-	local function skApplyAll(char)
+	end	local function skApplyAll(char)
 		if Destroyed or LocalPlayer.Character~=char then return end
 		if Active.sk_headless then
 			headlessApply(char)
@@ -9312,8 +9489,29 @@ Ext.run(function()
 			korbloxApply(rig, true)
 		end
 	end
+	-- Jogo que recria o corpo sem trocar de personagem: confere e aplica de novo.
+	local function skWatch()
+		if SK.watching then return end
+		SK.watching = true
+		G.spawn(function()
+			while not Destroyed and (Active.sk_headless or Active.sk_korblox) do
+				task.wait(0.5)
+				local char = LocalPlayer.Character
+				local body = char and Ext.skinBody(char)
+				if body and not Destroyed and not Ext.mapVoting then
+					local head = body:FindFirstChild("Head")
+					if Active.sk_headless and head and head ~= SK.headOf then
+						skRestore("headless"); headlessApply(char)
+					end
+					if Active.sk_korblox and SK.kmesh then korbloxApply(char) end
+				end
+			end
+			SK.watching = false
+		end)
+	end
 	local function skConn()
 		local any = Active.sk_headless or Active.sk_korblox
+		if any then skWatch() end
 		if any and not SK.charConn then
 			SK.charConn = LocalPlayer.CharacterAdded:Connect(function(ch)
 				G.spawn(skCharAdded, ch)
@@ -26359,6 +26557,18 @@ function Ext.avatarIdleIds(hum)
 	return ids
 end
 
+function Ext.stripRig(rig)
+	for _,d in ipairs(rig:GetDescendants()) do
+		if d:IsA("LuaSourceContainer") or d:IsA("Tool") or d:IsA("Sound") or d:IsA("Animator") or d:IsA("AnimationController") or d:IsA("ProximityPrompt") or d:IsA("ClickDetector") then
+			d:Destroy()
+		elseif d:IsA("JointInstance") or d:IsA("WeldConstraint") then
+			if (d.Part0 and not d.Part0:IsDescendantOf(rig)) or (d.Part1 and not d.Part1:IsDescendantOf(rig)) then d:Destroy() end
+		elseif d:IsA("Constraint") then
+			if (d.Attachment0 and not d.Attachment0:IsDescendantOf(rig)) or (d.Attachment1 and not d.Attachment1:IsDescendantOf(rig)) then d:Destroy() end
+		end
+	end
+end
+
 function Ext.buildSkinCloneRig(hum,rigType)
 	local source=hum and hum.Parent
 	if not source or hum.RigType~=rigType or not source:FindFirstChild("HumanoidRootPart") then return nil end
@@ -26372,19 +26582,155 @@ function Ext.buildSkinCloneRig(hum,rigType)
 		local part=rig:FindFirstChild(name)
 		if not part or not part:IsA("BasePart") then rig:Destroy(); return nil end
 	end
-
-	for _,d in ipairs(rig:GetDescendants()) do
-		if d:IsA("LuaSourceContainer") or d:IsA("Tool") or d:IsA("Sound") or d:IsA("Animator") or d:IsA("AnimationController") or d:IsA("ProximityPrompt") or d:IsA("ClickDetector") then
-			d:Destroy()
-		elseif d:IsA("JointInstance") or d:IsA("WeldConstraint") then
-			if (d.Part0 and not d.Part0:IsDescendantOf(rig)) or (d.Part1 and not d.Part1:IsDescendantOf(rig)) then d:Destroy() end
-		elseif d:IsA("Constraint") then
-			if (d.Attachment0 and not d.Attachment0:IsDescendantOf(rig)) or (d.Attachment1 and not d.Attachment1:IsDescendantOf(rig)) then d:Destroy() end
-		end
-	end
+	Ext.stripRig(rig)
 	return rig
 end
 
+-- Peças que o jogo prende no corpo sem usar acessório (cabelo próprio, armadura). O que está nas mãos é arma e fica de fora.
+function Ext.bodyExtras(model,parts,only)
+	local keep={}
+	local function join(a,b)
+		if not a or not b then return end
+		if parts[b] then a,b=b,a end
+		if not parts[a] or parts[b] or only and a~=only or a.Name:find("Hand",1,true) or a.Name=="Left Arm" or a.Name=="Right Arm" then return end
+		local owner=b
+		while owner and owner.Parent~=model do owner=owner.Parent end
+		if owner and owner.Name~="HumanoidRootPart" and (owner:IsA("Model") or owner:IsA("Folder") or owner:IsA("BasePart")) and not owner:IsA("BackpackItem") then keep[owner]=true end
+	end
+	for _,d in ipairs(model:GetDescendants()) do
+		if d:IsA("JointInstance") or d:IsA("WeldConstraint") then join(d.Part0,d.Part1)
+		elseif d:IsA("RigidConstraint") then join(d.Attachment0 and d.Attachment0.Parent,d.Attachment1 and d.Attachment1.Parent) end
+	end
+	return keep
+end
+
+function Ext.tagCloneMotion(rig,animate)
+	local any=false
+	for slot,nodes in pairs(Ext.motionNodes(animate)) do
+		for index,node in ipairs(nodes) do
+			local id=Ext.motionId(node)
+			if id and id>0 then rig:SetAttribute("SillyCloneMotion_"..slot.."_"..index,id); any=true end
+		end
+	end
+	return any
+end
+
+do
+	local rigs,pending={}, {}
+	-- Avatar do perfil do jogador, montado aqui. userId 0 devolve o corpo padrão do Roblox.
+	function Ext.profileRig(userId,rigType)
+		if userId<0 then return nil end
+		local key=userId..":"..rigType.Name
+		if not rigs[key] and not pending[key] then
+			pending[key]=true
+			G.spawn(function()
+				local ok,why=pcall(function()
+					local desc
+					if userId==0 then desc=Instance.new("HumanoidDescription")
+					elseif not pcall(function() desc=Players:GetHumanoidDescriptionFromUserIdAsync(userId) end) then
+						desc=Players:GetHumanoidDescriptionFromUserId(userId)
+					end
+					local rig=Players:CreateHumanoidModelFromDescriptionAsync(desc,rigType)
+					desc:Destroy()
+					assert(rig and rig:FindFirstChild("HumanoidRootPart") and rig:FindFirstChildOfClass("Humanoid"),"avatar vazio")
+					for _,inst in ipairs(rig:GetChildren()) do if inst:IsA("Accoutrement") then Ext.rememberSeat(inst,rig) end end
+					Ext.tagCloneMotion(rig,rig:FindFirstChild("R15Anim") or rig:FindFirstChild("Animate"))
+					Ext.stripRig(rig)
+					rigs[key]=rig
+				end)
+				pending[key]=nil
+				if not ok then warn("[Silly Hub / Skin Cloner] Avatar do perfil: "..tostring(why)) end
+			end)
+		end
+		local deadline=os.clock()+8
+		while pending[key] and not Destroyed and os.clock()<deadline do task.wait(0.05) end
+		return rigs[key] and rigs[key]:Clone() or nil
+	end
+
+	local function meshOf(part)
+		if not part then return "" end
+		local id=""
+		if part:IsA("MeshPart") then id=part.MeshId
+		else local mesh=part:FindFirstChildOfClass("SpecialMesh"); id=mesh and mesh.MeshId or "" end
+		return id:match("(%d+)%s*$") or id
+	end
+	local function sameBody(a,b)
+		for _,name in ipairs({"UpperTorso","LeftUpperArm","RightUpperArm","LeftUpperLeg","RightUpperLeg"}) do
+			local mesh=meshOf(a:FindFirstChild(name))
+			if mesh=="" or mesh~=meshOf(b:FindFirstChild(name)) then return false end
+		end
+		return true
+	end
+	local function onHead(accessory)
+		local handle=accessory:FindFirstChild("Handle")
+		for _,a in ipairs(handle and handle:GetChildren() or {}) do
+			if a:IsA("Attachment") and (a.Name:find("^Hat") or a.Name:find("^Hair") or a.Name:find("^Face")) then return true end
+		end
+		return false
+	end
+	local function accessories(rig)
+		local list,known={}, {}
+		for _,inst in ipairs(rig:GetChildren()) do
+			local handle=inst:IsA("Accoutrement") and inst:FindFirstChild("Handle")
+			if handle and handle:IsA("BasePart") then list[#list+1]=inst; known[meshOf(handle)]=true end
+		end
+		return list,known
+	end
+	local function move(accessory,rig)
+		for _,d in ipairs(accessory:GetDescendants()) do
+			if d:IsA("JointInstance") or d:IsA("WeldConstraint") or d:IsA("RigidConstraint") then d:Destroy() end
+		end
+		if not Ext.wearAccessory(accessory,rig,false) then accessory:Destroy() end
+	end
+
+	-- O jogador como ele aparece no jogo, completado com o avatar do perfil no que o jogo tirou.
+	function Ext.cloneAvatar(userId,hum,rigType)
+		local source=hum and hum.Parent
+		local rig=hum and Ext.buildSkinCloneRig(hum,rigType)
+		local profile=Ext.profileRig(userId,rigType)
+		if not rig then return profile end
+		local moving=Ext.tagCloneMotion(rig,source:FindFirstChild("Animate"))
+		if not profile then return rig end
+		if not moving then for name,id in pairs(profile:GetAttributes()) do if name:find("^SillyCloneMotion_") then rig:SetAttribute(name,id) end end end
+
+		local mine,known=accessories(profile)
+		local theirs,worn=accessories(rig)
+		local costume,headgear={},false
+		for _,inst in ipairs(theirs) do
+			if not known[meshOf(inst.Handle)] then costume[#costume+1]=inst; headgear=headgear or onHead(inst) end
+		end
+		local plain=rigType==Enum.HumanoidRigType.R15 and Ext.profileRig(0,rigType)
+		if plain and sameBody(rig,plain) and not sameBody(profile,plain) then
+			-- o jogo trocou o corpo pelo padrão do Roblox: vale o corpo do perfil, com a roupa e o traje do jogo
+			for _,class in ipairs({"Shirt","Pants","ShirtGraphic"}) do
+				local cloth=rig:FindFirstChildOfClass(class)
+				if cloth then
+					local old=profile:FindFirstChildOfClass(class)
+					if old then old:Destroy() end
+					cloth.Parent=profile
+				end
+			end
+			for name,value in pairs(rig:GetAttributes()) do if name:find("^SillyCloneMotion_") then profile:SetAttribute(name,value) end end
+			for _,inst in ipairs(costume) do move(inst,profile) end
+			plain:Destroy(); rig:Destroy()
+			return profile
+		end
+		if plain then plain:Destroy() end
+		if not rig:FindFirstChildOfClass("CharacterMesh") then
+			for _,inst in ipairs(profile:GetChildren()) do if inst:IsA("CharacterMesh") then inst.Parent=rig end end
+		end
+		local head=rig:FindFirstChild("Head")
+		local body={}
+		for _,part in ipairs(rig:GetChildren()) do if Ext.isBodyPart(part) then body[part]=true end end
+		if next(Ext.bodyExtras(rig,body,head)) then headgear=true end
+		for _,inst in ipairs(mine) do
+			local top=onHead(inst)
+			if not worn[meshOf(inst.Handle)] and not (top and headgear) and (top or #costume==0) then move(inst,rig) end
+		end
+		profile:Destroy()
+		return rig
+	end
+end
 do
 	local states=setmetatable({}, {__mode="k"})
 	local visualTweens=setmetatable({}, {__mode="k"})
@@ -26470,15 +26816,8 @@ do
 	end
 end
 
-function Ext.avatarStage(accent)
-	local frameAlpha=Prefs.theme=="glass" and 0.14 or 0
-	local edge=stroke(C.Stroke:Lerp(accent,0.30),1,0.2)
-	local frame = make("Frame",{Name="AvatarStage", BackgroundColor3=C.White, BackgroundTransparency=frameAlpha,
-		BorderSizePixel=0},{corner(16),edge})
-	make("UIGradient",{Rotation=115, Color=ColorSequence.new(C.Surface2:Lerp(accent,0.18),C.Bg), Parent=frame})
-	local ring=make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.55),
-		Size=UDim2.fromScale(0.82,0.83),BackgroundColor3=accent,BackgroundTransparency=0.93,BorderSizePixel=0,Parent=frame},
-		{corner("full"),stroke(accent,1.5,0.42),make("UIAspectRatioConstraint",{AspectRatio=1}),make("UIGradient",{Rotation=90,Transparency=NumberSequence.new(0.15,0.92)})})
+function Ext.avatarStage()
+	local frame = make("Frame",{Name="AvatarStage", BackgroundTransparency=1, BorderSizePixel=0})
 	local vp=make("ViewportFrame",{Active=true,BackgroundTransparency=1,Size=UDim2.new(1,0,1,-45),Position=UDim2.fromOffset(0,12),
 		Ambient=Color3.fromRGB(185,185,185),LightColor=Color3.fromRGB(255,248,241),Parent=frame})
 	local empty=text({Text="",TextSize=14,TextColor3=C.Sub,TextWrapped=true,TextXAlignment=Enum.TextXAlignment.Center,
@@ -26486,31 +26825,13 @@ function Ext.avatarStage(accent)
 	local world=make("WorldModel",{Parent=vp})
 	local camera=make("Camera",{FieldOfView=34,Parent=vp})
 	vp.CurrentCamera=camera
-	local caption=text({Text="Pré-visualização", Font=F.Semi,TextSize=11,TextColor3=C.Text,
-		Position=UDim2.fromOffset(9,8),Size=UDim2.fromOffset(121,22),TextXAlignment=Enum.TextXAlignment.Center,
-		BackgroundColor3=C.Surface,BackgroundTransparency=0.18,Parent=frame})
-	corner("full").Parent=caption
-	-- Skin Changer e Skin Cloner já têm cartão próprio: ali o palco fica só com o avatar e o zoom.
-	local bare=false
-	local function dress(plain)
-		if plain==bare then return end
-		bare=plain
-		frame.BackgroundTransparency=plain and 1 or frameAlpha
-		edge.Enabled,ring.Visible,caption.Visible=not plain,not plain,not plain
-	end
+	-- não aparece: guarda o estado da prévia, que o cartão da página mostra na etiqueta
+	local caption=text({Text="Pré-visualização",TextSize=11,Visible=false,Parent=frame})
 	local model, center, bounds
 	local angle, zoom, version, worker = 0, 1, 0, false
 	local wanted, key, idleTrack, idleAsset
 	local mouseDrag, mouseLast = false, nil
 	local touches = {}
-	local motionScroll
-	local function releaseMotionScroll()
-		if motionScroll then
-			if motionScroll.Parent then motionScroll.ScrollingEnabled=true end
-			motionScroll=nil
-		end
-	end
-
 	local boundsAxes={-1,1}
 	local boundsNames={Head=true,Torso=true,UpperTorso=true,LowerTorso=true,
 			["Left Arm"]=true,["Right Arm"]=true,["Left Leg"]=true,["Right Leg"]=true,
@@ -26592,12 +26913,6 @@ function Ext.avatarStage(accent)
 		if input.UserInputType==Enum.UserInputType.MouseButton1 then mouseDrag,mouseLast=true,point(input)
 		elseif input.UserInputType==Enum.UserInputType.Touch then
 			touches[input]=point(input)
-			if wanted and wanted.motion and not motionScroll then
-				local scroller=frame:FindFirstAncestorWhichIsA("ScrollingFrame")
-				if scroller and scroller.Name=="AnimationMobileLayout" and scroller.ScrollingEnabled then
-					motionScroll=scroller; scroller.ScrollingEnabled=false
-				end
-			end
 		end
 	end)
 	vp.InputChanged:Connect(function(input)
@@ -26622,11 +26937,10 @@ function Ext.avatarStage(accent)
 	{UserInputService.InputEnded,function(input)
 		if input.UserInputType==Enum.UserInputType.MouseButton1 then mouseDrag,mouseLast=false,nil end
 		touches[input]=nil
-		if not next(touches) then releaseMotionScroll() end
 	end},
 	}, function()
 		mouseDrag,mouseLast=false,nil
-		table.clear(touches); releaseMotionScroll()
+		table.clear(touches)
 	end)
 	local motionId, motionPlaying, motionSerial = nil, true, 0
 	local motionTrack, motionAsset
@@ -26644,7 +26958,6 @@ function Ext.avatarStage(accent)
 		clearMotion()
 		if not model or not wanted or not wanted.motion then return end
 		local rig,ticket,id=model,motionSerial,motionId
-		caption.Size=UDim2.new(1,-18,0,22)
 		if not id then caption.Text=T("Prévia indisponível"); return end
 		local function current()
 			return not Destroyed and model==rig and rig.Parent==world and motionSerial==ticket and wanted and wanted.motion
@@ -26722,14 +27035,12 @@ function Ext.avatarStage(accent)
 	end
 	local function clear()
 		clearMotion()
-		releaseMotionScroll()
 		mouseDrag,mouseLast=false,nil
 		table.clear(touches)
 		if idleTrack then pcall(function() idleTrack:Stop(0); idleTrack:Destroy() end); idleTrack=nil end
 		if idleAsset then idleAsset:Destroy(); idleAsset=nil end
 		controls.Visible=false
 		caption.Text=T("Pré-visualização")
-		caption.Size=UDim2.fromOffset(121,22)
 		if model then model:Destroy(); model=nil end
 		center,bounds=nil,nil
 	end
@@ -26918,7 +27229,7 @@ function Ext.avatarStage(accent)
 	end
 	local function load(request)
 		if not request.cloner then return snapshot(request) end
-		return Ext.buildSkinCloneRig(request.hum,request.rigType)
+		return Ext.cloneAvatar(request.id,request.hum,request.rigType)
 	end
 	local api={frame=frame,caption=caption}
 	function api.previewClip(id,playing,retry)
@@ -26952,11 +27263,8 @@ function Ext.avatarStage(accent)
 		wanted=hum and {id=player.UserId,hum=hum,rigType=hum.RigType,head=head,leg=leg,revision=revision,motion=motion,catalog=revision~=nil and not motion,cloner=revision==nil and not motion,idleIds=idleIds,selection=selection and table.clone(selection)}
 		clear()
 
-		if player then dress(not motion) end
-		local top=motion and 32 or 0
-		local bottom=motion and 6 or side+8
-		local previewPosition=UDim2.fromOffset(5,top)
-		local previewSize=UDim2.new(1,-10,1,-top-bottom)
+		local previewPosition=UDim2.fromOffset(5,0)
+		local previewSize=UDim2.new(1,-10,1,-side-8)
 		if vp.Position~=previewPosition then vp.Position=previewPosition end
 		if vp.Size~=previewSize then vp.Size=previewSize end
 		if not empty.Visible then empty.Visible=true end
@@ -27185,113 +27493,302 @@ function Ext.resolveMotion(pack)
 	return nil
 end
 
+-- Controlador próprio de movimento. Toca uma faixa por vez, com força total, no Animator do personagem, que é o que o
+-- Roblox mostra aos outros jogadores. Enquanto ele vale, o Animate fica desligado: duas faixas do mesmo movimento
+-- tocando juntas viram a média das duas poses, e o braço para no meio do caminho.
+function Ext.startMotion(char,clips)
+	local hum=char and char:FindFirstChildOfClass("Humanoid")
+	local animator=hum and hum:FindFirstChildOfClass("Animator")
+	if not animator then return nil,"O jogo não usa animações padrão compatíveis." end
+	-- troca de pacote no mesmo personagem: o Animate segue desligado, sem piscar o andar padrão
+	local before=G.motionLive
+	local inherited=before and before.alive and before.stop(before.char==char) or {}
+	local State,Priority=Enum.HumanoidStateType,Enum.AnimationPriority
+	local r6=hum.RigType==Enum.HumanoidRigType.R6
+	local d={char=char,clips=clips,alive=true}
+	local tracks,own,off,base,stopped,side={}, {}, {}, {}, {}, {}
+	local conns={}
+	local slot,current,pace,runSpeed,jumpAt,jumpHold,checkAt=nil,nil,1,0,-9,0.31,0
+	local tool,toolAt,hold,swing,swingUntil=nil,-9,nil,nil,0
+	local step
+
+	local function load(id,priority)
+		local track=tracks[id]
+		if track then return track end
+		local asset=Instance.new("Animation"); asset.AnimationId="rbxassetid://"..id
+		local ok,clip=pcall(function() return animator:LoadAnimation(asset) end)
+		if not ok or not clip then return nil end
+		own[clip]=true; tracks[id]=clip
+		clip.Priority=priority
+		return clip
+	end
+	local function play(key,id,fade,speed)
+		local track=id and load(id,Priority.Movement) or nil
+		speed=math.floor(speed*20+0.5)/20
+		if track~=current or slot~=key and key=="jump" then
+			if current then current:Stop(track~=current and fade or 0) end
+			current=track; slot=key
+			if track then
+				if key~="emote" then track.Looped=key~="jump" end
+				track:Play(fade,1,speed); pace=speed
+			end
+			return
+		end
+		slot=key
+		if not track then return end
+		if not track.IsPlaying and key~="jump" and key~="emote" then track:Play(fade,1,speed); pace=speed
+		elseif math.abs(pace-speed)>0.04 then track:AdjustSpeed(speed); pace=speed end
+	end
+	local function quiet() if current then current:Stop(0.1) end; current,slot=nil,nil end
+
+	-- true quando é um golpe do jogo, que continua por cima do movimento
+	local function judge(track)
+		if own[track] or not track.IsPlaying then return false end
+		local level=track.Priority
+		if level~=Priority.Core and level~=Priority.Idle and level~=Priority.Movement then return true end
+		local id=track.Animation and tostring(track.Animation.AnimationId):match("(%d+)%s*$")
+		if id and (id==side.mood or Ext.hubSignalIds[id]) then return false end
+		if id and base[id] then track:Stop(0.1); return false end
+		if track.Length<=0 then return false end
+		if not track.Looped or os.clock()-toolAt<0.5 then track.Priority=Priority.Action; return true end
+		-- andar, correr ou parar do próprio jogo: para; o que insiste em voltar fica sem peso
+		local key=id or track
+		stopped[key]=(stopped[key] or 0)+1
+		if stopped[key]<=4 then track:Stop(0.1) else track:AdjustWeight(0.001,0) end
+		return false
+	end
+	local EMOTES={wave=true,point=true,dance=true,dance2=true,dance3=true,laugh=true,cheer=true}
+	local function takeOver(animate)
+		off[animate]=true
+		for _,inst in ipairs(animate:GetDescendants()) do
+			if inst:IsA("Animation") then
+				local id=inst.AnimationId:match("(%d+)%s*$")
+				if id then
+					base[id]=true
+					local group=inst.Parent.Name
+					if group=="sit" or group=="toolnone" or group=="toolslash" or group=="toollunge" or group=="mood" or EMOTES[group] then side[group]=side[group] or id end
+				end
+			end
+		end
+		for _,id in pairs(clips) do base[tostring(id)]=nil end
+		animate.Enabled=false
+		-- emotes do menu do Roblox passam por aqui quando o Animate está desligado
+		local port=animate:FindFirstChild("PlayEmote")
+		if port and port:IsA("BindableFunction") then
+			pcall(function()
+				port.OnInvoke=function(emote)
+					if not d.alive or slot~="idle" and slot~="emote" then return false end
+					local id=type(emote)=="string" and EMOTES[emote] and side[emote]
+						or typeof(emote)=="Instance" and emote:IsA("Animation") and emote.AnimationId:match("(%d+)%s*$")
+					if not id then return false end
+					if slot=="emote" then quiet() end
+					play("emote",id,0.1,1)
+					return current~=nil,current
+				end
+			end)
+		end
+	end
+	local function guard(now)
+		local animate=char:FindFirstChild("Animate")
+		if animate and animate:IsA("LocalScript") and animate.Enabled then takeOver(animate) end
+		local held=char:FindFirstChildOfClass("Tool")
+		if held~=tool then tool=held; toolAt=now end
+		local busy=false
+		for _,track in ipairs(animator:GetPlayingAnimationTracks()) do busy=judge(track) or busy end
+		-- braço segurando a ferramenta, como o Animate faz
+		local want=tool and tool:FindFirstChild("Handle") and side.toolnone or nil
+		local cue=tool and tool:FindFirstChild("toolanim")
+		if cue and cue:IsA("StringValue") then
+			swing=cue.Value=="Slash" and side.toolslash or cue.Value=="Lunge" and side.toollunge or nil
+			swingUntil=now+0.3; cue.Parent=nil
+		end
+		if want and swing and now<swingUntil then want=swing elseif busy then want=nil end
+		local track=want and load(want,Priority.Action) or nil
+		if track~=hold then
+			if hold then hold:Stop(0.1) end
+			hold=track
+			if hold then hold:Play(0.1) end
+		end
+	end
+
+	local idles={{clips.idle,9},{clips.idle2,1},{clips.idle3,1}}
+	local idle=clips.idle or clips.idle2 or clips.walk
+	local looped
+	local function pickIdle()
+		local total=0
+		for _,entry in ipairs(idles) do if entry[1] then total+=entry[2] end end
+		local roll=math.random()*total
+		for _,entry in ipairs(idles) do
+			if entry[1] then roll-=entry[2]; if roll<=0 then return entry[1] end end
+		end
+		return idle
+	end
+	local running=false
+	local function moving()
+		local root=hum.RootPart or Ext.bodyRoot(char)
+		local v=root and root.AssemblyLinearVelocity or Vector3.zero
+		local flat=Vector3.new(v.X,0,v.Z).Magnitude
+		if root and root.Anchored then return 0,0 end
+		if runSpeed<=0.75 and hum.MoveDirection.Magnitude<=0.05 then return 0,v.Y end
+		return runSpeed>0.75 and runSpeed or flat,v.Y
+	end
+	step=function()
+		local now=os.clock()
+		if char.Parent==nil then d.stop(); return end
+		if hum.Parent~=char or animator.Parent~=hum then
+			-- o jogo trocou o Humanoid no mesmo personagem
+			local applied=G.motionApplied
+			d.stop()
+			if applied and applied.live==d and G.motionWanted then Ext.reapplyMotionOnRespawn(char) end
+			return
+		end
+		if now>=checkAt then checkAt=now+0.1; guard(now) end
+		local state=hum:GetState()
+		if hum.Health<=0 or hum.PlatformStand or state==State.Dead or state==State.Physics or state==State.Ragdoll or state==State.FallingDown then quiet(); return end
+		local speed,rise=moving()
+		if state==State.Seated or hum.Sit then
+			if side.sit then play("sit",side.sit,0.2,1) else quiet() end
+		elseif state==State.Climbing then
+			if clips.climb then play("climb",clips.climb,0.1,rise/(r6 and 12 or 5)) else quiet() end
+		elseif state==State.Swimming then
+			local still=clips.swimidle or clips.swim or idle
+			if speed>1 or math.abs(rise)>1 then play("swim",clips.swim or still,0.2,math.max(speed,math.abs(rise))/10)
+			else play("swimidle",still,0.2,1) end
+		elseif state==State.Jumping or state==State.Freefall then
+			if now-jumpAt<jumpHold and clips.jump then
+				if slot~="jump" then
+					play("jump",clips.jump,0.05,1)
+					-- o salto vai até o fim: cortado em 0,31 s, na tela dos outros a mão não chega em cima
+					jumpHold=current and math.clamp(current.Length,0.31,0.6) or 0.31
+				end
+			elseif clips.fall then play("fall",clips.fall,0.15,1)
+			elseif slot~="jump" then quiet() end
+		elseif speed>0.75 then
+			if state==State.Landed then jumpAt=-9 end
+			if r6 then play("walk",clips.walk or clips.run,0.1,speed/14.5)
+			else
+				local tall=hum.AutomaticScalingEnabled and math.max(hum.HipHeight/2,0.2) or 1
+				local v=speed*1.25/16/tall
+				if running and v<0.7 or not running and v>0.8 then running=not running end
+				local id=running and (clips.run or clips.walk) or clips.walk or clips.run
+				play(running and "run" or "walk",id,0.1,running and math.max(v,0.6) or v*2)
+			end
+		elseif not (slot=="emote" and current and current.IsPlaying) then
+			if state==State.Landed then jumpAt=-9 end
+			if slot~="idle" then idle=clips.idle or idle end
+			play("idle",idle,0.15,1)
+			if current and looped~=current then
+				looped=current
+				if d.loop then d.loop:Disconnect() end
+				d.loop=current.DidLoop:Connect(function()
+					if d.alive and slot=="idle" then idle=pickIdle() end
+				end)
+			end
+		end
+	end
+	function d.stop(handOver)
+		if not d.alive then return end
+		d.alive=false
+		for _,conn in ipairs(conns) do conn:Disconnect() end
+		if d.loop then d.loop:Disconnect() end
+		for _,track in pairs(tracks) do pcall(function() track:Stop(0.1) end) end
+		task.delay(0.3,function() for _,track in pairs(tracks) do pcall(function() track:Destroy() end) end end)
+		if handOver==true then return off end
+		for animate in pairs(off) do if animate.Parent then pcall(function() animate.Enabled=true end) end end
+	end
+	conns[1]=hum.Running:Connect(function(speed) runSpeed=speed end)
+	conns[2]=hum.StateChanged:Connect(function(_,new)
+		if new==State.Jumping then jumpAt=os.clock(); jumpHold=0.31; if slot=="jump" then slot=nil end end
+	end)
+	conns[3]=animator.AnimationPlayed:Connect(function(track) if not own[track] then checkAt=0 end end)
+	conns[4]=RunService.Heartbeat:Connect(function()
+		if not d.alive then return end
+		local ok,why=pcall(step)
+		if not ok then
+			warn("[Silly Hub / Animations] "..tostring(why))
+			d.stop()
+		end
+	end)
+	G.motionLive=d
+	for animate in pairs(inherited) do if animate.Parent then takeOver(animate) end end
+	step()
+	return d
+end
+
+-- Ids que o personagem está usando: os do controlador, quando ele está ligado, ou os do Animate do jogo.
+function Ext.currentMotion(char)
+	local live=G.motionLive
+	if live and live.alive and live.char==char then return live.clips end
+	local groups,ids=Ext.motionNodes(char and char:FindFirstChild("Animate")),{}
+	for key,nodes in pairs(groups) do ids[key]=Ext.motionId(nodes[1]) end
+	if groups.idle then ids.idle2=Ext.motionId(groups.idle[2]); ids.idle3=Ext.motionId(groups.idle[3]) end
+	return ids
+end
+
 function Ext.restoreMotion(keepPreference)
 	G.motionRespawnEpoch=(G.motionRespawnEpoch or 0)+1
 	if not keepPreference then G.motionWanted=nil end
 	local state=G.motionApplied
 	G.motionApplied=nil
-	if not state then return true end
-	local remaining={}
-	for node,record in pairs(state.nodes) do
-		if node.Parent and record.original~=record.written and node.AnimationId==record.written then
-			local ok=pcall(function() node.AnimationId=record.original end)
-			if not ok then remaining[node]=record end
-		end
-	end
-	if next(remaining) then state.nodes=remaining; G.motionApplied=state; return false end
+	if state then state.live.stop() end
 	return true
 end
 
 function Ext.applyMotion(char,pack)
 	local hum=char and char:FindFirstChildOfClass("Humanoid")
-	local animate=char and char:FindFirstChild("Animate")
 	if not hum or hum.RigType~=Enum.HumanoidRigType.R15 then return false,"Pacotes de animação precisam de R15" end
-	if not animate or not animate:IsA("LocalScript") or not animate.Enabled or not hum:FindFirstChildOfClass("Animator") then
-		return false,"O jogo não usa animações padrão compatíveis."
-	end
-	local readable,allowed=pcall(function() return game:GetService("StarterPlayer").AllowCustomAnimations end)
-	if readable and allowed==false then return false,"O jogo desativou animações personalizadas." end
-	local groups=Ext.motionNodes(animate)
-	for _,slot in ipairs(Ext.motionSlots) do if not groups[slot[1]] then return false,"O jogo não usa animações padrão compatíveis." end end
-	if not groups.swimidle then return false,"O jogo não usa animações padrão compatíveis." end
-	local old=G.motionApplied
-	local nextState={char=char,bundle=pack.bundle,nodes={}}
-	local undo={}
-	local ok=pcall(function()
-		for key,nodes in pairs(groups) do
-			for i,node in ipairs(nodes) do
-				local id=key=="idle" and i>1 and ((i>2 and pack.clips.idle3) or pack.clips.idle2 or pack.clips.idle) or pack.clips[key]
-				assert(type(id)=="number" and id>0,"Missing animation clip: "..key)
-				local written=Ext.motionId(node)==id and node.AnimationId or "rbxassetid://"..id
-				local prior=node.AnimationId
-				local record=old and old.nodes[node]
-				nextState.nodes[node]={original=record and record.written==prior and record.original or prior,written=written}
-				if prior~=written then undo[node]=prior; node.AnimationId=written end
-			end
-		end
-	end)
-	if not ok then
-		for node,prior in pairs(undo) do if node.Parent then pcall(function() node.AnimationId=prior end) end end
-		return false
-	end
-	if old then
-		for node,record in pairs(old.nodes) do
-			if record.original~=record.written and not nextState.nodes[node] and node.Parent and node.AnimationId==record.written then node.AnimationId=record.original end
-		end
-	end
-	G.motionApplied=nextState
+	for _,slot in ipairs(Ext.motionSlots) do if not (pack.clips and pack.clips[slot[1]]) then return false,"Pacote sem clipes disponíveis." end end
+	local ok,live,reason=pcall(Ext.startMotion,char,pack.clips)
+	if not ok then warn("[Silly Hub / Animations] "..tostring(live)); return false end
+	if not live then return false,reason end
+	G.motionApplied={char=char,bundle=pack.bundle,live=live}
 	G.motionWanted=pack
 	G.motionRespawnEpoch=(G.motionRespawnEpoch or 0)+1
-	if pack.clips.walk==pack.clips.run then
-		warn("[Silly Hub / Animations] "..pack.short..": Walk/Run share an asset ID; remote blending may differ.")
-	end
 	return true
 end
 
-function Ext.motionAssetsReady(pack,char,current)
+-- Quais clipes o Roblox libera neste jogo. Devolve {[id]=true} e se vieram todos.
+function Ext.readyClips(clips,char,current)
 	local hum=char and char:FindFirstChildOfClass("Humanoid")
 	local animator=hum and hum:FindFirstChildOfClass("Animator")
-	if not animator then return false end
-	local groups=Ext.motionNodes(char:FindFirstChild("Animate"))
-	local wanted={}
-	for key,nodes in pairs(groups) do
-		for i in ipairs(nodes) do
-			local id=key=="idle" and i>1 and ((i>2 and pack.clips.idle3) or pack.clips.idle2 or pack.clips.idle) or pack.clips[key]
-			if not id then return false end
-			wanted[id]=true
-		end
-	end
-	if not next(wanted) then return false end
-	local tests={}
-	local ok,ready=pcall(function()
-		for id in pairs(wanted) do
-			if not current() then return false end
-			local asset=Instance.new("Animation")
-			asset.AnimationId="rbxassetid://"..id
-			local entry={asset=asset}
-			tests[#tests+1]=entry
-			session.transients[asset] = true
-			entry.track=animator:LoadAnimation(asset)
-			session.transients[entry.track] = true
+	local ready,tests={}, {}
+	if not animator or next(clips)==nil then return ready,false end
+	local ok=pcall(function()
+		local seen={}
+		for _,id in pairs(clips) do
+			if not seen[id] then
+				seen[id]=true
+				local asset=Instance.new("Animation")
+				asset.AnimationId="rbxassetid://"..id
+				local entry={asset=asset,id=id}
+				tests[#tests+1]=entry
+				session.transients[asset]=true
+				local loaded,track=pcall(function() return animator:LoadAnimation(asset) end)
+				if loaded then entry.track=track; session.transients[track]=true end
+			end
 		end
 		local deadline=os.clock()+8
 		repeat
-			if not current() then return false end
 			local all=true
 			for _,entry in ipairs(tests) do
-				if entry.track.Length<=0 then all=false; break end
+				if entry.track and entry.track.Length>0 then ready[entry.id]=true elseif entry.track then all=false end
 			end
-			if all then return true end
+			if all or not current() then break end
 			task.wait(0.1)
 		until os.clock()>=deadline
-		return false
 	end)
+	local whole=ok and current()
 	for _,entry in ipairs(tests) do
-		if entry.track then session.transients[entry.track] = nil; pcall(function() entry.track:Destroy() end) end
-		session.transients[entry.asset] = nil
+		whole=whole and ready[entry.id]==true
+		if entry.track then session.transients[entry.track]=nil; pcall(function() entry.track:Destroy() end) end
+		session.transients[entry.asset]=nil
 		entry.asset:Destroy()
 	end
-	return ok and ready==true
+	return ready,whole
+end
+function Ext.motionAssetsReady(pack,char,current)
+	local _,whole=Ext.readyClips(pack.clips,char,current)
+	return whole
 end
 
 function Ext.reapplyMotionOnRespawn(char,onComplete)
@@ -27307,24 +27804,18 @@ function Ext.reapplyMotionOnRespawn(char,onComplete)
 			while current() and os.clock()<deadline do
 				if Ext.mapVoting then deadline=os.clock()+12; task.wait(0.2); continue end
 				local hum=char:FindFirstChildOfClass("Humanoid")
-				local animate=char:FindFirstChild("Animate")
-				if hum and hum.Health>0 and animate and animate:IsA("LocalScript") and animate.Enabled and hum:FindFirstChildOfClass("Animator") then
+				if hum and hum.Health>0 and hum:FindFirstChildOfClass("Animator") then
 					if hum.RigType~=Enum.HumanoidRigType.R15 then return "R15 required" end
-					local readable,allowed=pcall(function() return game:GetService("StarterPlayer").AllowCustomAnimations end)
-					if readable and allowed==false then return "Custom animations disabled" end
-					local groups=Ext.motionNodes(animate)
-					local complete=groups.swimidle~=nil
-					for _,slot in ipairs(Ext.motionSlots) do if not groups[slot[1]] then complete=false; break end end
-					if complete then
-						if not pack.clips or not Ext.motionAssetsReady(pack,char,current) then return "Clips unavailable" end
-						if not current() then return end
-						local applied,reason=Ext.applyMotion(char,pack)
-						return applied and true or (reason or "Apply failed")
+					if not pack.clips or not Ext.motionAssetsReady(pack,char,current) then
+						if current() then return "Clips unavailable" end
+						return
 					end
+					local applied,reason=Ext.applyMotion(char,pack)
+					return applied and true or (reason or "Apply failed")
 				end
 				task.wait(0.2)
 			end
-			if current() then return "Animate initialization timed out" end
+			if current() then return "Animator initialization timed out" end
 		end)
 		if Destroyed or LocalPlayer.Character~=char then return end
 		if ok and result==true then
@@ -27334,349 +27825,308 @@ function Ext.reapplyMotionOnRespawn(char,onComplete)
 		end
 	end)
 end
+function Ext.buildMotionPage(row, parts, stage, isVisible)
+	local kit, touch = Ext.sheet, Env.touch
+	local U, px, tr, label = UDim2.new, UDim2.fromOffset, kit.tr, kit.label
+	local PAD, GAP, HEAD, ACTION = parts.pad, parts.gap, parts.head, parts.action
+	local middle, good = Enum.TextXAlignment.Center, C.Good:Lerp(C.White, .2)
+	local function z(pc, cel) return touch and cel or pc end
+	local function say(node, value) if node.Text ~= value then node.Text = value end end
+	local ui = {row = row, cards = {}, slots = {}, filters = {}, slot = "idle", filter = "Todos", revision = 0, ticket = 0}
+	for _, pack in ipairs(Ext.motionPacks) do
+		if pack.bundle == G.motionPreference then ui.previewPack = pack; break end
+	end
+	local restore, applySelected
 
-function Ext.buildMotionPage(row, surface, stage, accent, isVisible)
-	local ui={row=row, cards={}, slots={}, filters={}, slot="idle", filter="Todos", revision=0, ticket=0}
-	for _,pack in ipairs(Ext.motionPacks) do
-		if pack.bundle==G.motionPreference then ui.previewPack=pack; break end
+	-- ---------- prévia e movimentos ----------
+	local left = parts.preview(row, z(38, 34))
+	local rail = kit.box(left.node, "Moves", px(0, 0), px(1, 1), C.Black, "full")
+	rail.BackgroundTransparency = .66
+	Ext.glassEdge(rail, .14, .05)
+	local lane = kit.box(rail, "Inset", px(3, 3), U(1, -6, 1, -6))
+	local moves = #Ext.motionSlots
+	local knob = kit.box(lane, "Selected", px(0, 0), U(1 / moves, 0, 1, 0), C.White, "full")
+	kit.paint(knob, C.Salmon, C.Gold, 15)
+	for i, slot in ipairs(Ext.motionSlots) do
+		local key = slot[1]
+		local node = kit.button(lane, "Move" .. slot[2], U((i - 1) / moves, 0, 0, 0), U(1 / moves, 0, 1, 0), "full", function()
+			ui.slot = key
+			ui.refresh()
+			if isVisible() then stage.previewClip(ui.clip, true, true) end
+		end)
+		node.ZIndex = 2
+		local _, tint = kit.icon(node, slot[4], z(27, 24), C.Sub, slot[2]:sub(1, 1))
+		ui.slots[key] = {node = node, tint = tint, index = i, name = tr(slot[3], slot[2])}
 	end
-	local touch=Env.touch or Env.lite
-	local previewOpen=false
-	local mobileScrollY=0
-	local function label(parent,value,pos,size,opts)
-		local p={Parent=parent,Text=value,Position=pos,Size=size,TextSize=touch and 16 or 13,TextTruncate=Enum.TextTruncate.AtEnd}
-		for k,v in pairs(opts or {}) do p[k]=v end
-		return Ext.fitCaption(text(p))
+
+	-- ---------- pacotes ----------
+	local panel = kit.panel(row, "Packs", parts.radius)
+	local light = Ext.softLight(panel, {r = parts.radius, cx = 40, cy = 10, rx = 500, ry = 260, h = 540, color = C.Gold, alpha = .13})
+	local title, total, number, hint
+	if not touch then
+		title = label(panel, "Heading", tr("Animações", "Animations"), px(PAD + 2, HEAD - 15), px(1, 30), 20, F.Heavy)
+		total = kit.box(panel, "Total", px(0, 0), px(1, 1), C.White, "full")
+		total.BackgroundTransparency = .91
+		number = label(total, "Number", "", px(0, 0), U(1, 0, 1, 0), 12.5, F.Bold, C.Sub, middle)
+		hint = label(panel, "Hint", tr("Toque para ver a prévia", "Tap to preview"), px(0, 0), px(1, 1), 13, F.Semi, C.Dim, Enum.TextXAlignment.Right)
 	end
-	local function icon(parent,name,glyph,size,color,pos)
-		local holder=make("Frame",{Position=pos,Size=UDim2.fromOffset(size,size),BackgroundTransparency=1,Parent=parent})
-		if not Ext.icon(holder,name,size,color) then
-			local _,fg,holes=Ext.drawIcon(holder,glyph or name,size)
-			for _,p in ipairs(fg) do p.BackgroundColor3=color end
-			for _,p in ipairs(holes) do p.BackgroundColor3=C.Surface2 end
+	local tabs = kit.box(panel, "Filters", px(0, 0), px(1, 1), C.Black, "full")
+	tabs.BackgroundTransparency = .72
+	Ext.glassEdge(tabs, .06, .14)
+	local chosen = kit.box(tabs, "Selected", px(3, 3), px(1, 1), C.Salmon, "full")
+	chosen.BackgroundTransparency = .64
+	Ext.glassEdge(chosen, .18, .08)
+
+	local CARD, SPACE = z(97, 100), z(10, 8)
+	local tall = CARD
+	local scroll = make("ScrollingFrame", {Name = "PackList", BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3, ScrollBarImageColor3 = C.White,
+		ScrollBarImageTransparency = .7, ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = U(0, 0, 0, 0), Active = true, ClipsDescendants = true, Parent = panel})
+	-- 2 px de folga: a rolagem corta a borda dos cartões
+	local host = kit.box(scroll, "Rows", px(2, 2), px(1, 1))
+
+	local status = label(panel, "Status", "", px(0, 0), px(1, 1), z(15, 14.5), F.Bold)
+	local rest = label(panel, "Pending", "", px(0, 0), px(1, 1), z(12.5, 12), F.Semi, C.Dim)
+	local reset = parts.button(panel, "Restore", kit.sheetIcon("server_ui_v1", 2), "↺", tr("Restaurar", "Restore"), "ghost", function() restore() end)
+	local apply = parts.button(panel, "Apply", 9, "✓", tr("Aplicar", "Apply"), "fill", function() applySelected() end)
+
+	-- as fotos só são pedidas quando o cartão chega perto da parte visível
+	local thumbnailsQueued, thumbnailsRemaining = false, #Ext.motionPacks
+	local function thumbnails()
+		if thumbnailsRemaining == 0 or thumbnailsQueued or not isVisible() then return end
+		thumbnailsQueued = true
+		G.defer(function()
+			thumbnailsQueued = false
+			if Destroyed or not isVisible() then return end
+			local top, bottom = scroll.AbsolutePosition.Y, scroll.AbsolutePosition.Y + scroll.AbsoluteSize.Y
+			for _, card in ipairs(ui.cards) do
+				local y = card.node.AbsolutePosition.Y
+				if card.node.Visible and card.photo.Image == "" and y + card.node.AbsoluteSize.Y >= top - 90 and y <= bottom + 90 then
+					card.photo.Image = "rbxthumb://type=BundleThumbnail&id=" .. card.pack.bundle .. "&w=420&h=420"
+					thumbnailsRemaining -= 1
+				end
+			end
+		end)
+	end
+
+	local inner = 0
+	local function arrange()
+		if inner == 0 then return end
+		local wide = math.floor((inner - 3 * SPACE) / 4)
+		local count = 0
+		for _, card in ipairs(ui.cards) do
+			local on = ui.filter == "Todos" or card.pack.group == ui.filter
+			card.node.Visible = on
+			if on then
+				kit.place(card.node, count % 4 * (wide + SPACE), count // 4 * (tall + SPACE), wide, tall)
+				count += 1
+			end
 		end
-		return holder
+		local full = math.ceil(count / 4) * (tall + SPACE) - SPACE
+		host.Size = px(inner, full)
+		scroll.CanvasSize = px(0, full + 4)
+		if number then say(number, tostring(count)) end
+		thumbnails()
 	end
-	local function button(parent,pos,size,caption,callback,limit)
-		local b=make("TextButton",{Text=T(caption),Font=F.Semi,TextSize=limit or (touch and 18 or 14),TextColor3=C.Text,AutoButtonColor=false,BackgroundColor3=C.Surface2,
-			BorderSizePixel=0,Position=pos,Size=size,Parent=parent},{corner(9),stroke(C.Stroke,1,0.45)})
-		if caption ~= "" then Ext.fitCaption(b,11) end
-		Ext.avatarFeedback(b,accent)
-		b.Activated:Connect(callback)
-		return b
-	end
-
-	local content=make("Frame",{Name="AnimationContent",Position=UDim2.fromOffset(2,2),Size=UDim2.new(1,-4,1,-4),BackgroundTransparency=1,Parent=row})
-	local left,middle,catalog
-	if touch then
-		left=surface(content,UDim2.new(),UDim2.new(0.44,-5,1,0),accent)
-		left.Visible=false
-		middle=make("Frame",{Name="MobileMotionSlots",Position=UDim2.new(1,-100,0,8),Size=UDim2.new(0,92,1,-16),BackgroundTransparency=1,Parent=left})
-		catalog=surface(content,UDim2.new(),UDim2.fromScale(1,1),accent)
-	else
-		left=surface(content,UDim2.new(),UDim2.new(0.28,-5,1,0),accent)
-		middle=surface(content,UDim2.new(0.28,4,0,0),UDim2.new(0.24,-8,1,0),accent)
-		catalog=surface(content,UDim2.new(0.52,5,0,0),UDim2.new(0.48,-5,1,0),accent)
-	end
-	ui.host=make("Frame",{Position=UDim2.fromOffset(8,8),Size=UDim2.new(1,-16,1,-16),BackgroundTransparency=1,Parent=left})
-	if touch then ui.host.Size=UDim2.new(1,-116,1,-16) end
-	local function heading(parent,caption,glyph)
-		icon(parent,glyph,glyph,24,accent,UDim2.fromOffset(10,10))
-		label(parent,caption,UDim2.fromOffset(42,5),UDim2.new(1,-50,0,34),{Font=F.Bold,TextSize=touch and 20 or 16})
-	end
-	if not touch then heading(middle,"Animações em uso","motionRun") end
-	heading(catalog,"Catálogo de animações","layers")
-	local listHost=make("Frame",{Position=touch and UDim2.new() or UDim2.fromOffset(9,47),Size=touch and UDim2.fromScale(1,1) or UDim2.new(1,-18,1,-55),BackgroundTransparency=1,Parent=middle})
-	local searchHeight=touch and 42 or 36
-	local searchTop=44
-	local filterHeight=touch and 38 or 27
-	local filterStep=filterHeight+5
-	local filterRows=touch and 1 or 2
-	local filterColumns=touch and 6 or 3
-	local filterTop=searchTop+searchHeight+7
-	local scrollTop=filterTop+filterStep*filterRows+7
-	local actionHeight=touch and 44 or 40
-	local cardHeight=touch and 86 or 80
-	local search=make("TextBox",{Text="",PlaceholderText=T("Pesquisar animações..."),ClearTextOnFocus=false,PlaceholderColor3=C.Dim,
-		TextColor3=C.Text,Font=F.Reg,TextSize=touch and 18 or 14,TextXAlignment=Enum.TextXAlignment.Left,BackgroundColor3=C.Surface,BorderSizePixel=0,
-		Position=UDim2.fromOffset(9,searchTop),Size=UDim2.new(1,-18,0,searchHeight),Parent=catalog},{corner(11),stroke(C.Stroke,1,0.4),pad(37,0,8,0)})
-	Ext.avatarSearchFeedback(search,accent)
-	local searchIcon=icon(catalog,"motionSearch","motionSearch",20,accent,UDim2.fromOffset(20,searchTop+math.floor((searchHeight-20)/2)))
-	searchIcon.ZIndex=search.ZIndex+1
-	local filterHost=make("Frame",{Position=UDim2.fromOffset(9,filterTop),Size=UDim2.new(1,-18,0,filterStep*filterRows),BackgroundTransparency=1,Parent=catalog})
-	local scroll=make("ScrollingFrame",{Name="AnimationCatalogScroll",Position=UDim2.fromOffset(9,scrollTop),Size=UDim2.new(1,-18,1,-scrollTop-actionHeight-24),BackgroundTransparency=1,
-		BorderSizePixel=0,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.None,ScrollBarThickness=touch and 5 or 4,ScrollBarImageColor3=accent,
-		ScrollingDirection=Enum.ScrollingDirection.Y,Active=true,Parent=catalog})
-
-	local grid=make("Frame",{Position=UDim2.fromOffset(3,3),Size=UDim2.new(1,-15,0,0),BackgroundTransparency=1,Parent=scroll})
-	local gridLayout=make("UIGridLayout",{CellSize=touch and UDim2.new(1/3,-7,0,cardHeight) or UDim2.new(0.5,-5,0,cardHeight),CellPadding=UDim2.fromOffset(10,10),FillDirectionMaxCells=touch and 3 or 2,SortOrder=Enum.SortOrder.LayoutOrder,Parent=grid})
-	local function sizeCatalog(visibleCount)
-		local rows=math.ceil(visibleCount/2)
-		local height=rows>0 and rows*cardHeight+(rows-1)*10 or 0
-		local gridSize=UDim2.new(1,-15,0,height)
-		local canvasSize=UDim2.fromOffset(0,height+8)
-		if grid.Size~=gridSize then grid.Size=gridSize end
-		if scroll.CanvasSize~=canvasSize then scroll.CanvasSize=canvasSize end
-	end
-
-	local reflowFilters
-	local filterLayoutRevision=0
-	local filterReflowing=false
-	local function setMobilePreview(open)
-		if not touch or previewOpen==open then return end
-		previewOpen=open
-		mobileScrollY=scroll.CanvasPosition.Y
-		left.Visible=open
-		catalog.Position=open and UDim2.new(0.44,5,0,0) or UDim2.new()
-		catalog.Size=open and UDim2.new(0.56,-5,1,0) or UDim2.fromScale(1,1)
-		if reflowFilters then
-			filterLayoutRevision+=1
-			local revision=filterLayoutRevision
-			filterReflowing=true
-			reflowFilters()
-			G.defer(function()
-				RunService.Heartbeat:Wait()
-				if Destroyed or revision~=filterLayoutRevision or not scroll.Parent then return end
-				mobileScrollY=scroll.CanvasPosition.Y
-				filterReflowing=false
-			end)
+	local function mark(time)
+		for name, item in pairs(ui.filters) do
+			local on = name == ui.filter
+			tween(item.text, time, {TextColor3 = on and C.Text or C.Sub}, EASE.Quad)
+			if on then tween(chosen, time, {Position = item.node.Position, Size = item.node.Size}, EASE.Quad) end
 		end
-		if not open and stage.frame.Parent==ui.host then stage.set(nil) end
 	end
-	local empty=label(catalog,"Nenhuma animação encontrada",UDim2.fromOffset(12,scrollTop+8),UDim2.new(1,-24,0,40),{TextColor3=C.Sub,TextWrapped=true,TextXAlignment=Enum.TextXAlignment.Center,Visible=false})
-	local function readSlots()
-		local char=LocalPlayer.Character
-		local groups=Ext.motionNodes(char and char:FindFirstChild("Animate"))
-		local ids={}
-		for _,slot in ipairs(Ext.motionSlots) do
-			local key=slot[1]; ids[key]=Ext.motionId(groups[key] and groups[key][1])
+	local FILTERS = {"Todos", "Populares", "Realistas", "Fantasia", "Divertidos", "Esportivos"}
+	for _, name in ipairs(FILTERS) do
+		local node = kit.button(tabs, "Filter" .. name, px(0, 0), px(1, 1), "full", function()
+			if ui.filter == name then return end
+			ui.filter = name
+			scroll.CanvasPosition = Vector2.zero
+			mark(.18)
+			arrange()
+		end)
+		node.ZIndex = 2
+		ui.filters[name] = {node = node, text = label(node, "Text", T(name), px(2, 0), U(1, -4, 1, 0), z(13.5, 12.5), F.Bold, C.Sub, middle)}
+	end
+
+	function ui.place(w, h)
+		local lw = parts.side(w)
+		left.place(lw, h)
+		local strip, high = math.min(lw - z(24, 16), z(286, 232)), z(46, 42)
+		kit.place(rail, math.floor((lw - strip) / 2), h - z(18, 13) - high, strip, high)
+		local rw = w - lw - GAP
+		kit.place(panel, lw + GAP, 0, rw, h)
+		light.move(40, 10, rw * .8, math.min(h * .55, 300), h)
+		inner = rw - 2 * PAD
+		if title then
+			title.Size = px(parts.wide(title, F.Heavy) + 2, 30)
+			local x = PAD + 2 + title.Size.X.Offset + 10
+			kit.place(total, x, HEAD - 12, 36, 24)
+			kit.place(hint, x + 46, HEAD - 11, rw - PAD - 2 - x - 46, 22)
 		end
-		return ids
+		local y, bar = z(60, 12), 36
+		kit.place(tabs, PAD, y, inner, bar)
+		local widths, sum = {}, 0
+		for i, name in ipairs(FILTERS) do
+			widths[i] = parts.wide(ui.filters[name].text, F.Bold)
+			sum += widths[i]
+		end
+		local x, gap = 3, (inner - 6 - sum) / #FILTERS
+		for i, name in ipairs(FILTERS) do
+			kit.place(ui.filters[name].node, x, 3, widths[i] + gap, bar - 6)
+			x += widths[i] + gap
+		end
+		mark(0)
+		local foot = h - z(18, 14) - ACTION
+		y += bar + z(12, 8)
+		local seen = foot - z(12, 8) - y
+		kit.place(scroll, PAD - 2, y - 2, inner + 9, seen + 4)
+		-- a última linha aparece pela metade: mostra que há mais e o corte não passa em cima do nome
+		local rows = math.max(1, math.floor(seen / (CARD + SPACE)))
+		tall = math.floor((seen - rows * SPACE) / (rows + .45))
+		arrange()
+		local w1, w2 = math.floor(math.min(z(174, 134), inner * .3)), math.floor(math.min(z(134, 118), inner * .275))
+		apply.place(rw - PAD - w1, foot, w1)
+		reset.place(rw - PAD - w1 - SPACE - w2, foot, w2)
+		local room = inner - w1 - w2 - 2 * SPACE
+		kit.place(status, PAD + 2, foot + ACTION / 2 - z(21, 20), room, 22)
+		kit.place(rest, PAD + 2, foot + ACTION / 2 + 1, room, 20)
 	end
+
 	local function currentPack(ids)
-		for _,pack in ipairs(Ext.motionPacks) do
+		for _, pack in ipairs(Ext.motionPacks) do
 			if pack.clips then
-				local match=true
-				for _,slot in ipairs(Ext.motionSlots) do if ids[slot[1]]~=pack.clips[slot[1]] then match=false; break end end
+				local match = true
+				for _, slot in ipairs(Ext.motionSlots) do if ids[slot[1]] ~= pack.clips[slot[1]] then match = false; break end end
 				if match then return pack end
 			end
 		end
 	end
-	local thumbnailsQueued=false
-	local thumbnailsRemaining=#Ext.motionPacks
-	local function thumbnails()
-		if thumbnailsRemaining==0 or thumbnailsQueued or not isVisible() then return end
-		thumbnailsQueued=true
-		G.defer(function()
-			thumbnailsQueued=false
-			if Destroyed or not isVisible() then return end
-			local top,bottom=scroll.AbsolutePosition.Y,scroll.AbsolutePosition.Y+scroll.AbsoluteSize.Y
-			for _,c in ipairs(ui.cards) do
-				local y=c.button.AbsolutePosition.Y
-				if c.button.Visible and c.image.Image=="" and y+c.button.AbsoluteSize.Y>=top-90 and y<=bottom+90 then
-					c.image.Image="rbxthumb://type=BundleThumbnail&id="..c.pack.bundle.."&w=420&h=420"
-					thumbnailsRemaining-=1
-				end
-			end
-		end)
+
+	local shown, equipped
+	function ui.tag()
+		local value, color
+		if stage.caption.Text == T("Prévia indisponível") then value, color = tr("Sem prévia", "No preview"), C.Warn
+		elseif shown and shown == equipped then value, color = tr("Em uso", "In use"), C.Good
+		elseif shown then value, color = tr("Prévia", "Preview"), C.Peach end
+		left.head(shown and shown.short or tr("Seu avatar", "Your avatar"), ui.slots[ui.slot].name, value, color)
 	end
-	local function filter()
-		local q=search.Text:lower()
-		local n=0
-		for _,c in ipairs(ui.cards) do
-			local p=c.pack
-			local visible=(ui.filter=="Todos" or p.group==ui.filter) and (c.searchName:find(q,1,true)~=nil or c.searchShort:find(q,1,true)~=nil)
-			if c.button.Visible~=visible then c.button.Visible=visible end
-			if visible then n+=1 end
-		end
-		for k,b in pairs(ui.filters) do Ext.avatarFeedbackState(b,k==ui.filter and accent:Lerp(C.Surface2,0.4) or C.Surface2,k==ui.filter and accent or C.Stroke,k==ui.filter and 0.25 or 0.45) end
-		local noResults=n==0
-		if empty.Visible~=noResults then empty.Visible=noResults end
-		sizeCatalog(n)
-		thumbnails()
-	end
-	for i,name in ipairs({"Todos","Populares","Realistas","Fantasia","Divertidos","Esportivos"}) do
-		ui.filters[name]=button(filterHost,UDim2.new(((i-1)%filterColumns)/filterColumns,2,0,math.floor((i-1)/filterColumns)*filterStep),UDim2.new(1/filterColumns,-4,0,filterHeight),name,function()
-			setMobilePreview(false)
-			ui.filter=name; scroll.CanvasPosition=Vector2.zero; filter()
-		end,touch and 14 or 12)
-		ui.filters[name].TextTruncate=Enum.TextTruncate.AtEnd
-	end
-	reflowFilters=function()
-		local columns=touch and not previewOpen and 6 or 3
-		local rows=math.ceil(6/columns)
-		filterHost.Size=UDim2.new(1,-18,0,filterStep*rows)
-		local top=filterTop+filterStep*rows+7
-		scroll.Position=UDim2.fromOffset(9,top)
-		scroll.Size=UDim2.new(1,-18,1,-top-actionHeight-24)
-		empty.Position=UDim2.fromOffset(12,top+8)
-		for i,name in ipairs({"Todos","Populares","Realistas","Fantasia","Divertidos","Esportivos"}) do
-			local b=ui.filters[name]
-			b.Position=UDim2.new(((i-1)%columns)/columns,2,0,math.floor((i-1)/columns)*filterStep)
-			b.Size=UDim2.new(1/columns,-4,0,filterHeight)
-		end
-	end
-	reflowFilters()
 	function ui.refresh(revision)
 		if Destroyed or not isVisible() then return end
-		ui.revision=revision or ui.revision
-		local ids=readSlots()
-		local pack=currentPack(ids)
-		local char=LocalPlayer.Character
-		local hum=char and char:FindFirstChildOfClass("Humanoid")
-		for _,s in ipairs(Ext.motionSlots) do
-			local key=s[1]; local r=ui.slots[key]
-			local found=pack
-			if not found and ids[key] then
-				for _,p in ipairs(Ext.motionPacks) do if p.clips and p.clips[key]==ids[key] then found=p; break end end
-			end
-			if r.value then
-				local value=found and found.short or (ids[key] and T("Original") or "—")
-				if r.value.Text~=value then r.value.Text=value end
-			end
-			Ext.avatarFeedbackState(r.button,key==ui.slot and C.Surface2:Lerp(accent,0.21) or C.Surface2,key==ui.slot and accent or C.Stroke,key==ui.slot and 0.2 or 0.45)
+		ui.revision = revision or ui.revision
+		local ids = Ext.currentMotion(LocalPlayer.Character)
+		equipped = currentPack(ids)
+		shown = ui.previewPack or equipped
+		local char = LocalPlayer.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		local fits = hum ~= nil and hum.RigType == Enum.HumanoidRigType.R15
+		local time = ui.painted and .18 or 0
+		ui.painted = true
+		for key, slot in pairs(ui.slots) do
+			local on = key == ui.slot
+			slot.tint(on and C.Ink or C.Sub, time)
+			if on then tween(knob, time, {Position = U((slot.index - 1) / moves, 0, 0, 0)}, EASE.Quad) end
 		end
-		for _,c in ipairs(ui.cards) do
-			local equipped=pack==c.pack
-			local selected=ui.previewPack and ui.previewPack==c.pack or (not ui.previewPack and equipped)
-			Ext.avatarFeedbackState(c.button,selected and C.Surface2:Lerp(accent,0.18) or C.Surface2,selected and accent or C.Stroke,selected and 0.12 or 0.48)
-			local activeText=T(equipped and "Em uso" or "Prévia")
-			if c.active.Text~=activeText then c.active.Text=activeText end
-			local showActive=equipped or selected or false
-			if c.active.Visible~=showActive then c.active.Visible=showActive end
+		for _, card in ipairs(ui.cards) do
+			card.turn(card.pack == shown, time)
+			card.dot.Visible = card.pack == equipped
 		end
-		if ui.apply then
-			local enabled=ui.previewPack~=nil and not ui.busy and hum~=nil and hum.RigType==Enum.HumanoidRigType.R15
-			if ui.apply.Active~=enabled then ui.apply.Active=enabled end
-			local alpha=enabled and 0 or 0.4
-			if ui.apply.TextTransparency~=alpha then ui.apply.TextTransparency=alpha end
-			Ext.avatarFeedbackState(ui.apply,enabled and C.Surface2:Lerp(accent,0.43) or C.Surface2,enabled and accent or C.Stroke,enabled and 0.25 or 0.45)
-		end
-		if touch and not ui.previewPack then setMobilePreview(false) end
-		if not touch or previewOpen then
-			if stage.frame.Parent~=ui.host then stage.frame.Parent=ui.host end
-			local stageSize=UDim2.fromScale(1,1)
-			if stage.frame.Size~=stageSize then stage.frame.Size=stageSize end
-			if not stage.caption.Visible then stage.caption.Visible=true end
-			if ui.previewPack then
-				ui.clip=ui.previewPack.clips and ui.previewPack.clips[ui.slot] or nil
-			else ui.clip=ids[ui.slot] end
-			stage.set(LocalPlayer,nil,nil,ui.revision,nil,nil,true,ui.clip,true)
-		else
-			stage.set(nil)
-		end
+
+		local using = shown ~= nil and shown == equipped
+		say(status, not shown and tr("Nenhum pacote escolhido", "No pack selected") or shown.short .. (using and tr(" em uso", " in use") or tr(" escolhido", " selected")))
+		local value, color
+		if ui.applying then value, color = tr("Aplicando…", "Applying…"), C.Peach
+		elseif ui.busy then value, color = tr("Carregando…", "Loading…"), C.Peach
+		elseif using then value, color = tr("Em todos os movimentos", "On every movement"), good
+		elseif hum and not fits then value, color = tr("Precisa de avatar R15", "Needs an R15 avatar"), C.Warn
+		elseif shown then value, color = tr("Ainda não aplicado", "Not applied yet"), C.Peach
+		else value, color = tr("Suas animações originais", "Your original animations"), C.Dim end
+		say(rest, value)
+		rest.TextColor3 = color
+		apply.set(shown ~= nil and not using and not ui.busy and fits, ui.applying and tr("Aplicando…", "Applying…") or using and tr("Aplicado", "Applied") or tr("Aplicar", "Apply"))
+		reset.set(ui.previewPack ~= nil or G.motionApplied ~= nil or G.motionWanted ~= nil)
+
+		if stage.frame.Parent ~= left.host then stage.frame.Parent = left.host end
+		local size = UDim2.fromScale(1, 1)
+		if stage.frame.Size ~= size then stage.frame.Size = size end
+		if ui.previewPack then ui.clip = ui.previewPack.clips and ui.previewPack.clips[ui.slot] or nil
+		else ui.clip = ids[ui.slot] end
+		stage.set(LocalPlayer, nil, nil, ui.revision, nil, nil, true, ui.clip, true)
+		ui.tag()
 		thumbnails()
 	end
 	function ui.cancel()
-		ui.ticket+=1; ui.busy=false; ui.applying=false; ui.previewPack=nil
-		setMobilePreview(false)
+		ui.ticket += 1; ui.busy = false; ui.applying = false; ui.previewPack = nil
 	end
-	for i,s in ipairs(Ext.motionSlots) do
-		local key=s[1]
-		local b=button(listHost,UDim2.new(0,2,(i-1)/7,2),UDim2.new(1,-4,1/7,-5),"",function()
-			ui.slot=key; ui.refresh()
-			if (not touch or previewOpen) and isVisible() then stage.previewClip(ui.clip,true,true) end
-		end)
-		local size=touch and 19 or 27
-		icon(b,s[4],s[4],size,accent,UDim2.new(0,touch and 5 or 9,0.5,-size/2))
-		local value
-		if touch then
-			label(b,Prefs.lang=="pt" and s[3] or s[2],UDim2.fromOffset(27,0),UDim2.new(1,-30,1,0),{Font=F.Semi,TextSize=12})
-		else
-			label(b,Prefs.lang=="pt" and (s[2].." · "..s[3]) or s[2],UDim2.new(0,44,0,3),UDim2.new(1,-50,0.5,-4),{Font=F.Bold,TextSize=13})
-			value=label(b,"—",UDim2.new(0,44,0.5,0),UDim2.new(1,-50,0.5,-3),{TextColor3=C.Sub,TextSize=12})
-		end
-		ui.slots[key]={button=b,value=value,edge=b:FindFirstChildOfClass("UIStroke")}
-	end
+
 	local function choose(pack)
 		if Destroyed or ui.applying then return end
-		local char=LocalPlayer.Character
-		local hum=char and char:FindFirstChildOfClass("Humanoid")
-		if not hum or hum.RigType~=Enum.HumanoidRigType.R15 then toast(T("Pacotes de animação precisam de R15"),C.Warn); return end
-		ui.ticket+=1; local ticket=ui.ticket
-		ui.previewPack=pack; ui.slot="idle"; ui.busy=pack.clips==nil
-		G.motionPreference=pack.bundle
+		local char = LocalPlayer.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if not hum or hum.RigType ~= Enum.HumanoidRigType.R15 then toast(T("Pacotes de animação precisam de R15"), C.Warn); return end
+		ui.ticket += 1
+		local ticket = ui.ticket
+		ui.previewPack = pack; ui.busy = pack.clips == nil
+		G.motionPreference = pack.bundle
 		if scheduleSave then scheduleSave() end
-		setMobilePreview(true)
 		ui.refresh()
 		if pack.clips then
-			if isVisible() then stage.previewClip(ui.clip,true,true) end
+			if isVisible() then stage.previewClip(ui.clip, true, true) end
 			return
 		end
 		G.spawn(function()
-			local ok,clips=pcall(Ext.resolveMotion,pack)
-			if Destroyed or ui.ticket~=ticket or LocalPlayer.Character~=char then return end
-			ui.busy=false
+			local ok, clips = pcall(Ext.resolveMotion, pack)
+			if Destroyed or ui.ticket ~= ticket or LocalPlayer.Character ~= char then return end
+			ui.busy = false
 			ui.refresh()
-			if not ok or not clips then
-				toast(T("Pacote sem clipes disponíveis."),C.Warn)
-			end
+			if not ok or not clips then toast(T("Pacote sem clipes disponíveis."), C.Warn) end
 		end)
 	end
-	local function applySelected()
-		local pack=ui.previewPack
+	applySelected = function()
+		local pack = ui.previewPack
 		if Destroyed or ui.busy or not pack then return end
-		local char=LocalPlayer.Character
-		ui.ticket+=1; local ticket=ui.ticket
-		G.motionRespawnEpoch=(G.motionRespawnEpoch or 0)+1
-		ui.busy=true; ui.applying=true; ui.refresh()
+		local char = LocalPlayer.Character
+		ui.ticket += 1
+		local ticket = ui.ticket
+		G.motionRespawnEpoch = (G.motionRespawnEpoch or 0) + 1
+		ui.busy = true; ui.applying = true; ui.refresh()
 		G.spawn(function()
-			local function current() return not Destroyed and ui.ticket==ticket and LocalPlayer.Character==char end
-			local ok,result=pcall(function()
-
+			local function current() return not Destroyed and ui.ticket == ticket and LocalPlayer.Character == char end
+			local ok, result = pcall(function()
 				if not pack.clips and not Ext.resolveMotion(pack) then return "Pacote sem clipes disponíveis." end
 				if not current() then return end
-				local readable,allowed=pcall(function() return game:GetService("StarterPlayer").AllowCustomAnimations end)
-				if readable and allowed==false then return "O jogo desativou animações personalizadas." end
-				local groups=Ext.motionNodes(char and char:FindFirstChild("Animate"))
-				for _,slot in ipairs(Ext.motionSlots) do
-					if not groups[slot[1]] then return "O jogo não usa animações padrão compatíveis." end
-				end
-				if not groups.swimidle then return "O jogo não usa animações padrão compatíveis." end
-				if not Ext.motionAssetsReady(pack,char,current) then return "Roblox não liberou todos os clipes." end
+				if not Ext.motionAssetsReady(pack, char, current) then return "Roblox não liberou todos os clipes." end
 				if not current() then return end
-				local applied,reason=Ext.applyMotion(char,pack)
+				local applied, reason = Ext.applyMotion(char, pack)
 				if not applied then return reason or "Aplicação indisponível neste ambiente." end
 				return true
 			end)
-			if Destroyed or ui.ticket~=ticket then return end
-			ui.busy=false; ui.applying=false
+			if Destroyed or ui.ticket ~= ticket then return end
+			ui.busy = false; ui.applying = false
 			if not current() then ui.refresh(); return end
-			if ok and result==true then ui.previewPack=nil; toast(T("Animações aplicadas"),accent)
-			else toast(T(ok and (result or "Aplicação indisponível neste ambiente.") or "Aplicação indisponível neste ambiente."),C.Warn) end
+			if ok and result == true then ui.previewPack = nil; toast(T("Animações aplicadas"), parts.accent)
+			else toast(T(ok and (result or "Aplicação indisponível neste ambiente.") or "Aplicação indisponível neste ambiente."), C.Warn) end
 			ui.refresh()
 		end)
 	end
-	for index,pack in ipairs(Ext.motionPacks) do
-		local edge=stroke(C.Stroke,1,0.48)
-		local card=make("TextButton",{Text="",AutoButtonColor=false,BackgroundColor3=C.Surface2,BorderSizePixel=0,LayoutOrder=index,Parent=grid},{corner(11),edge})
-		local art=make("ImageLabel",{Image="",BackgroundTransparency=1,Position=UDim2.fromOffset(7,6),Size=UDim2.new(0.38,-8,1,-12),ScaleType=Enum.ScaleType.Fit,Parent=card})
-		label(card,pack.short,UDim2.new(0.38,4,0,4),UDim2.new(0.62,-10,1,-25),{Font=F.Heavy,TextSize=touch and 16 or 14,TextWrapped=true,TextTruncate=Enum.TextTruncate.None,TextYAlignment=Enum.TextYAlignment.Center})
-		local active=label(card,"Em uso",UDim2.new(0.38,4,1,-20),UDim2.new(0.62,-10,0,16),{TextColor3=accent,Font=F.Semi,TextSize=10,Visible=false})
-		ui.cards[#ui.cards+1]={pack=pack,button=card,edge=edge,image=art,active=active,searchName=pack.name:lower(),searchShort=pack.short:lower()}
-		card.Activated:Connect(function() choose(pack) end)
-		Ext.avatarFeedback(card,accent)
-	end
-	ui.apply=button(catalog,UDim2.new(0,10,1,-actionHeight-10),UDim2.new(0.5,-15,0,actionHeight),"Aplicar",applySelected)
-	ui.apply.Active=false; ui.apply.TextTransparency=0.4
-	local reset=button(catalog,UDim2.new(0.5,5,1,-actionHeight-10),UDim2.new(0.5,-15,0,actionHeight),"Restaurar padrão",function()
-		ui.cancel(); G.motionPreference=nil
+	restore = function()
+		ui.cancel(); G.motionPreference = nil
 		if scheduleSave then scheduleSave() end
-		local ok=Ext.restoreMotion(); ui.slot="idle"; ui.refresh()
-		if not ok then toast(T("Não foi possível restaurar todas as animações."),C.Warn) end
-	end)
-	reset.TextSize=touch and 16 or 13
+		local ok = Ext.restoreMotion(); ui.slot = "idle"; ui.refresh()
+		if not ok then toast(T("Não foi possível restaurar todas as animações."), C.Warn) end
+	end
 
-	search:GetPropertyChangedSignal("Text"):Connect(function() setMobilePreview(false); scroll.CanvasPosition=Vector2.zero; filter() end)
-	scroll:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
-		if touch and previewOpen and not filterReflowing and isVisible() and math.abs(scroll.CanvasPosition.Y-mobileScrollY)>=6 then
-			setMobilePreview(false)
-		end
-		thumbnails()
-	end)
+	for _, pack in ipairs(Ext.motionPacks) do
+		local node, tick, turn = parts.choice(host, "Pack" .. pack.bundle, z(17, 15), z(20, 19), function() choose(pack) end)
+		tick.Position = U(1, -z(18, 17), 0, z(18, 17))
+		-- a foto do Roblox tem 420 px com muita margem; aqui entra só a parte desenhada
+		local photo = make("ImageLabel", {Name = "Photo", BackgroundTransparency = 1, BorderSizePixel = 0, Image = "", ScaleType = Enum.ScaleType.Fit,
+			ImageRectOffset = Vector2.new(80, 98), ImageRectSize = Vector2.new(276, 294), Position = px(6, 6), Size = U(1, -12, 1, -34), Parent = node})
+		label(node, "Name", pack.short, U(0, 5, 1, -25), U(1, -10, 0, 20), z(13.5, 12.5), F.Bold, C.Text, middle)
+		local dot = kit.box(node, "UseDot", px(11, 11), px(7, 7), C.Good, "full")
+		dot.Visible = false
+		ui.cards[#ui.cards + 1] = {pack = pack, node = node, photo = photo, turn = turn, dot = dot}
+	end
+	scroll:GetPropertyChangedSignal("CanvasPosition"):Connect(thumbnails)
 	scroll:GetPropertyChangedSignal("AbsoluteSize"):Connect(thumbnails)
-	gridLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(thumbnails)
-	filter()
 	return ui
 end
 
@@ -31835,12 +32285,15 @@ G.onFirstVisit("outfit", function()
 	local catalogApply,catalogReset,cloneApply,cloneReset,cloneAnim
 	local skinAccent=Prefs.theme=="classic" and C.Coral or C.Pink
 	local paint, roster, run, paintTag
-	local stage
+	local stage, motionPage
 	local function ensureStage()
 		if not stage then
-			stage=Ext.avatarStage(skinAccent)
+			stage=Ext.avatarStage()
 			-- a prévia diz quando um item não carregou inteiro
-			stage.caption:GetPropertyChangedSignal("Text"):Connect(function() if mode=="skin" and not busy then paintTag() end end)
+			stage.caption:GetPropertyChangedSignal("Text"):Connect(function()
+				if mode=="skin" then if not busy then paintTag() end
+				elseif mode=="animations" and motionPage then motionPage.tag() end
+			end)
 		end
 		return stage
 	end
@@ -31922,19 +32375,6 @@ G.onFirstVisit("outfit", function()
 		if player.Character then bind(player.Character) end
 	end
 	local cloneNotice
-	local function surface(parent,position,size,accent)
-		accent=accent or skinAccent
-		return make("Frame",{Position=position,Size=size,BackgroundColor3=C.White,BorderSizePixel=0,Parent=parent},{
-			corner(16),stroke(C.Stroke:Lerp(accent,0.20),1,0.30),
-			make("UIGradient",{Rotation=120,Color=ColorSequence.new(C.Surface2:Lerp(accent,0.10),C.Bg:Lerp(C.Surface,0.56))}),
-		})
-	end
-
-	local function workspaceRow()
-		return make("Frame",{Position=UDim2.fromOffset(18,4),Size=UDim2.new(1,-36,1,-18),Visible=false,
-			BackgroundTransparency=1,Parent=skinBody})
-	end
-
 	local kit = Ext.sheet
 	local U, px, tr, label, touch = UDim2.new, UDim2.fromOffset, kit.tr, kit.label, Env.touch
 	local function z(pc, cel) return touch and cel or pc end
@@ -31948,7 +32388,10 @@ G.onFirstVisit("outfit", function()
 	-- Botão do rodapé; apagado quando não há o que fazer.
 	local function action(parent, name, icon, alt, value, style, op)
 		local on = true
-		local pill = kit.pill(parent, name, "", style, ACTION, z(14.5, 13.5), function() if on and not busy then run(op) end end)
+		local pill = kit.pill(parent, name, "", style, ACTION, z(14.5, 13.5), function()
+			if not on then return end
+			if type(op) == "function" then op() elseif not busy then run(op) end
+		end)
 		local tone = style == "fill" and C.Ink or C.Text
 		local cap = kit.caption(pill.node, icon, value, z(14.5, 13.5), z(19, 18), tone, tone, alt)
 		local api = {node = pill.node}
@@ -32058,12 +32501,13 @@ G.onFirstVisit("outfit", function()
 	-- Zoom e giro ficam no próprio palco (Ext.avatarStage).
 
 	local catalogStage,cloneStage
-	local motionPage
 	local layout={}
 	local placeSkin, placeClone
 	local sheet = kit.page(skinBody, "OutfitPage", function(w, h)
+		layout.w, layout.h = w, h
 		placeSkin(w, h)
 		placeClone(w, h)
+		if motionPage then motionPage.place(w, h) end
 	end)
 	local function sideWidth(w) return math.floor(w * z(.347, .34)) end
 
@@ -32400,6 +32844,7 @@ G.onFirstVisit("outfit", function()
 		if original==state then original=nil end
 		if not state then return end
 		disconnectBody(state)
+		if state.motion then state.motion.stop() end
 		for _,saved in ipairs(state.hidden or {}) do
 			if saved.inst.Parent then pcall(function() saved.inst.Transparency=saved.transparency end) end
 		end
@@ -32431,11 +32876,7 @@ G.onFirstVisit("outfit", function()
 		for _,saved in ipairs(state.hidden or {}) do
 			if saved.inst.Parent then attempt(function() saved.inst.Transparency=saved.transparency end) end
 		end
-		for node,record in pairs(state.animationChanges or {}) do
-			if node.Parent and node.AnimationId==record.written then
-				attempt(function() node.AnimationId=record.original end)
-			end
-		end
+		if state.motion then attempt(state.motion.stop) end
 		if #failures>0 then error(table.concat(failures,"; "),0) end
 		if original==state then original=nil end
 	end
@@ -32465,82 +32906,42 @@ G.onFirstVisit("outfit", function()
 		return true,reason
 	end
 	local function captureClone(target)
-		local source=target and target.Parent==Players and target.Character
-		local hum=source and source:FindFirstChildOfClass("Humanoid")
-		if not hum then return nil end
-		local ids=Ext.avatarIdleIds(hum)
-		local rig=Ext.buildSkinCloneRig(hum,hum.RigType)
+		if not target or target.Parent~=Players then return nil end
+		local hum=target.Character and target.Character:FindFirstChildOfClass("Humanoid")
+		local mine=localHum()
+		-- alvo longe demais para o jogo mandar o corpo: vale o avatar do perfil
+		local rig=Ext.cloneAvatar(target.UserId,hum,hum and hum.RigType or mine and mine.RigType or Enum.HumanoidRigType.R15)
 		if not rig then return nil end
-
-		for slot,nodes in pairs(Ext.motionNodes(source:FindFirstChild("Animate"))) do
-			for index,node in ipairs(nodes) do
-				local id=Ext.motionId(node)
-				if id and id>0 then rig:SetAttribute("SillyCloneMotion_"..slot.."_"..index,id) end
-			end
-		end
-		return rig,ids
+		return rig,hum and Ext.avatarIdleIds(hum) or {}
 	end
 	local function clothing(inst)
 		return inst:IsA("Clothing") or inst:IsA("ShirtGraphic") or inst:IsA("BodyColors") or inst:IsA("CharacterMesh") or inst:IsA("Skin")
 	end
 	local function applyCapturedMotion(source,sourceHum,char,hum,state)
-		local failed,tests=0,{}
-		local ok,reason=pcall(function()
-
-			local animator=hum:FindFirstChildOfClass("Animator")
-			local animate=char:FindFirstChild("Animate")
-			local permission,allowed=pcall(function() return game:GetService("StarterPlayer").AllowCustomAnimations end)
-			if animator and animate and animate:IsA("LocalScript") and animate.Enabled and sourceHum.RigType==hum.RigType and not G.motionApplied and not G.motionWanted and permission and allowed then
-				local groups=Ext.motionNodes(animate)
-				local planned={}
-				for slot,nodes in pairs(groups) do
-					for index,node in ipairs(nodes) do
-						local id=source:GetAttribute("SillyCloneMotion_"..slot.."_"..index) or source:GetAttribute("SillyCloneMotion_"..slot.."_1")
-						if type(id)=="number" and id>0 then
-							local written="rbxassetid://"..id
-							if Ext.motionId(node)~=id then
-								if not tests[id] then
-									local asset=Instance.new("Animation"); asset.AnimationId=written
-									tests[id]={asset=asset}
-									local loaded,clip=pcall(function() return animator:LoadAnimation(asset) end)
-									if loaded then tests[id].clip=clip end
-								end
-								planned[#planned+1]={node=node,id=id,written=written,original=node.AnimationId,slot=slot}
-							end
-						end
-					end
-				end
-				local deadline=os.clock()+6
-				while next(tests) and os.clock()<deadline and not Destroyed and hum==localHum() do
-					local pending=false
-					for _,test in pairs(tests) do if test.clip and test.clip.Length<=0 then pending=true; break end end
-					if not pending then break end
-					task.wait(0.1)
-				end
-				for _,entry in ipairs(planned) do
-					local test=tests[entry.id]
-					if not Destroyed and hum==localHum() and original==state and not G.motionApplied and not G.motionWanted and entry.node.Parent and entry.node.AnimationId==entry.original and test.clip and test.clip.Length>0 then
-						local changed=pcall(function() entry.node.AnimationId=entry.written end)
-						if changed then state.animationChanges[entry.node]={original=entry.original,written=entry.written}
-						else failed+=1 end
-					else failed+=1; warn("[Silly Hub / Skin Cloner / Animação] "..entry.slot..": clipe indisponível ou estado alterado") end
-				end
-			else
-				if source:GetAttribute("SillyCloneMotion_idle_1") then
-					failed+=1
-					warn("[Silly Hub / Skin Cloner / Animação] Rig, pacote ativo ou permissões incompatíveis.")
-				end
-			end
-		end)
-		for _,test in pairs(tests) do
-			if test.clip then pcall(function() test.clip:Destroy() end) end
-			pcall(function() test.asset:Destroy() end)
+		local clips,mine,other={},Ext.currentMotion(char),false
+		for _,key in ipairs({"idle","walk","run","jump","fall","swim","swimidle","climb"}) do
+			clips[key]=source:GetAttribute("SillyCloneMotion_"..key.."_1")
 		end
-		if not ok then
-			failed+=1
-			warn("[Silly Hub / Skin Cloner / Animação] "..tostring(reason))
+		clips.idle2,clips.idle3=source:GetAttribute("SillyCloneMotion_idle_2"),source:GetAttribute("SillyCloneMotion_idle_3")
+		for key,id in pairs(clips) do if mine[key]~=id then other=true end end
+		if not other then return 0 end
+		if sourceHum.RigType~=hum.RigType or G.motionApplied or G.motionWanted then
+			warn("[Silly Hub / Skin Cloner / Animação] Rig ou pacote ativo incompatível.")
+			return 1
 		end
-		return failed
+		local function current() return not Destroyed and hum==localHum() and original==state and not G.motionApplied and not G.motionWanted end
+		local ready=Ext.readyClips(clips,char,current)
+		if not current() then return 1 end
+		local missed,found=0,false
+		for key,id in pairs(clips) do
+			if ready[id] then found=found or mine[key]~=id else clips[key]=nil; missed+=1 end
+		end
+		if not found then return missed end
+		for key,id in pairs(mine) do clips[key]=clips[key] or id end
+		local ok,live,why=pcall(Ext.startMotion,char,clips)
+		if ok and live then state.motion=live
+		else missed+=1; warn("[Silly Hub / Skin Cloner / Animação] "..tostring(ok and why or live)) end
+		return missed
 	end
 	local function bindDisplay(state)
 		state.onLost=function(reason)
@@ -32563,8 +32964,9 @@ G.onFirstVisit("outfit", function()
 	local modernToClassic = {}
 	for classic,modern in pairs(classicToModern) do modernToClassic[modern]=classic end
 
-	local function bodyJoints(model,rigType)
-		local root=model:FindFirstChild("HumanoidRootPart")
+	-- loose: corpo fora do padrão do Roblox. Usa as partes que existirem; a que não tiver junta segue presa à raiz.
+	local function bodyJoints(model,rigType,loose)
+		local root=loose and Ext.bodyRoot(model) or model:FindFirstChild("HumanoidRootPart")
 		if not root or not root:IsA("BasePart") then return end
 		local names=rigType==Enum.HumanoidRigType.R6 and classicParts or modernParts
 		local links,rest={}, {[root]=CFrame.identity}
@@ -32581,10 +32983,17 @@ G.onFirstVisit("outfit", function()
 				end
 			end
 		end
-		local drop=0
+		local drop,present=0,{}
 		for _,name in ipairs(names) do
 			local link=links[name]
-			if not link or not rest[link.Part0] or link.Part1~=model:FindFirstChild(name) then return nil,name end
+			if not link or not rest[link.Part0] or link.Part1~=model:FindFirstChild(name) then
+				if not loose then return nil,name end
+				local part=model:FindFirstChild(name)
+				if not part or not part:IsA("BasePart") then links[name]=nil; continue end
+				link={Part0=root,Part1=part,C0=root.CFrame:ToObjectSpace(part.CFrame),C1=CFrame.identity}
+				links[name]=link
+			end
+			present[#present+1]=name
 			local part=link.Part1
 			local frame=rest[link.Part0]*link.C0*link.C1:Inverse()
 			rest[part]=frame
@@ -32592,42 +33001,51 @@ G.onFirstVisit("outfit", function()
 				drop=math.max(drop,part.Size.Y*0.5-frame.Position.Y)
 			end
 		end
-		return {root=root,names=names,links=links,drop=drop}
+		return {root=root,names=present,links=links,drop=drop>0 and drop or nil}
 	end
 
 	local function fitAccessory(item,rig,visual)
-		local handle=item:FindFirstChild("Handle")
+		local handle=item:FindFirstChild("Handle") or item:FindFirstChildWhichIsA("BasePart",true)
 		if not handle or not handle:IsA("BasePart") then return false end
-		for _,d in ipairs(handle:GetChildren()) do
-			if d:IsA("JointInstance") or d:IsA("WeldConstraint") then
-				local other=d.Part0==handle and d.Part1 or d.Part1==handle and d.Part0
-				if other and other.Parent==rig and visual.links[other.Name] then return true end
-			elseif d:IsA("RigidConstraint") then
-				local a,b=d.Attachment0,d.Attachment1
-				if a and b and a.Parent and b.Parent and (a.Parent.Parent==rig or b.Parent.Parent==rig) then return true end
-			end
+		local function onBody(part) return part and part.Parent==rig and visual.links[part.Name]~=nil end
+		for _,d in ipairs(rig:GetDescendants()) do
+			local a,b
+			if d:IsA("JointInstance") or d:IsA("WeldConstraint") then a,b=d.Part0,d.Part1
+			elseif d:IsA("RigidConstraint") then a,b=d.Attachment0 and d.Attachment0.Parent,d.Attachment1 and d.Attachment1.Parent end
+			if a==handle and onBody(b) or b==handle and onBody(a) then return true end
+		end
+		local function weld(part,c0,c1)
+			local joint=Instance.new("Weld")
+			joint.Name="AccessoryWeld"
+			joint.Part0,joint.Part1=part,handle
+			joint.C0,joint.C1=c0,c1
+			joint.Parent=handle
+			return true
 		end
 		for _,attachment in ipairs(handle:GetChildren()) do
 			if attachment:IsA("Attachment") then
 				for _,name in ipairs(visual.names) do
 					local part=visual.links[name].Part1
 					local target=part:FindFirstChild(attachment.Name)
-					if target and target:IsA("Attachment") then
-						local weld=Instance.new("Weld")
-						weld.Name="AccessoryWeld"
-						weld.Part0,weld.Part1=part,handle
-						weld.C0,weld.C1=target.CFrame,attachment.CFrame
-						weld.Parent=handle
-						return true
-					end
+					if target and target:IsA("Attachment") then return weld(part,target.CFrame,attachment.CFrame) end
 				end
 			end
 		end
-		return false
+		-- sem junta e sem ponto de fixação: fica onde estava em relação à parte mais próxima
+		local nearest,best=8,nil
+		for _,name in ipairs(visual.names) do
+			local part=visual.links[name].Part1
+			local gap=(part.CFrame.Position-handle.CFrame.Position).Magnitude
+			if name=="Head" then gap-=0.75 end
+			if gap<nearest then nearest,best=gap,part end
+		end
+		return best~=nil and weld(best,best.CFrame:ToObjectSpace(handle.CFrame),CFrame.identity)
 	end
 
 	local function freezeDisplay(inst)
-		if inst:IsA("BasePart") then
+		if (inst:IsA("ParticleEmitter") or inst:IsA("Beam") or inst:IsA("Trail")) and inst:FindFirstAncestorWhichIsA("Accoutrement") then
+			return -- efeito que faz parte do acessório
+		elseif inst:IsA("BasePart") then
 			inst.Anchored=true
 			inst.CanCollide=false
 			inst.CanTouch=false
@@ -32701,7 +33119,7 @@ G.onFirstVisit("outfit", function()
 			if not part or not part:IsA("BasePart") then return nil,name end
 			links[name]={Part1=part}
 		end
-		return {root=root,names=names,links=links,drop=0}
+		return {root=root,names=names,links=links}
 	end
 
 	local function safeVisual(part)
@@ -32719,16 +33137,17 @@ G.onFirstVisit("outfit", function()
 		if not rig or rig==char or rig==sourceHum.Parent or rig.Parent then return false end
 		state.added[1]=rig
 		local copyHum=rig:FindFirstChildOfClass("Humanoid")
-		local live,missingLive=bodyJoints(char,hum.RigType)
-		local visual,missingVisual=bodyJoints(rig,sourceHum.RigType)
-		local direct=not live or not visual
-		if direct and sourceHum.RigType==hum.RigType then
-			live,missingLive=bodyByName(char,hum.RigType)
-			visual,missingVisual=bodyByName(rig,sourceHum.RigType)
+		local sameRig=sourceHum.RigType==hum.RigType
+		local live=bodyJoints(char,hum.RigType)
+		local visual=bodyJoints(rig,sourceHum.RigType)
+		local direct=false
+		if sameRig and (not live or not visual) then
+			local mine,theirs=bodyByName(char,hum.RigType),bodyByName(rig,sourceHum.RigType)
+			if mine and theirs then live,visual,direct=mine,theirs,true end
 		end
-		if not live or not visual then
-			return false,"Articulação indisponível · "..(missingLive or missingVisual or "HumanoidRootPart")
-		end
+		live=live or bodyJoints(char,hum.RigType,true)
+		visual=visual or bodyJoints(rig,sourceHum.RigType,true)
+		if not live or not visual then return false,"Articulação indisponível · HumanoidRootPart" end
 		local mapping
 		if sourceHum.RigType~=hum.RigType then
 			mapping=sourceHum.RigType==Enum.HumanoidRigType.R6 and classicToModern or modernToClassic
@@ -32737,7 +33156,7 @@ G.onFirstVisit("outfit", function()
 		for _,name in ipairs(visual.names) do
 			local dest=visual.links[name]
 			local src=live.links[mapping and mapping[name] or name]
-			if direct then
+			if direct or sameRig and src and not src.driver then
 				poses[#poses+1]={part=dest.Part1,follow=src.Part1}
 				continue
 			end
@@ -32754,17 +33173,23 @@ G.onFirstVisit("outfit", function()
 		copyHum.BreakJointsOnDeath=false
 		copyHum.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None
 		copyHum.HealthDisplayType=Enum.HumanoidHealthDisplayType.AlwaysOff
+		local function bodySet(info)
+			local set={}
+			for _,name in ipairs(info.names) do set[info.links[name].Part1]=true end
+			return set
+		end
+		local extras,mine=Ext.bodyExtras(rig,bodySet(visual)),Ext.bodyExtras(char,bodySet(live))
 		for _,inst in ipairs(rig:GetChildren()) do
 			if inst:IsA("Accoutrement") then
 				if not fitAccessory(inst,rig,visual) then
 					state.missing=(state.missing or 0)+1
 					inst:Destroy()
 				end
-			elseif inst~=copyHum and inst~=visual.root and not clothing(inst)
+			elseif inst~=copyHum and inst~=visual.root and not clothing(inst) and not extras[inst]
 				and not (inst:IsA("BasePart") and table.find(visual.names,inst.Name)) then inst:Destroy() end
 		end
 		for _,inst in ipairs(rig:GetDescendants()) do freezeDisplay(inst) end
-		local offset=CFrame.new(0,visual.drop-live.drop,0)
+		local offset=CFrame.new(0,visual.drop and live.drop and visual.drop-live.drop or 0,0)
 		local fittings=displayOffsets(rig,visual)
 		local dirty=false
 		local head=char:FindFirstChild("Head")
@@ -32804,11 +33229,17 @@ G.onFirstVisit("outfit", function()
 		end
 		if not render() then return false end
 		local hidden={}
+		-- jogo que devolve a transparência do corpo original: esconde de novo antes de desenhar
+		local function keepHidden()
+			for _,saved in ipairs(state.hidden) do
+				if saved.inst.Transparency~=1 then saved.transparency=saved.inst.Transparency; saved.inst.Transparency=1 end
+			end
+		end
 		local function hide(inst)
 			if hidden[inst] or not (inst:IsA("BasePart") or inst:IsA("Decal") or inst:IsA("Texture")) then return end
 			local owner=inst
 			while owner and owner.Parent~=char do owner=owner.Parent end
-			if not owner or not (owner:IsA("Accoutrement") or (owner:IsA("BasePart") and live.links[owner.Name])) then return end
+			if not owner or not (owner:IsA("Accoutrement") or mine[owner] or (owner:IsA("BasePart") and live.links[owner.Name])) then return end
 			hidden[inst]=true
 			state.hidden[#state.hidden+1]={inst=inst,transparency=inst.Transparency}
 			inst.Transparency=1
@@ -32833,7 +33264,7 @@ G.onFirstVisit("outfit", function()
 			local reason="Personagem ou cópia visual removida."
 			if rig.Parent==Workspace and live.root.Parent==char and hum.Parent==char then
 				local ok,valid,detail=pcall(render)
-				if ok and valid then state.rendered=true; return end
+				if ok and valid then keepHidden(); state.rendered=true; return end
 				reason="Falha ao exibir a skin · "..tostring(ok and detail or valid)
 			end
 			if state.onLost then state.onLost(reason) end
@@ -32844,7 +33275,7 @@ G.onFirstVisit("outfit", function()
 	end
 
 	local function applyVisualBody(source,sourceHum,hum)
-		local state={hum=hum,added={},detached={},colors={},hidden={},visualProperties={},animationChanges={}}
+		local state={hum=hum,added={},detached={},colors={},hidden={},visualProperties={}}
 		local ok,result,detail=pcall(prepareBody,sourceHum,hum,state)
 		if not ok or not result then
 			local restored,reason=pcall(restoreClone,state)
@@ -32888,9 +33319,7 @@ G.onFirstVisit("outfit", function()
 		if not restored then return false,tostring(restoreError) end
 		return applyVisualBody(source,sourceHum,hum)
 	end
-	-- Clone Animation: aplica SOMENTE a animação do alvo (reescreve os nós do Animate local),
-	-- sem tocar na aparência. Usa o mesmo captador de movimento do clone completo e grava as
-	-- trocas em state.animationChanges, para o Resetar Skin desfazer tudo normalmente.
+	-- Clone Animation: só a animação do alvo, sem tocar na aparência. Fica em state.motion para o Resetar Skin desfazer.
 	local function applyCloneAnimation(source)
 		local hum=localHum()
 		local char=LocalPlayer.Character
@@ -32900,10 +33329,10 @@ G.onFirstVisit("outfit", function()
 		if original and original.hum~=hum then discardOriginal() end
 		local restored,restoreError=pcall(restoreClone)
 		if not restored then return false,tostring(restoreError) end
-		local state={hum=hum,added={},detached={},colors={},hidden={},visualProperties={},animationChanges={}}
+		local state={hum=hum,added={},detached={},colors={},hidden={},visualProperties={}}
 		original=state
 		local missed=applyCapturedMotion(source,sourceHum,char,hum,state)
-		if next(state.animationChanges)==nil then
+		if not state.motion then
 			original=nil
 			if missed>0 then return false,"Animação incompatível (rig, pacote ativo ou permissões)." end
 			return false,"Nenhuma animação personalizada para clonar neste alvo."
@@ -32966,18 +33395,19 @@ G.onFirstVisit("outfit", function()
 				if scheduleSave then scheduleSave() end
 				return true
 			end
-			local hum=localHum()
-			if not hum then return false,"Avatar indisponível neste executor" end
+			local char=LocalPlayer.Character
+			if not char then return false,"Avatar indisponível neste executor" end
+			local hum=char:FindFirstChildOfClass("Humanoid")
 			if pending.sk_korblox then
-			if not Ext.prepareKorblox() then return false,"Korblox ainda não carregou" end
-			if not Ext.hasKorbloxLeg(Ext.skinBody(hum.Parent):FindFirstChildOfClass("Humanoid")) then return false,"perna direita não encontrada" end
+				if not Ext.prepareKorblox() then return false,"Korblox ainda não carregou" end
+				if not Ext.hasKorbloxLeg(Ext.skinBody(char):FindFirstChildOfClass("Humanoid")) then return false,"perna direita não encontrada" end
 			end
 			for _,item in ipairs(items) do
-				if item.asset and pending[item.id] and not Ext.catalogPrepare(item,hum.RigType) then
+				if item.asset and pending[item.id] and not Ext.catalogPrepare(item,hum and hum.RigType or Enum.HumanoidRigType.R15) then
 					return false,"Item indisponível: "..item.name
 				end
 			end
-			if Destroyed or hum~=localHum() then return false,"Avatar indisponível neste executor" end
+			if Destroyed or LocalPlayer.Character~=char then return false,"Avatar indisponível neste executor" end
 			local before=applied()
 			local nextSet={}
 			for _,item in ipairs(items) do nextSet[item.id]=pending[item.id]==true end
@@ -33167,6 +33597,7 @@ G.onFirstVisit("outfit", function()
 		original,cloneSource,cloneIdleIds=transferred.original,transferred.source,transferred.idleIds
 		cloneAnimOnly=transferred.animOnly==true
 		if original and original.body then G.outfitVisual=original; bindDisplay(original) end
+		if original and original.motion then G.motionLive=original.motion end
 		G.RestartEnvelope.skinOriginal=nil
 		transferred.original,transferred.source,transferred.idleIds,transferred.release=nil,nil,nil,nil
 		transferred=nil
@@ -33202,16 +33633,18 @@ G.onFirstVisit("outfit", function()
 		if observed~=char then observed=char; bindMotionAppearance(char) end
 	end
 	track(LocalPlayer.CharacterAdded:Connect(syncMotionWatch))
-	local motionRow=workspaceRow()
-	motionRow.Name="AnimationsPage"
+	local motionRow=kit.box(sheet.root,"AnimationsPage",px(0,0),U(1,0,1,0))
+	motionRow.Visible=false
+	local motionParts={preview=preview,choice=choice,button=action,side=sideWidth,wide=wide,radius=RADIUS,pad=PAD,gap=GAP,head=HEAD,action=ACTION,accent=skinAccent}
 	local motionError
 	local function mountMotionPage()
 		if motionPage then return true end
 		motionRow:ClearAllChildren()
-		local ok,result=pcall(Ext.buildMotionPage,motionRow,surface,stage,skinAccent,motionVisible)
+		local ok,result=pcall(Ext.buildMotionPage,motionRow,motionParts,stage,motionVisible)
 		if ok and type(result)=="table" then
 			motionPage=result
 			motionError=nil
+			if layout.w then motionPage.place(layout.w,layout.h) end
 			return true
 		end
 		motionRow:ClearAllChildren()
