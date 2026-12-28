@@ -947,7 +947,7 @@ local function englishDictionary()
 	["Moeda pixelada."] = "Pixelated coin.",
 	["Coroa pixelada."] = "Pixelated crown.",
 		["Corpo aplicado. Animações originais mantidas em parte ou por completo."] = "Body applied. Some or all original animations were kept.",
-		["Aguarde o carregamento do avatar e tente novamente."] = "Wait for the avatar to load, then try again.",
+		["O Roblox não entregou o avatar do perfil. Tente de novo em instantes."] = "Roblox did not send the profile avatar. Try again in a moment.",
 		["Corpo aplicado parcialmente. Acessórios incompatíveis"] = "Body partially applied. Incompatible accessories",
 		[" · Animações incompatíveis"] = " · Incompatible animations",
 		["Corpo e aparência aplicados"] = "Body and appearance applied",
@@ -8804,7 +8804,7 @@ Ext.run(function()
 
 	local function skBuildRig(desc)
 		local ok, rig = pcall(function()
-			return Players:CreateHumanoidModelFromDescriptionAsync(desc, Enum.HumanoidRigType.R15)
+			return Ext.humanoidModel(desc, Enum.HumanoidRigType.R15)
 		end)
 		return ok and rig or nil
 	end
@@ -8962,6 +8962,13 @@ Ext.run(function()
 		local targets = headlessTargets(char)
 		if not targets then return false, "cabeça não encontrada" end
 		SK.headOf = char:FindFirstChild("Head")
+		-- o que o jogo já destruiu sai das listas
+		for i = #SK.rec.headless, 1, -1 do
+			if #SK.rec.headless > 40 and SK.rec.headless[i].inst.Parent == nil then table.remove(SK.rec.headless, i) end
+		end
+		for i = #SK.conns.headless, 1, -1 do
+			if SK.conns.headless[i].Connected == false then table.remove(SK.conns.headless, i) end
+		end
 		for _, t in ipairs(targets) do
 			skRemember("headless", t, "Transparency")
 			skWrite(t, "Transparency", 1)
@@ -8980,6 +8987,10 @@ Ext.run(function()
 			conn = char.DescendantAdded:Connect(function(inst)
 				if Destroyed or not Active.sk_headless or SK.headQueued then return end
 				if not (inst:IsA("Accoutrement") or inst:IsA("BasePart") or inst:IsA("Decal") or inst:IsA("Texture") or inst:IsA("JointInstance") or inst:IsA("Attachment")) then return end
+				-- arma e efeito de golpe entram no corpo o tempo todo: só a cabeça e os acessórios interessam
+				local owner = inst
+				while owner and owner.Parent ~= char do owner = owner.Parent end
+				if not owner or not (owner:IsA("Accoutrement") or owner.Name == "Head" or owner.Name == "SillyCloneHead") then return end
 				SK.headQueued = true
 				G.defer(function()
 					if SK.headWatch ~= conn then return end
@@ -9311,7 +9322,7 @@ Ext.run(function()
 				local rig
 				local ok,err=pcall(function()
 					desc[item.property or "HatAccessory"]=tostring(item.asset)
-					rig=Players:CreateHumanoidModelFromDescriptionAsync(desc,rigType)
+					rig=Ext.humanoidModel(desc,rigType)
 					local accessory=rig and rig:FindFirstChildWhichIsA("Accoutrement")
 					local handle=accessory and accessory:FindFirstChild("Handle")
 					if not handle or not handle:IsA("BasePart") then return end
@@ -9341,8 +9352,10 @@ Ext.run(function()
 			if not ok or not worn then clone:Destroy(); return nil,ok and "Avatar indisponível" or tostring(worn) end
 			return clone
 		end
+		local effects,waits={}, {}
+		local function missing(item) return "Item indisponível: "..item.name end
 		local function remove(id)
-			if equipped[id] then equipped[id]:Destroy(); equipped[id]=nil end
+			if equipped[id] then equipped[id]:Destroy(); equipped[id],effects[id]=nil,nil end
 		end
 		local function intact(clone,body)
 			if not clone or clone.Parent~=body then return false end
@@ -9358,11 +9371,16 @@ Ext.run(function()
 			local hum=char:FindFirstChildOfClass("Humanoid")
 			local template=Ext.catalogPrepare(item,hum and hum.RigType or Enum.HumanoidRigType.R15)
 			if Destroyed or LocalPlayer.Character~=owner or Ext.skinBody(owner)~=char or not Active[item.id] then return false,"Avatar alterado" end
-			if not template then return false,"Item indisponível: "..item.name end
+			if not template then return false,missing(item) end
 			if intact(equipped[item.id],char) then return true end
 			remove(item.id)
 			local clone,err=attach(item,char,template)
 			equipped[item.id]=clone
+			if clone then
+				local list={}
+				for _,d in ipairs(clone:GetDescendants()) do if isEffect(d) then list[#list+1]=d end end
+				effects[item.id]=list
+			end
 			return clone~=nil,err
 		end
 		-- Mantém os itens no corpo: jogo que recria o personagem, troca o corpo, apaga acessório ou desliga o efeito.
@@ -9384,10 +9402,13 @@ Ext.run(function()
 							local body=char and Ext.skinBody(char)
 							if body and not Ext.mapVoting then
 								if intact(equipped[item.id],body) then
-									for _,d in ipairs(equipped[item.id]:GetDescendants()) do if isEffect(d) and not d.Enabled then d.Enabled=true end end
+									for _,d in ipairs(effects[item.id]) do if not d.Enabled then d.Enabled=true end end
 								elseif os.clock()>=(retry[item.id] or 0) then
 									local ok,why=equip(item,char)
-									retry[item.id]=not ok and os.clock()+3 or nil
+									-- item que o Roblox não entrega: cada tentativa baixa tudo de novo, então espera cada vez mais
+									local wait=not ok and why==missing(item) and math.min((waits[item.id] or 1.5)*2,60) or 3
+									waits[item.id]=not ok and wait or nil
+									retry[item.id]=not ok and os.clock()+wait or nil
 									local stat=G.Stat[item.id]
 									if Active[item.id] and stat then changed=changed or stat.ok~=ok; stat.ok=ok; stat.err=why end
 								end
@@ -9403,7 +9424,7 @@ Ext.run(function()
 		end
 		function Ext.catalogOption(item)
 			return {on=function()
-				retry[item.id]=nil
+				retry[item.id],waits[item.id]=nil,nil
 				keep()
 				local char=LocalPlayer.Character
 				if not char then return true end
@@ -26545,12 +26566,12 @@ function Ext.buildSkinCloneRig(hum,rigType)
 end
 
 -- Peças que o jogo prende no corpo sem usar acessório (cabelo próprio, armadura). O que está nas mãos é arma e fica de fora.
-function Ext.bodyExtras(model,parts,only)
+function Ext.bodyExtras(model,parts)
 	local keep={}
 	local function join(a,b)
 		if not a or not b then return end
 		if parts[b] then a,b=b,a end
-		if not parts[a] or parts[b] or only and a~=only or a.Name:find("Hand",1,true) or a.Name=="Left Arm" or a.Name=="Right Arm" then return end
+		if not parts[a] or parts[b] or a.Name:find("Hand",1,true) or a.Name=="Left Arm" or a.Name=="Right Arm" then return end
 		local owner=b
 		while owner and owner.Parent~=model do owner=owner.Parent end
 		if owner and owner.Name~="HumanoidRootPart" and (owner:IsA("Model") or owner:IsA("Folder") or owner:IsA("BasePart")) and not owner:IsA("BackpackItem") then keep[owner]=true end
@@ -26562,36 +26583,13 @@ function Ext.bodyExtras(model,parts,only)
 	return keep
 end
 
--- Personagem de jogo esconde partes do corpo e solda as dele por cima. No clone toda parte aparece, com a cara do
--- perfil, e a peça que o jogo pôs no lugar sai. Devolve false quando o jogo encolheu o corpo e só o perfil serve.
-function Ext.completeBody(rig,profile)
-	local GONE=0.95
-	local body,drop={}, {}
-	for _,part in ipairs(rig:GetChildren()) do if Ext.isBodyPart(part) then body[part]=true end end
-	for part in pairs(body) do
-		local twin=profile and profile:FindFirstChild(part.Name)
-		if twin and not twin:IsA("BasePart") then twin=nil end
-		if twin and part.Size.Magnitude<twin.Size.Magnitude*0.3 then return false end
-		if part.Transparency>=GONE and not (twin and twin.Transparency>=GONE) then
-			part.Transparency=twin and twin.Transparency or 0
-			if twin then
-				part.Color=twin.Color; part.Material=twin.Material
-				if part:IsA("MeshPart") and twin:IsA("MeshPart") and part.MeshId==twin.MeshId then part.TextureID=twin.TextureID end
-			end
-			for inst in pairs(Ext.bodyExtras(rig,body,part)) do drop[inst]=true end
-		end
-		for _,d in ipairs(part:GetChildren()) do
-			if d:IsA("Decal") and d.Transparency>=GONE then
-				local same=twin and twin:FindFirstChild(d.Name)
-				d.Transparency=same and same:IsA("Decal") and same.Transparency or 0
-			end
-		end
-	end
-	local keep=Ext.bodyExtras(rig,body)
-	for _,inst in ipairs(rig:GetChildren()) do
-		if (inst:IsA("BasePart") or inst:IsA("Model") or inst:IsA("Folder")) and not body[inst] and inst.Name~="HumanoidRootPart" and (drop[inst] or not keep[inst]) then inst:Destroy() end
-	end
-	return true
+-- O nome novo da função não existe em todo cliente; o antigo faz o mesmo.
+function Ext.humanoidModel(desc,rigType)
+	local ok,rig=pcall(function() return Players:CreateHumanoidModelFromDescriptionAsync(desc,rigType) end)
+	if ok and rig then return rig end
+	local old,other=pcall(function() return Players:CreateHumanoidModelFromDescription(desc,rigType) end)
+	if old and other then return other end
+	error(rig,0)
 end
 
 function Ext.tagCloneMotion(rig,animate)
@@ -26607,123 +26605,58 @@ end
 
 do
 	local rigs,pending={}, {}
-	function Ext.profileCached(userId,rigType) return rigs[userId..":"..rigType.Name]~=nil end
-	-- Avatar do perfil do jogador, montado aqui. userId 0 devolve o corpo padrão do Roblox.
+	-- Avatar do perfil do jogador, montado aqui.
 	function Ext.profileRig(userId,rigType)
-		if userId<0 then return nil end
+		if userId<=0 then return nil end
 		local key=userId..":"..rigType.Name
 		if not rigs[key] and not pending[key] then
 			pending[key]=true
 			G.spawn(function()
-				local ok,why=pcall(function()
+				local ok,why
+				for attempt=1,3 do ok,why=pcall(function()
 					local desc
-					if userId==0 then desc=Instance.new("HumanoidDescription")
-					elseif not pcall(function() desc=Players:GetHumanoidDescriptionFromUserIdAsync(userId) end) then
+					if not pcall(function() desc=Players:GetHumanoidDescriptionFromUserIdAsync(userId) end) then
 						desc=Players:GetHumanoidDescriptionFromUserId(userId)
 					end
-					local rig=Players:CreateHumanoidModelFromDescriptionAsync(desc,rigType)
+					local rig=Ext.humanoidModel(desc,rigType)
 					desc:Destroy()
 					assert(rig and rig:FindFirstChild("HumanoidRootPart") and rig:FindFirstChildOfClass("Humanoid"),"avatar vazio")
-					for _,inst in ipairs(rig:GetChildren()) do if inst:IsA("Accoutrement") then Ext.rememberSeat(inst,rig) end end
+					for _,inst in ipairs(rig:GetChildren()) do
+						if inst:IsA("Accoutrement") then
+							Ext.rememberSeat(inst,rig)
+							-- fora do mapa o Roblox pode devolver o acessório ainda sem prender
+							if not inst:FindFirstChildWhichIsA("JointInstance",true) and not inst:FindFirstChildWhichIsA("RigidConstraint",true) then Ext.wearAccessory(inst,rig,false) end
+						end
+					end
 					Ext.tagCloneMotion(rig,rig:FindFirstChild("R15Anim") or rig:FindFirstChild("Animate"))
 					Ext.stripRig(rig)
 					rigs[key]=rig
 				end)
+					if ok or Destroyed then break end
+					if attempt<3 then task.wait(attempt) end
+				end
 				pending[key]=nil
 				if not ok then warn("[Silly Hub / Skin Cloner] Avatar do perfil: "..tostring(why)) end
 			end)
 		end
-		local deadline=os.clock()+8
+		local deadline=os.clock()+12
 		while pending[key] and not Destroyed and os.clock()<deadline do task.wait(0.05) end
 		return rigs[key] and rigs[key]:Clone() or nil
 	end
 
-	local function meshOf(part)
-		if not part then return "" end
-		local id=""
-		if part:IsA("MeshPart") then id=part.MeshId
-		else local mesh=part:FindFirstChildOfClass("SpecialMesh"); id=mesh and mesh.MeshId or "" end
-		return id:match("(%d+)%s*$") or id
-	end
-	local function sameBody(a,b)
-		for _,name in ipairs({"UpperTorso","LeftUpperArm","RightUpperArm","LeftUpperLeg","RightUpperLeg"}) do
-			local mesh=meshOf(a:FindFirstChild(name))
-			if mesh=="" or mesh~=meshOf(b:FindFirstChild(name)) then return false end
-		end
-		return true
-	end
-	local function onHead(accessory)
-		local handle=accessory:FindFirstChild("Handle")
-		for _,a in ipairs(handle and handle:GetChildren() or {}) do
-			if a:IsA("Attachment") and (a.Name:find("^Hat") or a.Name:find("^Hair") or a.Name:find("^Face")) then return true end
-		end
-		return false
-	end
-	local function accessories(rig)
-		local list,known={}, {}
-		for _,inst in ipairs(rig:GetChildren()) do
-			local handle=inst:IsA("Accoutrement") and inst:FindFirstChild("Handle")
-			if handle and handle:IsA("BasePart") then list[#list+1]=inst; known[meshOf(handle)]=true end
-		end
-		return list,known
-	end
-	local function move(accessory,rig)
-		for _,d in ipairs(accessory:GetDescendants()) do
-			if d:IsA("JointInstance") or d:IsA("WeldConstraint") or d:IsA("RigidConstraint") then d:Destroy() end
-		end
-		if not Ext.wearAccessory(accessory,rig,false) then accessory:Destroy() end
-	end
-
-	-- O jogador como ele aparece no jogo, completado com o avatar do perfil no que o jogo tirou.
+	-- A skin vem só do perfil: o que o jogo põe, troca ou esconde não chega no clone. As animações são as que a pessoa usa no jogo.
 	function Ext.cloneAvatar(userId,hum,rigType)
-		local source=hum and hum.Parent
-		local rig=hum and hum.Health>0 and Ext.buildSkinCloneRig(hum,rigType)
-		local profile=Ext.profileRig(userId,rigType)
-		if not rig then return profile end
-		local moving=Ext.tagCloneMotion(rig,source:FindFirstChild("Animate"))
-		if not Ext.completeBody(rig,profile) then rig:Destroy(); return profile end
-		if not profile then return rig end
-		if not moving then for name,id in pairs(profile:GetAttributes()) do if name:find("^SillyCloneMotion_") then rig:SetAttribute(name,id) end end end
-
-		local mine,known=accessories(profile)
-		local theirs,worn=accessories(rig)
-		local costume,headgear={},false
-		for _,inst in ipairs(theirs) do
-			if known[meshOf(inst.Handle)] and inst.Handle.Transparency>=0.95 then inst.Handle.Transparency=0 end
-			if not known[meshOf(inst.Handle)] then costume[#costume+1]=inst; headgear=headgear or onHead(inst) end
+		local rig=Ext.profileRig(userId,rigType)
+		local animate=rig and hum and hum.Parent and hum.Parent:FindFirstChild("Animate")
+		if animate then
+			local before={}
+			for name,id in pairs(rig:GetAttributes()) do if name:find("^SillyCloneMotion_") then before[name]=id; rig:SetAttribute(name,nil) end end
+			if not Ext.tagCloneMotion(rig,animate) then for name,id in pairs(before) do rig:SetAttribute(name,id) end end
 		end
-		local plain=rigType==Enum.HumanoidRigType.R15 and Ext.profileRig(0,rigType)
-		if plain and sameBody(rig,plain) and not sameBody(profile,plain) then
-			-- o jogo trocou o corpo pelo padrão do Roblox: vale o corpo do perfil, com a roupa e o traje do jogo
-			for _,class in ipairs({"Shirt","Pants","ShirtGraphic"}) do
-				local cloth=rig:FindFirstChildOfClass(class)
-				if cloth then
-					local old=profile:FindFirstChildOfClass(class)
-					if old then old:Destroy() end
-					cloth.Parent=profile
-				end
-			end
-			for name,value in pairs(rig:GetAttributes()) do if name:find("^SillyCloneMotion_") then profile:SetAttribute(name,value) end end
-			for _,inst in ipairs(costume) do move(inst,profile) end
-			plain:Destroy(); rig:Destroy()
-			return profile
-		end
-		if plain then plain:Destroy() end
-		if not rig:FindFirstChildOfClass("CharacterMesh") then
-			for _,inst in ipairs(profile:GetChildren()) do if inst:IsA("CharacterMesh") then inst.Parent=rig end end
-		end
-		local head=rig:FindFirstChild("Head")
-		local body={}
-		for _,part in ipairs(rig:GetChildren()) do if Ext.isBodyPart(part) then body[part]=true end end
-		if next(Ext.bodyExtras(rig,body,head)) then headgear=true end
-		for _,inst in ipairs(mine) do
-			local top=onHead(inst)
-			if not worn[meshOf(inst.Handle)] and not (top and headgear) and (top or #costume==0) then move(inst,rig) end
-		end
-		profile:Destroy()
 		return rig
 	end
 end
+
 do
 	local states=setmetatable({}, {__mode="k"})
 	local visualTweens=setmetatable({}, {__mode="k"})
@@ -26930,7 +26863,9 @@ function Ext.previewPuppet(rig)
 					if link.a.Parent and link.b.Parent then
 						goal=link.c0*link.a.CFrame:ToObjectSpace(link.b.CFrame)*link.c1
 						-- junta quebrada no jogo: vale só o giro, a peça continua no lugar
-						if goal.Position.Magnitude>link.reach then goal=node.loose and node.turn or goal.Rotation end
+						local away=goal.Position.Magnitude
+						if away~=away or goal.LookVector~=goal.LookVector or goal.UpVector~=goal.UpVector then goal=node.home
+						elseif away>link.reach then goal=node.loose and node.turn or goal.Rotation end
 					else lost=true end
 				end
 				node.turn=ease>=1 and goal or node.turn:Lerp(goal,ease)
@@ -26944,6 +26879,8 @@ function Ext.previewPuppet(rig)
 		local base=source:FindFirstChild("HumanoidRootPart")
 		if not base then return nil end
 		local found,pairsOf={[root.Name]=base}, {}
+		-- a parte de verdade fica solta no personagem; peça do jogo com o mesmo nome fica dentro de um modelo
+		for _,d in ipairs(source:GetChildren()) do if byName[d.Name] and not found[d.Name] and d:IsA("BasePart") then found[d.Name]=d end end
 		for _,d in ipairs(source:GetDescendants()) do
 			if d:IsA("BasePart") then
 				if byName[d.Name] and not found[d.Name] and not d:FindFirstAncestorWhichIsA("Accoutrement") and not d:FindFirstAncestorWhichIsA("Tool") then found[d.Name]=d end
@@ -27047,7 +26984,9 @@ function Ext.avatarStage()
 	local api={frame=frame,status="empty"}
 	local request,key,person,puppet,rigType
 	local bound,live,whole,nextFollow,watch,calm=nil,nil,false,0,{},nil
+	local followWait=0.5
 	local dirtyAt,settleAt,nextBuild
+	local tries=0
 	local version,worker=0,false
 	local beat,elapsed
 	local view
@@ -27204,7 +27143,8 @@ function Ext.avatarStage()
 		return body~=nil and hum~=nil and hum.Health>0 and body:FindFirstChild("HumanoidRootPart")~=nil
 	end
 	local LOOKS={"Accoutrement","Clothing","ShirtGraphic","BodyColors","CharacterMesh","Decal","DataModelMesh","SurfaceAppearance"}
-	local PROPS={Color=true,Size=true,Transparency=true,TextureID=true,TextureId=true,Texture=true,MeshId=true,Scale=true,ShirtTemplate=true,PantsTemplate=true,Graphic=true,ColorMap=true}
+	local PROPS={BasePart={"Color","Size","Transparency"},MeshPart={"TextureID","MeshId"},Decal={"Texture","Transparency"},Shirt={"ShirtTemplate"},
+		Pants={"PantsTemplate"},ShirtGraphic={"Graphic"},DataModelMesh={"Scale"},FileMesh={"MeshId","TextureId"},SurfaceAppearance={"ColorMap"}}
 	local function shapes(inst,body)
 		-- arma, efeito de golpe e caixa de acerto não são aparência
 		if inst:FindFirstAncestorWhichIsA("Tool") then return false end
@@ -27221,7 +27161,7 @@ function Ext.avatarStage()
 		for _,conn in pairs(watch) do conn:Disconnect() end
 		table.clear(watch)
 		if calm then pcall(function() calm.PreferLodEnabled=true end); calm=nil end
-		bound,live,whole,nextFollow=nil,nil,false,0
+		bound,live,whole,nextFollow,followWait=nil,nil,false,0,0.5
 	end
 	local function bind(body,hum)
 		unbind()
@@ -27230,14 +27170,22 @@ function Ext.avatarStage()
 		local function changed() dirtyAt=dirtyAt or os.clock()+0.2 end
 		local function observe(inst)
 			if watch[inst] or not shapes(inst,body) then return false end
-			watch[inst]=inst.Changed:Connect(function(prop) if PROPS[prop] then changed() end end)
+			-- sinal só do que muda a aparência: o Changed geral dispara a cada quadro no corpo que o clone move
+			local links={}
+			for class,props in pairs(PROPS) do
+				if inst:IsA(class) then for _,prop in ipairs(props) do links[#links+1]=inst:GetPropertyChangedSignal(prop):Connect(changed) end end
+			end
+			watch[inst]={Disconnect=function() for _,conn in ipairs(links) do conn:Disconnect() end end}
 			return true
 		end
-		for _,inst in ipairs(body:GetDescendants()) do observe(inst) end
-		watch.added=body.DescendantAdded:Connect(function(inst) if observe(inst) then changed() end end)
-		watch.removed=body.DescendantRemoving:Connect(function(inst)
-			if watch[inst] then watch[inst]:Disconnect(); watch[inst]=nil; changed() end
-		end)
+		-- a skin do perfil não muda com o jogo: no Cloner não há o que vigiar
+		if request.kind~="clone" then
+			for _,inst in ipairs(body:GetDescendants()) do observe(inst) end
+			watch.added=body.DescendantAdded:Connect(function(inst) if observe(inst) then changed() end end)
+			watch.removed=body.DescendantRemoving:Connect(function(inst)
+				if watch[inst] then watch[inst]:Disconnect(); watch[inst]=nil; changed() end
+			end)
+		end
 		-- o Roblox anima devagar quem está longe ou fora da tela; na prévia a pessoa está de perto
 		local animator=hum and hum:FindFirstChildOfClass("Animator")
 		if animator and request.kind~="motion" then
@@ -27313,7 +27261,7 @@ function Ext.avatarStage()
 			fresh.pose(nil,nil,0)
 			rig.Parent=world
 			if old then old.rig:Destroy() end
-			live,whole,nextFollow=nil,false,0
+			live,whole,nextFollow,followWait=nil,false,0,0.5
 			if not view then view=table.clone(fresh.rest) end
 			empty.Visible=false
 			controls.Visible=want.kind~="motion"
@@ -27328,15 +27276,12 @@ function Ext.avatarStage()
 		local body,hum=character()
 		if hum then rigType=hum.RigType end
 		local shape=rigType or Enum.HumanoidRigType.R15
+		rigType=shape
 		local ready=alive(body,hum) and Ext.bodyPart(body,"Head")~=nil
 		-- morto ou renascendo: fica o boneco que já está na tela e o novo vem com o corpo inteiro
-		if not ready and puppet then dirtyAt=dirtyAt or os.clock(); return end
+		if not ready and puppet and want.kind~="clone" then dirtyAt=dirtyAt or os.clock(); return end
 		local rig
 		if want.kind=="clone" then
-			if ready and not puppet and not Ext.profileCached(want.player.UserId,shape) then
-				local quick=Ext.buildSkinCloneRig(hum,shape)
-				if quick then Ext.completeBody(quick,nil); present(sanitize(quick),want) end
-			end
 			rig=Ext.cloneAvatar(want.player.UserId,ready and hum or nil,shape)
 			if rig then sanitize(rig) end
 		elseif ready then rig=snapshot(body,want)
@@ -27346,7 +27291,13 @@ function Ext.avatarStage()
 		end
 		if version~=ticket or Destroyed then if rig then rig:Destroy() end; return end
 		if rig then present(rig,want)
-		elseif not puppet then empty.Visible=true; empty.Text=T("Avatar indisponível neste executor") end
+		elseif not puppet then
+			empty.Visible=true; empty.Text=T(want.kind=="clone" and "O Roblox não entregou o avatar do perfil. Tente de novo em instantes." or "Avatar indisponível neste executor")
+			if want.kind=="clone" then
+				setStatus("missing")
+				if tries<3 then tries+=1; dirtyAt=os.clock()+5 end
+			end
+		end
 	end
 	local function reload()
 		version+=1
@@ -27373,7 +27324,7 @@ function Ext.avatarStage()
 		local now=os.clock()
 		local body,hum=character()
 		if body~=bound then
-			local first=settleAt==nil
+			local first=settleAt==nil or request.kind=="clone"
 			bind(body,hum)
 			-- corpo novo: o jogo ainda vai vestir a pessoa, então confere de novo depois
 			if body and not first then dirtyAt=now+0.3 end
@@ -27381,18 +27332,23 @@ function Ext.avatarStage()
 		end
 		settleAt=settleAt or 0
 		local up=alive(body,hum)
+		if up and request.kind=="clone" and rigType and hum.RigType~=rigType then dirtyAt=dirtyAt or now end
 		if up and settleAt>0 and now>=settleAt then settleAt=0; dirtyAt=dirtyAt or now end
-		if dirtyAt and up and now>=dirtyAt and now>=nextBuild and not worker then dirtyAt=nil; reload() end
+		if dirtyAt and (up or request.kind=="clone") and now>=dirtyAt and now>=nextBuild and not worker then dirtyAt=nil; reload() end
 		if not puppet then return end
 		if request.kind~="motion" then
-			if up and not whole and now>=nextFollow then nextFollow=now+0.5; live,whole=puppet.follow(body) end
+			-- personagem sem todas as partes: a busca varre o corpo inteiro, então vai espaçando
+			if up and not whole and now>=nextFollow then
+				nextFollow=now+followWait; followWait=math.min(followWait*1.5,3)
+				live,whole=puppet.follow(body)
+			end
 			local pose=up and live or nil
 			if pose then
 				lostSince=nil
 				if puppet.animated then puppet.drive(false); dropClip() end
 			else lostSince=lostSince or now end
 			if not puppet.animated then
-				if puppet.pose(world,pose,1-math.exp(-dt*(pose and 26 or 9))) then live,whole,nextFollow=nil,false,0 end
+				if puppet.pose(world,pose,1-math.exp(-dt*(pose and 26 or 9))) then live,whole,nextFollow,followWait=nil,false,0,0.5 end
 				-- sem personagem para seguir: fica parado respirando até ele voltar
 				if not pose and now-lostSince>0.5 then play(puppet.hum.RigType==Enum.HumanoidRigType.R6 and 180435571 or 507766666) end
 			end
@@ -27451,7 +27407,7 @@ function Ext.avatarStage()
 		local nextKey=table.concat({want.player.UserId,want.kind,tostring(want.revision),tostring(want.headless),tostring(want.korblox),table.concat(picked,",")},":")
 		if person~=want.player then
 			clear()
-			person,rigType=want.player,nil
+			person,rigType,tries=want.player,nil,0
 			angle,zoom,wantAngle,wantZoom=FRONT,1,FRONT,1
 			empty.Visible=true; empty.Text=T("Carregando avatar...")
 			setStatus("loading")
@@ -27459,7 +27415,8 @@ function Ext.avatarStage()
 		local resumed=request==nil
 		request=want
 		-- ao voltar para a aba, a aparência pode ter mudado: o boneco guardado aparece na hora e é conferido por trás
-		if key~=nextKey or not puppet or resumed then key=nextKey; reload() end
+		if key~=nextKey or not puppet then key=nextKey; reload()
+		elseif resumed and want.kind~="clone" then dirtyAt=os.clock()+0.6 end -- fora da animação de abrir a janela
 		if puppet then
 			controls.Visible=want.kind~="motion"
 			if want.kind=="motion" then play(want.clip) end
@@ -27585,7 +27542,7 @@ function Ext.resolveMotion(pack)
 	local desc=Instance.new("HumanoidDescription")
 	for key,id in pairs(pack.assets) do desc[key:sub(1,1):upper()..key:sub(2).."Animation"]=id end
 	local ok,rig=pcall(function()
-		return Players:CreateHumanoidModelFromDescriptionAsync(desc,Enum.HumanoidRigType.R15)
+		return Ext.humanoidModel(desc,Enum.HumanoidRigType.R15)
 	end)
 	desc:Destroy()
 	if ok and rig then
@@ -32905,6 +32862,7 @@ G.onFirstVisit("outfit", function()
 			if not selected then left.head(tr("Prévia", "Preview"), "") return end
 			local value, color = tr("Prévia", "Preview"), C.Peach
 			if cloneSource and cloneSource:GetAttribute("SillyCloneId") == selected.UserId then value, color = tr("Em uso", "In use"), C.Good
+			elseif stage and stage.status == "missing" then value, color = tr("Sem avatar", "No avatar"), C.Warn
 			elseif stage and stage.live then value, color = tr("Ao vivo", "Live"), C.Good end
 			left.head(selected.DisplayName, "@" .. selected.Name, value, color)
 		end
@@ -33015,7 +32973,6 @@ G.onFirstVisit("outfit", function()
 		if not target or target.Parent~=Players then return nil end
 		local hum=target.Character and target.Character:FindFirstChildOfClass("Humanoid")
 		local mine=localHum()
-		-- alvo longe demais para o jogo mandar o corpo: vale o avatar do perfil
 		local rig=Ext.cloneAvatar(target.UserId,hum,hum and hum.RigType or mine and mine.RigType or Enum.HumanoidRigType.R15)
 		return rig
 	end
@@ -33300,34 +33257,50 @@ G.onFirstVisit("outfit", function()
 		local head=char:FindFirstChild("Head")
 		local torso=char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso")
 		local lastAlpha
+		-- As posições são calculadas aqui e enviadas numa chamada só; peça por peça era uma ida ao motor para cada.
+		local parts,frames={}, {}
+		local function arrange()
+			table.clear(parts); table.clear(frames)
+			local at={}
+			local function add(part) parts[#parts+1]=part; at[part]=#parts end
+			add(visual.root)
+			for _,p in ipairs(poses) do add(p.part) end
+			for _,p in ipairs(fittings) do add(p.part) end
+			for _,p in ipairs(poses) do p.from=p.base and at[p.base] end
+			for _,p in ipairs(fittings) do p.from=at[p.base] end
+		end
+		arrange()
+		local checkAt,exposed=0,true
 		local function render()
 			if dirty then
 				fittings=displayOffsets(rig,visual)
+				arrange()
 				dirty=false
 				lastAlpha=nil
+				checkAt=0
 			end
-			if visual.root.Parent~=rig or not safeVisual(visual.root) then return false,"HumanoidRootPart" end
-			visual.root.CFrame=live.root.CFrame*offset
-			for _,p in ipairs(poses) do
-				if p.part.Parent~=rig or not safeVisual(p.part) then return false,p.part.Name end
-				if p.follow then
-					if p.follow.Parent~=char then return false,p.part.Name end
-					p.part.CFrame=p.follow.CFrame
-				else
-					local t=p.src and p.src.Transform or CFrame.identity
-					p.part.CFrame=p.base.CFrame*p.left*t*p.right
+			local now=os.clock()
+			if now>=checkAt then
+				checkAt=now+0.1
+				exposed=true
+				for i,part in ipairs(parts) do
+					if i<=#poses+1 and part.Parent~=rig or not safeVisual(part) then return false,part.Name end
 				end
+				for _,p in ipairs(poses) do if p.follow and p.follow.Parent~=char then return false,p.part.Name end end
 			end
-			for _,p in ipairs(fittings) do
-				if not p.part:IsDescendantOf(rig) then dirty=true
-				elseif not safeVisual(p.part) then return false,p.part.Name
-				else p.part.CFrame=p.base.CFrame*p.delta end
+			frames[1]=live.root.CFrame*offset
+			local n=1
+			for _,p in ipairs(poses) do
+				n+=1
+				frames[n]=p.follow and p.follow.CFrame or frames[p.from]*p.left*(p.src and p.src.Transform or CFrame.identity)*p.right
 			end
+			for _,p in ipairs(fittings) do n+=1; frames[n]=frames[p.from]*p.delta end
+			if rig.Parent then Workspace:BulkMoveTo(parts,frames,Enum.BulkMoveMode.FireCFrameChanged)
+			else for i,part in ipairs(parts) do part.CFrame=frames[i] end end
 			local alpha=head and head.LocalTransparencyModifier or 0
 			if alpha>0 and torso then alpha=math.min(alpha,torso.LocalTransparencyModifier) end
 			if alpha~=lastAlpha then
-				for _,p in ipairs(poses) do p.part.LocalTransparencyModifier=alpha end
-				for _,p in ipairs(fittings) do p.part.LocalTransparencyModifier=alpha end
+				for i=2,#parts do parts[i].LocalTransparencyModifier=alpha end
 				lastAlpha=alpha
 			end
 			return true
@@ -33336,6 +33309,8 @@ G.onFirstVisit("outfit", function()
 		local hidden={}
 		-- jogo que devolve a transparência do corpo original: esconde de novo antes de desenhar
 		local function keepHidden()
+			if not exposed then return end
+			exposed=false
 			for _,saved in ipairs(state.hidden) do
 				if saved.inst.Transparency~=1 then saved.transparency=saved.inst.Transparency; saved.inst.Transparency=1 end
 			end
@@ -33345,9 +33320,11 @@ G.onFirstVisit("outfit", function()
 			local owner=inst
 			while owner and owner.Parent~=char do owner=owner.Parent end
 			if not owner or not (owner:IsA("Accoutrement") or mine[owner] or (owner:IsA("BasePart") and live.links[owner.Name])) then return end
-			hidden[inst]=true
-			state.hidden[#state.hidden+1]={inst=inst,transparency=inst.Transparency}
+			local saved={inst=inst,transparency=inst.Transparency}
+			hidden[inst]=saved
+			state.hidden[#state.hidden+1]=saved
 			inst.Transparency=1
+			saved.conn=inst:GetPropertyChangedSignal("Transparency"):Connect(function() exposed=true end)
 		end
 		local connections={}
 		local active=true
@@ -33355,6 +33332,7 @@ G.onFirstVisit("outfit", function()
 			active=false
 			for _,conn in ipairs(connections) do conn:Disconnect() end
 			table.clear(connections)
+			for _,saved in ipairs(state.hidden) do if saved.conn then saved.conn:Disconnect() end end
 		end
 		state.body=rig
 		state.owner=char
@@ -33373,6 +33351,16 @@ G.onFirstVisit("outfit", function()
 				reason="Falha ao exibir a skin · "..tostring(ok and detail or valid)
 			end
 			if state.onLost then state.onLost(reason) end
+		end)
+		-- peça que o jogo tirou do corpo sai da lista; senão ela só cresce durante a partida
+		connections[5]=char.DescendantRemoving:Connect(function(inst)
+			local saved=hidden[inst]
+			if not saved then return end
+			hidden[inst]=nil
+			saved.conn:Disconnect()
+			local at=table.find(state.hidden,saved)
+			if at then table.remove(state.hidden,at) end
+			if inst.Transparency==1 then inst.Transparency=saved.transparency end
 		end)
 		for _,inst in ipairs(char:GetDescendants()) do hide(inst) end
 		G.outfitVisual=state
@@ -33461,7 +33449,7 @@ G.onFirstVisit("outfit", function()
 		local ok,success,why=pcall(function()
 			if op=="clone" then
 				local snapshot=captureClone(selected)
-				if not snapshot then return false,"Aguarde o carregamento do avatar e tente novamente." end
+				if not snapshot then return false,"O Roblox não entregou o avatar do perfil. Tente de novo em instantes." end
 				local didApply=false
 				local success,why=changeBase(function()
 					local ok,reason=applyClone(snapshot); didApply=ok; return ok,reason
@@ -33477,7 +33465,7 @@ G.onFirstVisit("outfit", function()
 			end
 			if op=="cloneAnim" then
 				local snapshot=captureClone(selected)
-				if not snapshot then return false,"Aguarde o carregamento do avatar e tente novamente." end
+				if not snapshot then return false,"O Roblox não entregou o avatar do perfil. Tente de novo em instantes." end
 				local didApply=false
 				local success,why=changeBase(function()
 					local ok,reason=applyCloneAnimation(snapshot); didApply=ok; return ok,reason
