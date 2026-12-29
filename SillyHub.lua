@@ -8456,43 +8456,125 @@ ESP.GLOW_CAP = 250 -- o Roblox mostra no máximo 255 contornos e ignora o resto 
 		return top,bottom,math.max(high*0.275,high<3.5 and math.min(reach,3) or 0)
 	end
 
-	-- Mesmo time pelo Team do Roblox e, em jogo que não usa, pelo atributo, valor ou cor de time que ele criar.
-	function ESP.teamKey(plr,way)
-		if way==1 then return not plr.Neutral and plr.Team or nil end
-		if way==2 then
-			for _,name in ipairs({"Team","TeamName","team","TeamId"}) do
-				local value=plr:GetAttribute(name)
-				if value==nil and plr.Character then value=plr.Character:GetAttribute(name) end
-				if value~=nil and value~="" then return tostring(value) end
-			end
-			local box=plr:FindFirstChild("Team")
-			if box and box:IsA("ValueBase") and box.Value~=nil and box.Value~="" then return tostring(box.Value) end
-			return nil
-		end
-		return not plr.Neutral and plr.TeamColor and plr.TeamColor.Name or nil
+	-- Quem é do meu time. Vale para o ESP e para a mira. Tenta, nesta ordem: Team do Roblox, atributo ou valor que o jogo
+	-- criar, cor do time e a pasta de time onde o boneco fica. Um jeito só serve se separar dois grupos que jogam entre si:
+	-- com todos no mesmo time, ou só gente no lobby fora dele, é cada um por si e ninguém conta como aliado.
+	local TEAM = {at=-math.huge, way=0, same={}, modeAt=-math.huge}
+	TEAM.keys = {"Team","TeamName","team","TeamId","TeamID","teamId","CurrentTeam","PlayerTeam","Side","Faction","Squad","SquadId"}
+	TEAM.idle = {"lobby","spectat","espectador","neutral","neutro","menu","waiting","espera","intermission","loading","queue","choosing","selecting","afk","%f[%a]dead%f[%A]","%f[%a]mortos?%f[%A]","%f[%a]admins?%f[%A]","staff","developer"}
+	TEAM.words = {"team","time","red","blue","green","yellow","orange","purple","pink","vermelho","azul","verde","amarelo","laranja","roxo"}
+	TEAM.modeNames = {"Gamemode","GameMode","gamemode","Mode","mode","CurrentMode","GameType","RoundType","FFA","FreeForAll"}
+	TEAM.modeHomes = {"Map","Status","Settings","Config","Game","GameInfo","Values","Round","GameValues"}
+	function TEAM.resting(label)
+		label=string.lower(label)
+		for _,word in ipairs(TEAM.idle) do if string.find(label,word) then return true end end
+		return false
 	end
-	function ESP.teams()
-		local way=0
-		for try=1,3 do
-			local mine=ESP.teamKey(LocalPlayer,try)
+	function TEAM.clean(value)
+		if value==nil then return nil end
+		if typeof(value)=="Instance" then return value.Name end
+		value=tostring(value)
+		local low=string.lower(value)
+		if low=="" or low=="none" or low=="nil" or low=="nenhum" or low=="n/a" then return nil end
+		return value
+	end
+	function TEAM.stored(home)
+		if not home then return nil end
+		for _,name in ipairs(TEAM.keys) do
+			local value=TEAM.clean(home:GetAttribute(name))
+			if value then return value end
+			local box=home:FindFirstChild(name)
+			value=box and box:IsA("ValueBase") and TEAM.clean(box.Value)
+			if value then return value end
+		end
+		return nil
+	end
+	-- devolve a chave do grupo e o nome que diz se ele joga ou só espera
+	function TEAM.key(plr,way)
+		if way==1 then
+			if plr.Neutral or not plr.Team then return nil end
+			return plr.Team,plr.Team.Name
+		elseif way==2 then
+			local value=TEAM.stored(plr) or TEAM.stored(plr.Character)
+			if not value then
+				for _,folder in ipairs(plr:GetChildren()) do
+					if folder.ClassName=="Folder" or folder.ClassName=="Configuration" then value=TEAM.stored(folder); if value then break end end
+				end
+			end
+			return value,value
+		elseif way==3 then
+			if plr.Neutral or not plr.TeamColor then return nil end
+			return plr.TeamColor.Name,""
+		end
+		local home=plr.Character and plr.Character.Parent
+		if not home or home==Workspace then return nil end
+		local low=string.lower(home.Name)
+		for _,word in ipairs(TEAM.words) do if string.find(low,"%f[%a]"..word) then return home,home.Name end end
+		for _,team in ipairs(TEAM.list or {}) do if team.Name==home.Name then return home,home.Name end end
+		return nil
+	end
+	function TEAM.freeForAll()
+		local function says(name,value)
+			local low=string.lower(tostring(value))
+			if name=="FFA" or name=="FreeForAll" then return value==true or low=="true" end
+			return string.find(low,"free[%s%-_]*for[%s%-_]*all")~=nil or string.find(low,"%f[%a]ffa%f[%A]")~=nil or low=="solo" or low=="solos"
+				or string.find(low,"todos contra todos",1,true)~=nil or string.find(low,"cada um por si",1,true)~=nil
+		end
+		local function look(home)
+			for _,name in ipairs(TEAM.modeNames) do
+				local value=home:GetAttribute(name)
+				if value~=nil and says(name,value) then return true end
+				local box=home:FindFirstChild(name)
+				if box and box:IsA("ValueBase") and says(name,box.Value) then return true end
+			end
+			return false
+		end
+		for _,home in ipairs({Workspace,game:GetService("ReplicatedStorage")}) do
+			if look(home) then return true end
+			for _,name in ipairs(TEAM.modeHomes) do
+				local inner=home:FindFirstChild(name)
+				if inner and look(inner) then return true end
+			end
+		end
+		return false
+	end
+	function TEAM.refresh(now)
+		TEAM.at=now
+		if now-TEAM.modeAt>=4 then
+			TEAM.modeAt=now
+			local ok,free=pcall(TEAM.freeForAll)
+			TEAM.free=ok and free
+			ok,free=pcall(function() return game:GetService("Teams"):GetTeams() end)
+			TEAM.list=ok and free or nil
+		end
+		local way,players=0,Players:GetPlayers()
+		for try=1,TEAM.free and 0 or 4 do
+			local mine,label=TEAM.key(LocalPlayer,try)
 			if mine~=nil then
-				for plr in pairs(ESP.items) do
-					local other=ESP.teamKey(plr,try)
-					if other~=nil and other~=mine then way=try; break end
+				if TEAM.resting(label) then break end -- estou no lobby: ninguém é aliado
+				for _,plr in ipairs(players) do
+					local other,name=TEAM.key(plr,try)
+					if other~=nil and other~=mine and not TEAM.resting(name) then way=try; break end
 				end
 			end
 			if way>0 then break end
 		end
-		local changed=way~=ESP.teamWay
-		ESP.teamWay=way
+		local changed=way~=TEAM.way
+		TEAM.way=way
+		table.clear(TEAM.same)
+		if way>0 then
+			local mine=TEAM.key(LocalPlayer,way)
+			for _,plr in ipairs(players) do if plr~=LocalPlayer and TEAM.key(plr,way)==mine then TEAM.same[plr]=true end end
+		end
 		return changed
 	end
-	-- Com todo mundo no mesmo time não há rival para separar, então ninguém é escondido.
-	function ESP.mate(plr)
-		if Active.vis_team~=true or (ESP.teamWay or 0)==0 then return false end
-		local mine=ESP.teamKey(LocalPlayer,ESP.teamWay)
-		return mine~=nil and ESP.teamKey(plr,ESP.teamWay)==mine
+	function Ext.sameTeam(plr)
+		local now=os.clock()
+		if now-TEAM.at>=0.5 then TEAM.refresh(now) end
+		return TEAM.same[plr]==true
 	end
+	function ESP.teams() return TEAM.refresh(os.clock()) end
+	function ESP.mate(plr) return Active.vis_team==true and Ext.sameTeam(plr) end
 	function ESP.vitals(it)
 		local model,hum,plr=it.model,it.hum,it.plr
 		it.hp,it.hpMax=nil,nil
@@ -15586,11 +15668,11 @@ function G.refreshPage()
 	end
 end
 
-local MOVEMENT_DEFAULTS = { speed = 50, flySpeed = 60, cflySpeed = 60, airSpeed = 24, jumpPower = 50, gravity = 196.2, hipHeight = 2, spinSpeed = 180 }
+local MOVEMENT_DEFAULTS = { speed = 50, flySpeed = 60, cflySpeed = 60, airSpeed = 24, jumpPower = 50, gravity = 196.2, hipHeight = 2, spinSpeed = 720 }
 local MOVEMENT_LIMITS = {
 	speed = {16, 1000, 1}, flySpeed = {10, 1000, 1}, cflySpeed = {10, 1000, 1},
 	airSpeed = {10, 1000, 1}, jumpPower = {0, 1000, 1}, gravity = {0, 1000, 0.1},
-	hipHeight = {0, 1000, 0.1}, spinSpeed = {0, 1000, 1},
+	hipHeight = {0, 1000, 0.1}, spinSpeed = {0, 3600, 1},
 }
 function Ext.applyMovementValues(destination, source, options)
 	if type(source) ~= "table" then return end
@@ -15641,99 +15723,276 @@ local function createMovementRuntime(scope)
 		return ch and ch:FindFirstChildOfClass("Humanoid")
 	end
 
-	local WS={conn=nil,orig=setmetatable({},{__mode="k"}),lastHum=nil,lastValue=nil}
-	local function wsStep(force)
-		local hum=myHum()
-		if not hum or hum.Health<=0 then WS.lastHum=nil; return end
-		local loop=G.ById[idOf("mv_speed")].choiceIndex==2
-		if not force and not loop and WS.lastHum==hum and WS.lastValue==mv.speed then return end
-		if WS.orig[hum]==nil then WS.orig[hum]=hum.WalkSpeed end
-		if hum.WalkSpeed~=mv.speed then hum.WalkSpeed=mv.speed end
-		WS.lastHum,WS.lastValue=hum,mv.speed
+	local STATE = Enum.HumanoidStateType
+	local ZERO = Vector3.zero
+	local syncMovement
+	local function flatten(v) return Vector3.new(v.X, 0, v.Z) end
+	local function rootOf(ch, hum)
+		local root = ch:FindFirstChild("HumanoidRootPart") or hum.RootPart or ch.PrimaryPart
+		return root and root:IsA("BasePart") and root.Parent and root or nil
 	end
-	local function wsBind(ch)
-		if WS.child then WS.child:Disconnect();WS.child=nil end
-		if WS.health then WS.health:Disconnect();WS.health=nil end
-		local function bindHum(h)
-			if WS.health then WS.health:Disconnect();WS.health=nil end
-			if h.Health<=0 then
-				WS.health=h.HealthChanged:Connect(function(v)
-					if v>0 and LocalPlayer.Character==ch and Active[idOf("mv_speed")] then
-						wsStep(true);if WS.health then WS.health:Disconnect();WS.health=nil end
-					end
-				end)
-			else wsStep(true) end
-		end
-		if ch then
-			WS.child=ch.ChildAdded:Connect(function(x) if x:IsA("Humanoid") and Active[idOf("mv_speed")] then bindHum(x) end end)
-			local h=ch:FindFirstChildOfClass("Humanoid");if h then bindHum(h) end
-		end
-	end
-	local function wsSync()
-		if WS.conn then WS.conn:Disconnect();WS.conn=nil end
-		if G.ById[idOf("mv_speed")].choiceIndex==2 then WS.conn=RunService.Heartbeat:Connect(function() wsStep(false) end) end
-	end
-	local function wsOn()
-		if WS.respawn then return true end
-		WS.respawn=LocalPlayer.CharacterAdded:Connect(wsBind)
-		wsBind(LocalPlayer.Character);wsSync();return true
-	end
-	local function wsOff()
-		for _,key in ipairs({"conn","respawn","child","health"}) do if WS[key] then WS[key]:Disconnect();WS[key]=nil end end
-		for hum,old in pairs(WS.orig) do pcall(function() hum.WalkSpeed=old end) end
-		table.clear(WS.orig);WS.lastHum=nil;WS.lastValue=nil
-	end
+	local function flying() return Active.mv_fly or Active.mv_cfly or Active.mm2_mv_fly or Active.mm2_mv_cfly end
+	local function busy() return G.MurderMotion.fling or G.MurderMotion.gunPickup or flying() end
 
-	local FLY = { conns = {}, objs = {}, hum = nil, root = nil, lv = nil, ao = nil, prev = nil, controls = nil }
-	local function flyControls()
-		if FLY.controls == nil then
-			FLY.controls = false
+	-- Os números valem em relação ao normal de cada jogo: 16 de velocidade, 50 de pulo, 196.2 de gravidade e 2 de altura
+	-- são o padrão do Roblox. Num jogo em que se corre a 40, pedir 24 dá 48 em vez de frear o personagem.
+	local function above(value, normal, standard) return value + math.max(0, normal - standard) end
+
+	local flyControls, flyControlsRead
+	local function flyInput()
+		if not flyControlsRead then
+			flyControlsRead = true
 			pcall(function()
 				local ps = LocalPlayer:FindFirstChild("PlayerScripts")
 				local mod = ps and ps:FindFirstChild("PlayerModule")
-				if mod then
-					FLY.controls = require(mod):GetControls()
-				end
+				if mod then flyControls = require(mod):GetControls() end
 			end)
 		end
-		return FLY.controls or nil
-	end
-	local function flyInput()
 		local typing = UserInputService:GetFocusedTextBox() ~= nil
-		local x, z, got = 0, 0, false
-		local c = flyControls()
-		if c then
-			local ok, v = pcall(function()
-				return c:GetMoveVector()
-			end)
-			if ok and typeof(v) == "Vector3" then
-				x, z, got = v.X, v.Z, true
-			end
+		local x, z = 0, 0
+		if flyControls then
+			local ok, v = pcall(function() return flyControls:GetMoveVector() end)
+			if ok and typeof(v) == "Vector3" then x, z = v.X, v.Z end
 		end
 		local function key(k)
 			return (not typing and UserInputService:IsKeyDown(k)) and 1 or 0
 		end
-		if not got then
+		if x == 0 and z == 0 then
 			x = key(Enum.KeyCode.D) - key(Enum.KeyCode.A)
 			z = key(Enum.KeyCode.S) - key(Enum.KeyCode.W)
 		end
-		local y = key(Enum.KeyCode.Space) - math.max(key(Enum.KeyCode.LeftControl), key(Enum.KeyCode.LeftShift))
-		return x, y, z
+		return x, z, math.max(key(Enum.KeyCode.LeftControl), key(Enum.KeyCode.LeftShift))
 	end
-	local function flyStep()
+	local function wantedDirection(hum)
+		local dir = flatten(hum.MoveDirection)
+		if dir.Magnitude > 0.05 then return dir.Magnitude > 1 and dir.Unit or dir end
+		local x, z = flyInput()
 		local cam = Workspace.CurrentCamera
-		local root, lv, ao = FLY.root, FLY.lv, FLY.ao
-		if not (cam and root and root.Parent and lv and lv.Parent and ao) then
+		if (x == 0 and z == 0) or not cam then return nil end
+		local look, right = flatten(cam.CFrame.LookVector), flatten(cam.CFrame.RightVector)
+		if look.Magnitude < 0.01 then look = flatten(cam.CFrame.UpVector) end
+		dir = right.Unit * x - look.Unit * z
+		if dir.Magnitude < 0.05 then return nil end
+		return dir.Magnitude > 1 and dir.Unit or dir
+	end
+
+	-- Pulo pedido pelo jogador: teclado, controle, botão do Roblox ou botão que o próprio jogo criou.
+	local HOLD = { conns = {}, held = {}, users = {}, askAt = -math.huge, requestAt = -math.huge }
+	local function jumpInput(input)
+		if input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.ButtonA then
+			return true
+		end
+		if input.UserInputType ~= Enum.UserInputType.Touch then return false end
+		local pg = LocalPlayer:FindFirstChildOfClass("PlayerGui")
+		if not pg then return false end
+		for _, obj in ipairs(pg:GetGuiObjectsAtPosition(input.Position.X, input.Position.Y)) do
+			local node = obj
+			for _ = 1, 3 do
+				if not node or node == pg then break end
+				local name = string.lower(node.Name)
+				if string.find(name, "jump", 1, true) or string.find(name, "pular", 1, true) or string.find(name, "pulo", 1, true) then return true end
+				node = node.Parent
+			end
+		end
+		return false
+	end
+	function HOLD.down()
+		if UserInputService:GetFocusedTextBox() then return false end
+		if UserInputService:IsKeyDown(Enum.KeyCode.Space) then return true end
+		local padOK, padHeld = pcall(UserInputService.IsGamepadButtonDown, UserInputService, Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonA)
+		if padOK and padHeld then return true end
+		for input in pairs(HOLD.held) do
+			if input.UserInputState == Enum.UserInputState.End or input.UserInputState == Enum.UserInputState.Cancel then HOLD.held[input] = nil else return true end
+		end
+		if os.clock() - HOLD.requestAt < 0.15 then return true end
+		local hum = myHum()
+		return hum ~= nil and hum.Jump == true
+	end
+	function HOLD.need(user, on)
+		HOLD.users[user] = on or nil
+		local wanted = next(HOLD.users) ~= nil
+		if wanted == (#HOLD.conns > 0) then return end
+		for _, conn in ipairs(HOLD.conns) do conn:Disconnect() end
+		table.clear(HOLD.conns)
+		table.clear(HOLD.held)
+		HOLD.askAt, HOLD.requestAt = -math.huge, -math.huge
+		if not wanted then return end
+		local function press()
+			HOLD.askAt = os.clock()
+			HOLD.answered = false
+			if HOLD.onPress then HOLD.onPress() end
+		end
+		HOLD.conns[1] = UserInputService.InputBegan:Connect(function(input)
+			if HOLD.held[input] or UserInputService:GetFocusedTextBox() or not jumpInput(input) then return end
+			HOLD.held[input] = true
+			press()
+		end)
+		HOLD.conns[2] = UserInputService.InputEnded:Connect(function(input)
+			if HOLD.held[input] then HOLD.held[input] = nil; HOLD.requestAt = -math.huge end
+		end)
+		HOLD.conns[3] = UserInputService.WindowFocusReleased:Connect(function()
+			table.clear(HOLD.held)
+			HOLD.requestAt = -math.huge
+		end)
+		HOLD.conns[4] = UserInputService.JumpRequest:Connect(function()
+			if next(HOLD.held) ~= nil or UserInputService:GetFocusedTextBox() then return end
+			local now = os.clock()
+			local again = now - HOLD.requestAt < 0.15
+			HOLD.requestAt = now
+			if not again then press() end
+		end)
+	end
+
+	-- Leitura do corpo antes da física de cada quadro. Jogo com movimento próprio deixa o Humanoid parado, então o chão
+	-- também é procurado com um bloco para baixo.
+	local BODY = {}
+	local STUCK = { [STATE.Climbing] = true, [STATE.Swimming] = true, [STATE.Seated] = true, [STATE.Dead] = true, [STATE.Ragdoll] = true, [STATE.FallingDown] = true }
+	local OWN = { [STATE.Physics] = true, [STATE.PlatformStanding] = true, [STATE.RunningNoPhysics] = true, [STATE.None] = true }
+	local function castParams(ch)
+		if BODY.castFor ~= ch then
+			local params = RaycastParams.new()
+			params.FilterType = Enum.RaycastFilterType.Exclude
+			params.FilterDescendantsInstances = { ch }
+			params.RespectCanCollide = true
+			params.IgnoreWater = true
+			BODY.castFor, BODY.params = ch, params
+		end
+		return BODY.params
+	end
+	local function floorUnder(ch, hum, root)
+		local tall = root.Size.Y * 0.5 + math.max(hum.HipHeight, 0) + ((hum.RigType == Enum.HumanoidRigType.R6 and ch:FindFirstChild("Left Leg")) and 2 or 0)
+		local flat = Vector3.new(root.Size.X * 0.8, 0.2, root.Size.Z * 0.8)
+		local hit = Workspace:Blockcast(CFrame.new(root.Position), flat, Vector3.new(0, -math.min(tall + 0.2, 1000), 0), castParams(ch))
+		if not hit or hit.Normal.Y < 0.4 then return nil, tall end
+		return root.Position.Y - hit.Position.Y, tall
+	end
+	local function readBody()
+		local ch = LocalPlayer.Character
+		local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+		local root = hum and hum.Health > 0 and rootOf(ch, hum)
+		if not root then BODY.hum = nil; return nil end
+		local state = hum:GetState()
+		local own = hum.PlatformStand or OWN[state] == true
+		if not own then
+			local ok, on = pcall(function() return hum.EvaluateStateMachine end)
+			own = ok and on == false
+		end
+		if BODY.hum ~= hum then BODY.floorAt = -math.huge end
+		BODY.ch, BODY.hum, BODY.root = ch, hum, root
+		BODY.stuck = root.Anchored or hum.Sit or root.CFrame.UpVector.Y < 0.5 or (not own and STUCK[state] == true)
+		BODY.floor = not own and hum.FloorMaterial ~= Enum.Material.Air
+		if not BODY.floor and root.AssemblyLinearVelocity.Y < 12 then
+			BODY.floor = floorUnder(ch, hum, root) ~= nil
+		end
+		if BODY.floor then BODY.floorAt = os.clock() end
+		BODY.dir = wantedDirection(hum)
+		return BODY
+	end
+
+	-- Até onde o corpo pode ser empurrado sem entrar em parede; no canto, escorrega por ela.
+	local function sweep(ch, root, push)
+		if push.Magnitude < 0.001 or Active.mv_noclip or Active.mm2_mv_noclip then return push end
+		local function cast(from, vec)
+			local hit = Workspace:Blockcast(from, root.Size * 0.8, vec + vec.Unit * 0.3, castParams(ch))
+			if not hit then return vec end
+			return vec.Unit * math.clamp(hit.Distance - 0.3, 0, vec.Magnitude), hit
+		end
+		local free, hit = cast(root.CFrame, push)
+		if not hit then return free end
+		local rest = push - free
+		rest -= hit.Normal * rest:Dot(hit.Normal)
+		if rest.Magnitude < 0.05 then return free end
+		return free + (cast(root.CFrame + free, rest))
+	end
+	-- Confere quanto o corpo andou de verdade. O que o jogo segurou é completado pela posição; a folga cobre a física,
+	-- que roda em passos de 1/240 s e nunca bate certinho com o quadro.
+	local function settle(drive, ch, root, want, dt, horizontal)
+		local at = root.Position
+		if drive.root ~= root or not drive.from then
+			drive.root, drive.from, drive.debt = root, at, ZERO
 			return
 		end
-		local x, y, z = flyInput()
-		local cf = cam.CFrame
-		lv.VectorVelocity = Ext.mvVelocity(cf.LookVector, cf.RightVector, x, y, z, mv.flySpeed)
-		local flat = Vector3.new(cf.LookVector.X, 0, cf.LookVector.Z)
-		if flat.Magnitude > 0.01 then
-			ao.CFrame = CFrame.lookAt(Vector3.zero, flat)
+		local moved, expected = at - drive.from, want * dt
+		if horizontal then moved = flatten(moved) end
+		if (moved - expected).Magnitude > expected.Magnitude + 30 then drive.debt, drive.from = ZERO, at; return end -- teleporte
+		local debt = drive.debt + expected - moved
+		if debt.Magnitude > math.max(want.Magnitude * 0.01, 0.12) then
+			local limit = expected.Magnitude * 2 + 1
+			if debt.Magnitude > limit then debt = debt.Unit * limit end
+			local push = sweep(ch, root, debt)
+			if push.Magnitude > 0.001 then root.CFrame += push end
+			debt = ZERO
+		end
+		drive.debt, drive.from = debt, root.Position
+	end
+
+	local MOVE = { drive = {}, driveAt = -math.huge, learned = nil }
+	local WS = { game = setmetatable({}, { __mode = "k" }), first = setmetatable({}, { __mode = "k" }) }
+	local function walkLoop() return G.ById[idOf("mv_speed")].choiceIndex == 2 end
+	local function normalSpeed(hum)
+		return math.clamp(math.max(WS.on and WS.game[hum] or hum.WalkSpeed, MOVE.learned or 0), 0, 150)
+	end
+	local function wsPut(hum, force)
+		local now = hum.WalkSpeed
+		if WS.hum ~= hum then WS.hum, WS.put = hum, nil end
+		if WS.first[hum] == nil then WS.first[hum], WS.game[hum] = now, now
+		elseif WS.put and math.abs(now - WS.put) > 0.01 and now <= math.max(32, WS.first[hum] * 2) then WS.game[hum] = now end -- o jogo mudou
+		WS.goal = above(mv.speed, normalSpeed(hum), 16)
+		if not force and WS.put and not walkLoop() then return end
+		if math.abs(now - WS.goal) > 0.01 then hum.WalkSpeed = WS.goal end
+		WS.put = hum.WalkSpeed
+	end
+	local function wsApply(force)
+		local hum = myHum()
+		if hum and hum.Health > 0 then wsPut(hum, force) end
+	end
+	local function wsOn()
+		if WS.on then return true end
+		WS.on = true
+		wsApply(true)
+		syncMovement()
+		return true
+	end
+	local function wsOff()
+		WS.on, WS.custom, WS.works, WS.hum, WS.put = nil, nil, nil, nil, nil
+		for hum, old in pairs(WS.game) do pcall(function() hum.WalkSpeed = old end) end
+		table.clear(WS.game)
+		table.clear(WS.first)
+		syncMovement()
+	end
+	-- Mede a velocidade real em linha reta no chão: diz se o jogo obedece ao WalkSpeed e qual é o normal dele.
+	local WATCH = { time = 0, steady = 0, sum = ZERO }
+	local function observe(b, dt)
+		local here = b.root.Position
+		local step = WATCH.at and flatten(here - WATCH.at) or ZERO
+		WATCH.at = here
+		if not b.floor or not b.dir or b.stuck or busy() or os.clock() - MOVE.driveAt < 0.6 then
+			WATCH.time, WATCH.steady, WATCH.sum, WATCH.last = 0, 0, ZERO, nil
+			return
+		end
+		WATCH.time += dt
+		WATCH.steady += dt
+		WATCH.sum += step
+		if WATCH.time < 0.15 then return end
+		local speed, before = WATCH.sum.Magnitude / WATCH.time, WATCH.last
+		WATCH.time, WATCH.sum, WATCH.last = 0, ZERO, speed
+		if WATCH.steady < 0.4 or not before or math.abs(speed - before) > math.max(1, before * 0.08) then return end
+		if WS.on then
+			if not walkLoop() then return end
+			local goal = WS.goal * b.dir.Magnitude
+			if math.abs(speed - goal) <= goal * 0.05 then
+				if goal > (WS.game[b.hum] or 16) * 1.12 then WS.works = true end
+			elseif not WS.works and speed < goal * 0.95 and sweep(b.ch, b.root, b.dir.Unit * 2).Magnitude > 1.9 then
+				WS.custom = true
+				if speed > 2 and speed <= 100 then MOVE.learned = speed end
+			end
+		elseif speed <= 100 then
+			local prop = b.hum.WalkSpeed * b.dir.Magnitude
+			MOVE.learned = speed > prop * 1.15 + 1 and speed or nil
 		end
 	end
+
+	local FLY = { objs = {}, drive = {} }
 	local function flyDetach()
 		for _, o in ipairs(FLY.objs) do
 			pcall(function()
@@ -15750,15 +16009,10 @@ local function createMovementRuntime(scope)
 				root.AssemblyLinearVelocity = Vector3.zero
 			end
 		end)
-		FLY.hum, FLY.root, FLY.lv, FLY.ao, FLY.prev = nil, nil, nil, nil, nil
+		FLY.hum, FLY.root, FLY.lv, FLY.ao, FLY.prev, FLY.drive.from = nil, nil, nil, nil, nil, nil
 	end
-	local function flyAttach(char)
+	local function flyAttach(hum, root)
 		flyDetach()
-		local hum = char:FindFirstChildOfClass("Humanoid")
-		local root = char:FindFirstChild("HumanoidRootPart")
-		if not (hum and root) then
-			return
-		end
 		local att = Instance.new("Attachment")
 		att.Name = "SillyFlyAttachment"
 		att.Parent = root
@@ -15784,32 +16038,52 @@ local function createMovementRuntime(scope)
 		FLY.prev = hum.PlatformStand
 		hum.PlatformStand = true
 	end
-	local function flyOn()
-		FLY.generation=(FLY.generation or 0)+1
-		local generation=FLY.generation
-		if LocalPlayer.Character then
-			flyAttach(LocalPlayer.Character)
+	local function flyVelocity(cam, speed)
+		local x, z, down = flyInput()
+		return Ext.mvVelocity(cam.CFrame.LookVector, cam.CFrame.RightVector, x, (HOLD.down() and 1 or 0) - down, z, speed)
+	end
+	local function flyBody()
+		local ch = LocalPlayer.Character
+		local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+		local root = hum and hum.Health > 0 and rootOf(ch, hum)
+		return root and ch, hum, root
+	end
+	local function flyStep(dt)
+		local cam = Workspace.CurrentCamera
+		local ch, hum, root = flyBody()
+		if not (cam and ch) or G.MurderMotion.fling then
+			if FLY.hum then flyDetach() end
+			return
 		end
-		table.insert(FLY.conns, LocalPlayer.CharacterAdded:Connect(function(char)
-			if FLY.respawnTask then G.cancel(FLY.respawnTask); FLY.respawnTask=nil end
-			FLY.respawnTask=G.defer(function()
-				char:WaitForChild("Humanoid", 10)
-				char:WaitForChild("HumanoidRootPart", 10)
-				if FLY.generation~=generation or LocalPlayer.Character~=char or Destroyed then return end
-				FLY.respawnTask=nil
-				if Active[idOf("mv_fly")] then flyAttach(char) end
-			end)
-		end))
-		table.insert(FLY.conns, RunService.Heartbeat:Connect(flyStep))
+		local whole = FLY.hum == hum and FLY.root == root
+		for _, o in ipairs(FLY.objs) do whole = whole and o.Parent == root end
+		if not whole then
+			if os.clock() - (FLY.at or -1) < 0.1 then return end -- jogo que apaga as peças não vira um laço
+			FLY.at = os.clock()
+			flyAttach(hum, root)
+		end
+		if not hum.PlatformStand then hum.PlatformStand = true end
+		local want = flyVelocity(cam, mv.flySpeed)
+		settle(FLY.drive, ch, root, FLY.want or want, dt)
+		FLY.want = want
+		FLY.lv.VectorVelocity = want
+		root.AssemblyLinearVelocity = want
+		local flat = flatten(cam.CFrame.LookVector)
+		if flat.Magnitude > 0.01 then
+			FLY.ao.CFrame = CFrame.lookAt(Vector3.zero, flat)
+		end
+	end
+	local function flyOn()
+		if FLY.conn then return true end
+		HOLD.need("fly", true)
+		FLY.want, FLY.at = nil, nil
+		flyStep(0)
+		FLY.conn = RunService.Heartbeat:Connect(flyStep)
 		return true
 	end
 	local function flyOff()
-		FLY.generation=(FLY.generation or 0)+1
-		if FLY.respawnTask then G.cancel(FLY.respawnTask); FLY.respawnTask=nil end
-		for _, c in ipairs(FLY.conns) do
-			c:Disconnect()
-		end
-		table.clear(FLY.conns)
+		if FLY.conn then FLY.conn:Disconnect(); FLY.conn = nil end
+		HOLD.need("fly", false)
 		flyDetach()
 	end
 
@@ -15824,34 +16098,36 @@ local function createMovementRuntime(scope)
 				root.AssemblyLinearVelocity = Vector3.zero
 			end
 		end)
-		CF.hum, CF.root, CF.prev = nil, nil, nil
+		CF.hum, CF.root, CF.prev, CF.pos = nil, nil, nil, nil
 	end
 	local function cflyStep(dt)
 		local cam = Workspace.CurrentCamera
-		local ch = LocalPlayer.Character
-		local hum = ch and ch:FindFirstChildOfClass("Humanoid")
-		local root = ch and ch:FindFirstChild("HumanoidRootPart")
-		if not (cam and hum and root and hum.Health > 0) then
+		local ch, hum, root = flyBody()
+		if not (cam and ch) or G.MurderMotion.fling then
+			if CF.hum then cflyRelease() end
 			return
 		end
-		if CF.hum ~= hum then
+		if CF.hum ~= hum or CF.root ~= root then
 			cflyRelease()
 			CF.hum, CF.root, CF.prev = hum, root, hum.PlatformStand
-			hum.PlatformStand = true
 		end
-		local x, y, z = flyInput()
-		local cf = cam.CFrame
-		local pos = root.Position + Ext.mvVelocity(cf.LookVector, cf.RightVector, x, y, z, mv.cflySpeed) * math.min(dt, 0.1)
-		local flat = Vector3.new(cf.LookVector.X, 0, cf.LookVector.Z)
+		if not hum.PlatformStand then hum.PlatformStand = true end
+		local move = flyVelocity(cam, mv.cflySpeed) * math.min(dt, 0.1)
+		-- a posição fica guardada: entre dois quadros a gravidade puxava o corpo e o voo parado descia
+		if not CF.pos or (root.Position - CF.pos).Magnitude > 10 + move.Magnitude * 2 then CF.pos = root.Position end
+		CF.pos += move
+		local flat = flatten(cam.CFrame.LookVector)
 		root.AssemblyLinearVelocity = Vector3.zero
 		root.AssemblyAngularVelocity = Vector3.zero
 		if flat.Magnitude > 0.01 then
-			root.CFrame = CFrame.lookAt(pos, pos + flat)
+			root.CFrame = CFrame.lookAt(CF.pos, CF.pos + flat)
 		else
-			root.CFrame = CFrame.new(pos) * root.CFrame.Rotation
+			root.CFrame = CFrame.new(CF.pos) * root.CFrame.Rotation
 		end
 	end
 	local function cflyOn()
+		if CF.conn then return true end
+		HOLD.need("cfly", true)
 		CF.conn = RunService.Heartbeat:Connect(cflyStep)
 		return true
 	end
@@ -15860,71 +16136,61 @@ local function createMovementRuntime(scope)
 			CF.conn:Disconnect()
 			CF.conn = nil
 		end
+		HOLD.need("cfly", false)
 		cflyRelease()
 	end
 
-	local JUMP = { conns = {}, held = {}, last = -math.huge }
+	-- Pulo que funciona também com o pulo desligado ou refeito pelo jogo: pede ao Humanoid e, dois quadros depois,
+	-- confere se o corpo subiu. Se não subiu, dá a velocidade direto.
+	local OPT = {}
+	local function jumpPowerNow(hum)
+		if OPT.jumpPower.enabled and OPT.jumpPower.goal then return OPT.jumpPower.goal end
+		local power = hum.UseJumpPower and hum.JumpPower or math.sqrt(2 * Workspace.Gravity * math.max(hum.JumpHeight, 0))
+		return power >= 5 and power or math.max(math.sqrt(2 * Workspace.Gravity * 7.2), 20)
+	end
+	local function doJump(hum)
+		local allowed = hum:GetStateEnabled(STATE.Jumping)
+		if not allowed then hum:SetStateEnabled(STATE.Jumping, true) end
+		hum:ChangeState(STATE.Jumping)
+		local before = MOVE.jump
+		MOVE.jump = { hum = hum, power = jumpPowerNow(hum), at = os.clock(), frames = 0, lock = not allowed or (before and before.hum == hum and before.lock) }
+	end
+	local function finishJump(root)
+		local jump = MOVE.jump
+		if not jump then return end
+		jump.frames += 1
+		if jump.frames < 2 and root then return end
+		MOVE.jump = nil
+		if jump.lock then pcall(function() jump.hum:SetStateEnabled(STATE.Jumping, false) end) end
+		if not root or BODY.hum ~= jump.hum or root.Anchored then return end
+		local v = root.AssemblyLinearVelocity
+		local expected = jump.power - Workspace.Gravity * (os.clock() - jump.at)
+		if v.Y < expected - jump.power * 0.35 then root.AssemblyLinearVelocity = Vector3.new(v.X, expected, v.Z) end
+	end
+
+	local JUMP = { on = false, last = -math.huge }
 	local function jumpOnce()
 		local now = os.clock()
-		if now - JUMP.last < 0.04 or UserInputService:GetFocusedTextBox() then return end
+		if now - JUMP.last < 0.04 or UserInputService:GetFocusedTextBox() or flying() then return end
 		local hum = myHum()
 		if hum and hum.Health > 0 then
 			JUMP.last = now
-			hum:ChangeState(Enum.HumanoidStateType.Jumping)
+			doJump(hum)
 		end
 	end
-	local function jumpInput(input)
-		if input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.ButtonA then
-			return true
-		end
-		if input.UserInputType ~= Enum.UserInputType.Touch then return false end
-		local pg = LocalPlayer:FindFirstChildOfClass("PlayerGui")
-		local gui = pg and pg:FindFirstChild("TouchGui")
-		local button = gui and gui:FindFirstChild("JumpButton", true)
-		if not (button and button:IsA("GuiButton") and button.Visible and button.Active and gui.Enabled) then return false end
-		for _, obj in ipairs(pg:GetGuiObjectsAtPosition(input.Position.X, input.Position.Y)) do
-			if obj == button or obj:IsDescendantOf(button) then return true end
-		end
-		return false
-	end
-	local function jumpOff()
-		for _, conn in ipairs(JUMP.conns) do conn:Disconnect() end
-		table.clear(JUMP.conns)
-		table.clear(JUMP.held)
-		JUMP.last = -math.huge
+	function HOLD.onPress()
+		if JUMP.on then jumpOnce() end
 	end
 	local function jumpOn()
-		jumpOff()
-		local function connect(signal, callback)
-			table.insert(JUMP.conns, signal:Connect(callback))
-		end
-		connect(UserInputService.InputBegan, function(input)
-			if not UserInputService:GetFocusedTextBox() and jumpInput(input) and not JUMP.held[input] then
-				JUMP.held[input] = true
-				jumpOnce()
-			end
-		end)
-		connect(UserInputService.InputEnded, function(input)
-			JUMP.held[input] = nil
-		end)
-		connect(UserInputService.WindowFocusReleased, function()
-			table.clear(JUMP.held)
-		end)
-		connect(UserInputService.JumpRequest, function()
-
-			if next(JUMP.held) == nil then jumpOnce() end
-		end)
-		connect(RunService.Heartbeat, function()
-			for input in pairs(JUMP.held) do
-				if input.UserInputState == Enum.UserInputState.End or input.UserInputState == Enum.UserInputState.Cancel then
-					JUMP.held[input] = nil
-				end
-			end
-			if G.ById[idOf("mv_jump")].choiceIndex == 2 and next(JUMP.held) ~= nil and os.clock() - JUMP.last >= 0.16 then
-				jumpOnce()
-			end
-		end)
+		JUMP.on = true
+		HOLD.need("jump", true)
+		syncMovement()
 		return true
+	end
+	local function jumpOff()
+		JUMP.on, JUMP.last = false, -math.huge
+		HOLD.need("jump", false)
+		syncMovement()
 	end
 
 	local CLIP=(function()
@@ -16114,203 +16380,278 @@ local function createMovementRuntime(scope)
 		for _, sync in pairs(G.movementNoClipSync) do sync() end
 	end
 
-	local syncMovementHeartbeat
-	local EXTRA = { hop=false, air=false, char=nil, lastHop=-math.huge, held={}, inputs={}, airApplied=false }
-	local function extraStep(dt, ch, hum)
-		if G.MurderMotion.fling or G.MurderMotion.gunPickup then
-			EXTRA.airApplied=false
-			return
-		end
-		if EXTRA.char~=ch then
-			EXTRA.char=ch
-			EXTRA.lastHop=-math.huge
-			EXTRA.airApplied=false
-		end
-		if Destroyed or not ch or Active[idOf("mv_fly")] or Active[idOf("mv_cfly")] then return end
-		if UserInputService:GetFocusedTextBox() then return end
-		if not hum or hum.PlatformStand or hum.Sit then return end
-		local grounded=hum.FloorMaterial~=Enum.Material.Air
-		if grounded then EXTRA.airApplied=false end
-		if (grounded and not EXTRA.hop) or (not grounded and not EXTRA.air) then return end
-		local state=hum:GetState()
-		if grounded then
-			if state~=Enum.HumanoidStateType.Running and state~=Enum.HumanoidStateType.Landed then return end
-		elseif state~=Enum.HumanoidStateType.Jumping and state~=Enum.HumanoidStateType.Freefall then return end
-		local root=ch:FindFirstChild("HumanoidRootPart")
-		if not (root and root.Parent) or root.Anchored then return end
-		local dir=hum.MoveDirection
-		local flat=Vector3.new(dir.X,0,dir.Z)
-		local magnitude=flat.Magnitude
-		if magnitude<0.05 then return end
-		if magnitude>1 then flat=flat.Unit end
-		if grounded then
-			if G.ById[idOf("mv_bhop")].choiceIndex==2 then
-				local held=UserInputService:IsKeyDown(Enum.KeyCode.Space)
-				local padOK,padHeld=pcall(UserInputService.IsGamepadButtonDown,UserInputService,Enum.UserInputType.Gamepad1,Enum.KeyCode.ButtonA)
-				held=held or (padOK and padHeld)
-				for input in pairs(EXTRA.held) do
-					if input.UserInputState==Enum.UserInputState.End or input.UserInputState==Enum.UserInputState.Cancel then EXTRA.held[input]=nil else held=true end
-				end
-				if not held then return end
-			end
-			local now=os.clock()
-			if now-EXTRA.lastHop>=0.14 and hum:GetStateEnabled(Enum.HumanoidStateType.Jumping) then
-				EXTRA.lastHop=now
-				hum:ChangeState(Enum.HumanoidStateType.Jumping)
-			end
-			return
-		end
-		local loop=G.ById[idOf("mv_airmove")].choiceIndex==2
-		if not loop and EXTRA.airApplied then return end
-		local v=root.AssemblyLinearVelocity
-		local target=flat*mv.airSpeed
-
-		local alpha=loop and (1-math.exp(-18*math.clamp(dt,0,0.1))) or 1
-		EXTRA.airApplied=true
-		local x=v.X+(target.X-v.X)*alpha
-		local z=v.Z+(target.Z-v.Z)*alpha
-		if math.abs(target.X-v.X)>0.01 or math.abs(target.Z-v.Z)>0.01 then
-			root.AssemblyLinearVelocity=Vector3.new(x,v.Y,z)
-		end
-	end
-	local function extraSet(key,on)
-		EXTRA[key]=on
-		if key=="hop" then
-			EXTRA.lastHop=-math.huge
-			for _,c in ipairs(EXTRA.inputs) do c:Disconnect() end
-			table.clear(EXTRA.inputs);table.clear(EXTRA.held)
-			if on then
-				table.insert(EXTRA.inputs,UserInputService.InputBegan:Connect(function(input) if jumpInput(input) and not UserInputService:GetFocusedTextBox() then EXTRA.held[input]=true end end))
-				table.insert(EXTRA.inputs,UserInputService.InputEnded:Connect(function(input) EXTRA.held[input]=nil end))
-				table.insert(EXTRA.inputs,UserInputService.WindowFocusReleased:Connect(function() table.clear(EXTRA.held) end))
-			end
-		elseif key=="air" then EXTRA.airApplied=false end
-		if not EXTRA.hop and not EXTRA.air then
-			EXTRA.char=nil
-			EXTRA.lastHop=-math.huge
-		end
-		syncMovementHeartbeat()
+	local EXTRA = { hop = false, air = false, lastHop = -math.huge, airApplied = false }
+	local function extraSet(key, on)
+		EXTRA[key] = on
+		if key == "hop" then
+			EXTRA.lastHop = -math.huge
+			HOLD.need("hop", on)
+		else EXTRA.airApplied = false end
+		syncMovement()
 		return true
 	end
 
+	-- Propriedade que o jogo também pode escrever. O que o jogo põe vira o novo normal; o valor pedido é aplicado sobre ele
+	-- antes da física, que é a última palavra do quadro.
 	local physics = {}
-	local movementConn
-	local function liveHum(ch)
-		local hum = ch and ch:FindFirstChildOfClass("Humanoid")
-		return hum and hum.Health > 0 and hum or nil
-	end
-	local function physicsOption(key, usesWorld, capture, apply, restoreOriginal)
-		local subject, original
-		local record = { enabled=false, usesWorld=usesWorld }
+	local function physicsOption(key, usesWorld, spec)
+		local record = { enabled = false, usesWorld = usesWorld }
+		local subject, saved, put
 		local function release()
-			if subject then pcall(restoreOriginal, subject, original) end
-			subject, original = nil, nil
+			if subject then pcall(spec.restore, subject, record.normal, saved) end
+			subject, saved, put, record.normal, record.goal = nil, nil, nil, nil, nil
 		end
 		function record.step(current)
 			if current ~= subject then
 				release()
 				if current then
-					original = capture(current)
-					subject = current
+					subject, saved, record.normal = current, spec.save and spec.save(current), spec.read(current)
 				end
 			end
-			if subject then apply(subject, mv[key]) end
+			if not subject then return end
+			local now = spec.read(subject)
+			if put and math.abs(now - put) > 0.01 and spec.trust(now, record.normal) then record.normal = now end
+			record.goal = spec.plan(mv[key], record.normal)
+			if math.abs(now - record.goal) > 0.01 then spec.write(subject, record.goal) end
+			put = spec.read(subject)
 		end
-		physics[#physics+1] = record
+		physics[#physics + 1] = record
+		OPT[key] = record
 		local function off()
 			record.enabled = false
 			record.lastError = nil
 			release()
-			syncMovementHeartbeat()
+			if key == "jumpPower" then HOLD.need("power", false) end
+			syncMovement()
 		end
 		local function on()
 			if record.enabled then return true end
+			local hum = myHum()
 			local ok, err = pcall(function()
-				record.step(usesWorld and Workspace or liveHum(LocalPlayer.Character))
+				record.step(usesWorld and Workspace or (hum and hum.Health > 0 and hum or nil))
 			end)
 			if not ok then off(); return false, err end
 			record.enabled = true
-			syncMovementHeartbeat()
+			if key == "jumpPower" then HOLD.need("power", true) end
+			syncMovement()
 			return true
 		end
 		return { on = on, off = off }
 	end
-	local function movementStep(dt)
+	local jumpPower = physicsOption("jumpPower", false, {
+		read = function(hum) return hum.UseJumpPower and hum.JumpPower or math.sqrt(2 * (OPT.gravity.normal or Workspace.Gravity) * math.max(hum.JumpHeight, 0)) end,
+		save = function(hum) return { power = hum.JumpPower, usePower = hum.UseJumpPower } end,
+		plan = function(value, normal) return above(value, normal, 50) end,
+		trust = function(now, normal) return now <= math.max(150, normal * 2.5) end,
+		write = function(hum, value)
+			if not hum.UseJumpPower then hum.UseJumpPower = true end
+			hum.JumpPower = value
+		end,
+		restore = function(hum, normal, saved)
+			hum.JumpPower = saved.usePower and normal or saved.power
+			hum.UseJumpPower = saved.usePower
+		end })
+	local gravity = physicsOption("gravity", true, {
+		read = function(world) return world.Gravity end,
+		plan = function(value, normal) return normal > 0 and value * normal / 196.2 or value end,
+		trust = function(now) return now >= 0 and now <= 1000 end,
+		write = function(world, value) world.Gravity = value end,
+		restore = function(world, normal) world.Gravity = normal end })
+	local hipHeight = physicsOption("hipHeight", false, {
+		read = function(hum) return hum.HipHeight end,
+		plan = function(value, normal) return math.max(0, normal + value - 2) end,
+		trust = function(now) return now <= 15 end,
+		write = function(hum, value) hum.HipHeight = value end,
+		restore = function(hum, normal) hum.HipHeight = normal end })
+
+	-- Jogo com movimento próprio ignora JumpPower, Gravity e HipHeight. Aqui o resultado é medido no corpo e corrigido nele.
+	local FIX = { fall = 0, off = 0, low = 0 }
+	local function fixJump(b, now)
+		if not OPT.jumpPower.enabled or not OPT.jumpPower.goal then return end
+		if HOLD.answered and b.floor and now - HOLD.askAt > 0.4 and HOLD.down() then HOLD.askAt, HOLD.answered = now, false end
+		if HOLD.answered ~= false or now - HOLD.askAt > 0.35 then return end
+		local v, goal = b.root.AssemblyLinearVelocity, OPT.jumpPower.goal
+		if v.Y > 5 and now - b.floorAt < 0.3 then
+			HOLD.answered = true
+			if math.abs(v.Y - goal) > math.max(6, goal * 0.2) then b.root.AssemblyLinearVelocity = Vector3.new(v.X, goal, v.Z) end
+		elseif b.floor and goal > 0 and now - HOLD.askAt > 0.1 and not MOVE.jump then
+			HOLD.answered = true
+			doJump(b.hum)
+		end
+	end
+	local function fixGravity(b, dt)
+		if not OPT.gravity.enabled or not OPT.gravity.goal or b.floor or b.stuck then
+			FIX.vy, FIX.fall, FIX.off, FIX.pull = nil, 0, 0, false
+			return
+		end
+		local v, goal = b.root.AssemblyLinearVelocity, OPT.gravity.goal
+		local y = v.Y
+		if FIX.vy then
+			local wrong = y - FIX.vy + goal * dt
+			if math.abs(wrong) < 20 then
+				FIX.fall += dt
+				FIX.off += (wrong / dt - FIX.off) * 0.25
+				if not FIX.pull and FIX.fall > 0.12 and math.abs(FIX.off) > math.max(goal, 60) * 0.4 then FIX.pull = true end
+				if FIX.pull then
+					y = FIX.vy - goal * dt
+					b.root.AssemblyLinearVelocity = Vector3.new(v.X, y, v.Z)
+				end
+			end
+		end
+		FIX.vy = y
+	end
+	local function fixHeight(b, dt)
+		local record = OPT.hipHeight
+		if not record.enabled or not record.goal or record.goal <= record.normal + 0.3 then FIX.low, FIX.lift = 0, false; return end
+		if b.stuck or not (b.floor or FIX.lift) or b.root.AssemblyLinearVelocity.Y > 6 then return end
+		local gap, tall = floorUnder(b.ch, b.hum, b.root)
+		if not gap then return end
+		FIX.low = gap < tall - 0.4 and FIX.low + dt or 0
+		if FIX.low > 0.4 then FIX.lift = true end
+		if not FIX.lift or gap >= tall - 0.02 then return end
+		b.root.CFrame += sweep(b.ch, b.root, Vector3.new(0, math.min(tall - gap, 40 * dt), 0))
+		local v = b.root.AssemblyLinearVelocity
+		if v.Y < 0 then b.root.AssemblyLinearVelocity = Vector3.new(v.X, 0, v.Z) end
+	end
+
+	-- O ângulo é do hub, não do boneco: jogo ou câmera que vira o personagem de volta não freia mais o giro.
+	local SPIN = { on = false, angle = 0 }
+	local function spinRelease()
+		if SPIN.hum and SPIN.original ~= nil then pcall(function() SPIN.hum.AutoRotate = SPIN.original end) end
+		SPIN.hum, SPIN.original = nil, nil
+	end
+	local function spinTurn()
+		if not SPIN.on then return end
+		local ch = LocalPlayer.Character
+		local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+		local root = hum and hum.Health > 0 and rootOf(ch, hum)
+		local now = os.clock()
+		if not root or root.Anchored or hum.Sit or busy() or root.CFrame.UpVector.Y < 0.3 then
+			spinRelease()
+			SPIN.at = nil
+			return
+		end
+		if SPIN.hum ~= hum then
+			spinRelease()
+			SPIN.hum, SPIN.original = hum, hum.AutoRotate
+		end
+		if hum.AutoRotate then hum.AutoRotate = false end
+		if not SPIN.at then
+			local look = root.CFrame.LookVector
+			SPIN.angle, SPIN.at = math.atan2(-look.X, -look.Z), now
+		end
+		SPIN.angle = (SPIN.angle + math.rad(mv.spinSpeed) * math.min(now - SPIN.at, 0.1)) % (math.pi * 2)
+		SPIN.at = now
+		root.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, SPIN.angle, 0)
+	end
+	local SPIN_STEP = "SillySpin" .. scope .. math.random(1, 1e9)
+	local function spinOn()
+		if SPIN.on then return true end
+		SPIN.on = true
+		SPIN.bound = pcall(function() RunService:BindToRenderStep(SPIN_STEP, Enum.RenderPriority.Last.Value + 100, spinTurn) end)
+		syncMovement()
+		return true
+	end
+	local function spinOff()
+		SPIN.on = false
+		if SPIN.bound then pcall(function() RunService:UnbindFromRenderStep(SPIN_STEP) end); SPIN.bound = nil end
+		spinRelease()
+		SPIN.at = nil
+		syncMovement()
+	end
+
+	local function stopDrive()
+		MOVE.want, MOVE.cmd, MOVE.drive.from = nil, nil, nil
+	end
+	local function beforePhysics(dt)
 		if Destroyed then return end
-		local aerial = EXTRA.hop or EXTRA.air
-		local needsHum = aerial
-		for _, record in ipairs(physics) do
-			if record.enabled and not record.usesWorld then needsHum = true; break end
-		end
-		local ch, hum
-		if needsHum then
-			ch = LocalPlayer.Character
-			hum = liveHum(ch)
-		end
+		local b = readBody()
 		for _, record in ipairs(physics) do
 			if record.enabled then
-				local ok, err = pcall(record.step, record.usesWorld and Workspace or hum)
+				local ok, err = pcall(record.step, record.usesWorld and Workspace or (b and b.hum))
 				if not ok then
 					if record.lastError ~= err then warn("[Silly Hub / Movement] " .. tostring(err)) end
 					record.lastError = err
 				else record.lastError = nil end
 			end
 		end
-		if aerial then extraStep(dt, ch, hum) end
-	end
-	syncMovementHeartbeat = function()
-		local needed = EXTRA.hop or EXTRA.air
-		if not needed then
-			for _, record in ipairs(physics) do
-				if record.enabled then needed = true; break end
+		if not b then stopDrive(); return end
+		if WS.on then wsPut(b.hum) end
+		spinTurn()
+		if busy() then EXTRA.airApplied = false; stopDrive(); return end
+		local now, v = os.clock(), b.root.AssemblyLinearVelocity
+		if EXTRA.hop and b.floor and not b.stuck and v.Y < 8 and now - EXTRA.lastHop >= 0.12 then
+			local wanted = b.dir ~= nil
+			if G.ById[idOf("mv_bhop")].choiceIndex == 2 then wanted = HOLD.down() end
+			if wanted then
+				EXTRA.lastHop = now
+				doJump(b.hum)
 			end
 		end
-		if needed and not Destroyed then
-			if not movementConn then movementConn = RunService.Heartbeat:Connect(movementStep) end
-		elseif movementConn then
-			movementConn:Disconnect()
-			movementConn = nil
+		local target
+		if b.floor then
+			EXTRA.airApplied = false
+			-- velocidade com que saiu do chão, para o primeiro pulo já saber o normal do jogo
+			MOVE.ground = b.dir and now - MOVE.driveAt > 0.6 and flatten(v).Magnitude or nil
+		elseif EXTRA.air and b.dir and not b.stuck then
+			if MOVE.driveAt == -math.huge then MOVE.ground = MOVE.ground or flatten(v).Magnitude end -- ligado já no ar
+			if MOVE.ground and not WS.on and MOVE.ground <= 60 and MOVE.ground > normalSpeed(b.hum) * 1.15 + 1 then MOVE.learned = MOVE.ground end
+			MOVE.ground = nil
+			local goal = b.dir * above(mv.airSpeed, normalSpeed(b.hum), 16)
+			if G.ById[idOf("mv_airmove")].choiceIndex == 2 then target = goal
+			elseif not EXTRA.airApplied then
+				EXTRA.airApplied = true
+				b.root.AssemblyLinearVelocity = Vector3.new(goal.X, v.Y, goal.Z)
+			end
+		end
+		if not target and WS.on and WS.custom and walkLoop() and b.dir and not b.stuck and (b.floor or not EXTRA.air) then
+			target = b.dir * WS.goal
+		end
+		if not target then stopDrive(); return end
+		local cmd = MOVE.cmd or flatten(v)
+		cmd += (target - cmd) * (1 - math.exp(-18 * math.clamp(dt, 0, 0.1)))
+		MOVE.cmd, MOVE.want, MOVE.driveAt = cmd, cmd, now
+		b.root.AssemblyLinearVelocity = Vector3.new(cmd.X, v.Y, cmd.Z)
+		if MOVE.drive.root ~= b.root or not MOVE.drive.from then MOVE.drive.root, MOVE.drive.from, MOVE.drive.debt = b.root, b.root.Position, ZERO end
+	end
+	local function afterPhysics(dt)
+		if Destroyed then return end
+		local b = BODY.hum and BODY.root.Parent and BODY or nil
+		if not b then finishJump(nil); return end
+		if MOVE.want and not busy() then settle(MOVE.drive, b.ch, b.root, MOVE.want, dt, true) end
+		if WS.on or EXTRA.air then observe(b, dt) end
+		if not flying() then
+			fixGravity(b, dt)
+			finishJump(b.root)
+			if JUMP.on and G.ById[idOf("mv_jump")].choiceIndex == 2 and os.clock() - JUMP.last >= 0.16 and HOLD.down() then jumpOnce() end
+			if not busy() then
+				fixJump(b, os.clock())
+				fixHeight(b, dt)
+			end
+		else finishJump(nil) end
+		spinTurn()
+	end
+	local movementConns = {}
+	syncMovement = function()
+		local needed = EXTRA.hop or EXTRA.air or WS.on or JUMP.on or SPIN.on
+		for _, record in ipairs(physics) do needed = needed or record.enabled end
+		needed = needed and not Destroyed
+		if needed == (#movementConns > 0) then return end
+		for _, conn in ipairs(movementConns) do conn:Disconnect() end
+		table.clear(movementConns)
+		if needed then
+			movementConns[1] = RunService.PreSimulation:Connect(beforePhysics)
+			movementConns[2] = RunService.Heartbeat:Connect(afterPhysics)
+		else
+			finishJump(nil)
+			stopDrive()
+			BODY.hum = nil
+			WATCH.at, WATCH.last, WATCH.time, WATCH.steady = nil, nil, 0, 0
 		end
 	end
-	local jumpPower = physicsOption("jumpPower", false,
-		function(hum) return { power = hum.JumpPower, usePower = hum.UseJumpPower } end,
-		function(hum, value)
-			if hum.JumpPower ~= value then hum.JumpPower = value end
-			if not hum.UseJumpPower then hum.UseJumpPower = true end
-		end,
-		function(hum, original)
-			hum.JumpPower = original.power
-			hum.UseJumpPower = original.usePower
-		end)
-	local gravity = physicsOption("gravity", true,
-		function(world) return world.Gravity end,
-		function(world, value) if math.abs(world.Gravity - value) > 0.0001 then world.Gravity = value end end,
-		function(world, original) world.Gravity = original end)
-	local hipHeight = physicsOption("hipHeight", false,
-		function(hum) return hum.HipHeight end,
-		function(hum, value) if math.abs(hum.HipHeight - value) > 0.00001 then hum.HipHeight = value end end,
-		function(hum, original) hum.HipHeight = original end)
-
-	local SPIN={conn=nil,hum=nil,original=nil}
-	local function spinRelease()
-		if SPIN.hum and SPIN.original~=nil then pcall(function() SPIN.hum.AutoRotate=SPIN.original end) end
-		SPIN.hum,SPIN.original=nil,nil
-	end
-	local function spinOn()
-		if SPIN.conn then return true end
-		SPIN.conn=RunService.Heartbeat:Connect(function(dt)
-			local ch=LocalPlayer.Character;local hum=myHum();local root=ch and ch:FindFirstChild("HumanoidRootPart")
-			if not hum or hum.Health<=0 or not root or root.Anchored or Active[idOf("mv_fly")] or Active[idOf("mv_cfly")] or G.MurderMotion.fling or G.MurderMotion.gunPickup then spinRelease();return end
-			if SPIN.hum~=hum then spinRelease();SPIN.hum=hum;SPIN.original=hum.AutoRotate end
-			hum.AutoRotate=false
-			root.CFrame=root.CFrame*CFrame.Angles(0,math.rad(mv.spinSpeed)*math.clamp(dt,0,.1),0)
-		end)
-		return true
-	end
-	local function spinOff() if SPIN.conn then SPIN.conn:Disconnect();SPIN.conn=nil end;spinRelease() end
 	local options = {
 		{ id = "mv_speed", cat = "VELOCIDADE", title = "WalkSpeed", desc = "Corre mais rápido (o padrão do Roblox é 16)",
-		  choices={"Once","Loop Speed"},choiceIndex=2,valueKey="speed",onChoice=function() if Active[idOf("mv_speed")] then wsStep(true);wsSync() end end,onValueChanged=function() if Active[idOf("mv_speed")] then wsStep(true) end end,
+		  choices={"Once","Loop Speed"},choiceIndex=2,valueKey="speed",onChoice=function() if WS.on then wsApply(true) end end,onValueChanged=function() if WS.on then wsApply(true) end end,
 		  custom = { on = wsOn, off = wsOff },
 		  statusText = function()
 			  return T("Ativo") .. " · " .. mv.speed
@@ -30027,7 +30368,7 @@ function Ext.mm2MovementCards(body, A, order, rows, idOf, toggle, sliderCfg)
 	add(physics, "mv_hipheight", "motionIdle", "Altura em relação ao chão.", sliderCfg("mv_hipheight", "Altura", "hipHeight", 0, 1000, 0.1))
 	local others = group("OUTROS", "perf_sparkle")
 	add(others, "mv_jump", "perf_rocket", "Pula no ar quantas vezes quiser.")
-	add(others, "mv_spin", "power_spin", "Gira sem parar. Pausa no voo.", sliderCfg("mv_spin", "Graus por segundo", "spinSpeed", 0, 1000))
+	add(others, "mv_spin", "power_spin", "Gira sem parar. Pausa no voo.", sliderCfg("mv_spin", "Graus por segundo", "spinSpeed", 0, 3600))
 
 	local headH, gap, between = 24, 8, 14
 	bind(function(width, physical)
@@ -30504,7 +30845,7 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
 		add(flight, "mv_cfly", "plane", sliderCfg("mv_cfly", "Velocidade", "cflySpeed", 10, 1000))
 		local others = group(en and "Others" or "Outros")
 		add(others, "mv_jump", "arrowup")
-		add(others, "mv_spin", "power_spin", sliderCfg("mv_spin", "Graus por segundo", "spinSpeed", 0, 1000))
+		add(others, "mv_spin", "power_spin", sliderCfg("mv_spin", "Graus por segundo", "spinSpeed", 0, 3600))
 		local air = group(en and "Air movement" or "Movimento aéreo")
 		add(air, "mv_bhop", "arrowup")
 		add(air, "mv_airmove", "move", sliderCfg("mv_airmove", "Velocidade", "airSpeed", 10, 1000))
@@ -32452,29 +32793,17 @@ Ext.run(function()
 			end)
 		end
 
-		local aimTeamSampleAt, aimSingleTeam
-
-		local function playerModel(hum, assistCheck)
+		local function playerModel(hum)
 			local model=hum and hum.Parent
 			if not hum or hum.Health<=0 or not model then return nil end
 			local owner=Players:GetPlayerFromCharacter(model)
 			if not owner or owner==LocalPlayer then return nil end
-			if state.teamCheck and LocalPlayer.Team and owner.Team==LocalPlayer.Team then
-				if not assistCheck then return nil end
-				if not LocalPlayer.Neutral and not owner.Neutral then
-
-					if aimTeamSampleAt~=runtime.clock then
-						aimTeamSampleAt=runtime.clock
-						aimSingleTeam=#game:GetService("Teams"):GetTeams()==1
-					end
-					if not aimSingleTeam then return nil end
-				end
-			end
+			if state.teamCheck and Ext.sameTeam(owner) then return nil end
 			return model
 		end
 
-		local function resolveTarget(hum, assistCheck)
-			return playerModel(hum, assistCheck)
+		local function resolveTarget(hum)
+			return playerModel(hum)
 		end
 		local function targetPart(hum,model)
 			local part
@@ -32749,7 +33078,7 @@ Ext.run(function()
 			local pos=root and root.Position or cam.CFrame.Position
 			local maxDist=state.maxDistance>0 and state.maxDistance or nil
 			for hum in pairs(runtime.humanoids) do
-				local model=resolveTarget(hum, true)
+				local model=resolveTarget(hum)
 				local part=model and targetPart(hum,model)
 				if part then
 					local point,onScreen=cam:WorldToViewportPoint(part.Position)
@@ -32874,7 +33203,7 @@ Ext.run(function()
 			local held=manualHeld()
 			local center=aimPoint(cam)
 			local function validPart(target)
-				local model=resolveTarget(target, true); local part=model and targetPart(target,model)
+				local model=resolveTarget(target); local part=model and targetPart(target,model)
 				if not part then return nil end
 				local point,onScreen=cam:WorldToViewportPoint(part.Position)
 				local pixels=(Vector2.new(point.X,point.Y)-center).Magnitude
