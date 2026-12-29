@@ -892,7 +892,7 @@ local function englishDictionary()
 	["1ª pessoa"] = "1st person",
 	["3ª pessoa"] = "3rd person",
 	["Reduzir tremores"] = "Reduce shaking",
-	["Filtra oscilações rápidas de rotação na câmera nativa."] = "Filters quick rotation shakes on the native camera.",
+	["Segura os tremores de tiro, explosão e corrida."] = "Holds back shakes from shots, blasts and running.",
 	["Trocar o céu"] = "Change the sky",
 	["Dia azul"] = "Blue day",
 	["Pôr do sol rosa"] = "Pink sunset",
@@ -914,13 +914,12 @@ local function englishDictionary()
 	["WASD · Q/E para descer/subir · arraste com o botão direito · Shift acelera."] = "WASD · Q/E down/up · right mouse drag · Shift boosts.",
 	["Freecam disponível em experiências autorizadas."] = "Freecam is available in authorized experiences.",
 	["Câmera livre indisponível neste jogo."] = "Free camera is unavailable in this game.",
-	["A câmera já está sob controle do jogo."] = "The camera is already controlled by the game.",
 	["Sair da Freecam"] = "Exit Freecam",
 	["Subir"] = "Up",
 	["Descer"] = "Down",
 	["Arraste para olhar"] = "Drag to look",
 	["Campo de visão (FOV)"] = "Field of view (FOV)",
-	["Pode atrapalhar a mira com zoom de alguns jogos"] = "May interfere with scoped aiming in some games",
+	["Mostra mais do mapa, sem tirar o zoom da mira"] = "Shows more of the map and keeps scope zoom",
 	["Câmera sem colisão"] = "No-clip camera",
 	["Paredes ficam transparentes em vez de empurrar a câmera"] = "Walls turn see-through instead of pushing the camera",
 	["Este jogo controla a câmera"] = "This game controls the camera",
@@ -8362,38 +8361,51 @@ Ext.run(function()
 	end
 
 	local FOV = { conns = {}, cam = nil, orig = nil, guard = false }
-	local function fovSet()
-		if Destroyed or not Active.vis_fov then return end
-		local cam = Workspace.CurrentCamera
-		if not cam then
-			return
-		end
-		if FOV.cam ~= cam then
-			if FOV.camConn then
-				FOV.camConn:Disconnect()
-				FOV.camConn = nil
-			end
-			if FOV.cam and FOV.orig then
-				pcall(function() FOV.cam.FieldOfView = FOV.orig end)
-			end
-			FOV.cam, FOV.orig = cam, cam.FieldOfView
-			FOV.camConn = cam:GetPropertyChangedSignal("FieldOfView"):Connect(function()
-				if FOV.guard or not Active.vis_fov then
-					return
-				end
-				if math.abs(cam.FieldOfView - Ext.fov) > 0.05 then
-					FOV.orig = cam.FieldOfView
-					FOV.guard = true
-					cam.FieldOfView = Ext.fov
-					FOV.guard = false
-				end
-			end)
-		end
-		FOV.guard = true
-		cam.FieldOfView = Ext.fov
-		FOV.guard = false
+	local function fovPut(cam)
+	-- Abaixo de 80% do normal e zoom de mira: diminui na mesma proporcao em cima do angulo escolhido.
+	local share=FOV.orig/FOV.base
+	FOV.want=math.clamp(share<0.8 and Ext.fov*share or Ext.fov,1,120)
+	if math.abs(cam.FieldOfView-FOV.want)>0.05 then cam.FieldOfView=FOV.want end
+end
+local function fovSet()
+	if Destroyed or not Active.vis_fov then return end
+	local cam = Workspace.CurrentCamera
+	if not cam then
+		return
 	end
-	local function fovOn()
+	if FOV.cam ~= cam then
+		if FOV.camConn then
+			FOV.camConn:Disconnect()
+			FOV.camConn = nil
+		end
+		if FOV.cam and FOV.orig then
+			pcall(function() FOV.cam.FieldOfView = FOV.orig end)
+		end
+		FOV.cam, FOV.orig = cam, cam.FieldOfView
+		FOV.base = FOV.orig>=50 and FOV.orig or 70
+		FOV.camConn = cam:GetPropertyChangedSignal("FieldOfView"):Connect(function()
+			if FOV.guard or not Active.vis_fov or math.abs(cam.FieldOfView-FOV.want)<=0.05 then
+				return
+			end
+			FOV.orig = cam.FieldOfView
+			FOV.turn = (FOV.turn or 0)+1
+			if FOV.orig<FOV.base*0.8 then
+				-- ficou assim por muito tempo sem mexer: e o normal deste jogo, nao um zoom
+				local turn=FOV.turn
+				G.delay(15,function()
+					if Active.vis_fov and FOV.cam==cam and FOV.turn==turn then FOV.base=FOV.orig; fovSet() end
+				end)
+			end
+			FOV.guard = true
+			fovPut(cam)
+			FOV.guard = false
+		end)
+	end
+	FOV.guard = true
+	fovPut(cam)
+	FOV.guard = false
+end
+local function fovOn()
 		fovSet()
 		table.insert(FOV.conns, Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
 			G.defer(fovSet)
@@ -8416,6 +8428,39 @@ Ext.run(function()
 		end
 		FOV.cam, FOV.orig = nil, nil
 		FOV.guard = false
+	end
+
+	-- Camera sem colisao: usa o modo do Roblox; onde ele nao vale (camera do jogo, executor sem permissao) a aba Camera afasta sozinha.
+	Ext.collide={}
+	function Ext.collideOff()
+		local state=Ext.collide
+		if state.conn then state.conn:Disconnect(); state.conn=nil end
+		if state.native then
+			local ok,now=Ext.FF.readLocal(LocalPlayer,"DevCameraOcclusionMode")
+			if ok and now==Enum.DevCameraOcclusionMode.Invisicam then Ext.FF.writeLocal(LocalPlayer,"DevCameraOcclusionMode",state.was) end
+		end
+		state.native=false
+		if Ext.camStage then Ext.camStage() end
+	end
+	function Ext.collideOn()
+		local state,want=Ext.collide,Enum.DevCameraOcclusionMode.Invisicam
+		if state.conn then state.conn:Disconnect(); state.conn=nil end
+		local ok,was=Ext.FF.readLocal(LocalPlayer,"DevCameraOcclusionMode")
+		if ok and not state.native then state.was=was end
+		state.native=ok and Ext.FF.writeLocal(LocalPlayer,"DevCameraOcclusionMode",want)==true
+		if state.native then
+			state.conn=LocalPlayer:GetPropertyChangedSignal("DevCameraOcclusionMode"):Connect(function()
+				local readable,now=Ext.FF.readLocal(LocalPlayer,"DevCameraOcclusionMode")
+				if not Active.vis_nocollide or not readable or now==want then return end
+				state.was=now
+				state.native=Ext.FF.writeLocal(LocalPlayer,"DevCameraOcclusionMode",want)==true
+			end)
+		end
+		G.spawn(function()
+			if not Ext.camStage then G.mountPage(G.TI.camera) end
+			if Ext.camStage then Ext.camStage() end
+		end)
+		return true
 	end
 
 	local HL_COLORS = {
@@ -9754,7 +9799,7 @@ ESP.own,ESP.autoAt,ESP.glowBroken=nil,nil,nil
 	function Ext.skinBody(char)
 		local state=G.outfitVisual
 		if not (char and state and state.owner==char) then state=char and Ext.peerBodies and Ext.peerBodies[char] end
-		if state and state.body.Parent==Workspace then return state.body end
+		if state and state.body and state.body:IsDescendantOf(Workspace) then return state.body end
 		return char
 	end
 	local function skWrite(inst, prop, value)
@@ -10683,7 +10728,7 @@ ESP.own,ESP.autoAt,ESP.glowBroken=nil,nil,nil
 		  custom = { on = shaderOn, off = shaderOff } },
 
 		{ id = "vis_fov", cat = "CÂMERA", title = "Campo de visão (FOV)",
-		  desc = "Pode atrapalhar a mira com zoom de alguns jogos",
+		  desc = "Mostra mais do mapa, sem tirar o zoom da mira",
 		  choices = { 70, 80, 90, 100, 110, 120 }, choiceIndex = 3,
 		  fmt = function(v)
 			  return v .. "°"
@@ -10698,7 +10743,7 @@ ESP.own,ESP.autoAt,ESP.glowBroken=nil,nil,nil
 		{ id = "vis_nocollide", cat = "CÂMERA", title = "Câmera sem colisão",
 		  desc = "Paredes ficam transparentes em vez de empurrar a câmera",
 		  blockedText = "Este jogo controla a câmera",
-		  targets = { { playerT, { DevCameraOcclusionMode = Enum.DevCameraOcclusionMode.Invisicam } } } },
+		  custom = { on = Ext.collideOn, off = Ext.collideOff } },
 		{ id = "vis_zoom", cat = "CÂMERA", title = "Zoom máximo maior",
 		  desc = "Deixa afastar mais a câmera",
 		  blockedText = "Este jogo controla a câmera",
@@ -26145,7 +26190,9 @@ end
 						and not seen[sv.id] and finite(sv.maxPlayers) and sv.maxPlayers%1==0
 						and type(sv.playing)=="number" and sv.playing>0 and sv.playing%1==0 and sv.playing<sv.maxPlayers then
 						seen[sv.id]=true
-						all[#all+1]={id=sv.id,playing=sv.playing,maxPlayers=sv.maxPlayers,slow=finite(sv.fps) and sv.fps<45}
+						all[#all+1]={id=sv.id,playing=sv.playing,maxPlayers=sv.maxPlayers,slow=finite(sv.fps) and sv.fps<45,
+						-- ping e a media de quem esta na sala, nao o seu
+						ping=finite(sv.ping) and sv.ping>0 and sv.ping or nil,fps=finite(sv.fps) and sv.fps>0 and math.floor(sv.fps+.5) or nil}
 					end
 				end
 			local following=data.nextPageCursor
@@ -26155,14 +26202,14 @@ end
 			end
 			return all,nil,following
 		end
-		-- Menor ping: primeiro onde você já teve ping bom, depois as que o hub ainda não mediu (com mais de uma vaga e sem
-		-- lag no servidor), e no fim as que já deram ping pior que o de agora.
+		-- Menor ping: primeiro onde você já teve ping bom, depois as outras pela média da sala (as com lag no servidor por
+		-- último), e no fim as que já deram ping pior que o de agora.
 		local function rank(servers,kind)
 			local own=ownPing()
 			local function group(sv)
 				local known=measured(sv.id)
 				if known then return known<=(own or math.huge)*1.1 and 1 or 5,known end
-				return sv.slow and 4 or sv.maxPlayers-sv.playing<2 and 3 or 2,-sv.playing
+				return sv.slow and 4 or sv.ping and 2 or 3,sv.ping or -sv.playing
 			end
 			local place={}
 			for _,sv in ipairs(servers) do place[sv]={group(sv)} end
@@ -26257,6 +26304,7 @@ end
 			local id = label(node, "ID", "", px(0, 0), px(1, 1), best and z(12.5, 11.5) or z(14.5, 13), best and F.Semi or F.Bold, best and C.Sub or C.Text)
 			local bars, barsTint = kit.icon(node, best and icon("users") or icon("signal"), z(18, 17), best and C.Peach or C.Good, "•")
 			local ping = label(node, "Estimate", "", px(0, 0), px(1, 1), best and z(27, 22) or z(14.5, 13), best and F.Heavy or F.Bold)
+			local fps = not best and label(node, "ServerFps", "", px(0, 0), px(1, 1), z(13.5, 12.5), F.Semi, C.Sub) or nil
 			local count = label(node, "Population", "", px(0, 0), px(1, 1), best and z(14.5, 13.5) or z(13.5, 12.5), best and F.Bold or F.Semi, best and C.Text or C.Sub)
 			local meter, fillMeter = capacity(node, best)
 			local line = not best and kit.box(node, "Rule", px(8, 0), U(1, -16, 0, 1), C.White) or nil
@@ -26289,20 +26337,28 @@ end
 					kit.place(meter, x2, m + z(11, 10), math.max(1, bx - x2 - z(24, 16)), 6)
 				else
 					slot.Position = px(z(26, 22), m)
-					kit.place(id, z(50, 42), m - 12, z(90, 74), 24)
-					local x1, x2 = z(148, 120), z(250, 208)
-					bars.Position = px(x1 + 8, m)
-					kit.place(ping, x1 + 24, m - 12, x2 - x1 - 26, 24)
-					kit.place(count, x2, m - 12, z(54, 52), 24)
-					local left = x2 + z(58, 54)
-					meter.Visible = bx - left - z(24, 14) >= 24
-					kit.place(meter, left, m - 3, math.max(1, bx - left - z(24, 14)), 6)
+					kit.place(id, z(50, 42), m - 12, z(76, 66), 24)
+					-- ping, FPS e jogadores com o mesmo respiro; a barra so entra quando sobra lugar
+					local pingW, fpsW, countW = z(86, 80), z(52, 49), z(54, 52)
+					local x = z(126, 108)
+					local free = bx - x - pingW - fpsW - countW
+					meter.Visible = free >= 40 + 5 * z(12, 11)
+					local gap = math.floor(math.min(20, meter.Visible and (free - 40) / 5 or free / 4))
+					x += gap
+					bars.Position = px(x + 8, m)
+					kit.place(ping, x + 23, m - 12, pingW - 23, 24)
+					x += pingW + gap
+					kit.place(fps, x, m - 12, fpsW, 24)
+					x += fpsW + gap
+					kit.place(count, x, m - 12, countW, 24)
+					x += countW + gap
+					kit.place(meter, x, m - 3, math.max(1, bx - gap - x), 6)
 				end
 			end
 			function state.sync()
 				if state.auto or not state.sv then return end
 				local name = Ext.streamer and ("#%02d"):format(state.rank) or "#" .. string.upper(string.sub(state.sv.id, 1, 5))
-				id.Text = best and tr("Sala ", "Server ") .. name or name
+				id.Text = best and tr("Sala ", "Server ") .. name .. (state.sv.fps and " · " .. state.sv.fps .. " FPS" or "") or name
 			end
 			local function style()
 				if state.dead then enter.set("warn", tr("Indisponível", "Offline"))
@@ -26326,9 +26382,12 @@ end
 					note.Text = mode == "empty" and tr("Mais vazia da lista", "Emptiest listed") or tr("Ping bom já medido", "Good ping measured")
 					ping.Text = mode == "empty" and sv.playing .. (sv.playing == 1 and tr(" jogador", " player") or tr(" jogadores", " players")) or math.floor(pv + .5) .. " ms"
 				else
-					ping.Text = pv and math.floor(pv + .5) .. " ms" or tr("a medir", "untested")
-					ping.TextColor3 = pv and C.Text or C.Dim
-					barsTint(not pv and C.Dim or pv <= 80 and C.Good or pv <= 140 and C.Peach or C.Warn)
+					local shown = pv or sv.ping
+					ping.Text = shown and (pv and "" or "~") .. math.floor(shown + .5) .. " ms" or "—"
+					ping.TextColor3 = pv and C.Text or C.Sub
+					barsTint(not shown and C.Dim or shown <= 80 and C.Good or shown <= 140 and C.Peach or C.Warn)
+					fps.Text = sv.fps and sv.fps .. " FPS" or "—"
+					fps.TextColor3 = sv.slow and C.Warn or C.Sub
 				end
 				count.Text = sv.playing .. " / " .. sv.maxPlayers
 				fillMeter(math.clamp(sv.playing / math.max(1, sv.maxPlayers), 0, 1))
@@ -26438,7 +26497,7 @@ end
 			if left > 0 then say(hint, tr("Atualizar em ", "Refresh in ") .. left .. " s")
 			elseif loading then say(hint, tr("Atualizando…", "Refreshing…"))
 			elseif status and hasList then say(hint, tr("Lista anterior", "Previous list"))
-			elseif hasList then say(hint, #current .. (#current == 1 and tr(" sala na lista", " server listed") or tr(" salas na lista", " servers listed")))
+			elseif hasList then say(hint, #current .. (#current == 1 and tr(" sala na lista", " server listed") or tr(" salas na lista", " servers listed")) .. tr(" · ~ é a média da sala", " · ~ is the server average"))
 			else say(hint, "") end
 			hint.TextColor3 = (status or left > 0) and C.Warn or C.Dim
 			if notice.frame.Visible and not hasList then
@@ -28394,31 +28453,6 @@ do
 		return rig
 	end
 
-	-- Tipo de corpo que a pessoa usa no perfil (R6 ou R15). nil: o Roblox não respondeu, e a cópia espera em vez de sair com o corpo errado.
-	local shapes={}
-	function Ext.profileShape(userId)
-		for attempt=1,3 do
-			if shapes[userId] or Destroyed then break end
-			local ok,info=pcall(function() return Players:GetCharacterAppearanceInfoAsync(userId) end)
-			local kind=ok and type(info)=="table" and info.playerAvatarType
-			if kind=="R6" or kind=="R15" then shapes[userId]=Enum.HumanoidRigType[kind]; break end
-			local made,model=pcall(function() return Players:CreateHumanoidModelFromUserIdAsync(userId) end)
-			if made and model then
-				local hum=model:FindFirstChildOfClass("Humanoid")
-				shapes[userId]=hum and hum.RigType
-				model:Destroy()
-				if shapes[userId] then break end
-			end
-			if attempt<3 then task.wait(attempt) end
-		end
-		return shapes[userId]
-	end
-
-	-- Corpo com que a skin de alguém é copiada: o do perfil, em qualquer jogo. Sem resposta do Roblox, o que a pessoa usa aqui.
-	function Ext.skinShape(userId,hum)
-		return Ext.profileShape(userId) or hum and hum.RigType or nil
-	end
-
 	-- Pessoa pelo @: primeiro quem esta na sala, depois o Roblox. Sem resposta, diz se foi o nome ou a rede.
 	local known={}
 	function Ext.findUser(name)
@@ -28703,72 +28737,129 @@ return {root=root,names=present,links=links,rest=rest,drop=drop>0 and drop or ni
 		end
 		return true
 	end
-	-- Monta no Workspace o corpo de sourceHum por cima do personagem de hum. state recebe o que desfazer (added, hidden).
+	-- Onde a cópia fica. Jogo que limpa modelos estranhos do Workspace costuma deixar a câmera e o próprio personagem em paz:
+	-- cada vez que a cópia some, a próxima vai para o lugar seguinte. No 4 a skin é vestida no próprio corpo.
+	local homeAt,homeLost,homeSince,homeSpent=1,0,-math.huge,0
+	local function homeFailed(level,refused)
+		if level~=homeAt then return end
+		if homeAt<3 or refused then homeAt+=1; return end
+		local now=os.clock()
+		if now-homeSpent<0.3 then return end -- várias cópias apagadas na mesma varredura contam uma vez
+		homeSpent=now
+		if now-homeSince>20 then homeSince,homeLost=now,0 end
+		homeLost+=1
+		if homeLost>=3 then homeAt=4 end
+	end
+
+	-- true quando só resta vestir a skin no próprio personagem
+	function Ext.skinDirect() return homeAt>3 end
+
+	local SKINNED={"DataModelMesh","Decal","SurfaceAppearance","WrapTarget","FaceControls"}
+	local function skinned(inst)
+		for _,class in ipairs(SKINNED) do if inst:IsA(class) then return true end end
+		return false
+	end
+	-- Último recurso, para jogo que apaga qualquer corpo que não seja o de um jogador: veste a skin no próprio personagem.
+	local function wearSkin(source,hum,state)
+		local char=hum.Parent
+		local mine,theirs=Ext.bodyByName(char,hum.RigType),Ext.bodyByName(source,hum.RigType)
+		if not mine or not theirs then return false end
+		state.detached,state.colors,state.visualProperties,state.undo=state.detached or {},state.colors or {},state.visualProperties or {},{}
+		local own={}
+		local function away(inst)
+			state.detached[#state.detached+1]={inst=inst,parent=inst.Parent}
+			inst.Parent=nil
+		end
+		local function put(inst,parent)
+			own[inst]=true
+			state.added[#state.added+1]=inst
+			inst.Parent=parent
+		end
+		local function set(inst,key,value)
+			state.visualProperties[#state.visualProperties+1]={inst=inst,key=key,value=inst[key]}
+			inst[key]=value
+		end
+		local live,visual=bodyJoints(char,hum.RigType),bodyJoints(source,hum.RigType)
+		for _,name in ipairs(mine.names) do
+			local part,look=mine.links[name].Part1,theirs.links[name].Part1
+			local mesh=part:IsA("MeshPart") and look:IsA("MeshPart")
+			if mesh then
+				local backup=part:Clone()
+				backup:ClearAllChildren()
+				state.undo[#state.undo+1]=function() if part.Parent then part:ApplyMesh(backup) end; backup:Destroy() end
+				mesh=pcall(part.ApplyMesh,part,look) -- malha recusada: essa parte fica com a minha, o resto da skin entra
+				if mesh then
+					set(part,"Size",look.Size)
+					set(part,"TextureID",look.TextureID)
+				end
+			end
+			state.colors[#state.colors+1]={inst=part,color=part.Color}
+			part.Color=look.Color
+			if mesh or part.ClassName==look.ClassName and not part:IsA("MeshPart") then
+				for _,inst in ipairs(part:GetChildren()) do if skinned(inst) then away(inst) end end
+				for _,inst in ipairs(look:GetChildren()) do if skinned(inst) then put(inst:Clone(),part) end end
+			end
+			if mesh and live and visual then
+				for _,inst in ipairs(part:GetChildren()) do
+					local twin=inst:IsA("Attachment") and look:FindFirstChild(inst.Name)
+					if twin and twin:IsA("Attachment") then set(inst,"CFrame",twin.CFrame) end
+				end
+				local a,b=live.links[name],visual.links[name]
+				if a.driver:IsA("Motor6D") then
+					if a.Part0~=live.root then set(a.driver,"C0",b.C0) end
+					set(a.driver,"C1",b.C1)
+				end
+				if a.Part0==live.root and live.drop and visual.drop then
+					-- perna mais comprida ou mais curta: sobe ou desce o corpo para o pé continuar no chão
+					local lift=CFrame.new(0,visual.drop-live.drop,0)
+					if a.driver:IsA("Motor6D") then set(a.driver,"C0",lift*a.C0) else set(a.driver.Attachment0,"CFrame",lift*a.C0) end
+				end
+			end
+		end
+		local function look(inst) return clothing(inst) or inst:IsA("Accoutrement") end
+		for _,inst in ipairs(char:GetChildren()) do if look(inst) then away(inst) end end
+		for _,inst in ipairs(source:GetChildren()) do
+			if clothing(inst) then put(inst:Clone(),char)
+			elseif inst:IsA("Accoutrement") then
+				local copy=inst:Clone()
+				for _,d in ipairs(copy:GetDescendants()) do if d:IsA("JointInstance") or d:IsA("WeldConstraint") or d:IsA("Constraint") then d:Destroy() end end
+				own[copy]=true
+				state.added[#state.added+1]=copy
+				if not Ext.wearAccessory(copy,char,false) then state.missing=(state.missing or 0)+1 end
+			end
+		end
+		local active=true
+		local added=char.ChildAdded:Connect(function(inst)
+			if own[inst] or not look(inst) or inst:GetAttribute("SillyCatalogAsset") then return end
+			task.defer(function() if active and inst.Parent==char then away(inst) end end) -- o jogo vestiu o personagem de novo
+		end)
+		local removed=char.ChildRemoved:Connect(function(inst)
+			if active and (own[inst] or mine.links[inst.Name] and mine.links[inst.Name].Part1==inst) and state.onLost then state.onLost("O jogo tirou a skin do personagem.") end
+		end)
+		state.disconnectBody=function() active=false; added:Disconnect(); removed:Disconnect() end
+		state.owner,state.direct,state.rendered=char,true,true
+		return true
+	end
+
+	-- Monta o corpo de sourceHum por cima do personagem de hum. state recebe o que desfazer (added, hidden).
 	-- state.pace, se existir, devolve true no quadro que pode ser pulado; state.limp solta o corpo quando a pessoa morre.
+	-- state.onRaised avisa que a cópia foi apagada e refeita. sourceHum precisa continuar existindo enquanto a skin durar.
 	function Ext.dressBody(sourceHum,hum,state)
 		local char=hum.Parent
-		local rig=Ext.buildSkinCloneRig(sourceHum,sourceHum.RigType)
-		if not rig or rig==char or rig==sourceHum.Parent or rig.Parent then return false end
-		state.added[1]=rig
-		local copyHum=rig:FindFirstChildOfClass("Humanoid")
 		local sameRig=sourceHum.RigType==hum.RigType
-		local live=bodyJoints(char,hum.RigType)
-		local visual=bodyJoints(rig,sourceHum.RigType)
-		local direct=false
-		if sameRig and (not live or not visual) then
-			local mine,theirs=Ext.bodyByName(char,hum.RigType),Ext.bodyByName(rig,sourceHum.RigType)
-			if mine and theirs then live,visual,direct=mine,theirs,true end
-		end
-		live=live or bodyJoints(char,hum.RigType,true)
-		visual=visual or bodyJoints(rig,sourceHum.RigType,true)
-		if not live or not visual then return false,"Articulação indisponível · HumanoidRootPart" end
-		local cross=not sameRig and bridge(visual,live) or nil
-		local poses={}
-		for _,name in ipairs(visual.names) do
-			local dest=visual.links[name]
-			if cross then poses[#poses+1]={part=dest.Part1,base=dest.Part0}; continue end
-			local src=live.links[name]
-if direct or src and not src.driver then
-				poses[#poses+1]={part=dest.Part1,follow=src.Part1}
-				continue
-			end
-			local axis=src and dest.C0.Rotation:Inverse()*src.C0.Rotation or CFrame.identity
-			poses[#poses+1]={src=src and src.driver,twin=src and src.Part1,base=dest.Part0,part=dest.Part1,
-				left=dest.C0*axis,right=axis:Inverse()*dest.C1:Inverse()}
-		end
-		rig.Name="SillyOutfitBody"
-		rig.PrimaryPart=visual.root
-		copyHum.EvaluateStateMachine=false
-		copyHum.RequiresNeck=false
-		copyHum.AutoRotate=false
-		copyHum.AutomaticScalingEnabled=false
-		copyHum.BreakJointsOnDeath=false
-		copyHum.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None
-		copyHum.HealthDisplayType=Enum.HumanoidHealthDisplayType.AlwaysOff
+		if homeAt>3 and sameRig then return wearSkin(sourceHum.Parent,hum,state) end
+		local rig,live,visual,cross,offset
+		local poses,fittings,parts,frames={}, {}, {}, {}
+		local dirty,checkAt,exposed,lastAlpha=false,0,true,nil
+		local connections,rigLinks={}, {}
+		local active=true
+		local head,torso
 		local function bodySet(info)
 			local set={}
 			for _,name in ipairs(info.names) do set[info.links[name].Part1]=true end
 			return set
 		end
-		local extras,mine=Ext.bodyExtras(rig,bodySet(visual)),Ext.bodyExtras(char,bodySet(live))
-		for _,inst in ipairs(rig:GetChildren()) do
-			if inst:IsA("Accoutrement") then
-				if not fitAccessory(inst,rig,visual) then
-					state.missing=(state.missing or 0)+1
-					inst:Destroy()
-				end
-			elseif inst~=copyHum and inst~=visual.root and not clothing(inst) and not extras[inst]
-				and not (inst:IsA("BasePart") and table.find(visual.names,inst.Name)) then inst:Destroy() end
-		end
-		for _,inst in ipairs(rig:GetDescendants()) do freezeDisplay(inst) end
-		local offset=CFrame.new(0,visual.drop and live.drop and visual.drop-live.drop or 0,0)
-		local fittings=displayOffsets(rig,visual)
-		local dirty=false
-		local head=char:FindFirstChild("Head")
-		local torso=char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso")
-		local lastAlpha
 		-- As posições são calculadas aqui e enviadas numa chamada só; peça por peça era uma ida ao motor para cada.
-		local parts,frames={}, {}
 		local function arrange()
 			table.clear(parts); table.clear(frames)
 			local at={}
@@ -28778,26 +28869,122 @@ if direct or src and not src.driver then
 			for _,p in ipairs(fittings) do add(p.part) end
 			for _,p in ipairs(poses) do p.from=p.base and at[p.base] end
 			for _,p in ipairs(fittings) do p.from=at[p.base] end
+			lastAlpha=nil
+			checkAt=0
 		end
-		arrange()
-		local checkAt,exposed=0,true
+		-- Liga cada peça da cópia à peça do personagem de agora. Roda de novo quando o jogo troca partes do corpo.
+		local function link()
+			local body=bodyJoints(char,hum.RigType)
+			local shape=bodyJoints(rig,sourceHum.RigType)
+			local direct=false
+			if sameRig and (not body or not shape) then
+				local mine,theirs=Ext.bodyByName(char,hum.RigType),Ext.bodyByName(rig,sourceHum.RigType)
+				if mine and theirs then body,shape,direct=mine,theirs,true end
+			end
+			body=body or bodyJoints(char,hum.RigType,true)
+			shape=shape or bodyJoints(rig,sourceHum.RigType,true)
+			if not body or not shape then return false end
+			live,visual=body,shape
+			cross=not sameRig and bridge(visual,live) or nil
+			table.clear(poses)
+			for _,name in ipairs(visual.names) do
+				local dest=visual.links[name]
+				if cross then poses[#poses+1]={part=dest.Part1,base=dest.Part0}; continue end
+				local src=live.links[name]
+				if direct or src and not src.driver then
+					poses[#poses+1]={part=dest.Part1,follow=src.Part1}
+					continue
+				end
+				local axis=src and dest.C0.Rotation:Inverse()*src.C0.Rotation or CFrame.identity
+				poses[#poses+1]={src=src and src.driver,twin=src and src.Part1,base=dest.Part0,part=dest.Part1,
+					left=dest.C0*axis,right=axis:Inverse()*dest.C1:Inverse()}
+			end
+			offset=CFrame.new(0,visual.drop and live.drop and visual.drop-live.drop or 0,0)
+			head=char:FindFirstChild("Head")
+			torso=char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso")
+			return true
+		end
+		local function raise()
+			for _,conn in ipairs(rigLinks) do conn:Disconnect() end
+			table.clear(rigLinks)
+			if state.added[1] then state.added[1]:Destroy() end
+			rig=Ext.buildSkinCloneRig(sourceHum,sourceHum.RigType)
+			if not rig then return false end
+			state.added[1],state.missing=rig,nil
+			if not link() then return false,"Articulação indisponível · HumanoidRootPart" end
+			local copyHum=rig:FindFirstChildOfClass("Humanoid")
+			rig.Name="SillyOutfitBody"
+			rig.PrimaryPart=visual.root
+			copyHum.EvaluateStateMachine=false
+			copyHum.RequiresNeck=false
+			copyHum.AutoRotate=false
+			copyHum.AutomaticScalingEnabled=false
+			copyHum.BreakJointsOnDeath=false
+			copyHum.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None
+			copyHum.HealthDisplayType=Enum.HumanoidHealthDisplayType.AlwaysOff
+			local extras=Ext.bodyExtras(rig,bodySet(visual))
+			for _,inst in ipairs(rig:GetChildren()) do
+				if inst:IsA("Accoutrement") then
+					if not fitAccessory(inst,rig,visual) then
+						state.missing=(state.missing or 0)+1
+						inst:Destroy()
+					end
+				elseif inst~=copyHum and inst~=visual.root and not clothing(inst) and not extras[inst]
+					and not (inst:IsA("BasePart") and table.find(visual.names,inst.Name)) then inst:Destroy() end
+			end
+			for _,inst in ipairs(rig:GetDescendants()) do freezeDisplay(inst) end
+			fittings=displayOffsets(rig,visual)
+			dirty=false
+			arrange()
+			local body=rig
+			rigLinks[1]=body.DescendantAdded:Connect(function(inst)
+				if active and inst:IsDescendantOf(body) then freezeDisplay(inst);dirty=true end
+			end)
+			rigLinks[2]=body.DescendantRemoving:Connect(function() dirty=true end)
+			state.body=body
+			return true
+		end
+		-- Põe a cópia no mundo; false se o jogo a destruiu.
+		local function settle()
+			state.level=math.min(homeAt,3)
+			local home=state.level==1 and Workspace or state.level==2 and Workspace.CurrentCamera or char
+			return home~=nil and pcall(function() rig.Parent=home end) and rig:IsDescendantOf(Workspace)
+		end
+		-- O mesmo, tentando os outros lugares quando o jogo apaga a cópia no instante em que ela chega.
+		local function plant(fresh)
+			for _=1,4 do
+				if homeAt>3 and sameRig then return false end
+				if fresh then
+					local ok,detail=raise()
+					if not ok then return false,detail end
+				end
+				if settle() then return true end
+				homeFailed(state.level,true)
+				fresh=true
+			end
+			return false
+		end
 		local function render()
 			if dirty then
 				fittings=displayOffsets(rig,visual)
 				arrange()
 				dirty=false
-				lastAlpha=nil
-				checkAt=0
 			end
 			local now=os.clock()
 			if now>=checkAt then
+				local stale=live.root.Parent~=char
+				for _,p in ipairs(poses) do
+					if p.src then
+						if p.src.Parent then p.loose=not p.src.Enabled else stale=true end -- junta desligada: o jogo soltou o corpo
+					elseif p.follow and p.follow.Parent~=char then stale=true end
+				end
+				if stale and link() then arrange() end
 				checkAt=now+0.1
 				exposed=true
 				for i,part in ipairs(parts) do
 					if i>#poses+1 and not part:IsDescendantOf(rig) then dirty=true -- acessório que saiu: a lista é refeita no próximo quadro
 					elseif i<=#poses+1 and part.Parent~=rig or not safeVisual(part) then return false,part.Name end
 				end
-				for _,p in ipairs(poses) do if p.follow and p.follow.Parent~=char then return false,p.part.Name end end
 			end
 			frames[1]=live.root.CFrame*offset
 			local n=1
@@ -28805,7 +28992,8 @@ if direct or src and not src.driver then
 			local pose=cross and cross(limp)
 			for _,p in ipairs(poses) do
 				n+=1
-frames[n]=pose and frames[1]*pose[p.part] or p.follow and p.follow.CFrame or limp and p.twin and p.twin.Parent and p.twin.CFrame or frames[p.from]*p.left*(p.src and p.src.Transform or CFrame.identity)*p.right
+				frames[n]=pose and frames[1]*pose[p.part] or p.follow and p.follow.CFrame or (limp or p.loose) and p.twin and p.twin.Parent and p.twin.CFrame
+					or frames[p.from]*p.left*(p.src and p.src.Transform or CFrame.identity)*p.right
 			end
 			for _,p in ipairs(fittings) do n+=1; frames[n]=frames[p.from]*p.delta end
 			if rig.Parent then
@@ -28819,7 +29007,9 @@ frames[n]=pose and frames[1]*pose[p.part] or p.follow and p.follow.CFrame or lim
 			end
 			return true
 		end
-		if not render() then return false end
+		local up,why=raise()
+		if not up or not render() then return false,why end
+		local mine=Ext.bodyExtras(char,bodySet(live))
 		local hidden={}
 		-- jogo que devolve a transparência do corpo original: esconde de novo antes de desenhar
 		local function keepHidden()
@@ -28833,41 +29023,57 @@ frames[n]=pose and frames[1]*pose[p.part] or p.follow and p.follow.CFrame or lim
 			if hidden[inst] or not (inst:IsA("BasePart") or inst:IsA("Decal") or inst:IsA("Texture")) then return end
 			local owner=inst
 			while owner and owner.Parent~=char do owner=owner.Parent end
-			if not owner or not (owner:IsA("Accoutrement") or mine[owner] or (owner:IsA("BasePart") and live.links[owner.Name])) then return end
+			if not owner or owner==rig or not (owner:IsA("Accoutrement") or mine[owner] or (owner:IsA("BasePart") and live.links[owner.Name])) then return end
 			local saved={inst=inst,transparency=inst.Transparency}
 			hidden[inst]=saved
 			state.hidden[#state.hidden+1]=saved
 			inst.Transparency=1
 			saved.conn=inst:GetPropertyChangedSignal("Transparency"):Connect(function() exposed=true end)
 		end
-		local connections={}
-		local active=true
 		state.disconnectBody=function()
 			active=false
+			for _,conn in ipairs(rigLinks) do conn:Disconnect() end
 			for _,conn in ipairs(connections) do conn:Disconnect() end
 			table.clear(connections)
 			for _,saved in ipairs(state.hidden) do if saved.conn then saved.conn:Disconnect() end end
 		end
-		state.body=rig
 		state.owner=char
-		rig.Parent=Workspace
-		connections[1]=char.DescendantAdded:Connect(hide)
-		connections[2]=rig.DescendantAdded:Connect(function(inst)
-			if active and inst:IsDescendantOf(rig) then freezeDisplay(inst);dirty=true end
-		end)
-		connections[3]=rig.DescendantRemoving:Connect(function() dirty=true end)
-		connections[4]=RunService.PreRender:Connect(function()
-			if not active or state.pace and state.pace() then return end
-			local reason="Personagem ou cópia visual removida."
-			if rig.Parent==Workspace and live.root.Parent==char and hum.Parent==char then
-				local ok,valid,detail=pcall(render)
-				if ok and valid then keepHidden(); state.rendered=true; return end
-				reason="Falha ao exibir a skin · "..tostring(ok and detail or valid)
+		if not plant() then return false end
+		-- O jogo mexeu na cópia com o personagem inteiro: ela volta no mesmo quadro, em outro lugar, e o corpo original nem aparece.
+		local function revive(why)
+			homeFailed(state.level)
+			if homeAt>3 and sameRig then return false,why end
+			if why or not settle() then
+				local ok,detail=plant(true)
+				if not ok then return false,detail or why end
+				if state.onRaised then task.defer(function() if active then state.onRaised() end end) end
 			end
-			if state.onLost then state.onLost(reason) end
+			return render()
+		end
+		connections[1]=char.DescendantAdded:Connect(hide)
+		local missingAt
+		connections[2]=RunService.PreRender:Connect(function()
+			if not active or state.pace and state.pace() then return end
+			local whole=hum.Parent==char and (live.root.Parent==char or char:FindFirstChild("HumanoidRootPart")~=nil)
+			if not whole then
+				-- o jogo está trocando o personagem por dentro: espera ele terminar
+				missingAt=missingAt or os.clock()
+				if char.Parent and not char:FindFirstChildOfClass("Humanoid") and os.clock()-missingAt<1 then return end
+				if state.onLost then state.onLost("Personagem ou cópia visual removida.") end
+				return
+			end
+			missingAt=nil
+			local ok,valid,detail=pcall(function()
+				if not rig:IsDescendantOf(Workspace) then return revive() end
+				local fine,part=render()
+				if fine then return true end
+				return revive(part or "peça")
+			end)
+			if ok and valid then keepHidden(); state.rendered=true; return end
+			if state.onLost then state.onLost("Falha ao exibir a skin · "..tostring(ok and detail or valid)) end
 		end)
 		-- peça que o jogo tirou do corpo sai da lista; senão ela só cresce durante a partida
-		connections[5]=char.DescendantRemoving:Connect(function(inst)
+		connections[3]=char.DescendantRemoving:Connect(function(inst)
 			local saved=hidden[inst]
 			if not saved then return end
 			hidden[inst]=nil
@@ -28881,12 +29087,22 @@ frames[n]=pose and frames[1]*pose[p.part] or p.follow and p.follow.CFrame or lim
 	end
 
 	function Ext.undressBody(state)
-		state.onLost=nil
+		state.onLost,state.onRaised=nil,nil
 		if state.disconnectBody then state.disconnectBody(); state.disconnectBody=nil end
 		for _,saved in ipairs(state.hidden) do
 			if saved.inst.Parent then pcall(function() saved.inst.Transparency=saved.transparency end) end
 		end
 		for _,inst in ipairs(state.added) do inst:Destroy() end
+		Ext.unwearSkin(state)
+	end
+	-- Devolve ao personagem o que wearSkin tirou dele.
+	function Ext.unwearSkin(state)
+		for _,saved in ipairs(state.detached or {}) do
+			pcall(function() if saved.parent.Parent then saved.inst.Parent=saved.parent end end)
+		end
+		for _,undo in ipairs(state.undo or {}) do pcall(undo) end
+		for _,saved in ipairs(state.colors or {}) do pcall(function() if saved.inst.Parent then saved.inst.Color=saved.color end end) end
+		for _,saved in ipairs(state.visualProperties or {}) do pcall(function() if saved.inst.Parent then saved.inst[saved.key]=saved.value end end) end
 	end
 end
 
@@ -29565,7 +29781,10 @@ function Ext.avatarStage()
 		local body,hum=character()
 		if hum then rigType=hum.RigType end
 		local shape=rigType or Enum.HumanoidRigType.R15
-		if want.kind=="clone" then shape=Ext.skinShape(want.player.UserId,hum) end
+		if want.kind=="clone" then
+			local mine=LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+			shape=mine and mine.RigType or shape
+		end
 		rigType=shape
 		local ready=alive(body,hum) and Ext.bodyPart(body,"Head")~=nil
 		-- morto ou renascendo: fica o boneco que já está na tela e o novo vem com o corpo inteiro
@@ -33488,6 +33707,7 @@ Ext.run(function()
 		end
 		-- Vira a vista. Se o jogo desfaz a virada a cada quadro, passa a usar o mouse ou a segurar a pose por cima da câmera dele.
 		local function steer(cam,from,to,elapsed,toward)
+			Ext.aimTurn=os.clock() -- a suavizacao da camera sai do caminho enquanto a mira gira a vista
 			if runtime.drive=="mouse" then mouseSteer(cam,from,to,toward) return end
 			local pose=cam.CFrame
 			local up=math.abs(to.Y)<0.995 and Vector3.yAxis or pose.UpVector
@@ -33510,7 +33730,7 @@ Ext.run(function()
 			local wrote=runtime.wrote
 			runtime.wrote=nil
 			local last=wrote and wrote.look or runtime.lastLook or look
-			if wrote and not wrote.rig and wrote.angle>0.002 and runtime.drive==nil and not (Active.vis_cam_smooth or Active.vis_cam_shake) then
+			if wrote and not wrote.rig and wrote.angle>0.002 and runtime.drive==nil then
 				if angleOf(look,wrote.was)<0.3*wrote.angle and angleOf(look,wrote.look)>0.7*wrote.angle then
 					runtime.undone=(runtime.undone or 0)+1
 					last=wrote.was
@@ -33587,6 +33807,8 @@ Ext.run(function()
 				local focus=cam.Focus.Position-eye
 				if focus.Magnitude>1 and angleOf(focus.Unit,look)<0.05 then eye=cam.Focus.Position end
 			end
+			local shift=Ext.viewShift and Ext.viewShift(cam)
+			if shift then eye=cam.CFrame.Position+shift end
 			local offset=at-eye
 			if offset.Magnitude<0.05 then return end
 			local toward=offset.Unit
@@ -34277,50 +34499,12 @@ G.onFirstVisit("camera", function()
 	local accent = TABS[G.TI.camera].accent
 	local free = { session = nil }
 	local tuning = {smooth=2, offset=2, perspective=2, inertia=2}
-	local smoothRates={20,12,7}
+	local smoothTurn,smoothMove={33,20,12},{20,12,7} -- firmeza por força: giro e ponto que a camera rodeia
 
 	local function nativeCamera(cam)
 		local char=LocalPlayer.Character
 		return cam and char and cam.CameraType==Enum.CameraType.Custom
 			and cam.CameraSubject==char:FindFirstChildOfClass("Humanoid") and cam.CameraSubject~=nil
-	end
-	local filter={}
-	local beforeName="SillyHubCameraFilterBefore"
-	local afterName="SillyHubCameraFilterAfter"
-	local function restoreFrame()
-		if filter.cam and filter.raw and filter.output and Workspace.CurrentCamera==filter.cam
-			and nativeCamera(filter.cam) and filter.cam.CFrame==filter.output then
-			filter.cam.CFrame=filter.raw
-		end
-		filter.raw=nil; filter.output=nil
-	end
-	local function syncFilter()
-		local enabled=not Destroyed and (Active.vis_cam_smooth or Active.vis_cam_shake)
-		if not enabled then
-			if filter.bound then RunService:UnbindFromRenderStep(beforeName); RunService:UnbindFromRenderStep(afterName) end
-			restoreFrame(); table.clear(filter); return true
-		end
-		if filter.bound then return true end
-		filter.bound=true
-		RunService:BindToRenderStep(beforeName,Enum.RenderPriority.Camera.Value-1,restoreFrame)
-		RunService:BindToRenderStep(afterName,Enum.RenderPriority.Camera.Value+1,function(dt)
-			local cam=Workspace.CurrentCamera
-			if free.session or not nativeCamera(cam) or GuiService.MenuIsOpen then
-				filter.pose=nil; filter.cam=nil; return
-			end
-			local raw=cam.CFrame
-			if filter.cam~=cam or not filter.pose or (raw.Position-filter.pose.Position).Magnitude>25 then filter.pose=raw end
-			filter.cam=cam
-			local rate=smoothRates[tuning.smooth]
-			local alpha=1-math.exp(-rate*math.clamp(dt,0,0.1))
-			local rotAlpha=Active.vis_cam_shake and math.min(alpha,1-math.exp(-8*math.clamp(dt,0,0.1))) or alpha
-			local old=filter.pose
-			local pos=Active.vis_cam_smooth and old.Position:Lerp(raw.Position,alpha) or raw.Position
-			local rot=old.Rotation:Lerp(raw.Rotation,rotAlpha)
-			local pose=CFrame.new(pos)*rot
-			filter.pose=pose; filter.raw=raw; cam.CFrame=pose; filter.output=cam.CFrame
-		end)
-		return true
 	end
 	local view={}
 
@@ -34376,12 +34560,13 @@ G.onFirstVisit("camera", function()
 		local head=hum.Parent:FindFirstChild("Head")
 		return head and head:IsA("BasePart") and head.Position or nil
 	end
-	-- Deslocamento. Com a camera do Roblox vai pelo CameraOffset do humanoide. Quando a camera e do jogo,
-	-- ou ele ignora o CameraOffset, entra no quadro pronto e sai antes de o jogo calcular o proximo,
-	-- para nunca se acumular.
+	-- Suavizar, tirar tremor, deslocar e tirar a colisao mexem na vista pronta do jogo: entram por ultimo no quadro
+	-- e saem antes de o jogo calcular o proximo, para nunca se acumular. O deslocamento usa o CameraOffset do
+	-- humanoide quando a camera e a do Roblox e o jogo respeita.
 	local offset={}
 	local offsets={Vector3.new(-1.5,0.4,0),Vector3.zero,Vector3.new(1.5,0.4,0),Vector3.new(0,1,0)}
-	local lift={conns={}}
+	local lift={conns={},walls={},wallsAt=0}
+	local soft -- estado do filtro no quadro passado
 	local LIFT_UNDO,LIFT_CHECK,LIFT_PUT="SillyHubOffsetUndo","SillyHubOffsetCheck","SillyHubOffsetPut"
 	local function ownHumanoid()
 		local char=LocalPlayer.Character
@@ -34400,25 +34585,142 @@ G.onFirstVisit("camera", function()
 		elseif hum.CameraOffset~=offset.applied then offset.original=hum.CameraOffset end
 		hum.CameraOffset=offset.original+offsets[tuning.offset]; offset.applied=hum.CameraOffset
 	end
-	-- Ponto deslocado, sem atravessar parede.
-	local function offsetPoint(from,rotation,body,cam)
-		local move=rotation:VectorToWorldSpace(offsets[tuning.offset])
-		local reach=move.Magnitude
-		if reach<0.01 then return from end
-		if not Active.vis_nocollide then
-			if not lift.params then
-				lift.params=RaycastParams.new()
-				lift.params.FilterType=Enum.RaycastFilterType.Exclude
-				lift.params.RespectCanCollide=true
-			end
-			if lift.body~=body or lift.seen~=cam then
-				lift.body=body; lift.seen=cam
-				lift.params.FilterDescendantsInstances={body,cam}
-			end
-			local hit=Workspace:Raycast(from,move.Unit*(reach+0.4),lift.params)
-			if hit and hit.Instance.Transparency<0.5 then move=move.Unit*math.clamp((hit.Position-from).Magnitude-0.4,0,reach) end
+	-- Encurta um movimento da camera para nao atravessar parede.
+	local function rayFor(body,cam)
+		if not lift.params then
+			lift.params=RaycastParams.new()
+			lift.params.FilterType=Enum.RaycastFilterType.Exclude
+			lift.params.RespectCanCollide=true
 		end
-		return from+move
+		if lift.body~=body or lift.seen~=cam then
+			lift.body=body; lift.seen=cam
+			lift.params.FilterDescendantsInstances={body,cam}
+		end
+		return lift.params
+	end
+	local function clearMove(from,move,body,cam)
+		local reach=move.Magnitude
+		if reach<0.01 or Active.vis_nocollide then return move end
+		local hit=Workspace:Raycast(from,move.Unit*(reach+0.4),rayFor(body,cam))
+		if hit and hit.Instance.Transparency<0.5 then move=move.Unit*math.clamp((hit.Position-from).Magnitude-0.4,0,reach) end
+		return move
+	end
+	local function offsetPoint(from,rotation,body,cam)
+		return from+clearMove(from,rotation:VectorToWorldSpace(offsets[tuning.offset]),body,cam)
+	end
+	local function softOn() return (Active.vis_cam_smooth or Active.vis_cam_shake) and not GuiService.MenuIsOpen end
+	-- Filtro da vista, em duas etapas. O tremor sai porque vai e volta: o giro medio dele e zero, e o do jogador nao.
+	-- A suavizacao sao dois filtros em fila sobre o atraso em graus (giro e altura separados): o atraso soma voltas
+	-- inteiras, entao giro rapido nunca pega o caminho contrario, e ele e puxado com mais forca quando cresce.
+	local function soften(raw,focus,body,cam,dt)
+		local was=soft
+		local rot,at=raw.Rotation,focus or raw.Position
+		local pivot=focus~=nil
+		local reach=(raw.Position-at).Magnitude
+		local pitch,yaw=rot:ToOrientation()
+		local pole=math.abs(rot.LookVector.Y)>0.995
+		if not was or was.cam~=cam or was.pivot==pivot and (at-was.base).Magnitude>25 then
+			return raw,{cam=cam,pivot=pivot,raw=rot,base=at,steady=rot,spin=Vector3.zero,track=at,speed=Vector3.zero,
+				at=at,arm=reach,yaw=yaw,pitch=pitch,pole=pole,lag=Vector2.zero,mid=Vector2.zero}
+		end
+		dt=math.clamp(dt,1/1000,0.1)
+		local smooth,steady=Active.vis_cam_smooth,Active.vis_cam_shake
+		local aiming=os.clock()-(Ext.aimTurn or 0)<0.1
+		local same=was.pivot==pivot
+		local now={cam=cam,pivot=pivot,raw=rot,base=at,steady=rot,spin=Vector3.zero,track=at,speed=Vector3.zero,arm=reach,pole=pole}
+		local point=at
+		if steady and not aiming then
+			local axis,angle=(rot*was.raw:Inverse()):ToAxisAngle()
+			now.spin=was.spin:Lerp(axis*(angle/dt),1-math.exp(-dt/0.12))
+			local calm=was.steady:Lerp(rot,1-math.exp(-(4+25*now.spin.Magnitude)*dt))
+			local _,gap=(calm*rot:Inverse()):ToAxisAngle()
+			if gap>0.09 then calm=rot:Lerp(calm,0.09/gap) end
+			now.steady=calm; rot=calm
+			pitch,yaw=rot:ToOrientation()
+			if same then
+				local keep=math.exp(-dt/0.15)
+				local ahead=was.track+was.speed*dt
+				local miss=at-ahead
+				now.track=ahead+miss*(1-keep*keep)
+				now.speed=was.speed+miss*((1-keep)*(1-keep)/dt)
+				local sway=now.track-at
+				point=at+(sway.Magnitude>0.5 and sway.Unit*0.5 or sway)
+			end
+		end
+		now.yaw=yaw; now.pitch=pitch
+		-- quanto o jogo virou neste quadro; olhando reto para cima ou para baixo o lado nao tem sentido
+		local moved=Vector2.new((pole or was.pole) and 0 or (yaw-was.yaw+math.pi)%(2*math.pi)-math.pi,pitch-was.pitch)
+		if smooth and not aiming then
+			local lag=was.lag-moved
+			local bend=lag.Magnitude/(reach<2 and 0.3 or 0.6)
+			local keep=math.exp(-smoothTurn[tuning.smooth]*(1+bend*bend)*dt)
+			now.mid=(was.mid-moved)*keep
+			now.lag=now.mid+(lag-now.mid)*keep
+		else
+			-- a mira do hub esta virando a vista, ou a opcao saiu: o atraso que sobrou some sem corte
+			local keep=math.exp(-20*dt)
+			now.lag=was.lag*keep; now.mid=was.mid*keep
+		end
+		local turned=CFrame.Angles(0,now.lag.X,0)*rot*CFrame.Angles(now.lag.Y,0,0)
+		now.at=point
+		if not pivot then return CFrame.new(point)*turned,now end
+		if smooth and same then
+			now.at=was.at:Lerp(point,1-math.exp(-(aiming and 20 or smoothMove[tuning.smooth])*dt))
+			local trail=(now.at-point)*math.clamp((reach-1)/3,0,1)
+			point+=trail/(1+trail.Magnitude/2)
+			now.arm=reach<2 and reach or was.arm+(reach-was.arm)*(1-math.exp(-15*dt))
+		end
+		local way=turned:VectorToWorldSpace(raw:VectorToObjectSpace(raw.Position-at))
+		if reach<0.05 then return CFrame.new(point+way)*turned,now end
+		way=way.Unit
+		if reach>=2 and not Active.vis_nocollide then
+			local hit=Workspace:Raycast(point,way*(now.arm+0.2),rayFor(body,cam))
+			if hit and hit.Instance.Transparency<0.5 then now.arm=math.clamp(hit.Distance-0.2,0.5,now.arm) end
+		end
+		return CFrame.new(point+way*now.arm)*turned,now
+	end
+	local function showWalls()
+		for part,was in pairs(lift.walls) do
+			if part.Parent and part.LocalTransparencyModifier==0.75 then part.LocalTransparencyModifier=was end
+		end
+		table.clear(lift.walls)
+	end
+	local function pushing(cam) return Active.vis_nocollide and (not Ext.collide.native or not viewCompatible(cam)) end
+	-- Parede empurrou a camera: devolve a distancia de antes e deixa transparente o que ficou no meio.
+	local function pushBack(raw,focus,body,cam,dt)
+		local gap=raw.Position-focus
+		local near=gap.Magnitude
+		if near<0.05 or near<1 and (lift.far or 0)<2 then lift.far=nil; showWalls() return raw end
+		local params=rayFor(body,cam)
+		local hit=Workspace:Raycast(focus,gap.Unit*(near+1.2),params)
+		if hit and hit.Instance.Transparency<0.5 and hit.Distance>near-0.3 then lift.far=math.max(lift.far or VIEW_ZOOM,near)
+		else lift.far=near+math.max(0,(lift.far or near)-near)*math.exp(-8*dt) end
+		local pushed=lift.far-near>=0.05
+		-- a camera do Roblox ignora parede transparente: a parede so volta quando sai do caminho
+		if not pushed and not next(lift.walls) then return raw end
+		local pose=pushed and raw-raw.LookVector*(lift.far-near) or raw
+		local now=os.clock()
+		if now>=lift.wallsAt then
+			lift.wallsAt=now+0.1
+			local from,seen=focus,{}
+			for _=1,6 do
+				local wall=Workspace:Raycast(from,pose.Position-from,params)
+				if not wall then break end
+				local part=wall.Instance
+				if seen[part] then break end
+				seen[part]=true
+				if pushed and lift.walls[part]==nil and part.LocalTransparencyModifier<0.75 then lift.walls[part]=part.LocalTransparencyModifier; part.LocalTransparencyModifier=0.75 end
+				params:AddToFilter(part)
+			end
+			params.FilterDescendantsInstances={body,cam}
+			for part,was in pairs(lift.walls) do
+				if not seen[part] then
+					if part.Parent and part.LocalTransparencyModifier==0.75 then part.LocalTransparencyModifier=was end
+					lift.walls[part]=nil
+				end
+			end
+		end
+		return pose
 	end
 	local function liftWrite(cam,pose)
 		lift.writing=true; cam.CFrame=pose; lift.writing=false
@@ -34428,19 +34730,27 @@ G.onFirstVisit("camera", function()
 		if lift.output and Workspace.CurrentCamera==cam and cam.CFrame==lift.output then liftWrite(cam,lift.raw) end
 		lift.output=nil
 	end
+	local function lifting() return Active.vis_cam_offset and tuning.offset~=2 and not offsetByHumanoid() end
 	local function liftPut(cam)
 		local raw=cam.CFrame
-		local _,char=ownHumanoid()
+		local hum,char=ownHumanoid()
+		local focus=hum and hum.Health>0 and viewFocus(hum) or nil
+		local gap=focus and focus-raw.Position
+		-- longe demais e sem olhar para o personagem: e uma cena do jogo, nao a camera dele
+		if gap and gap.Magnitude>60 and (gap-raw.LookVector*gap:Dot(raw.LookVector)).Magnitude>10 then focus=nil end
 		lift.raw=raw
-		liftWrite(cam,CFrame.new(offsetPoint(raw.Position,raw,char,cam))*raw.Rotation)
+		local pose=raw
+		if focus and pushing(cam) then pose=pushBack(pose,focus,char,cam,lift.dt) elseif next(lift.walls) then showWalls() end
+		if softOn() then pose,lift.next=soften(pose,focus,char or cam,cam,lift.dt) else lift.next=nil end
+		if focus and lifting() then pose=CFrame.new(offsetPoint(pose.Position,pose,char,cam))*pose.Rotation end
+		if pose~=raw then liftWrite(cam,pose) end
 		lift.output=cam.CFrame
 	end
 	local function liftGuard()
 		local cam=lift.cam
 		if lift.writing or G.SpectateActive or not (lift.open or lift.output) or cam.CFrame==lift.output then return end
 		if lift.open then
-			-- O jogo escreve depois do hub: passa a deslocar em cima da escrita dele.
-			lift.after=true; lift.wrote=true
+			-- O jogo escreve depois do hub: refaz em cima da escrita dele.
 			if lift.budget>0 then lift.budget-=1; liftPut(cam) end
 		else lift.sim=true; lift.output=nil end
 	end
@@ -34465,6 +34775,7 @@ G.onFirstVisit("camera", function()
 			lift.cam=cam; lift.output=nil
 			lift.guard=cam:GetPropertyChangedSignal("CFrame"):Connect(liftGuard)
 		end
+		if not Active.vis_cam_offset then return end
 		local hum=ownHumanoid()
 		if not offsetByHumanoid() then
 			if offset.hum then restoreOffset() end
@@ -34478,7 +34789,7 @@ G.onFirstVisit("camera", function()
 		end
 		lift.sample=cam.CFrame.Position; lift.sampleCam=cam
 		-- A camera do Roblox aponta para o foco ja deslocado (o ombro do Shift Lock fica a 1,75).
-		local focus=tuning.offset~=2 and hum.Health>0 and not Active.vis_cam_smooth and viewFocus(hum)
+		local focus=tuning.offset~=2 and hum.Health>0 and viewFocus(hum)
 		local wrong=false
 		if focus then
 			local gap=focus-cam.CFrame.Position
@@ -34488,31 +34799,28 @@ G.onFirstVisit("camera", function()
 		lift.wrong=wrong and (lift.wrong or 0)+dt or 0
 		if lift.wrong>0.5 then lift.force=true; restoreOffset() end
 	end
-	local function liftFrameEnd()
+	local function liftFrameEnd(dt)
 		local cam=Workspace.CurrentCamera
-		local hum,char=ownHumanoid()
-		if Destroyed or free.session or G.SpectateActive or offset.own or tuning.offset==2 or not cam or lift.cam~=cam
-			or not char or hum and hum.Health<=0 or offsetByHumanoid() then return end
-		if lift.after and not lift.wrote then lift.after=false end
-		lift.wrote=false; lift.budget=6; lift.open=true
-		if not lift.after then liftPut(cam) return end
-		-- O Roblox nao avisa quando o jogo regrava o mesmo valor; um desvio minimo garante o aviso.
-		local raw=cam.CFrame
-		lift.raw=raw
-		liftWrite(cam,raw+Vector3.new(0,math.max(0.002,raw.Position.Magnitude*4e-7),0))
-		lift.output=cam.CFrame
+		if Destroyed or free.session or G.SpectateActive or offset.own or not cam or lift.cam~=cam
+			or not (softOn() or lifting() or pushing(cam) or next(lift.walls)) then return end
+		soft=lift.next
+		lift.dt=dt; lift.budget=6; lift.open=true
+		liftPut(cam)
 	end
-	local function offsetOff()
+	local function stageOff()
+		if not lift.bound then return end
 		for _,name in ipairs({LIFT_UNDO,LIFT_CHECK,LIFT_PUT}) do RunService:UnbindFromRenderStep(name) end
 		for _,c in ipairs(lift.conns) do c:Disconnect() end
 		if lift.guard then lift.guard:Disconnect() end
 		liftUndo()
-		lift={conns={}}
-		restoreOffset()
+		showWalls()
+		lift={conns={},walls={},wallsAt=0}; soft=nil
 	end
-	local function offsetOn()
-		offsetOff()
-		applyOffset()
+	-- Liga o palco so enquanto alguma opcao precisa dele.
+	local function stageSync()
+		if Destroyed or not (Active.vis_cam_smooth or Active.vis_cam_shake or Active.vis_cam_offset or Active.vis_nocollide) then stageOff() return true end
+		if lift.bound then return true end
+		lift.bound=true
 		table.insert(lift.conns,LocalPlayer.CharacterAdded:Connect(function(char)
 			G.spawn(function()
 				char:WaitForChild("Humanoid",5)
@@ -34523,11 +34831,30 @@ G.onFirstVisit("camera", function()
 			lift.open=false
 			if lift.sim then liftUndo() end
 		end))
+		-- a roda do mouse vale mesmo com a parede segurando a camera do jogo
+		table.insert(lift.conns,UserInputService.InputChanged:Connect(function(input,processed)
+			if not processed and lift.far and input.UserInputType==Enum.UserInputType.MouseWheel then
+				lift.far=math.clamp(lift.far*(input.Position.Z>0 and 0.85 or 1/0.85),0.5,math.max(LocalPlayer.CameraMaxZoomDistance,VIEW_ZOOM))
+			end
+		end))
 		RunService:BindToRenderStep(LIFT_UNDO,Enum.RenderPriority.First.Value-1,liftFrameStart)
 		RunService:BindToRenderStep(LIFT_CHECK,Enum.RenderPriority.Camera.Value+3,liftCheck)
-		RunService:BindToRenderStep(LIFT_PUT,Enum.RenderPriority.Last.Value+150,liftFrameEnd)
+		RunService:BindToRenderStep(LIFT_PUT,Enum.RenderPriority.Last.Value+140,liftFrameEnd) -- antes do ESP, que desenha em cima da vista pronta
 		return true
 	end
+	Ext.camStage=stageSync
+	-- Quanto a vista mostrada esta deslocada da do jogo; a mira do hub parte do lugar mostrado.
+	function Ext.viewShift(cam)
+		local _,char=ownHumanoid()
+		if not char or free.session or offset.own or not lifting() then return nil end
+		return offsetPoint(cam.CFrame.Position,cam.CFrame,char,cam)-cam.CFrame.Position
+	end
+	local function offsetClear()
+		lift.force,lift.strikes,lift.wrong,lift.moved,lift.sample=nil,nil,nil,nil,nil
+		restoreOffset()
+	end
+	local function offsetOn() offsetClear(); applyOffset(); return stageSync() end
+	local function offsetOff() offsetClear(); stageSync() end
 	-- Quem a camera segue: o humanoide que ela ja segue (inclui espectador), depois o seu personagem.
 	local function viewTarget(cam)
 		local subject=cam.CameraSubject
@@ -34547,12 +34874,15 @@ G.onFirstVisit("camera", function()
 	local function viewUiBusy()
 		return G.isOpen or GuiService.MenuIsOpen or UserInputService:GetFocusedTextBox()~=nil
 	end
-	local function rigParts(mode,body)
-		if rig.partMode==mode and rig.body==body then return end
-		for part,rec in pairs(rig.parts) do
+	local function partsBack(S)
+		for part,rec in pairs(S.parts) do
 			if part.Parent and part.LocalTransparencyModifier==rec.put then part.LocalTransparencyModifier=rec.was end
 		end
-		table.clear(rig.parts)
+		table.clear(S.parts)
+	end
+	local function rigParts(mode,body)
+		if rig.partMode==mode and rig.body==body then return end
+		partsBack(rig)
 		rig.partMode=mode; rig.body=body; rig.scanAt=0
 	end
 	local function rigMouse(mode)
@@ -34707,22 +35037,24 @@ G.onFirstVisit("camera", function()
 			at=at-rotation.LookVector*rig.near
 		end
 		rig.at=focus
-		rigWrite(cam,CFrame.new(at)*rotation)
+		local pose=CFrame.new(at)*rotation
+		if softOn() then pose,soft=soften(pose,focus,body,cam,dt) else soft=nil end
+		rigWrite(cam,pose)
 		cam.Focus=CFrame.new(focus)
 		rigParts((first or rig.near<1.2) and "hide" or "show",body)
 	end
 	-- 1a pessoa esconde o corpo; 3a mostra o que o jogo escondeu e tira os bracos de 1a pessoa da frente.
-	local function rigScan()
+	local function scanParts(S)
 		local now=os.clock()
-		if now>=rig.scanAt then
-			rig.scanAt=now+0.5
-			local hide=rig.partMode=="hide"
-			local gameFirst=not hide and not G.outfitVisual and rig.game and (rig.game.Position-rig.at).Magnitude<2.5
+		if now>=S.scanAt then
+			S.scanAt=now+0.5
+			local hide=S.partMode=="hide"
+			local gameFirst=not hide and not G.outfitVisual and S.game and (S.game.Position-S.at).Magnitude<2.5
 			local function put(part,value)
-				if not rig.parts[part] then rig.parts[part]={was=part.LocalTransparencyModifier,put=value} end
+				if not S.parts[part] then S.parts[part]={was=part.LocalTransparencyModifier,put=value} end
 			end
 			if hide or gameFirst then
-				for _,part in ipairs(rig.body:GetDescendants()) do
+				for _,part in ipairs(S.body:GetDescendants()) do
 					if (part:IsA("BasePart") or part:IsA("Decal")) and not part:FindFirstAncestorOfClass("Tool") then
 						if hide then if part.LocalTransparencyModifier<1 then put(part,1) end
 						elseif part.LocalTransparencyModifier>=0.99 then put(part,0) end
@@ -34730,10 +35062,10 @@ G.onFirstVisit("camera", function()
 				end
 			end
 			if not hide then
-				for _,model in ipairs(rig.cam:GetChildren()) do
+				for _,model in ipairs(S.cam:GetChildren()) do
 					if model:IsA("Model") then
 						local where=model:GetPivot().Position
-						if (where-rig.at).Magnitude<8 or (where-rig.pose.Position).Magnitude<8 then
+						if (where-S.at).Magnitude<8 or (where-S.pose.Position).Magnitude<8 then
 							for _,part in ipairs(model:GetDescendants()) do
 								if part:IsA("BasePart") and part.LocalTransparencyModifier<1 then put(part,1) end
 							end
@@ -34742,8 +35074,8 @@ G.onFirstVisit("camera", function()
 				end
 			end
 		end
-		for part,rec in pairs(rig.parts) do
-			if not part.Parent then rig.parts[part]=nil
+		for part,rec in pairs(S.parts) do
+			if not part.Parent then S.parts[part]=nil
 			elseif part.LocalTransparencyModifier~=rec.put then part.LocalTransparencyModifier=rec.put end
 		end
 	end
@@ -34828,7 +35160,7 @@ G.onFirstVisit("camera", function()
 		if not rig or not rig.pose or free.session or G.SpectateActive then return end
 		rig.budget=6
 		rigHold()
-		rigScan()
+		scanParts(rig)
 	end
 	local function applyView()
 		if free.session then return true end
@@ -34902,6 +35234,7 @@ G.onFirstVisit("camera", function()
 	Ext.freecamCaptureSession = function() return free.session end
 	local CAS = game:GetService("ContextActionService")
 	local actionName = "SillyHubAuthorizedFreecam"
+	local freeStep = "SillyHubFreecam"
 	local function allowed()
 
 		return Workspace:GetAttribute("AllowSillyFreecam") ~= false
@@ -34920,28 +35253,20 @@ G.onFirstVisit("camera", function()
 		end
 		local cam = session.cam
 		if session.releaseAvatar then session.releaseAvatar() end
+		RunService:UnbindFromRenderStep(freeStep)
+		partsBack(session)
 		if session.firstPersonMode and LocalPlayer.CameraMode==Enum.CameraMode.Classic then
 			pcall(function() LocalPlayer.CameraMode=session.firstPersonMode end)
 		end
-		for part,value in pairs(session.visibility or {}) do
-			if part.Parent and part.LocalTransparencyModifier==0 then
-				pcall(function() part.LocalTransparencyModifier=value end)
+		-- Devolve a camera como o jogo a deixou.
+		if cam.Parent and Workspace.CurrentCamera==cam then
+			local subject=cam.CameraSubject
+			if not subject or not subject.Parent or subject:IsA("Humanoid") and subject.Health<=0 then
+				local hum=ownHumanoid()
+				if hum then pcall(function() cam.CameraSubject=hum end) end
 			end
-		end
-
-		if not session.lost and Workspace.CurrentCamera == cam and cam.CameraType == Enum.CameraType.Scriptable then
-			local subject = session.subject
-			local char = LocalPlayer.Character
-			if session.didRespawn or not subject or not subject.Parent then
-				subject = char and char:FindFirstChildOfClass("Humanoid")
-			end
-			if subject and subject.Parent then pcall(function() cam.CameraSubject = subject end) end
-			if not session.poseInterrupted and not session.didRespawn then
-				pcall(function() cam.CFrame = session.originalFrame end)
-				pcall(function() cam.Focus = session.originalFocus end)
-			end
-
-			pcall(function() cam.CameraType = session.originalType end)
+			cam.CFrame=session.game; cam.Focus=session.focus
+			cam.CameraType=session.originalType
 			G.defer(function()
 				if Destroyed or free.session then return end
 				if Active.vis_cam_offset and nativeCamera(Workspace.CurrentCamera) then applyOffset() end
@@ -34957,60 +35282,39 @@ G.onFirstVisit("camera", function()
 		if free.session then return true end
 		if G.SpectateActive then G.StopPlayerSpectate() end
 		local cam = Workspace.CurrentCamera
-		if not cam or (cam.CameraType == Enum.CameraType.Scriptable and Workspace:GetAttribute("AllowSillyFreecam")~=true) then
-			return false, T("A câmera já está sob controle do jogo.")
-		end
-		restoreFrame()
+		if not cam then return false, T("Câmera livre indisponível neste jogo.") end
+		liftUndo()
+		if rig then rigPause() end
 		local pitch, yaw = cam.CFrame:ToOrientation()
-		local session = {cam=cam, originalType=cam.CameraType, originalFrame=cam.CFrame,
-			originalFocus=cam.Focus, subject=cam.CameraSubject, pos=cam.CFrame.Position,
-			pitch=math.clamp(pitch,-1.5,1.5), yaw=yaw, connections={}, keys={}, fingers={},
-			mouseBehavior=UserInputService.MouseBehavior, lastFrame=cam.CFrame}
+		local session = {cam=cam, originalType=cam.CameraType, game=cam.CFrame, focus=cam.Focus,
+			pos=cam.CFrame.Position, pitch=math.clamp(pitch,-1.5,1.5), yaw=yaw, connections={}, keys={}, fingers={},
+			mouseBehavior=UserInputService.MouseBehavior, pose=cam.CFrame, budget=6, retype=20, parts={}, scanAt=0, partMode="show"}
 		free.session = session
-
-		local char=LocalPlayer.Character
-		local head=char and char:FindFirstChild("Head")
-		local nativeFirst=nativeCamera(cam) and (LocalPlayer.CameraMode==Enum.CameraMode.LockFirstPerson
-			or (head and head:IsA("BasePart") and (cam.CFrame.Position-head.Position).Magnitude<1))
-		if nativeFirst then
-			session.visibility={}
-			for _,part in ipairs(char:GetDescendants()) do
-				if part:IsA("BasePart") and part.LocalTransparencyModifier>=0.99 then session.visibility[part]=part.LocalTransparencyModifier end
-			end
-			if LocalPlayer.CameraMode==Enum.CameraMode.LockFirstPerson then
-				session.firstPersonMode=LocalPlayer.CameraMode
-				LocalPlayer.CameraMode=Enum.CameraMode.Classic
-			end
+		if LocalPlayer.CameraMode==Enum.CameraMode.LockFirstPerson then
+			session.firstPersonMode=LocalPlayer.CameraMode
+			LocalPlayer.CameraMode=Enum.CameraMode.Classic
 		end
 		local function connect(signal, fn)
 			local c = signal:Connect(fn)
 			table.insert(session.connections,c)
 		end
 
-		local rotationHum, rotationOriginal, diedConn
+		-- O corpo nao vira junto com a camera livre.
+		local rotationHum, rotationOriginal
 		local function releaseAvatar()
-			if diedConn then diedConn:Disconnect(); diedConn=nil end
 			if rotationHum and rotationHum.Parent and rotationHum.AutoRotate==false then
 				pcall(function() rotationHum.AutoRotate=rotationOriginal end)
 			end
 			rotationHum=nil; rotationOriginal=nil
 		end
 		session.releaseAvatar=releaseAvatar
-		local function markRespawn()
-			session.didRespawn=true
-			session.respawning=true
-			session.resumeUntil=nil
-			session.externalFrame=nil; session.externalCount=0
-		end
 		local function attachAvatar(hum)
 			if not hum or rotationHum==hum then return end
 			releaseAvatar()
 			rotationHum=hum; rotationOriginal=hum.AutoRotate
 			pcall(function() hum.AutoRotate=false end)
-			diedConn=hum.Died:Connect(markRespawn)
-			if hum.Health<=0 then markRespawn() end
 		end
-		if nativeCamera(cam) then attachAvatar(cam.CameraSubject) end
+		attachAvatar((ownHumanoid()))
 		local function clearInput()
 			table.clear(session.keys); table.clear(session.fingers)
 			session.lookTouch = nil; session.lastTouch = nil
@@ -35146,77 +35450,53 @@ G.onFirstVisit("camera", function()
 			clearInput()
 			overlay.Visible=false
 		end)
-		connect(LocalPlayer.CharacterRemoving,function()
-			markRespawn(); releaseAvatar(); clearInput()
-		end)
+		connect(LocalPlayer.CharacterRemoving,function() releaseAvatar(); clearInput() end)
 		connect(LocalPlayer.CharacterAdded,function(newChar)
-			markRespawn()
 			G.spawn(function()
 				local hum=newChar:WaitForChild("Humanoid",10)
 				if free.session~=session or LocalPlayer.Character~=newChar then return end
 				if hum and hum:IsA("Humanoid") then attachAvatar(hum) end
-				session.resumeUntil=os.clock()+3
 			end)
 		end)
 		connect(Workspace:GetAttributeChangedSignal("AllowSillyFreecam"),function() if not allowed() then turnOff() end end)
-		cam.CameraType=Enum.CameraType.Scriptable
-		if cam.CameraType~=Enum.CameraType.Scriptable then stop(); return false,T("A câmera já está sob controle do jogo.") end
-		for part in pairs(session.visibility or {}) do
-			if part.Parent then part.LocalTransparencyModifier=0 end
+		-- A camera livre manda ate em jogo com camera propria: roda por ultimo no quadro, regrava a pose sempre que
+		-- o jogo escreve e guarda o que ele escreveu para devolver na saida.
+		local function write(pose)
+			session.pose=pose; cam.CFrame=pose; session.pose=cam.CFrame
 		end
-		session.lastFrame=cam.CFrame
-		session.initialFrame=true
-		local function poseDiffers(a,b)
-			local p=b.Position
-			local magnitude=math.max(math.abs(p.X),math.abs(p.Y),math.abs(p.Z))
-			local tolerance=math.max(0.05,magnitude*0.0000005)
-			return (a.Position-p).Magnitude>tolerance or a.LookVector:Dot(b.LookVector)<0.9999
+		local function hold()
+			if free.session~=session or cam.CFrame==session.pose then return end
+			session.game=cam.CFrame
+			if session.budget>0 then session.budget-=1; write(session.pose) end
 		end
-		connect(RunService.RenderStepped,function(dt)
+		local guard
+		local function take()
+			if guard then guard:Disconnect() end
+			cam.CameraType=Enum.CameraType.Scriptable
+			guard=cam:GetPropertyChangedSignal("CFrame"):Connect(hold)
+			table.insert(session.connections,guard)
+		end
+		take()
+		RunService:BindToRenderStep(freeStep,Enum.RenderPriority.Last.Value+210,function(dt)
 			if free.session~=session then return end
 			if Destroyed or not allowed() then turnOff(); return end
-			if session.resumeUntil and os.clock()>session.resumeUntil then
-				session.respawning=false; session.resumeUntil=nil
-			end
 			local current=Workspace.CurrentCamera
-			if current~=cam or cam.CameraType~=Enum.CameraType.Scriptable then
-
-				if session.respawning and nativeCamera(current) and session.resumedSubject~=current.CameraSubject then
-					cam=current; session.cam=cam; session.subject=cam.CameraSubject
-					session.originalType=cam.CameraType
-					session.resumedSubject=cam.CameraSubject
-					attachAvatar(cam.CameraSubject)
-					cam.CameraType=Enum.CameraType.Scriptable
-					if cam.CameraType~=Enum.CameraType.Scriptable then session.lost=true; turnOff(); return end
-					local frame=CFrame.new(session.pos)*CFrame.fromOrientation(session.pitch,session.yaw,0)
-					cam.CFrame=frame; cam.Focus=frame*CFrame.new(0,0,-12)
-					session.lastFrame=cam.CFrame; session.initialFrame=false
-					session.externalFrame=nil; session.externalCount=0
-				elseif session.respawning and (not current or current.CameraType==Enum.CameraType.Custom) then
-					clearInput(); return
-				else session.lost=true; turnOff(); return end
+			if not current then return end
+			if current~=cam then
+				cam=current; session.cam=cam
+				session.originalType=cam.CameraType; session.game=cam.CFrame; session.focus=cam.Focus
+				take()
+			elseif cam.CameraType~=Enum.CameraType.Scriptable then
+				session.originalType=cam.CameraType
+				if session.retype>0 then session.retype-=1; cam.CameraType=Enum.CameraType.Scriptable end
 			end
-			if session.initialFrame then
-				session.initialFrame=false
-				for part in pairs(session.visibility or {}) do
-					if part.Parent and part.LocalTransparencyModifier>=0.99 then part.LocalTransparencyModifier=0 end
-				end
-				local p,y=cam.CFrame:ToOrientation()
-				session.pos=cam.CFrame.Position; session.pitch=math.clamp(p,-1.5,1.5); session.yaw=y
-				session.lastFrame=cam.CFrame
-			else
-				local actual=cam.CFrame
-				if poseDiffers(actual,session.lastFrame) then
-
-					if not session.externalFrame or poseDiffers(actual,session.externalFrame) then
-						session.externalFrame=actual
-						session.externalCount=(session.externalCount or 0)+1
-						if session.externalCount>=3 then session.poseInterrupted=true; turnOff() end
-						return
-					end
-				end
-				session.externalFrame=nil; session.externalCount=0
-			end
+			if cam.CFrame~=session.pose then session.game=cam.CFrame end
+			session.budget=6
+			local hum,char=ownHumanoid()
+			if session.body~=char then partsBack(session); session.body=char; session.scanAt=0 end
+			session.at=hum and viewFocus(hum)
+			if session.at then scanParts(session) end
+			write(session.pose)
 			local busy=uiBusy()
 			overlay.Visible=not busy
 			if busy then clearInput(); return end
@@ -35237,10 +35517,8 @@ G.onFirstVisit("camera", function()
 			else session.velocity=targetVelocity end
 			session.pos=session.pos+session.velocity*math.min(dt,0.05)
 			local requestedFrame=CFrame.new(session.pos)*rotation
-			cam.CFrame=requestedFrame
+			write(requestedFrame)
 			cam.Focus=requestedFrame*CFrame.new(0,0,-12)
-
-			session.lastFrame=cam.CFrame
 		end)
 		if Ext.refreshFreecamShotButton then Ext.refreshFreecamShotButton() end
 		G.defer(function() if free.session==session and setOpen then setOpen(false) end end)
@@ -35263,7 +35541,7 @@ G.onFirstVisit("camera", function()
 	end
 	local function strength(v) return T(({"Leve","Média","Forte"})[v]) end
 	addOption("vis_cam_smooth","Suavização de câmera","Movimentos e rotações mais fluidos.",{1,2,3},2,strength,
-		function(v) tuning.smooth=v end,syncFilter,syncFilter)
+		function(v) tuning.smooth=v end,stageSync,stageSync)
 	addOption("vis_cam_offset","Deslocamento de câmera","Ajusta a posição em relação ao personagem.",{1,2,3,4},2,
 		function(v) return T(({"Esquerda","Centro","Direita","Alto"})[v]) end,
 		function(v) tuning.offset=v; if Active.vis_cam_offset then applyOffset() end end,
@@ -35274,7 +35552,7 @@ G.onFirstVisit("camera", function()
 		function(v) tuning.perspective=v; refreshView() end,
 		function() local ok, why = applyView(); if ok then syncNativeWatch() end; return ok, why end,
 		function() restoreView(); syncNativeWatch() end)
-	addOption("vis_cam_shake","Reduzir tremores","Filtra oscilações rápidas de rotação na câmera nativa.",nil,nil,nil,nil,syncFilter,syncFilter)
+	addOption("vis_cam_shake","Reduzir tremores","Segura os tremores de tiro, explosão e corrida.",nil,nil,nil,nil,stageSync,stageSync)
 	addOption("vis_freecam_inertia","Inércia da Freecam","Aceleração e desaceleração suaves.",{1,2,3},2,strength,
 		function(v) tuning.inertia=v end)
 
@@ -35339,12 +35617,15 @@ G.onFirstVisit("camera", function()
 		end
 		sw.onChange=function(v)
 			if locked then sw.Set(false,true) toast(Ext.sheet.tr("Indisponível aqui","Unavailable here").." · "..T(opt.blockedText or "Indisponível neste executor/versão do Roblox"),C.Warn) return end
-			if id=="vis_freecam" and v and (not allowed() or not Workspace.CurrentCamera or (Workspace.CurrentCamera.CameraType==Enum.CameraType.Scriptable and Workspace:GetAttribute("AllowSillyFreecam")~=true)) then
-				api.Set(false) toast(Ext.sheet.tr("Câmera livre desligada","Free camera off").." · "..T(not allowed() and "Câmera livre indisponível neste jogo." or "A câmera já está sob controle do jogo."),C.Warn) return
+			if id=="vis_freecam" and v and not allowed() then
+				api.Set(false) toast(Ext.sheet.tr("Câmera livre desligada","Free camera off").." · "..T("Câmera livre indisponível neste jogo."),C.Warn) return
 			end
 			local ok,err=pcall(setOptions,{[id]=v})
 			if not ok then warn("[Silly Hub / Câmera] "..tostring(err)) end
 			api.Set(Active[id]==true)
+			if id=="vis_zoom" and Active[id] and not Active.vis_cam_view and (not viewCompatible(Workspace.CurrentCamera) or LocalPlayer.CameraMode==Enum.CameraMode.LockFirstPerson) then
+				toast(Ext.sheet.tr("Este jogo não deixa afastar · Ligue a Perspectiva em 3ª pessoa para o zoom valer","This game blocks zooming out · Turn on Perspective in 3rd person to use the zoom"),C.Warn)
+			end
 			if v and not Active[id] then
 				local stat=G.Stat[id]
 				local message=stat and (stat.err or stat.why) or nil
@@ -36088,15 +36369,7 @@ G.onFirstVisit("outfit", function()
 			if not ok then failures[#failures+1]=tostring(err) end
 		end
 		for _,inst in ipairs(state.added) do attempt(function() inst:Destroy() end) end
-		for _,saved in ipairs(state.detached) do
-			if saved.parent.Parent then attempt(function() saved.inst.Parent=saved.parent end) end
-		end
-		for _,saved in ipairs(state.colors) do
-			if saved.inst.Parent then attempt(function() saved.inst.Color=saved.color end) end
-		end
-		for _,saved in ipairs(state.visualProperties or {}) do
-			if saved.inst.Parent then attempt(function() saved.inst[saved.key]=saved.value end) end
-		end
+		Ext.unwearSkin(state)
 		for _,saved in ipairs(state.hidden or {}) do
 			if saved.inst.Parent then attempt(function() saved.inst.Transparency=saved.transparency end) end
 		end
@@ -36129,12 +36402,27 @@ G.onFirstVisit("outfit", function()
 		end
 		return true,reason
 	end
-	-- shape: só para a animação, que precisa servir no meu corpo. A skin vem sempre com o corpo do perfil.
-	local function captureClone(target,shape)
+	-- A skin vem do perfil, com o tipo de corpo que este jogo usa em mim: é como o próprio jogo mostraria a pessoa.
+	local function captureClone(target)
 		if not target or typeof(target)=="Instance" and target.Parent~=Players then return nil end
+		local mine=localHum()
 		local hum=target.Character and target.Character:FindFirstChildOfClass("Humanoid")
-		shape=shape or Ext.skinShape(target.UserId,hum)
-		return shape and Ext.cloneAvatar(target.UserId,hum,shape)
+		return mine and Ext.cloneAvatar(target.UserId,hum,mine.RigType)
+	end
+	-- O personagem voltou com outro tipo de corpo (R6 ou R15): busca a mesma skin no tipo novo.
+	local function fitSource()
+		local mine,now=localHum(),cloneSource and cloneSource:FindFirstChildOfClass("Humanoid")
+		local id=cloneSource and cloneSource:GetAttribute("SillyCloneId")
+		if not mine or not now or not id or now.RigType==mine.RigType then return cloneSource end
+		local old=cloneSource
+		local player=Players:GetPlayerByUserId(id)
+		local fresh=Ext.cloneAvatar(id,player and player.Character and player.Character:FindFirstChildOfClass("Humanoid"),mine.RigType)
+		if not fresh then return old end
+		if cloneSource~=old then fresh:Destroy() return cloneSource end
+		for _,name in ipairs({"SillyCloneId","SillyCloneName"}) do fresh:SetAttribute(name,old:GetAttribute(name)) end
+		cloneSource=fresh
+		old:Destroy()
+		return fresh
 	end
 	local function applyCapturedMotion(source,sourceHum,char,hum,state)
 		-- As animações que servem no meu corpo: as da skin, se ela é do mesmo tipo, ou as que a pessoa usa neste jogo.
@@ -36163,6 +36451,17 @@ clips.idle2,clips.idle3=source:GetAttribute(kind.."idle_2"),source:GetAttribute(
 		return missed
 	end
 	local function bindDisplay(state)
+		-- a cópia nova nasce sem os itens do Skin Changer: veste de novo
+		state.onRaised=function()
+			if busy or original~=state or not next(applied()) then return end
+			local any=false
+			for _,on in pairs(applied()) do any=any or on end
+			if not any then return end
+			busy=true
+			pcall(changeBase,function() return true end)
+			busy=false
+			idle:Fire()
+		end
 		state.onLost=function(reason)
 			if original~=state then return end
 			state.failure=reason or "A cópia visual foi interrompida."
@@ -36186,7 +36485,7 @@ clips.idle2,clips.idle3=source:GetAttribute(kind.."idle_2"),source:GetAttribute(
 			if not ok then return false,"Falha ao montar a skin · "..tostring(result) end
 			return false,detail or T("Corpo incompatível ou ainda carregando. Tente novamente.")
 		end
-		G.outfitVisual=state
+		G.outfitVisual=state.body and state or nil
 		original=state
 		bindDisplay(state)
 		-- Com a janela minimizada nada é desenhado; a skin já está montada e aparece quando a janela voltar.
@@ -36198,7 +36497,7 @@ clips.idle2,clips.idle3=source:GetAttribute(kind.."idle_2"),source:GetAttribute(
 			return false,state.failure or "O personagem mudou durante a clonagem."
 		end
 		local missed=applyCapturedMotion(source,sourceHum,hum.Parent,hum,state)
-		if original~=state or state.failure or G.outfitVisual~=state or state.body.Parent~=Workspace then
+		if original~=state or state.failure or state.body and not state.body:IsDescendantOf(Workspace) then
 			return false,state.failure or "A cópia visual foi interrompida."
 		end
 		if state.missing then
@@ -36216,7 +36515,11 @@ clips.idle2,clips.idle3=source:GetAttribute(kind.."idle_2"),source:GetAttribute(
 		if original and original.hum~=hum then discardOriginal() end
 		local restored,restoreError=pcall(restoreClone)
 		if not restored then return false,tostring(restoreError) end
-		return applyVisualBody(source,sourceHum,hum)
+		local before=Ext.skinDirect()
+		local done,why=applyVisualBody(source,sourceHum,hum)
+		-- o jogo apagou a cópia em todos os lugares enquanto ela nascia: agora vai direto no personagem
+		if not done and not before and Ext.skinDirect() and localHum()==hum and not Destroyed then done,why=applyVisualBody(source,sourceHum,hum) end
+		return done,why
 	end
 	-- Clone Animation: só a animação do alvo, sem tocar na aparência. Fica em state.motion para o Resetar Skin desfazer.
 	local function applyCloneAnimation(source)
@@ -36274,8 +36577,7 @@ clips.idle2,clips.idle3=source:GetAttribute(kind.."idle_2"),source:GetAttribute(
 				return success,why
 			end
 			if op=="cloneAnim" then
-					local mine=localHum()
-					local snapshot=captureClone(selected,mine and mine.RigType)
+					local snapshot=captureClone(selected)
 				if not snapshot then return false,"O Roblox não entregou o avatar do perfil. Tente de novo em instantes." end
 				local didApply=false
 				local success,why=changeBase(function()
@@ -36446,19 +36748,18 @@ clips.idle2,clips.idle3=source:GetAttribute(kind.."idle_2"),source:GetAttribute(
 	track(Gui:GetPropertyChangedSignal("Enabled"):Connect(sync))
 	Ext.cancelMotionPage=function() if motionPage then motionPage.cancel() end end
 
-	-- O jogo apagou ou quebrou a cópia: ela é montada de novo, com intervalo maior se cair sem parar.
+	-- O jogo trocou o personagem por dentro ou não deixou a cópia em pé: ela é montada de novo, com intervalo maior se cair sem parar.
 	local falls,fellAt=0,0
 	function Ext.skinLost(state)
 		local char=LocalPlayer.Character
 		if not cloneSource or not char then return false end
 		local now=os.clock()
-		falls=now-fellAt<30 and falls+1 or 1
+		falls=now-fellAt<10 and falls+1 or 1
 		fellAt=now
 		local ok,err=pcall(restoreClone,state)
 		if not ok then warn("[Silly Hub / Skin Cloner] "..tostring(err)) end
 		if original==state then original=nil end
-		if falls==5 then toast(tr("Este jogo apaga a skin copiada. Continuo colocando de volta.","This game deletes the copied skin. I keep putting it back."),C.Warn) end
-		scheduleReapply(char,math.min(10,0.1*3^(falls-1)))
+		scheduleReapply(char,falls==1 and 0 or math.min(5,0.05*2^falls))
 		return true
 	end
 	scheduleReapply=function(char,delay,attempt)
@@ -36473,13 +36774,13 @@ clips.idle2,clips.idle3=source:GetAttribute(kind.."idle_2"),source:GetAttribute(
 			local hum=char:FindFirstChildOfClass("Humanoid")
 			if original and original.hum==hum then return end
 			attempt=attempt or 0
-			if attempt<12 and (not hum or hum.Health<=0 or not Ext.bodyByName(char,hum.RigType)) then
-				scheduleReapply(char,0.5,attempt+1)
+			if attempt<12 and (not hum or hum.Health<=0 or not Ext.bodyByName(char,hum.RigType) or attempt<4 and not char:FindFirstChild("Animate")) then
+				scheduleReapply(char,attempt<6 and 0.15 or 0.8,attempt+1)
 				return
 			end
 			if not hum or hum.Health<=0 then return end
 			busy=true
-			local ok,success,why=pcall(function() return changeBase(function() return (cloneAnimOnly and applyCloneAnimation or applyClone)(source) end) end)
+			local ok,success,why=pcall(function() source=fitSource() return changeBase(function() return (cloneAnimOnly and applyCloneAnimation or applyClone)(source) end) end)
 			busy=false; appearanceRevision+=1; idle:Fire()
 			attempt=attempt or 0
 			if not (ok and success) and not Destroyed and cloneSource==source and LocalPlayer.Character==char and attempt<16 then
@@ -36498,7 +36799,7 @@ clips.idle2,clips.idle3=source:GetAttribute(kind.."idle_2"),source:GetAttribute(
 		end)
 	end
 	track(LocalPlayer.CharacterRemoving:Connect(function(char)
-		if original and original.body and original.owner==char then
+		if original and original.owner==char then
 			cancelReapply()
 			discardOriginal()
 		end
@@ -36518,7 +36819,7 @@ clips.idle2,clips.idle3=source:GetAttribute(kind.."idle_2"),source:GetAttribute(
 			char:WaitForChild("Head",8)
 			if Destroyed or LocalPlayer.Character~=char then return end
 			appearanceRevision+=1; paint()
-			if cloneSource then scheduleReapply(char,1.0) end
+			if cloneSource then scheduleReapply(char,0.1) end
 		end)
 	end))
 	-- De quem é a skin que você está vestindo; 0 quando é a sua.
@@ -36550,7 +36851,7 @@ clips.idle2,clips.idle3=source:GetAttribute(kind.."idle_2"),source:GetAttribute(
 		if not original and not cloneSource then return nil end
 		local state={original=original,source=cloneSource,animOnly=cloneAnimOnly}
 		cancelReapply()
-		if original and original.body then original.onLost=nil; G.outfitVisual=nil end
+		if original and original.owner then original.onLost,original.onRaised=nil,nil; G.outfitVisual=nil end
 		function state.release()
 			local snapshot,source=state.original,state.source
 			state.original,state.source,state.release=nil,nil,nil
@@ -36565,7 +36866,7 @@ clips.idle2,clips.idle3=source:GetAttribute(kind.."idle_2"),source:GetAttribute(
 	if transferred then
 		original,cloneSource=transferred.original,transferred.source
 		cloneAnimOnly=transferred.animOnly==true
-		if original and original.body then G.outfitVisual=original; bindDisplay(original) end
+		if original and original.owner then G.outfitVisual=original.body and original or nil; bindDisplay(original) end
 		if original and original.motion then G.motionLive=original.motion end
 		G.RestartEnvelope.skinOriginal=nil
 		transferred.original,transferred.source,transferred.release=nil,nil,nil
@@ -36709,6 +37010,7 @@ do
 		if state then
 			if bodies[char]==state then bodies[char]=nil end
 			Ext.undressBody(state)
+			state.source:Destroy()
 			shown(char)
 		end
 	end
@@ -36734,13 +37036,7 @@ do
 		local char,want=player.Character,entry.want
 		local hum=char:FindFirstChildOfClass("Humanoid")
 		if entry.char~=char or entry.id~=want.id then
-			local source
-			if want.id>0 then
-				local here=Players:GetPlayerByUserId(want.id)
-local there=here and here.Character and here.Character:FindFirstChildOfClass("Humanoid")
-								local shape=Ext.skinShape(want.id,there)
-				source=shape and Ext.profileRig(want.id,shape)
-			end
+			local source=want.id>0 and Ext.profileRig(want.id,hum.RigType) or nil
 			local gone=Destroyed or worn[player]~=entry or player.Character~=char or hum.Parent~=char or entry.want.id~=want.id
 			if gone or want.id>0 and not source then
 				if source then source:Destroy() end
@@ -36753,15 +37049,17 @@ local there=here and here.Character and here.Character:FindFirstChildOfClass("Hu
 				local root=char:FindFirstChild("HumanoidRootPart")
 				local state={hum=hum,added={},hidden={},limp=true,pace=pacer(char,root)}
 				local ok,done,why=pcall(Ext.dressBody,source:FindFirstChildOfClass("Humanoid"),hum,state)
-				source:Destroy()
 				if not ok or not done then
 					Ext.undressBody(state)
+					source:Destroy()
 					entry.char,entry.id=nil,nil
 					later(entry)
 					if not told[player] then told[player]=true; warn("[Silly Hub / Skin] Não deu para mostrar a skin de outro usuário do hub: "..tostring(ok and why or done)) end
 					return
 				end
 				state.onLost=function() if entry.state==state then undress(entry); later(entry) end end
+				state.onRaised=function() if entry.state==state then entry.mask=nil; shown(char) end end
+				state.source=source
 				entry.state=state; bodies[char]=state
 				shown(char)
 			end
