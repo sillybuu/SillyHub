@@ -1325,7 +1325,7 @@ local function englishDictionary()
 	["A faca acha o alvo."] = "The knife finds the target.",
 	["Botão direito joga no alvo."] = "Right click throws at the target.",
 	["Vai até a Gun caída, pega e volta."] = "Goes to the dropped Gun, grabs it and returns.",
-	["Faz isso sozinho quando ela cair."] = "Does it by itself when it drops.",
+	["Pega sozinho com o Murder longe."] = "Grabs it if the Murderer is far.",
 	["Velocidade"] = "Speed",
 	["bolsa"] = "bag",
 	["Por hora"] = "Per hour",
@@ -33256,7 +33256,8 @@ Ext.run(function()
 			return best,bestSpot
 		end
 
-		local function angleOf(a,b) return math.acos(math.clamp(a:Dot(b),-1,1)) end
+		-- Pela distância entre as pontas: o acos perde os ângulos pequenos, que são os que contam com a mira travada.
+		local function angleOf(a,b) return 2*math.asin(math.min((a-b).Magnitude/2,1)) end
 		local function rotated(look,from,to,share)
 			local axis=from:Cross(to)
 			local angle=angleOf(from,to)
@@ -33280,18 +33281,43 @@ Ext.run(function()
 		-- Velocidade real do alvo. Há jogo que move o boneco por CFrame, e aí a velocidade da física fica em zero.
 		local function targetVelocity(it,elapsed)
 			local root,motion=it.root,runtime.motion
-			local at,raw=root.Position,root.AssemblyLinearVelocity
+			local raw,track=root.AssemblyLinearVelocity,runtime.track
+			if raw.Magnitude<1 and track and track.root==root and track.speed.Magnitude>2 then raw=track.speed end
 			if not motion or motion.root~=root then
-				runtime.motion={root=root,at=at,speed=raw}
+				runtime.motion={root=root,speed=raw}
 				return raw
 			end
-			local moved=elapsed>0 and (at-motion.at)/elapsed or ZERO
-			motion.at=at
-			if moved.Magnitude>400 then moved=motion.speed end
-			local real=raw
-			if raw.Magnitude<1 and moved.Magnitude>2 then real=moved end
-			motion.speed=motion.speed:Lerp(real,1-math.exp(-18*elapsed))
+			motion.speed=motion.speed:Lerp(raw,1-math.exp(-18*elapsed))
 			return motion.speed
+		end
+		-- Ponto firme para a mira. O balanço da animação não passa para a vista, e quando a posição do alvo chega
+		-- aos degraus (jogo que move por CFrame) a mira segue o movimento por trás deles em vez de pular a cada um.
+		local function steadySpot(it,spot,elapsed)
+			local root,raw=it.root,spotAt(spot)
+			local at,track=root.Position,runtime.track
+			if not track or track.root~=root or (at-track.last).Magnitude>12 then
+				runtime.track={root=root,part=spot.part,last=at,at=at,speed=root.AssemblyLinearVelocity,offset=raw-at,held=0}
+				return raw
+			end
+			local offset=raw-at
+			if track.part~=spot.part then track.part,track.offset=spot.part,offset end
+			local moved=(at-track.last).Magnitude
+			track.last=at
+			if elapsed<=0 then return raw end
+			local pace=track.speed.Magnitude
+			local still=pace>3 and moved<0.15*pace*elapsed
+			track.held+=((still and 1 or 0)-track.held)*(1-math.exp(-elapsed/0.15))
+			local keep=math.exp(-elapsed/0.07)
+			local ahead=track.at+track.speed*elapsed
+			local miss=at-ahead
+			track.at=ahead+miss*(1-keep*keep)
+			track.speed+=miss*((1-keep)*(1-keep)/elapsed)
+			local steps=(track.at-at)*math.clamp((track.held-0.12)/0.25,0,1)
+			if steps.Magnitude>2.5 then steps=steps.Unit*2.5 end
+			track.offset=track.offset:Lerp(offset,1-math.exp(-elapsed/0.12))
+			local sway=track.offset-offset
+			if sway.Magnitude>0.35 then track.offset=offset+sway.Unit*0.35 end
+			return at+steps+track.offset
 		end
 		local function networkDelay()
 			local now=os.clock()
@@ -33321,27 +33347,148 @@ Ext.run(function()
 				local held=runtime.holdLook
 				if not held or runtime.holding then return end
 				local pose=cam.CFrame
+				runtime.gameLook=pose.LookVector
 				if angleOf(pose.LookVector,held)<1e-4 then return end
 				runtime.holding=true
 				cam.CFrame=CFrame.lookAt(pose.Position,pose.Position+held,math.abs(held.Y)<0.995 and Vector3.yAxis or pose.UpVector)
 				runtime.holding=false
 			end),RunService.Heartbeat:Connect(function() runtime.holdLook=nil end)}
 		end
-		-- Vira a vista. Se o jogo desfaz a virada a cada quadro, passa a usar o mouse ou a segurar a pose por cima da câmera dele.
-		local function steer(cam,from,to,elapsed,center)
-			if runtime.drive=="mouse" then
-				local eye=cam.CFrame:VectorToObjectSpace(to)
-				local yaw,pitch=math.atan2(eye.X,-eye.Z),math.atan2(eye.Y,math.sqrt(eye.X*eye.X+eye.Z*eye.Z))
-				local gain=runtime.gain or 0.0035
-				local x,y=(runtime.restX or 0)+yaw/gain,(runtime.restY or 0)-pitch/gain
-				local limit=cam.ViewportSize.Y*0.25
-				x,y=math.clamp(x,-limit,limit),math.clamp(y,-limit,limit)
-				local px,py=math.round(x),math.round(y)
-				runtime.restX,runtime.restY=x-px,y-py
-				runtime.nudge=math.abs(px)>=4 and {px=px,look=cam.CFrame.LookVector} or nil
-				if px~=0 or py~=0 then pcall(Env.mousemoverel,px,py) end
-				return
+		-- Mouse: o jogo só mostra um movimento alguns quadros depois de recebê-lo. O que ainda está a caminho entra na
+		-- conta, senão a mira corrige duas vezes o mesmo erro e a vista fica indo e voltando.
+		local MOUSE_WAIT=0.12
+		function runtime.hear(x) if runtime.mouse then runtime.mouse.heard+=x end end
+		local function wrapped(angle) return (angle+math.pi)%(2*math.pi)-math.pi end
+		local function anglesOf(look) return math.atan2(-look.X,-look.Z),math.asin(math.clamp(look.Y,-1,1)) end
+		local function lookOf(yaw,pitch) return CFrame.fromOrientation(math.clamp(pitch,-1.55,1.55),yaw,0).LookVector end
+		-- Lê onde a vista do jogo está e devolve onde ela vai parar quando tudo que foi pedido chegar.
+		local function mouseView(look,elapsed)
+			local yaw,pitch=anglesOf(look)
+			local M=runtime.mouse
+			if not M then
+				M={sent={},yaw=yaw,pitch=pitch,lastYaw=yaw,restX=0,restY=0,misses=0,heard=0,push=0,spin=0,both=0,own=0,swing=0,scale=UserInputService.MouseDeltaSensitivity}
+				runtime.mouse=M
+				if not runtime.mouseConn then
+					runtime.mouseConn=UserInputService.InputChanged:Connect(function(input)
+						if input.UserInputType==Enum.UserInputType.MouseMovement then runtime.hear(input.Delta.X) end
+					end)
+				end
+				return look
 			end
+			local gain=runtime.gain or 0.0035
+			local turned=wrapped(yaw-M.lastYaw)
+			M.lastYaw=yaw
+			local heard=M.heard
+			M.heard=0
+			local probe=M.probe
+			if probe then
+				probe.turn-=turned
+				probe.heard+=heard
+				probe.frames+=1
+				if runtime.clock-probe.at>=MOUSE_WAIT and probe.frames>=3 then
+					-- primeiro movimento: mede quanto a vista gira por pixel, com a sensibilidade de quem joga
+					local seen=probe.turn/probe.x
+					M.probe=nil
+					table.clear(M.sent)
+					M.yaw,M.pitch,M.both,M.own=yaw,pitch,0,0
+					if probe.x==1e9 then return look end
+					if seen>0.0002 and seen<0.05 then
+							-- quantos pixels o jogo ouviu para cada um pedido; zero quando ele não avisa
+							runtime.gain,runtime.unit=seen,math.abs(probe.heard)>=2 and probe.heard/probe.x or 0
+							M.misses=0
+					else
+						M.misses+=1
+						if M.misses>=3 then runtime.drive,runtime.mouse="pose",nil end -- o mouse não gira a vista neste jogo
+					end
+				end
+				return look
+			end
+			-- A sensibilidade muda no meio do jogo (mirar com a arma, por exemplo). Compara o que o mouse andou de verdade,
+			-- já com a mão de quem joga, com o que a vista girou; os dois amaciados do mesmo jeito.
+			local scale=UserInputService.MouseDeltaSensitivity
+			if runtime.gain and scale>0 and M.scale>0 and scale~=M.scale then
+				gain=math.clamp(gain*scale/M.scale,0.0002,0.05)
+				runtime.gain,runtime.unit=gain,0
+			end
+			M.scale=scale
+			local blend=1-math.exp(-elapsed/0.1)
+			M.push+=(heard/elapsed-M.push)*blend
+			M.spin+=(-turned/elapsed-M.spin)*blend
+			local fade=math.exp(-elapsed/0.25)
+			M.both=M.both*fade+M.push*M.spin*elapsed
+			M.own=M.own*fade+M.push*M.push*elapsed
+			if runtime.gain and (runtime.unit or 0)>0 and M.own>120 and M.both>0 then
+				local seen=math.clamp(runtime.unit*M.both/M.own,gain*0.4,gain*2.5)
+				gain=math.clamp(gain+(seen-gain)*(1-math.exp(-elapsed/0.08)),0.0002,0.05)
+				runtime.gain=gain
+			end
+			-- vista indo e voltando com força: a conta está errada, para e mede de novo
+			M.swing*=math.exp(-elapsed/0.4)
+			if M.swing>=3 then
+				M.swing,runtime.gain=0,nil
+				table.clear(M.sent)
+				M.probe={x=1e9,at=runtime.clock,frames=0,turn=0,heard=0}
+				return look
+			end
+			local left,right,up,down=0,0,0,0
+			for i=#M.sent,1,-1 do
+				local move=M.sent[i]
+				move.frames+=1
+				if runtime.clock-move.at>=MOUSE_WAIT and move.frames>=3 then table.remove(M.sent,i)
+				else
+					left+=math.max(-move.x,0)*gain; right+=math.max(move.x,0)*gain
+					up+=math.max(-move.y,0)*gain; down+=math.max(move.y,0)*gain
+				end
+			end
+			M.yaw=yaw+math.clamp(wrapped(M.yaw-yaw),-right,left)
+			M.pitch=pitch+math.clamp(M.pitch-pitch,-down,up)
+			return lookOf(M.yaw,M.pitch)
+		end
+		local function mouseSteer(cam,look,aimed,toward)
+			local M=runtime.mouse
+			if not M or M.probe then return end
+			local gain=runtime.gain or 0.0035
+			local function pixels(goal)
+				local yaw,pitch=anglesOf(goal)
+				return -wrapped(yaw-M.yaw)/gain,-(pitch-M.pitch)/gain
+			end
+			local wantX,wantY=pixels(toward)
+			local x,y=pixels(aimed)
+			local limit=runtime.gain and cam.ViewportSize.Y*0.25 or 30
+			local function whole(step,want,rest)
+				if math.abs(want)<0.75 then return 0,0 end -- menos que um pixel de mouse: já está no lugar
+				step=math.clamp(step+rest,-limit,limit)
+				local n=math.round(step)
+				return n,step-n
+			end
+			local px,py
+			px,M.restX=whole(x,wantX,M.restX)
+			py,M.restY=whole(y,wantY,M.restY)
+			if px~=0 or py~=0 then
+				pcall(Env.mousemoverel,px,py)
+				M.yaw=wrapped(M.yaw-px*gain); M.pitch-=py*gain
+				if math.abs(px)*gain>0.026 then
+					local side=math.sign(px)
+					if M.side and side~=M.side then M.swing+=1 end
+					M.side=side
+				end
+				M.sent[#M.sent+1]={x=px,y=py,at=runtime.clock,frames=0}
+				if not runtime.gain and math.abs(px)>=4 then M.probe={x=px,at=runtime.clock,frames=0,turn=0,heard=0}; return end
+			end
+			-- o mouse anda aos pixels; a sobra de até 1 grau sai direto na vista mostrada
+			local gap=angleOf(look,aimed)
+			if gap>1e-5 then
+				local shown=rotated(look,look,aimed,math.min(1,math.rad(1)/gap))
+				local pose=cam.CFrame
+				runtime.gameLook,runtime.holdLook=look,nil
+				cam.CFrame=CFrame.lookAt(pose.Position,pose.Position+shown,math.abs(shown.Y)<0.995 and Vector3.yAxis or pose.UpVector)
+				runtime.shown=cam.CFrame.LookVector
+				holdPose(cam,runtime.shown)
+			end
+		end
+		-- Vira a vista. Se o jogo desfaz a virada a cada quadro, passa a usar o mouse ou a segurar a pose por cima da câmera dele.
+		local function steer(cam,from,to,elapsed,toward)
+			if runtime.drive=="mouse" then mouseSteer(cam,from,to,toward) return end
 			local pose=cam.CFrame
 			local up=math.abs(to.Y)<0.995 and Vector3.yAxis or pose.UpVector
 			local turned=CFrame.lookAt(pose.Position,pose.Position+to,up)
@@ -33356,10 +33503,14 @@ Ext.run(function()
 		-- O que aconteceu com a vista desde o quadro passado: quanto o jogador girou e se a última virada ficou de pé.
 		local function readView(cam,elapsed)
 			local look=cam.CFrame.LookVector
+			local shown=runtime.shown
+			runtime.shown=nil
+			-- a vista ainda é a que o hub desenhou: vale a última que o jogo escreveu
+			if shown and runtime.gameLook and angleOf(look,shown)<1e-4 then look=runtime.gameLook end
 			local wrote=runtime.wrote
 			runtime.wrote=nil
 			local last=wrote and wrote.look or runtime.lastLook or look
-			if wrote and not wrote.rig and wrote.angle>0.002 and runtime.drive==nil then
+			if wrote and not wrote.rig and wrote.angle>0.002 and runtime.drive==nil and not (Active.vis_cam_smooth or Active.vis_cam_shake) then
 				if angleOf(look,wrote.was)<0.3*wrote.angle and angleOf(look,wrote.look)>0.7*wrote.angle then
 					runtime.undone=(runtime.undone or 0)+1
 					last=wrote.was
@@ -33368,15 +33519,6 @@ Ext.run(function()
 						runtime.drive=not touch and Env.mousemoverel and "mouse" or "pose"
 					end
 				else runtime.undone=0 end
-			end
-			local nudge=runtime.nudge
-			runtime.nudge=nil
-			if nudge then
-				-- quanto a vista gira por pixel neste jogo, com a sensibilidade que o jogador usa
-				local before,after=math.atan2(nudge.look.X,-nudge.look.Z),math.atan2(look.X,-look.Z)
-				local yaw=(after-before+math.pi)%(2*math.pi)-math.pi
-				local gain=yaw/nudge.px
-				if gain>0.0002 and gain<0.05 then runtime.gain=(runtime.gain or gain)*0.6+gain*0.4 end
 			end
 			local eye=cam.CFrame:VectorToObjectSpace(last)
 			local moved=runtime.drive=="mouse" and Vector2.zero or Vector2.new(-eye.X,-eye.Y)
@@ -33387,9 +33529,10 @@ Ext.run(function()
 		end
 		local function dropTarget()
 			runtime.target,runtime.spot,runtime.motion,runtime.toward,runtime.hiddenAt=nil,nil,nil,nil,nil
-			runtime.pose=nil
+			runtime.pose,runtime.track,runtime.mouse=nil,nil,nil
 			runtime.locked=false
 			if runtime.holdConns then letPose() end
+			if runtime.mouseConn then runtime.mouseConn:Disconnect(); runtime.mouseConn=nil end
 		end
 
 		local function aimStep(cam,char,origin,elapsed)
@@ -33430,9 +33573,8 @@ Ext.run(function()
 				if not it then return end
 				runtime.target,runtime.spot=it,spot
 			end
-			if runtime.hiddenAt then runtime.toward=nil; return end
 			runtime.locked=true
-			local at=spotAt(spot)
+			local at=steadySpot(it,spot,elapsed)
 			local speed=targetVelocity(it,elapsed)
 			local lead=leadTime()
 			if lead>0 then
@@ -33451,14 +33593,17 @@ Ext.run(function()
 			local pixels=onScreen(cam,center,at)
 			local before=runtime.toward
 			runtime.toward=toward
-			local base=runtime.drive=="pose" and runtime.pose or look
-			if state.deadzone>0 and pixels and pixels<=state.deadzone and runtime.drive~="pose" then return end
+			local base=runtime.drive=="pose" and runtime.pose or runtime.drive=="mouse" and mouseView(look,math.max(elapsed,1/1000)) or look
+			if state.deadzone>0 and pixels and runtime.drive~="pose" then
+				if pixels<=state.deadzone then return end
+				toward=rotated(look,look,toward,1-state.deadzone/pixels) -- para na borda da zona, sem pular para o centro
+			end
 			local grip=gripOf(state.strength,runtime.activity)
 			local aimed=base
 			if state.smooth>0 and before and angleOf(before,toward)<0.35 then aimed=rotated(aimed,before,toward,grip) end
 			aimed=rotated(aimed,aimed,toward,state.smooth<=0 and grip>=0.999 and 1 or settleShare(state.smooth,elapsed)*grip)
 			if runtime.drive=="pose" then runtime.pose=aimed end
-			steer(cam,look,aimed,elapsed,center)
+			steer(cam,look,aimed,elapsed,toward)
 		end
 
 		-- Triggerbot. Um clique por vez, por um caminho só; se o jogo não recebe o clique, tenta o próximo.
@@ -33644,7 +33789,7 @@ Ext.run(function()
 		local function idle()
 			dropTarget()
 			resetTrigger()
-			runtime.scanTime,runtime.lastLook,runtime.wrote,runtime.nudge=0,nil,nil,nil
+			runtime.scanTime,runtime.lastLook,runtime.wrote,runtime.shown=0,nil,nil,nil
 			runtime.push,runtime.activity=Vector2.zero,0
 		end
 		local function watchTool(char)
@@ -37062,6 +37207,8 @@ function G.mm2Preferences(source)
 end
 
 function G.mm2ShootBind(value)
+	-- Sem escolha salva vale F; false guarda que a pessoa apagou a tecla.
+	if value==nil then value="F" elseif value==false then return false end
 	if type(value)~="string" or value=="" or value=="Unknown" or value=="Escape" or value=="Backspace" then return nil end
 	local ok,key=pcall(function() return Enum.KeyCode[value] end)
 	return ok and key and key.Name or nil
@@ -44573,7 +44720,14 @@ local flagged=info and (info.Dead==true or info.Killed==true)
 	G.spawn(function()
 		while not Destroyed do
 			local espOn=(state.murder and state.murder.enabled) or (state.sheriff and state.sheriff.enabled) or (state.survivors and state.survivors.enabled) or (state.hero and state.hero.enabled)
-			if sheriffState.shootMurder==true or sheriffState.silentAim==true or sheriffState.silentKnife==true or sheriffState.flingMurder==true or sheriffState.flingSheriff==true or sheriffState.flingHero==true or sheriffState.autoFarm==true or sheriffState.autoGetGun==true or flingPanel.Visible and G.isOpen and G.CurrentTab==G.TI.murder or espOn then pcall(refreshShotData)
+			if sheriffState.shootMurder==true or sheriffState.silentAim==true or sheriffState.silentKnife==true or sheriffState.flingMurder==true or sheriffState.flingSheriff==true or sheriffState.flingHero==true or sheriffState.autoFarm==true or sheriffState.autoGetGun==true or flingPanel.Visible and G.isOpen and G.CurrentTab==G.TI.murder or espOn then
+				pcall(refreshShotData)
+				local mine=shotUtil.data[LocalPlayer.Name]
+				local live=espOn and (Ext.mm2GunWanted() or hasToolNamed(LocalPlayer,"Knife") or mine~=nil and mine.Role=="Murderer" and mine.Dead~=true and mine.Killed~=true)
+				if live~=shotUtil.roundLive then
+					shotUtil.roundLive=live
+					if shotUtil.onData then pcall(shotUtil.onData) end
+				end
 			elseif next(shotUtil.data) and os.clock()-(shotUtil.at or 0)>3 then shotUtil.data={}; shotUtil.sig=nil end
 			task.wait(0.75)
 		end
@@ -45434,7 +45588,7 @@ local flagged=info and (info.Dead==true or info.Killed==true)
 					if UserInputService:GetFocusedTextBox() then return end
 					local key=input.KeyCode.Name
 					if key=="Escape" then capturing=false; paintBind(); return end
-					if key=="Backspace" then sheriffState.shootBind=nil
+					if key=="Backspace" then sheriffState.shootBind=false
 					elseif key==Prefs.keybind then pcall(toast,"Tecla reservada para abrir o menu.",C.Warn); return
 					else
 						local valid=G.mm2ShootBind(key)
@@ -49246,19 +49400,25 @@ local other=plr~=LocalPlayer and plr.Character
 				if hasToolNamed(LocalPlayer,"Knife") then return nil,"Get Gun indisponível para o Murder." end
 				return root,nil,char
 			end
+-- Murderer ao lado da Gun: o modo automatico espera ele sair.
+			local function guarded(part)
+				local hunter=findMurderer()
+				return hunter~=nil and (hunter.Position-part.Position).Magnitude<farm.murder.reach
+			end
 			local function choose(root,drops,automatic)
-				local best,bestPart,bestDist
+				local best,bestPart,bestDist,held
 				for drop in pairs(drops) do
 					if not isDrop(drop) then drops[drop]=nil; pickup.tries[drop]=nil
 					elseif not automatic or (pickup.tries[drop] or 0)<2 then
 						local part=dropPart(drop)
-						if part and part:IsDescendantOf(Workspace) then
+if part and part:IsDescendantOf(Workspace) then
 							local distance=(root.Position-part.Position).Magnitude
-							if not bestDist or distance<bestDist then best,bestPart,bestDist=drop,part,distance end
+							if automatic and guarded(part) then held=true
+							elseif not bestDist or distance<bestDist then best,bestPart,bestDist=drop,part,distance end
 						end
 					end
 				end
-				return best,bestPart
+				return best,bestPart,held
 			end
 			local function physicalBusy()
 				return sheriffState.autoFarm==true or sheriffState.touchFling==true or sheriffState.flingMurder==true or sheriffState.flingSheriff==true or sheriffState.flingHero==true or sheriffState.flingAll==true or sheriffState.flingTarget==true
@@ -49299,8 +49459,8 @@ if not manual then
 					return
 				end
 				local drops=snapshot or pickup.drops
-				local drop,part=choose(root,drops,not manual)
-				if not part then if manual then toast(Ext.sheet.tr("Nenhuma Gun no chão · Espere o Sheriff cair","No Gun on the ground · Wait for the Sheriff to fall"),C.Warn) end; return end
+				local drop,part,held=choose(root,drops,not manual)
+				if not part then if manual then toast(Ext.sheet.tr("Nenhuma Gun no chão · Espere o Sheriff cair","No Gun on the ground · Wait for the Sheriff to fall"),C.Warn) elseif held then scheduleAuto(0.4) end; return end
 				pickup.busy=true
 				G.MurderMotion.gunPickup=true
 				G.spawn(function()
@@ -49317,7 +49477,7 @@ if not manual then
 						end
 					end
 					pickup.restoreOrigin=restoreOrigin
-					local got=false
+local got,chased=false,false
 					local wanted=Ext.mm2GunWanted()
 					local deadline=os.clock()+3
 					pcall(function()
@@ -49325,7 +49485,8 @@ if not manual then
 							local hum=char:FindFirstChildOfClass("Humanoid")
 							if LocalPlayer.Character~=char or not root.Parent or not (hum and hum.Health>0) then break end
 							if hasToolNamed(LocalPlayer,"Gun") then got=true; break end
-							if not (part.Parent and isDrop(drop)) then break end
+if not (part.Parent and isDrop(drop)) then break end
+							if not manual and guarded(part) then chased=true; break end
 							if physicalBusy() or (not manual and not pickup.active) or (wanted and not Ext.mm2GunWanted()) then break end
 							root.CFrame=part.CFrame
 							root.AssemblyLinearVelocity=Vector3.zero
@@ -49343,7 +49504,8 @@ if not manual then
 					if Destroyed then return end
 					if got then toast(Ext.sheet.tr("Gun recebida","Gun picked up"),C.Good)
 					elseif manual then toast(Ext.sheet.tr("Não peguei a Gun · Veja se ela ainda está no mapa","Could not grab the Gun · Check that it is still on the map"),"error",function() attempt(true) end) end
-					if pickup.active and not got then
+if pickup.active and chased then scheduleAuto(0.4)
+					elseif pickup.active and not got then
 						pickup.tries[drop]=(pickup.tries[drop] or 0)+1
 						scheduleAuto(1.5)
 					end
@@ -49397,7 +49559,7 @@ if not manual then
 				Ext.mm2GunPickupDestroy=nil
 			end
 			combat.get=mx.toggle(sheriffPanel,{name="MM2SheriffGetGun",title="Get Gun",desc="Vai até a Gun caída, pega e volta.",icon="revolver",accent=A,action="Pegar",onTap=function() attempt(true) end})
-			combat.auto=option(sheriffPanel,"MM2SheriffautoGetGun","Auto Get Gun","Faz isso sozinho quando ela cair.","autoGetGun","mm2farm_pickgun",setAuto)
+			combat.auto=option(sheriffPanel,"MM2SheriffautoGetGun","Auto Get Gun","Pega sozinho com o Murder longe.","autoGetGun","mm2farm_pickgun",setAuto)
 		end
 		-- No PC a tecla do Shoot Murder mora embaixo do nome dele.
 		local function placeWeapon(i,api,x,y,w,h)
@@ -49490,6 +49652,8 @@ if not manual then
 			if info.Role=="Murderer" then return "Murder" end
 			if info.Role=="Sheriff" then return "Sheriff" end
 		end
+		-- Morto na partida que ainda corre: esta so no lobby, nao e Survivor.
+		if shotUtil.roundLive and info and (info.Dead==true or info.Killed==true) then return nil end
 		return "Survivor"
 	end
 	local function clearHighlight(e)
