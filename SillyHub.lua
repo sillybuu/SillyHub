@@ -208,6 +208,8 @@ local Env = {
 	getidentity = asFn(getthreadidentity, "getthreadidentity") or asFn(getidentity, "getidentity") or asFn(getthreadcontext, "getthreadcontext"),
 	getconnections = asFn(getconnections, "getconnections") or asFn(get_signal_cons, "get_signal_cons"),
 	mousemoverel = asFn(mousemoverel, "mousemoverel"),
+	mouse1press = asFn(mouse1press, "mouse1press"),
+	mouse1release = asFn(mouse1release, "mouse1release"),
 	isrbxactive = asFn(isrbxactive, "isrbxactive") or asFn(iswindowactive, "iswindowactive"),
 	setclipboard = asFn(setclipboard, "setclipboard") or asFn(toclipboard, "toclipboard"),
 	touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled,
@@ -1197,11 +1199,10 @@ local function englishDictionary()
 	["Esqueleto R6 e R15"] = "R6 and R15 skeleton",
 	["Mapa local de 150 studs"] = "150-stud local map",
 	["Fundo preto"] = "Black background",
-	["Aim Assist · Prévia"] = "Aim Assist · Preview",
+	["AIMBOT · Prévia"] = "AIMBOT · Preview",
 	["Triggerbot · Prévia"] = "Triggerbot · Preview",
 	["Mira para jogadores · trava no centro da tela."] = "Aim for players · locks to screen center.",
-	["Segure para AIM"] = "Hold to AIM",
-	["Centro"] = "Center",
+		["Centro"] = "Center",
 	["Opacidade do FOV (%)"] = "FOV opacity (%)",
 	["Espessura do FOV"] = "FOV thickness",
 	["Ativação"] = "Activation",
@@ -2253,6 +2254,8 @@ local MOTION_ATLAS_INDEX = { motionIdle=0, motionWalk=1, motionRun=2, motionJump
 	motionFall=4, motionSwim=5, motionClimb=6, motionSearch=7 }
 ICON_DATA.performance_atlas_v1 = {75945,75945,false,"QPFn@+NZj#!!:Zb;&.7)!!*!!!6&!!H#!!!!wE[H+O:Z22#:}ZWYTpXA.CE?A|&>ykfe'Dy6sIBi#x:VsKS0+VScQ%g8h9&).<p1})]dhwV0f8ovtzcv}X=rJUWr)JISsWK/#lDrjywM9G|wQ/s.CT0LG^&<GEL}^(v|M(,OG}78y<d%nTXPd.^-#!nTXPd.^-2%#OXPd.^-2%+!HPd.^-2%H;!!d.^-2%H;l!9-^-2%H;=9$!Y-2%H;Q^6QnZLj3P)ME!7Si12%H;=9KEu*B<wHFA~|dZ(*!!(knb{kIK,P5D)&)UXPe[40(kF96^Y;zOQ[D0rfm%Lu%!m?;)=aQ[*_/>gBo4%k?J|,Dwj_MsbEp?N-[M2%z7E2Q%cfj,F+m4Zv_^T^)a6]pRIO:J^cw1oFs%;0_*AoL$6q7;v0vw6={,4q(8CS%>QhsMeK$z5F_*giamWo/3c)#Lg[q6u_j0j,*}L{N/@&D5NGM?~XwNb1m|fQ+!uCS|~1K=+x.Wam{I;pTSsMa'4nN?:Dq5ZWliK30/7[VsTyeb/1_*H<6!XnQ&iC=i3yV!9pSi}&Nbg<EkGcw9hrV/Fxi|vQ(kls?LsyNb9PoRQ$~5^}w(WphZC*B!is.2y}%z9??Xa,@M*#U(2V>R%O)ME!f<_*VY0mL+PO5#PU@RJOW{z=3!kgHFp4$,1rlj]r.sFdtND)T6#b~&'{6Xs2gH30)UF'4-k=kSa'|Z9-;C.!@H!~WO)#e+4#U:;#/yvYB!Fpj}ut;yJ<KI@R-J-XF=g]Ib8:Of}fKW@bwWYgah&+63eq(D<0!:5[9-;C*!b(2Q[n5-%i^@+!w9hrC*z@j*%7=1R|xInNFOf<9F5]0&B+/#xyTaWg*gcUAqtZk#N>[']2&!wsR}zGCqcj%OG}}j$!v{K5n,++FSp/jS|Ge!v&mTvgrzMO%)^sU5tdnY]ruzg8oQ%O)M;!|Z(|R'Fx$)!!m|J?'!neNgWLaYqVsnE}~#$Ooh^D)Mcb0>RR|'Ob()L'krPp$@B-|Z9-;C&!'#9&n=RsZ!ng.)*gG}MR$!jYcbYzm=xjM|W,h5]H].H-p_A@f<[guE-C?ZYUI1a/)7j&};T)pQarL:5,jdC[iVJ!_Fo+#O[QWq.%sNjgvbWi%!m|Kn&!-mJC$,^Y6j6lkigVh}lzM%l2ZU!9z!>tV>8A8:pI%0?BZ|TSVDl*CHiRERR1Z>!:B*4Z7C]mZA'[zoIajZI%G&5mty=V/>e}V-$O~sOzp&%M|kayV{1|kt6b7fAdWBd(~)'aLNoHE5ts~eIES]}[K#2:h@K}xH5g4_fs^n$Z@?'r3*@ALd|SH:u,(:!!}<Jjm859~|85Q*p&!l4$YFf5hfY{V3{;%#Q#*ljqcRtkXytVOtuUwhd!ll[7V:wErD.Q&){hcDHJO?CK%x&Ja*|Vf!550X[hdD|a96NB3r5?YmZQyoK3EfE}''h6SwkziG4.P?svj/B!3RgCVGOgcWU;Vcurub~L;#t2{3a;2CKa$!,T7!g1]qSkGcjSjAq0CD7C8FjSTJ<kP_L2O5+W:bkhdXQ8^sS)'&~H3oe5wH^k8P<*CmMu)t%yV3S0US4uuxZymbf*k%RQb,PT*:taI4hCR3K}$mPgaH;*MpS'SG2}o$]$~f:OQGL8o-!!l1$O,?E|Z$p8iDeCm_uG9})cWWl830/EeqAn@1sh4Kf5,6_O<<uaKhJifkZag7#y!B-qZQwH^F~5c^dl!H>(pSCjVD+y6&nTi}?lg},'pnKIEM%1:ZB{b?rL5.cV.iqtl#?#TfsWclDkoD0c=1CYLXyE3!XL-}#T@Ud?1.|c=t#7+*O53b<@Qp_*kR0tOdJ!Jc/I$'iPcj?F.V+z}BW7@BOgBX[j?:X_86O(!*L)wP40M'aCd=/lTDj!]'ku~c}t|GJ]Jgw#vLV]vam-K2*d8F3Bwv.)LvItstvbcf>P+T>{'%Msl?V%=@[@}Wz'd}(.meBBv6de$8@4-|AAbi0[zg0I?p>N0,C#EA%go{QLd)mf_tE>POC/@_RoJfAj$<69~|85Uzj^NAB-XgchE'w$nf<h-c?6@7'_761V2OqEpE)TYl}rHE<ud'}'xhtGE_pv[q4HUrsi|&R2ZrwI,[)P+[xp_-${@!ddCe~X'!>[%SWl2?LZHwe|^$nr9xP2~cH5QXBhXP{{OH5v)JL}{]jr[vt5irs:NhG7[Ae.Q:%F$kftcDQrC7T&?bAs,4&!p_4!brbz'Ba+-Yt4c})Esu>qsIJAM0c,6$Wu+.Xgx2mWB)xYJ3q+eYyPiN2ebY32tRQAn#3RgCmHOgF(t|PkI',j_#~f<hCy23R)wrHdM<:}}]}t!yw+OU=Z0::ZsZSP*udYg6vi8ol%<$6{HAU0F$J/X_<CD'T,~E2cP'?L4La4+krqKAz1R6l7*[ML;-Sm|G,W*)3Pj;Sy3L;OzJ5!5H|Nc7d}:_yrv.)ZPl0dB!D!G[<hOh<H6emKY.h|=R,%66qaeSyk,t%!=%oe.3)!q0(Y]Z&w,m_sRcFsU{otJi)<z=HP{{~1m{PUR}>aP8yz|NrqQ3v@6JY7UmCfh3f)fUoA;.->F!gY9gbs~e@w_jthQF&KpG_xPDb*JtXKUUiWp^FxJA1=)!v,iNVyN<yHuDB72Y_UI!k#ZZ,.#O'Mv/(UJgurSbp6'+/mR=*>z[1iSDJy!<%^4F<:!!9eP8LYmHDTEnpm7Wjgh<osz%TK;WnXJ$uw&Ohe61juHMhINIj>zP2LbC/caOh*k#ZZX*#ON1dTb=ISddY?o9;p}}W$_eFLw1(ad2oNV_4X(l(R9-lRIW:rn:imfNcR,>RBKWoIMfqaf>I@tHUX|??WbaE&FI<3o?/!#mbdJRGG*UXKgKxA<Ka{lUT'Y-P}Pkn|-&BmeC%!%^Lm8!35i7iM45VZ_&Hxp58l+)}'G#y|El-tazm4f+y;rCPZ{0qHS%nU(/9ltZPEqz&JaUbBn8+|Au@Kbf-ye!Y'f.3{O9~|~)u|}T|&Zmy2^_0T.!i#_*nw@%)/^(vGyv/O>lm(ZN(d;!6R9--k3{6zecd+8{8Eb(aV-#>ofN%I8e~p45z1o?C&BV_!G[LQ#F/;4vtFG-QVG50OD>gg%h<zQg=G3Ocl!TAVQ%vy~ApD@#HhO8ngcFK628$K:@%IHR$<N52Zx<Y}CAzuk&}'G#('.8W$|j2us)OK@.YXrR?d)AW_<@j:9_@zc^D@?9{oUY#q+@&1B{w*n)mqs.eV!W@TH%,Gbz3z^14'Nhz2#,OLj#G;u}~!t}7Z7s^pI=+jy!_ppmzit._8yndiL(1Z}jOt:42=@r%%^%-2Vk/2s}t!7S:n.x*(,zfEr/_0$X5:2qgLpIWcwr43Db.^3>;?JS4,z}ysa4CVDv5y4p#aNsjXS9D=:?1+Ztz2km)'I;u}{ez}YicHRX4v!!dDT1!!Xy;4p?IO>!5&x?x4YRC]0CRI:ne!O#r8!!;r<%ua)?/VuCQy%88:CiwE!>5_;:eD^5=EN>L9]7(zIO[Cf=yo]0t&B<NoMtt#x&Pf.#Y74]?*dcY-P}Ulg}V'e0K}AD&ZWQW!Mcz}k]?V{oKIG<1pbN,B|DYx_>FCdLl8oQ:ZB<^.?VB<#Ofm'h35J:lyT(1b]!.P8q86ZF<:[|R^~yU@ax2uNyYJ[{B{'pKSoq4hu%9xF?5vW'19RfMqTc$7((8HC99F59'[zo,7grsZXTk>7!FpMgN{ZuRXBQeRa@K*kcLV=.=Ha[G#~$<v#!tr{]IkbJ#!Gyy*6'U7e&_**C*HRUwr0c}AUy0gUo=^]OSn:}zo{tSI%AO&sO9|0bq{ed6fM/&z_dOv+#BB)|u+(>'[JW-l4{.kR}P'zWp)[$'!@H!~e4aN||boeDv?De+[M9J_ZLBFdgEVq'{-n$HNslkUMt=+E$IW+A'GT>B&o.O=QoJd)hroGYoC::IJN?&&w7wNdL|X;o(PPVd%0)zP4O9nLgn3slP*?oY@P41PGNkO*f[H9IkgiP{{C,Sy!aCzN6y11E<i=p&2EBGCc'jr,5>g*S22f3*!3!-^PY8!JS>zUM,^rrl34lLF>JH#2*MVfyDh,}yp@']i'Dlc'ud/uhQ<Z>6eTl]QzkX_?sh3{t@Ls%!~)Qt-IscK]=+wDI~M]Ml'kuNK*l}4Qg7rR%QgTR-:9xenM%:Zszm$G.n4I!BRRXg2s=,%i#BS>!^bbA^yxS/YO+yPIqDfpR@I5]Mr+Ku5?&}%A&f(8aC9sN|iirIMZ!:YcCkUe::x<O8Z_0:qpa|F_TQ#H:6659~|YBY1A*&5LysB$O)nyx.nVR6UPVFGG!YM+ON*743!$Hif7{R7;IJGo!Z5GL<HbBD;7c|C;ksv$$1mBc;8%3pSJ?~Y!uHFz;+1?I#Q!|CP*xBJN&T6ebB_!lkg$|WJuxhyp(x+V&meBP(*e.zN.9?czW[]1;T+]<jW8!UO|{IuDR!9*$/mNX@B6HWG_R:Z[lkqCq)ImH6;PtD{Mp@euMC^smcI%+D^P>/j5!LgGz/_)-'&</](?%uTgBc+0a2.SOm=v8{VjNZr]y8[+6AIi/j({vG-GjW4E/I>lYUZ)&d.zNtM*J6XM]xcBXzy,L14~!q#bE-d(s{Gh/h8kX'!nv3NuqaMPMymCZE@jr'8qvy6KEQbL2d}Lk<_XzUy|xZGwoT@$6U&YMX,e}68z%(dSd=$>3vcp#j8mZ|>zDK|=jeVjh8}utFv2:WTlWj;?+#p'CW5>]k#ZZ($:Zw(~N8yK/i8!7!4iC<iar'u!I*1rU9!rX2|Cp>NHL{=D!vD7BF=v:T@1B]=u$pNXM]|(r_rW{o0AiSyQx91N2ctglYIP*d#N8UQ{CRcbF{hheNR4q6>YOJid?y11BTQI)W1pH+wV0&&^%52!!'k3!0XiLpX6j55FFs;iLT+De(i9Q~67z_}mIU{d5jMg*0G#M!!XgktTb56?ri'17/O/F#j(u&%|Z;!n2b+c+XiHHoh:y0EHTsC.u?b~,:f34j^o?b{=J(O}t;34,4Gq%)!4fsO_lKi4E/?;j7Yj}G?_yw:QQ5I01r%QO?FS#P8/e#!XX9ZQ&o-4#cZ#(#Og<=S4)'cB,jr#2jy!S#,Hu-&3Sd!YM!%A,ngzEcLkl:HaC9#Z.S1zp#.oQl/}ycGXyUVt(Y=w/bHfi%>Qw!#cliZYUMgxgrdXWN{WjGKH$Y[3!Z:[^X#/mib}P/ph3a4eIj,DZN2@;s;B{j*k*;;jgm3v!9-)Y!!%G8Z]36gA0}7[x{2Qkowh}3nz2scsX2)3>g)R9etE!jCSX5Ds^6R4>z$'nQwB]L}B7vJ%z%|_&AItBu=n$P8&(&Vu(3qj>M$WqaJcRL++ipt^Zrb;}&_W_ReZM>@I'H#SOfB^w9ENpz2!wbWA|D^)h>CSP(i!DTmdOOr[,b8)0NP+(-nF6lt]mG!['<2!!-neCD^Ur=^w<$6>F45uy:'FF#Zf|4&?3iMd8+O)S1Ce](4_sX^!^8_]yS*kRX:O}.=a9d/4bH[(Li!E{Ujz*mCjyCLwe5G2#Hx}vkhlCCLA9./^)*eu|p;EC')=aqCH6A?6o=96Scxc@Jx5A<boE[tf0|$QV#jUh'tDJ8{[fr}*U&mlsfJ$ePBN=SXcD@hh]k#uoj^!%y^rrQ;7!*V-!Xbl{izjrjI!p:H+R>=gsf4[cG4iBjUb5>JQ$}<Hkq:9lTR#tLo>B(qo<+W'9f+O.M*i'=Vw$BhYHwYblen0>Wyi5kkLx*W)c&!I^:#HrP/#@B!XQ5lccJ-?}?ztI~*j%6}aL~N*Lwkg)jkl;W6Jg^:VR7pyFT'P1P]Y?SCII.+XjF02ej&CjCs^y^WWe4ce/nF_L)Y)59%A-C-/+rD63[&!_(4T1+v%!St!!p_[Jnp{Y9g<'ihPrcI)Q*)+8K=/-A!a!30V(}rc@(,?wkt7cu*GQIlRE>y&3'@B!Y}9a6!-{0>IQ9EkC]5Q'{-oQdy5|&KMKw8Z:_fK?iR#fUH+ZHuG3U)6P6wUyND=L}1=67jEoQsH2I{B;]NJ27{I>B__L-mL1i|73^D!3^!3<,)Dq3$<hpc'9!*6g(x;<H[,8sJ0kzH~}^e/)^Vuh+iL2O94/xN^'MS;vg53n,O'k#!0XUN24n{hK070&.}OU<;'l,$h3vt7Bx2i730o3o_lrml+Zjn0D5ns0yXv40@tVSfu:[Z9OUz#:+)OEPQQ0%OP0e2%'c}x,:*#J=E4+5oj5&h_zwmv_o$5I}}m5iYBg&Xw*[E*yJyZ{:fUl41FR1#9{{p>3cxt8ii+r,6:I?inMMxQfHYQLwm@x_5R}ALGQ$?'3MR@kg_37uI(c[vA(l$A)L6[Yl#_*kwHeo8*sRvAe.z~k%Oi3)!/Cg}5$Cmwr54(X'wy__'PG|}_-'!#Q/1v]gk@'FY9v%:h[qbLQ=R'r^!{Y*@![PqryYo{H8HF4O'{-n$h3=)'T^pf%[]li~su*Pooz^jYFQ8YM6}r%RW1a_>|lvpv|=f#_}D-e:&u0*!;rng!DAVgK0Wj6T+)?s_C<OM8aCf9d^GFtF;)Sy@Fd.u03e|aYW8C&KE0NdJ^0$F]^-jvsx2-UB!C=q|mn7#TQ}j1'5VI9~|Z/P/G@@-PmI$$F]&TgVRE*RUD6lt5QN*j(R1a=;hq4Sji@+_wB>2K<{9M_%)^R.IbP?|b!u'#O$(Wu$PcB_Hepmm!y7::${_?-w{)L$M1pG5H/(2wS(C=|#8u2hrI7d%a#{d2,CQyj*<n(j(TKe}{bRmq@,KWk2u[3L0C+]r9dCdM'JE9'nYJs@#C[<GT_KO!kFa(811~fvk61{(mi#anUkh<E!XC}T=x]%)O)Y-P}>?g}=N&[L>SIn?S1}PjC=i{CD.UwO';6t&B!#g[%cG!0r8${nU&+vi-J}GZIe&3!~@=fmf(!l4.qv{X:~.]5FF5I[,hS;zsbNNUVs>QjwS|X}}=9K7z]>G<pIRp!,[&>~gvzGXv;qvuZWo(G&f&Z7OFxK>>!<h5tI[fg~#t6Hu{x?gmM&mJRYGcrQ-U%a:=s*^iOJ!00M!z@px2K5kW&>/X)9pTRS(r1n[)|JDDOt2KEqY:QJnR%@b(E:x/KkW|Dwc9:['(JQwG-&qwP$yTa)[xMPQ#hRs>E{3Bdssi0x:LFF-tynKRy>.[Mh&-5z1?=o12p+C2r7c=&aV7Pq0),Q1g|F:9}+Qwc/hIg-3*Z#t0sW8[&4&n:}'<2!!D>IA!424]Ub^JBrBW%SgRR3t!)GH)aC!M;2_(VdQlu*:Zx^VZ:',Vr!:['aioKQjLM4'Jg*TS51L65nw[zW2_^;O,5i})Y{^b,(zcK*Plscr9^b,D$vFt6SE=iB;w<3LW^JB*$IV-'1+2)bAbi7tgtus~A9ikl|:1'[:i7uP{{W0;.q8Z4]@WMU/N{[d=%N_H-MQgE<Ky%}&?%X.yMAp-DH''(G#pcM>//!m/X1Ijh<O06Ya-_jQCx-HnUi1y})Ly]J%<.1dc))m=hoz}AR5Uecg72biSSfv}{:w+'Y:R/E$_8C9[2;iC2~qr|Yv,(F_{sK[N.Sme<Pyc!CC{;*S0.a+3U)!D>qaE4|rQO]c}F14;0<>y!SShqHgl<P9&!)LTFSW6phNHl/j5.pLX)1$;8%3j-c8BB%FLr=1TviRZpT0j{:GL*JWu!tGyW1)^sGmM,X[}#EI7NS:;G<i$Y*msaV;iX$U>-HP{{W0U-oNy=m<=hva;4yhZO*P#@D}.&5(pH[Q/mSlx($^Y|+4VSy&w}1.n$}5c=*[ee]5ANt+^2>!+rWaFyz_@#c)lk;tB:QCPC]J,?=4hrSqsE@:y&R#'^q3/3_s[vh%9-G9v<K}?d?OKITXMhoTi}mx.ti24cG][Zj';<=3!d]D*/SIbASLNul86&;m;f0i7C1OB)'7$%qm!,iGsRSp*I-Z6]Y>W'X-g)^N_YTnMN-KYzm+hCSaF[RVaIG}a'hlhn%V;M(%eCLiSSb21{O/_'sWml:!C/+w<5t|RuVpR5[r$!ZZ8$jrA:OY$}..q}CaBlb<b4a}um7q>YnnQH}{J<?:5cRI6Z*!E't2%=~FKwVr6OKt6@50Tkg#<8lD:)7}|Y.PMBpsDk!PrBCI)ZRegqjz5C77#Obq%<y=~6h{ZE2zKGCk?3^H'fj&L8/d*md.zNpI$JE,!vaMpV}EW!&h<=J^n&1{xc<!T>H44U!jIhk&hz$%<vknux=?V[Dk6kO8xlqk~Y$?)#!73Td?8I('8-|O_i5azxV}nVQQ{6N%0nzt0*rMn).wF!z*9l'qcVUg)Vbm+2w5f0D1^v}OPfzteE/YqY*:s2s8(-$S]{kI'qG0W[TVn:-S8I1pAo72LQ&U{b[',Po(hwXD1,jgjEVkSO~SQgTRLo+3Sklu%^?Cfxp_cSokzb,p2w[Kn6wBjzf6Gg{iL1=1toiR[5W:Fd(5?ng)e$oz;wC6#~]m{*B#b(Y,A9[hS=g8#V:Gp#0NJSj>'[JW|tv9'D^u+8t}sT+BVFa]]$95T<@sShpBc!Kg[H:)p}QO:1O$$6$!M*S##]remt5l]AOMChvaZbXa~xIJ+m(f0.CIl]y6tZk_1p!!T>g-J$>*4(5kqVW'{xz}4>.!iPma[IoEL.PeEbrr4)!!_c2!?[*3vmcr}}}b844HP9]7bs,H~kH<!y*x2s4bE-G*l:~4'h,=V|k&w=#!37$O.)-R:W7&||-{D).a)}:F*F[K&M.wKrxN0y2y=XEe_}aVkIYi,[6.dV|rYRr+wpMMK0#QyflwGyAF%#i*?393>+HppO/Fs{b{{@k_,_tc:d+Ks?H[L)5xS:a}2!n$9]!!;rS!uaZM^i8?B|0>RFZE9M547N^9(Hqw|,&{Hz%orFKA@b{(W8Z+'m(Vh#3!kkEI{xL7Cp3#Hx*67S~nC|WB?|zavd*r~8mLcNP/a5Xmz?T>1)>;VhEI6iU:v=4u.b!4f{/zV5n<?SMVP2b,~Q>iDRZRw)?Ma$jf8q4/U}AXkpYP{{Z7j,{om721R$azOc~S##Q2(YtayPrA&{+Xogl8J*pxv(9'4#X5gA..n$U.G['+%M=3Uze!'UxS7l-Qa5Y!I2R+.m_@*/ZbKkk4[1l7WXkhFscIZfi-bX1utaT<$Cb{DYKN+Tpo0<X[C6FZ)EQj$OOgu)R?k(p*9{^&{@%+-_+K'U3G$>g_uxP8w1&!Q-=3qpS/0U',(|:yPzZzzwWEo18Y=bduL?p]jLsqv?4k|xF9aH^8x-w9/mD$'SZJ2(X8d^9|RBPKSVfgnUHi{zFJs*Ysz|96Z'QG0$J/rFsc.qgL~?C!ngPyPlx_v3F?cJN9/NH>J9hC@!/]lxc?czaY0j>sn:S'L$bM3Q:6P5d.zN=L!h[TGg)!?!Sj/k4@STy,Cv(cR+?CpF{#Tng}QZ-C1*,7{0}do>8a{)c?7R##pi{%P8#%Z|Mw;D^Kj!FIWLA4ZW*=;Tzs>w9_$'UEF)1@KOjZwc*Ua;'JummauA0@$T7l0#pyTaX?Lmz2c|]0,&Q7VUylxGUYI5WCSAg83RgCf!M1{fmOa-6C*w=HlfJ>M|>F/h+{8o03kS$u5LE&oUL3!bJgqU^fVeV$FILOGMHmvBX#OQ%!Se!!+eQgu$M9wo0<=3T/zPJJAbre,ukl>8YRhU^l|4sj{Cv>Z!:Ik%QXs^<p9nMtAo:?dp%f%DbQ}UFLHfyx9}AzGW5#zUc[4OXnf!VFBlNWcbyn7yA#7@)GNYJ!G#DIS,)_5$:ZFwH5@X629lvMn?[5GDNRoq(gHr+9n_&!)=*!6$d5&=ZsMG6Ud;Q]vC#wOh.EUt,j@=2pikqOjj>!XkIG|E3_@Oc5&l*vx!8o)!vvd&@fsH(|l*QIR0*0wGyF;]4$X-Fq'7m8'[JWDB+tv^kR[je_J/E:BdI_|?~%jrfdP_Go$jpvYHmKv6$Q&igGs;~&n{,AP{l8ON;;H$^+nY#j@FIA=w],xQxb!!u;Q8R-6Ft;Yj7|yW*A#Vcdnj3t7GgG<i'EdDc'L$C7=}6Htb6'+Ori#F,_tnEVbU&kllLH1gJ{v4=_Xk9:UF@;_-P}u0ujOlUz!,gGC:;'1GJq?$Qg|LMQXYIbwUmv-Om_^AxdDDKA[!,Q[7q2F-'O!!/G#OKMzNY{6{;<7zw(h|GJF7cN4{F.F+d)]DDMeUkOrm5_hX-Xs6meDCBf_<|.1/p+!WUl1zPx%4wB5&sUff84u33fRll@xO$br)kuC]rlK4%Zy*Izjy04<%'ST,(PdXIRM$EI(SFo,$Hy~*?J1LP]>x.|Ucu(9#EHX@7tfGF_(UW2b8'l>AFl-Q40!!x1Fx-h@6OaYfaw)a;3-+wKh&]EAIR4IP0Jfmt3x:#L#qI>x?6vh}pEHpUf1uKDCd{{Urg)3>?S#n8oyXri$2v;$4|wI;u}SU},GrMHTS@6_p|NJJ#3>s!!1O8U}t%b!X?+g)aGsN|hfr32.i[/o)_1xdP!Hl,!p>,!I1CTkoMS39f<?zXNqWj/xF]tsd/He%!E-LE[prZ{HzHiSsG5A-v,*SX(~mVIq4wv'Xaf[j6z)3W{e3r>Og=1XW=PI)!!_c-!Rt(9OLP'JIm3faN:;'%jR}g*QgLxEFXrvNJtntdJn{ok0PwwE$FPum]c&h:)#OJ.uau^V|)DVLw|e1e%t!pU!SzkGHSJ0>2<oHUXtiaC^N_#w&yPijnyDJ]L{(a}DrmhituxV{^MVg:n8;]H,>T.tmKeb8|[+%w$:@RO#$>iusYI(pCSb&:a%,nk:!=9~|ZqQ.a$T!P87Dhr*!::X@3vQ3N9!gtF1?zb^)Lj.1TaM_&!=A*!Rpt6]$sxO{idU1p0fcopOp8i6u&%>iK+3O~s:GH$}IHq4y$W(kCt5L1.#O]kxEyta=F_:6M:;4U1Eo11J3uC;2(^ZAhEuj%j'E=V,64qxI+p@:N%u*bDpIPLI)eZo?{'%ppG%2vN89~|,Y?xVWCnk9(06L?ew|,k&OvoOy|D<i~taVH:NKN%AW2'4YFU)Mu)f|y!/m($,$*HH}gR@p>I|PYlOF=$i/EkA8@#FI*SQ!/EjN2,einre}StYtV?9cN8DI'm>nF(@CjHmV_q9XA[hg;t*y2H>kMgE6u)UZ_{EmR]PIdIF7PRRazyF1aXKPS={H8!n$I,!!?ZW}S6(Oi!5VcHR%Lq>6KW5QF%}>;075z)3jdp7MpgVDXW*7m7s$P83%M1QIm!<BGN2x)h/F]?H#-I{V<uRdi9d!saKFS'QY}_4C1LOqVxkxd<NVkG|PD{LA1eJK]h;P_]x}XJ_Mn%{AB?4Ox[y{%4!>pSZYu(jW-V<'PJway05Nt}L@g!G;u}/c)!b^$X-=Zy>;Z(t}9a$!kEe>{MPVr[xN*37[XD'))|D3?3b62F/|[cM1-Cs#'u&!T>:p155[%Fx@$P-O&V*'UC9/y@a&pWbq!~D{%<PdD^ymEQ,Z&7crM;[8e+uG8[wD!PFwko<sTSt6JV*o8W}lt&sbg,Gn[T_h<>*u{BBSo32!3RgCl4;,xE^^!!><sN(7^;d4$LX$-9=4HT30tNTK<^1hDS8*4(lRR#}>MB3?X;#!EcQgVR|k2GCyu{B!bU@Uq*[';i7jbw94/xY8{HL8XKvPq(RQ5b7{D+O{qb14a82O!u1uJW?@ZS2PoB#|4;lh{Mt}aS$?dgdqw7YP{{6eQucfo?!!8B=ufkO^L#WU~ptJW{Wp$wUKleuB;dU^bTta9pq*o&UoDvZ+4D@zJ2f@#Lyq(mbPuOCfZ%$!DL!!!7O=${{&CW$PMO&V#bDKM,=,_8@e~N'wnRTRA0riirCTFthbR;lFZq.TsZRNzB/pv3-}zJIJe@cE*;yKC&sNNmL|DK[GB(NgAkHgF=z(V$.&dFv^_)R4:(Z0ddH&@&6-30,Nzfmd<]k_/R{+3inDX[sr,kN+t_!(Tnx?{$8)u(sBt$?e'G_+>gmOi1s&A=QaI{B!u9D{BBTKljn}Fnw@:|IunUmgmq3Df*0'#fa/|XNU~mieDq5uG(-6~o$DqWeWbN9vN+H@UnG;u}Q[rL^4d%ddDD3Ap1Mu{#w5pZ*@;]Q7F?u-]m<pC|[x|DD*N$44gn65_sd@E%/,Pw.uZnqP2+AQn(Q8adxD93>my&qrVy[L)h|?_'@zI8KKeM)9YMd}Hu,4^)DTwSY|h9++'0TyV{rC5<@eqG=@K*WyZxw[ng<QmogB<C2Ye}=jNIlTwrEcEGD9~|+,wVKs'NOg=C(ycL+WD>]XQo3L:ljEJ.?aGZ$D9Gp!%)CB1RId4NN{n,~EXg8*1!=':ZHuHe<76{]B!5cQ6]e!kQxa[{;<J%D,s;}0P{M>@ZA}9{E}uh3tNoT8E{!!n4^*Qg$T}.RZ{]G9Shy&*u*{FPp}fpI'%)Lcgqg*e4SL~_8NJ;u}Q[)!k26{Nzg}/bMj]U.)}XaX['FxtmBlpH;i#/$!br)#:ZSLWbZC+*EQ$!DL!!vgu[3q[E}{8s44T!g#@,kGlwve1AaIO@B(t&c?|{la##j)@rptIIKgAq/XtxK#Fxh1=j,4)egSC[X($Pz<uTmrFbv*i:Rv.,eeh;b)uiF<jPJrhS)n4:h0SmfkS!YMj?#!XXhC55bG5$:LNb,S%ik]QJ#Oz-aAmj3?Hnz5)9Q?O#0zvM7frn+aG=~/sURYiAM)Yg'sZx<<T#7<E7<.YRsa'{-Qb=.7)C*;GwaGxip=4s?VT>z$~UQhpC^W'YZ/#X,[M9QOoW(_0Ii{?7$T2_UX;l@?V0Sk^MTpI=q1*%6%vyIJtr7$#0N-|cz}=p{yxEI(K8TK/UQ#3{_Fx.%!7#aaG;5&px_iAqm&aOMQd-%O@H->Bh3[h5j|4kwDA1Ak6e^Hz57Tuj!u_yZ{[q''WXzI>^rNviABCgB%2kbrjUC)2H+/2pvMgA3JWkuvRdArL[9!D>r]^MUi.)t!9-^=e$a}_R8!Q}82,qK}h?0_ub%N23-!JU%!2I8WS#>:)0'MEOp|,h5)D!fT1!9h[HRH.tCP|lb0M+q@kn9N*<C]EjRzdxj%|x^./Vl}<hqXmVnO;P&M+B]E7@h},u8znY&?}v?N>de!Z&#OwrW%#O)MN!lJQ^{V?C|c6u0gIz{RvW+&b,>a_c:KTzG0IaT$}/]8umbF<iu,=!22+A1h!0D!%A056SkqGNk7LW>2S+k?=N7];I^E.uFyO9V}pKhy;GU?$4g}7#fgfrTR@q!Ngu%UaM+go('O!!_F7-#O*)741fG1fdTHl{6e9!a/5Q1L?S9wfIpB25dLO3r>OCV@zf!q'C'p2_Q#,D/O_g,I%Y%0JGGCP0;N*<|w6ePCUlefPKA'.u[Hk'8nT'egfrRRRE]Z2ifr)R~>B+@T&8'O&C!!Xnv%]T}1Tn03zo{e{T}'!fG&cmTR!)1x$5.N)#ZD@3R3fCi&:ptB/.n$LQfS$HLY0P7S78qoXO|YeC:U]*?N?}$=i|Cd5]Rj/iVR<C_sQzlTvC1d~F+&e/0q^Mj1e5NUT81zt!a[~%>pz'sN.E.$M'ke*sPX_bEM^u*Ck.'Owrfm'(kDd(mVJJB[M:ApIID!F.hwJDIJr{++G#4Hl|QLt|8HZ:Qv9dU{u{RW!_ib;!fFciTsK/z*%=1A'zf>voLjT>m;317VeBYQxEI!['*j%!M9*-2sz}YOpq(34{h#uLW7r+dx=P<FQ!A#HQhHLIWZMd?&g0}@2h=k$OwrNPsRD!wszWTR}h}t)Fg'#O[t@J@6!YO=Id}*6{4XUd'xvU_x>$BF)7#OmrRmOHf'vLR>([j!wGuRd=!!XnM$t2%9*yF(#!D$w3@q,G.IM*V*[4!8VF{vX)*;(AoIm+lR9gA,4A?}:jeMd*2!QOy*{GQ#hxK%gh$y!Vp!lr4.3vhE,e4iy}rI7pH&/kig/x'!vv1XT_'%iC&MY]Kq!!tbh8sTi}RQjYFKVLpt+WED1n9X*?30C9hOM{U__U{wg>30;c#gRCrgn;wN46Bb:'+[CyC#;i{abb,7u:!73!gwjn@3tXOSd!nX5*Rw}N3F>_X+hC0n[?><sD<Y%!ef26(0Dd(G[mZrj}^W'(&%dVxHz&e.zN/hay5/T$Wu4!?8WA[@5#9&g(Os&O-Nu@zHVEF-}1Yz&IriiNTeo_2i6o5/Fl=Z?$+1@D*)h!::5O7Sj]LT~*X8q->[ka<]US2aP43{>k_i4z?)vaG'9o2qbDuC>Djf^Idlz2a_Io'B69~|~ke8V}^n5zQOtmz34{vC0-0+8J|s3L/h[CF<3=mu1d^@M'Qe.8_NU+oP)dT>IElyc9-UQ#;AO$N1%O0Dkv^E70uf*#lr5R4&vV1|>4*yUb^sxZ=F[fWnwr=n65tfj(&5|b+^~>POCVkYv:#!>>V'iC<i^Szi2ndqAHGvu(!?748s.Nel)m.W>su*2_DIE-!S^j?ESV_,*4xwc%,w6Cqjdj_+CK8{X_yi^/D!x>>B_w23#Ys:YHi8%k</B*wMJL^3x@Iyx6.f6^MIdHY]T6M2'XCV!qv=tCR#'UnGp/R8cdH%,cP48oO5~#yUTvNwN9B(Ng''EItQm,IncaJ?L}c<x=>YDz.bhXfT#_W9V@@BYVp,pu,cE68fOXRu]b([Dzh!}yctMlrwrSK@J#)Yl}@u8Fysx3YNaxA11[?f/]mDuH<]a9&)Ab!(G8K@e^KQ=__iVE2<6;(^?{rV&SXqsel0Sm|Gspb@w|7b&bJgX^(WCCO%8k?y6{5p+=N{^6%9xWuC_k/>T9t,8kK31f;2uRdAv=&!pwpM^{oL~1s$5IeCvzjh6pnHeC)q.STgPs^!d2S|jf4bP2lW/&}*!?t}4k-t(y6{K)d!1Rsh;Z?,KyybsNQVch%_J#gyv@@L$-2^*:s2MJ,Lm!t}cpB5s2El39H4=:uLp+G,#f9IgnNSpDW;4IY]G}-ZQgL1+Dn.joB+LYv=[zi|TQch'1;t#u*deDAbEpe1{{~7lEF-=RVSng']e0C!)sZ0t6NPB]huv)38_N^ovUIX]S[U4'_WE3x({R'j;347P=dG#7?Z6gb%vyx3qw5-CS&fJF,zT)4,(c.WGiwGw.cE~$XbF1|'PBFA'l@-nfr}'y'b><F:)6HY?k>lZQ8HSkQELNe4]T*oyF/U8xYEutIM,/+5x0,!HPe=!!^(~:l}KFu|M&{Dlhu;su9G:t2a4!(,agCtkyaJn$5IfrL}:o;ayz%pTno_vtgtR/')q0-r<HYo<:SvZfH6$Nl)Xdk}JG)xI9~|~ki%oIH.5!oYSyFC>/%OMwck9ujE_<z7b15qNHL8MBulIg^*T?JLP1;iM<v$O+}<oD}^@4B)CKu!>>[$#Og<OgO#:ZL}sdt|-!vLd#Rt~&<.1{p80Xx/>Nu%{RxSXq+HeCf']CzgKX5[pYpg&(90n$KNR}ERpDs@XW^,h{WjXMxU3?OUo)<F.Gq!UgYR>j/?)?,wvN1&GxxiH>}u]sPI;ieC6!XnC!z@mk4#!!]y=.Exc$)^]8nD)Xr#lrP{O2T..7:iIg7It]5[{_tX!%ylkwFk>P?s^>['4!gk10#OQ/EttNm|ro%!C+nrK3[&<m71Sm{h{6/F@eNNr?*!;0d$ncg/HWHQfE+$U3cZac@WS>['seg!cD$X?>!!ng)(sNm|N}!!f4Ygaxd!1{Z8NM'B.mZ<pYkfz:![m@$d#12ywyRQ=*]q(0x<^ovBF>%WDl0)HP{{g&FdHg}MiA5hd>~=fm/yv{4!FVB!iTbU:?+P0|igmh(yUG)uzvSHcL[$NO)ZxSAl+3hMZ,18^Gl?oL{090n$xUu}hZ3'N1lCdgnbMM6_S.rN3!C[3%!,7X1hb$y;;IK?^5AYuMkyi@MrHeW;ci+X~Am:h|V%59H7M8M*7'eq.=:Y]AdW:oILq/s}3Z!!s4*BN_GoU+/}4GJ>G%[X+hu%Ou=-vnXWB[hq,8k#Y-#!&hMIev:fkX5=wf(:N8.+:Z:..Ql#P-Hjv?B31Q>[9-0TV}VO.$]YMh}3s<fU.&A)}9K}0yQ!)^~jZ]hK.oJc>?&|I<6!XnEZVu^_q:cmB&Q>X#&kRj+$P8GE.)HP1Sv}Y+J]rD%.I*!!ZUS>['uM~|E.@u[=0:r2!!5/*[9-Sm%V&Ucd1E^?HPd.^-2%+!HPd.^-2%H;!!d.^-2%H;l!9-^-2%H;=9$!Y-2%H;=9B(!!2%H;=9B(u=b;s8UE0(Ognja1IXcdX,n$H;=9B(uMH(!!2%H;=9B(!!2%H;=9B(4!n$H;=9B(pT!!G;=9B(pTW#P8=9B(pTXP&!594#qF;/^-2%b7><faeV%8b-#!sMix[^v0v^E)n38B1}sTXPO96]2VhD<@bAkWDml3l8gl&v/4{{yWt[r'+EL&|>8@T}fhe*L6mGL0jP4lY2T#1sfkb_{ctVZV2fbN,pboFSA[OCop#hpLcvq&chY>*n5(NtOZ=h]rtPV{8b?A3HK=e}hUT4Q7mGT*A2J<W%R8!!H<GE~3t}8iqDoWI/x]dlPmU3^D7JWL(=8?RM0,!0T]I$@&5gplt;;+VS;j~R?U_b&!Lf@9|YIr>o!;BgL':=0n$bF+<E&!XbH<o3i{z-fmE6D!'wT>w=oe$ZPYtNIft2sjSy*_EeYl&H7ft2A#_#:Z.u[}qEHIBL-@k#5pui5PRQD!Z!m.2(!!ZUBA4i|N,yHOM76-~5PzgSRT.)zQQ!e+]Ys?ZOP9LWn3t3_sL!JuiJV07{P_x)g!9w1z/h|X:/psbJi|v}O<]y;qrW@qjz|&0;SI9Ho3<hN&$!=A5/w*[qpx09AfPcg<?.9Kdf*)8%P,[sZer+&1,1,[lR''D_rvQ#8:0OaAL7##o*TB:K_@(+y3&!K7riGPRoFJ6@W_t/@li^QjIQ~Dy%#Onjb_v_7]~,(*uIys*/4P)+_rOqdPNA|&;]$Z}PbNB,uOMBA/EZ0yQ8b5!Trk44_-xc@F*v/OOBHnN0qq>Xa;*em.tW=>.s~L)SyftDH;>H'!XbH<o3Y^9AB]jUZG'ZlA)!yeysLO8Zh@<SK&mu3rH-;iCDpc&!g)AS,*8xs=#N92C[#Uxa{qllMkhlula+aR>s-F&<]y[H:HO+s-oDq$#Onjb_.!ua^{H!!!9=R(iCWWdg1x3b*B!!t!X_5ruPlaZAINWgt,teJ-F6O><_-3;YUed}(k}tiL3%s*M$wi@'l<B.!!5/eb^O!!iT_mX!KW@bu{CC9+N?O6pU)hroY-BdH3K0_*j:VO-TbD#kX}ViPsIYvW)'BRK;8P['!!ZUBA$!@X1lntnoO2}(*5+GyW4]-f94b5:U++8R[tjIW*l{u'w{m}8uKMO5Cl!6'3DS8!n$#Onj-q#!TP$!qu*!J*$DI{Pfvt^Nmgz=S7bHA&'=xXu@gXb<!h!^2!9[$a;BWe@fl6#O3*!!#!^1>klA!FJ!!dg)ShVdZ8JMp$EI=>~rP?-37p(!@jrcm2;i|^*}Xuy&UgB,)An%iC=iQ$[w6UyJu8f0oCJDf!14'|!WK#*!G#P8GE4;yNIHrbuuCY#dwrlaZ5QW>+_h,>&s(NR<8e[|eeCJ-Kw_jD;D;i0agZ;Mrhdd|gpCd7o}E&a(|?Hwou&Em_s@6,ErWN>e>wQ!['!!ZUq|4V+@b>!qmKf{q^y*7usUUv}+#jsC=bAL/Kdv}cj,#qVVk%}+#jnto#5MzN6qypHO6Ej''#l)X80+8cD#YMr)f'T8gJ,xn_To(RMlzM'!@H~N:<@8*!G#P8GE4;iN@3,HBaz,cieZZ<5Hc+U7JI:Nb>O'aVt6@%FdJbQn'wn34{D#9UwLNG,+p#I{kf*0tp&O'>!!*<IPzjGFJW!A8kY%#O!!pV^E-3S)>O1x&Ew$7GeV&9s|-6+plt/yH_Mgi7a%kVJwS1w5uZ-VIzk=AemHL<@}}ON!p,1!:DDCGuQ!&VL}oRwW]!9'^(#OR&]T|(aV[o%z:Qkc.uGPnL-KL,ZyI(SN3K_Gl<(x^J<}h4Yg3ktVbAFzEMw0.>X+q;dF^H_p%!&&MC%!XX#~+2bY}R3aum,Og$QgC/>0|hBpi#0]K['vn@l%),r'ZyA/eb9ez}7sLu3[j/AD+(UkWx>Bu);!/3)/QA?{~X]z:M,-=#iz@|uG)6r-(#u<!$?;a0hwuE*!22C/Bkhy:7kleC!}r/#!#'!!G2wm9oP/DQ9kh6QO6&Eo.>S#6?sv(:+VS&7&kwuJM:LWpz[7Pk#'(-r*r7V$4;[cR'q0',wF;i$4bO%[1O7bol.}(#.7aFqg#g--:QZ)i=KG|fO*x-g}CfXa.v4:m%Vp$!Y5a5=<f@N(1Zvk,@+.[]B%S3x0cV{<:i^'MAw(>;8x^f&QV:-e#c|4PSa@khQ@Db3^yR@K53tviN7E}_{%8a{LYMA6CJzUJ-6h#!u}5oLO:vNhMzj#/M4nyWK!YM<i73NRs:L:$y|6Y=vJ%t8[=ELBmhQ6PkG'g{PUR}6M*wnvAvF5MPg!]TW!Z|QbYUwoV:X2KMrH[Y%VlW/:W@7ps66IriT}7{S{cLv<ES#x.u+J1AM7(!e7O]f%l)T+QH'>e7rLw#FWojdv>A0YMjikwAx)f|L,)%w4UgNH)mB0#Ofm3dH3^D?t/!b(k<@*~QEh(]2|]&8Ud/Haz;O?<./P-v-ILcz}T;Kyt/Y{A)#Ox(P823//z*-_2NSw%(icSjnea9sn5reNS$W)C(ct8F1JlL-@]wk=oW~^h|o+Z$~5=*(<K}W(Pgdze7O42Y1$!4+Q.)j1v>yoS)[wJ3+=P*tF1!6v!!Wp%!+0E+Ve)j9Yu}FLPTwA;p;>dXBqRRfrU-n&]UojEu{35RvY&!=A$!p607t|hkS^L1yiq{JVUHI7f6^VxSIhtD!cz5k|PqUYNr4.>3^$Ku%K}p:.B4,9J*ex@7K}h+he/Id=1fovFA4L-HGSY)<m,C(j[9?5C?|[T8!!jxw27[+[9dSI_DrS;Jt50er&s92fpWcg04!On_GXAFVIS{HRiOQOlE|%P8(!/my1To7$wU@-rACOBP?6aWv2VNu_)*-RW7|p!4XKbyuLZA(!d(TKjqJFY*j4F[rrSbz3=s|PQ+/P7nHFT!:G]]s?!!j&#OC5nh4!NvwAg];#.%S6t}BuoL<koP/1s}G!'OwrTm,3kP!!%UlrIul]|xZ73OR?R,k[6pRyOb)}VJ}3bn-FbiOMHvysY=&1Z/uE9?gBdM6'a^6yT!&Cjd!-1)##!L#swCW4$}Q!oQlt9!,1vpuZGJBjql]0UgRF!~w.k{irL*FaR%?3?78p2!i!H5Q9C!oQ1@RR7ljTLuq-0k!z{vmDq3AX)uh_LN]YfU(zpntZ0csWHudbn3&'j<xdzy'=uX$V=whj*3/[{*=pJ:)8KSLnO81=S.G#9--Wr%LW~]OUe8Rd*ovO?;mn>}|ycFoThZu'bB_R6,:|IBc-!!QHOgzW5TTA+'pr0EDX5[|PRXaQCP8$G0L5,^WX@b(X0'U3!G^)e{AS@?1ST>T0n6ScbwowMR:AZTE$VPn9Y#9-9!M1&u+!@(#Dm;K}lsPp%o17i:*+Cx0_~3Ly%17Fn%P8;+eH#FeQb0:.FFLEzZiZO3yM^%B,H6Nk1Bdl38?n%#M9:=-I23:!{sBNN3+(-E/bCy4TnXGpWb#m_@g@[&[[o{9!EXFv@)#O3#iC;irPX<X6b-+7.T$*8O3g)[f(E$&@>:~#xd;3-1>!X^DaG!oQ=b4|nXXZbPR#!Llu.!;0].N}qyh*=GbQ%r^-Q%@b0MZstaTb$BUm$=#?Pe3.O|^r|Ho6,o&1_tfbV(!S(k4EL.D1SIOFxJ4fU)#OMUUg/,ZmH5KL!nZ,P$DDWZF!9O0_8ej[Bv}o0]FXH[3{JXa>?cEO9pn<M!oQGhxSwYgY}xH0e5_06%=3_6,_PnM:}I'K0:&?4d^sZz[EQgj5Gsf'$eX|.?VJ?=gvFx$.qOLu{yBtDHbVqS7VIeUY?|QHRe0IvVsOsQ,!{-v+)_XStB+;[cte*=W[7$k]@}7-SO{D!!l$G]Q%7[%)vgl;HnFB~4x7$p8$KxH.b'YO#]X#&#['.7Pg'd69xjhNiaG0;R+H)qY>4naSLXL>e8ngh=r('P.!Ui~wbyQgKIuDd++[EQ,8!4ULE2:ivw|P!=rM2y;D~8S?$guzUKwh*!{-8M)OO(rx^{o6vMyf]g$l&.l!U=vfCx,L<mF_i!g_p5ir_F+fp;T&1rc7bi$!zP3gUPWctC3A[sQ81#z@@bWD.z~AnD=6t|!'UIz}VTYjgw@M+0QWop^WF6D7kD:(-Ijn~!4>l.sp6W%!XgXELDdIf(~Sv]*?ulLw%s7})^qkW:<xc$3x~X2JPGT3yokc}O*)#OvfF01?#HE]2joL!&;)}X=@vcUAb_LlzQ}$QOoh;F8c;#%CCx@%e1+$1$q%YOin>J0XR]gV[mUj0tvs$sItZx.3?Rq:I&iC&;6|1O[<F+*w'!}'}NkB!0SbbJGuHK@<mc8w%f7pp&f63TmjGt%y$.-NZiyb0pyfAnL*GeQf)Fy$..Xr5K|grF's8&CDn)n<|NDt}=&$u14$CO$.O,.gQ;V,rHvb,J7:T*RZa(9)P}1NAOQ*urk!['tooZ|>A5x&^Qu&9:L@{^{w5{Zu<A_}c&P,maJf$WN{l}1|<=>6mK@!!aM}l5eZz,A!ieRsE>JxP5}c&!}'/j@-bJw3x+c%lo2DY3{I#8kz%_/31z4g$i'l}&bUwXP(.1:M4.3hvrXI?L?6>|aN??@!62#OL+HgNiDAyNf+&I>Y3mD%W!+OW_0C_RNgmr2to}~%oI3?z,!'Lp93!L$!O;RQ=(QK+(l20[llix#a:DB80TE]?>=&Lebx=dKiG3DO0>jg+33=h!y[NU#g??z*@g<hIyQe|wfM#Od+PScuIjg?:-/!6&;mKf2Ai|O$tZ!1BV_vZhmU^!WM|WNm~=ghZ}MR=s@ej[d_*#AB?6!!:OUlC./[}XGqo5w3R)#Ourcx#eJ7I/BDu70!GfZ,;'OTX{?h2u,yDLg&#<Ngm$19@!+4j!bR1!;i,47Ra!(&'73A-zL&+4|W<_^}OW$Dyx^(_}C5d'$!Pjj$QRZ*;pT,B&JC30LN?!}GqKH]Ar2%.Mj&woM,X?@w_}%^uS9C&S/lEBm@yJk%lMendkriA@9#|>-M%B!!SU~)gwiZ'I~BoI^jecHI,fI'~dp46TR$kET*g#}R:1)#zw+S@gOGouvb4vu!EIBB'IWWa*J=00oYmr.bRf*mUITfqURx]{JpwyT%1$uq$7V{ccZwoD>>Wm'HWY#i#6+![i+G5f3Lf<ZhTJn+X;Ad{}IDXDMy|+wYNNAzF*#O4>KqW&ZvkDCzK00&(!((Si_1pXD&-Isy+s+WbST;GXm6R<B<ul<HG@9#CuLLG4t:t53nLx&;A<$!<${cvx/10_}s3vw@4w0A$DzEZh#sDJ7Og/3Qa8Y.hkdU1$.z0})Z|rx<e3f06Je=!!XgF1U<r4RzA-Mgmrp@O[B>*N!4AUW$Cf3QRvUBr<+O->K%<q%@QtW3v&h^J(#OREE?#!A9('Jmta8i[tz]d66wC+*!+0f.jO(cVk^Rm|r$P8U%Ho_&eG7L~Tpew+jr<j6Lwsuj^5d[),sR5Z!uWBeLA=Y+5ctNOW~#I{l+a{Vi!clR^Dk%P8$wn@sk?y[!'EqdC$ASLCg($5jgv_[@Qh9EJz%if}p!u_t&:Zabn]x!h:qb~,!4A!V!7S-%:Zc>49g1_5;m*)34+y3WED{Ll$iN0Nsm)C1OJQ}M~jMz[Lp!7=q,M=%_#ky,AHDL!!xTm=f/L7%_)!+'3sO5<}.2uC{Ls3a!jre;0!P&#OW2wZ6kq{BTuG'M#OJRBo82G8WHx<_*d,5t^/qx*eg@3XDIttqZ)!}IZwONp'#O:L/r*iKf&w6!#O-m5Q:s!!c6Pl)}?36|:_!!X_m@M/X_H&'DV:X@jn&bO6Zj]yp2fdd4]wv2@r14#d-f@XGE#QBoxCe:/P|^PFYD>Z0{2cAc|008D8_)]q:tE-@!M12pW8CRB!}%:Z;8a$$CVKnq,UH<AB0'K5?!}G(4DSW11-#!0P-eMn&Eze&Ebr$R6[b$n$u{$I(i52khljr7VFt}A:t,8E5pfXUPlPnfp)]DyxMDF!YQLe)U$!<$]wl7tDS'%!OC]NH!ua[|EOC!e#w?+!yK-ly9]%.>Ke@a&GXBRRd;tvM:Xgcx~:%_^YYb'!(XfmA%g#|ocw7lifL>sn7A^!i=_%D_<QNH@a##4Y3>%>M3~1b!myEul@'K'g]{Y&iC<i%>ha7R~+8:i|yQ(!Zt-%jzUAR5%($!W#[69Bxk}Vb5@5lP+<-!08!~*j&BXMh&IQ4b~m98L?Y){T0*x.lLJw^>*100JLH4k]yfu%fAR2!!SZ0sz&Fxw3#!Y=*oP_cmCRLedj6maQ-*JK}l5!r8g}X[)L$#ZWGl,Fmbw^zpTp#!1{SpZQ%!!x!!M1beqv?4yE%y&>/O.H%@Iz}v$;!!kAp!VFj-u9-KXbl'9!i#I{YfYMi1:xFaX}U%:Z2LnaS:-vkT!!qyI]7f3Oizi_UTu:e$/&-,QgTR()x62BD%?JVkoE'-6&C3+7mAA$!oP31ovPCq-dz,u5O!b<N$m@!!l8{rT5(n]Ep[q&&!KO2OTe;XRfb4o2b^PHBd^#auM&AgANxkH,]&aLca/w?i58!!ng~ARyg&DzljiEU_+;!8P=v%7?a8e^!!cn@HpLzQ@5dounLtkt,yrL5f+Cx,bZ)!R7GL]T>!FxMf&y=t#J16W1L&_!uM/!Hr5,L)QZwt)-6]XH/|xG1y<4@0V]%!SO-$$LO)PgEB8RCh(_nq^yK'i#xd;er{8MIq)t}D4c;AY_BoNr=|3qAu2;dlhCsI:(e!['<2JQ^45'@V/aW6#Y.)9dAGyIl+dH9f.nlycD91[QC]=FlqLt>f+1u}1q#!!Hsa;TR4vUyNMN1h>nSDY4DC6xE$n$~2iI6vJV+4Cj~/LzSv.!c5Jl.#AF[.?$]]!!XDGF:Kp]wr~ZV:[tB$lrQ5FhO6!!30BL/d8'F_nx9aRPjp*OEX;|RgTRzW<vYp/*-s;qQ(0YGLMN#!auj|H%u!5Bnld,3jS3m<>uWg[:_E.-4q~]-5m@ycyi9{a<W'^52Fec)e{WpH2WB8UkfyJ{{Y0*C?Si5oBt<uU49-<1!!3#7jmjbU1ZUXI&uZng~bjX_2-{C#q+0ikT)c7Y9D=iPxPh>Y,!{M9Bv?~s4_g7g!]T$!0zz}.Syfw%dUX:XCi%mg32rU4&:k8+!!R{M_t}9l13KOjZYw=P]{_3S@3:etIE6Tw$KHU&M=5&0hhUruvv!:#!00'z0%x!)&O/:OjisCQbIAe1hiQscLMAW1hiE,z}1$'OJTM,^UBzRJc{lnu4j4.x$s0^Sy5,Xeg[&ALcDK!!1O%D=$9'%M8WoM}@L5[*+w7M!!jg|<W.G&g&!HwIF%vc$%iCzI$xr:vJ:S!!)9}}65]f'C{G$3D!b!)si3/n!!Cy]!ych}P5+m]n_]y4@#ZB@JDp(v#c}}AMB'!<W9n&Tr^),&P8B:KdLZW_Uk1c%#v{wIz^DIMR/(TOkKs@K[rpx@Bqlm=!3eKV9kHudoe1W!AzfGjQuo5$SA7y[b)!+'_D#$3{by%UnQjo72!+D-Tf;!PXa09:b7Wu+!z@*=.x-!LDD}:WYl-yDh~Pg/cl*O9BgzMjV,+7!12i4#hC$'wWoIv^I'i!?0Z#/>RR-:YlS[G$XJL8%$9-r44LO!&497*?$^ic+R=K0}aI*&Uz_hhb@8~0P?%n6K<ip-}?7g!@G*}|1rAX#nza0q&!V&aJE9|vsS27t15I?2Qwp?vg*!G#iCA/#OZ%s{OY!OJ<P]U{jrTs115!Wu=e7KuP[ej@Y[*?eSt'YZe!P;l@!ryK|+}N96Tk9nT2}N$!>>!!;082*lxs7{AS^8Jpzm=XfZy]+l5NK*_^fek<}Icw82<gb&@[#Vf=Gx5HTc'!_p{RIMYF=iUyEq/eK)W.85=@?F+!AU8}gh(sharX/%!!jYCnF(d'B!n$7et,d5!O91XDhZ'mBuTgwZF#Jy',QgTR_?u$x]:Kl@$CEK~v]/D#BRGk8IK7xt9|z}F/L?-!59!J(1ieZ$$fh2#FY/[g1g3^xDdg,a<%4=1A_45+Rbq2<!>W2Aa4;.DnG$!!WJFPS-KF4>T09Gc.Y30k,C:*1b!!fH!Z3NwpE,,1#OC@xroT$!e?!!N0=-!~wB=@UO.Q}l|b8!Z%iC*P;hg_MqDz;n?u;ZG+j-yM~L[2#:;'@lP}P^lt{/Zu3!HP!!/q2!YMW#[_3bE|vPx]Q#KAnKS/W1NXs8+&yGU;'lA&:<7J(akBjxu)YK!!m68-|kOTUX$2Cbc7E.1$|4u-xh[BU%P8XaB:V3F&+#R-=S<m@H}ns0mrcD83@rVMl*!|v8C!'!~Tr}vEy#zs|bhg~!C#i5$<h;#!hZnL=PTL5K<a(N@!GW8ml(#o)dGjfr32A>lHM#9-B#ddsE4/5:*!>]IMf&g!7;:>Wl[mfOLa%!I5yfxzv!{+3O2!=3xD6YS!%kM}t'W]|n[XLIMy.,P8g=XY!!j8uRTg5tjy^fGRa_3;m]4OqEzKYT9j#Cf&4^c@tEA/#OHebhAyl}=_/UX&hS1!YO3(hVd3#O#7irwh9l#oSgGxku/kXWi^RCLIu7+X2.*5oa$!l:!!A64<(dYt/8[t&OOUV@>iw+g/O3]LId[a39*-y2,O.e|zfB0O},p.I=?.P9!!jW0t,zWr5d^a39D?.G1#'!hx#!FZNhTb[W-Lb!eOr2aX-rIkF6|'QgTRYZ/wWX$+15zc^sw_asC2Gl[^qLvj!!hZSi,7irrrd}|ng$]f7k)!IfUrkpqp(^@^*_dNi%P8k5Pgyg$#MQ/Fe@GdxSVGH]eDu{;nR'G8>v=2zkUa<nOX@b5{],{c.?>9ls7IG+@!6Ns!@BU?Wg|EcA*!O+&>vdCFKwgjCy~3V*d!['9!Gea@Z4fJv@QbLRpnXK97EI:KXov#KF/12s$!@X!~hy^0SYbYIZfa7&NPnA},>N^6jB4!KW$DyxIvM}j=2%ig]v$_[J:x-F='[F2!S66u[T}7H}I)#OAEu{VQ~zxU#Lx*3AaEvA8[-pG7P;4<XgiDY>5vCL)]A_)N+5p!Sb)I.Q44taPwo7uDs3!!,Qw13K)/xBNNw*@N-!Ms$!M9P[zmQ7EF#!8L_KfXO)|t^!Tnh}9|=N7+]@Oz~#gQsv*OF!ua^s;o&=b5b@,^To~)L$oxTi>]!YGQpoDF|{]QC,]=?%P8V!%)EBBizAzOliUteI>eNq4a._6mOiRRJk;tnsXJ{dVSWPL^T}HqYKS+uUy}c3so6I=+pi$1?hFx-edqc,v,ZO{u9[rS>G^Wh<$@^Pn:xktRfash_!P@C!t2V$ua(v0!Qgpa'NvyXTP*iCHv!<?fUS_!rjpG15*xb#uaVk*S1Tz'#O0p{M'4iBC=Aqz-o[kgU9mrTg,'9^X,#Om4Bdr*z7k&e@5o]qeM{&{WiVA9S.30ZDvkz}Phq9E29T$!b8HOzC9+)%j,^IOA/K(&;0X*Q2(t_&(^5MG|E*:58D3Q=D{bQLpYRX[jWfrrNS0WnX)!uyaO[YBx4k?y8w#!bn7_HWhkoiVa>I9OXeQ_^5(z}^hLTOh)KC,u=[%RVv(|SO$:K/'&:ZG6N0i&t6?!x&q;)A1p.m.#ua]DK$x|>}ws!wQb*^Vgu?g4s7#O*)g_dLPWJQ-zf(hwrB;$DxFcAngObu'6hC]A}v'a>P!!IIO8p<UPKZ$wJ@b^da9v8k?5fL#No;JGD?{}]!bBChX*M})xnsQsn2M7lWcr%!BIfS5K~N)0Nb-Fjwx!BBN+zXYonhy2DS}?c43^O]7kM?xmJ[NV$kQ<ye<ypa@x:O?NEQXRm!/mC]nXU5#!ltRm&#['9!C/Kx_vaMla#8kTY%H7Tn~)08nBUzO$Qg0$pO1Bdytaeh!9K*y'-qR:Ra>z.Tv!u=e|!q}}@=mDX%P8;iMk9erC[uBddL@3/[eL.+[:>]k_*)*1~el%?3.f:A(gwrecc-dd~4_8dPEtu}etpE,z1F+!K7e&PQfB>^PhP&LHx+f]::?0Ek81co4_[tnm#ztNwUj^^s^$i7D$2,=3<}4&7OsKrZ>@kQiC=ivY]]h7'6oQ$Ei#9-k{3Lq+)%tTjoqR(?hMM&q#c9##Tnx}/zz}]o2B'#bi,vH#I0GO)!U6d>7e~W5pvpfr2!1E&!-1^cPT0|U*P8-3Oy~+4l=xTRo*[865pNQ:!!Z<?5B>bs-+,GOgO+;YNw)!~fefA@CiX5WO|nzp|biKJ{/W<TWx_bDeuC#Z[;=Ku7U$ID91C,.R$>g3#O:k4@_gSM]!}G33^_D!oQ)!'#py6=.<wU9*J9UW$Dn36Kyp@U~CXi%!BRh)a8}}^6c+*|mAk&KK[5'F~|Vsg%J]}Kmv.%9qpGr2!!.s||7R@f.$/m{*#!%%F*?J-p(o-dU1NGngh-dSeHHfi|?%*zfcg}56;L*WO!my{x^JLp8wUzf/{x}|HBKyltlNE#G-NS+Ri[CI0c)gSCd,]c5L!'J|h>_2E#F8[]Rf=p.!<4ItnLnX^aC)#ORrEzbk2Ub!JB!!30^C4C0}ayC>p-4^-_Fe[Ns!WU5(/!s%72dceF0._a6PL>*7rjNDC^vuAw5pqUP9^f%rQv@A1,-+iP4kXE7{VH;vPgSJg}$!m'bmV=B.+3#OJ=7F[h0A0M!!&5]1NGf##5b=L<TJ'f)g[+9l)f#p2H,$;hwoTRVg).u<4F6Horf]/n#:<.T2GZJv<xJMq:v{4g5!,[JRD@hS)!yPg0f#x.@!q'M9__]*_xT>UM%g62$^.*.t!!2:5]l(Pgp(='ukkRe@y,BBbBVnCpRRuj'W=}Vs4y'ecB*'JklZi'jk73Q1tfN}2IrpY.L}'!Y-IsAV:!iemCe{:<[6mbd^)re6lYv2@C@K.KhkFk^0i8Vq.O.nIFC+.&lq-;|W84;qCJ;OR0@csL_uTzs*vC|M+;2UmIdfBv{Xi4#FjCJIc5{+~S~:R[!J3u:L'vZ&_'2F#Y#fn>y'M3Bk-c:ZKX@Y1@8@a$ua]D6oz[(;Y4wy&}PrCa^[.+52DYe$;1?O}+!!30=;$ZrAw|:&?tIDz@5f=GV76W@Wt!VV9(A)4&T.Rm*Z(y-oG*HH~NJXn{9!HP=)Pah!FxFynBv;~ualRljv4R.U|8eu[)N8Ny$s}o2EzIqS/Lke@.L_#>zBj)$L_J6v0gek9H#ZTY)<9G6&(hV:y/V*B2yQ[<3=A#R$95;pR}rao(TB/i(!KO5'j=U41f/r*iWcnfA=R^T;Y&iC;i,4_->ITF=fbM{EeT}J_([6/FGeMljVJ?:&Pwwpk<0:C/uf!ieC!!+^1mCfgPm!Yk=FIL&s2v(qU|ZhCU]!o;@u|vz|eD!ieQy&R5'(_k/m72SAr->#}@+SoV%lOz)F1&P8xn]hnPX_4h._4;?#)o%9t?hl-:d3,!R2uBxp{1,FLI|175>/5%==!!'#ZYbuE(~kvp^p3_54cS(!BR0_7tdW+{L$44Bp|dQS-$iYfz2ql0=EUyQ!n$z+]KT*hN+5Hi2cVW&=2+:PIN)|fs]Iz(6x>!.aI4lJYM4${9}oDm@CWK)-uj^GV9yuh!}G&zl)+{Hdf08tQ]U!jr*0ft5:,zGl|}&!4LLPP'OY;a|*ba/:!!x7z]r68K>meVUVk<-#;5TpznsxL}JGo3I*!!bN4!CHZ@^oQwmRpB$FMX{4,%Yr}i@KlREM0BD!%qyShxxXmLJ!F$y=:tx#2p:)$E8GA'qSJAN-LRLr{vR$t2l4d;dI#O0>RFR-uaP$ua3b_s;whrVQ=61Y]FJyr$kr~r[9{IjgjEni(!B2vnglp:O:e+Q[wkMJ~WoDvSXw:Qg}$!b8#O(W6fm]&<=td(kek}!/t9udlQEf.!R#bd/+E)]DR3:e%UH2_0Q+bPV4rw^5!!ng7r$z(=1A9b#!hZui%Dop0#Fx+>p]aE;'Ms{dpxIRdL.]frhH4!eL5K7>r=ElB!g><WE+6q*0dF4}(Y/l+$9-g!VFt+*/yMcO=c;z->A}+fA1kV32oL6;Xg?;|qCFPJ>m?Ys|s*cz/_M.Azj!Cq/i=S31wimBfDoP_r;G#!FZQ-!<;r[]#!Cy$xU}!X;Jt2G0'Ot6=LYO-_gi'J!!%+bek8-Fy^g].)r5Hu41F-O/)-(BsN#!L]!!wve}g}PIg<C._/!!v362BOY3Bbl{5e(Oj2X[G7c7h(K&c9z[f6&OEO;X(@)^p+}j1z1c8!vL}Nmpdm-=<ZcB9t{0gkI!/mLAH596(ang]kT>;!by]|}3h7uiXa!gD7%!6gC,(YJ#7#CCD>+{V9!!uy$DA*M!7/-OY}tynqksq69Z@qbd:2j6h&Oh*A6dAg[|.eMlGzi&Szp!H'2{PiD$??G%ePChCsD@Wlys!!8v%}vFh/Vk5{i{E<uvChWET3FR!!_3:P9o[0Z'_!,Dfu'$PS>t&Oa2J8ERm%)g1!24I.),XB$!WCug8u4uG[M$vv]8_j)P!!Ug%vqTuraqic#Kr1.eJ!2N!!pX;q?Yz}_t7uLs6@_^ZU*Ey%CNauy!EImJy8{sT>@,Z$g6}|c_&!=s3V(uNPW,JQ2J:l##qbV$G]n/>NFN[WY}4>A1:uo_w!5{>Pf!o5mr.F[-8PyfxR5.d5A80OLBy<I'YO;<B/W1jjJ#!*5gFN|sS]>V!!}#D#IM:e$O.inY'lgPHMa!KaVUEuIn~chj1R#|3m*w?#:x<22;bz1Ha}noiww]/da<A]<Jik,R@A1!b(UzgqAL+nQLTvne;YB{>AW)l,8#:ZW$vpqibabPWb^shTC<rp+QmyS$H#k<mC*PeTIP:::|6zZ!{J:Qn5SV}faG;ueI_z+B|_5{Ao?*($9-B#J*?3|*XLhcI;WuYazeZwSBmTBW.9_p+!*|]>$Q%q.*sNA!*l;qz%'d+T[y,}z}HR'8}y)Lw.N+;^[_()%O&)XQ/XQlFa3|SL^!FoQGc#2,FSAhr_y4)F<!HC4/HkWgTRKp'vRg*T1!1gcHec>9lJf5e4^p$$/mfQ7:A_A]t+R,W4>ehCIjS},8YCtWH^/?_:#!0r!!Ey{xME:<WyL$iS;/h:([Cr!!ocEGrD30o3g6O0:51!p_fyb9;KWNOrbrLx+jb!o)LB1i+EKlQ8xNuB26F8MV:CGzFybI:p:&wrK;:,#ORnvbn,)wNsTEx.,Lfd223FU$,;7A}aV{S^C!|6srbmEX%sx,P8->Ne=G/G%OY=d<(ev|7H%yJJH#2!myAQiC7L#,8$2.0opAB]yR'SEf=EDpUujr8L3V##/)5cClUzN!:ZbwPA^@4}3).VO=el+;a85kGMtSK_6TSdkD9$-{iiX|,T[|}.m{:#*.;@F}PpOGw[*qtcHgoDd(u0)s&L5WZn6x}NDCt'swUx,.]2Q+e28k-=uno+SgQ;$!||-xyfy^ZQ_grCQTQ&[bSa>]j!nWuQ-V<-G#:Z>=lrwV,iY:Bd4U$6/Fh<']SnS5h(tj@/+!-Q[0bvT!nt0cIf|iJJWJ-M.5!!j>-xXYQylri:=|:(1ZQq05g$cd<X]Y@|dJ<8;c08N^L_Q2VXV^''kZxnn2m4D|gX$Dyx^(_}V!7Qm)#O?&8!KfKruNBg~I,LGi9M8nmak#2pf<@hph0L{r^>S$OU%!i}E@c}cjQ;#ND{0hJMFRf%NLxbo-XbA*d!/m%WFIHE]J.S?}V1T(i'rGoVoRhgQlttD2X0@LN!KW)QnHp_m8BT=1HKxcw3..lvQK&|d!1A-,Xl6F0c1-xN{F'}udtXMl8u>_NF}|CKHoW@d,WX=lmtgy4+;cVSFiFsVJ=e+7_jNuJWdONi0uQIUAc0Q#ED0<wy*ZwrttUC~%oI3?x6|s=WR+FjTR_WMAiuLX3L8c}&.:NlFias9WcA<Wr(Y5m}Mc5=v!Wu&CL{N7*6SbJ')Zc2J3-=_m&}Z|3YUl>|ONkPJ*!l)&B!VFZQWFBQguJUu|#~U)QFlP8s~+iP[mz0@%J3r!e-ZSU<8Y<Xr=@J~vTS11poMe>4s#dru%eswB[MBh[5A2h[eoMX3S/+fem7J<Pvk&H^r63aDvygu*lrg]W}^![Y5S=<d[%hO|yx|g,yn%)yi$D/nY^^i=1lyNXgC_S-v/$!q}YK8fh{7BO)evs|-YBT[j[%dk8J!!!OO,fyILvP8'QAzY/4B^[KKg6@n.YZsKSu+?-fG=_*cwO]TTYOq2!!JA0!iQhmgU1E8{a0u;sNKf])+zA=u:;,$Q2|0abBn|680x7GDx-WJiBj~D7@v6nzSRU(/{0.Dn0[<1:v:+^9V$F_d]cnKnGDdv)7ma;fib[f<=ZQu{;<r7:1id(M13,Q>#ns#mI1cBx4^dA3.voH)n[CV#ka*.nO^2FI%{Gm&!VmSz5SP61c1l5!tYRmz=Wj,%$^&!pN@xTtFLB!':kh[TSptd.G!!<j]@9Ms}/y53i|_1hP,N)<<b@fPCF??9zr:c##(?p-bHmj{]~8O2!Y{#9-&#VF+s{H@Fv6T,{MUOJgY|&1kAxOkIVksS3F?3yNr9Z#3.mG5BIN'DcP2<IH08E:8K9DZrd'P8k2xSPVfpE5+)jrlao{v#TP[972fLyW0lInj}Uuny9.13=*usl@FyA{po<SofrvGRz0UbUSV]255f;>QkG9uI1m|#Pe7is[m{j=>IDT%2$Mw[(!FpwM*p&,K},rGC5Iic|4zk:u#DoPRTfX%!+/?iQuiyO{KK?P[tSJXpUS&{X+:wu})Zo]=#v>Jx>ADOWxu=JsZE8_qaRJVrl]I3,!59[{hJ+M&u+W:E2E$4x!+wS/e/5j>1L.]4^D,MQ_tYTQm]%_-jAK9NKp*!)^,!)^(!dd@KvSn:!!O)!!*(!!,5Ix-zrX29Rfy{2c$BSv_bP*6Qm-7J;>xwahTvULBGt.RlKC/v2hZ6#k1*]+CIQ7N#jV#vFyq{Yp[)Xgx;!!#_((sCIA,@!S0($3D(E$P8y!Spoq)Dj3!@]nsbF}fPhTJOy*m?CvuL+JwWo%/$P^#!kGYGB.#!HjY7)fjbIU;x,tf!{A#g4b[7*b}rLcKnKqW-sNWi9Zbgz6'!}ixK!!y@eWbFI2Yz{Y1$@bTgdUOFA9UBiPWjnCabX{7LdMYanBU]9lMt}xM{[pU1h))LZZ?VE9JX2&.NnL*>HG*1YG^gjkDdWkmt(}2e_B''E<$_Kdnb!!YE&sWYitvv8]}#)^,)UfSE+Y@7NWi'u]dU}sT<Prt2sMVVEj}tP30CNCB=-PC5~bF2!!/&QgD<f2f%%arrmE&rDRon4SX+.&A1y6c}LL6|W9yI^lDy)xG7;c:pYCf#!!bY$9XJ(!NxrS#0|<QwR&lo%sn=5]@F2mG7'k.jYzf}6+IRAz&Fpe{=r_9ZXpN&E|Dt1!&F[$L/7IE^!KjD2Oy&2p6wLi}a:6oMg?2!1Om0!!h-#OEC=;*UcFngQF7?R'n+=*cJF:Q+DX8H.i5-30_0sd0^VmG0L5850LI!QgRR^D~!J'#*QgDsEg[gF<9e5]ut1Sqfna/1Og|D#|].4I8Qw.{Ele>.D,iT:_=>AY:LkJd5bLD@6R.GeDj^'L1tO*y0.!sEpH@r@T$HFMh}4(afngY&H#{^dbwVbR@s##OXe.C!8]!!g7Xzj(f!D$RfnB)Zl{1jmIi;i!?0xw8Xxeq{QLt<6nU4Rf*esWHudb(?Ftoj#!XB1=@HFJXv!!2F.!LfEqYRo,:Z7or;S({c'9'eU-P]Tr?tpE*PMri#?o8'xILry_M<!!bn:)BN}B==}}j8#Opmrk5zC@5K<8P#3{lVjAi!LcCYtBkN|{;il=6*9HqK48pP!!*hnNWxp(d!%%R6p/7X>Apxs.bXupSu#^D6ZtlG'+^:n9s:EEqGwKEP;h-&]Ox&Qwl(,}:%vz&Rm8!!b-@wy_z_G&I{3<LKrp|e12G4ef$AoIG63ohI8kJa*n~.<!EkNu%!@vuNDyZv_(##KT(q=id(%>jS=|LzEOa<[42>CRqVNJ)3.!Xgblu<O!oQ^{NCqBM8#woeSkf_*YSNhZ@r;+sH=2UF6CEX^?.eR@5,8K4|#7t}!%z2W.ttG2y$I$?51>R5o(>o!d$1l@8lKx[n#!##JJnU#&GJ(IDGJ/_5Mx53bgT=ZBo.s:CuA#L$rM^W!{M!@j/!Ge8|0YAhPs*yl,bN?M$2m2,af0qEJdWCGF$|j|5jqhWGvhLVUl2NQqe#$fI$*fY?b5]DL(=m*H<Tj]p4+!&VGc2rNxPML%_OzeqM1qklzFJ=7b]DBMJQ^Ds=bcd)=vdG)1e/CoU6G_In&Ag<wQ/{kaONDR28xrA|:Az?o_?&e1!/*ZF=XO_0I29z;e]X*_{FCaKmUmr3jOfc<M!~~(!!;0T.56#_?p.FEnv4P+0PA)lolrN/Hb-S#Fq4(sYW!V-uQ+'HC7on$!Z*RQXNthh4X;_kSvNYoUL&^c%)=j)]?]hej=XIYm=-NiYD4[V<#Eh}z*@bpds<B:$.^SVs1b2#P|A#ry,X(nR7s<@T<=|Ku^W@DMy<&{d=fUF1q?n2*ZPa,XnBInNF19w;%u0X@bD70B-x|NNF&:y$RWTx^f<!C/+wca!JD_&z&1T.2D}H{f@y$tp9PHt3BAt+XP!LE$$6MP{#',QgLx>u#08!xhr6F&#jw/1m40lLUBAo]_ag*d.4>o**S5Cj%|-YqVrw[Rw|=]%xDc(6[*Va5>TPRnQ>#^4Q<'OFAL%7@A?_rFJ*7k:K#+0Q8/:ZA7m4pLm&)(?CuF:fR1*,g+$!.FPuiNZy'!SO-$~=t(r9diQTRZ^#olVR*766]Hks~kG<Z?WW6!::v,=D.{o5#!mOkcx*n&zc^Gabsu*[lXVL4+qBhsPiEh*sw2{<X2(&Ar*Ng[1$qWK$jCx8}YvP4xjNI$t)cSdl+@yDDDfqAA#xuW3LgdN,Ny+4(P]_STNa<'$KZM8^6V0mn]%!n]@/1dwZlC@c#q3#a:rjbu$OjJ?zS#iCNW%d2r8z$!.prG?F*6+hP*=jNV1STwi7L}10hx;PY=NF%2+mxxxZ7nYm/{Hu'{5<w$4C}4+w+RGh=#&*z2*r6KN!/+Y<obdX92s*Xq>W!&'dZsh;^#ua,7@oN}Jv+!@(LtWEeH#;gXZze]65FEpbfN@'XhaC.<>GxGqa][fC0b(:w};x._WC=1HK2Am$8^+=Ir(z=e)@%x't$JJ{u*D7d&AKuUzJ-1DXPys{!BO;j%-=UzG,#O>zP|Z))G+!vL_=I)x/TG@y8b[Lf)]q^?$?tKvP)xA_#e,gazQk5OsFt}utc3o&K_8XDjmrOtCR:l0Fa$^o4R%%fr-(Qgj;'!Yo!ugX#!Wm67z1#:o!9-eb11:=l1_*DN-rl[c@ITpJ2bn|xw<gye=a/xXC=D7K0fw3%9fIZ7exVT[ad#YGRNf+bP<84WH+]I2M#FlMQuC:PXQ:[!7}r#Fxq*_/#!nXcdP0](!!ZUBAu*Q^*P!*RFr,/j[4'{/MAvSC(U4Y$N;a'q0SZq*j:N7WpFDaiU(jYp5$/maM-&Df|0(Y<uK_rrZGKlb5^D-4ER:#O+B7D$+:4+P8PsAI~P=r8!@ja1TG@NWu?l!^Xup?{d''tWalnL9_Yrg[dc;'PH<<u#!T!EaJ!X@Ot!>!LY?l|:^=r_,1;is0F%ByZ!3'KAYp~!cG]=P17rpHC!a/2ftQ1c%)J/:9A07{8+>:a>!!Ph@1M<Gfi!9-eb2_LO%)J!TK2OU|gmvEPvKF}zPem7ojmqg66KPhQO+c@<=Lr/cv4+9-KT.ysjw;|ls*M717y7:Qi,1GO?>8BeVL}kSbG7,iZ;Xg$bC?B#O+soi_7B'!d!9-ebce}#KEj3_O{x$2J:$1>@[/4cnp65IM/[$nbo$A$0H#5{S15'_q:d0!mWj%dLZ9hRKlv(}4;/*u4.(Y_ij]Xj(lk6sZ74T#.>JxYA>c/a(1!!5/ebUOU}TtW$$!n(r6h:D12!qK!1_H+03IJ!S?|aA2Z8+Z=u}gmtpJ]!=cH90J1@J+TcmM=M>lPg1RS[u+:Zng)F2>,}Wa+!1EqV^E$!5Iz.P8/F}p0tA$Y?Y='!zPRXwz2!SA?=+EMKPf,I/g4d=|?l5&=f1;[^<eAKd9k*RmOE+@!!H<GEmh!!EgBgGaat}j!!z2KOp#3CO=-f=+Su5Lb&cG:,(!gY|[v.#!ZlYNiW}v2e7f+_Ak~R32!}M2Sc!!pVnj);$!HTF01!:x61Q4uZpYy-S0;8&QgX@!>NI>,.v-;YYd^sxLwQ:fseg3,g)<M[!!*!1EA@w3n+yT|=|i<#ddLK7VxiGd2'iC&/ca$KP_n)6Fl@Kt<X9{}t?JCA>pf=%A,9Qh^DI+uAj=%T'N72w%'d({=3M9Qvbuij1;D{VV!!*!1EA@^_,FgxQGK%22{WuVAY;|napGY:7u2'4DBow(q+Gy6vV$3v>=5xIV<o2F<kY&9Tm1my6bL|NTeo+'lvY[/I_y+?<3't_7Y/LYHuRI%p$A>l.EG!]TBAXVy>rz4or<yeDqOXQaER0_Nn3KB3o!tv4:b/jd7@6[agc$ynN1kCt1V_,zxXlCWPb+J.grxG.<j5WF-j<kED7LZ##]%*_;$Fr'l#P8!!H</MM'g3)%b!rHQ!u)hkcv^=QlVR:C8gu=yrIdYWEZ)wEa#7Rbo}izL[%.Sx^iSxYaMBX6F}(UTYfgMDeV(xVemB<IAIx(|jn!9-eb117,Yc(_h$/-wBXFNH=izCjfR!;EB6]Zdq;s[@pRcRPW~eaN3{>fJPOHdwx,;*Wpt61'QVTaz60lML(EMey!9-eb11(96&4gnlN'e7U-xX5+IcqE0y(yUb{uJmFd3:>sU-Z$AR5l-[30Hm~%P88s(Ous_8,[X0E9pq)N$!B!]TBAT32!20n2T!mASxp#qR0'v?^#:ZD;!S-nC|?M~k*$P8!!H<@JjmA@8$3G4nuH5(F1{[T5L8$!g{Y{Wu3Fn$#Onjb_UeZ](z-!1E+!G#P8GEqV^EfE;%H;=9B(Am'74!n$H;=9B(4!n$H;=9B(pT!!G;=9B(pTW#P8=9B(pTXP&!59B(pTXPXn7<k3zjgCw}B(Ogq}?|W0=ZXPd.^-2%z71%#OXPd.^-2%#OXPd.^-2%+!HPd.^-2%H;!!d.^-2%H;l!9-^-2%H;=9$!5)Zh[(pTXP68HSy12%z7!!MAdEu*J)Rmjbrx/(9PXPXnQFYCyw+@AJ#S@Zpp<Gip_gg)L#Bx-V=DV*ce=N{@>V<h[aX}yX<sp;^Z1^^VDIs%(Al{mz@[pFlG]vR,BIu'~NncgCcZKZ^ybgnPUWf2tVSd4.vQGj[3s<e(APU-5[wNgD=bvS(N5.WuM(J*e>D4p]H0!!>v0u}v<MCoO+tV.1U)=k6*a5P28kK3&=;n8jT@W5uP!E9AN1/$j%YgVx+$:ZB'Qgu#|K9b>{oLuMyt7e>2;PHG*5khu3bM2Ce/:=fDr'o*D![a4!r@{+kiamB&;@AC-!HPk+y}]#H,!5L$oG}/>2NbU<rj&5Nb[BO%DQCjoC/y=&1wkJk@_yW!gk~2y@!jx6B*jC:qui32uID,P85IW[|.,F'.3?&!@/!!T>E-#T^h;3dYa85V6op8n$>{.+f{2@Dp|XI}H/a=Alj;&mn;2m,O@t.J;pK&%vx4_|:'^}D^BZv1,!<Y)!i38xtreySW(16B]);zIg:)<{4{)e#H%|{(uWD!DT)!BR0_lo<Z!Lc*NoN7J;y}?V.aJg.Ojkk&&JiH7L.>a&Cy+:lWwl!]KvrdXx*7C|Wra^A&gBl{ElI!Fxi|?0_S^hf@@z_i7I.Jf-8LUBll:O'';-%O4pfrw%{=%):KdTaRT,jvn|Gp5&OJOgU}2u6ZkAqJ,,zVT@?qARjk'kf6jb.mt60g.BS)&S;ttI3p&z?R:3A!:Z{slyPu~mEg4.Yog2A5BK0NZ!D!L<f1xdT8>#qoI$vNz14(Xx;48Fm8K:B=,e?x0HZtn$*$^VNUeh^T}Nwm-q9KYG|4iE},;-).Q2Jly3++s6mpEg4.@HiI}@d)ZiGusgMqsmO#o1t{K$}X_+ew8P3r}|{pR!d.}}QIXT.)$pvM(_bAL]^Ob!hwS+t>5>y}rqOg%)/85BTqC{0HXkqwb$_Tal7-?NH/54-m(lWr9!gkY@zI6%ShZ:#-RS*!XN!!30l$X8w7W|S#o>!Si11sUF$t_Kn=2iMl=tbA/u0n^pQ=>|(=K}O,EY/(soJpoA:z,!VF#sEu7LJNuT|#!!*WBm[i4&E,pYw={/<UjSI#~$^A*z12wf6P)9/h|Y>D_EW!d.}}QI+m|kzHb5zFpgMhxj]Z@jOgYXEx,xu}M?dgsvF|/m,X_[_)Ize}SO+7Aof&'O~NSLRfyYs?_8A.yR:ZATirVP5q<y~@$!ZZ/5hC_aG']N;h4H,Keq$,c.}}QGhCRRBkfPt|fo't'4WwVQEt/!WS'c@{#O&WU{N@t2+,zJG$ngm#1AD7T(vdS(S{,G^-!%^A>rR?.!!/Jh&<y-.gV(PA>hDIvt^.1-|ed},Wgg;F4XJ#1wqXi{%xL7NglpEYq?~4wtG0ZT&,WZj'jrQDlNr/qESh?mB!g.a/#.VFmlir]&[}R'Y$sRHqUiP/1s(^+cSH/xlNGH=$$8tvVMw4a0}}k?->w|6Ckk&CPX){#!*&l)VaoSK}{#**,ogD}+MVZ$9S.h~3ZU)P['Q8VW$OE*9FCp>NVo:Ed.}}$zky|2OH&yMVj3e,%.@qj:w}Chz}!Zhry$:Z05oRQYKYUTKnhB}c_e{e^4GpCD>1R#o1q{K$T-jR?vKWh:,@1$rTq}Ihg_}hZ13BBC#gFqo)P6!+X}+]z})G.pXMS!<4~tTFzpvdMhT%G[C-ui@WO!3!xB!!T>b]Jt7p>NQ@aFd.}}<@gC]M!*+ukj2(P'H+lUYAX}&;t}f6!!T3e{_3Pz7B,oqari.0Z?!!v:!!30B$=*M|X$}<<_0*59A}D9f}?lCK,fo_704nxp$':-|}kAIgYG!!+0,VxmyalGCvfc.'I5#D-qyS6!=c3!C/LBd#-+E$IGI.6(Xx$)AjCYlT1Z[V!=avL0'Om}W<m}*Q!!z2v'8Z}yJMIS!QRDH7Hdr4g&#k4PiMOhG%D!L<,!EskARJ4(%-[iH9Y>]A2%O8jCgo5n<Ug}y-D]BKykx:w}aFOg_Wf#~NA*#!7ObNu0sN:/hke3AfH}*dKkgtq3u_%jGs/y$XrfsqzU~mOyS*{Cu(3!7/#!kQS*5U,wy?g(!!StG}IR0_>PL}8Qz@|;*(>pVuSyFC&!s%'dbHwy5Zzdm+8*c!LUC2E@:Pr:J:P@5M[AR$$O$+Db~$^A;'Ge.&2^3Ggd)a^91%>{V3Kz;#i+$eW}c.'Xgisf#;w}rCOg$E6z(o!!k_},QgVR@ih;8TSn%uot|bo^C/8DxHn3@_oD2yW3r$&&K[%Iz9/mtXPgW(!GF266c{W':-1s?j.|;vQLsNc!|7VesKn!>|3,L}a,,cxLT!6&C3Df7i^hC|Px7b)<RY~3oW>5uSga8Zt4k2k##)#O{7#Ou{$kj1;5*Z?.&SVP_|<A)!W|2pY0eCo-I=OqY6?|lWg}R36Ys2!SUbgKJl_7#O*)#4@m.}aMX[M5i@}Wl:p7|vesBE7C%*#O,&QgTR>UD:bc,7lxP8HHh}5:Azi_q?']Pn9!kh=SEp2w0Eu|[$31RcZBy3quqwZ!Y,{N)4<%NNnS.-$qRG#cEa-tB>Su!F[P['#O,&Qg,$h3vKA23j?kN?:-1s>;0|(}N{zJs}(VMuw]V3CHT.|}tFsacLzR~SV1H4*oX!J*7[eLJ%|z=YM|U@]dvMKjBb_L+=EzW#:Za!Fx)!$vbJYO;4I|9-1s?js}_7{t0gCuiiFseb[T/pUFH%$-jgrlL$%vFlqFW!M1I{sD2}]CtHwRR4LAgD8O~|p9YD}r{oz!/m9#KW%sw]Ay+S!uo47IfFe.}}={Fe*v]_Ab>F;&MQ+c=[V#4wkJ*w8oc7|WZk4n/zv^&g#_1Yyd/xs)!!T>c9n6kq3Lf<@M_06}qf.AlkIv5s3#&;!!hD!!30VHS(<pcw|fb!G;y}fu~N,7K6V9%VpbE!?;:}Q!'dJGh}hGP{>{H0?r-x/;(mUv,(?-chw9CN^!/asM0mg8MXFR^]5#}'BSHCy8qjk,LtLm$9Di~$*J4#08[/H7=PvMZ;89A}f9&p'n:u~Nsb1.T-dbApb5g{pK!F^3.m-CxMz7^owBYjG{)Fg#ua^sX($)=58G=S:b^e^soFyI!lxR_um;3!#;x}z5YVTZSV~#$TP#rTq}>O/fiW0'K|Ra2GAb=|/E7LT&ws$T?|M>,g{Txk>}AE$lvB21};@<T.bAGs?e!!kgU9}byNIYhC-6u|:OJrRydPOmy2f1E!VFC!Q%oI{34v$'Lpj,BZ!!1^]#.>Bx{Tt}ZQYk)[2a|ms-vjN8l6S,3Ut}Y(0>5Vz|On4sjEWVu?96#O*)t74p:'/60VE,4y$F_X{;v!/m<!Wu~<]gfB?3mMln7!f4uvrC<:)rJYSJ.11snQ+%eS5K+;(2%ZdY&jSHzj($#Li/Bf.0+o,%R8w}cj?q}mCl;;@#({,e3H3FAKs:}r+9;}F>qKihWjs]UF=l2!1E)!5kp]|zL[7@1L1hOal.,JCqrVmBK9a{T=qRl%>{{ZE7V[jIOgwr.b31GO!S0kii;U)5x6&!2Rw}^u2CJ'|tyXuw:*>snu0Yp!.>Z:U=bXvCVuOy6#I&(xb1K%t!]T0!vnVz6krintJJ:6xX]i]9ZFXg.uEyXI!pU_?Q*%=9d!2%O8xt}v<#(|[<dgt1|)oE&s's_i@L75^2y'XbZ'0jj+6jww6a#D8rk6/iAl&!C/LBCTG*PyY|y)[.YqO8M4?(y'#O;#n$O)VkKr$8IA[1DQ%V[j?t0JiLC6vzEzTOhX2i^zpX8U~gtEbm+xC)]8a;(VQUr}iZ1-rec|fA4{hnzn7$!vTRE@,|M.*(1-fw:bm}xaDg(z;SP?lcU2[9=77O]$t2gMU;tW)s[^txBVEH+0XRkjgImeGesb$!*:!!RfSha3S1g)VXV<eJgMgvv3NOh:9paW9(xBi@lT$9LQ)ttYw3!WpgSEvaJ*^:GEn2QO20u{K$wy&I@lS$ZX#~Z-4yL!D}h*n9Xg|[EhsSxbtagl@k<r-d7sdd'CFkN0T8@1:Zwr/u#1/BoIs3W1~&QwnJL)Q8/fYT2gXaX0R6^lj%M$1A>D{q)eHvG1BS8^*M>jjEQWE][0oE)'UZJ-HP_|q8^}hH:#/mg}?0<rD+IE^{73w^ksiSG]t1|}]!7ScULE<Wq,*(8jNBPpPQb}/-y,|UK,GyS*G7vZ@rShV2B55!{o3a9!_.(&7q}=_TOn=abR+i%@xEwl3NP_/3*!2%O8SqirAl5#/L-8|p|){+e*!!i!mf!!F!Qg$zl!Wu-zXEH/H#SW<gt#>3$!q+bqM}hKzt3F2!Z|yvX%]2RR9-o^MrRy%)9P0ILuSqzVU2*RUD$PC!d.}}a[6onloS@#h+wt9|@5aM^;8Gng)&N/=EhC5_w!Z7@AZcEp5{u;($SW{}RT]bl&sY84;:ydQBJS1QQO5Dm#9-+))=2pqkP7'2oAKvLx{uQZs#G;y}krtaOe=dw!?ls2?E/fj8)PW(sx{K+@'!Pbw}D>,z*D-8ngzE9jL#SW'xtQI1UkTb4J~[&X@b!XdW6Mnue;$r$]]:&!d5UFI{Xf|t0g$E<9f!@>.!Wul,te>$l]4?y@OzNDg=4#C]V*hDn}YDy#s;vlf=+O4)t'sg_V,mtS!BviW2-=Va;3Ug5x!cFlq&]+XGnRQ8U-a}g7^EBR2}]kCz3-XbI*/)QgWrH!]v6utQPyDYN^MT+!:*c-b@5wF#x}z-]D@E@!7Qz@hID*sgMeu0%atGf5e{~>ifSeLt8^).^q;Skp}&*W(/,#Z_kgtx3Mxxghg!KEl<_!@>O73?[Cp?R8ng>u3i8vd/#A>b:(B2MAC3P}X1!!;_[knW-{mKd'y3K!MsZ!R$R|QI#{Qg_e?5_!qEBd52=@21!ImODm~n,*gs!!z]L&T>MO^l{%#O..$#dD%4GHW#D$0RhK~3{3w>o6Q7ZItg1_KpnQR];2>W[sAYJtAA)TW4T&2)W0|!bX/swa9|I*/cyNUXkE{b/A=H92ssPuI1|4LQO&IchKiRF]3,<Q<'L_~$<v!!v>!!@4N+iCRsjt4!XgWZmD9_5iC[)zDfopJl5!xh&!;yKcUb*%;-3&FH8cJ<9xc*/Egh#!FZ:!9GyLjrwa>keJjpXQrG!_:uP-SPlkSE~a'6;fy7c(a#IO:%;}jJ:$c.gP3p!!}hC'uyh!f<Wh'!59(3(0;ivF@#uaVkAFP(-^L2w5Kb]^L$vvM-}}a#FxG$lQ]09xAKyr!3F%[]iLupape|zcJ5W4qs4,'#~f;}l!gk?[uEBXw|t2I6L4{h'3:&?.yp<Hg#UVtizs}x_LtX3IiUL;zgmVQg(E^fp;YMBUT8<i_$BdUE,!~[+;Hvn6%*rCgCRRWl,jr2%${?6$f#!!hrM'nU2!1O7j'Ex*^PyDCycIv6|W&{Kc~mAi:#.2{aGhn$X!brH>iC.WmXiU-VDykCP4L4-$-^l1v4{5*R9-I^4+O]wLpM(0e539caI;y};6VFmW5)[}0Fjjr!t}EO#X'u}vg2K-^%w$'G!!E7'OMBVX=rO'S,TKtz=VbzIkUgopzX~C#OFot!L$-9gf$!981zAG]jY0O$5:$!;0~6f]C$<Zrrf3ymX8TR#!G3kA8FP8{>U3cRnQJWiX)U*WZak:]XDIvf&.5)#!N6!!adt9Y69!@B~f#@)?zeEo1MjGh@gOQ6kE~*axrvU_#3X-D8O$nkw%Ri#!s1v8e+s8&!-$,7#+{{alj;zfaGO6*=@b!!28DKcsfb;j,F]f/]=pCqhRxN2KzNDXbdB$X+haAmX%#!gA#Om-qmW+]!5;}iU7y_tMphHi$=6!MHf],h-9,9]-R_}KD*Rpo4->lLo)Q8LLMQ<bL=snR}+$I><&:9%$P8@9L_?)KA<iniVP(K{(UFUmj}DGr2!!9$:Zk8HPr|Z0I&%&a:v/4!Sg32SjPP7%zZ1fL%Jd)])_!_%%GymCk%P8z^:Z%)j55,JvpthrKxGAc&3Oe.}}b$/mg}P%!@n7bx!_R'&5HP75PgA%L}UNH6s2!!c,P8Ilgx7O@j8!?}NE]L>RB!MQqy:Zi5GxlV6:@b5?V}7zsW6S9-P_=#BP,)hp}}C3V&Z#]-b}R7#Omrs:za]K[8/Nr(x$..T<)3w}$mr=%zo%P8:#?;*KsE1!{Ms{KyvDg!uiF5sJKmcx$c$eJ)(aVu19wC2=K-!!<}$!306(X^G(R8w|gxGc8Vm}+VO!q+osV)A#d%@bF#C!N4vN()]D']6v&#]T'!qme!?'!!|'<TH{$#4G.1YN|65IRp{|CB|&u%g>9v09+!ht=r1F~09-$!nu=Ymu:aK7+N$aZ;bQ6t(4X}30-!{oJle9)La2UGC!'W(|:7sN|1c7somB_B#!Sy!!0#^T1!<4SDLLH3T'1O^(J@TT*|&+swDvV24U;$S!a3$O:TdqF0*!h^s5oIR@J9A}JG!!5p+}_Fl)]DmD{!;-<?UF=iVx|?Wqt!/m@!_.A2+y$!~fZ@|b_vZD8{?n!!)Yw)rI>X1qf1,b!JN2/%WPbk?Fn?*R?&qm+!Y)hlP7,#[^'*1hloQvB(~Nn!c5C/m-~yGc%)KD%vM17zG@]Xs2-CkU*k7!1E%!LfF7Jbh+T'P8j=>jk%TgGx1Pd^{4etmXqO#tY@nmw&<cn{Z(&O>*&VC!q{%#D$zR6-n93.1s(^&!&&P+zx)^0x-Heqy;jn/XIEX3Z4To&*#Ou#]T3C2t+!b(P1q7FS>0B8j70+_uM+!!;0:402gy)^Tc'urINhf[D!l!+Oxq7x.!ngqDjiWjH;y}w0)!QR_#h^_xlr=![y+bpN-&yK^l@S!!11#OGO@j5!a;c'5'7#~ocuW:g}?0u?|KbO}GzFOWN0/m2!]YwvQoT8d?82uE#%fP_|e]!!UC-55X*),U'P8W/KPvTRc<b*>2#!pV!!L'^TQ!f<$b^{I3+aYOeryv$O.)t7K34*,7Cm/9Q#bjs5:/bU[su#ZX9Zv[~?sTq}L5-!+ZT8Y5tx,,xJBKd){57|lat;-J-!Xb'!Kq##KC!!dYdrrsbb'u./$J7BgeAkMU,p&S!}eD}WH$W=1hQXe.iTD!x>5}rocUQmNX9Zf#;_@p5&O*iCSW2p[do&0nBlH%N0SmC}5P4XIgco[MS#9-U!WuLmeRS2~4&T!!nC*Z4QNb^}{JT!z@:^cf8o5#|@@bR+;E4#[<<&sW*!hZ|!sY4V9!|YCIM0g>>hta+XE'%53a|+)cSDg!6RVk(>?dP%O%r(j8#!5Q!!&fR.<!Sg72;T5Xh/'jTRY$WVSPt=(!b(k<H2dWBiOt}aV*;Qk-z$_'.TWFjgf<xd_Yc81-;4EqJ;D!r0jBL{!7c'vLgN:nt|[zUhZ'jv9iDs,S~EE,Z0T8P&AIa7ydHOS![zIlt]V,X8Pr64*{r9~]Ctt.&!,TgvKy?1;A=l;3g<b(7;HDn.#jSE)bMA;SbSp9W&.,j{c)=EFBOJhkJ<R#l*+!+[2*b^E!0m{krEs2}}Fxp@p@0}H86M4p)Xe!iq?}}{j*886E9ZPK*;/&:ek7H8^_&Y-6C$MqR;^_o'QgVRc>+E[a#^ywcxl{eMQ]y]&>ae^E!TXSr'Zbx(48N>leTW(sE#~$p>h}xB3uJ,<Zl5s2{NkP!!u#q/+w8'66Ndp!^T=#p+5z:W=0zN[!P8/jKcWXmqd[2<cWC4WX|Gkf*7!#KWpxTM%}1T[kyb8{^J)UsraINpi_%|!Q#![}4fn$P8@*KWn#1mR]xa9XfkgCy}kr^2$u0D8x>!eX-f@jRbJWv}%;_!V=!!iQswuf6l5|<b1B~D9=xdJA$!CyLxOK119Aq%;-jXE^!D8P,[6.(fwQoBzbX(D!L]$!^*gg'l=kk;;ps{jieCw}A}2Ov^=j$=?a=#-5SbY8J*HG_N2KHM#zEtj0I!VF5lJk<u.yd{t<uKi9eWZNKg]N-S8UGJiC::-f>QR^I.l!3xZ|%l@Gr+N>$0,i)J,f~{R#l*-!hZpF)/IVR0cnqY)cmWB(~NddPFnP)BAe?;*K;G~;O2bI:PPE]96$1,#!Mg6'tR4/0be1MI;0lf9w>hD$J*!=(nf+%Lgtuo'#9&&xv>7?S{|Q9-n%M1xdSHT*~4r(k_FaB(~N4Lxva:U_=&kC+]k=V$fzd3>e2Z0*g_Vmfk7!%kwlBVirG:'s[8!E|b1!Q+9-@Bz3[%L2X51|iCG_vEG7a5&%*J2!OS:)Ft)!~D1_1p'!59}lb5/[{*t?Ai4W_830>0.[hB6wg0mX9IIM>>w}tM}u?kXhFy&(Ki|!J*Lo$!$$N0ci!c.YO8oMXjw]8#-E#A&!S:iC<*^/#OEOj^2Mx.1sm$z_-mFA+*,KcwY#2!T>=%(*vG>d4#4Ay%t1#!fvB#5NA.%!<d{UHml,iCWA7e#!M9BgaiqfJB6#b0%O91t2^Ds4~;bGk/GfYZO55!n$^0~N)0;cAQ>=%K0X$DbL96PZH2PH{{[f2!g)#ASb31#50jWnE}j+iCv*.Y!!hZ/uNlXn'$df*!:P:Z%)0^:1>Z]gOxVB-!HP{[)!3bbuC/O6o1xd=6v|^!b!_'u1Jp4{/#(0'M(v!qySjTvCeXT_?ujr{L~-?7^GHmBJvh32G0N!oQ:Z0#q+85y(9oYJe!G;y}Pmf{?X6FiH]!(QN$aoJn*(s|:s2(X}e$)!(PHS+h)nq0&o'+pC+0B4H)D_rrNFU3A0=|qajSiJ,:]TR#g)LB75g+@HL$;6YWXP9Z1#m);v=cQmEgd/I&AIhq)djuOzf!%)^s.ST+T$IE17cEK'XDU,5$}nE$.8uXUlzoo}tSszS,u3PSA{R9&!w0-0TgxGR+AjKI!/&!St?}ZOD}a]b$p-!d10k^qg^N[BU:$5q}f>zm>|u,mE=iqshi8$BBe9L]B5mic$/G!!XgfbKJ)()=fb5{~TX}k25{<+kPR#)=z#3H??1;8!sW]GCA&(Xxv9OjP@M(Uoz2Z1<!*!oJ0W%}kTfxV(Ngf6!!NWggrQlw8#kQ-$X&uAJy2pjnakTS:1.e(JaDJz,WwD8fJ5%%Xb7!M9vqxit};6]rL:P&P]XPir!!R'xjmP3#cRMPE/nCu!nCMnMq;ew|G$*DG<8Eir{FgCj@}?R38/f)n5Y7?;CDA^X'5C^Qh3Q_jZKah{Jd[|sSV9h!T]_!wcjG,!z/^D?4=Zd-b}Y!cw6;:=4:|KcjW^xc>S4Y>k*s4'0yORgC{*#ON1Zy^FJ/FZnwX*uC)oEWKJB+Qg}&3j(lyt9|!gYW.AlMZ!-+RmUAe'Q88kQgiHV7/m98Wi$!ZZRh[Tx;!S$ErruIO{:{h5{X=a}Yj]-}Lw${P:$7Dp4{hV,>tUs(f^bcr+*3-tG'iCf5-rEv+t!ghW]WX5~5f@3!i/$O.)-dOxcbBShaKU(0Wq!!Ff1!.Q*d|eyiv{>[zo!#iCv!vJnGrL.+>CPNkiCcRxe*QgnC6/c@O=8Z]p0Ep&F)q#pQ$P!Z50%OH!VK'qr,/m_dqjA;[4Q%>{?(2!|/XIYH%i)GeN9l3#|/Xp2U}NFSZ}%7aV5otlq!4h>Ii3<$ftoVDY!0A6PzTRY3c{/zKNDMM|H5,xx,mZg,8$3!E%1!L>6':ZKnh7EP['Xx^.jLl,il[V)mXg3'8'd#Q%PgQ$t2K!]^s|]ElIfW3:AeQus2Zx*hU_0$-.-@!Cu3>wb29|^3Xp_[v4'Rv1,p;4vitUdI3!3K(!oayl#On1Z|i!9-)Yy}D>&l0!rH,Z!Ousr0>|)*M{mLght'FWQh,jw}cVDPRaFk/+k3:}1=dtMbs}u)#Gs%]BM,2p-folW77-i$YYvO*!5i:!4C~9xwr;*!'ke|6##z4kM$v6g(n=Zi%D?kOgf;BrysNu@JJ?rqXYHCy?%;>!Bm3GK'-2CnLVN2nYQxRW!<f'?[OG4'0W$K9C9cDIPqe-O#I^2Sg]S.@2iY{jcTdf9-1s?j{oJQU=iTdff@:pgD=j-:XzE69Bf)QV;4t+Gtm#.mzJW[(#{o1=pe{pAsZIN*k==E1$K^eR|6?3.,gPA|@I8ZCp2l^.%OYsRg3xs5Bv{o{FJ#nTq}avxdR;]5=*|ECI1.^N##GkN8WX#~mYuz{<WFgaLb72fd]>1ST'!!PL)qol=DI@XvK9Nv._Dd&$S'qS0<zhfC9jEC6IG-%O{kP8Jy~6fHqpI=hpSYnTq}HkajvxUM=-RRI=jM1Pm}pGpzzo?^{Y:o|Xaip0q${(Qg)t$!sRVibgLZ^.Ru%&G,+2h:@G3Z5w+fDt)93!UE{AC0C1qp_VlH6@8dsXC!['&T|N;0!TJw}/xarr$3hxoJ6wkJ4bz|h8:qeg}JX[A.FZj!@j@24|2XKtHI;pi_hVJkOG36A7KX@UyjRGI3;fh)JBx}i!FV-+5{9Xm3G?Whu]ETAkL=f^8)Xx0EgZOHRfY&jCNW+s7N^xAB,!V&{5WH2rJBdxKp<bs#AmvMyj^75uRvc{oW{tQG4CwXUJ=y?lLxWAvj-'&(a[b$_Nk(}Q[5xNUB@a+Iw;2!jg(E5]:+jP_|h#6|mh(Ljv;ZL}3Ti}<#!!bL<oez5E2.N.olVm3/kZ'C#'aeuImg'NkTBd~airs%!G(hh!e?;!j8ECt0Ie%e]20}($Xn@w.Cu^YM;%vaMn[&E9A}-.}f1'Lo~yR8|ykojuNK!!6&+3^k/VLzBF&qwr-D+Cj8~i56=(l2_XC=]FRAcYAlF<L.}'a[G'c5Di2m|X7P1>MO8zL_r5,fpnB!i!e4wb9-1s'0K#xpo8+OEOwDr/M&XzE6#!8H$M<9I.V3h8IQ3+/5KD_g^oMvJ?p,-|1kRix</4::]TmwMH7)g}^O,K/4kg9KOP&IPo#,R(X8jh6f#K(7d-b}>3UgVvz8VFNgOjY;q$Jp4{D!c5ttXCE9^5eA(XkQItLH{=O.j?byp9fw4Jh}i!6V%O0>ogGqU|tRBWc2#av?t$9U[[Q#g'&ear|PV]A!e.}}fz<Z3'8(gAEx_b*:DID6P8dgeD6W^O)=!!M9*-2>,Cr^R5jmd&n.'n|nPbU',+2xTBz)Q8m(R8;=Pe&0?8de;|smu$pF1/p(rh.*:d='XPZ(&O0>d&f6,PHhlLNg+twQgC{2)!0/#O_ao}T-n/u/i7H4X!XJ?FD|rL;sBb;eL)dZs]RC*]$s9.$O&)9h?i|$0Xpy<p%]F@|y88Ab^LY)P+YY/sl)!!_c4$g)@&5gRKtu.^JD2x%2|^zzg%Pgk$/mnDr5}|~<|7Zl=rCF-]#'K+_!=#)&&RU2!MJ8$EIDPXms'|-v0Bmw||g|Wb$n!$&:]T<!nDC*z#:Z4[WyCL6o<1fNx{6q(=*H3OEOD-!!=GO&=cdwEuy4MvQ4g_+f22E.PN)3a|cB7$ph!#g9|'|39Ua*yZ.!jrg!|>SNVr8P]t*PmRz^d1APbJ{U]O/xEW*!c#P8Jy<.arb!(Idvo#>?m<Kiwc|6h8BBvbX#P8w1V!gY)nZkW<KCobsp]kH;+]<sVu0!'#9&&x]@E:|iirVk+?>sXGf!VF?ovt'yIbih.Jq*9!hX'^xPcJ[q}k=T~gdj|be1%OI9efh&sH:ck/;P19#+_{k>LHf&u(c8',Gy2vd;<ZoA3#s%Le[O{c-3Tm>jLHW4ED5*Og&Tv#!&UzX{Y)tBEM$Phsdb2X7&}+!s-D!cT*@mVShrx=!<Z$Gxi|P%8c*EsR9-n#C/W1{fcF!zl&Fg.*zPfgr}a}x<Cn3}J?4PmbQ#d<p)~PF$%!('?!eYJ?Zw<HBxwa@eEgi}T[#!scyH-lgmG_A6P=xEXE-ef_xl%3QTzSOL[+UFD8fmR&f9O?''=(HrxNi5:SXJgF3!u;$O*)M&Df[wAK~9-5$)u0u8k{['yT<)k#9.$LwTfX(!2%O8jkoXTR_gm_s}Ipunv1ve3H__j|WxkJ$6rz2WQcgJc3rKsx&;36:Y^C0lBTr(CyFoH80!Z|nHgpKB]K;[wMtLaFSp62pbW,'P9x%b#akcM(Q8v*T+Iciz/21i:dGvn^=rdtd<h'%9:..}$AZD>,Q#D6-B6$aZgm:ZXvXq3,d!w7.y;c&c5HYzFef!dZ3'Z4UXB'O/ARNi=x)z/PQg6kRT$-nr|xWW*1w_j_98;+~YmVi&%:/m)AshUA/lM[(M|+Q_Cu(=?!Hd?W@_{mZ;ZyMp5&O8ZeJ_]DVyr0bfQSkZx0}QV4,>lL)?E*~No!jr_/-Sjiyt14!=Ya*SiK??=+wVUDgWJ$?n'K-+ZWvgKE^b?A&]IfR%YjIxGy8@@be597xl?q5jWKA.ZqY7F;6$C{Yq&'z%?McN3!f4wJ?]nLz4sW}t?J?p$zVyZkO#TkRX&&G_e3pilx*yl32lF*e.}}^%~^/*7TZ?UjRYzHR-u4'^krCJMA/Kcjwyg6A!FVV@LEN*{0x^7FV*JQyDGmx4v?Q7)1!/{ZO/}p@<v_t]%78SS[i^^WhHL$/S,6$YR0%ON!LF1(&:ZgyW![>-^@Phem@LL}pbI*D|/!b<~4g/Cgyx;69rnOAM(U6S8kAybr#c~x^xAB$!p_FA[BWA<<8rL3zP.IOJVog^Kwh'8!hWlWnk04.C]e+r@2Xku3$=B',-lSyZV@}AD!>F+!EoHbJcNhX]d5d.}}-%<ZOCH2<YGF'E,)PXFsGJOp-CXa?1kcm}ub[h)_ir|x=aE_;}CaWOd*L&bYWl7tL3w4@KZ.CId$NO[h>D%4{?0g[B&#h!1w7pZQq;w}>vx*z@B>dz$-R4uPuh|sPQiwMRL8<j{1!TZ9y@i}^@SGX}N}YG),I^AOMW&:,[k*;OLp71eY%%tt-&HP_|zM4}Kw9}-QfpGDXOl'M8P}_a!!7KJ%wPEU~3k:u-$!3!XzT9]+irzwxy4DPi=O1}9!=cL_ATk9&!D!1w,Q]!}}(2ACb}xyg6'!LD9-$!X}J;y}A}8wBqmE^?HPd.^-2%L}4%#OXPd.^-2%#OXPd.^-2%+!HPd.^-2%H;!!d.^-2%H;l!9-^-2%H;=9h^5EqVnj8VJ=u}I<6$c-2%H;=9>v%0#!nTXPd.^-#!nTXPd.^-2%#OXPd.^-2%+!HPd.^-2%H;!!d.^-2%H;l!9-^-2%H;=9.<*%SG*>z7&!+q+sB(@>~9u>=9j77G8knbd_6VErk3jA4}d_)}ivByq[mSB9s%+rfk(vB/eb2_wNlgyQQO4(oAJ(lD}s|z@[quz_4&Y)[;6X=DPDm!9e}[VM)nmTRE#+&xM.E-ZU=rrEw[,6SSE[axx(T8!!11{xtc;pSE6c$e>fO]-G%MfGO{Z|>wtVK<7]-n26<6F#DY5DgWI/m@?6zD*,;X/l}^zAi1SUCF:7#O].6*{'VS[t-JO*MO?;)LEA+o7]M^X/4QSjfE^WJ]r;YA,.hqAOn$#O^E$N#Sjk%t?n<+Xe-,VXJ%!^BTED=#(grl:PWV<KBqo@qZyiU70ZZh5yZ8esyN3%6:/Mzd!$B>W7{7h?Bi&ml2A^l,T8!!118YOg9{3<2F5p.h7l:P!YPxJ_i0,)U<muqEO<kzLLW*O(iS3xn7bg]At(^b8FQTP,@@FS:gQdJWg}|]]@&oV+f<5goDyA2!#!__XD454fBZDTpq[??-wsM_=!oQ5#[,EX;m3;#!2:Vk]41OD$VHqM@zpD<+g-s/KT/X]'8=2_J/a>HkKt?LcKY!eMS-cU'+Y120bF_M](!!TGakTRf#S;c/~5Isx*T8Hs~NKL%6?J|9./CCL'73;Z%SYd-S)IfbA#h|gby5y<:%:8RF|u}v:VM%kw*$*!1E1vy!{+U(X5PUtCCATp/xK,!!{hqP<!c5m7}Mgj$SO_q&h96);lDb;3a'Xb0hE},mStDWnzh+m0|fI!jUKTbtj'B!?;BF!7K_$#:Z'!/mxS/t_5bk!!h0c.!!xI!~!{D$YO30QX@@@oxN&6Ffl%T{c}0,-_iaQ[lgM%;-!!FY~SxLA{yPy5rm?Z9U?R)!%WB8[K4|$!gYQyWbm+Ba'eltCb+/.!Uv/+Z'j/Rd!kKY>JJn^6@qe#B4ROn$P83EihFurJmoj@;BSom2#rAF{VD9EI[d>Rjl2!&!gIpFNe5aDpJlK{9-?,us5h$0;}SUlnhllmLz&mEh7u]'B!oQ6YmP9@i]q}r;PG^X6rV48R[TIhbhGuQ:]E7dU{f00K[PQ#bdbL{Y!!y/Uf&D4Lb)#LSIg$.Z/aA@dixNs56fy<h|~%Hxq5@&CoB!$!~$~+|{:PdJ?R>qr3=y'jCI}|t2_sp!H/3^J})zK|p)U<&+f1~G&!K7Bu8-NX=6{d!&L'Xbu-]{k*qHBqN{g-X-%I$E%aI!$!=Q3o+w6CE:8mnzM1*/VV}j'98/?&WO5$rN!1.M-H:x3[qN6:#5oM<}Zp8t+z6L5@=9jYd&:Z[$ak[aGXTC7M}>YDgdLU(O#Ye4zt*+Z'38-x/*d}!P,fEN;Q212!#!auVc{aaC7Ddr-:JDm7l/gE2!20d$FSA0~C<sWtxWR,G,Ig.}N3.7UKAoJzgv-;JAFw#!|*A8+Ly|7Pc,~4(SqfJOVFlS)=XD0_oW35etBI7T6Hgmn|WkE}.+63F+zoI#s9;c3#;-!!j##2pNwvves?)uq|R)38Af[|C>Y1%ZTo<$8'zkYt|I/pQ1vV;MIMDfB4Pg[_daUbJbyMu-S&&;'&TijDT6!e7{w_&!,T4E-JAeZB>2#;>s6o:-M9'&1m@?i!}<I#+qA{&oGlY*x?-h]cPhU/.Mi;$uZFBJ5}#,YZ<3sas$f$#eMC?!#!009|zo!zzBpz>ZrrGH)z~MZDgxr!P)L$vvpBGUJ^SB=Kz:9g%Lz4*f2wD)SJ{}Iu%@d)2?J8?=g&_*u7+!#O3rgB/NuFtcrA+VWdCy$e[P>Eccq(I&z,*O$[P9(}eX}MHJ=flq8yCoLe]An_B@SXsULnL(8kqr?j4F*cWAe_5QPvubz6/[Xh<<$@dD%4AWHU!]NyY|V^qNK_2mNJ;-!!?pDCACKy)Z>yBA$2gE%9E>6Zhk'OH')ig_EyB66*f|pZ|iQRfBd^&3/A~eeLp8Ob)(rYz9FS8S_9R7TKM.p_6&I2.@%z6KY7/7(7J5GuQr4VuR!=2X=sCVcre[V]:fo#gmS5Z:B8p^L}@L&ss=^BkV@g3PTgWtLmI$fwQXEhBsxxT3COF[dGt}KseDwa(SQ]s}av7?58&/sp[kIgW-)=!>G#9-;7&22bgXrF8Hr.bwp(P$Hlb'x6.?i*U*5-H#jbr+p<2@k6y!,6UO!!i!>;RnW;>z9#VyJJJ5mG%BRF<i'_03'e.F;A<3>^hZBJ8|ml7l$o!w&66aWzE1E9A>22}LS.S-x51OwBLRIY%K7+&_gy.SBE#+n=rerFe7]i9|5eK{QLt4|@])XIR-Ni7jZsjEUtao.22pC7deS*[T3(T8TGfvJ|R@d}Qunr}3-G7}$!cg%BUC$4|wdDjwV!-I?y'x3[!l[d1Q.Lz4P97$4^2!dd~4bg~[k^Hsdc!!?Y#!b(hwa8a,'%SS=)-+$DnL@CP/*sPXEOd/hk3LzYqrJk82Hge('O.)(QOjGy0pR0h@J<aXejUux9o=/'FF$y0]:rX6i]5W$uXRKTpg.sUysWF],G*.PUIh:D#b@<q@7,XGC{?XZk;_$4LVa,-b9V(DkR4M^pr4$LOhUAr-}R^0#WV(Q3lA;sboWh'>K?}AXe4U53K${Yt(MzCBHxW#9-vL!S!XPmgm&ymtcxXWoRH=jb,8zkLj4sExSQPwQ$u{|(HrB]I$/mHu/0Ky{=e8u$P8Yd9CyrlnLxViM#]DFI5_=}E6{?H=2p%Kd'A<zg]:%.8OD>LH&jv5>B826)Ukq(=Rkhai$RB*z7P=v%U.2&pN~|rb&eAr!hPWVXWj,ubb|6$8a?Qt!O,td)wdh>&DJaF+*IF&e!ia+-,uia~lYXuVp(2!o+@E*6iM1A$Kwed!>(92k8G#9-0XXQ8E}vKW)'LkMifDIAq5:CdG**8H)'GTgjCEHIg!_2##8-mX[hpDAbwd'(/rxR-m}v_(dor!%)2+yKE&#OwT)18_y|M3N[Vv#;L|eJB6@!27cG0G*PzCQ+[7K$n6$!C/jdFC4,JQN*&EExS<$E*tL>Ww+?)2cV1GG72TarDMr<~}eoH5~lzs)e~^*S&GJ6Vq_KA*f:z%T8i@l,+fAJ;p1<A<Bqrd-H|<1{NN=|Z9CVm&aaL@QmXoSs=ya62@szz}lW4Y#RMtX%P8+73}s!AD?!.i^alw!0:kqg72;T}>$mSS]B('C?(cn{V{5e@_ks~Pe!4(QghwE$t2F_iR+^s'f]I]6Y#RE6p2qoqyO'kd5oVP)!T>Gij.mkvawDo(^rnK='NAnu2a)I6&UkJufLwTGMF@Wo=5${v6.$E260Sc)Nr+X(X8E.=&?ZYUBx$xaKT>~09B;deSJ/lU+i[hjG[WLHvb_;7(_4^DLy}]C5KYM$wo=EtFp$P8-z^Qsj!w7(~kU+;:EVdrfB@b.Xp%SYmrJZb@_{Od^s!a?;h&IQ%?XB#{~X3y33;pn#nq5#Z|]79!w{mId9a,X&va(E4Fx7z/*4tF=iDG7uleCB/T#'Q%oIg^MmbBg*c24>iG8:$[ZKS(jos2v9.(odoPumliZsbGcj3$uAsr$ytm0^_8r*:x!Bq;HmIg%^&gp,l6i?-5ER3I^/lQ-vfuoMA#KW@btW!_[HD92ga76{^[p{$!V6GZ=DA#!!3##fT6u#I{'<i7ngjaxY4iVha#&uO2{W?@8=GC=3v'a-4Qkr4L!A.U2D~1#O?&L&3(e^1JUkXERJvGHR$BBs/6A%>R6H<Zk#YyE^Km9iYX|ul&u-'MI6kW8|wN~A,nDv,8hlf*<]9NB/OM.0SEsNkW9An6/@ep*7:jFJW0X4oWK=H)C6!J2hei)I~oY0.:+[[/4vO_ld9yle'__s0%P8?!Z:d':ZrrKo5bh(b1qfUt)08MO|h|9xFMdPn=0KdPT>eCP36/QO5DK#:Z[!WuxiCIjPO+)guJCQ/ph-11<b_{'r|EDKNlzoH?gcbA1O63%qMkp'[K7E+mNy7;]'lt#p>i^D5#gR%KB!=VmciZVFV}_#K4;eVlS-zb_VeS?)wmCiOA>'9@=Fga{uaPwr94T0'#vCaQ>?wq2,K5)-+<V;!!4!:ZR,BG::gxB<RWgX8?;,n(Q_A'sgLxh!mS8DUkP.T]tC)+O!VF8!w{0J@9:)%iDS2^6eKnE@~nfmT7r&37p-N(E$pPfm3R8p,$^_VXX+{Ut5clTRZAB+/FM$sN(Wg)YXJ}//FH[IglGxz({O?A-S()AV0w?_38Q*x@l@X8;Ha!n.*['x5Pui+K[c,{t6]lMNs?9$f(l)Kr8/FomM._dx)&P8_zQgD<5I$|#CN@-8v%Q_e*!!l?!!|(!!rvy}A9SAi!78VdLwmEWdvntI%c}Zo1GubAy9XyT9XgfrVR'BL!._$IQG%5>$+w-C<nB!x09#*Z9/veKH!~IFD0IzpzebjAfFi(|{B8F_(Njf4qXu^%BC9,N4h+LQ2i$k2E@3R&V9u',VzC!6IqWYw,cl?P|LqX7Vj),#a:-Gmp0YJn&O_;!!2(#Owr/o^HO9EnQV&Oe](ZK!CNoR2!ECF6ln'khGH%P8x+P8QVl.8-]GmhB+dZ]E*86XgjCElIld3f2C[@Swrbtx+MQ7A-g)LB(?SX.|z5e_4'h{(gN}I#>={r?i5IVR}o:/3Ob4v1dqs2lEjv?^,!|Y8Zc<*ENWT;n]lN{}VxY-I)@%[sac[l4sjytLzM/?#6<jEwTz&b4rh18Rlix2g<cUi4=Dbi%I%%8$^2hEG]GXyesrB;*/4Oi!ujhT>!B.!!$#2a.)+_PpY;ecL09PO]z#Ei,c]Du2%@)lL_/hsB@bPJjam!]TC!=cCGI{&#r!8#oU!r,Nd}dEVy6y(XyEOAkLdlKrC%&*k'k.I-i#w5=KX^TK!l}4$wr#91?!&SZT7G'W(U(8dVR_V8~/cfSlzR[]x#S5p7lWY|-tr=~cU^H4rjhxKO-;m{n|!y*i5tPJOA;&}M98EW2ESJ|dQqU,koj{Vs_=)f|a!8h5gLVgQFN5CpBR28[_?+{;E}@xZa$ay?@j.!4L%^cv6E{_dqD}&1bE?!;])I.}!_)WeM82e{*H%?vB+&idbLFerlj!]TK!=cXhMI7f:[H^>u5L[O4x@bW{}0Z(WE146KoXr2ltGix4:S7&nV+![wxo6B<L'A?,Oyq(P1rg!!RpjQ>@S!E8!g%-Z$c>tUO[~>$p&*a^nYqb9[:n{Pg/NJh}E|ue#2[XPXoI[.-||,kGBL-w,%nAdT#hOFO?AcOvA)A=U5jdISBn>,T>W75es|9pT3E}M64Fi?!!Q+Qgm45d+v;rh|_#%bAx]v$zh1lH8lF[l+dQds,fz'R!;*#OJ4#O/j5'gS+|uDQ@5v$N-q$t?zy'cL/?8_F@tY#ZD}rV4=dg+[xp6J&gKFlR_JE}~{8JV9?a|sHF<Ml(M8z)QQJMZd{I>EY<DK}@@=_^}mPRwNl44{1$/bCp+B@b{DdcTxe{!AF)o+B>e_oX%Xlh/EuLZv*xJn)()UkVeRQ^yP;h(alo8Yvs-N@M),{{hwwB!!4!QgOr$IQ'jQO,NvquT|]A,.MRNi4(T@-Q^htEEbCfj!|f#%#!|t!!)7^MeJi*7r+xS5Iz^0qQG=I*nX<<+?yl0|/YP_U7IK#wY7olHs7J=6PH-UNhM}<AX:Ci923F@it]U?bR)W1WZO+iFIJ7cN%2o(MX$D]ycD<@5u?n{o}1zH5:^$cxpB}NF7o+Fu=;74@[d>6v&'Uaa@2!434r(B3we=WN<LoR(^T%lr;TM+*O1a({t!]T7!;GwtGn?}VmnfRe}xB-${x[!!P$#O;=.2iQdL>@65ExBa,.d}!P+7NXSISAV$$X/|*KXlO8u&'Ml&W'mdh1/$:.o7xA%_r7Hg}='7[UgQ*s~lgsoLiH;i&V]d9s.#C6rZzg%Xp6sP~|uZI7FIJbyYX^2-Hm?a?s-h'Ll=X/h/N5Z5k**'!}.iaC!!v!:Z+o?R%':+9R5T_e{o>%):!!(&P8Lu^qeSz}Xtc48utB{*08y?yxk_,vEFvCr<1Av<7PSGlsf2M95DwEvG}k+Ecvlt{aojKP*)U_I<ZWwrHm56d7h&txXFAQOvl]$g^LMKp{#6@fOSe!'7nfiJ6yv1rUNbGf%;o/G#Pr(C}:UODGp2!!:%]Te&3(#OOE!!@Ux@&;de4s*Hwix{Na=8{*9D6qDp5}r-C=2M)?u6[>e9Fo'9H:iDsaaTDW:sdh&%F*?6.!30|v&F8#%#<g8+G+>^4j0k1s5{D}G7P!NWKBb5oE=qwQMNA#$o6PWuYd;t6VdzH.?mq&c[3!=c7!n$P86#P87CySe:%'!08,/TX_KDd,R'<1jx26kE~*C)&:^*B&c>Vm<P,5/wT?Co0WB#ZV@';PG]b>@y]0Uxh@,O>WN,oIU*{kuCC>O'LgYIqm,$Hz}%m0KM:1Yx:P5o~^Sl%d_$1m@tUgBqKggD^4ZTn73!n$#O!!>|F}W-3@GB|[G^q5'O*)23[Y4'EY7k#qVRBC1>T+7}$Sz-D>{ssY%r5Y?N4>B_KSRulCM|C2b^_ad09[}}mPLjry@#=jut^@RZMRLa70<wntFb%nZ!J$5P[C>1@C,Hsr)hM$@bIf]a91e!m+O8#d{]9Gqy~KkxUxJyR3wgI}$!B!['#OAY^x'Fc3#F7ztc}6T0M_mLG=+CMzzoJ&SgL$sppnhX8qh8@AoIm!*Xh{4sSr;=8Kt')q$P3is%_kPMU4^B-IX!BK~&a7|oWBoRK{'tl9kO<ki=b,PUAd.|ZWKt?E=sYAjoVu&*+9aS+},{ls^HYHkr||A|wh?%P?cx^'G$5uR(rzE92!l#P8!!&!=AgZgr]q=DngnEV6Kyw,Yy}40_4?$#g6ri4pRRl^*jc{,moza?(|Q5EJ1!]r5Fd+EsF:@ZEq^1S(1#Leim?/v&=l.u/Jv*^6'jq4+OW9]]wM4F6l5tkteJ_f]';kk-=AoI9OF1kLQHLNc.dlEx-;nN#o#061e!J|5Tl{poaHG-8g+u%1Q+j1V-[R!!$(#OG$4]TS^@!!e=!!J3#%'z2!/bavS8)0/5R5E@YOE6w(6{h?^w]!sG[(Pg*)Mdk<hCi327jM/CB'Fn2|@LWl.lT>2BC3R4&i5Zf*O?!yb%7Bk@$lz6U8~7'Gd$'X7j7zo#Rt#>9joE.(ubL@*'S0,lW}hoEeurSVZX08f]cl32&g,_7h5LC6I#Mkyw'BX!@TN+|+0n8i'j.F&%P8Z#Wuax[g3!=c-!g)X_WRTi&h}&3F~K$40mSi1_#VkESAI0C#BRvR!Xj*5'+G&:&iGaj=J7MamQ9B$1o=Fd7#~O1bEI65A%[fxS,|D7z_%E]3z%q^2]NzR$VV3PRY8a2b(-4l=<0>O7$O&?VEQd'?]wNe{Ko@FCNP!u>Ekbr$pN;L/HC$E}Q7qHmwQ:])k}+A}!/ma7KWo7xY'E'8c([q(r=B/!nD&0#O.)!7'X#pcw-;h$s%Q_g#_W4.UkMGNG=iMzP23#Tc4#n0j@HQ!!0xo[p%Op_JNApZT>4W_8oZ]{D^T!xjPb%6[|x|&]w('>pY>Rbx)[]5&FNlca%SM$0;1Az+Pzqonpfa@*-#08CN0Us,QS5{7iPi'|cddyrdF^)}Cx#l!M3]roY=T$}J1f}^#<P;,cr8t>i!D2h%y9j>rm&%t8qmI_?m=Gyu2%,Oyq#XPu6-96)LZzIY^Jc_4}7;DtuY#Xkfqo.Lo@xMiXAVaHx@^#!YYmJTzNf{Paiede6C!!AK<!:O9h|2>&)#wZ3PF>3QP9bXsd<#t2_s!/;/f=)!?[I!:Z=7#74mM,'H0'O'Lf_st.Fx9PN/=IsWLr(IQBv{#Zdi&2w9=3Cy.MQmX;}=r7g<386DUPo:xy*Yw@38Hdl@~O;72uGuf71{}Ku,cu'17(a)!'Y(a/|,gkp=P[4!;-Nn7u3FQ2:<VJ@g0e{nv'fX>krE%S9:3$Fy+Lxaf|f/u(pxQ!@j$!O+^kvu>D9d)O*wMu<1#!XD0(6JiC'[#!(:]4(H;'zdxK{iDewP,2[+XHE0A!S^vy>DB(lA/,**<hk?(Lz}u2jgCHNqb5!-FldMw_0sT^?hkl20m'E)f}utHsAyZvlbo6._S9wYm@<]91Xo~R~,sV]D@L}n^&ek5p7XBVS':Smr_yB3Tb&g|i5MXMO4B!=0.m]olS3X:S,!oV4g}Y+b6@6!2t#!0jVM<o@CD>~jqUHGG!;G/TGc#!hZdlW&lD3A-eG_Oh!!FZqu>&K=B<zoe3ZHqp?L{c=bWLERGrQOSny0XU7Or)*HHegk)q>0P:{sIClM'Wmu&Gk4:4<6$[;(Ipda>a{Y)9Yr#:S81&3[{qxvGWa?Z$GxH$he=;)q<Kg>KI3v}_9mn]uCg#+8f/(>pEf89oD5-{;ha%f}Pu{a<.+w;<$}P5!+?x2!2t#!u/:({e%y<wFc3!,$P*u7uCW[M$t2]D^{OO2a:x<p;):Z:&^C=T(pva-_F{JYI}^}O<XClol3[b~p(z,4K%hi-#sfWlaG;]uTcfno3gf(kmJ%z*~<iE[QFx=#yT$kjE*;[HN?70<T8ROvQtN'+O&m3'6J%)jeBBy1Yln@Mx/)D8&jmZ3!Gx^C>OQh=G[<j0@w7t.b69Ovk%~I>6F+^4*!g)I!)^[)QgTRo*v2s3'S1+pVbNwC^jksea]/bi9x{%GW0L8Lm@K!x#;0R<&IWWyI+2DqUWULuA@e^DhvAd7lQD(_&[l&0#^S8o(-a07*Z1,?cVl?{:*Zy]=j!rK2gTbqC!QYFW^oGXvKs*nDRY$00c{_$Pxk~YKsW{haO-oTEDaF~D]r|2Afp748N'0>Q#YgBJI_Hgk@DxbNsDjI,s94-VVSp[r'J#P8!!I+!!NWh2c23+VYtoEkJV&ha8OuMzfmU:ZFM)!=!j2o'F.3>bmxiCn*_]d[8J|F%;f}ut#y$_F+DyUK{_GzkDVm!qB!V(j'*cf^@iUIWWRBjlqBXOjU.UUBRyqocVmT8c+8wXUSg#ey'HnL_Z/[?>f</!)M3O*i2^w+Vx}u&-499V3X&#F3hC,5&:nD$NIXMZ[tQ!['#O1'QgTRp'<|Q2rjp1=d&)+rx!=5o}fk!(V8Y5=$(Q^l;&aezXRKnU3>30'EWDFmzaR+[)b|V!z'@2?0llOnK2hr]L^{}$#TfaRPEl*Ig%nECeBNQlUvOSRb7zwh#@iJ+Ez.;C3oBD0!L1<iJJa4dhkqGN(6d1X#@!}6AJfyZ.>HP!g_Zq#!E'Hx>{a*@mZOXEomk1Q7;GcVl:}YZ+]WmfG5G9*-%_6ZT8%E'!d!.>PrC/*H}t|9wmKI5.Z$,[}qhdKtjDiLQk5-V8n,rDXT7;4v}{#jBX:tyF4ydHf53KM[vvwbkhF:bd8:+)?a%Kw&68)xt'ngXOdML}=o_R[IpI)GpIRM-w2Lvk2IS!onqmoK._Iu2XNyC#v2.Y68>!4%g78rErNso:$xwv0f-@*!<ve!U3]52To2=2f4>M8?Xt$ZWT^d5-t$FkGb%xa%M[wr!'^yy!9-!!i>pbSLeP?*5,vbqD!!U[9Z#b)X@=st3FS'Qi7(DP~Ro?Pd+x[$$cb2S({+~V#!4b~BUXgsX^0*09nAct*|7SZRETz1%Q.spxq%4.F:}yrI[pDSr0ePbC~}a9-J@r?$FIw3GKBTMJ$X)0NpV^G#v0CTup15T%*vVG2)RNJ>1?1,C'JClEHhA'56!!R|BL5Z1x[<|ZYe])<]h:DUI{?{~u2Af}0inC)?I$M?cU(#4!%)X5YEF4YQ9#^>E-A=xd)UiPCC0O1gPl*ZFs(jY7T1WvCc$#ua]DoFz8+&'+mdG_R*0ibt4|inesv#~)cg.JSA]&>5aK'}[TX?QT!DUp'd1kZ+Kvq@I2QXD}[}J{D{'NTmEym>^p+^Bx+,xm/j:;T1ol&S3X1_['BI:Hi-16O-D<j9%Qu3E3.+Sr.m)<yNOJV{K^O(QO%vYq2%#O!!o=x}J?F/2cv'5-SK9wuCUODP&F2jO=!NHj#!,$'AKK?tzqFI{^%i7*P810mACVE[3#LK'GU!<R+JSJLLi&'ISV%W=x)KFbH^*B_}Dc^s:z6_y@l2K4G29f2{<mOqFC:p.gS=v<gn8jXk0s-cS*/$9qpGNpq+A}xE~%hn#0g#pwXb#,XfWrVJ7Nx3,(%8X_$I3fKN#1ZqBqFHz2f07S8!n$P8z3ln>S4^nI4NMI:+86C4-M/'Q5#Z++V8ZJt5H+$!}I4G.%#O~A'<1Cz2m<I&k=>JUJc|51Zcmxjo*(%09U:>UZ!~Ju}[vcqjZ|V(S8j+^X)_'!i/qM.};S}I,T~tjI;6{+|&N$;PTTHK!V:8qx@<ngPbjc$O2j2hMhLYB}8@bFyJbn{<-FG/tC@y{2I!z+;+#OQ(!!#!4DzVf1fRo2O<4qaT^kX#u5[Lh$Ki+!4nRphO4>VJ,>#&;dH!-f!'('hEH(Fgwjzw&kyN:6rl2D=25:7xwI'scoF*z.v6+$OPV?e6(,Slq=]dB<y{kC2y~[!mv*+aQI%OQt#!)Maw6Jm;ACg_9Ldt;//|:U$mE!['#Ok#iC=iO(GA+*bMJwH.3:i&DW!UKKh99Hv|B!zdK#**-hS!LxuaxuW{|keLG#QM>}?V0.HS)j35W.f,pn+$k@(E+^1Xpx{F,rpRf}cl'F+}.j>mDJ.Bd,TUm^~8N1C'{kO<sqXPU,W2#OqYFx{oNRd!a{M,F]0*eN#!2!%)+!b(Q_ztrJ!DOcb|D>GWw<orvY&#)C^UUgUO+]NA&4%95f3pwNwZwE~o,2;2M1I{Xut&)>-?}d{A3x%=1AlkvkLgGk#~O$~7C_,Mlaw7[<ZrI)X89;bNv;kmRl5!]4s!VJv^B!Ccp|>emDgV6qj9!!&!;i!!M9nG?vBcmrDmH%oi4#xyXaXnGWJe[/^<xCON;![z!'x%Qoj_oJJyy6p4Qd;l_H#!6&;mKf.'5b#]c$v,T!Ffbd]D/j;W<}BCOQPN]eLH99}_[=/A|X',hoW%!Li5!roa&a)!HHctyeXTiafWxB*48*G-DQ!/!!$!]D!!+[wAnHlBXdtM}IIe1I=i~&d9'6UY'.ZR?^4Ob6#O)I>Z?F:/>&_@ppg^2c_!:dO!#O*)_}n*x}te{+4=_810vN:h5y7SIO)V~D?Bb3'Wj]sj;&UgoJiJ$@+p}H/!;G*%uW+jPPC)FZEQ7'O8s6~Y*$P8!!B8#ON1VTL)z[$CA)Ppr|^CHY;8~#[)T<oI!B$!Btv#fr,ZYVK->mP*b,Y$F!@zyYQa)x}MDl;Yhgw?21Gwa2-EsnT|FxuFCk?#oQf:<s.bG?o@01B!pO8kxtk'dR05ZOD/ziI^:!TnJ#]H6(U,X2uXaNT]6*5I9!n$P8l$ua^s,:B@|NQI,!cX$D0y3.v@2*~5a8w9t'vx>Usi#98B+aHdXh1E;i*JC_I8v6f%HXLm#t+]B>{aSBROt&@i%/1!3#-63!eOa!h&v0sh.mX;;_R%a:Gn5l,OVqb0s2M2V{0a#!w1PO)h'K~EO1w5.)2in%#O!!dN!!306(p%mlUi;Q-wP9]y3%D3dL:Nq1*])JPzj6*7GBK.jid5~/sla]dLRnDl6Z<58z+n~0XUd9LQTnD08*&7?@ZnTR6#'%p|9lkC3<3(3B@b4#?z6$'U#>$>_9:srX&-=-_?4YV$%|_F{nOw$!4L<a%rZsF+?3~<q:i0*!G#:Zw!iCtR3tq:9}L1rpQeyj6L'U/z<Y[JN(+!L4{+F#Le~sE=nbTqXtnm5PE:kJtdMN4&NdIYWu'F>1LwBLpqx|BW-&YMBeF5#/w5[1e^P8q!cUv'^zIPx{q}oioO5cf6O_AVAa,k6O8k'HO#$kb0LStwaj_nU5Mw&!'SO]a^,ehZ?CYn@P!!*!+y(!zP3gn[zy~YZ%AC0&78vj!2gd=Awzg2QgC1n,ddsE'cxM1;9s5H8Wk]!mPpmAZ0*7l>J43rGr!fN=6e?{w5y7Gu6q}#j80;U;$!Se<6J/W10Cka;Ipa4%&JQGW=F]Mv%=s/&@m&V?[13O<gE!mm4sdbp(esbw%!YMqV7P1!T>5-+Vl/!!$!kM#!z4xl)Q9}:WOF3FJF~V@5cJl0w2LAjwrLVG^[ry8pKII>:s.t65j_vgHu7*?Oj0{u!m>Eq4y/!P-,j^l78#HT;[KE;i73_1H_Q8C%KW?3]|DK(Q%h<QJ9QMSpSCWB,rpUmMH@x=$m}B'7QI*6:Y)!ea<!iC::gx<i%!#!DT#!SO|{;W{u||8yx/$zN/Tm+(MjR$]<!>b*fk*+Tq'Q?E!,4bmF=jh]!([N.BaEIG!n7g&1cLDR{A+9fglO(=Glcx({]+)E=]k!7fR8;$P8AvYX]JL,g=d,b9L^+&7@1'nk?TP'oR=l$kYRV|hJ~.GX=jfRj<emI0lC_!,$B%$!B!WuS!uad(Q^vCQtU5+gh{2,f1,RJg)(-mvt&Owr}cfzwhr]+_*js.GDCqWAMM-w6Q6Y?=!QpDdSNjy2o_&,W51V#!@:shvnC79^Bt?[J%q4d(OUbS4hLwVL>p[|~X3O&Eo,!1WMS,#(h^E.<7YF9!,$,!G#:Z3$QgVRmh+;,@),rz+o/3,Vb;{4J&1_LMjI@sOQ/F~[ItN}h-lSc@m*m*}D(bqp:|49JnE+Mh#]sEe20z0ynEYQ{5grQY]p&E6q>N%,iYP:7!~4;W}W95:=@hiaR,vNPw1pU&*Pxa#^'N'DlVzEmUoFum6Spz$^*|+&2!n$#O!!C}YaYY@Qfq*E{39l@Q'qR[Qc(#e}NlpI'&L'~4Dn<5|}Yb5dJpdq?gY<n:0nwd5*cRw@.U/zES4>>*xe,.45:*i92!_?#!gig*uVP.QZ|nB//uv@7G>(fgHwt48SxK6xp4BJzOvAf*:>NOb1#?_2ifBq3sct(yV{=6c1DwrR2!n$#O!!,rsom:QJ2XMh|S-FmmfG|d.VqHTL6eg!D$GM7^NKsacgpr%ha%g<]1L?ypobe_PDcHX/]AvbMAo%2PQg&29#@j*G2HQI._$EV.9QmYeB-5hSpi(>s(ib{'uj>I9%9FVk98|6(p$!B!['#OuW}q<X)V8*tW'z02OXuVhbY:*!AbSjV[Is+W5DT(hbxAj%~GN/2s?u.h{,p4SjnNuz,LFRkHgd,XdsFZ88om)eL!iC=te}_1/XU{^Lwkrqhr)i|I94_CrlhhSuX.[$gE;:LqUG1<q?f=E'UObxO;!!&!d!['8wPg,'nM;#t&!0&MHZy+N1w506f!K?,}1qsu_[KS1&sf^PSN7#M5muB)k;+1pp198KZMiV|Ezd.)!7A[DnNG!OT*bBq}iZF>1/-_bRRa[{zH6M#x=J;p2=[2c,Zs$8mKE7Me*vHxwZ2G=)!!#!2!HPMd1,pL_UQ+=In:[b,,O1I{B-=V3mGL+>vZk}F%^}L%!*QaJSJ&G[iO>/Br#/dGw.o3m51V_!t*=6tNn0_nd/Z7v?GPh*3;enKv_SKmo7d]eyz#M'*sA%+%S8!!&!d!['Qf>PAH,KbP<Y#C:_/W>1|0A8SVxUMjWEc?fAgr)&*7IO[,uI4'_{hb%9a&+!W7(n-lIQxx&$,cU;x%x&)-rD,!_wJ5Ddi]j1r]743.1yW3J#x!/{*3b-~IQO!o2!6!n$#O!!/7y4[XvG[:P2k4|Y+HDSx$#OnY@G@R9<oISWQ&]<cqNN%HV/9<ynV{bmMDXAz4aRNpT,[%Z[it)sZPnX>!b-+oZoP5T1K%SgPIH<:n6g*)$C$eb6$ySo.-}|zU@6Gxz(dk(-RgqBQ8#!2!n$P8kEcw<Y_/KdsXy[K-~/iNV=e?oX,u5]+-E)/Zv=}4P?i:?qf=A!xd0Xz=Xgy=@P4lGsSsN(ri3O+j><Kt;oP2vQK6?$1wF-#&&5ol*9UX7'HxVp?RdeJ/aZrjpzMVnH9{Ie@!l.}0!!$!B!Wu/=Q.lmfRuIC7,F6]w7H^s2qVHk4/D=CpS%}Xpfg;=uQ)f}$y7lSAgr%q(&o{nX9wj84L![@YB!VZFeB_&d@k(jF053%j6>xv[gqX_iJ|9i|Fe9GZu'!<;oqZnM]m&5zuoV6/2pnkgZ0}?J&y9{a^5x<v){}iw/v%GY*6Wup7KOgi&-Qgm3f!9-!!Jw!~eE]6wwzoEVe9s;mEwp7T++.P/F&XVYleu;Cp{NsB^N4LRQ(pUmqByV1WPkp]~qnH=i;sj?p+0U;pcj1Ozg$yH>WcCB3l6K]KJW-*,GO||hn+t2[|QSx0oVl;9uk#A!3#=N1#{L6^4-]6'&UzEv%Lj*lODmu/,v!7-1#~}wai,4}#tqFw%P.)Obnf0q%!L$jXt.!!$!fn)K=N.CQm723j><zFf1tu@>TrB4-%.F[4{vB{>=!<A9AN^KOvhBToQ/+ny(S@IRGwcN@xN]}+dBTr|p$IE$rJ^D7.:TeG-B1A9rP<FbW@dm5r~q|zu()Xc9MU4PoDcUKsW2%OuaZM-QVt>J-t>}ZN6{rvf9YdaQd#6C?8YpBx33QG!Z+}Y5=ILnjJ{Cc:(mGx63gA_!30tv(61!6$]>3Oy#P8!!7/5fx4w|Hw+6UY!N.-AI=e!~z{-nuvUVhk/!qQG850(Qmj.a{O!rgxVSViMD3|y9]}6AINe%wlScv-2!T>//k/Ss?5dLhp!kYO<jd<vViwa@TJ_Xjg=;%([ran!Cpg.fBpagVE4Njpcd]D/J-N95>w{q00yu?L@$b|kLu|g|Vqjwe/@z%1lNf&m$mTrokTO>3%mG;!dYH=1AyJ-bN!xBC!kEy$#O!!?ingVyJ7'M*<CHgd2|u{RfzqKsAs9q*]vr@$c-.u[KybL*'T@'{xZ.|GrL,,Do]9)}nXN19s9zw&t)YrD^~<%B^tTg<S]7U+O3C^&g.)7TzU?kIl!^Cq!|&U9!RcV:f7Vv:'KD5W.?:=NF-?$a[!.mOF>5-!B+vn,NfIjNu48=kJs{#5BRgo'Oly0&8x,b/OH,!!SI$7!>bzd!ua>&P8<iuj7!8@!|2]B+)OTeD8jL7_I517q8g:ts(&.yF5pnTut9Y|)NImfGD.;CnKH9:PRej$*D>lb!$D@3#(KY##xq-s^x:@'sF#-3u$Le.Fb;AC-{(FP|t=W*]4v}%?4Z=lOS|!vnW/i0GXpgCEOet)|:kS@e|NXWx:%0am=K18l2{p2^y*R|eSR_F;2FIfB'9-5?E2!!F$4LY7k^5Fs^gsMWk?!!z:3LWMCqta&mda'9Nnm<)2J$|>!:Hk>>#Ois,5Elge/p:_eDheog/b)TB9.e1V1!p3&<z{xo6#gH^_HkJUvbEhk;3Gny{W(Jp[9!<.?8I^T}%b,X9Aw8p}/{_VNdVfj%,Ic9-[zM&^=JgbE-CP_,G@VsbOg<4ZO@I-^A1!L$m<]hikG*!!O!ddsE6]FDpi|rw;+8kr*6m7-uLDSp:>*y(vUva?GDMLXK!!/(K=5^G9}d^5?)P3Ldoo#PH=+7)^E4Dx4Gr,lSadzQPV*faeVvY5M*l.Ri}4.d)?SgpEY]@rM96If2-t($Q5TS{2aJs>TRz)mr(Iw6t+5$[eubmgFazW}66IrwgHMl@:l%+7B@Dv})wiB_%Y=B/!R2cT92F|B!Wu(!=s0<,fUcsX')6o=$(0<i('Bly**2*UD-30~>$Y6Z+H}Y*oS|ZLxSA*05~Z,'tBJ;Ty7YNEbga}QfR@!!+0QWw$e|55dLB%,^#W&*NK[I^WaFeru|>wnn:T/S_|J9u<]!'Ji)1}n-qZD>*>C!k_Gry-r:r?1t#Lrxyv(s|4;ZLCv*C7zJsy6Q*)>S/U7X%eD#FxsO5e1s}_F!Wu7%#sZ4=Px7=xPUv'eq*Lj+-d|)SGw@aME@UW:}M7kwzo=Na(G*OHEtu%@-82?g$|<n$NTK~y/{8$^uJC=0nn1fiMQ:l+UgC,HFl&E4A$yd=dmdw<(.2!(gycnwIr_h41Er0P2Z;zu]/T2&wIVoom0#['z7.KYWaX^:@N?=vY+7EQ+@&rg<%q;nUfKo/MT^xaqe#!Hp5feNcZ&!/+!!jlSF{r'V.f*5+;B#h&kXkr*eg)+o]*,p'/j*-X:SU+'mT2PWa7irKfLmj$^!MCN?yHRsb%[,%*JNC'%5dL@H3I/+$DaWxTdZ[Y@;!6jfAl}amL9K)G.rB8eCfVIlTP/yAq7XLag:G6|^AdY*]<SZTP>c^sE&qd$'IMkQUUhzcfGrxr4FQ=6h?yWy$c<JlBY1_*9aGCr-5T,+!!oKIC@10bSyI#9-f]Vb9bwvKWJ}~4Wh%DQW=v__tE|*/5aNJJ7>!b?!KT,>Z2w12p|yi/x{>i,{HUC-&Z7C,MEj|}M<|or9e&E3cRBixEeFf>s<I{o>}Q9UmrvCUw@#|2nJlgUV2(xA2LFMu/4*&IMY/X;a$B1*f}T|:bK{)N3O9+{j0q+,w&St'F2B[/XmhQG6W,p81!YA;8*oi+%2=.20(27jp+xRI!=0s2dNVXRQo8yZXo^o#;!O57#O#vd2=]A$G[&!_p!!NX0wj'(J*#}<h(FDnUiJ<Ycg(CIU(|@&iQUp.7lFYO%6r|iP~a'+?pDLk}:;!+O5^sOy3_bwqjBoK#]$B(z$llo0SH(!BR:os%NW6XXWX.~AAx)fKK)C^9ngcDTX)71eu*u#,.,cCj&Zew>|7]TZJXKN,zslV'T^1(m6E^pLiUNM>nS]jwSVyX+3T,fTp#?Bu:SxC0a8uLyz)Z$YR-u_!!Ci[XglpnU2*!d!Cn(M/#]v11dpAHhLY5p'QgTR7b[n~})KB8,Pr_ZW~FdJ![sa7T84sjgz^bq?sfmcAiBf?-k''OmrWds,4L#-z^v74L?l[KXEu&vlOTm7B/2LA@$Oa^:6R568szM'U4Rf/Bpi045fJl>M;ls9Pt}ni(>oNJ,]KN7s#gRK@2Z*8'waydw<O5y@5a?ua=.-VJ-p:6b{hm,^Ct04+6G#w5!!0oGgKs)m.U!!d.+O=Yxq!dKK'f@Njs+WIZh=h_<)%VJsUR^+&>r_*YB6(Z~HF9-FNg-=*R&#b@8'>2$#4&YDZVOsU8}d7'Y}g$~P;Mx;k1=}KZ4oC0.@nD_JZ|wpt^s),#=_.+7dgS]h*z}3pvp?E,JHwEM11gX9I;x<Y>p,$'<Tx;$jw|[n_uni/%YkJu#uSk5h!~T00dmTa1F=7.!!*(kYVlJ<hjC9!!8h;f4=~NLuYeZ|NR%!]D/#&'pY'!+W$s-F*eg%C/LBsC^v(2}IMZT{eVJEee|Y>5X*T1,[jL%#zHm7IFeF6mTW_8pyB8@w?*>q@6^3{N>-7$uI:d#her}8c6[&MD/JVJX)<ZUpPB2rR2[J3|+2Fz^9KHx&X@'{e(|eyfT2.4@qw@1fdA;%oC:6s<,HT>><#Ok[m7i]3Zekp*Z?#!}a^r=T3ePM7^vr5n8%C.FZqu<4t>v)%$sWXSQ)L(xy70+T(>,+.F:G*/6$@&wY7qne>CIniX)/2pN}+#e^p,|4?!|}@79TDYGcwrHud4x%TKO5O8oE|Z6wKPj:uNwJwR=C%]I5*K:cM3N_Bo%B~D{(+[}TK].G~(,>%3hWZkX_9G'1PbaYM.)XAqDj0q#!$r/N&TE.U/<-$!>>5v{rIzg94L*%6c&:vJiCx6:bB'9-h(nTv_*4Eqa6%Zfg'=GSUQwb^!IOg<8P;%Uzqq>&h3R7WwGqYK4zI[$oD<6$1a2FnmRRDxc'Dm,7e_a?^<tHUjyf<4C)-VDaLxTOTe[F;6e)3OehZ;y!zt+!&x{G86CN_80.A-#!PP*pNxh|GGKF7%0!5Vl={bt![',a^D:c9p$wXK@.jFmXA!j0[m8iOE4cx^0#AFyWoI(!AV3*IMA_q(|k?OJQht~8,$NAAygas_3L5i<@@(CvvC}k6(goW4&'**-{Kl^+!!a{U}h1l14}2!w97Q6^vYRcshd!&JNe=I#ZUU.)#Oa'C4XISX9!0XIl]6_h&v#.erzNh7e:^@%(56$Z_ezfF$Zf'}/((!fGoyym}#^+vFi)T11!S?YAyvlN^Nq[Qa*!LD:F7y_yt^vsC9oN7a(9;%Hv^bQvfb^Slq}0!!bK'nVDjq2&.>(SN@+<Jg53q6/c-9VY/ys)mf_n@xQ2bUXq+ZG2xA{)0RTRilBqPXWi$!?ycL~+Tr~Bnx($P8B}9''jyIm>(N#jU]h3@0WONf;qnmD#&xNHT*<.!!5/|vM%/m@CVX/UIuEp-186<Nua[|N(Pgkc?N4L=w'l7nr$o)#Ow7~}38Pf~=f3&!0XfLdk-ujx*X=5+{TsZ/noS:iG[5/N.'DRZkrhZ#X+uGDaBY!!lFAje%&Li)LBYG>b&;m}C@Q&wajcv_zF#!S^ak!Jqus|-y5!_.9Kp<2f?%Jw'a'Fvv1e4w[P;lA#S$:lHO,X>Qp)#ObB9*$bsWMB'QeH.is2KHu$&h+s1jd>$n#!jzNy@U]8HlST!!kIIDq{Wi2h43/[CL-6D&vpn'q+'g!![mL#^s#!N'%-/X$WBA2I~!3p7f#%3OP$FxD6EVu8QtPEr%P8g[bc:ew/v{vzL$/>LxqsK-M!WukzjC&yXO+<3L;y52!Sh7XuUlLyg!_T.!FV,ZsD0}&!&6#!sILw:QMTuln89M%RCl:u_I^!/mBSa8=plE8vG!?;$r9AwCa/!<GEitg#c9[Q%hu:2!D#S?V<0j4TdZhLQc&!d!]T,8TNzkH'{1q+KydlL'pd=(sdnq9Au*A==7|]I#P(uNUvwIQf-tjiHyK6N5!!ck5#Wu|71PvO$|tr~a)_oKsT5_!!@@IcfKz%73zk[l[zI*uqm:tyc7}?GTl41k9H@n>os.$2gz{V'}C@eT+vO2YJ$&4NRy&G|V/F=n:.)89fw$MH$TU&ifFIf!9-!!H'Ug9Z.+9waF;EQdRy@C6_x{M2?@j:d7'm9^fkb_FUB!RS6myeyoV4,@T>Cut$clk]#?I@H*!!#!S/Ugftk34o=[Dn'xyh*iC9_yMn$6_F=irCiWP],Ge3#jY8l9FjabH<Ayu$TTG_e3pilx!p}qPzGZy}n=CR^%olKF6oUXd!9-!!gPkc$@i-H^)xRgHseD4z#LfljG@S?[@0;9[gCAqc37n?T*S#>iJ:VX[hW;&CUok#9/!!XV=Ay*SKaN{,[^5b_8X4pPAlcDS@HMZ6?!8@C}AA5/!Sk#eG@!*<]Zf+pE#!__fj]Vx};gwCP-U#5@_wm!?up@dZ457F5/ebwyVM|Nu1O?+!1E_-0HH5NGXmrQP.d1ZUPiZ<!!11y<iz%{|Z33I<GE+!G#P8})527<=9B(pTXP4pX#P8=9B(pTW#P8=9B(pTXP&!59B(pTXPd.!!B(pTXPd.F!['pTXPd.^-#!tlp*rkaPd.^-m|ns</@!G;=9B(pT?#Y-2%H;=9B(!!2%H;=9B(4!n$H;=9B(pT!!G;=9B(pTW#P8=9B(pTXP&!59TRu1X_$[>JH9B($'#!nT..yP&oP/t13_F}Ppjbbxx0kGGhR<=9GNvEwWrVb>#fU9,?LV0eN;2ka;B.>_]</+fyj1h}qMlgs}N+b:@sT}A@Ahg0;IT(vgM)v4(V,t9BF^,eEx(eyb|zB'@[A06XJ^erOh)Y6Sd$T,QWx+!4l6E'c_c-hVugrcZF[7lVS,fmo/Wff4Jvx^D?9Znt-q;z=JmuNckvvSV8Y$B1;CF+e4JvR)r4IGrne@L9Y$T}Ub-22%]S1QynJGG_Ha0ZA#rtciUf5zfnT?b9v#W!&Tpv^22^9-/+vaO3?SqU#V'Fqe]/w7;zqzW&gE;CgLm%kC[H;ZWY@0,.R;/vdIn**)&vBtS@Z}=j#tnm{motx2Q}e8,j67z@Pv$OMrIh'l~C,Xj)prjZfMv7]@qcpiN3(#i}RZ+?Q)#1QVwj5uw3g<7nMd^S?FVL(,rVk2jHi/>Ay0E<Jb!6C)in:x,K^S[texabPAQ_rV>nrA:!>gP8*ke<Dny.iCO${dSi!5P!x.g3RY$x{c=vr%'dXa$!FKu]Dd-q6=i/$?Y*cU!!*!AU|EH4{R2^ZeKnfjg]zN[BH*E#K9~*n')Otng&k7gCiU*ELW4kIbh327vf2Y&ZR|^MF7wE_hb>dW%Fs}8xV9l'.JCI?VJW=uZ0fV'rv6?6D$k=h&6/Rf3ANgFe!6KskAt^NdCIl<B!&!tRB!+7.z=xb{[]_rr?&)/;'PdO)]Vy9JyoR3M5'=G#%Y.pP^D0w#o31&'#)<pR;g85'Ey*X[^hBn*-*JCI/VJW:F,Gv?sa*1G$}Y@U=r^$u2KiFxA!0B_t!q<_vr03B(+O!!,(%!zPA[p&:Z-%@SJ<CLg71RrOh4wb^yJGV810txZ?@y>?0ok>0nIcZDcU5uGo@qolII)fu%nvXje73tfrzh}}B3QbI}*9$My-v3pb}$flzf-2I{@OYnHLA3m3/;Qr&*_X!!kw*7tKhGTdd5?&Owh);$p?l'6hoQFzst6NaJO3D'z&p?klbPM%V0Caq'Bzd!>(@-w'*Jr2#'4@p|O((=@kOzE#nf**o4wZ{LER$B<J.fiR1Kd5vWSk&!*JirhAaZxpqO7r=+j&SeJf['V8.:7':?BI;nj*h@;{iC=imk^-1xH}5:47Tl+${whm>%kJ^*om0ZoYbkny9xjlY8,$P*?}%_f)r//h4?_x?^j5&!*JhC1I:<@bu{x*(LrxjIIK($'36hpM3<CV<n{'-+NW:(iApxHED.D$sGs-2teC~vK1Y/Y23%e<c'KWNlG<?P2&zP!jE.#4@Uwrt'A!&!K7@!T,)w<F4J}q9#8$F7k'6hn$6O%*,SP7v#DD#AJ0#!FZZ2ECl]=k82]Q7&}P*6VuznDkSp*Jo{|WNSI}tYoYxsvbYbsvAJ]zY|%L=de}~e=Yx7[hM^%)#OvF!!;0tx{x?JHF('}W:_^9v%<-+;K|~*R1^!w{NT9#)hKIihTR%Y;46;'<lYi@38-x/'E1st#rw}tM*,6$@l*$2:*o3W*'d?b>K>UKmA|DEsFeYym15JirH#t2^DOxun%(o{d!s)9.6D{%<-7;#2.6OT?p!!;}mY'':$TiLCgt]|zTsNSIaCAzc08vKwH*gn1o^'QM<H}Iv3=m1#{@px7:n<c0dZIPE.;5dLTW=7n$P870#O7zy@LZhN[5a5V1XGujSlOX!!U.?0Th*FmG5/w5-eumY+s-PKD;M}$G^r{NA*hWzk<^t4hRd9#e!1G6};G-*C+]Uo-$M9ovHWR2^ES#nkXa[r+-_fzITC#)$&B+$q:2rjK-G#:Z,)QgC/ej&'RYCo'kq%$'(z;!T>1)X)U$7z~MSn03'NT>//h8;z[T%VL8?NNjI8Q_8Z7r8zzDjE7R5lRz/y7e}G'MI2Y!W%/b1[CLz-giQOEhBEIAk__B{Vg>(D(JrfInA0#!2!myl!&V^svF7wfY4O%WdS{|HEoPg$,DG#43^C}Q_iiBPzS]q/ng;'Y929^2&6X1KZ}O;uh#qMb?/||GS9m_bd7o5IqORr,W#2:[&kXO@.ond!l6lt:cQ+LF1DPyljOrw#s7Q5w!9-!!De!!*Q;M=nKgp''L]y4{o&i,)3eO}K{ZxJjfUq=8|L8?}cYD)oOFGeWO?*/!g{$@#!CG$OPxm@$;Ju]t+p(KljufTn%5f6_S?t/$%16!?[(z2!QgX:~73iVlz:RZg>nX8Sf?!!&!K77!#/_*O]PkBf_g{,wI.2!T!Eh*v)%55PuI!=|<C?)0/O8*_+E/(5#O?uUphq-,EU+[aeZkbLP@P3N!|!#!CG#!Kvu}:7#um9.|j)7O2C}:NNNoxd]#EId5d&s)4.dAJ^W=R/#OXeG!z@M%iC<iq34+$6U|G8#d{MetlC|[,Ac|(lrkWrKI1/pC&$J*z']52)JRJnf}'q/|_kz|,Te/JuHkiI'!jP*!#7[|=,!o+D;O#t5)t$hF#OOA()3vI1)P%d*!QgLw5+&%_]1KmwBqjvp+6_mN>!!mB^)q_SyD}d=9c5ltnm,90-.$~fuX?*&+A2g/s(J%{@Wb=.at/*51h]ePG0Xry(z;:.s7nlN!?;Q!b(D}jMWulLl[Y&HIL3I;n!f=!!30sGw96M4!7S!@XM3(1)>i]n7R@Q!!Db#!zP_vs;H>cdZM(dPVw>st3.Nk1-WZUk.m01<tly!!8P3rC[2NdYyP%[5/_5@AN0#!7+#!;0$V,Hbu=#>ZvrO)w?mK%!NdvF!!${o9?C2FP2IhK3s<'xdX@CK;KlKQ!!wU!!hZxpO?x^->[G0{M1sYkk':XifPp-)Q^T6!~4~D/['bP0Ikg-*,9QX|[m/0ZDuWm!]Tr!C/#Af1pBYxz]<fj#-8U8;:!!ft#A1(R&!<ll&Z,4*RuuuZ!!_J#!hZwAqO|nO8cGI]A2@9>1jx61gd~-9ZD9z@AoAL41UHT/&sv$P8Z$.>Uosm2,ZY{sS5/xsY+!#!pV+yHZct/jA2s0zW@<W6P%|a-DP%Qg<:!!302T/oO8[Gk)0r0$!Ss$=r9#O?@Z@IPP^T.!~4u/_O36Z({+K!@jy!(rO3;D(5iNe^axek-8n$P8]dxv=zfSKRrrKI(A%aJ#Sqcd1f@z2:x^[T5_hv,pC/2/A+4nqF#!@@#OUOdO6rDT,!RR#!*2IDP}Up*OjUO,q)#Ov(bC=ffSjRAWLl&mZHN-2tOgwrS_N/>?~}Ubp4UH?9Yr0$iC[#9-1!BBL!z@E-jrfu=8rJ5Q?5}p:GKJL98!a[Zmu,hK}LL&s9MeF%c>o}Fy]NW;.8y#yx[m_yM_*BtiZCStHjp$P8r!ddp!uaa#iCaW*,h(CwO'EI~j(E?1!!Ty$88Rs;k33qI+A!vz126}7@)zIqqpAj/gmn2aX#V44>@L*BI;!!&!d!]T$!4n-t#!bBqw;6#!x>lMQ_{E1Dg;F|x^P<!!'%7%=18xYrMTmg:a9:/pm7]GTmcrRR!%+hD!['!!#!fD)!**=)B4$1W%P85q(fPRt;Q+CfIm8N-!vLX!,f*9LH<6RW;j]@t+kSTeYMii_ZMS*)F7'aM/!!$!B!z@=%]T])l#:Z=i3Ie%8YH<;0E+>W@._wk3;8WU3QVuX0!!29!!VXm%rhIXcIj*9x@wQ2V7@KY1TY.>8!n$#O!!*!G#:ZSi]r'Wu&t/ABoI=?VUUEf]99V]fymChB4%nwBqwii3=!@d@6z|w|V10i13z2Z2]N=MPKv*K!['!!3!s=%!2Bb^{J&!@H'!w1j{'TojBD(cX*=Q0|{z{|]=_=Oc,7K>I*%oZY/a#W3ek}KQ!!cQ!!Rp#,hq;5lj*4sG/yYs4L|y8!n$#O*!JF#!I%tJ|!/m@!4LGzKXKj|CD_CTOjKFS$*H5:etCWDi-JZMqVurBnTR3t9tUys{4!-55V-lm/BySqcd4TqX7B>0*9Yr9&2J9JXD3Ul$e1[}hB:E8!E%t2q!9-!!.%!!>Ofw%jkhTT^)o+Bo7!=c#!g)W14aghYdc7o90]qU!3^D9Fq{~s~vu12p1f6O/zNJb*JE[=L|)*9z-R:F#l(vM_n*kUtC,%#O@!,$ER<iNv+#q+J!z@0$iC7LD};O<B_ieZkpR/#!vf0ub57;Rnm@,--C]{I_mz5G&f5::=ERxareN5@9h9#tuDc)%N7|;$f$jv%UPU|}*r2>q^:oh*H*-;svcyAJDp!z!oeMakDx@$OEBtnf&bx;.$7m|{f)!@s3e{(72!'Cq8B1<:mWQ!Wu(#(07L6&l^Ae#zGK-2:Pi0!!Av{Gl3'(Dul3BR|_2fjy)!zPOQu@S'btjrebMz;$L|T9q|<}O@4g@TE+d>/vdI6AP^N%9%&5~3J0{r+W[T9'[w'3eO5ET.L._!'+@e0o,Z]n3&FI(SvE.0AZ.$(j$!J&ZNoarC?$*Q<|+V.+$8J*P!@jW&d64fhWYyk&#C2f0d%=2pddlgcpiq(0u9&#m>cRgDIv7UdtOg'ul[r5+7~tIaI}OB[x*ub+s#@;:zH=(zT43ewrB'Oo)3eO9<9Z'C!fDDgejm'zX'8|C.{2>dJ;-i&$6|08itfrX#(0gd'zwri_))qX:<~E7L*A$!$,3afY6X[d[!2X?3Z0p9QOFbdvhX=3D$3C!hDk?}rq*Q[}P-5SNfX}{cmybC:qyzqU2W5lZzYlUDM8Jv:'e{J&RIdOT*sg{3deZ$sp_bx78VPS)}9?z?J6S6iQM1n({_]g?DbP0m*#['5zda;CePp4.$h&^5?6._CN!!T>u#fV6Xto}&OX)n$]Hi@U[ElJ,f)|zwNE=inm6&&{0q7MxK8}$95}F#YG$@qX%FMA[;Du=Z))#PX=yi|kKI8hp&.$&pq|y_*D6|vyRgLQw<xa?k-DBpcBpHE5cXqSFJF8pWW)@H&!SGt&nQZ${dK1F}x*(3}:p{)t!!B6irsZ($+0!0+=pmCi*2'!&6>BPUVX9jKI^v(tD>(D(F%/hi_oxjePql+nZz,kcw>r.9o}-!ksAux{gIN(Pu>'}wWGD']PJrzbGkEJhh+3HDa$.DHPk*U.p[#B'>Qb:V)Pdsd5IE~IxWtH0^6spbN?U%*F8uNsIt45!Vb517R&+63L:!}Ga}~|]-lrr}1?aa%COKuXo)#O+Sirll=n6fm,a5S-abWW8)v#X$c=xU.0<iJo:&8#A9/fd'#OB$QgTR!kA{ygV]:g>!2Or'5Bo=~}cF^AL&v@Zo*(V8&tVp]q|7hU/S|.%[[s2G-*}wZp]2Nk7B),d}ePU!!sTkMIFLw<yYL|[dZSO0h}3)P85oL1VeP-!!-(#OW9>)8yHe5Nu<xdc.63sgEZSv.84>w-ChtdD].Iz-x}@e6poRe.e:E6%1-t%si[En_y<cpZCI7LG&ndPo.$.VqS@=x'17]+*c}Z81]$3=iQyTaMk<SX:?K&71#k,43KI7O#AU%!xJA&jrxwF#B[>vY4sR!!gE!!m![u5{^+ee-hSo6$1X]#1a8N57:'Ad.PH;/}SqVumwvbs9(F+-g7,q=6UUcVA}ZY$s5{M1F3KWT&@XHNv.tlVR+h6m~DYEwY%2I30B2Ks+0:9-W!-Qrjh-#Ou$A=<MW5'hpx*EPE$!aK#!j$0OQ5_sx.*@q3mG2bK4/[,r3!lJN!M11Ab|X^8xzCag;&e&^s@{GX};lp&<:!sSv2/nZb?{@XD!YOJE<Eb*,urAM}6)}N26llh;-OUe@Zn1xdLXK!IA!!jh/LOWc#C!3CXwN1xdr'v:Yv;s!O#g%bVu@#Rd#%iC}#:Z,#ua]D$yPJQc+/Q|9?Zxm4?(=KNtQP/>nXrm#}_krCRgz2R1tqAy*d+6>;1?gx[ecKxT2'.E!~1Xk}+<o!'CmmC@!!i{zGlo_^xv5{uyAn.i,$=j6o/Ce7kg:;NK'fvv#?TuiC~*D!VFCt121AJfWBZ1SiPyI>%?KvqXPkyN:y@T&9]y{A:!{LN9#t)3h-RQ~IV#:Zm6qX@b#)STWvRs]C@ZN]B11/ec]DrG[)PHk=9?I@'!FVmvYnz*dB&PUV6u|Awx3@ur.3t:'@L%;%w1w53%C)!?_!#Se}ZA8-ZqJ1;#HT|n2EB3spk}d?d'Fh(0lzw&QW8mjv75(tYo51B!;u_;#OGR7:!!8:[ieX3Z^5qQZ#U}i]LH)#67e#v;*ygf;_KL6(15}S*nr@KIz!=j&{>|$_Qn{r_PY4~>CG?tM0148/UD~o3nX8?RMg*)^R->'LEa|i*JDUPx@|ua'_@=n26Z92s9:=>bx|!#!!<%Vf2u8sGEUQ;u_;@}r;*!4Lt+6$lPNf)gA9xluY$gYB?vvYLeD^oH'cs$#!o)*!Y4yblCOA[-)r^<kwEI^WggqzBu<bx!i7RJC(To1wvvVd?#w)G}l+ju%_@'7PW'o5+OOBz:{]'}A}RM=7M7uNp{KL1!1SnYr_<vKW]xDx5!=c*!-1h{e=JW(kPL)m#Dv]!frL@3z&t@b5_sf.KW;#}K#!:2!!#AVb'g*s|P>BlMXM{R(uvs[If{]{]{.eZqOl#B/{qiASIRc2w+k=#FCvC)vz.+UTLU6[y6l%=F-ek|9w[KLr6g~Y,)UgiB>Ni}Hs5z)Z-B~}}2BJDx&!KW@bc{[^.<R$,L6f1!^yp[vBZyZ(EsgCa^?[aZ@0I7g,@p/]=z}v:0w.QOK.!!ZwGfX-0>?5i3Pg{wV[UW81q-H0v&68VLJx-KfA(^5e.mNhmf^S|;k|PFZ!(vaMjV1*96'*4D07hXgrxv^x7rEt@3Tj-9(E!!V(eX,!~45er!/mmY12w5MX4xVY&/EGUi}P@.T%^THvzo'UKglC]*Yq:)KL$!'?4S]>tML4sCM&g-=B!+@^s)L<IW)<;w3(30~6!+EkWV|?L{RUCGkw;4PyDI&4lZhsw{NC9V?Yz@*)QVFi5o21,rB{&J=}KY9Jv}E<c+4DlJL!q+wYSOK6*!p{{tn|4oEi$C|423uO?r>h]pn$jv6z*G+}U|Arv!KS{d$!R|;I2gF7MzIF%0_wYxjG(}cxxwk4U<*&kC<i's#cV&cRYK?'|F%Rlw5&;s3,y3.F,>KQlyMF{gtNrp+7be|iFJ0Aa0@{|/.iKgx|}j!!QOT)wZm'#OX&uaG4'M~xIO3F/eVhXHRI$m1p>xIYKgyT7},CKI[sL%v!]TXrJiCs}Dxvawpirsm3yAM}UN#4N_?ocv+o;Od|JhC)yTQRW_N?R6p+_/CAbT|}Z.taUhE6m7WX;:>K@{/rQtH#U5#TTYXgJs#3|n.;y)DxrEIUpzS*5Y.!7e//#!W+N}T>^EMKxl6C@5FBRoL%X|Se?8%knf!jS>k}S=y'|r;u<.22J$)^If^#CP.i&s5c!+BQ=JoY{ce!Ra6:@2pSOjOsMQ7t-J~5,YvfkVmq7r#iIh/LW*+Xol&s<bc|5FC5ZW[}L)]ITyCcy|)*CI.1b1HYi>33(dEu~3Gupq[|ChA}Sl&#9-.!tYw&I{(E(o8QJtchf52|qOirK?Mwvt|N9D)H&#i9Mi=!WS~tE8L+z#W*QKeN_gCO?$&y?XNiJH#a7bz^3pxS[}gNyN|WzoIv5F6Ir@F5Gh3gz,$1{xib1_9:MNk*h_zRTf*bpNr5cnstp2C!Rlg6$#AJ_2%IX_RH10]6wV9lGZ}4]XN?PgO^S}?!?8V&21!!3|<x>zc2SM4Up{Adee}g3,??'5SIraY}Z,c<*4(QrRw9*pQ.K|n>o}9>b}>!uj$_Cz{Z-gntehhq@o$@NgjtcXlL')DxH3$v4x:&a;<Zx|s_2NRDzO4#taO=M/wy31@opskcDxOR@!Nw&t[>)!2l$dmVIkeEq3'GH=D)!xjyQ'Yhm_OvQBHgNo8OUVP5BNS?G=qtE6e1^R_H^Q/Q[}9!yNYl}v4|VSV$#rC/jkZ#2@+xJz6{D6C4v]4}fg{}7<pn$kJg<#z@}k7Vvagp&O?8@*C2{WDol:yadv0p5.,|0M#Om@ld{RI!j0XeR'K$uT[TYlWyPW#F|=6N6:<NgKwYT.$$X|xhsO-#Pw%N:AEOE#h2MRmj2u_y:{ik!4S|AI;;oUMO<4e!vzQR6NC@Sb->WXPv|Y{,xff-@qv]-{>k'G|G=bL{m4w:oEk=DAb};uXo#!j89r/avX&!G./K@Jt2A+/$Z+BlV>?Qsea&wS!=k}rRpdz#9->era]D3e0fLmR{hJ5+~v5oHMzvxtUBSgGxh{}4)Ef(&5TatyGzrd,Hy,V8m%m{H}H1fr<]*|IR%q6B6;;ek!2WDy(gmc2/[8]}<uW@$!)Ew|R0h!)s.vJ@cwrXH=xdJ+$uX$h></}z0u|NqlyIZkTb!!TXKL*Hgw!o@B][+L<;7qorpo#!vvoze,hYc<?sYe0KOx|P28=4yRbH~-8QAl9lnv!!mw$)ZxVeO|Vu@n-/7&#3.fZ;hy^zNjyV+Q5pnQ)qoXR!eM2!-lqGhM3Pu-w3]8!{cr.$$A5l2t+WDUv'=A,|0MnS5Btd{R9!M1muUlKy+0lB:W)fdlRN5q9/4YS38bDVU,'@8rH98;ixBbQ?xzZvvPmw<cG}GHb}a{#x5lh(]Ec@Psg]IvQtfrL!4L/OYV^sr,<t}=,_q%=ZDLuaqWfS&J$fg7yWB!wqzN@GPX*!*J.{X71?#u@lrAmapqHMk}wG)*m>%_(yE[weiuX#v*~<iE#e;Jta72X(JXf'Xg@^]xm4UTIv=Bo|t*?{-6cd8!C/r*n7DhpI5*zc2*.>:!E7qXoILcLNn_F,tn2!tnta%FuNOSi)omx,!!309/3(L5_Hll8CRnDFw8YdrW?}9F||;#O9?_HkNcI>D48}nA1!2AJ0?{s:UTcV%LsSnzP!DI8BJWsNM!.>-$%=B94Lk}'fZIhC:!<duay44m29q+o?2!8;Ng1[3+-0Y.MB!!g^.m+w}_|+}Yfu2aP/B|v.N#Hz7dDS5$<W<|uxzT)WRU&U|}BJiV4dv}m%zox:oA2fcB^'-/qZ]1kXx@M}o]iCaCK2+[9V>pg)6xSQgUTy+2gNV^t&iU$%lre/O%0lC}GBlFA*(!Ti%!C/*Hs1&y1Ogt^pXDU)>V|.#-r$tB*}N0i%@s?,Nl&vW%/Xkw0E@{x}q6t}W4Fdc/X_n7''2&*O>ac,M}Ul*y.!k&LEw*+C?9IbdV!:0A|%wkneF[zN<M:rH4=:M}o?kdfp(gHJFIEc/)C7-|GX#iW<:Tr(#O;Y3QOkVXEB9'Tu@g,[*2jmAro},N1QiQi2<iS]v/l&:NB4}+(e[T/aVeA}PW|ef*VSt&ng5cR9kKn!]Tw*FVnrF->i?3d&V%$|~(PE0E7G:q1;rU+4ynL1EhoD_*6g4k]ZG-gNpw)j7eflCa1Z;(UG3ZGWKgdP}SZ{}$w)I!z@pxsFY43#P^F@9jIa?rB8E$>j8_jCQ}i7B{V>LxePW.+e[TMYIJ}2AgW4wKu)X_4r:Q/QL&4@|<6XHVDgb*(r:L5J<{~<7n2:C)HUHl1s,x>e@ezM8O)xHxY{}*GSsqO9ON[;C)SjK3hMow!BW%a>M}*8:}D+I$mid!UeLhrjCby@g%ot>mW#9-3xa&v.oZed1*so_tUi!Oj%L|}4@%$qqpKi;AhMcBu3P1&s9T[}ty8JDLju@t1d<$Fd*),U4A.u#<(x4k'CE<)IAM(#j<Rl-W9qNoyD9FFLFip{:kHu,s4yp|uNZCrcPp3$]1oSvG3FDs,|=,)3qm$!]PQz-[eK%f5gEb'lI7,}N?;{b%o!**1!z@oImcTj|s_%11k}hW(&3}Dk!y'on+g_{:|SDI$e._Nj}NS+A=CvIla|G4dG'e.pju;RqK=#T,E[sN?M:&yCCtvdb?}UBC/4/SO}IFEKZI)t>EqGJ/*H#F?x*b4|jkJItu!s,cx|(aXd$X/:fuWad641HhV{5zm4b[0?51bb<,QgRR7FGc0][!df,Aq(gHkZw}aL^lKkE+)O='711!dL(hzPL|0%AO1p;!(}?}Rrur8i1o{]ss/|'x*-<kg(#Oikt2_s)#Yvnh3*^Q;PJ1R}D8fs8bMvf8V+Ki;EA#8<f07Y+DRTx|}r|z-/7O[<2oB$b>;?y@7]MFHFLPA&#!hZiK>F(fNRs2Mv#J~3AR&y/vkiF[#9q+}_B!Ky]M3U|}VxI=H@Q8Y:>BU07C;'}iK'4*4TuHZKLuG*9(jJ1@cw!Q]'M5[wBtRrva7BD+%0CYJ={Q<Rt+ece=d(V8~!N_4ijx?w],dgqKf0QC2yDo/SO!**1!&V^s>|rHk@CNKK{jWbHq~NdcJ*}Lh%SbQW9lB!5SI^lj}N&6;}N{2|S?{ao>n@rxV)9h>sr3=(LQtiJioa:$U%O_.3eO[uHMrPWk)y[<#6!!tqh)!h/*ZBjR|!4$!!HMh+0A0rlC(XO'0VzPo<XDQ(UWU4qNA(rN7Aid^.BC!!$wx)K#u/IY$Oa(QvB2UbC;jF!$u2MN='F=tu4ojH*Hk=@&VF]}P9;lv%!@Lx#?B3O@KwxgyjGtSxV{~nP'F_](1GE8w!Qn*3eOO}a-mubE1g*;A#'#67|'u!jgwas#9-E!7SZx;Zp$:*[/'|/amw>a$+?PZK5sFl/#c5|_e5h)aZy;7&?1Q!J*?3j<H6+r|@Ao%@ELOWq_x&NTJ7AZIGS2MfC1z.g[/L2J8-*!ZJ)#WF7Lf1$=Lz/{!S#|yH]CtYxEFY$A(#C;]HO9UV7$KAd'QgAV^QvC47.1#!)5#ODHBZy%sk;F6I;=[/(4R,)7n6_e,H7L5)v{!%)!%{o5I^A)HasEwxy%c$N>xeh@'N/z~?l|;HNsta5$ziJzqgtms)d!n9L|A!_8gx(RS{Thr@J}JE(D4=omS|'$.Qg1Y[R2h}R!f<KT%!9%}&QPCOMBP:gYEJ,>6:Uls0*Mb-b.6cSsuborh:JQZ!N80&LCCaWqe1@hTRJ7x6jK#!WiWAL|#&W$,$nGAOctHk%>h!]T]9'C(lT#XgGx>A?Rjo&:Tftu/ozF|$lC,'QgeRI-au|hUlQR.G(S&?8qBYC4,..C2v9)'-Hi;;}{~hFI(A&$)f1!h'Nhhc-!R2Ga*,Hgf;jCU!,fh17Cl)&!F6x}D>?q)bEx+Wlix.1'BR%/60,YYhEG6&amIG|$lC,'QgHS~$9#uS^caTx|1p*O@iz]Z2(o0)dWIQ2q_P{*h+m=,uSId52erB?}BmfC*$J*I/p#QgYF=!8@m[6okKkU038}~)Qga(PC>,sGh]DqTRCtF{VS0u[DjvN(fp/0,DM1@!EIg<Whi!l*#!QYW'Sk%wjaXxgA<|g67UMB<srS[uu7!!z2/&C_RK},iCfycD#!{s<*c[B.x}zi#xt7605p!u+<S*Kf*)DwOb=1M|k3UVkhyEb3s-c(*!G#9-{!oQ.O@#QgYp_}k''O|+3o-itap/gfHl4rZKz6MYx]sh}ooC!k!!HyyTJ(<Z@t_[Z#K1Xx0lTRxg>a'TDv=2)+O?W-c!{_y#Q/!!$!B!@j3!C/#Ajk?EOL/ow}G@hiin5V/aK#aY|#'#NqNG/5$dZpGa#!Oaw[-!I#ua#ACq,BA7s=s3J|Eq~'L|iPFI/F6/~BIF~}$K^RlBF#Q?p1y3W.Jp]62!(#*!2t6Z>@>TUQf$O+{5]d^0Imd(!!pygNr<(|?!Hob5Ht'8q_18KSmH~lS_/GZsi}U9~b]TDy:'Y^R%b4SUA[]<q_O;Py-?Zg:M/o,2.$2!@jI8-H3+mm0!'OtC,ps1f|v{$!+a<x~q3)P8|YkSv484a)}7~Kg9!=S$sp;yH4B+Hssj-NFx7|'9aUK{%Akg$Vn9dWkwNrCLckL|iP!!EV:o}Y3:1(($R)Ecvr43OsQ8},jre%QgLJ!!;DN_N]Q:W{eRcf,w%W+-=*#O!Iy>Bu!!}?Hsd9H+r<AojF6]y(=jAC5o8-Sfo?@y|)HFK+)AHnN/x};&Qg-|<c-?cdg<T+~P+y^yJG#O49!!4p%!*t~v&Wl{AhK&pH67>)g$QgjCERp!fg{{ZXT6*!UYddt1b%L!eu6Cl:_$k&ea]g5cQ+<0dFi7{QR8|+%OMhl7GHv}5D.B?z56'0ILT5C+WJT5*!F6!!(rJ{XG]-%k(r+#Qxy}fN!!qj{e%H-Q&9#3_iism3q*B!@&P8WRIDg:F6kws4id<7Bf.TdsejF'F>+vi0V%=AZ#m/L,D+Gh;v'}-.>OiExt:&Bt'IKj,27#PU8!Z:8nU/!!2-QgC/j)]!v0LtKWeihtE+F,QgKIXeiJ{!m4)LMi#!|F[fW*^.wBdl9c2-1bzv_[[}?bRgP)}(zPF<?-t};|M=]vxB+1U*a;-r3#3$|{e[cln%,Eoe(7;jE&v!/m]!4LW{H)#y]0Zv:'pi?I{h_b$!c^zR>@3NqH:r@bkWEVw$BF!!x!'dZp!w]BgKle8xEncrxc-%02qM.g$[.>Ft>;Y^StGM:#8r~yGipqhCq!v}.o*$d1/O*x/4Cfe:1$u2z=ne-<l$//CSjF#.#!((!!QaN5fB@e2}Lu!~3I}Xmk(!L$phq#+O_P8F'/i?p#P8ZI;$LM]7wz'r}qXi_/7cFx=(PRf1f[o}4?#~d_nKl]BhWu:$qujz(+77)R.i;t@4,},H%|*hp8;A#FFSM$YC.|H7&Y62qs=|cY/Q,!*J(!$LaN}A%=lJ6{{p_Wz3#!SiVElLi#T&;mNSy0+O)'P8f;]kA_j<SnhF/)Q%>}$Q-WRs]p72pi7[^5IIHW;L/oe8}N/AXw1<&Q0mlsd9k6E-x)VMNqS=01m]Q_K]'1X4B,IR6iatr3QRt?YO1*)99VsNgu~5Nq$*f!*&5cdFDoJ8T'QgE|IQoP})Mqo?0aZl$!DT[U|}EIB5>EV>YGGxwPmK9AEeJL?Cg}a]S}SlLs.!M*'yn,]GClXytP-4.w,,rdg#6TyYh+$^?_h*D=YOJ7tl)6Vu]l?_d!mud!Q{o87(^XvB8!&V[|O*C!(d&h1<>-G!['(O$0ta-IoK;uQnkrnvEQ[CYv]m'HX,&F_A816Z+63L{';'S]RL;PTeYMTKiid!FZ+?19Uh5d@Ui;RLwBx&^2s=)6VuV2Z1R<>@wBv)As-3MwCiZJ!!h&Uoc%ZA9%#OJ!Uwx}D>NtpFddu{2-wI}+#jiDh*4k:H61YlcdVost5-0$BRpD.6{6'lu2'H%=xn.01j;PI<jge3/9_T^yqH~R,6%l>ib7[7c&74UF.f[&krdQcuOhA5-!w9;Z{fb5]DqWQ;A!Hj88Roi7TF~Km}^y5V[8MlAQ_z{UFs!^nZ1P&v<ebtxn_QZhp>B!&V'r:A}AfO)^[f3qg4{d&<r70Oe0#[R/f|DU%!u!+qp}iZ3G's%5DsUBUrVaS6iq11/Os%gq),ailsEadF|);0eIz*b>kd?qtE{jI8r^nV]DXL*$^-gYBQzqFIIm+z?]3x~oT,E-VmG/9hH];KjCBPJsa1u!Us{N^*=%D.Q*7&;sXo6,)F<*V8xx@5RKYWk3ngt=qhYO}MgQt-]t*dGbx|qvmokrRO'7-3,#Sjxv|heuS,;D1#l6DD/L?,>=?9s(nZ1!,6B:TVS>?;O|%&OlqwrtS.?{-6}vB!H_.^1,xrR/@iH&mudq!!Z<eW8Jr2eqA557VGVz|E@U3#&ezGEmQ%iHtn2T>!:W7RnB-Bfy1wRu/][uoS;895#!802tK|da{fFC7=/Io(UFSlTY9$SO-$RdQp2{UO+Xm-4L!!G0PA15bXA}jTsNDOJ*lHeKwOsKBPGj+w2RW*WmCfhWe;4+lrgbD+.XhWZ[,'-R!0mQayE[w!/mLMDI=iIRbqjpv=}Nt6OB6DHP@kLa.YXMXghCNPiCI]G^7cI4HS<L1VTl+$e!px?j:FN$$7(m|:>lS|Ux-j}l4L(I;Ot/5Z7l,FkJ#v,Z#XhtBg#|)w6SR8Zfcd^sV#CuR2}GcU6GU}<uG0)O*)H5/T:'{W0$4KgU,3EkqF)J{:Rw;u'P//P9H3Wiww/!EF:q%17K2F#n/]P]Y9$,~>8O7sf^<-w}V%&6_}ng+#A=uZh7@]$LLKVLJhoQN#gAg]UO[X#d$=1A'l/<e'@gQTVNONBjJgpplwP=kB?&|ury0vzT:8<YiE<im!bV@}AL(GF5tA)_czir|MUzY::-arp+k7kXF&)^*v@F[x9Jyok!WOJrts3S./(SD2,#!mZjbvQ])lqe;tbb)_Dl&EssP8;u&#Cfy|(tcnBUET:#LYGtz5CYCi(##zf}kH8K-5&eE#0}^>(0vzvY[LQViXsC^VzT^H,FMVm0/O/SK'/WxwOCvq*bk]|8,QzT(TVo)ko&e|9J%glKdI$Zje)j^[x|#b&]*)Tg(uzGG#2.G3u|<,.qOz2TuQBuvoGd;>2Lt*soF*5bK;*!g)rqJW]D|{utQr?fmw<*mGB^qwwbR!&tr]%qIMonv<HChF~d-HTBOWFZ]]=5/=erZAS3k7IlfGR*@H'!2l2O.s#yL.{9Q{L*IhlE8KosY';P]r'Ii$o$<%ZG)^BocA]!WNZ_T^OgJ!~r{NH-TF!+8yn4U^.afr2WPk@x<]j@M}Ij)^-)4)QV2k6s54o<7nxa^Sxs{x{o>S*TVK)Zcm%-@!VS|%1LO(fYzkWEU4GeR*Aw(!{^M}I$,Zt@x[6r!6rim7{XvV(jmzZyxG|dgMa6?je#V>wl8cHN}LSdr!tW-iyNu!{%o}!kR2Mlv,r-IoVh+Mms2{LH$z9QSlTY:$)oQEJDa?Ao$4y?MS-,d9AyH+]:tyh7d&ikNP0mS!)^u$hNU#m4<v2xr(@0KfmYxR>rVGbyFy69^a6<K][L3$:Lh-BO~g:Dp6=d]#iCgn}Nwzn9c=u3JD^{cy~/+m_2^3vL-JDxI@t2,vjExs&1W%u!e|fcu[T,^yw_u$:RCh&s]3o<fU|546rY|vT?CI>B/![XTg.EMWJ],G^%]QchDFUb3ABSoDUTyN3:Q7q7bL/EP?r2k'>OB%|AC&M)s9x|?0=c#{{:=r]&LrC5&{^t^oV|+_:>WS+kyNoT%OQjcD%H_yTAM}pU>]r=n:@sT}f7Uv!FEr2PUMg4+=2{4IeF^MG+a:$1-+8gz9bC6!6T{N}@@yT|3UGxxo[Hk-gNu!'32t5-MC6<=t_luChXk,DYgC-n=B:H>xZF]?stOgkfta=&wsAd>Se0.!3!%YBqoPwDCt{odpO0;b*[e1x},+x}R#?e.$~$@jbCGElwstgCM},wL]d!H;=9B(pT!!G;=9B(pTW#P8=9B(pTXP&!59B(pTXPd.!!B(pTXPd.F!['pTXPd._ZC)8Vx9>hJW,eI*pT?#Y-2%H;=9B(!!2%H;=9B(4!n$H;=9B(pT!!G;=9B(pTW#P8=9B(pTXP&!59B(pTXPd.!!B(ise3{C102{L9B(4!n$2^oJ~E2DEnLU%l2>adLd}4m6b-yFt[c8d.}}Ie+[]DJ*u_fm)AFg]9C^7X!C|{4Ul.xoAgVq5&H;_!nTppB|Ga[5ww@+e4Jv(GXfg4JvG_~AA,^@hIq6Ay>a&D3Nxw+MNGrnc^D?/@K.^@^od._lb$Z:tV?#ZZo0|NNW%s)sBt~P+m40WsU8Z_Ex0r?npHd58|8ZG;&.{oB0pXNh+wYl:@vdu/!!>vCyH=w5<O(k.hgzi9;!++Y?p$#iio[Ge2|ojzHg6whl*<[b0Js2$(}G32Y+)n>S-Tvyf%)VI+B!2%Pgk^tarfUK_LjrD2A5DAdp,wm}j=dB?d@18{IzbJB(#%g)UXOzK{lO5j[stx^WH]-v{@pilxu5+HoVah^h6!n$c$s}d{w}N/^j&5Lph!]':zWb*&kd|o?6g-e@o6b-3RiCn'L_Yvv#0!pS:%R:W*t)WP^l*D>ohQU9!!XnO$FxA|5;/T6$QOCY@CGGirguqwdvCud.$(gk#PfYBzasqrUyaW?$>u7i}{H+Fhdxk5T_T]Ba!!1^p#jr%&iRh,#O>a4!HP1IH%RQjdN$rM!|s7/VB(#%ttTkBq3qOu<Cgpuiq!1!jDzwKM=e@w&Ma*2!2%Pgj0mBx<@!D$ka!!|h!~:Sdd(&v0&/!!B(8_&!Y>M}-e7@dxJbe8A8X8FVsx2iNuEBX(!!1z2!}GM&@!J&t&oaE0.H2O~}3&P;2]tC&$P8=9fS:ZPCoLoxenHO_{SqUy'}s{9bgaA!B(~NBw0Si$Yk|W[Uy}n3d2/F7),$r|N[y.yi!!v0]-!!B(rx%O>H8xT,=Y6WkXQ{zw+T{T&}['Xx5&#_[UCe%y!ttRl})Z[K=^nQhpx|W;|5ltLmo!9-_Z/1VFs%mVtKRGA]9U#Hx&12()386&Z>s}.+D!ZZ!$Qg-|iNq5nYMh=GWkE6ZW5lqj=Wi}g!iciWbWA)E$5eg%59l0z!gYpvmsK@lYG46cM4/w*R0}0(C'|9P8x_(!aSoFAKn,wotV[$F%<zoaKrJ<:qeq@@)xga?S}N{d>2oBh$59l0v!w)0V_Vlkn},],k=u$gT?#{*v-&tWOX.iIyk>JQ*!1^/!VFe9AYpTb)ng(Iq})[7-F|L1ha@D#~Y;I!I;B:,!_P~|crI0<wRp8&&&f0XB$QkC<i*|C:3;iPe(|$Y-b}jE}P9rfD<Q=MpEX@dU)Wx|di$j_o/}+$LH5hZ%#OXP-O:Z.)[X<Yq_>Xtc)08{}GK$wz@>V*b%9=7p}VWxEhRx&_G;y}zWpo{i;Mi!jrY[-IN{9:Y}yb.d'w#~Le;ZG;&.KW@RY|e|VsD|/Cn!GbM>0fa-m%,XIOu5*&'+h)f'XxAB#qC]PVVTMjTSmr1nw&ERK!YuH|Vu_h!~9c^#P8=9a:/m-|DIk3rNz5eBA?+)x6!-.m>Py[+7),dxBA|8V%pTq}4^Fo}^Ex[h#sa3)(m!/7Zz0_2TFGY8/+m}*GEe'whC.}2>I;&.KWJv$kVv_S3xC0Wz#z5BLx6p&H@}D>P(ng<'/kjP_|Uh,|kR'{Gs_x+4:+oEgkU2VkuZ@,o$I5|}4Ab{hCM*$!Y-StQ!s=~}O/,|-Nz{vt%{%fCBolbn5D|;48/+=(MI^$H^?#ZZ^#:Z&z&aANdYsB)!gwsi=,eLULsXtV7OS?n}eLHi!O_U7OG9B(RgY9184%S}hGFZqj@s[D<c8v'<CBGl|r2uktu2GRf=oY3g];PPUDOeg!G;y}|9Jg%6;7,_;g7:gk4F_h,=7F6]=-z@oIgDn}wZY_Of}}nw,Q*VGWu/HOKg]kL2I'eT;VHrdmPL#INH7DghX3~!9-x!#!=?N8SS@YLAA?HF&G}_6s&2R$u2'hcmk}'rAEGZ^-3R:Z7oPgCHuNYltV,aK[8N.f=5bM'_HZ]$Qw_V|vvrk/#OQ(!!F)(!<Tw6d|@f,i0|)xcp_J[|/%scnn~NGyEx5{?STN}}L|j-3!MUR4z']N:F>_;dExWXC*Jc;^9lTJ&IA{iXTt9!n$by!!&JF|N.VMbt^osis#mC06X1IrfxC5|}LU+R0}[$8w}[?;B(#%<vZgKt)G</J'/smbp+.03Gm8X/qPClmKC(!!F))!<TfckLc0eg{[B!o_SMPi[z.mDSHTwr$/wN99B(Q8fCiV%X:fwl7kRt{:lN&5(xrDJ!$!ZZk#iC<:YJ2v7saRho>}tSyyA[t!+[=k[K6J6s+WE0!!B(I}%OT>Y11nc%n&ltLkIb9+]PF<M|d@$G#!>>p#QgVR{rf/BZ1Cr|Gf*&mvid%{6AxS[fV.#Opa;|->AAu}L|j-zu]VU$;WBsOgwr5b9>S*Dgj|=>D0X2T>Q%#OoA-!b(a:Iu'VHk(KRXh8GX$+t*'Kxju%*!30vh=k$6OK>+7,B(#%[ir%-Kx^ir7Qr'l/E@s$-%#OV6&!0zk}zeD^6ICT'jit<JEvU}T,OJbxdK<M9dZ!Sgg)dkMREvQHllwH(*&!59'km!S/P*Q](59lYOoBEkEE7CoI2?24G#P8]L%!2:a>)Q&_y@<z$)B,vQ8iE'Puv#24<YYBQvK,_WCDXp+S9-f<vP>zTRo*)p[$rM'vXLd.$(7S2}hC=@hoKIgJip>[~.$pY0a$B!['xf!!n_?j(}6[C}&p9&5#6e_k8z{6+Y0Cfa<*b'L$OSeI*!Kbjp>O=n/}#~FH;.d.$(7Swq5P^DVDw#*sDR&:z.f/YPk<Y/~>e!*!HPw/#O]_y@|D>8Sb<GKDdsIR#_1e*5B5g{S!XuFQ)^^{56J4^.nYfoCKDeQqxEUz&rb[4}6eI*#%[iX}/XsubH?C1fq;*Q9u>9['-q#!%Egr.W7-YQ_X_g~]>dKMDz0@zvAoQZt$._w>yNPy74rA4U|d}}XEI.H;&.J*J{JW*HLIE$t<+*k0<ib;8'm(!!St'!DLl}%e9ISwqn!WJU<WoOX+6at%D!yve!oUG^B$Td<AWBrfd2q>Nj%aqp;EzxZ-3RiCF2vls:LIb5HqIj@>n8@<;!Yn-#J*$D!.T}%rXB8g53@JEYE=j+!%Vgz2S_wO&OIN}t@W0jXsSv?pX2!5:*]a9I>E2%P#Vh'@7XETh|@5FFMAv]d_))z-J4TQd!9-3[!!Ces}59T}a!%g]KoHdQr;10GUb)?>%kT,nO|*Br>z)h9lc{rw@,v.XgSkGYtT*:t2WGQ|I]g5G-g$N.tAa.an+$P8^{!!M9*-c:~}93>6TI[fNa(kfP?5F$^[iMH!XDP(u4$ACIk{G&6G2%P#Vh#!8Jl9H(,&8jbFj}Zp*p;pz[r2!!'k%!C/X_!ue[&MLzYrS2Pf=sgf12)zb8c5DD3AE,&=J*RZfHA2r|nUE6Hp@NrT*:t2>!f][3%!SI;dYn[Q?&|<Cig#P8x_&!%947Lm,%ngyPrVi[%BPWM(&fO+H8}0NQSVKgV1bdcYwlNr/I?HEF2%P#4n#!D$p8#dED<iaXKPM#P8EA#!hZoYf?!O4V:Pl}4_G*JZ[j2k9Q?#P+Pb:AA!+[1o1@gr_'/{X,n$2^J!rX!R2!jD&a4^}N+0iQiXtw5&#O;y!!SOVYLjEPlCGA96'};wBDzH@*:|{9cn72ujNv@@TgTReV,ol7^YQ*6N4!n$10l#o12p9(q6Wk4wxP^q#!,VSlG33a)!m?v>!!*V4!N>o&uIW<ux|c=lWsGDibw*Ze<l5(r|eQS'P+?e^jx!l8v/.6EXE1{7rXP^%OXPCg:Z7&EW&+.DE2e/]x{}m80;oW!:p%nd:N<B!!*V4!C/f|NO-&%e|eQy%PLk&^]68O!m_;.KGT*+IELLHO..uI(KMeZu&O&)*7SK~T^l-!G.1%2^n$0XtAUb{.<nnCGA*v#PD%}K/R4HirzRKBL-B%2%hCOvfkgaYu1Vwr1u4ze<5l:g7z)7v2^!T>B&g6}Wua[|N,~,6&$bpd^!|S6J=ch#eA<&=9'k&#S/{+6gq6{sL$,gzx,EUd1%_3]Dqx~3h$L$nkbG[uF11s|GqQTFH#1K7SX9%asu:4WN<O@_&T<_xbl%[KsO[4{Wb:$s'uPN?B!x-qzo%T(#HD[5h=59B(RgJR<NzMGQ2e6s-FwAoMSXoI*NG&e0X%95*Z9{F11s|G.Q%3X-rH!7zj/?1MU}+f<_<fuXsEIig)[{>#J7YOLo+l&OaN{}/E4Fw#)08{1n^,H;&.J*}$am|.CI2,fYGj5D8Kyf)SM#s-thDl*D#W-HQ{^*%I$y'Lfrj<R>>hzor&h>>cXH8{AJ+|rE~G$,t'<Lc(>oNJw2g*SI<qn@[n*O]R9p3,1Ctqe/bGeMLm>o<+y.2%P#0znRmSp+@c_03+%'d}#cH9Is5JRh4+d.|N!9}7oglZ##v-5!6h+}By#ZlibTxG<im&y>6,lL!i)!E!!)><uzh2lO!W>7vaDqN!['@>n'N_J7UdE.w>(3Fyq/&r__KT9hBsw2]1w%N99Ohs#JGA[>8&B(OgZnJWMJ_TP8ng-l)YTM'r/8EwnG.W1*,:zA$D5bB!b!D$uIk!Qg3^.QZ8w{)-S59#+OurCbCUg!G;&.{o+b*&mmo_D@5_*oSG(v<4kR*!00N{)*f|T9c}(w'=icD>;[aKENWN)&n%y2bClr&OmrLmGHl',$@&dGX))#1m3,kiOJZ!YOkV{cu'pT*!Mu$@^/+h/]oQrVBHe8>hzo/3$ZAOFb:#L()VSR9/2p{Zk}uIr@0]t!wA$Da$b*B2LpRH@?9M>H|.7%vM_YR$9CS!6{b3|(O+s|Ps$OXP>0%!I5*jrV~'['f:Og&)70hVVH_NEG|}^u*)8Q:%zq@k&&PSdJ?*-*Hrn0.MR^<K!~WH44@/k'!)G;}Ar!%3<1*9,f8|4bnPe(pT*!E3_(Xx0EU!4]:w1EQgza}>#!3[TdpLmZlcY$W[9)f'~%Ol.!u;)X)=0N^PJrnc^&T@hI+1>q|/sEjYSV^jEIXLf^e!33w;XoB(#%Q%#OXP8-0!iS~ZK7.zaR!!Zp&C]|mk3^Kg|+MKYQKjTRpwot%x1dCImbiC<i_DRX<hQVp(zGX4TNSh[uk'SO%^jJ_TE-~4sU&!59'ks!l:3W!!_F8##O*)!O/>F2gdT0^EP9&9MEO^!@43|}b-0Zp(=@LyElL%:OFo0B{#b(1$IFbpu;5u:t+cK.N%88U#t/s8}GllO^wUXPh!<D<ktD.T#4Ek2!n$-(%!>xaTR8ng@;!6D=2p1oOey:EgfCMf;MMtl918KjgEBnX!Qg}(nmn<]QOv9y;csDz&h>jfVfLI5(!!Z.n2u|{'pT*!2f2f,mL$>z>E'Oo#P8|R373?9)4:]wgP@!2:i&PS'uNgFr_MfA?H;0R<]n/B1!'#I&@T&!W^mX6qoryeZ5n*agJJh|n&>bB!1Ovkn$#OXP*@/mTRZk4u.y0#'8qKafe*Ozka|1l}gadIUb%?0X$!ZZ-%t2h<L;,!bwh!t2%9lytDk,4#_CTwX?I;8)^!1aA70OaZqS/N8ol732?P+4f,@oi1p6qv?,Z-{!9-_Z/1VF<i7o+q}pWM3I/_kfk2]<wo6ly5<;V(9L~'['J(#O^DA#TE(=k?t8|ApxpiU7]!?5{>5!hVzMi$/:Bg$S#!?9vq'agChWP!,8P:v8%)=R!mh:I#*!HP*VJ#)=2p(g,U@+QYu/=F46'2>*(rO|LtoImd_|d_~.39G;y}K!iC7L9%KJGZLn}*iG{db<mY.@)22pv-@!KKkcb8&*X_Q]_0x}A#Gxz&MYWyuO4LtShgsDK9e!&!59'kN!j(>oOJCK2woCVU{YQpt8J*oITLqk;z9z<e[1tqxeXP9Z$!QEwhuD%(]cv{8(u|x#gs$0CGWh!!##IhRd.!g)ASxYxt7*]I}G<_4YlJR'%FN-**.{gbb]:Wmr2m!#9-_Z3#5{W(:UP-vsNdi;s^?Wg7MTZ0E*rW%5;r{B>h->+!bX]*iC03f-7p8=FMm*Z#U2<0#O?FsA&!s%>ov,%.x}I(agIDpiG#Q)jZz=Cqq{kC8{jU~tG;&.{o?3p-0<sEY1B^vrD1S38XoI?Oc+](X<:Ovk$vfTI;y}>%#Oj%['+!Sa0HzmQ9f#!!30E+63inp+e!VJYp?3B!,U9xMFI^uQ{oh;VWd-3RiCl#z:W8R27N#O[T+1x!K/#AhMpg1?{*aC&E^8>hDI;!9oTt0rJpcw[sk)<&iCv*#*!!K?#~&6'}N3?O7tBa=3:l]-~b4|}GmHDg@w#54U19}$H;&!U2;W(!v,#sD.!QbN{Q<T)B%q.CcA>hDIN9J*hg')~x-uD=!>b?4!t7xsl=#lVu;z8Ms!cIYp1ob^k82!'dFdC2EIlE<!e.^=!!h&nz2X%!+0/^c6:f|=AgF}B-1s(^&!aC]*:ZD{((<a=PO]k-j[H,(!O+Hz07g5KvEx=Fv}kO&V}BBF?-lh%w[N]1kR0ke/rU(&H;&!C8P8}dBVH6q[D>go'K-|AZ]sM=e.}}6!EIKwr{Ik=ku,~y_]O&Y:@#[7du7Z+L)*fWJ8b/KIB6l1i83O@vU'8}uTdR)!2dIxfW$O,)pYPQEhQ%#Oi3$!S#S(t:0X=pgv|K/w/3h-YAXg4bl(x!E)#OQnCcwa&mh^JN4*r2:E5fgh6JNArZB!z!bd$!Y-_c>!'C]xYJq-3jPx&sRS|_s+Gyesn%:9A}0wN!Fl)^</;fuY1u]&k1&V(Syf:iHpaZI%C!{ovP#!]P}MXH&Y^hb<K&YxQI[Aa-B!='HPXn=#4Lp$'XP2k9#H<i9TaydEX@KU(0z<!!S{2WWgK|UOHYc=8B@bvW:8(|rVG8WZZx!l,$->|q7L#f3b2!4LWl<UWM}hu_x?^'T4$FE#]'pT*!68!!XgItQoO:&S{#;=c@R_sdlt(cf.,O'k#!ie5E<!IJ%izH<iLt:4w&o_Bi2<5zJi$4VOG>x.B4ar0+hrPM%{sCe}=$)00{nr4b?yn$nT*:t2Q!c5(rT+TT4c*d.mVxH.jO3#vAh$59O&iC=iW%doHlSNT=9BSu!Sfg5hEthIz*AVMZ|%#H9O6hF|e>MAMs7-H}Wehv5dG#R|y=<u6]f5uC$!Y-_c>!x&{W8@jZf7aE&jfIC[{JVk8v9]tP_|<Acf/l(%qS7#r]DloB5/n4TvwjF=$$I0lr;l*{8rubL{F{vT?#R?n8D]DnZU}!S.^-3!3C!!8P0[j%FuvqcW&1iSa,wk%O:J!!$Lox59*FS<71lW]P@S3o^7Z1f2p7bg+_0Y3PHkghH7aP5}f#Z<Ryt$IESIh$v-^-3!b,!!P!g_J9M|{l0lSRF^@pySl4F<3!>>8!&V^s^&uefeN!Mdv+zvh@x7h-a!{=RZ'W#!;0e1F#%P#'5LDnDqLtmCp[HqoT*:t2c!N_heouZ>I6)+Ib8s-WjmyJK9A}DQlrKEe!s/6$)G'xefq#Szpvi17zAg&3%_ExM]<bQewr]y'JZ3b^gslBltr[;&qT*:t2iPiCf5E0H_#//mTR0i2SN-j&1{a)r)Xx~cOGzM(H>g#PQxC^&!L.a)IMY+o{c0%!T>LHX2U<UuW*0M>ieE4&M#iSnw3!n$2^)$Fx+M5NX6.=%LSKmx|D+P+S~EdE8qLGB(OgPZr=F-sl32?]uxRgTRx'NF)S$5T=R/;0*41-KYR>#~!3r;)H+wb,vxi+S{zmHxG;&.KW<kWu1LWMz2a@SgG4L1b9grLg(^iQ}'Xx;4r$O+]<9Ip1xGgQ?L%#sA*sS5F?iIGZ-I]NuEgrCzq(pyTRZC]<^u7{)/)!B(se#!R0?mQxA&F.Upj>t6?U|nExK((#2%hCG,,{x!'I7jy6~1Q',$.br>'Ang3lul*#R14FD!&VDqW1u,HzqsOI]!?!8kL]WlKPd.%O-L8!6$h0Vi)tz:zRd0QW'TY&A(z5''i4>9m'Xx}469a8&6B2YWHou^E#pVhhV,-ij]^6vrU|E/h&8MuN^*P<A)A)_pcw=V/>=9B)#O%iD}d:9?BK)?tf&Sb^-,=Mf}).;8B(OgQ7Wu3rFZfZwru)nzRG0|henHu?Vy3}C<_&=RX^g4w3AgPGgrTRC]]$.>KIrm${e.$(gk=!5{L*}T1RL_PBjU|wMFANtddpz7k3v]~J~8e.}}yyRgEd{l*r|@b7c:T57{kIUk041e#1h)LB4p6r,]W{LYNvS}m,9>r(WuR=ITcQ<(pT*!fN#O@V_r08GkPG~7~B%FtR}^QRql*ilm}sW6D]4sAcR#HP9Zy7,fo8M[MBiU]m6Lkr(}C]2!/pI=Vl8;BRe:'{*#krGx@5ak1|ZO%<TbhRirCh.!^%F/C!G;x_#!'SNwc#p3-r=l5hsG@>{P6gC>E|i@DxpO,mZi|.wsXelty]b#*&>{P%oM_[UIhBwY]I+Opnbw80p7'Myzj.2:Az~]ju'!>O?2lV9ZYO;&A?1eEx$('OwrhjN!G;^{#!40',_<I5b+Qn~?rr;J8pl1-R+j-DFy^J+XZvWd,=uN~5Cu4(f)Xx$)f$R!AHn0qPg!X]gCM;kCs4{o:%vahL[O{i6c~}$pE}7^w/Xi+%T-T4@%/23'hsbQXPh!iS,JZLcO9LD:~}ctzx{(fqV}ez9L^qhw_N18uD88VT>s#y]I[Lv</#4Paw&VCB$KNfB(~NJ0ewJ>4F{PoQ0|+LOLe%16M7KzP^=q;k9p{Nr%jdpj02<iXwn9bU_PJ2jUKhjmWOM$f$9Iln19=9D!.F1XH)?3O$|!j220B$M.5,iyH6wsEzHx6{M1<ny0r#,k'CY9EaF$B(~N0V8aJ>f[4J^Ttqd2<iSyP.T}!/)]IiyJ=hQMDRe)aHcdExvBfoA,^}e<NT_D,P4#.#*)=29=<)nXe<j&3;=9D!{wXKakHG->56SYazRRku*);X!WS=tLrx_02'4hj2QU7%m07L1vi(Q9A}Ehkr<O6Vxat$tBTZ^Wxmv]d*7M9gG2e{j_|O2W7C;,x*yo;g0-u('Der0{o.j-FUVu4Lzy)/fb,X|1#OHvQ88}uTFhP{.Z)0R+}npxP^]>8B@bHLU0uu(cQN-nc-hPK}i:Sf!ZXP9ZJ0cX@mTd[!VJwuQ&@OtwEP2-~W?>cdih9GPe@m]5f@1/!WMln4Xu2:1(CeS;8Z+HtTpw=V?17e<!EI7S&}%aETd.$(6&M#5c~eF|n|[1DQZKF31r!W8y?P?!wMjJK;9OYnT!4Lx|,+'xB70Pjg0l55Cy*fT>u#DF)I>k>N{V5(@+yD*|LY7zUF8k%h1}}2~P*)f=[zkJBoKPd.%O.QWu}&g}psvG](/MsE+m5Zq5,1byoXFwKDNW,dsBJTi!59v##O|?K8SD1y&J1*^yadiV0i)^s4GoREH.SF=*|@D)quGPf<;Kchy*?3f0T}4#$YYi+-]h)nystg#D?F+p89B(Rg%9(0muNGBMS#$.Eiesh?&'Mo;7Q*|'V7On0/1s%VsWJ*WYj[@V@Mra^7/x!@IKfZ,clX.PojqR[2@L&h9_|:taW($'n=MVKgEBcO63T&_*q7@QkR}IJg1}/2^-3!@LPN'i!P:%mVfNsOGw^,5}TQSXO(0/1s(^1Yt&E&'OVG;D>Ha=t_a@Nrm4Np>sfs>oaln>k}D^g@4{=}N3o7,i-8*?IN30hXMu0tGj?%Y-3RiC4bLK]*;#?VZFtY,@3{fHA!tek}J#P8x_)!v]l@H#a+^v>ruhiy!y5bQ+Pb4_'#v}Na!T=Tj{SxB1hl->sDjs/.X*Kmy3!KoP+!ngS_R,+[@PI+@ICf#|@|j,G;&.KWb%RcCeg05ih;$=<n(mIFa_d.}}/OJ*iw-H&Dr?@/so4@@2/8cV:s/PfVAD!&k7x0.[*8/S)Vz*=)(dwX8hy;Cq}^TJ[^ir)_hS-3Qom%UmLxOR*OB(o/!!X]kMnLJKqu0S*(6YCNwV6C5}i!59HpR{esO3Gb/N]wpPPRZNf&XUmjBs:4i&lHze&y@F;Wa6?!l}l{t2BBvf-[9Nkd8$v^OY~PtzOkN8ZN^$E9>v>!S?HhR}f@*4Tw?<tU$w*ffV.m41^o#A!%n$AT5gAbbWo1b7z5VB*Ar87et4,}Ll~|Q3k}(a>syr#@oD&t;r_HJ|BqH.!:z52&:<#kDPXPh!fLV';i~tv2+@41~[+oOX{g2u)c5?PZ(.9-bDz}aZlR[}j<Q_#HZz'z967<sC<I%k5qWMkroz8=f&ybOxID5TPb:kV*IELLfAz}yXAf>Nd.$(gkiD(r,utr'yRv|b<PkN#p2=Tk1PZQVs_bvuaDp|i!599(+{a3)6ty-bCgsqv24#_k[8HM)@m2Mn!%ahmXiW0lcgfmHP:PO]_>vGDTe.$(M1sOLf0u0,YG)w'f[*8ZohajDFi+|(1<!!XnCtXM);Fi>+#SK(CuWCe}&hZ8f!<}hKuKQvpC!{CC!SR/AZ4xc(sfT;E&E'5bB/ZgB(o/%!Lb%lWs(siygW_Si;i0'X1Rn;XowH&$SooTq}pGaC>SkjV-bH7d?jLrggig:}EG+b:6C788]ODK+h.E.o;Rng+#RM)K#~Ht+!^-3RiCHS:mAYnMxW$m7EJpoMdq(r8?x.m1qPRkrb?pGScvnZeF?Vewl]XP9ZSHQ2N}SCi609Cq);ovzIv2v-|{ebr3:*egHub39![[kGT230OU{qhC-?>-2%KF!!:6Q!]CGlD4D+a)9PqAcl0*Xx5&7+M5,*tji1QC(nsQct1t+RwCY}MM<Itp#;tS-jA5F=FZpFK)N3w}1nBQb&kw,QXnE!.>T5FV.MeO*b|z*GD?{.1sI*_*7;F?NF]eOw0iBaFHAqY]_zJI++|k@1c=2JWS<_C>mN%ypcExy&U@u*zPXnD%['C+Ld;.B9A}ROyNA097opuvKzzyi]=K@%:z-!!T3j<&6p+_vF;OnN0AoI<Os$Kanb{xm+p&]8)Wv'pT*!E3_(Xx5&rBc)dS=jor%46+j|j-aX5l*iQyA:'S0V_[}8o49jOpCfH}(o6&vzT9B(!!3!>>yXDI*h^v%jCyRIHLf<4n(z-awD6Lq+'d^G>x1SaAwoPBg#1ALB?}J/CDp3&=:?RM2Fd$w@EbWtgC=9$!}'['E'b}<wv.3'A[Wc/^$Gn4)R~w>m~0fD'+c]dk@@pQnjNgXP&!{-9-kYH}2/raD.b(JLqxnkXU<FCZzP|-^-3!6!n$>{2as![+~)er1$h@Pxj:=9D!J!['XxrElw,QAclR1kh8=9B(pTW#P8=9B(pTXP&!59B(pTXPd.!!B(pTXPd.F!['pTXPd.^-#!nTXPd.^-1z?mO8EY;eT[yo}3!!!!AU<t!.j%g<2!"}
 Ext.performanceIconIndex = {perf_layers=0,perf_sliders=1,perf_wifi=2,perf_bolt=5,perf_gauge=6,perf_scales=8,perf_rocket=9,perf_gamepad=11,perf_battery=12,perf_memory=13,perf_cpu=14,perf_monitor=15,perf_adaptive=16,perf_star=18,perf_check=21,perf_restore=23,perf_sun=24,perf_sparkle=25,perf_cloud=26,perf_waves=27,perf_cube=28,perf_window=30,perf_flask=31,perf_distance=32,perf_shield=34,perf_phone=35,perf_users=36,perf_link=38,perf_refresh=40,perf_timer=43,perf_broom=44}
+ICON_DATA.touch_symbols = {10681,10681,false,"QPFn@+NZj#!!:Zb;&.7)!!$!*!!!['-$!!#OiC)f!!a[t2#:}ZWY9qBe}Lg?xwM8QvUSHjJ*|Z+Pl'?.7hx6HPf$<!y9K3uQ-^2C0yhFA5c-*M0iMx^b$(i8_']W0WH#Uky8^<JZC!7&]8y&Z*a*r$^g}!]y|Kzw=pRubdl/grrv[e2@Ha]p9_c*:n$Ye^XpjM,{2LijeE(<.:/VuW~;~dtQ:0Q(Tm9-)[(<.:E4oQ:0Q(S>kKJ5$&%/)[)kdTxtYl@.w9/V:RPp^si@%zDC7:&O:R:0%nK1UFvLUYsC~?Wbc2t8V!.V:R:0iZs}R$JDqKfdXgL!<9DI,q^9q[]u&OtSUD$d{ncdbUo+vuwNk-2aNs'>.:n?b{I!9/6x}ob9uYk&9A<CR-<!#+$|O5+PEL4Y2znLO39%O<.:/Vq=j>YRt'i+Z|Rg{3h#J|g)5L(O]E^}/#?+U^.'loM8uA3xxr|9-iZw22JI1fDLE(s'L$c5kgH:0(>jbHFIFO8M'[G&MkV780%nJ08-trD!F?>M'vuli2Kx)R(!4;BgOfVISw8<naIx&;uqXW##}i5LGO~ujh]d8OD%dxKx=}agW!v&Mb7Ndh0p/-{$%/9+fuWXedhgW5LT1](ov{T?[]zOUnS+5{f|A&U-|:}ojgFLx;PSsKQybC[fovj/VZH](DC$/SSsAxbvBBwr##u,@z>QN>lP-e5>a!3,$LA064d3?;'DCNXUW7pgm!*45I6L%@JgN[xp9raK;}wvh%|N[fM<^Jh3NNX2PNn)/{#4+jkulzIv3M~J3xi_r;Ce1VdZ,ORnxa>;^{:[jdl9z.b*jC8hQQ_LSYbboNsSL3)0qV$od,Jx_!jM/yFIcd9$CC#qQOzPdu&ktt]!]$rXoro_;4]+~h:RZ0qy8)]]-ks{s*-4uYGs}jm7h(t-j!a##o#8+^},yamg8EV:xCaO8%-{-#t4EY%t;wCIXA/XN!Z[wEn+2:f{}yEy=v(aYJvS:0$?LK'|m78KUWWj~4)HN*^*y5W(_,xP9J_n^d]MuwZBteN6FWqb%Ew/R^M<RMwGc0wGHsao[jI]lX:Zy@+3<^)mn!]Q-4A7s$ClK.ZO35e;P2LINzyBf0IW9Po,oc5Lzow[fL47hOkDCY>a+f[qC/RuoB}Y<=^adMgCTxZ|A2^}a78L9.nPsul]2gLg{Z)%RtZ(>/)M[O+fOgn+litsZlQ$^Q[|+uQd^fxuU|ZJE%hZM#P1mGlvO6iR[xu6)r$g[5,m+?9YcB0xYlow2w2W3:,St$uHp}BOj!Z2*|aXumHe'WZG,O$)O[?/.?*]N#Q|3:4!G^mCB)*-UNl]xFNj-W4Pq,&,Mlw>QPe$u*+B]#}0A9ZWxD{j^#U[Bv7cO_z0>I%}V'VqYf_Ck.aXa(L,Kg_[3YmJ~X~hG{m{zJN?D}hC~x)}*pKbijUM!V=@WFI1taAQ#B1P6abL+m3sb!L0*Ul3.ip@zughD:FOdHxro#g+7#!w!}Udj;mfN#=5Yoed6|78/pEgOV[PC;yzp3,$mWfOQw_=[U2vEe9+c5'd0QP4V<LUV}8SzFfRK%l_<@3jH'})kj^2H4BjHi:']f-f_gT^.znk)5({J..%+O^kZgkJ]Cfd^gM&H$SjRmJZ&QkyhmgtDL3L;$a=/!eIV!oIurcOY&2&f6M5:fA|{it/J|VIXu@>5emyH.##s3_Nu-W6O=_*ifO3JlY0!Gm3ax0R.2uo@&=D~>.vxGL;'77AwrZmeDZ7E788wT4|UV*<Lj)&W(9rrC70M-X&RR:=-ZFI.f2m8#6ilwHx?!he,IoUQ+=Yclf)ko{o_YVL{0;APW.'$r1DBI~^8UPOR$i-.#t[WW!ge]B/}P6)BV3G_V2J#&In{zgCH#hD8,*&_L4&0x1tz8BrLzZMN+uwm-YI^rnbDG@!%-+7V%JsZ!*m5|)+?$EuG[hkkS}G,bl'#y~LMON)Cvb2g|-K196FyuB0]+,P@3.ZEO<w*TC,;W4+%);@q]L8a?5l/]?ujG=+D|,o8r$D9l*(f(?Lh)&},!ABR1K:KQJ/csp@j:zb(H:5ZW'@eF1P&78uhhkju3%I3sI8)<APky]0gO[>FF[ljrW$M;,%a2gP+d#mr<f}USewg8oqO.:kQR/.[al0hpEWNa/_rG+8ycYW+:Ck{u?wfv6b&+&ZCq!w3>f}i2ClsXP$eMLK{f8bhi.ojre3_}n.9L1'PpYZ9fu<zgD|tFOW6Sqy}E:@Pg-f!%jd'Dkmi_Gx|XvGB>NeZ,lBt}a]jCl%'-tOb2mXO>=hG!bdoWH]4;1S,GZ!+[ivxvY}1'1rX>ZL$N53f(7o@%U|B9J>f$$GK>ryQNIPMdI(&#7?MK,7^iGREsLx9+jNx=L*U3B%p{]u-KdDnrTb/RpIx[fe[NPD@!j??H_..[?DVhPBvT70<!dNXwD_6D&%KI0^av;C-N_m@QmCP*ku$;_a>Y59-yR;Ra4mRzG..Z]'>df^W?MFPmGD&x!QW+xId,kuAD1VQE<0bCWO!+r0STT!*2jG$6n/xxD|wWjwSc/+acI;xKY:Y*(^YDQ.B*po2.-zHGaCha|z5cBBc0mV7(rJ!xM.8LGv|c!R]osZ)6PWX=4zE_$o*':RNNo/OJT4'&RlTw031?-2Rtfkj,no9/JQ(aLj!9~Riyq.R*^7*jKe)+(r(*9B3'-m[$F*.r{6~GHZ$;Io-sWkcn[pd9Yw%B*}?R}7fB9MnW7vwz*fyF4Zm(ONMf0:j8?fh}w8iQHS5qUg=[Q8A/GJai;yD1W.'!FEw'GZa4t6L]Lb?p16a|FO#ud2#S%J{K#~x^=yt*my:Q^$obf)Dv5NWn9-fY%NErWM:U%}&-KFZwh82?tTQ8}LfuvmZ[H&_kqPLj0k%{EFi}jjJ/ml>|jroEDe>N<z})n:?z{4h^(IY)xi0^o<keNeddb3FxvTOWhC)vi<vQO<cg)q^;gDKz{cRy6!LX7Lcn}z9=1,:3LZOOnX<6L*1diN7L_a5jR:>NVP-E5*lmORz{F1p:rEx{(Sjx]nZt3da>0n8VuqC:2bqT?kW5)kSn,:W0yh2cx|]a0X2K,B7igq?p7npV_CC>veFYF_1o-;HN@IOVbw3#;3/&JF<,n}lY)r:iQ&Z|(|-8*|ub{<Dg}1EahQ]a9bzCo|<fhJA>=z6G^Jy;pO+xngb<2pB-&Z'v_{v)M;hLj!p3VxF6*](2}jl4jiZ0bX~vsrw-zDGGqI9q-fH;z:5l!VIz?f.5iw3Htj3k._FgZ5doD<^RU_ivtnb7Rksn]0.yft?6>T0KZbFH)'A:C!CJg}0!v-u?)J%pK,)gJNC+RWNs^#8KBaGU&xB!shUgID|S&F_0wgFy8dM2~lEZrwo+08UdV+cs&7arky,7yLgx^*J8WarNkIyivMGrR27Av''jd@dj'0tkjC*2?8ig{@:!q_QC<zb4O]Aazcx#2(TqF!~Qoz5-Jx|=YzON97@lSkuUasg*,[p/p^U_zkCJgmMpBt-)D[J7y?f}*Y{-jeWr~#Iy/o9-i*7}u4b><&UfS,PTVaI}il1-!f$Rmcy=K%o9aoBO6;c2LtC#]*&5Z/OHlU,vS7(k2h,vo-rVX|uC18JkJMnY:%Ld+GgAdN;yQvVK<N+X;yoA7d_$B:/!r,t,g&1rIZ@ozQ>.Z1|+T-}T=*,nT65X1]A*H+KEU(7L/IDQ%gng5@4I7b<y;X1Nnu,9(+jK}5sdOVf*?Naekd_e.eYe,k4JKpw:f}j/iyc<zSYFhG['x$jHYxo-nS5rI}nL&}-(qqgFXR{NJ&SdBU[j{Vf%#x,x3!XAHgM(Ht|9?Fybt$Jc}DbY^^zca2AcMC*$/gr0%4*bNap>)m.kQgP3#05UeAVQ0GMD6N0)m97M3L4F97UOX;HVnQl839s,*I}&;[}GYf!G,R{VY[aySSHEsleJD:=IpWga{1Kp0?]^@|FzE7i(fiLe.Yq0(;Y;A{<fc)+bwNSfOMy%I7,O<lgR%{tL=>!IPNxVPM;Vu[E2ww@y(ZA)'T<r+zyT>_lvY|40If4$[LXh1Zt-*xJ8z!~,U3U|c0}mFhZTwG2Yl=P(o|m)G>#|zGVk>BCmfYqrI&CiyiW!HX<6'A@h3hlNY9hYt'E(B.OL@.M>z6&n^nZA'Y>V/v!kCI37+qS%6:7ZoFZF/U5L$#@A8t{H>CsT^5hkQ/|eYLgFL^LK.Peh;9'emJQdS.-:ZOszu:u-,_P./F1(~4}#Tb*^p{D]CX=6_0-e_CUpHn<P7S$uQH4fJ{*)@0y2]9G8CUg:gDJHzE-pER:|g-29/NZA&(-Mxz7YFL0dCzgW%j/EX0mOt?RlBzdgaqf)B9_(Vtk}up-%TLZ#~6{MB4R>}A6F5K?g+({N6VxKMy#VIU4U<otgr|qnpFzsB>H0m^GBH3F)6z}[q/d.?qF;sJo&9=;Nq=H0DhB9&.=x#Z3|XkwI~?ck1>v/RJ}rC,cTXHrrJ3P+cA@!Y$De{[fY}%RI>$_!|LEc*6![if78[?r2]P6xuwHyMo#xZANf&[Ss82O9a.}ap}+EYm:5^v9-{s/a{Eb{2!1da{4-SWx^cd![5x&oaz4L:x{5^0tapoy[D;Agbh47Ov=c);bAdSO3^h>^Vs*9g<[DyRjr]:a(L$=F5?4xG_CBgWAIUL77aeB'WN2?tYI2XH?EqeAvw4*'AY9r13uLRjb:h1+,4v'CD}S$4j|4#3tbtgi};.=lz4qD[v=Y5qsvKjrtA:X8>e6A&!cJhhZ|VGW;$8sr,o3Lr.JsQ!5MXnbZf:{l*#Bdg1,MjqB6a}%Qff,%dqPE()|4.%(O0+.|>IX&'fMJ~4D,JVgPiS*@/$z6uqJ;uXt$0]W}?)/]g13.3){=j{1W21k%T{w23jrXxtP^jZ':hatV0o'JshvS!>|b~:mwxJ4^jlLoIu-y)!y@_NOPuOGtM5_ghy0_rNE6Hulr=!WM}@/KJD;=}az-tg/{G{{>A_Untw.g&Y=X;P$bIzrRNLBJ;#sum]<L5<;y]A00df;&n-xy2n.XPCTY&;p+G*_>#29xV%GKxrx=K<^})!a%EqGP*zCej%Zv}@=EoY_H7Z<%o8w/%OW$,8kr,m03VlGnA&L8'c~)z-^d,M;CIP{Xq5W@I.YqpS9cS.BxU&O>GyR|zen{%Uxj<kb2pLJpS;IFe1zP}oV%4/+e%/sy:dmbw;;O7T}]Q&wJvUY'$V:CVPLeb;q}].H;PRk8d^tYCxWPj*}PS9Y9hxEbXRDeJ9,c=!H-Y.)oQ{)(og8+!d82gO<{&.Z{]UKxsa89$u*SrzaBI4HJNc$&x6{r!-W2:RPM*9eF_l$&0jKkSi^0E9ed%$UA]tFeH33y0SaN(|J+H0[H^Ysd!ksukLst:J6q3HpqBCxS|*UHvMvY,+g/R(<^,IRvQE}>A!w;b(!eQtJiF/Y]~yzCSfM;K6}AEP+hBj@Nvyt{6zQp'$fw~k+jxvw3*64H>v3rUaC-4=FIm%VZe0t,krjWVV*y{[;6BI0RHxJv~r=+/_)AJ/Jws1MpS$JN<NRWAz{-C:+TuXTg^jE$7eMFHGz&/BTw5!kQXR:N+0iBdaj,_/Yd;czgqmz>8k}eIOU|k>Sz$x0z/l,/0W'jxoiJd86DIZ*:;Q=4m0|D]lCa)Pp>M78C9xYl<jnzf2Rk$=?F%g2OtG*<:SDjkAW(z{V!wu~cM19%'S>?eN7'vfa[cqjWF;OtT$n6.8!m9g:Kz(4q!Cog<}O@&{PRP#yB_y$WKPVkf?V0wrlX6{,X=_$Vw'CF/vw'IK}nVywz@*2KUe4=!p(2-OxMvY-+i[}PpvxAMzXUG=f[zL/8NvqJ-b]b(eN_V}o2#g7@38Q|RYttB%oF2[,8PQ.{Xn<T8n_f!7mq(l>mLUx|A9_w.hkpN;Pc5W1:~w$xjgXRryqYN&uk;IOVDwJ&#{=70g0<4$>)zjJNkahW>!Hfu,urSDqE/kHv6Yi}N8#g*G1<,J&U^O3@wE0,t.LVk{>ltl0'51'|t,@4du=uw6D+>C'P&A:i^u%{k)e7{L'Z]gn8E_,Es3$;HEx@i{ULO6uX^gM!hJ)n;B=Ou/v'|DSCa}HPe;o<c[gVDxla<N&1M#]'hLaB5V5216qJ]r&^dDxC'|FraY*YgYYQY}B'lds6;>^dWFjT>W4NrG:8%kNR~pz=5C;4HM>dBsoBt{9[e*5-XATLv^@Rxe(OLGM;/49GR2eO3J@Oh#xs;^0KS=Iv17?&tJJ/Uil$SY@&5]1r=BLcy41%(P}#|v_'io^bG_BQ0@B+Vh@fNnitX/a?VI[xn2C76o3jSlNH^][2$+=W*YD/|v@pQL;'OG/u|%*(HK9za-gXH=:,2aT%u7#_ijj=<[FJZeYd6]-fhe%$4RlrbGLvfwMuLAwYl[pz=A1rn=7<:v8t!ccu:aQxU@]}o[B[$U5f]?J(KapVp%?7!u'3f#q@|Wbd);<3WckfwFnZUjSZ-Q[E1..hAVU<<PCd6K#&43Q&DZ1;R9$oiaSH/YJE'54-1!!JC_jfM<i3;g31&echYWu/Ejm9y6+uQs@VkfW!5uJNRlUdR8P)&xIRS2GWBDI9L]?nG%P(!uH'&L1deenYAWVn|f=_xTi8m@%m$Q}5#v+B.|Taq#&FhL2a3|(zW*74-Jaz&&,8.;?*b]e!0FycryTi529^FAo!TuEhSu^d!+x|oN^;eN-aanvFYxVHf%/!?=%g|?(%g<BU3,3[a!oj<rsn570g2k4U1O1&:NgXFrgt(+3V:R=Gnyi,9ek504&_&ejFS,r0r@Bu(]f34LM)hVVsadlP;lEz2v9HnRd$dKN}%*=T>$J3A^dLiMgg#_Bmop+#6FDea)<!<zxJGebQO_(e*q&$(ZP50jT-[s1hKLee#QEeQo3>oms1sM$I&WEh4A#/cBor(IM/-2>%qat]q=xVfwSMo-X/@iqK~f(|)_GLfX_f%>+cwjZExzVC}!EXp9v$,oL0G6FLyZ+^>n6$zlZ]bj2;s>/ZT%t&Kb)}}3c)<Uw+Jk^S(!?&%HHW:bCXY+D)5,5af#bW.gnojN&GIvp9Pc,{+r)y!HY?eiOyB-KN>?7gLa06x;9d,T:GG[Q7h0$H&B>vY6NyAI;z~=F.lJAVnyhAQ50NEwWr$%=>|]!~pau*)fGr'_['Zl3=G!@?,{pbYO_CZ[PX0K]+v$co!D}r5;08vc%M[z'>J0Tu'G/CE^eI3X[uA:.!7'&*[Z(v;$<j1^c|av#~bvmf71)e5>;<9D[zDp~OUVa59KizLtkfiJ7q/4%O5|2,Q10l+^jLTW&}Av4({E2lU<XFtV]a,mB-%VH|c1*7:aJ7_;LCJ<I}S)]Aqr}>88IX[u)Gl*^dr'-m[[auyCj;RFj}x@Srx[{3h(29=U.r-cFL1pUNwNN+&H.=Fr@kUV8k'']p_8=In1M1;wsg?Nsv|zQQrjk@fo^=z@=X]a(7;uE8Sd]Yt4Uy{4g%h3+PkyE#.m.>Qf-4EIRLv);Wg{$/5]<bI>>f{{v&1#ZyIf.ZZhd}P[=Y039yqW2*WnVxB=GrJ#;LQ!~tR#V:]uczr4?un]!s~ql[CPe!(XqXWE3#}6XMTFd&IJ/|1@cYd}F=av7wf]<8}Y<}='rSe+KU.z@qm4sOa=LID&Rio2>xy{#6~{m_m(Go:x%rV{*'mm7i-xDxlyZ:>JCS1{Nc!g:D9KergZO<=OS.oot]o{7K:7w0YbFwabX;o]#xm,e!H1<?tq0#5#9|BB[3Vt,_ejX6@g3$$f('Uys5/dx4(Z%f^r[6QoId!7WOU|(g<&6=Q#BuylD'al4vp>>tJ<F&C{VaR%3d(6i@O_7TrL{2&;%K(P!Oc]3/i#NFFo29mHrr}[QY00}Ta^/p>$0fQ2KRKpj72CH9+FW%o]7L*UvrjG68)M-dg&5oV}^u@MDlFqx451a,ffQ2AD5x|TnQ@;hdxC(K4Yhg.Vt,,Pd>mhte2bSLL+,Jcwm1A]wG?81%a}C?x.D|o#}5J+W6;6yX;Cf+)mf[mI|N}^1mI&oomEO_0jwg0<A:<NZ|HOTk@PeobkAPad:x-83Q+PNL:Aqq8QW[%V$8Xf$I7&6jV1'3K2jp54W1A_Yo?6BI=HBI,)(V.7r(EZN4%xQcZu#l{A_;m..WZm4z_4;f?TrUt{#~HALkft#B:M8X_xUuh*Ee(iA&L8TJTCgr$HOPdf~g%^&G-(%7~HrzK.n1W!#~U&Igm]8EPM~=n*Ow;1JFr]nf!osxft}m*'9q#9k;s..NFI^}+$|:OLr=bZ%D2*R=(jLL]kYu}N]O<Uqv7q+rp[W9.[fi)Y!mx>e;18e(Ae;!br6L:1@2owBx!a^}6G_fVuJ),}7xK('ux+_4?;=ONvM,&r%NYv{r><8'~uLF!i221re%5udPNqH?BWc5f:z3fY*YJP!U|%P0V[Jj<-PeRUUx.goBLu0E('4cSg!OAS0;-6I0](]=D5><+6USO'g=zGSUh?MZ4Y2G<y7r*!F@bkCqe.G_<yCuC?#Iiek8RjTZWxeb*JQ*)9*Y[/bHo:x*&wzwPt>#yU+E%oC)s,@xoPwVKLJY.D*M2<uC&,or?$#QmJ5.2>!uoL)E.]f2O-~8tGFD?}O!4>GMffDqb0Y!*Z#@C%cq<jfJz0.4JM9yt?)f^N-?w]V!>x>8~=5I%Yg1U.Ie>4Lqk*co68sro+0f@2?k7oIDRL8-x.>L|G.]JB2X])&>$!'jG>][dNlsT1d8!@8ry$Iy@$zRj70d90(fV+Tx%?1La21Lv1O3+KVM7;1>CLBi,Zzzu;EZBxda[z&'mkPA.18u(Z9'i1|nlnkO2Exvm0{l_*fEPakxN?wYW:%XL!V-1<qLu2EIivp@/f1K$De0DP7VDy!#l$(?>FL^$<pDamSNNrPN!'wC%NuTx{dnyDr0;WzzpvuDuXyID!rL={)@4+&uQItLw'j|7HX8l,qYL7%Aeg9{K9w,rW1KHbGMirH;6nb;YI{TN*qXrFrvOo^&&>?>1.:78eLveTYrR2rE#rZg69Hpb7HSKu6z.XJOZlZ5edag}]%Fh-A&I/Lb%!GyfP2shzk!BF1g!YSRDr8g[gu_FxRqwN6UBzPR+B#,r&x*UNKPdQj5S$Wpxg,{6Ljs6>.0GhX52RIevQO@KT@F@W](VMPj_Ns9VAP3uv{U=b$)?Eze%|6vvl3qI^aSXqa45{lQKCRNO6RNT!k2o;ZYnqZKZ(H8Kh9j>L1*DExSl]ZHfo]TXIvRiCqBN+Hr1Oc*@=_<Cq]*>-B7zwxr<9|*8%%{MgFxY4%kdH%r9+xI'TGKe7FBOP$hsd#;q;^z5}PL5CD_tt}1J+([T<$.+UBeX[,RJTzLZ'.TKg5{:'!txI||Z.m7pR5J|A+%SQ2ye-Mr_,/Je$->69h_(4%+o1D:EnMMe1MV$)j71@|QO_&igQpo~J4Xht~J_5.ZGp!]z2m!iDadLAI|eVi7+Swy@zgWTPMi+KC6'|z[6k49i:hJ3s'O<[xq9+$T->6$hVRuH5RRhH_yP.HO;8sW6Ug(ck}@ygzL:y]54Dmq{}K!W((;Jul>NM4nypu$Bx}88*4^*0V?Xr,[ti^FAeaO,k}l{zd@|z.((>-Y&}4OxK>4uaI@Xo'Ud}EtiOoL*|n!h^~q1YtEgh4,Yu*q|zEAtt^o6cv@mgC%d0K,xr[^9C3$<>)}.ae![v>cu'6Y1z2mivNLWi>17v{uZvQ5&NvW@:{oFt<s]i%jy@IRQ{!//!A){B[MG_!t8VG?a+3+6&]}'+5QWO<R([9=V?wkc%f$.shkJ9Ym1;L42vu8xDp+^&g=j;D+rSwG=;tN].g71@g7/9g7&i6-rBJ,}GG%SxgMj|y0K|oFeg30of[&oc2cyM<U;5KvZO)YVDc$-%GC,!.Z9Qc:&MlP5fUHU*AqOP[<pkwLCQqy_rNoaODt~A;]:4/H!w6[Sq>>8M**s!@X<[]7jC&UOy7zI@/Tb#_}LOd#I2aYb[sAGleyFI[3n%tY--,<i/SMT]U>!l3aQ[zO(s'K%tG>)#hmzEj={flyF?pVOfg*$fF8oqt[NrB^eCU=UKgP77iZdq=dcA.U*!=CVe%Aqdg!bo^0&<{w;zEki'q]BCU0ND[w<!88a%vz,D'FB?*]n'sdd$/B5Lny~q6#RFpz4PeMP50jQk{';5=UXb*5,teL3!|4K#|XDj4L2ULqhGRB8,X)*Ayr+080K7Kh'$+k)c?yppvV%#DCn@(rO8LfRWf>K.EZs}ERT,J+.lH|?Unr;1Q5pn<8gPq#875#8}FrlB;@foqGrGGWqGW-YMoRI}k]4jliDjr}H=S@nPYSjrWv<.rDU*0_rYiH)L-#H)~YaV*,<xPZ8UucqObROM/splhLIyR)^2W3q$Wf/+2@U%HR6+4q(y207Op7iqVKfo<;7;qX-#kHa0G!^(b?]HWD+T5KQ{UV(!I'5ZSPL_9.fnJK}Er:@H*v;HlSBVv9H4ozBT5LDOy@]%)l_{?%(@v$55/P]qroBF*|[.'Rx4_F]7qq(rRZ4p.JCxJ5_3gw!'VN0R,W:B0M-kp{Q.S*rB?WC<k1B6A-.IWU6${KlLoTUuCKdA}d(!_i_y2d!qo.^A^ahzo?YYAB4I_|G@BvE!Y'0lQ+=Po/R'[ZOaZ3_#>?L${Bznup,%;t0!-GP.S$$F;Q-mM>Gi(1WpakrirE{k'Wd}1&([1a3({*(!d$^Cr>kiw?uez$'oUH4'OqhELON'dVqD{J|Tcm@l20BL@IHhojPsx{mr0_TfAGYI2K_K$=sT,8-2G&2;0M1gsn:Zn--HbY/en+@:zlQ;/eEAOu0IKx0W[#uq)tg8|zW@XpGA(![Q_Xdd^;BXMfNIOIuPw^uH|%<*KiLg<U&)>k0>2Lbk6'V:cYVUxA779BI0|qe1+7!Wd}Z9J-NOP+%FWsPuJ^:>_Br<B$f]]Zwi;/sXqLRuq.Aqb6?<5J[6$6Q5V7gQ(BPd0Ca&tK{kHCJ?iQ!XfW)CxOI}bRiGNM;jE.{UQ*e!rSfJ#xfnQr/zUpDQgr#XpQXmYVTi'OmjX)%M]Tski@Cv.t94xrD4@jjwirU#IN~!^?j|_Cb.JOOT)YZfHx8@yzGaGaS]M+*TNXU'?y%F:Nj*Er9q?1EE0lke./<0?}!Nd=QWzGW}~;srrmv38ywyN8f7PAe[J8]oQg'lQ,IU<IT[:]p'abGb~?)|y2Zp[QmQL^^mB5tn5G_&q>CjbhhzaKk4D%{LxJU6l;SmLmIfqx)s;IPl2U^uo|YVL)Un}I.!iWOxj3v+/j*XTggO_y;!b-r^O36$>-Qvzjs^FD[p_=9s%d'wwrM-D+oD<T7qHYxrtY9@,iYjx36R+a&+%YkqD^)]ZC(+s]I_?%i}ggi:aQ,(E!=F9_JF@PN9bU[=?#Yx;1XTo037{BkFL$H0SrS:v*yk'T5Yk[zTkgzachcukK,KA,CSp2BV.ma>Dx;$<o.?!M;lI^aGcoL595,w%n9()mo=,UT++PwY.YO,H[QVE@oEM(=&n+goj:||#wL]).zR6V+yO-6axooWl_JfgG6Bs;uE$%!F)3O?qGltx4_waoVcv,Tz3V[T8e%m@VcMk;PEEw>xf*>4(Cc$XR&CL+9J(]@1Y!J2qDPw;}1t+%y3PQnUI#@DHf9PWn}TUG-Vb_;k1LnWFqsB<'E8,PWU^P^rf*1I_N6E?UKnfn)7e*8+'E:|[SW-,9=z.K&xII<z7rTvhC1$ziECc!6F6{WX#d]?'^XVmyw!Fra>_v/]Tq^l1[x=F$nf<{ZS*&MS/FZ1k9*7VIdt=#_#1r%)O/qz96QgdS{kQkzrZ1)uRtn/oBH]l%8Uk[inU6RdOCB3$(UU@>ZY:M?5a?6C>E8pe)dsnI}+O<0!<)F_hT'1!,Pg4c.r{?(#Hr,|Y^+]t1W&ng:Kl|8{.OyeaZkVj6U5jUL;n2|'+ng?d^-@1d.335>.sNulG4Xdb;FzAr-)zU?OD6vT0JXWcjARosJWW:>wUK_d0:Jqr$!pB)7+ldafPQBh-F;Q3@<!=Iqo2ocda(0ar3pmFA5Md.CkUl?qa6v4N62qn{vV.^h)Goe-v7%@?yj-g!wk#w5#G-ew?woCAV]rr9aujI{TUM_XwGR>Bg90Xu^#4&LPdke5gPL9)lO/bcPG%!I.3/L]UvaSCJkHfb^;]3g3LT<ugbTM39Vt+K:'IOd<HP{'J'V]-:f}*PWjSqyHrC%.$']p3^L<(3/J926x#rN6Yfi%Du1:J2%fFQJC?&9QSW>zB}o,);tqq?7-d*kaAU6NOAU^lvR!LT~y=1tVX7h(X,ADBL.zx6*%]!:?7RbkrLZYHt?'09e-$tcghRqSbY&9{#?u91GvL?!FJda>exu)%z=n<*/9nf=!H8X)Rv8dUO+Iw.k>Vg4AirD&2)XVrvO]82A6:a|wAdCzuj(.sY'=$QfCvUZt3n#MsY%.p&Of<oU7oa*{Y2dph.XtUS)MFf>!Og1mt6m,iBgU1B<cy'9Krg-SCa<I%g[QvAEF6%Jn>$;}jA|rYEYGBNnkaJ+.(t}Ezr}roj6Lh-!j-r[4if?A9OrrLOW@~M&uP^6=f][19rP!-7bE3vSf!%5xDot<tx4^.9r9hS_P(S,|mEm}=0]=&OoE*^<E,LuVK|H%[!%YEz_r.ZlfI@oU9#cE_Ez%:6((kN.:0epN%+*Za;tNHkjC]hr}+B'O+Vng%!JDVtV|e0!V,p[W8;07dy@N{?Jg3(@gpORT;8DEX,CEdvTD'gwZVyBnchrQ2|&/M/#%k=Py$LJSmy#jr}m/d&T#iSNo2SBE{NGO4SKSS}55na*jSm)!irt/W$WG#}B{|TNT$RC8)[+[{%RT3Y&,^}Wv%L/q.!Nb%}t6qy@Lr?7Ng2|l~>f#yUj=gxn+7+4J1R('0VQ^>$SagY/29{%Nk|nRI}l3%!NKpzb-jN=E4f!7:*#=Cpt1[BF6W;;=x-py4BF&N{9lNP|V=o47)[m3&Ot'5,3$9h:-'TPg+iiwx^/!vTXta?AN7%YOouZ(S>SEtjLy1#{*,-S-)l$r>Ga'<}Dsm!fgOAxr|I;,Zyt2~_/28M~B1g*9{h'|:RuE7#b}GP1c5Sqt;WoWUrZt*Wi!.V:R:0D>8WL^|lJ[Zz&+c^IUG=7,N:&O:R:0-onPTgEm#~wi&r3+w9/VuWi*|o]pqW>=q@V!.V:R#%xQh>|._.}R:0Q(Bch|RRy)j%V>%/)[(<V!.V:R:0Q(/!%/)[(<Ftr|z-DPmLwfos[!!!!!s0t(SBL#x8!!!!!!"}
+Ext.touchIconIndex = {touch_aim=0,touch_lock=1,touch_bolt=2}
 -- Cubo, sparkle, cantos, cracha e corrente da aba ESP.
 Ext.espIconIndex = {esp_outline=0,esp_highlight=1,esp_box=2,esp_name=3,esp_lines=4}
 local AIM_SYMBOL_INDEX = {aim_reticle=0,aim_bullseye=1,aim_bolt=2,aim_target=3,
@@ -2295,6 +2298,16 @@ function Ext.icon(parent, name, size, color)
 			AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),
 			Size=UDim2.fromOffset(size,size),BackgroundTransparency=1,Image=Ext.iconId("aim_symbols_v2"),
 			ImageColor3=color,ImageRectOffset=Vector2.new((aimIndex%4)*128,math.floor(aimIndex/4)*128),
+			ImageRectSize=Vector2.new(128,128),ScaleType=Enum.ScaleType.Fit,Parent=parent,
+		}),true
+	end
+	local touchIndex=Ext.touchIconIndex[name]
+	if touchIndex~=nil then
+		if not Ext.iconId("touch_symbols") then return Ext.icon(parent,touchIndex==2 and "aim_bolt" or "aim_bullseye",size,color) end
+		return make("ImageLabel",{
+			AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),
+			Size=UDim2.fromOffset(size,size),BackgroundTransparency=1,Image=Ext.iconId("touch_symbols"),
+			ImageColor3=color,ImageRectOffset=Vector2.new(touchIndex*128,0),
 			ImageRectSize=Vector2.new(128,128),ScaleType=Enum.ScaleType.Fit,Parent=parent,
 		}),true
 	end
@@ -8309,7 +8322,7 @@ ESP.GLOW_CAP = 250 -- o Roblox mostra no máximo 255 contornos e ignora o resto 
 		return false
 	end
 	function ESP.allowed(it,model)
-		if not ESP.inWorld(model) or model==Workspace then return false end
+		if not ESP.inWorld(model) or model==Workspace or model==it.plr.Character then return false end
 		local node=model
 		while node and node~=Workspace do
 			if string.sub(node.Name,1,5)=="Silly" or node:GetAttribute("SillyFx") then return false end
@@ -8612,15 +8625,18 @@ ESP.GLOW_CAP = 250 -- o Roblox mostra no máximo 255 contornos e ignora o resto 
 			local depth=-b[3]
 			if depth>0.3 then
 				used+=1
-				local k=focal/depth
-				local sx,sy=b[1]*k,-b[2]*k
-				local ax,ay=b[4]*k*b[13],-b[7]*k*b[13]
-				local ux,uy=b[5]*k*b[14],-b[8]*k*b[14]
-				local lx,ly=b[6]*k*b[15],-b[9]*k*b[15]
+				-- a face mais perto da peça aparece maior: sem isso o contorno corta quem está no canto da tela
+				local thick=math.abs(b[10])*b[13]+math.abs(b[11])*b[14]+math.abs(b[12])*b[15]
+				local near,back=focal/math.max(depth-thick,0.3),focal/(depth+thick)
+				local sx,sy=b[1],-b[2]
+				local ax,ay=b[4]*b[13],-b[7]*b[13]
+				local ux,uy=b[5]*b[14],-b[8]*b[14]
+				local lx,ly=b[6]*b[15],-b[9]*b[15]
 				for i=1,sides do
 					local d=dirs[i]
 					local dx,dy=d[1],d[2]
 					local far=sx*dx+sy*dy+math.abs(ax*dx+ay*dy)+math.abs(ux*dx+uy*dy)+math.abs(lx*dx+ly*dy)
+					far*=far>0 and near or back
 					if far>reach[i] then reach[i]=far end
 				end
 			end
@@ -8874,7 +8890,8 @@ ESP.GLOW_CAP = 250 -- o Roblox mostra no máximo 255 contornos e ignora o resto 
 		local s=char and ESP.survey(char)
 		if s and #s.solid==0 then s=nil end
 		local body=char and Ext.skinBody(char)
-		local covered=s~=nil and body~=char
+local covered=s~=nil and body~=char
+		local owner=s and s.hum
 		local parts,holder
 		if s and s.hidden and not covered then parts,holder=ESP.welded(char,ESP.rootOf(s),s.hum) end
 		if s and (covered or not s.hidden or parts) then
@@ -8898,7 +8915,7 @@ ESP.GLOW_CAP = 250 -- o Roblox mostra no máximo 255 contornos e ignora o resto 
 			return
 		end
 		local root=ESP.rootOf(s)
-		it.solid=s.solid
+it.solid,it.names=s.solid,s.names
 		it.draw=parts or (not s.hidden and s.shown) or s.solid
 		it.body=body
 		local unseen=s.hidden and not covered and s.model==char and holder==nil and not (s.hum and s.hum.Health<=0)
@@ -8910,7 +8927,7 @@ ESP.GLOW_CAP = 250 -- o Roblox mostra no máximo 255 contornos e ignora o resto 
 		if it.model~=s.model or it.root~=root or not it.top or math.abs(top-it.top)>0.6 or math.abs(bottom-it.bottom)>0.6 then
 			it.top,it.bottom,it.half=top,bottom,half
 		end
-		it.model,it.root,it.hum=s.model,root,s.hum
+it.model,it.root,it.hum=s.model,root,s.hum or owner
 		it.nodes,it.links=ESP.rig(s,root,it.top,it.bottom)
 		if it.watched~=s.model then ESP.watch(it,s.model) end
 	end
@@ -9323,7 +9340,7 @@ ESP.own,ESP.autoAt,ESP.glowBroken=nil,nil,nil
 	end
 
 	local function espUse()
-		if not espAny() or Destroyed then
+		if not (espAny() or ESP.guest) or Destroyed then
 			ESP.stop()
 			return true
 		end
@@ -9344,6 +9361,14 @@ ESP.own,ESP.autoAt,ESP.glowBroken=nil,nil,nil
 			if not ESP.bound then ESP.bound=nil; ESP.rconn=RunService.RenderStepped:Connect(espStep) end
 		end
 		return true
+	end
+	-- A mira usa os mesmos bonecos do ESP, com nada desenhado quando só ela está ligada.
+	Ext.aimItems,Ext.aimVitals=ESP.items,ESP.vitals
+	function Ext.aimBodies(on)
+		on=on==true
+		if on==(ESP.guest==true) then return end
+		ESP.guest=on
+		if not espAny() then espUse() end
 	end
 	local ESP_CUSTOM = { on = espUse, off = espUse }
 	function Ext.hlRestyle()
@@ -11910,6 +11935,7 @@ G.releaseSystems = function(clean)
 	clean(Ext.aimDestroy)
 	clean(Ext.resetAvatarClone)
 	if Ext.clearWaypointMarker then clean(Ext.clearWaypointMarker) end
+	clean(Ext.travelStop)
 	clean(G.syncMonitor)
 	if G.SpectateActive then clean(G.StopPlayerSpectate, false) end
 	clean(G.stopClassObservers)
@@ -15670,9 +15696,9 @@ end
 
 local MOVEMENT_DEFAULTS = { speed = 50, flySpeed = 60, cflySpeed = 60, airSpeed = 24, jumpPower = 50, gravity = 196.2, hipHeight = 2, spinSpeed = 720 }
 local MOVEMENT_LIMITS = {
-	speed = {16, 1000, 1}, flySpeed = {10, 1000, 1}, cflySpeed = {10, 1000, 1},
-	airSpeed = {10, 1000, 1}, jumpPower = {0, 1000, 1}, gravity = {0, 1000, 0.1},
-	hipHeight = {0, 1000, 0.1}, spinSpeed = {0, 3600, 1},
+	speed = {16, 300, 1}, flySpeed = {10, 400, 1}, cflySpeed = {10, 400, 1},
+	airSpeed = {10, 300, 1}, jumpPower = {0, 300, 1}, gravity = {0, 500, 0.1},
+	hipHeight = {0, 100, 0.1}, spinSpeed = {0, 1800, 1},
 }
 function Ext.applyMovementValues(destination, source, options)
 	if type(source) ~= "table" then return end
@@ -15732,7 +15758,7 @@ local function createMovementRuntime(scope)
 		return root and root:IsA("BasePart") and root.Parent and root or nil
 	end
 	local function flying() return Active.mv_fly or Active.mv_cfly or Active.mm2_mv_fly or Active.mm2_mv_cfly end
-	local function busy() return G.MurderMotion.fling or G.MurderMotion.gunPickup or flying() end
+	local function busy() return G.MurderMotion.fling or G.MurderMotion.gunPickup or Ext.traveling or flying() end
 
 	-- Os números valem em relação ao normal de cada jogo: 16 de velocidade, 50 de pulo, 196.2 de gravidade e 2 de altura
 	-- são o padrão do Roblox. Num jogo em que se corre a 40, pedir 24 dá 48 em vez de frear o personagem.
@@ -15815,7 +15841,7 @@ local function createMovementRuntime(scope)
 		for _, conn in ipairs(HOLD.conns) do conn:Disconnect() end
 		table.clear(HOLD.conns)
 		table.clear(HOLD.held)
-		HOLD.askAt, HOLD.requestAt = -math.huge, -math.huge
+		HOLD.askAt, HOLD.requestAt, HOLD.answered = -math.huge, -math.huge, true
 		if not wanted then return end
 		local function press()
 			HOLD.askAt = os.clock()
@@ -15859,14 +15885,14 @@ local function createMovementRuntime(scope)
 		end
 		return BODY.params
 	end
-	local function floorUnder(ch, hum, root)
+	local function floorUnder(ch, hum, root, slack)
 		local tall = root.Size.Y * 0.5 + math.max(hum.HipHeight, 0) + ((hum.RigType == Enum.HumanoidRigType.R6 and ch:FindFirstChild("Left Leg")) and 2 or 0)
 		local flat = Vector3.new(root.Size.X * 0.8, 0.2, root.Size.Z * 0.8)
-		local hit = Workspace:Blockcast(CFrame.new(root.Position), flat, Vector3.new(0, -math.min(tall + 0.2, 1000), 0), castParams(ch))
+		local hit = Workspace:Blockcast(CFrame.new(root.Position), flat, Vector3.new(0, -math.min(tall + (slack or 0.2), 1000), 0), castParams(ch))
 		if not hit or hit.Normal.Y < 0.4 then return nil, tall end
 		return root.Position.Y - hit.Position.Y, tall
 	end
-	local function readBody()
+	local function readBody(dt)
 		local ch = LocalPlayer.Character
 		local hum = ch and ch:FindFirstChildOfClass("Humanoid")
 		local root = hum and hum.Health > 0 and rootOf(ch, hum)
@@ -15877,12 +15903,13 @@ local function createMovementRuntime(scope)
 			local ok, on = pcall(function() return hum.EvaluateStateMachine end)
 			own = ok and on == false
 		end
-		if BODY.hum ~= hum then BODY.floorAt = -math.huge end
+		if BODY.hum ~= hum then BODY.floorAt, BODY.calm = -math.huge, 0 end
 		BODY.ch, BODY.hum, BODY.root = ch, hum, root
 		BODY.stuck = root.Anchored or hum.Sit or root.CFrame.UpVector.Y < 0.5 or (not own and STUCK[state] == true)
 		BODY.floor = not own and hum.FloorMaterial ~= Enum.Material.Air
 		if not BODY.floor and root.AssemblyLinearVelocity.Y < 12 then
-			BODY.floor = floorUnder(ch, hum, root) ~= nil
+			BODY.calm = own and math.abs(root.AssemblyLinearVelocity.Y) < 1 and (BODY.calm or 0) + dt or 0
+			BODY.floor = floorUnder(ch, hum, root, BODY.calm > 0.15 and 3 or nil) ~= nil
 		end
 		if BODY.floor then BODY.floorAt = os.clock() end
 		BODY.dir = wantedDirection(hum)
@@ -15928,28 +15955,26 @@ local function createMovementRuntime(scope)
 
 	local MOVE = { drive = {}, driveAt = -math.huge, learned = nil }
 	local WS = { game = setmetatable({}, { __mode = "k" }), first = setmetatable({}, { __mode = "k" }) }
-	local function walkLoop() return G.ById[idOf("mv_speed")].choiceIndex == 2 end
 	local function normalSpeed(hum)
 		return math.clamp(math.max(WS.on and WS.game[hum] or hum.WalkSpeed, MOVE.learned or 0), 0, 150)
 	end
-	local function wsPut(hum, force)
+local function wsPut(hum)
 		local now = hum.WalkSpeed
 		if WS.hum ~= hum then WS.hum, WS.put = hum, nil end
 		if WS.first[hum] == nil then WS.first[hum], WS.game[hum] = now, now
 		elseif WS.put and math.abs(now - WS.put) > 0.01 and now <= math.max(32, WS.first[hum] * 2) then WS.game[hum] = now end -- o jogo mudou
 		WS.goal = above(mv.speed, normalSpeed(hum), 16)
-		if not force and WS.put and not walkLoop() then return end
 		if math.abs(now - WS.goal) > 0.01 then hum.WalkSpeed = WS.goal end
 		WS.put = hum.WalkSpeed
 	end
-	local function wsApply(force)
+local function wsApply()
 		local hum = myHum()
-		if hum and hum.Health > 0 then wsPut(hum, force) end
+if hum and hum.Health > 0 then wsPut(hum) end
 	end
 	local function wsOn()
 		if WS.on then return true end
 		WS.on = true
-		wsApply(true)
+		wsApply()
 		syncMovement()
 		return true
 	end
@@ -15978,13 +16003,16 @@ local function createMovementRuntime(scope)
 		WATCH.time, WATCH.sum, WATCH.last = 0, ZERO, speed
 		if WATCH.steady < 0.4 or not before or math.abs(speed - before) > math.max(1, before * 0.08) then return end
 		if WS.on then
-			if not walkLoop() then return end
 			local goal = WS.goal * b.dir.Magnitude
 			if math.abs(speed - goal) <= goal * 0.05 then
 				if goal > (WS.game[b.hum] or 16) * 1.12 then WS.works = true end
 			elseif not WS.works and speed < goal * 0.95 and sweep(b.ch, b.root, b.dir.Unit * 2).Magnitude > 1.9 then
 				WS.custom = true
 				if speed > 2 and speed <= 100 then MOVE.learned = speed end
+			elseif not WS.works and speed > goal * 1.12 + 2 then
+				-- o jogo soma o movimento dele por cima do WalkSpeed: o hub assume a velocidade inteira
+				WS.custom = true
+				if speed - goal > 2 and speed - goal <= 100 then MOVE.learned = speed - goal end
 			end
 		elseif speed <= 100 then
 			local prop = b.hum.WalkSpeed * b.dir.Magnitude
@@ -16045,7 +16073,7 @@ local function createMovementRuntime(scope)
 	local function flyBody()
 		local ch = LocalPlayer.Character
 		local hum = ch and ch:FindFirstChildOfClass("Humanoid")
-		local root = hum and hum.Health > 0 and rootOf(ch, hum)
+		local root = hum and hum.Health > 0 and not Ext.traveling and rootOf(ch, hum)
 		return root and ch, hum, root
 	end
 	local function flyStep(dt)
@@ -16263,11 +16291,10 @@ local function createMovementRuntime(scope)
 		end
 		local function connectWatch(part,record)
 			disconnect(record.watch);record.watch=nil
-			local choice=G.ById[idOf("mv_noclip")].choiceIndex
 			record.watch=part:GetPropertyChangedSignal("CanCollide"):Connect(function()
 				if state.parts[part]~=record or not part.CanCollide then return end
 				record.original=true
-				if choice~=1 then apply(part,record) end
+				apply(part,record)
 			end)
 		end
 		local function addPart(part)
@@ -16305,15 +16332,12 @@ local function createMovementRuntime(scope)
 		end
 		local function setStep()
 			disconnect(state.step);state.step=nil
-			local choice=G.ById[idOf("mv_noclip")].choiceIndex
-			if choice==1 or choice==3 then
-				state.step=RunService.PreSimulation:Connect(function()
-					if not state.enabled or state.paused or Destroyed then return end
-					for part,rec in pairs(state.parts) do
-						if eligible(part,state.char) then apply(part,rec) else removePart(part) end
-					end
-				end)
-			end
+			state.step=RunService.PreSimulation:Connect(function()
+				if not state.enabled or state.paused or Destroyed then return end
+				for part,rec in pairs(state.parts) do
+					if eligible(part,state.char) then apply(part,rec) else removePart(part) end
+				end
+			end)
 		end
 		local function sync()
 			if not state.enabled then return end
@@ -16326,11 +16350,7 @@ local function createMovementRuntime(scope)
 		end
 		local function on()
 			cancelPending()
-			if state.enabled then
-				for part,rec in pairs(state.parts) do connectWatch(part,rec) end
-				setStep();sync()
-				return true
-			end
+			if state.enabled then return true end
 			state.enabled=true
 			state.paused=paused()
 			state.charAdded=LocalPlayer.CharacterAdded:Connect(function(char)
@@ -16369,10 +16389,7 @@ local function createMovementRuntime(scope)
 			end
 			state.paused=false
 		end
-		local function reconfigure()
-			if state.enabled then on() end
-		end
-		return {on=on,off=off,sync=sync,reconfigure=reconfigure}
+		return {on=on,off=off,sync=sync}
 	end)()
 	G.movementNoClipSync = G.movementNoClipSync or {}
 	G.movementNoClipSync[scope] = CLIP.sync
@@ -16380,13 +16397,13 @@ local function createMovementRuntime(scope)
 		for _, sync in pairs(G.movementNoClipSync) do sync() end
 	end
 
-	local EXTRA = { hop = false, air = false, lastHop = -math.huge, airApplied = false }
+	local EXTRA = { hop = false, air = false, lastHop = -math.huge }
 	local function extraSet(key, on)
 		EXTRA[key] = on
 		if key == "hop" then
 			EXTRA.lastHop = -math.huge
 			HOLD.need("hop", on)
-		else EXTRA.airApplied = false end
+		end
 		syncMovement()
 		return true
 	end
@@ -16467,15 +16484,21 @@ local function createMovementRuntime(scope)
 	-- Jogo com movimento próprio ignora JumpPower, Gravity e HipHeight. Aqui o resultado é medido no corpo e corrigido nele.
 	local FIX = { fall = 0, off = 0, low = 0 }
 	local function fixJump(b, now)
-		if not OPT.jumpPower.enabled or not OPT.jumpPower.goal then return end
+		if not OPT.jumpPower.enabled or not OPT.jumpPower.goal then FIX.roseAt = nil; return end
+		if FIX.roseAt then
+			-- jogo que soma o impulso dele nos quadros seguintes não passa da força escolhida
+			local v, top = b.root.AssemblyLinearVelocity, OPT.jumpPower.goal
+			if now - FIX.roseAt > 0.2 then FIX.roseAt = nil
+			elseif v.Y > top + math.max(6, top * 0.2) then b.root.AssemblyLinearVelocity = Vector3.new(v.X, top, v.Z) end
+		end
 		if HOLD.answered and b.floor and now - HOLD.askAt > 0.4 and HOLD.down() then HOLD.askAt, HOLD.answered = now, false end
 		if HOLD.answered ~= false or now - HOLD.askAt > 0.35 then return end
 		local v, goal = b.root.AssemblyLinearVelocity, OPT.jumpPower.goal
 		if v.Y > 5 and now - b.floorAt < 0.3 then
-			HOLD.answered = true
+			HOLD.answered, FIX.roseAt = true, now
 			if math.abs(v.Y - goal) > math.max(6, goal * 0.2) then b.root.AssemblyLinearVelocity = Vector3.new(v.X, goal, v.Z) end
 		elseif b.floor and goal > 0 and now - HOLD.askAt > 0.1 and not MOVE.jump then
-			HOLD.answered = true
+			HOLD.answered, FIX.roseAt = true, now
 			doJump(b.hum)
 		end
 	end
@@ -16565,7 +16588,7 @@ local function createMovementRuntime(scope)
 	end
 	local function beforePhysics(dt)
 		if Destroyed then return end
-		local b = readBody()
+		local b = readBody(dt)
 		for _, record in ipairs(physics) do
 			if record.enabled then
 				local ok, err = pcall(record.step, record.usesWorld and Workspace or (b and b.hum))
@@ -16578,7 +16601,7 @@ local function createMovementRuntime(scope)
 		if not b then stopDrive(); return end
 		if WS.on then wsPut(b.hum) end
 		spinTurn()
-		if busy() then EXTRA.airApplied = false; stopDrive(); return end
+		if busy() then stopDrive(); return end
 		local now, v = os.clock(), b.root.AssemblyLinearVelocity
 		if EXTRA.hop and b.floor and not b.stuck and v.Y < 8 and now - EXTRA.lastHop >= 0.12 then
 			local wanted = b.dir ~= nil
@@ -16588,28 +16611,29 @@ local function createMovementRuntime(scope)
 				doJump(b.hum)
 			end
 		end
-		local target
+		local target, turn
 		if b.floor then
-			EXTRA.airApplied = false
-			-- velocidade com que saiu do chão, para o primeiro pulo já saber o normal do jogo
+-- velocidade com que saiu do chão, para o primeiro pulo já saber o normal do jogo
 			MOVE.ground = b.dir and now - MOVE.driveAt > 0.6 and flatten(v).Magnitude or nil
 		elseif EXTRA.air and b.dir and not b.stuck then
 			if MOVE.driveAt == -math.huge then MOVE.ground = MOVE.ground or flatten(v).Magnitude end -- ligado já no ar
 			if MOVE.ground and not WS.on and MOVE.ground <= 60 and MOVE.ground > normalSpeed(b.hum) * 1.15 + 1 then MOVE.learned = MOVE.ground end
 			MOVE.ground = nil
-			local goal = b.dir * above(mv.airSpeed, normalSpeed(b.hum), 16)
-			if G.ById[idOf("mv_airmove")].choiceIndex == 2 then target = goal
-			elseif not EXTRA.airApplied then
-				EXTRA.airApplied = true
-				b.root.AssemblyLinearVelocity = Vector3.new(goal.X, v.Y, goal.Z)
-			end
+target = b.dir * above(mv.airSpeed, normalSpeed(b.hum), 16)
+			turn = G.ById[idOf("mv_airmove")].choiceIndex == 2 and "instant" or "smooth"
 		end
-		if not target and WS.on and WS.custom and walkLoop() and b.dir and not b.stuck and (b.floor or not EXTRA.air) then
+		if not target and WS.on and WS.custom and b.dir and not b.stuck and (b.floor or not EXTRA.air) then
 			target = b.dir * WS.goal
 		end
 		if not target then stopDrive(); return end
-		local cmd = MOVE.cmd or flatten(v)
-		cmd += (target - cmd) * (1 - math.exp(-18 * math.clamp(dt, 0, 0.1)))
+		local flat = flatten(v)
+		local cmd = MOVE.cmd or flat
+		if turn == "instant" then cmd = target
+		else
+			-- o controle no ar do próprio jogo também vira o corpo; se ele já virou mais, segue dali em vez de frear
+			if turn and (target - flat).Magnitude < (target - cmd).Magnitude then cmd = flat end
+			cmd += (target - cmd) * (1 - math.exp(-18 * math.clamp(dt, 0, 0.1)))
+		end
 		MOVE.cmd, MOVE.want, MOVE.driveAt = cmd, cmd, now
 		b.root.AssemblyLinearVelocity = Vector3.new(cmd.X, v.Y, cmd.Z)
 		if MOVE.drive.root ~= b.root or not MOVE.drive.from then MOVE.drive.root, MOVE.drive.from, MOVE.drive.debt = b.root, b.root.Position, ZERO end
@@ -16651,7 +16675,7 @@ local function createMovementRuntime(scope)
 	end
 	local options = {
 		{ id = "mv_speed", cat = "VELOCIDADE", title = "WalkSpeed", desc = "Corre mais rápido (o padrão do Roblox é 16)",
-		  choices={"Once","Loop Speed"},choiceIndex=2,valueKey="speed",onChoice=function() if WS.on then wsApply(true) end end,onValueChanged=function() if WS.on then wsApply(true) end end,
+		  valueKey="speed",onValueChanged=function() if WS.on then wsApply() end end,
 		  custom = { on = wsOn, off = wsOff },
 		  statusText = function()
 			  return T("Ativo") .. " · " .. mv.speed
@@ -16671,14 +16695,13 @@ local function createMovementRuntime(scope)
 		{ id = "mv_jump", cat = "OUTROS", title = "Infinite Jump", desc = "Pula de novo no ar, quantas vezes quiser",
 		  choices = { "Tap", "Hold" }, choiceIndex = 1,
 		  custom = { on = jumpOn, off = jumpOff } },
-		{ id = "mv_noclip", cat = "OUTROS", title = "NoClip", desc = "Colisão local: Physics, Events ou Hybrid; servidor pode prevalecer",
-		  choices={"Physics","Events","Hybrid"},choiceIndex=1,onChoice=function() if Active[idOf("mv_noclip")] then CLIP.reconfigure() end end,
+		{ id = "mv_noclip", cat = "OUTROS", title = "NoClip", desc = "Atravessa paredes; o chão continua te segurando",
 		  custom = { on = CLIP.on, off = CLIP.off } },
 		{ id = "mv_bhop", cat = "MOVIMENTO AÉREO", title = "Bunny Hop", desc = "Automatic ou Hold: pula ao tocar o chão durante movimento",
 		  choices={"Automatic","Hold"},choiceIndex=1,
 		  custom = { on = function() return extraSet("hop",true) end, off = function() extraSet("hop",false) end } },
 		{ id = "mv_airmove", cat = "MOVIMENTO AÉREO", title = "AirMove", desc = "Controla a velocidade horizontal durante pulos e quedas, sem alterar a gravidade",
-		  choices={"Once","Loop AirSpeed"},choiceIndex=2,valueKey="airSpeed",onChoice=function() EXTRA.airApplied=false end,onValueChanged=function() EXTRA.airApplied=false end,
+		  choices={"Loop AirSpeed","Instant"},choiceNames={"Loop","Instant"},choiceIndex=1,valueKey="airSpeed",
 		  custom = { on = function() return extraSet("air",true) end, off = function() extraSet("air",false) end },
 		  statusText = function() return T("Ativo") .. " · " .. mv.airSpeed end },
 		{ id = "mv_jumppower", cat = "FÍSICA", title = "Jump Power", desc = "Ajusta a força do pulo do personagem",
@@ -16704,1631 +16727,909 @@ if G.IsMM2 then Ext.run(function() createMovementRuntime("murder") end) end
 
 do
 local function initPowers()
-	local enabled, saved, stateSaved, highlights = {}, {}, {}, {}
-	local connection, forceField, char, safePosition
-	local godState={hum=nil,activeMode=nil,healthConn=nil,diedConn=nil,touchConn=nil,
-		touchParts=nil,touchFailures=0,recovering=false,adjustingMax=false,
-		lastHealth=nil,lastMaxHealth=nil}
-	local GOD_HEALTH_CAP=1000000000
-	local elapsed = 0
-	local powerStats = {}
-	local invisState = {}
+	-- O personagem é simulado por este cliente: posição, velocidade, estado, juntas e contato valem para todos.
+	-- Vida e dano calculados no servidor não passam por aqui, por isso nenhum poder escreve vida para o servidor.
+	local STATE = Enum.HumanoidStateType
+	local ZERO, AIR = Vector3.zero, Enum.Material.Air
+	local enabled, powerStats, highlights = {}, {}, {}
 	local modes = {
-		pw_god={"ForceField","Health","Hybrid","Infinite Health","HealthChanged Recovery","Disable Dead State","Joint Protection","Physics Protection","Touch Guard"},
-		pw_ragdoll={"State","Recover","Hybrid","Structural"},
-		pw_trip={"State","Recover","Hybrid","Stability"},
-		pw_stun={"PlatformStand","State","Hybrid","Mobility"},
-		pw_fall={"Clamp","Soft","Predictive"},
-		pw_void={"Checkpoint","Predictive","Emergency"},
-		pw_knock={"Linear","Angular","Hybrid","Resistance","Adaptive"},
-		pw_freeze={"Root","Character","Mobility","Hybrid"},
-
-		pw_invisibility={"Void Proxy","Far Proxy","Seat Weld","Position","Physics","Sleep Desync","Sender Rate","Bandwidth Limit","Origin Lock","WorldStep Pulse"},
+		pw_god = { "Full", "Smart" },
+		pw_invisibility = { "Underground", "Sky" },
+		pw_fall = { "Soft", "Natural" },
+		pw_void = { "Checkpoint", "Platform" },
+		pw_knock = { "Normal", "Total" },
+		pw_stun = { "Normal", "Total" },
 	}
-
-	local INVIS_FLAG_OWNER="pw_invisibility_desync"
-	local function restoreWorldStep()
-		local original=invisState.worldStepOriginal
-		if original==nil then return true,"Sem pulso ativo" end
-		local last=invisState.worldStepLast
-		local okRead,current=pcall(Env.getfflag,"WorldStepMax")
-		if okRead and tostring(current)~=last then
-			invisState.worldStepOriginal=nil
-			invisState.worldStepLast=nil
-			return false,"WorldStepMax alterada por outro ajuste; restauracao nao aplicada"
-		end
-		local okWrite,result=pcall(Env.setfflag,"WorldStepMax",original)
-		local okVerify,actual=pcall(Env.getfflag,"WorldStepMax")
-		if okWrite and result~=false and (not okVerify or tostring(actual)==original) then
-			invisState.worldStepOriginal=nil
-			invisState.worldStepLast=nil
-			return true,"WorldStepMax restaurada"
-		end
-		return false,"Restauracao de WorldStepMax nao confirmada"
-	end
-	local function restoreInvisProxy()
-		local fake=invisState.proxy
-		local fakeRoot=invisState.proxyRoot
-		local fakeHum=invisState.proxyHumanoid
-		local real=invisState.proxyCharacter
-		local realRoot=invisState.proxyRealRoot
-		local realHum=invisState.proxyRealHumanoid
-		local camera=Workspace.CurrentCamera
-		if camera and fakeHum and camera.CameraSubject==fakeHum then
-			local previous=invisState.proxyCameraSubject
-			pcall(function()
-				camera.CameraSubject=(previous and previous.Parent and previous) or realHum
-			end)
-		end
-		if real and LocalPlayer.Character==real and realRoot and realRoot.Parent
-			and realHum and realHum.Parent and realHum.Health>0 then
-			local dest=(fakeRoot and fakeRoot.Parent and fakeRoot.CFrame)
-				or invisState.proxyStartCFrame
-			if dest then
-				pcall(function()
-					real:PivotTo(dest)
-					realRoot.AssemblyLinearVelocity=Vector3.zero
-					realRoot.AssemblyAngularVelocity=Vector3.zero
-				end)
-			end
-		end
-		if fake then pcall(function() fake:Destroy() end) end
-		local pad=invisState.proxySupport
-		if pad then pcall(function() pad:Destroy() end) end
-		invisState.proxy=nil
-		invisState.proxyRoot=nil
-		invisState.proxyHumanoid=nil
-		invisState.proxyCharacter=nil
-		invisState.proxyRealRoot=nil
-		invisState.proxyRealHumanoid=nil
-		invisState.proxyCameraSubject=nil
-		invisState.proxyStartCFrame=nil
-		invisState.proxyRemoteCFrame=nil
-		invisState.proxySupport=nil
-	end
-	local function restoreSeatWeld()
-		if invisState.seat then pcall(function() invisState.seat:Destroy() end) end
-		if invisState.seatRealCharacter and LocalPlayer.Character==invisState.seatRealCharacter
-			and invisState.seatRoot and invisState.seatRoot.Parent and invisState.seatStart then
-			pcall(function()
-				invisState.seatRealCharacter:PivotTo(invisState.seatStart)
-				invisState.seatRoot.AssemblyLinearVelocity=Vector3.zero
-				invisState.seatRoot.AssemblyAngularVelocity=Vector3.zero
-			end)
-		end
-		invisState.seat=nil
-		invisState.seatWeld=nil
-		invisState.seatRealCharacter=nil
-		invisState.seatRoot=nil
-		invisState.seatStart=nil
-	end
-	local function cleanupInvisibility()
-		invisState.generation=(invisState.generation or 0)+1
-		restoreInvisProxy()
-		restoreSeatWeld()
-		if invisState.sleepConn then
-			invisState.sleepConn:Disconnect()
-			invisState.sleepConn=nil
-		end
-		local root=invisState.sleepRoot
-		if root and root.Parent and invisState.sleepOriginal~=nil
-			and invisState.sleepLast~=nil and Env.gethiddenproperty and Env.sethiddenproperty then
-			local ok,current=pcall(Env.gethiddenproperty,root,"NetworkIsSleeping")
-			if ok and current==invisState.sleepLast then
-				pcall(Env.sethiddenproperty,root,"NetworkIsSleeping",invisState.sleepOriginal)
-			end
-		end
-		if invisState.worldStepOriginal~=nil then
-			local ok,why=restoreWorldStep()
-			if not ok then warn("[Silly Hub / Invisibility] "..tostring(why)) end
-		end
-		if Ext.FF.expSessions[INVIS_FLAG_OWNER] then
-			local ok,why=Ext.FF.expReset(INVIS_FLAG_OWNER)
-			if not ok then warn("[Silly Hub / Invisibility] "..tostring(why)) end
-		end
-		invisState.activeMethod=nil
-		invisState.character=nil
-		invisState.root=nil
-		invisState.desyncCFrame=nil
-		invisState.sleepRoot=nil
-		invisState.sleepOriginal=nil
-		invisState.sleepLast=nil
-		invisState.sleepAttempted=nil
-		invisState.sleepFailed=nil
-		invisState.flagAttempted=nil
-		invisState.flagResult=nil
-		invisState.flagSuccess=nil
-		invisState.pulseResult=nil
-		invisState.proxyAttempted=nil
-		invisState.proxyFailure=nil
-		invisState.proxyCorrectionCount=nil
-		invisState.seatAttempted=nil
-		invisState.seatFailure=nil
-	end
 	local function mode(id)
-		local opt=G.ById[id]
-		return opt and opt.choices and opt.choices[opt.choiceIndex] or "Hybrid"
+		local opt = G.ById[id]
+		return opt and opt.choices and opt.choices[opt.choiceIndex]
 	end
 	local function note(id, msg, kind)
-		powerStats[id]={text=msg,kind=kind or "on"}
-	end
-	local function finiteNumber(n)
-		return type(n)=="number" and n==n and n~=math.huge and n~=-math.huge
-	end
-	local function finiteVector(v)
-		return v.X==v.X and v.Y==v.Y and v.Z==v.Z
-			and math.abs(v.X)<1e9 and math.abs(v.Y)<1e9 and math.abs(v.Z)<1e9
-	end
-	local safeSince, safeSurface, lastRescue = nil, nil, 0
-	local lastVelocity, lastVelocityTime, mobilityBase = nil, nil, nil
-	local structuralBaseline, structuralSince, stateConnection, stateHumanoid = nil, nil, nil, nil
-	local freezeScanTime, emergencyPad, emergencyGeneration = 0, nil, 0
-	local function releaseEmergency()
-		emergencyGeneration+=1
-		if emergencyPad then emergencyPad:Destroy();emergencyPad=nil end
-	end
-	local function specialMotion()
-		local motion=G.MurderMotion
-		return motion and (motion.fling or motion.recovering or motion.gunPickup)
-	end
-	local function proxyMotion()
-		return enabled.pw_invisibility and
-			(invisState.proxy~=nil or invisState.seatRealCharacter~=nil or
-			invisState.activeMethod=="Position" or invisState.activeMethod=="Physics")
-	end
-	local function beginInvisProxy(c,h,r,selected)
-		if invisState.proxyAttempted then return end
-		invisState.proxyAttempted=true
-		if not (c and h and r and c:IsDescendantOf(Workspace)) then
-			invisState.proxyFailure="Personagem incompleto"
-			return
-		end
-		if h.Sit or h.PlatformStand or r.Anchored then
-			invisState.proxyFailure="Desative assento, stun ou ancoragem antes de usar"
-			return
-		end
-		local oldArchivable=c.Archivable
-		local ok,fake=pcall(function()
-			c.Archivable=true
-			return c:Clone()
-		end)
-		pcall(function() c.Archivable=oldArchivable end)
-		if not ok or not fake then
-			invisState.proxyFailure="Nao foi possivel clonar o personagem"
-			return
-		end
-		local fRoot=fake:FindFirstChild("HumanoidRootPart")
-		local fHum=fake:FindFirstChildOfClass("Humanoid")
-		if not (fRoot and fRoot:IsA("BasePart") and fHum) then
-			fake:Destroy()
-			invisState.proxyFailure="Clone sem Humanoid/RootPart"
-			return
-		end
-		local prepared,prepareError=pcall(function()
-			for _,obj in ipairs(fake:GetDescendants()) do
-				if obj:IsA("BaseScript") or obj:IsA("Tool") then
-					obj:Destroy()
-				elseif obj:IsA("BasePart") then
-					obj.Anchored=false
-					obj.AssemblyLinearVelocity=Vector3.zero
-					obj.AssemblyAngularVelocity=Vector3.zero
-				end
-			end
-		end)
-		if not prepared then
-			fake:Destroy()
-			invisState.proxyFailure="Falha ao preparar proxy: "..tostring(prepareError)
-			return
-		end
-		local start=r.CFrame
-		local floor=Workspace.FallenPartsDestroyHeight
-		local hidden
-		if selected=="Void Proxy" then
-			hidden=Vector3.new(start.Position.X+512,
-				math.max(floor+45,start.Position.Y-180),start.Position.Z+512)
-		else
-			hidden=start.Position+Vector3.new(3400,24,3400)
-		end
-		local remote=CFrame.new(hidden)*(start-start.Position)
-		local support=Instance.new("Part")
-		support.Name="SillyInvisLocalSupport"
-		support.Size=Vector3.new(12,1,12)
-		support.Anchored=true
-		support.CanCollide=true
-		support.Transparency=1
-		support.CFrame=CFrame.new(hidden-Vector3.new(0,4,0))
-		support.Parent=Workspace
-		fake.Name="SillyInvisProxy"
-		fake.Parent=Workspace
-		local positioned,why=pcall(function()
-			fake:PivotTo(start)
-			c:PivotTo(remote)
-			r.AssemblyLinearVelocity=Vector3.zero
-			r.AssemblyAngularVelocity=Vector3.zero
-		end)
-		if not positioned then
-			pcall(function() c:PivotTo(start) end)
-			fake:Destroy()
-			support:Destroy()
-			invisState.proxyFailure="Falha ao deslocar corpo real: "..tostring(why)
-			return
-		end
-		local camera=Workspace.CurrentCamera
-		invisState.proxy=fake
-		invisState.proxyRoot=fRoot
-		invisState.proxyHumanoid=fHum
-		invisState.proxyCharacter=c
-		invisState.proxyRealRoot=r
-		invisState.proxyRealHumanoid=h
-		invisState.proxyCameraSubject=camera and camera.CameraSubject or nil
-		invisState.proxyStartCFrame=start
-		invisState.proxyRemoteCFrame=remote
-		invisState.proxySupport=support
-		invisState.proxyCorrectionCount=0
-		if camera then pcall(function() camera.CameraSubject=fHum end) end
-	end
-	local function stepInvisProxy(c,h,r,selected)
-		if not invisState.proxyAttempted then beginInvisProxy(c,h,r,selected) end
-		if invisState.proxyFailure then
-			note("pw_invisibility",invisState.proxyFailure,"warn")
-			return
-		end
-		local fake=invisState.proxy
-		local fakeHum=invisState.proxyHumanoid
-		local fRoot=invisState.proxyRoot
-		if not (fake and fake.Parent and fakeHum and fakeHum.Health>0
-			and fRoot and fRoot.Parent and h.Health>0) then
-			restoreInvisProxy()
-			invisState.proxyFailure="Proxy perdeu o personagem ou Humanoid"
-			note("pw_invisibility",invisState.proxyFailure,"warn")
-			return
-		end
-		fakeHum:Move(h.MoveDirection,false)
-		local remote=invisState.proxyRemoteCFrame
-		if remote and (r.Position-remote.Position).Magnitude>10 then
-			invisState.proxyCorrectionCount=(invisState.proxyCorrectionCount or 0)+1
-			if invisState.proxyCorrectionCount>=8 then
-				restoreInvisProxy()
-				invisState.proxyFailure="Servidor/engine corrigindo deslocamento: metodo interrompido"
-				note("pw_invisibility",invisState.proxyFailure,"warn")
-				return
-			end
-			pcall(function() c:PivotTo(remote) end)
-		else
-			invisState.proxyCorrectionCount=0
-		end
-		local velocity=r.AssemblyLinearVelocity
-		if velocity.Magnitude<math.huge then
-			pcall(function() r.AssemblyLinearVelocity=Vector3.zero end)
-		end
-		note("pw_invisibility",selected..": corpo real deslocado; efeito remoto nao confirmado","warn")
-	end
-	local function beginSeatWeld(c,h,r)
-		if invisState.seatAttempted then return end
-		invisState.seatAttempted=true
-		local torso=c:FindFirstChild("UpperTorso") or c:FindFirstChild("Torso")
-		if not (torso and torso:IsA("BasePart")) or h.Sit or r.Anchored then
-			invisState.seatFailure="Seat Weld: torso ausente ou personagem impedido"
-			return
-		end
-		local original=r.CFrame
-		local hidden=original+Vector3.new(0,0,2600)
-		local generation=invisState.generation
-		local ok,why=pcall(function()
-			c:PivotTo(hidden)
-			r.AssemblyLinearVelocity=Vector3.zero
-		end)
-		if not ok then
-			pcall(function() c:PivotTo(original) end)
-			invisState.seatFailure="Seat Weld: deslocamento recusado: "..tostring(why)
-			return
-		end
-		invisState.seatRealCharacter=c
-		invisState.seatRoot=r
-		invisState.seatStart=original
-		G.delay(0.15,function()
-			if Destroyed or not enabled.pw_invisibility or LocalPlayer.Character~=c
-				or invisState.generation~=generation
-				or invisState.activeMethod~="Seat Weld" or not torso.Parent then return end
-			local success,err=pcall(function()
-				local seat=Instance.new("Seat")
-				seat.Name="SillyInvisSeat"
-				seat.Anchored=false
-				seat.CanCollide=false
-				seat.Transparency=1
-				seat.Size=Vector3.new(2,1,2)
-				seat.CFrame=hidden
-				seat.Parent=Workspace
-				invisState.seat=seat
-				local weld=Instance.new("Weld")
-				weld.Name="SillyInvisJoint"
-				weld.Part0=seat
-				weld.Part1=torso
-				weld.C0=seat.CFrame:ToObjectSpace(torso.CFrame)
-				weld.C1=CFrame.identity
-				weld.Parent=seat
-				invisState.seatWeld=weld
-				seat.CFrame=original
-			end)
-			if not success then invisState.seatFailure="Seat Weld: "..tostring(err) end
-		end)
-	end
-	local function attempt(id,fn)
-		if not enabled[id] then return end
-		local ok,why=pcall(fn)
-		if not ok then
-			local msg=tostring(why):gsub("^.-:%d+: ","")
-			if not powerStats[id] or powerStats[id].text~=msg then warn("[Silly Hub / Powers / "..id.."] "..msg) end
-			note(id,msg,"warn")
-		end
+		local st = powerStats[id]
+		if st and st.text == msg then return end
+		powerStats[id] = { text = msg, kind = kind or "on" }
 	end
 	local function liveStatus(id)
-		local st=powerStats[id]
-		if st then return st.text,st.kind end
-		return "Aguardando primeira verificação", "busy"
+		local st = powerStats[id]
+		if st then return st.text, st.kind end
+		return "Aguardando personagem", "busy"
 	end
-	local function alive()
-		local c=LocalPlayer.Character
-		local h=c and c:FindFirstChildOfClass("Humanoid")
-		local r=c and c:FindFirstChild("HumanoidRootPart")
-		if not (h and h.Health>0) then return c,nil,nil end
-		if not (r and r:IsA("BasePart")) then r=nil end
-		return c,h,r
+	local function flat(v) return Vector3.new(v.X, 0, v.Z) end
+	local function finite(v) return v.X == v.X and v.Y == v.Y and v.Z == v.Z and v.Magnitude < 1e7 end
+	local function flying() return Active.mv_fly or Active.mm2_mv_fly or Active.mv_cfly or Active.mm2_mv_cfly end
+	-- Farm, fling e coleta da arma dirigem o corpo do próprio jeito: ninguém aqui mexe enquanto isso.
+	local function special()
+		local motion = G.MurderMotion
+		return motion and (motion.fling or motion.recovering or motion.gunPickup) or Ext.traveling or G.MM2FarmNoClip == true
 	end
-	local function setProp(owner,obj,key,value)
-		local objects=saved[owner]
-		if not objects then objects=setmetatable({},{__mode="k"});saved[owner]=objects end
-		local properties=objects[obj]
-		if not properties then properties={};objects[obj]=properties end
-		local record=properties[key]
-		local ok,current=pcall(function() return obj[key] end)
-		if not ok then return false end
-		if not record then record={original=current};properties[key]=record end
-		if current~=value then
-			local written=pcall(function() obj[key]=value end)
-			if not written then return false end
+	local function hubMover(o) return string.sub(o.Name, 1, 5) == "Silly" end
+
+	local LIMB = { Head = true, Torso = true, HumanoidRootPart = true, UpperTorso = true, LowerTorso = true,
+		["Left Arm"] = true, ["Right Arm"] = true, ["Left Leg"] = true, ["Right Leg"] = true }
+	for _, side in ipairs({ "Left", "Right" }) do
+		for _, name in ipairs({ "UpperArm", "LowerArm", "Hand", "UpperLeg", "LowerLeg", "Foot" }) do LIMB[side .. name] = true end
+	end
+
+	local body -- { c, h, r, parts, joints, conns }
+	-- Água também conta como lugar onde se pode cair.
+	local function ray(from, depth)
+		if not body.params then
+			local params = RaycastParams.new()
+			params.FilterType = Enum.RaycastFilterType.Exclude
+			params.FilterDescendantsInstances = { body.c }
+			params.RespectCanCollide = true
+			params.IgnoreWater = false
+			body.params = params
 		end
-		record.last=value
+		return Workspace:Raycast(from, Vector3.new(0, -depth, 0), body.params)
+	end
+
+	--------------------------------------------------------------------- partes que machucam
+	local HARM = { "kill", "lava", "death", "deadly", "damage", "hurt", "spike", "acid", "laser", "toxic", "poison", "trap", "saw", "espinho", "mortal", "dano" }
+	local SAFE = { "coin", "moeda", "checkpoint", "spawn", "gem", "star", "pickup", "reward", "finish", "win", "door", "portal", "teleport", "seat", "skill" }
+	local guard = { off = setmetatable({}, { __mode = "k" }), names = {}, scanAt = 0 }
+	local function named(part, list)
+		local name = string.lower(part.Name)
+		for _, word in ipairs(list) do if string.find(name, word, 1, true) then return true end end
+		return false
+	end
+	local function harmful(part) return guard.off[part] ~= nil or (named(part, HARM) and not named(part, SAFE)) end
+	local function around(size)
+		local params = guard.params
+		if not params or guard.paramsFor ~= body.c then
+			params = OverlapParams.new()
+			params.FilterType = Enum.RaycastFilterType.Exclude
+			params.FilterDescendantsInstances = { body.c }
+			params.MaxParts = 200
+			guard.params, guard.paramsFor = params, body.c
+		end
+		return Workspace:GetPartBoundsInBox(CFrame.new(body.r.Position), size, params)
+	end
+	local function muzzle(part)
+		if guard.off[part] == nil then guard.off[part] = part.CanTouch end
+		if part.CanTouch then part.CanTouch = false end
+	end
+	local function guardNear()
+		local now = os.clock()
+		if now < guard.scanAt then return end
+		guard.scanAt = now + 0.12
+		local reach = 18 + body.r.AssemblyLinearVelocity.Magnitude * 0.35
+		for _, part in ipairs(around(Vector3.one * math.min(reach * 2, 160))) do
+			if part.CanTouch and (guard.off[part] ~= nil or guard.names[part.Name] == part.Parent or (part:FindFirstChildOfClass("TouchTransmitter") and harmful(part))) then muzzle(part) end
+		end
+	end
+	-- Perdeu vida encostado numa peça que avisa contato: ela e as irmãs de mesmo nome param de avisar.
+	local function guardLearn()
+		local found = 0
+		for _, part in ipairs(around(body.r.Size + Vector3.new(4, 7, 4))) do
+			if part.CanTouch and part:FindFirstChildOfClass("TouchTransmitter") and not named(part, SAFE) then
+				local model = part:FindFirstAncestorWhichIsA("Model")
+				if not (model and model ~= Workspace and model:FindFirstChildOfClass("Humanoid")) then
+					guard.names[part.Name] = part.Parent
+					muzzle(part)
+					found += 1
+				end
+			end
+		end
+		if found > 0 then guard.scanAt = 0 end
+		return found
+	end
+	local function guardRelease()
+		for part, was in pairs(guard.off) do pcall(function() if part.CanTouch == false then part.CanTouch = was end end) end
+		table.clear(guard.off)
+		table.clear(guard.names)
+		guard.scanAt = 0
+	end
+
+	--------------------------------------------------------------------- God Mode
+	local GOD = {}
+	local function touchPart(part)
+		if GOD.touch[part] == nil and part:IsA("BasePart") and not part:FindFirstAncestorWhichIsA("Tool") then GOD.touch[part] = part.CanTouch end
+	end
+	function GOD.stop(keep) -- keep: só trocou de corpo, o que aprendeu do mapa continua valendo
+		if GOD.conn then GOD.conn:Disconnect(); GOD.conn = nil end
+		if GOD.touch then
+			for part, was in pairs(GOD.touch) do pcall(function() if part.CanTouch == false then part.CanTouch = was end end) end
+			GOD.touch = nil
+		end
+		if GOD.hum then
+			local hum = GOD.hum
+			pcall(function()
+				if hum.Health > 0 or GOD.zeroAt then hum:SetStateEnabled(STATE.Dead, GOD.dead ~= false) end
+				hum.RequiresNeck = GOD.neck
+			end)
+			GOD.hum = nil
+		end
+		GOD.zeroAt, GOD.savedAt = nil, nil
+		if not keep then guardRelease() end
+	end
+	function GOD.start()
+		local h = body.h
+		GOD.hum, GOD.dead, GOD.neck = h, h:GetStateEnabled(STATE.Dead), h.RequiresNeck
+		GOD.last, GOD.full, GOD.seen = h.Health, mode("pw_god") ~= "Smart", 0
+		if GOD.full then
+			GOD.touch = setmetatable({}, { __mode = "k" })
+			for _, part in ipairs(body.c:GetDescendants()) do touchPart(part) end
+		end
+		GOD.conn = h.HealthChanged:Connect(function(value)
+			if not body or body.h ~= h or Destroyed then return end
+			local before = GOD.last
+			if value > 0 then GOD.last = value end
+			if value < before and mode("pw_god") == "Smart" and guardLearn() > 0 then note("pw_god", "Peça que machuca desativada") end
+		end)
+	end
+	-- Vida zerada por script do próprio jogo no cliente não vale no servidor, a menos que o Humanoid entre em Dead.
+	-- Quando é o servidor que mata, ele toma o controle do corpo e ReceiveAge deixa de ser 0: aí a morte segue normal.
+	function GOD.die(h)
+		GOD.zeroAt = nil
+		GOD.gone = h
+		h:SetStateEnabled(STATE.Dead, true)
+		h:ChangeState(STATE.Dead)
+	end
+	function GOD.step()
+		local h, r = body.h, body.r
+		if GOD.gone == h then return end
+		if GOD.hum ~= h then GOD.stop(true); if h.Health <= 0 then return end; GOD.start() end
+		if h:GetStateEnabled(STATE.Dead) then h:SetStateEnabled(STATE.Dead, false) end
+		if h.RequiresNeck then h.RequiresNeck = false end
+		local now = os.clock()
+		if h.Health <= 0 then
+			GOD.zeroAt = GOD.zeroAt or now
+			if r.ReceiveAge > 0 then GOD.die(h); note("pw_god", "Morto pelo servidor · volta no renascimento", "warn"); return end
+			if now - GOD.zeroAt > 0.45 then
+				if GOD.savedAt and now - GOD.savedAt < 1 then GOD.die(h); return end
+				GOD.zeroAt, GOD.savedAt = nil, now
+				h.Health = math.max(GOD.last, 1)
+				note("pw_god", "Morte pelo cliente evitada")
+			end
+			return
+		end
+		GOD.zeroAt = nil
+		if GOD.savedAt and now - GOD.savedAt < 3 and r.ReceiveAge > 0 and not r.Anchored then GOD.die(h); return end
+		if GOD.full then
+			for part in pairs(GOD.touch) do if part.CanTouch then part.CanTouch = false end end
+			note("pw_god", "Contato desligado · tiros e golpes do servidor passam")
+		else
+			guardNear()
+			note("pw_god", "Evitando peças que machucam")
+		end
+	end
+
+	--------------------------------------------------------------------- Invisibility
+	-- O corpo só fica no lugar certo enquanto o jogo desenha e simula; na hora de enviar a posição ele está escondido.
+	local HIDE = { bind = "SillyHidden" }
+	function HIDE.show()
+		local real, r = HIDE.real, HIDE.root
+		HIDE.real = nil
+		if real and r and r.Parent then r.CFrame = real end
+	end
+	Ext.bodyShow = HIDE.show
+	function Ext.bodyAt(r) return HIDE.real and HIDE.root == r and HIDE.real or r.CFrame end
+	function HIDE.offset(r)
+		local height = HIDE.floor or Workspace.FallenPartsDestroyHeight
+		local at = r.Position
+		if mode("pw_invisibility") ~= "Sky" then
+			local hit = ray(at, 80)
+			local down = hit and hit.Position.Y - at.Y - 6 or HIDE.lastDown
+			if down then
+				HIDE.lastDown = down
+				if not (at.Y + down < height + 12) then return Vector3.new(0, down, 0) end
+			end
+		end
+		return Vector3.new(0, 420, 0)
+	end
+	function HIDE.hide()
+		local r = body and body.r
+		if not HIDE.on or HIDE.real or Destroyed or not r or not r.Parent or body.h.Health <= 0 then return end
+		if special() or r.Anchored or body.h.Sit then note("pw_invisibility", "Pausado neste momento", "busy"); return end
+		HIDE.root, HIDE.real = r, r.CFrame
+		r.CFrame = HIDE.real + HIDE.offset(r)
+		note("pw_invisibility", mode("pw_invisibility") == "Sky" and "Os outros veem você no céu" or "Os outros veem você embaixo do chão")
+	end
+	function HIDE.start()
+		if HIDE.on then return end
+		HIDE.on, HIDE.lastDown = true, nil
+		HIDE.a = RunService.PreSimulation:Connect(HIDE.show)
+		HIDE.b = RunService.Heartbeat:Connect(function() task.defer(HIDE.hide) end)
+		RunService:BindToRenderStep(HIDE.bind, Enum.RenderPriority.First.Value - 1, HIDE.show)
+	end
+	function HIDE.stop()
+		if not HIDE.on then return end
+		HIDE.on = false
+		HIDE.a:Disconnect()
+		HIDE.b:Disconnect()
+		pcall(RunService.UnbindFromRenderStep, RunService, HIDE.bind)
+		HIDE.show()
+	end
+
+	--------------------------------------------------------------------- Anti Ragdoll
+	local RAG = { states = { STATE.Ragdoll, STATE.FallingDown }, was = {}, mine = setmetatable({}, { __mode = "k" }) }
+	local DOWN = { [STATE.Ragdoll] = true, [STATE.FallingDown] = true, [STATE.Physics] = true, [STATE.PlatformStanding] = true }
+	local function limbJoint(joint)
+		if joint:IsA("Motor6D") then
+			local a, b = joint.Part0, joint.Part1
+			return a and b and a.Parent == body.c and b.Parent == body.c and LIMB[a.Name] and LIMB[b.Name]
+		end
+		return joint:IsA("AnimationConstraint") and joint.Parent and joint.Parent.Parent == body.c and LIMB[joint.Parent.Name]
+	end
+	local function noteJoint(joint)
+		if body.joints[joint] or RAG.mine[joint] or not (joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) or not limbJoint(joint) then return end
+		local rec = { parent = joint.Parent, class = joint.ClassName, name = joint.Name }
+		if rec.class == "Motor6D" then rec.p0, rec.p1, rec.c0, rec.c1 = joint.Part0, joint.Part1, joint.C0, joint.C1
+		else rec.a0, rec.a1 = joint.Attachment0, joint.Attachment1 end
+		for old, other in pairs(body.joints) do -- a junta refeita pelo jogo substitui a que guardei
+			if other.name == rec.name and other.parent == rec.parent and not old:IsDescendantOf(body.c) then
+				if other.made then pcall(function() other.made:Destroy() end) end
+				body.joints[old] = nil
+			end
+		end
+		body.joints[joint] = rec
+	end
+	local function mendJoints()
+		local broken = false
+		for joint, rec in pairs(body.joints) do
+			if joint.Parent == nil then
+				if rec.class == "Motor6D" and not (rec.made and rec.made.Parent) and rec.parent.Parent and rec.p0.Parent and rec.p1.Parent then
+					broken = true
+					local made = Instance.new("Motor6D")
+					made.Name, made.C0, made.C1, made.Part0, made.Part1 = rec.name, rec.c0, rec.c1, rec.p0, rec.p1
+					rec.made, RAG.mine[made] = made, true
+					made.Parent = rec.parent
+				end
+			else
+				if not joint.Enabled then broken = true; joint.Enabled = true end
+				if rec.p0 and (joint.Part0 ~= rec.p0 or joint.Part1 ~= rec.p1) and rec.p0.Parent and rec.p1.Parent then
+					broken = true
+					joint.Part0, joint.Part1 = rec.p0, rec.p1
+				end
+			end
+		end
+		return broken
+	end
+	function RAG.stop()
+		if RAG.hum then
+			for state, was in pairs(RAG.was) do pcall(function() RAG.hum:SetStateEnabled(state, was) end) end
+			RAG.hum = nil
+		end
+		table.clear(RAG.was)
+		if body then
+			for _, rec in pairs(body.joints) do
+				if rec.made then pcall(function() rec.made:Destroy() end); rec.made = nil end
+			end
+		end
+	end
+	function RAG.step()
+		local h, r = body.h, body.r
+		local state = h:GetState()
+		if RAG.hum ~= h then
+			RAG.stop()
+			RAG.hum, RAG.fight = h, 0
+			for _, st in ipairs(RAG.states) do RAG.was[st] = h:GetStateEnabled(st) end
+			-- Jogo com movimento próprio vive em Physics ou PlatformStand, de pé e inteiro: isso não é ragdoll.
+			RAG.native = (state == STATE.Physics or h.PlatformStand) and r.CFrame.UpVector.Y > 0.8 and h.WalkSpeed > 0
+		end
+		for _, st in ipairs(RAG.states) do if h:GetStateEnabled(st) then h:SetStateEnabled(st, false) end end
+		local broken = mendJoints()
+		local down = DOWN[state] or h.PlatformStand
+		if down and RAG.native and not broken and state ~= STATE.Ragdoll and state ~= STATE.FallingDown then
+			note("pw_ragdoll", "De olho · o jogo usa movimento próprio")
+			return
+		end
+		if broken or down then
+			if h.PlatformStand then h.PlatformStand = false end
+			if not h.Sit and state ~= STATE.GettingUp then h:ChangeState(STATE.GettingUp) end
+			-- Insistiu de pé e inteiro por muito tempo: é o jeito do jogo mover o corpo, não uma queda.
+			RAG.fight = (not broken and r.CFrame.UpVector.Y > 0.9) and RAG.fight + 1 or 0
+			if RAG.fight > 240 then RAG.native = true end
+			note("pw_ragdoll", "Levantando")
+		else
+			RAG.fight = 0
+			note("pw_ragdoll", "De olho")
+		end
+	end
+
+	--------------------------------------------------------------------- Anti Stun
+	local STUN = { base = {}, since = {}, last = {} }
+	local function speedOwned() return Active.mv_speed or Active.mm2_mv_speed end
+	local function jumpOwned() return Active.mv_jumppower or Active.mm2_mv_jumppower end
+	local function release(h, key, lock, total)
+		local now, value, base = os.clock(), h[key], STUN.base[key]
+		if value ~= value then return false end
+		if base and value < (total and base * 0.7 or math.max(lock, base * 0.12)) then
+			h[key] = base
+			STUN.last[key], STUN.since[key] = base, now
+			return true
+		end
+		if STUN.last[key] ~= value then STUN.last[key], STUN.since[key] = value, now end
+		-- Só vira o normal do jogo o valor que durou: corrida e agachado curtos não contam.
+		if value > lock and (not base or value > base and now - STUN.since[key] > 0.4 or now - STUN.since[key] > 1.5) then STUN.base[key] = value end
+		return false
+	end
+	function STUN.stop()
+		if STUN.conn then STUN.conn:Disconnect(); STUN.conn = nil end
+		STUN.hum = nil
+	end
+	function STUN.step()
+		local h = body.h
+		local total = mode("pw_stun") == "Total"
+		if STUN.hum ~= h then
+			STUN.stop()
+			STUN.hum, STUN.native, STUN.fight = h, h.PlatformStand, 0
+			STUN.conn = h:GetPropertyChangedSignal("WalkSpeed"):Connect(function()
+				if enabled.pw_stun and body and body.h == h and not speedOwned() and not special() then release(h, "WalkSpeed", 2, mode("pw_stun") == "Total") end
+			end)
+		end
+		local freed = false
+		if not speedOwned() then freed = release(h, "WalkSpeed", 2, total) end
+		if not jumpOwned() then freed = release(h, h.UseJumpPower and "JumpPower" or "JumpHeight", 0.5, total) or freed end
+		if h.PlatformStand and not STUN.native then
+			h.PlatformStand = false
+			if not h.Sit then h:ChangeState(STATE.GettingUp) end
+			freed = true
+			STUN.fight += 1
+			if STUN.fight > 240 then STUN.native = true end
+		elseif not h.PlatformStand then STUN.fight = 0 end
+		note("pw_stun", freed and "Stun removido" or STUN.base.WalkSpeed and "De olho" or "Aprendendo sua velocidade", STUN.base.WalkSpeed and "on" or "busy")
+	end
+
+	--------------------------------------------------------------------- Anti Freeze
+	local ICE = {}
+	function ICE.step()
+		local held = false
+		for part in pairs(body.parts) do if part.Anchored then held = true; break end end
+		if not held then
+			note("pw_freeze", ICE.at and os.clock() - ICE.at < 1.5 and "Solto · vale quando o jogo soltar" or "De olho")
+			return
+		end
+		-- Sem chão carregado embaixo, soltar o corpo só o faria cair.
+		if not ray(body.r.Position, 300) then note("pw_freeze", "Esperando o mapa carregar", "busy"); return end
+		for part in pairs(body.parts) do if part.Anchored then part.Anchored = false end end
+		ICE.at = os.clock()
+	end
+
+	--------------------------------------------------------------------- Anti Knockback
+	local PUSH = { BodyVelocity = true, BodyPosition = true, BodyForce = true, BodyThrust = true, RocketPropulsion = true, BodyAngularVelocity = true,
+		LinearVelocity = true, VectorForce = true, LineForce = true, AlignPosition = true, AngularVelocity = true, Torque = true }
+	local MOVEKEY = { [Enum.KeyCode.W] = true, [Enum.KeyCode.A] = true, [Enum.KeyCode.S] = true, [Enum.KeyCode.D] = true,
+		[Enum.KeyCode.Up] = true, [Enum.KeyCode.Down] = true, [Enum.KeyCode.Left] = true, [Enum.KeyCode.Right] = true, [Enum.KeyCode.Space] = true }
+	local KNOCK = { queue = {}, own = setmetatable({}, { __mode = "k" }), actAt = -math.huge, dashUntil = -math.huge, blocked = 0 }
+	local function moverVector(o)
+		local ok, v = pcall(function()
+			if o.ClassName == "BodyVelocity" then return o.Velocity end
+			if o.ClassName == "LinearVelocity" then
+				if o.VelocityConstraintMode == Enum.VelocityConstraintMode.Line then return o.LineDirection * o.LineVelocity end
+				if o.VelocityConstraintMode == Enum.VelocityConstraintMode.Plane then return o.PrimaryTangentAxis * o.PlaneVelocity.X + o.SecondaryTangentAxis * o.PlaneVelocity.Y end
+				local v = o.VectorVelocity
+				return o.RelativeTo == Enum.ActuatorRelativeTo.Attachment0 and o.Attachment0 and o.Attachment0.WorldCFrame:VectorToWorldSpace(v) or v
+			end
+			if o.ClassName == "BodyPosition" or o.ClassName == "AlignPosition" then return o.Position - body.r.Position end
+			return nil
+		end)
+		return ok and typeof(v) == "Vector3" and v or nil
+	end
+	-- Um avanço do próprio jogador sai logo depois de um botão e vai para onde ele olha ou anda.
+	local function ownDash(v)
+		if mode("pw_knock") == "Total" or os.clock() - KNOCK.actAt > 0.35 then return false end
+		local dir = v and flat(v) or ZERO
+		if dir.Magnitude < 1 then return false end
+		dir = dir.Unit
+		local cam = Workspace.CurrentCamera
+		local look, view, walk = flat(body.r.CFrame.LookVector), cam and flat(cam.CFrame.LookVector) or ZERO, flat(body.h.MoveDirection)
+		return dir:Dot(look) > 0.6 or (walk.Magnitude > 0.1 and dir:Dot(walk.Unit) > 0.6) or (view.Magnitude > 0.1 and dir:Dot(view.Unit) > 0.75)
+	end
+	local function stopMover(o)
+		if hubMover(o) or KNOCK.own[o] then return end
+		if ownDash(moverVector(o)) then
+			KNOCK.own[o] = true
+			KNOCK.dashUntil = os.clock() + 0.7
+			return
+		end
+		KNOCK.blocked += 1
+		if o:IsA("Constraint") then o.Enabled = false else o.Parent = nil end
+	end
+	local function eachMover(fn)
+		for part in pairs(body.parts) do
+			for _, at in ipairs(part:GetChildren()) do
+				if PUSH[at.ClassName] then fn(at)
+				elseif at:IsA("Attachment") then
+					for _, o in ipairs(at:GetConstraints()) do if PUSH[o.ClassName] and o.Enabled then fn(o) end end
+				end
+			end
+		end
+	end
+	function KNOCK.stop()
+		if KNOCK.conn then KNOCK.conn:Disconnect(); KNOCK.conn = nil end
+		if KNOCK.post then KNOCK.post:Disconnect(); KNOCK.post = nil end
+		KNOCK.hum, KNOCK.good = nil, nil
+		table.clear(KNOCK.queue)
+		table.clear(KNOCK.own)
+	end
+	local function clampPush()
+		if not body or not enabled.pw_knock or KNOCK.hum ~= body.h then return end
+		local h, r = body.h, body.r
+		local v = r.AssemblyLinearVelocity
+		if not finite(v) then return end
+		if special() or flying() or h.Sit or r.Anchored or h.Health <= 0 or os.clock() < KNOCK.dashUntil then KNOCK.good = v; return end
+		local good = KNOCK.good or v
+		local top = math.max(h.WalkSpeed, 8)
+		if speedOwned() then top = math.max(top, Ext.mv.speed + top - 8, Ext.mm2mv.speed + top - 8) end
+		if Active.mv_airmove or Active.mm2_airmove then top = math.max(top, Ext.mv.airSpeed + top - 8, Ext.mm2mv.airSpeed + top - 8) end
+		local now, before = flat(v), flat(good)
+		local bad = now.Magnitude > top * 1.25 and now.Magnitude > before.Magnitude + top * 0.45 and (now - before).Magnitude > math.max(14, top * 0.9)
+		local jump = h.UseJumpPower and h.JumpPower or math.sqrt(2 * Workspace.Gravity * math.max(h.JumpHeight, 0))
+		local up = v.Y > good.Y + 12 and v.Y > jump + 10
+		if bad and ownDash(now) then
+			KNOCK.dashUntil = os.clock() + 0.7
+		elseif bad or (up and mode("pw_knock") == "Total") then
+			eachMover(stopMover)
+			local keep = flat(h.MoveDirection) * math.max(before.Magnitude, h.WalkSpeed)
+			v = Vector3.new(keep.X, math.min(v.Y, math.max(good.Y, 0)), keep.Z)
+			r.AssemblyLinearVelocity = v
+			KNOCK.blocked += 1
+		end
+		if not (Active.mv_spin or Active.mm2_mv_spin) then
+			local spin = r.AssemblyAngularVelocity
+			if spin.Magnitude > 14 then r.AssemblyAngularVelocity = spin * (4 / spin.Magnitude) end
+		end
+		KNOCK.good = v
+	end
+	function KNOCK.step()
+		if KNOCK.hum ~= body.h then
+			KNOCK.stop()
+			KNOCK.hum, KNOCK.good, KNOCK.blocked = body.h, body.r.AssemblyLinearVelocity, 0
+			-- O que já existe parado no corpo é o movimento do próprio jogo.
+			eachMover(function(o) KNOCK.own[o] = true end)
+			KNOCK.conn = body.c.DescendantAdded:Connect(function(o) if PUSH[o.ClassName] then KNOCK.queue[#KNOCK.queue + 1] = o end end)
+			KNOCK.post = RunService.PostSimulation:Connect(clampPush)
+		end
+		if #KNOCK.queue > 0 then
+			if not (special() or flying()) then
+				for _, o in ipairs(KNOCK.queue) do if o:IsDescendantOf(body.c) then stopMover(o) end end
+			end
+			table.clear(KNOCK.queue)
+		end
+		clampPush()
+		note("pw_knock", KNOCK.blocked > 0 and "Empurrões segurados" or "De olho")
+	end
+
+	--------------------------------------------------------------------- Anti Fall
+	local FALL = {}
+	function FALL.stop()
+		if FALL.hum and FALL.off then
+			local hum = FALL.hum
+			pcall(function() hum:SetStateEnabled(STATE.Freefall, true) end)
+		end
+		FALL.hum, FALL.off, FALL.top = nil, nil, nil
+	end
+	-- O dano de queda é medido por velocidade, altura ou tempo no ar: nenhum dos três chega a crescer.
+	function FALL.step()
+		local h, r = body.h, body.r
+		if FALL.hum ~= h then FALL.stop(); FALL.hum = h end
+		local state, v = h:GetState(), r.AssemblyLinearVelocity
+		local swim = state == STATE.Swimming or state == STATE.Climbing or state == STATE.Seated
+		if h.FloorMaterial ~= AIR or swim or flying() or not finite(v) then
+			FALL.top = nil
+			if FALL.off then FALL.off = nil; h:SetStateEnabled(STATE.Freefall, true) end
+			note("pw_fall", "De olho")
+			return
+		end
+		local y = r.Position.Y
+		FALL.top = FALL.top and math.max(FALL.top, y) or y
+		if v.Y > -20 then return end
+		if mode("pw_fall") == "Natural" then
+			if v.Y < -45 and not FALL.off and h:GetStateEnabled(STATE.Freefall) then
+				FALL.off = true
+				h:SetStateEnabled(STATE.Freefall, false)
+				if state == STATE.Freefall then h:ChangeState(STATE.Running) end
+			end
+			local hit = ray(r.Position, -v.Y * 0.1 + r.Size.Y / 2 + math.max(h.HipHeight, 2) + 4)
+			if hit and v.Y < -20 then r.AssemblyLinearVelocity = Vector3.new(v.X, -18, v.Z); note("pw_fall", "Freando no chão") end
+		else
+			if v.Y < -40 then r.AssemblyLinearVelocity = Vector3.new(v.X, -40, v.Z) end
+			if FALL.top - y > 10 then
+				FALL.top = y
+				if state == STATE.Freefall then h:ChangeState(STATE.Running) end
+				note("pw_fall", "Descendo devagar")
+			end
+		end
+	end
+
+	--------------------------------------------------------------------- Anti Void
+	local VOID = { spots = {}, rescueAt = -math.huge }
+	function VOID.open()
+		local height = Workspace.FallenPartsDestroyHeight
+		if VOID.height == nil and height == height then
+			VOID.height = height
+			HIDE.floor = height
+			if not pcall(function() Workspace.FallenPartsDestroyHeight = 0 / 0 end) then pcall(function() Workspace.FallenPartsDestroyHeight = -50000 end) end
+		end
+	end
+	function VOID.dropPad()
+		if VOID.pad then VOID.pad:Destroy(); VOID.pad = nil end
+	end
+	function VOID.stop()
+		VOID.dropPad()
+		if VOID.height then
+			local height = VOID.height
+			VOID.height, HIDE.floor = nil, nil
+			if body and body.r.Parent and body.r.Position.Y < height + 10 then VOID.rescue(height) end
+			G.spawn(function()
+				while G.MurderMotion and G.MurderMotion.fling and not Destroyed do task.wait(0.2) end
+				if VOID.height == nil then pcall(function() Workspace.FallenPartsDestroyHeight = height end) end
+			end)
+		end
+		table.clear(VOID.spots)
+		VOID.since, VOID.surface = nil, nil
+	end
+	function VOID.remember(now)
+		local h, r = body.h, body.r
+		if h.FloorMaterial == AIR or h.Sit or math.abs(r.AssemblyLinearVelocity.Y) > 12 then VOID.surface = nil; return end
+		if now < (VOID.lookAt or 0) then return end
+		VOID.lookAt = now + 0.15
+		local hit = ray(r.Position, math.clamp(math.max(h.HipHeight, 2) + r.Size.Y / 2 + 4, 6, 40))
+		local ground = hit and hit.Normal.Y > 0.65 and not harmful(hit.Instance) and hit.Instance or nil
+		if ground ~= VOID.surface then VOID.surface, VOID.since = ground, now end
+		if not ground or now - VOID.since < 0.3 then return end
+		local newest = VOID.spots[#VOID.spots]
+		local spot = { part = ground, relative = ground.CFrame:ToObjectSpace(r.CFrame), at = r.Position }
+		if newest and newest.part == ground and (newest.at - spot.at).Magnitude < 10 then VOID.spots[#VOID.spots] = spot
+		else
+			VOID.spots[#VOID.spots + 1] = spot
+			if #VOID.spots > 6 then table.remove(VOID.spots, 1) end
+		end
+	end
+	local function usable(spot)
+		local part = spot.part
+		if not part:IsDescendantOf(Workspace) or not part.CanCollide then return nil end
+		local at = part.CFrame * spot.relative
+		local hit = ray(at.Position, 16)
+		if not hit or hit.Normal.Y < 0.6 or harmful(hit.Instance) then return nil end
+		return at
+	end
+	function VOID.rescue(height)
+		local target
+		for i = #VOID.spots, 1, -1 do
+			target = usable(VOID.spots[i])
+			if target then break end
+			table.remove(VOID.spots, i)
+		end
+		if not target then
+			local spawn = Workspace:FindFirstChildWhichIsA("SpawnLocation", true)
+			if spawn then target = spawn.CFrame + Vector3.new(0, 5, 0) end
+		end
+		if not target then return false end
+		local look = flat(body.r.CFrame.LookVector)
+		body.c:PivotTo(look.Magnitude > 0.1 and CFrame.lookAt(target.Position, target.Position + look) or CFrame.new(target.Position))
+		body.r.AssemblyLinearVelocity, body.r.AssemblyAngularVelocity = ZERO, ZERO
 		return true
 	end
-	local function restoreObject(owner,obj)
-		local objects=saved[owner];local props=objects and objects[obj]
-		if not props then return end
-		for key,r in pairs(props) do
-			pcall(function() if r.last~=nil and obj[key]==r.last then obj[key]=r.original end end)
+	function VOID.step()
+		local h, r = body.h, body.r
+		local now = os.clock()
+		VOID.open()
+		if flying() then VOID.dropPad(); note("pw_void", "Pausado durante o voo", "busy"); return end
+		VOID.remember(now)
+		local at, last = r.Position, VOID.spots[#VOID.spots]
+		if VOID.pad then
+			local hit = ray(at, 14)
+			if (hit and hit.Instance ~= VOID.pad and not harmful(hit.Instance)) or at.Y > VOID.padY + 60 then VOID.dropPad()
+			else VOID.pad.CFrame = CFrame.new(at.X, VOID.padY, at.Z) end
+			note("pw_void", "Andando sobre o vazio", "busy")
+			return
 		end
-		objects[obj]=nil
-	end
-	local function release(owner)
-		for obj in pairs(saved[owner] or {}) do restoreObject(owner,obj) end
-		saved[owner]=nil
-		for h,states in pairs(stateSaved[owner] or {}) do
-			for st,v in pairs(states) do pcall(function() h:SetStateEnabled(st,v) end) end
+		note("pw_void", last and "De olho · chão guardado" or "De olho")
+		if h.FloorMaterial ~= AIR or r.AssemblyLinearVelocity.Y > -25 or now - VOID.rescueAt < 0.4 then return end
+		local floor = VOID.height or -500
+		local danger = at.Y < floor + 25
+		if not danger and at.Y < (last and last.at.Y or floor + 400) - 22 and now > (VOID.rayAt or 0) then
+			VOID.rayAt = now + 0.05
+			local hit = ray(at, math.clamp(at.Y - floor, 50, 2000))
+			danger = not hit or harmful(hit.Instance)
 		end
-		stateSaved[owner]=nil
+		if not danger then return end
+		VOID.rescueAt = now
+		if mode("pw_void") == "Platform" then
+			local pad = Instance.new("Part")
+			pad.Name, pad.Size, pad.Anchored, pad.CanTouch, pad.CanQuery, pad.Transparency = "SillyVoidPad", Vector3.new(24, 1, 24), true, false, false, 0.7
+			pad.Color, pad.Material = C.Pink, Enum.Material.Neon
+			VOID.padY = (last and last.at.Y or at.Y) - math.max(h.HipHeight, 2) - r.Size.Y / 2 - 1.5
+			pad.CFrame = CFrame.new(at.X, VOID.padY, at.Z)
+			pad.Parent = Workspace
+			VOID.pad = pad
+			body.c:PivotTo(CFrame.new(at.X, VOID.padY + math.max(h.HipHeight, 2) + r.Size.Y / 2 + 2, at.Z) * r.CFrame.Rotation)
+			r.AssemblyLinearVelocity = ZERO
+		elseif VOID.rescue(floor) then note("pw_void", "Trouxe você de volta", "busy")
+		else note("pw_void", "Nenhum chão seguro ainda", "warn") end
 	end
-	local function disableState(owner,h,st,recover)
-		local byHum=stateSaved[owner]
-		if not byHum then byHum=setmetatable({},{__mode="k"});stateSaved[owner]=byHum end
-		local states=byHum[h];if not states then states={};byHum[h]=states end
-		if states[st]==nil then states[st]=h:GetStateEnabled(st) end
-		if h:GetStateEnabled(st) then h:SetStateEnabled(st,false) end
-		if recover and h:GetState()==st then h:ChangeState(Enum.HumanoidStateType.GettingUp) end
-	end
+
+	--------------------------------------------------------------------- Reveal Invisible
 	local function destroyHighlight(character)
-		local entry=highlights[character]
+		local entry = highlights[character]
 		if not entry then return end
-		highlights[character]=nil
-		for part,adornment in pairs(entry.boxes) do
-			pcall(function() adornment:Destroy() end)
-			entry.boxes[part]=nil
-		end
-		if entry.highlight then pcall(function() entry.highlight:Destroy() end) end
-		if entry.marker then pcall(function() entry.marker:Destroy() end) end
+		highlights[character] = nil
+		for _, adornment in pairs(entry.boxes) do pcall(function() adornment:Destroy() end) end
+		pcall(function() entry.highlight:Destroy() end)
+		pcall(function() entry.marker:Destroy() end)
 	end
 	local function clearHighlights()
 		for character in pairs(highlights) do destroyHighlight(character) end
-		powerStats.hidden=0
+		powerStats.hidden = 0
 	end
-	local function playerParts(character)
-		local parts={}
-		for _,part in ipairs(character:GetChildren()) do
-			if part:IsA("BasePart") and part.Name~="HumanoidRootPart" and part.Name~="RootPart" then
-				local name=string.lower(part.Name)
-				if not name:find("hitbox",1,true) and not name:find("collider",1,true)
-					and not name:find("collision",1,true) then
-					parts[#parts+1]=part
-				end
+	-- Corpo todo transparente e nenhum outro corpo desenhado por cima (jogos que trocam o personagem por um modelo próprio).
+	local function hiddenParts(character)
+		local limbs, hidden, drawn = {}, 0, 0
+		for _, part in ipairs(character:GetChildren()) do
+			if part:IsA("BasePart") and LIMB[part.Name] and part.Name ~= "HumanoidRootPart" then
+				limbs[#limbs + 1] = part
+				if part.Transparency >= 0.92 then hidden += 1 end
 			end
 		end
-		return parts
-	end
-	local function invisibleBody(parts)
-		local hidden=0
-		local mainBodyHidden=false
-		for _,part in ipairs(parts) do
-			if part.Transparency>=.92 or part.LocalTransparencyModifier>=.92 then
-				hidden=hidden+1
-				if part.Name=="Torso" or part.Name=="UpperTorso" or part.Name=="LowerTorso" then
-					mainBodyHidden=true
-				end
+		if #limbs < 2 or hidden < #limbs * 0.6 then return nil end
+		for _, node in ipairs(character:GetChildren()) do
+			if not node:IsA("Accessory") and not node:IsA("Tool") and not LIMB[node.Name] then
+				if node:IsA("BasePart") then drawn += node.Transparency < 0.9 and 1 or 0
+				else for _, part in ipairs(node:GetDescendants()) do if part:IsA("BasePart") and part.Transparency < 0.9 then drawn += 1 end end end
 			end
 		end
-		local total=#parts
-		return total>=2 and (hidden>=math.ceil(total*.6)
-			or (mainBodyHidden and hidden>=math.ceil(total*.45)))
+		return drawn < 3 and limbs or nil
 	end
-	local function makeRevealEntry(character,root)
-		local h=Instance.new("Highlight")
-		h.Name="SillyInvisibleXRay"
-		h.Adornee=character
-		h.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
-		h.FillTransparency=.76
-		h.OutlineTransparency=0
-		h.Parent=character
-
-		local marker=Instance.new("BillboardGui")
-		marker.Name="SillyInvisibleMarker"
-		marker.Adornee=root
-		marker.AlwaysOnTop=true
-		marker.MaxDistance=0
-		marker.Size=UDim2.fromOffset(160,28)
-		marker.StudsOffsetWorldSpace=Vector3.new(0,3,0)
-		marker.ResetOnSpawn=false
-		marker.Parent=character
-		local label=Instance.new("TextLabel")
-		label.Name="Title"
-		label.Size=UDim2.fromScale(1,1)
-		label.BackgroundTransparency=1
-		label.Font=F.Semi
-		label.TextSize=13
-		label.TextScaled=false
-		label.TextStrokeColor3=C.Ink
-		label.TextStrokeTransparency=.2
-		label.TextXAlignment=Enum.TextXAlignment.Center
-		label.Parent=marker
-
-		local entry={highlight=h,marker=marker,label=label,boxes={}}
-		highlights[character]=entry
+	local function makeRevealEntry(character, root)
+		local h = Instance.new("Highlight")
+		h.Name, h.Adornee, h.DepthMode = "SillyInvisibleXRay", character, Enum.HighlightDepthMode.AlwaysOnTop
+		h.FillTransparency, h.OutlineTransparency = 0.76, 0
+		h.Parent = character
+		local marker = Instance.new("BillboardGui")
+		marker.Name, marker.Adornee, marker.AlwaysOnTop = "SillyInvisibleMarker", root, true
+		marker.Size, marker.StudsOffsetWorldSpace, marker.ResetOnSpawn = UDim2.fromOffset(160, 28), Vector3.new(0, 3, 0), false
+		marker.Parent = character
+		local label = Instance.new("TextLabel")
+		label.Name, label.Size, label.BackgroundTransparency = "Title", UDim2.fromScale(1, 1), 1
+		label.Font, label.TextSize, label.TextStrokeColor3, label.TextStrokeTransparency = F.Semi, 13, C.Ink, 0.2
+		label.Parent = marker
+		local entry = { highlight = h, marker = marker, label = label, boxes = {} }
+		highlights[character] = entry
 		return entry
 	end
-	local function syncRevealEntry(entry,player,character,root,parts)
-		local isReveal=enabled.pw_reveal==true
-		local accent=isReveal and C.Pink or C.Good
-		local line=isReveal and C.Blush or C.Text
-		entry.highlight.Adornee=character
-		entry.highlight.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
-		entry.highlight.FillColor=accent
-		entry.highlight.OutlineColor=line
-		entry.marker.Adornee=root
-		entry.marker.AlwaysOnTop=true
-		entry.label.Text=player.DisplayName.." · invisível"
-		entry.label.TextColor3=line
-
-		local present={}
-		for _,part in ipairs(parts) do
-			present[part]=true
-			local adornment=entry.boxes[part]
-			if not adornment or not adornment.Parent then
-				adornment=Instance.new("BoxHandleAdornment")
-				adornment.Name="SillyInvisibleBody"
-				adornment.Adornee=part
-				adornment.AlwaysOnTop=true
-				pcall(function()
-					adornment.Shading=Enum.AdornShading.AlwaysOnTop
-				end)
-				adornment.ZIndex=2
-				adornment.Parent=character
-				entry.boxes[part]=adornment
-			end
-			adornment.Size=part.Size
-			adornment.CFrame=CFrame.new()
-			adornment.Color3=isReveal and accent or part.Color:Lerp(C.Good,.45)
-			adornment.Transparency=isReveal and .68 or .48
-		end
-		for part,adornment in pairs(entry.boxes) do
-			if not present[part] or not part.Parent then
-				pcall(function() adornment:Destroy() end)
-				entry.boxes[part]=nil
-			end
-		end
-	end
 	local function visibilityStep()
-		if not (enabled.pw_anti_invis or enabled.pw_reveal) then
-			if next(highlights) then clearHighlights() end
-			powerStats.hidden=0
-			return
+		local seen, count = {}, 0
+		for _, player in ipairs(Players:GetPlayers()) do
+			local character = player ~= LocalPlayer and player.Character
+			local humanoid = character and character:IsDescendantOf(Workspace) and character:FindFirstChildOfClass("Humanoid")
+			local root = humanoid and humanoid.Health > 0 and (character:FindFirstChild("HumanoidRootPart") or character.PrimaryPart)
+			local limbs = root and hiddenParts(character)
+			if limbs and Ext.skinBody(character) == character then -- com outra skin por cima, ninguém está invisível
+				count += 1
+				seen[character] = true
+				local entry = highlights[character]
+				if entry and (not entry.highlight.Parent or not entry.marker.Parent) then destroyHighlight(character); entry = nil end
+				entry = entry or makeRevealEntry(character, root)
+				entry.highlight.FillColor, entry.highlight.OutlineColor = C.Pink, C.Blush
+				entry.label.Text, entry.label.TextColor3 = player.DisplayName .. " · invisível", C.Blush
+				local present = {}
+				for _, part in ipairs(limbs) do
+					present[part] = true
+					local box = entry.boxes[part]
+					if not box or not box.Parent then
+						box = Instance.new("BoxHandleAdornment")
+						box.Name, box.Adornee, box.AlwaysOnTop, box.ZIndex, box.Transparency = "SillyInvisibleBody", part, true, 2, 0.6
+						box.Parent = character
+						entry.boxes[part] = box
+					end
+					box.Size, box.Color3 = part.Size, C.Pink
+				end
+				for part, box in pairs(entry.boxes) do if not present[part] then pcall(function() box:Destroy() end); entry.boxes[part] = nil end end
+			end
 		end
-		local seen={}
-		local count=0
-		for _,player in ipairs(Players:GetPlayers()) do
-			local character=player~=LocalPlayer and player.Character
-			if character and character:IsDescendantOf(Workspace) then
-				local humanoid=character:FindFirstChildOfClass("Humanoid")
-				local root=character:FindFirstChild("HumanoidRootPart")
-					or character.PrimaryPart
-					or character:FindFirstChildWhichIsA("BasePart",true)
-				if humanoid and humanoid.Health>0 and root and root:IsA("BasePart") then
-					local parts=playerParts(character)
-					if invisibleBody(parts) and Ext.skinBody(character)==character then -- com outra skin por cima, ninguém está invisível
-						count=count+1
-						seen[character]=true
-						local entry=highlights[character]
-						if entry and (not entry.highlight.Parent or not entry.marker.Parent) then
-							destroyHighlight(character)
-							entry=nil
-						end
-						if not entry then entry=makeRevealEntry(character,root) end
-						syncRevealEntry(entry,player,character,root,parts)
+		for character in pairs(highlights) do if not seen[character] then destroyHighlight(character) end end
+		powerStats.hidden = count
+	end
+
+	--------------------------------------------------------------------- Instant Interact
+	local PROMPT = { service = game:GetService("ProximityPromptService"), conns = {}, saved = {}, count = 0 }
+	function PROMPT.free(prompt)
+		local rec = PROMPT.saved[prompt]
+		if not rec then return end
+		PROMPT.saved[prompt] = nil
+		rec.conn:Disconnect()
+		pcall(function() if prompt.HoldDuration == 0 then prompt.HoldDuration = rec.hold end end)
+	end
+	-- Só dá para segurar um prompt que está na tela, então basta cuidar dos que aparecem.
+	function PROMPT.apply(prompt)
+		if not enabled.pw_interact or PROMPT.saved[prompt] then return end
+		local rec = { hold = prompt.HoldDuration }
+		rec.conn = prompt:GetPropertyChangedSignal("HoldDuration"):Connect(function()
+			local hold = prompt.HoldDuration
+			if hold > 0 and enabled.pw_interact then rec.hold = hold; prompt.HoldDuration = 0 end
+		end)
+		PROMPT.saved[prompt] = rec
+		if rec.hold > 0 then prompt.HoldDuration = 0; PROMPT.count += 1 end
+	end
+	function PROMPT.stop()
+		for _, conn in ipairs(PROMPT.conns) do conn:Disconnect() end
+		table.clear(PROMPT.conns)
+		for prompt in pairs(PROMPT.saved) do PROMPT.free(prompt) end
+		PROMPT.count = 0
+	end
+	function PROMPT.start()
+		PROMPT.stop()
+		PROMPT.conns[1] = PROMPT.service.PromptShown:Connect(PROMPT.apply)
+		PROMPT.conns[2] = PROMPT.service.PromptHidden:Connect(PROMPT.free)
+		-- Os que já estavam na tela quando ligou.
+		local character = LocalPlayer.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if not root then return end
+		local params = OverlapParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = { character }
+		params.MaxParts = 300
+		for _, part in ipairs(Workspace:GetPartBoundsInRadius(root.Position, 24, params)) do
+			for _, node in ipairs({ part, part.Parent }) do
+				for _, child in ipairs(node == Workspace and {} or node:GetChildren()) do
+					if child:IsA("ProximityPrompt") then PROMPT.apply(child)
+					elseif child:IsA("Attachment") then
+						local prompt = child:FindFirstChildOfClass("ProximityPrompt")
+						if prompt then PROMPT.apply(prompt) end
 					end
 				end
 			end
 		end
-		for character in pairs(highlights) do
-			if not seen[character] then destroyHighlight(character) end
-		end
-		powerStats.hidden=count
-	end
-	local function godFinite(n)
-		return type(n)=="number" and n==n and n> -math.huge and n<math.huge
-	end
-	local function godFiniteVector(v)
-		return typeof(v)=="Vector3" and godFinite(v.X) and godFinite(v.Y) and godFinite(v.Z)
-	end
-	local function godSetProp(obj,key,value)
-		if not setProp("pw_god",obj,key,value) then return false end
-		local ok,actual=pcall(function() return obj[key] end)
-		return ok and actual==value
-	end
-	local function godHealthy(h)
-		if not h or not h.Parent or not godFinite(h.Health) or h.Health<=0 then return false end
-		return h:GetState()~=Enum.HumanoidStateType.Dead
-	end
-	local function godRaiseCap(h)
-		if not godHealthy(h) then return false end
-		local maxHealth=h.MaxHealth
-		if not godFinite(maxHealth) or maxHealth<=0 then return false end
-		if maxHealth>=GOD_HEALTH_CAP then return true end
-		godState.adjustingMax=true
-		local ok,changed=pcall(godSetProp,h,"MaxHealth",GOD_HEALTH_CAP)
-		godState.adjustingMax=false
-		godState.lastMaxHealth=h.MaxHealth
-		if not ok then error(changed,0) end
-		return changed
-	end
-	local function godHeal(h,useCap)
-		if godState.recovering or not godHealthy(h) then return false end
-		local maximum=h.MaxHealth
-		if not godFinite(maximum) or maximum<=0 then return false end
-		local target=useCap and math.min(maximum,GOD_HEALTH_CAP) or maximum
-		if not godFinite(target) or h.Health>=target then return false end
-		godState.recovering=true
-		local ok,worked=pcall(function()
-			if useCap then
-				return godSetProp(h,"Health",target)
-			end
-			h.Health=target
-			return h.Health==target
-		end)
-		godState.recovering=false
-		godState.lastHealth=h.Health
-		godState.lastMaxHealth=h.MaxHealth
-		if not ok then error(worked,0) end
-		return worked
-	end
-	local function godHealthMonitor(c,h,modeName)
-		if godState.healthConn then return end
-		godState.lastHealth=h.Health
-		godState.lastMaxHealth=h.MaxHealth
-		godState.healthConn=h.HealthChanged:Connect(function(value)
-			local previous=godState.lastHealth
-			local previousMax=godState.lastMaxHealth
-			godState.lastHealth=value
-			godState.lastMaxHealth=h.MaxHealth
-			if godState.recovering or godState.adjustingMax or not enabled.pw_god
-				or godState.hum~=h or godState.activeMode~=modeName
-				or LocalPlayer.Character~=c then return end
-			if not godFinite(value) or value<=0 or not godFinite(previous)
-				or value>=previous or h.MaxHealth~=previousMax then return end
-			local boost=modeName=="Hybrid" or modeName=="Infinite Health"
-			local ok,err=pcall(godHeal,h,boost)
-			if not ok then warn("[Silly Hub / God Mode / HealthChanged] "..tostring(err)) end
-		end)
-	end
-	local function godTouchPart(part)
-		if not godState.touchParts or not part:IsA("BasePart")
-			or part:FindFirstAncestorWhichIsA("Tool") then return end
-		godState.touchParts[part]=true
-		if not godSetProp(part,"CanTouch",false) then
-			godState.touchFailures+=1
-		end
-	end
-	local function godTouchStart(c)
-		if godState.touchConn then return end
-		godState.touchParts=setmetatable({},{__mode="k"})
-		godState.touchFailures=0
-		for _,child in ipairs(c:GetDescendants()) do
-			if child:IsA("BasePart") then godTouchPart(child) end
-		end
-		godState.touchConn=c.DescendantAdded:Connect(function(child)
-			if enabled.pw_god and godState.hum and godState.hum.Parent
-				and LocalPlayer.Character==c then
-				if child:IsA("BasePart") then godTouchPart(child) end
-			end
-		end)
-	end
-	local function godTouchMaintain(c)
-		if not godState.touchParts then return end
-		godState.touchFailures=0
-		for part in pairs(godState.touchParts) do
-			if part.Parent and part:IsDescendantOf(c) then
-				if part.CanTouch and not godSetProp(part,"CanTouch",false) then
-					godState.touchFailures+=1
-				end
-			else
-				godState.touchParts[part]=nil
-			end
-		end
-	end
-	local function godPhysics(h,r)
-		if not r then return "raiz ausente",false end
-		if r.Anchored or h.Sit or (Active.mv_fly or Active.mm2_mv_fly) or (Active.mv_cfly or Active.mm2_mv_cfly)
-			or (Active.mv_airmove or Active.mm2_airmove) or (Active.mv_speed or Active.mm2_mv_speed) then
-			return "pausado para movimento",false
-		end
-		local velocity=r.AssemblyLinearVelocity
-		local angular=r.AssemblyAngularVelocity
-		if not godFiniteVector(velocity) or not godFiniteVector(angular) then
-			return "velocidade inválida; nenhuma escrita",false
-		end
-		local adjusted=false
-		local horizontal=Vector3.new(velocity.X,0,velocity.Z)
-		local limit=math.max(95,math.min(h.WalkSpeed*3,300))
-		if not godFinite(limit) then return "WalkSpeed inválido",false end
-		local speed=horizontal.Magnitude
-		if speed>limit then
-			horizontal=horizontal*(limit/speed)
-			adjusted=true
-		end
-		local vertical=velocity.Y
-		if h.FloorMaterial==Enum.Material.Air and vertical< -65 then
-			vertical=-65
-			adjusted=true
-		end
-		if adjusted then
-			r.AssemblyLinearVelocity=Vector3.new(horizontal.X,vertical,horizontal.Z)
-		end
-		if not (Active.mv_spin or Active.mm2_mv_spin) then
-			local spin=angular.Magnitude
-			if spin>24 then
-				r.AssemblyAngularVelocity=angular*(24/spin)
-				adjusted=true
-			end
-		end
-		return adjusted and "impulso limitado" or "monitorando",true
-	end
-	local function releaseGod()
-		if godState.healthConn then godState.healthConn:Disconnect();godState.healthConn=nil end
-		if godState.diedConn then godState.diedConn:Disconnect();godState.diedConn=nil end
-		if godState.touchConn then godState.touchConn:Disconnect();godState.touchConn=nil end
-		godState.touchParts=nil
-		godState.recovering=false
-		godState.adjustingMax=false
-		godState.lastHealth=nil
-		godState.lastMaxHealth=nil
-		local previousHumanoid=godState.hum
-		godState.hum=nil
-		godState.activeMode=nil
-		if forceField then
-			forceField:Destroy()
-			forceField=nil
-		end
-		local hum=previousHumanoid
-		local records=hum and saved.pw_god and saved.pw_god[hum]
-		if records and records.Health then
-			local record=records.Health
-			pcall(function()
-				if record.last~=nil and hum.Health==record.last
-					and godFinite(record.original) and record.original>0 then
-					hum.Health=math.min(record.original,hum.MaxHealth)
-				end
-			end)
-			records.Health=nil
-		end
-		release("pw_god")
-	end
-	local function runGod(c,h,r,dt)
-		local selected=mode("pw_god")
-		if godState.hum~=h or godState.activeMode~=selected then
-			releaseGod()
-			godState.hum=h
-			godState.activeMode=selected
-			godState.diedConn=h.Died:Connect(function()
-				if godState.hum==h then
-					releaseGod()
-					note("pw_god","Morte registrada; aguardando respawn","warn")
-				end
-			end)
-		end
-		local hybrid=selected=="Hybrid"
-		local useForce=hybrid or selected=="ForceField"
-		local useCap=hybrid or selected=="Infinite Health"
-		local useRegen=hybrid or selected=="Health"
-		local useEvent=hybrid or selected=="HealthChanged Recovery" or selected=="Infinite Health"
-		local useDead=hybrid or selected=="Disable Dead State"
-		local useJoints=hybrid or selected=="Joint Protection"
-		local useTouch=hybrid or selected=="Touch Guard"
-		local usePhysics=hybrid or selected=="Physics Protection"
-		if useForce and (not forceField or forceField.Parent~=c) then
-			if forceField then forceField:Destroy() end
-			forceField=Instance.new("ForceField")
-			forceField.Name="SillyLocalProtection"
-			forceField.Visible=false
-			forceField.Parent=c
-		end
-		if useDead then
-			disableState("pw_god",h,Enum.HumanoidStateType.Dead,false)
-		end
-		if useJoints then
-			if not godSetProp(h,"BreakJointsOnDeath",false)
-				or not godSetProp(h,"RequiresNeck",false) then
-				error("Falha ao configurar protecao das juntas")
-			end
-		end
-		if useTouch then
-			godTouchStart(c)
-			godTouchMaintain(c)
-		end
-		if useCap and not godRaiseCap(h) then
-			note("pw_god",selected.." · MaxHealth nao ajustavel","warn")
-		end
-		if useEvent then godHealthMonitor(c,h,selected) end
-		if useCap or useRegen then godHeal(h,useCap) end
-		local status="somente cliente; servidor nao confirmado"
-		if usePhysics then
-			local info=godPhysics(h,r)
-			if not hybrid then status=info end
-		end
-		if selected=="Touch Guard" then
-			status=godState.touchFailures>0
-				and ("falhas em "..godState.touchFailures.." partes")
-				or "CanTouch desativado; somente dano por contato"
-		elseif hybrid then
-			status="protecoes combinadas; efeito remoto nao confirmado"
-			if godState.touchFailures>0 then status=status.." (touch parcial)" end
-		end
-		note("pw_god",selected.." · "..status,"warn")
-	end
-	function Ext.releasePowerEvents()
-		if stateConnection then stateConnection:Disconnect();stateConnection=nil end
-		stateHumanoid=nil
-		if connection then connection:Disconnect();connection=nil end
-		char=nil;safePosition=nil;safeSurface=nil;structuralBaseline=nil;mobilityBase=nil
-	end
-	local function releaseChar()
-		if stateConnection then stateConnection:Disconnect();stateConnection=nil end
-		stateHumanoid=nil
-		releaseEmergency()
-		releaseGod()
-		cleanupInvisibility();invisState.activeMethod=nil
-		for _,id in ipairs({"pw_invisibility","pw_ragdoll","pw_stun","pw_trip","pw_freeze"}) do release(id) end
-		safePosition=nil;safeSince=nil;safeSurface=nil;lastRescue=0
-		lastVelocity=nil;lastVelocityTime=nil;mobilityBase=nil
-		structuralBaseline=nil;structuralSince=nil;freezeScanTime=0
-	end
-	local function characterStep(c,h,r,dt)
-		if char~=c then releaseChar();char=c end
-		local flight=(Active.mv_fly or Active.mm2_mv_fly) or (Active.mv_cfly or Active.mm2_mv_cfly)
-		for _,id in ipairs({"pw_god","pw_invisibility","pw_ragdoll","pw_trip","pw_stun","pw_freeze","pw_fall","pw_knock","pw_void"}) do
-			if enabled[id] then
-				if not h then note(id,"Aguardando Humanoid vivo","busy")
-				elseif not r and (id=="pw_freeze" or id=="pw_fall" or id=="pw_knock" or id=="pw_void") then note(id,"Raiz do personagem ausente","warn")
-				elseif flight and id~="pw_god" then note(id,"Pausado durante voo","busy") end
-			end
-		end
-		if not h then return end
-		attempt("pw_god",function() runGod(c,h,r,dt) end)
-		attempt("pw_invisibility",function()
-			local selected=mode("pw_invisibility")
-			if invisState.activeMethod~=selected or invisState.character~=c or invisState.root~=r then
-				cleanupInvisibility()
-				invisState.activeMethod=selected
-				invisState.character=c
-				invisState.root=r
-			end
-			if not r or not r:IsDescendantOf(Workspace) then
-				note("pw_invisibility","Aguardando HumanoidRootPart no Workspace","busy")
-				return
-			end
-			if selected=="Void Proxy" or selected=="Far Proxy" then
-				stepInvisProxy(c,h,r,selected)
-				return
-			end
-			if selected=="Seat Weld" then
-				if not invisState.seatAttempted then beginSeatWeld(c,h,r) end
-				note("pw_invisibility",invisState.seatFailure
-					or "Seat Weld: tentativa de desync via solda; servidor nao confirmado","warn")
-				return
-			end
-			if selected=="Sleep Desync" then
-				if not invisState.sleepAttempted then
-					invisState.sleepAttempted=true
-					if not (Env.gethiddenproperty and Env.sethiddenproperty) then
-						invisState.sleepFailed="Executor sem gethiddenproperty/sethiddenproperty"
-					else
-						local ok,original=pcall(Env.gethiddenproperty,r,"NetworkIsSleeping")
-						if not ok or type(original)~="boolean" then
-							invisState.sleepFailed="NetworkIsSleeping nao pode ser lido"
-						else
-							invisState.sleepRoot=r
-							invisState.sleepOriginal=original
-							invisState.sleepLast=original
-							local flip=false
-							local connected,conn=pcall(function()
-								return RunService.PostSimulation:Connect(function()
-									if Destroyed or not enabled.pw_invisibility or LocalPlayer.Character~=c
-										or not r.Parent or h.Health<=0
-										or invisState.activeMethod~="Sleep Desync" then return end
-									flip=not flip
-									local okWrite,result=pcall(Env.sethiddenproperty,r,"NetworkIsSleeping",flip)
-									if not okWrite or result==false then
-										invisState.sleepFailed="Executor recusou NetworkIsSleeping"
-										if invisState.sleepConn then invisState.sleepConn:Disconnect();invisState.sleepConn=nil end
-									else
-										invisState.sleepLast=flip
-									end
-								end)
-							end)
-							if connected and conn then
-								invisState.sleepConn=conn
-							else
-								invisState.sleepFailed="PostSimulation indisponivel neste cliente"
-							end
-						end
-					end
-				end
-				note("pw_invisibility",invisState.sleepFailed
-					or "Sleep Desync: alternancia fisica em curso; replicacao nao confirmada",
-					"warn")
-				return
-			end
-			if selected=="Sender Rate" or selected=="Bandwidth Limit" or selected=="Origin Lock" or selected=="WorldStep Pulse" then
-				if not invisState.flagAttempted then
-					invisState.flagAttempted=true
-					if not (Env.getfflag and Env.setfflag) then
-						invisState.flagResult="Executor sem leitura/escrita de FastFlags"
-						invisState.flagSuccess=false
-					else
-						local flags
-						if selected=="WorldStep Pulse" then
-							local okRead,original=pcall(Env.getfflag,"WorldStepMax")
-							if not okRead or original==nil then
-								invisState.flagSuccess=false
-								invisState.flagResult="WorldStepMax indisponivel para leitura"
-							else
-								local value="-99999999999999"
-								local okWrite,result=pcall(Env.setfflag,"WorldStepMax",value)
-								if okWrite and result~=false then
-									invisState.worldStepOriginal=tostring(original)
-									invisState.worldStepLast=value
-									invisState.flagSuccess=true
-									invisState.flagResult="Pulso solicitado; aguardando restauracao"
-									local gen=invisState.generation
-									G.delay(1,function()
-										if Destroyed or invisState.generation~=gen then return end
-										local ok,why=restoreWorldStep()
-										invisState.pulseResult=ok
-											and "WorldStep Pulse: pulso finalizado; original restaurado"
-											or ("WorldStep Pulse: "..tostring(why))
-									end)
-								else
-									invisState.flagSuccess=false
-									invisState.flagResult="WorldStepMax: escrita recusada"
-								end
-							end
-						else
-							local flags
-							if selected=="Sender Rate" then
-								flags={DFIntS2PhysicsSenderRate="-30"}
-							elseif selected=="Bandwidth Limit" then
-								flags={DFIntPhysicsSenderMaxBandwidthBps="1",DFIntPhysicsSenderMaxBandwidthBpsScaling="0"}
-							else
-								flags={DFIntGameNetPVHeaderTranslationZeroCutoffExponent="10"}
-							end
-							local success,result=Ext.FF.expSet(INVIS_FLAG_OWNER,flags)
-							invisState.flagSuccess=success
-							invisState.flagResult=result
-							if selected=="Bandwidth Limit" and success then
-								local report=Ext.FF.reports[INVIS_FLAG_OWNER]
-								if not report or report.partial or report.total~=2 or report.unverified>0 then
-									local restored,why=Ext.FF.expReset(INVIS_FLAG_OWNER)
-									invisState.flagSuccess=false
-									invisState.flagResult="Bandwidth Limit: conjunto incompleto, revertido ("..tostring(why)..")"
-									if not restored then warn("[Silly Hub / Invisibility] Restauracao de bandwidth pendente") end
-								end
-							end
-						end
-					end
-				end
-				local prefix=selected
-				note("pw_invisibility",invisState.pulseResult
-					or (prefix..": "..tostring(invisState.flagResult or "aguardando")),"warn")
-				return
-			end
-
-			if r.Anchored or h.Sit or h.PlatformStand then
-				note("pw_invisibility","Pausado: personagem ancorado, sentado ou imobilizado","busy")
-				return
-			end
-			if flight or (Active.mv_airmove or Active.mm2_airmove) or (Active.mv_spin or Active.mm2_mv_spin) then
-				note("pw_invisibility","Pausado durante movimento especial","busy")
-				return
-			end
-
-			local hasOwner,networkOwner=pcall(function() return r:GetNetworkOwner() end)
-			if hasOwner and networkOwner~=LocalPlayer then
-				note("pw_invisibility","Sem ownership local: alteracoes fisicas nao devem replicar","warn")
-				return
-			end
-			local dir=h.MoveDirection
-			local speed=h.WalkSpeed
-			local dirLength=dir.Magnitude
-			if dirLength~=dirLength or dirLength==math.huge
-				or dirLength<0.05 or speed<=0 or speed~=speed or speed==math.huge then
-				note("pw_invisibility","Aguardando movimento para testar replicacao fisica","busy")
-				return
-			end
-			local desired=dir.Unit*math.clamp(speed,0,100)
-			local frameTime=math.clamp(dt,0,0.05)
-			if selected=="Position" then
-				local cf=r.CFrame
-				local last=invisState.desyncCFrame
-				if not last or (last.Position-cf.Position).Magnitude>6 then last=cf end
-				local step=desired*frameTime
-				local pos=last.Position+step
-				pos=Vector3.new(pos.X,cf.Position.Y,pos.Z)
-				if (pos-cf.Position).Magnitude>2 then
-					pos=cf.Position+(pos-cf.Position).Unit*2
-				end
-				local nextCF=CFrame.new(pos)*(cf-cf.Position)
-				local ok=pcall(function() r.CFrame=nextCF end)
-				if not ok then
-					note("pw_invisibility","Position: falha ao escrever CFrame","warn")
-					return
-				end
-				invisState.desyncCFrame=nextCF
-				note("pw_invisibility","Position: transform local aplicado; efeito remoto nao confirmado","warn")
-			elseif selected=="Physics" then
-				local now=r.AssemblyLinearVelocity
-				if now.X~=now.X or now.Y~=now.Y or now.Z~=now.Z
-					or now.Magnitude==math.huge then
-					note("pw_invisibility","Physics: velocidade invalida; operacao ignorada","warn")
-					return
-				end
-				local current=Vector3.new(now.X,0,now.Z)
-				local delta=Vector3.new(desired.X,0,desired.Z)-current
-				local limit=math.max(5,math.min(45,math.abs(speed)*1.5))*frameTime
-				local adjustment=delta.Magnitude>limit and delta.Unit*limit or delta
-				local nextVelocity=current+adjustment
-				local ok=pcall(function()
-					r.AssemblyLinearVelocity=Vector3.new(nextVelocity.X,now.Y,nextVelocity.Z)
-				end)
-				if not ok then
-					note("pw_invisibility","Physics: falha ao escrever velocidade","warn")
-					return
-				end
-				note("pw_invisibility","Physics: velocidade local aplicada; efeito remoto nao confirmado","warn")
-			else
-				note("pw_invisibility","Modo removido: nao oferecia invisibilidade remota","warn")
-			end
-		end)
-		local blocked=flight or specialMotion()
-		if blocked then
-			safePosition=nil;safeSince=nil;safeSurface=nil;lastVelocity=nil
-			for _,id in ipairs({"pw_ragdoll","pw_trip"}) do
-				if stateSaved[id] then release(id) end
-			end
-			for _,id in ipairs({"pw_ragdoll","pw_trip","pw_stun","pw_freeze","pw_fall","pw_knock","pw_void"}) do
-				if enabled[id] then note(id,"Pausado por controle de movimento","busy") end
-			end
-			lastVelocity=nil
-			return
-		end
-
-		local function isRecoverable()
-			return not h.Sit and not h.PlatformStand and (not r or not r.Anchored)
-		end
-		local function takeStructuralBaseline()
-			if structuralBaseline or not r then return end
-			local state=h:GetState()
-			local stable=(state==Enum.HumanoidStateType.Running or state==Enum.HumanoidStateType.RunningNoPhysics
-				or state==Enum.HumanoidStateType.Landed)
-				and h.FloorMaterial~=Enum.Material.Air and isRecoverable()
-			if not stable then structuralSince=nil;return end
-			if not structuralSince then structuralSince=os.clock();return end
-			if os.clock()-structuralSince<0.35 then return end
-			local baseline=setmetatable({},{__mode="k"})
-			for _,joint in ipairs(c:GetDescendants()) do
-				if joint:IsA("Motor6D") or joint:IsA("AnimationConstraint") then
-					local ok,value=pcall(function() return joint.Enabled end)
-					if ok then baseline[joint]=value end
-				end
-			end
-			structuralBaseline=baseline
-		end
-		local function restoreStructural()
-			if not structuralBaseline then return false end
-			local restored=false
-			for joint,wasEnabled in pairs(structuralBaseline) do
-				if wasEnabled and joint:IsDescendantOf(c) then
-					local ok,current=pcall(function() return joint.Enabled end)
-					if ok and not current then
-						local applied=pcall(function() joint.Enabled=true end)
-						restored=restored or applied
-					end
-				end
-			end
-			return restored
-		end
-		local function recoverState(id,stateType)
-			if not enabled[id] then return end
-			local selected=mode(id)
-			local current=h:GetState()
-			local affected=current==stateType
-			if selected~="Recover" and selected~="Stability" then
-				disableState(id,h,stateType,false)
-			end
-			if selected=="Structural" and (affected or current==Enum.HumanoidStateType.Physics) then
-				restoreStructural()
-			end
-			if selected~="State" and (affected or (selected=="Structural" and current==Enum.HumanoidStateType.Physics))
-				and isRecoverable() then
-				h:ChangeState(Enum.HumanoidStateType.GettingUp)
-			end
-			note(id,affected and "Recuperando estado local" or (selected.." · monitorando"),affected and "busy" or "on")
-		end
-		if stateHumanoid~=h then
-			if stateConnection then stateConnection:Disconnect() end
-			stateHumanoid=h
-			stateConnection=h.StateChanged:Connect(function(_,newState)
-				if Destroyed or LocalPlayer.Character~=c or char~=c or specialMotion()
-					or (Active.mv_fly or Active.mm2_mv_fly or Active.mv_cfly or Active.mm2_mv_cfly) then return end
-				if newState==Enum.HumanoidStateType.Ragdoll and enabled.pw_ragdoll then
-					local m=mode("pw_ragdoll")
-					if m~="State" and not h.Sit and not h.PlatformStand then
-						if m=="Structural" then pcall(restoreStructural) end
-						pcall(h.ChangeState,h,Enum.HumanoidStateType.GettingUp)
-					end
-				elseif newState==Enum.HumanoidStateType.FallingDown and enabled.pw_trip
-					and mode("pw_trip")~="State" and not h.Sit then
-					pcall(h.ChangeState,h,Enum.HumanoidStateType.GettingUp)
-				elseif newState==Enum.HumanoidStateType.PlatformStanding and enabled.pw_stun
-					and mode("pw_stun")~="PlatformStand" and not h.Sit then
-					pcall(h.ChangeState,h,Enum.HumanoidStateType.GettingUp)
-				end
-			end)
-		end
-		if enabled.pw_ragdoll and mode("pw_ragdoll")=="Structural" then
-			takeStructuralBaseline()
-		end
-		attempt("pw_ragdoll",function() recoverState("pw_ragdoll",Enum.HumanoidStateType.Ragdoll) end)
-		attempt("pw_trip",function() recoverState("pw_trip",Enum.HumanoidStateType.FallingDown) end)
-		attempt("pw_stun",function()
-			local selected=mode("pw_stun")
-			local platform=h.PlatformStand
-			if selected~="State" and selected~="Mobility" and platform then
-				h.PlatformStand=false
-			end
-			if selected~="PlatformStand" and selected~="Mobility"
-				and (platform or h:GetState()==Enum.HumanoidStateType.PlatformStanding) and not h.Sit then
-				h:ChangeState(Enum.HumanoidStateType.GettingUp)
-			end
-			if selected=="Mobility" then
-				if h.Sit or (r and r.Anchored) then
-					note("pw_stun","Mobility · aguardando personagem livre","busy")
-					return
-				end
-				local walk=h.WalkSpeed
-				if finiteNumber(walk) and walk>0 then
-					mobilityBase=mobilityBase or {}
-					mobilityBase.walk=walk
-				elseif walk==0 and mobilityBase and mobilityBase.walk
-					and not (Active.mv_speed or Active.mm2_mv_speed) then
-					h.WalkSpeed=mobilityBase.walk
-				end
-				local jumpKey=h.UseJumpPower and "JumpPower" or "JumpHeight"
-				local jump=h[jumpKey]
-				if finiteNumber(jump) and jump>0 then
-					mobilityBase=mobilityBase or {}
-					mobilityBase[jumpKey]=jump
-				elseif jump==0 and mobilityBase and mobilityBase[jumpKey]
-					and not (Active.mv_jumppower or Active.mm2_mv_jumppower) then
-					h[jumpKey]=mobilityBase[jumpKey]
-				end
-				note("pw_stun",mobilityBase and "Mobility · monitorando bloqueio" or "Mobility · aguardando valores base",
-					mobilityBase and "on" or "busy")
-				return
-			end
-			note("pw_stun",h.PlatformStand and "PlatformStand ainda presente" or (selected.." · monitorando"),
-				h.PlatformStand and "warn" or "on")
-		end)
-		if not r then return end
-
-		attempt("pw_freeze",function()
-			local selected=mode("pw_freeze")
-			local now=os.clock()
-			if now-freezeScanTime<0.12 then return end
-			freezeScanTime=now
-			local count=0
-			if selected=="Root" or selected=="Hybrid" then
-				if r.Anchored then r.Anchored=false;count+=1 end
-			end
-			if selected=="Character" or selected=="Hybrid" then
-				for _,part in ipairs(c:GetDescendants()) do
-					if part:IsA("BasePart") and part.Anchored and not part:FindFirstAncestorOfClass("Tool") then
-						part.Anchored=false;count+=1
-					end
-				end
-			end
-			if selected=="Mobility" or selected=="Hybrid" then
-				if not h.Sit and not r.Anchored then
-					local walk=h.WalkSpeed
-					if finiteNumber(walk) and walk>0 then
-						mobilityBase=mobilityBase or {};mobilityBase.walk=walk
-					elseif walk==0 and mobilityBase and mobilityBase.walk
-						and not (Active.mv_speed or Active.mm2_mv_speed) then
-						h.WalkSpeed=mobilityBase.walk;count+=1
-					end
-				end
-			end
-			note("pw_freeze",r.Anchored and "Raiz ainda ancorada" or (selected.." · "..count.." liberações"),
-				r.Anchored and "warn" or "on")
-		end)
-		if r.Anchored then
-			for _,id in ipairs({"pw_fall","pw_knock","pw_void"}) do
-				if enabled[id] then note(id,"Raiz ancorada","busy") end
-			end
-			return
-		end
-		local v=r.AssemblyLinearVelocity
-		local av=r.AssemblyAngularVelocity
-		if not finiteVector(v) or not finiteVector(av) then
-			for _,id in ipairs({"pw_fall","pw_knock","pw_void","pw_trip"}) do
-				if enabled[id] then note(id,"Velocidade não finita; correção ignorada","warn") end
-			end
-			lastVelocity=nil
-			return
-		end
-		local nextVelocity, nextAngular=v,av
-		local velocityChanged, angularChanged=false,false
-		local now=os.clock()
-		local moveDirection=h.MoveDirection
-		local airMoving=h.FloorMaterial==Enum.Material.Air
-			and (Active.mv_airmove or Active.mm2_airmove) and moveDirection.Magnitude>0.05
-		local spinMoving=Active.mv_spin or Active.mm2_mv_spin
-		local cameraMotion=proxyMotion()
-
-		local rescued=false
-		attempt("pw_void",function()
-			if cameraMotion then note("pw_void","Pausado durante invisibilidade","busy");return end
-			local floor=Workspace.FallenPartsDestroyHeight
-			if not finiteNumber(floor) then note("pw_void","Limite do void inválido","warn");return end
-			local ground=nil
-			if h.FloorMaterial~=Enum.Material.Air and math.abs(v.Y)<12
-				and r.Position.Y>floor+45 and not h.Sit then
-				local params=RaycastParams.new()
-				params.FilterType=Enum.RaycastFilterType.Exclude
-				params.FilterDescendantsInstances={c}
-				local depth=math.clamp(h.HipHeight+r.Size.Y/2+5,5,16)
-				local hit=Workspace:Raycast(r.Position,Vector3.new(0,-depth,0),params)
-				if hit and hit.Instance and hit.Instance.CanCollide and hit.Normal.Y>0.65 then ground=hit.Instance end
-			end
-			if ground~=safeSurface then safeSurface=ground;safeSince=ground and now or nil end
-			if ground and safeSince and now-safeSince>=0.4 then
-				safePosition={part=ground,relative=ground.CFrame:ToObjectSpace(r.CFrame)}
-			end
-			local selected=mode("pw_void")
-			local predictedY=r.Position.Y+math.min(v.Y,0)*0.20-0.5*Workspace.Gravity*0.20^2
-			local danger=r.Position.Y<floor+20 or
-				((selected=="Predictive" or selected=="Emergency") and
-					v.Y< -15 and predictedY<floor+17)
-			if danger and now-lastRescue>=0.8 then
-				local target=nil
-				if safePosition and safePosition.part and safePosition.part:IsDescendantOf(Workspace)
-					and safePosition.part.CanCollide then
-					local candidate=safePosition.part.CFrame*safePosition.relative
-					local support=Workspace:Raycast(candidate.Position,Vector3.new(0,-14,0),
-						(function()
-							local params=RaycastParams.new()
-							params.FilterType=Enum.RaycastFilterType.Exclude
-							params.FilterDescendantsInstances={c}
-							return params
-						end)())
-					if support and support.Instance and support.Instance.CanCollide and support.Normal.Y>0.6
-						and candidate.Position.Y>floor+30 then
-						local overlap=OverlapParams.new()
-						overlap.FilterType=Enum.RaycastFilterType.Exclude
-						overlap.FilterDescendantsInstances={c,safePosition.part}
-						overlap.MaxParts=12
-						local blockedAtTarget=false
-						for _,obstacle in ipairs(Workspace:GetPartBoundsInBox(candidate,
-							Vector3.new(math.max(2,r.Size.X),math.max(4,r.Size.Y+1),math.max(2,r.Size.Z)),overlap)) do
-							if obstacle.CanCollide then blockedAtTarget=true;break end
-						end
-						if not blockedAtTarget then target=candidate end
-					end
-				end
-				if not target and selected=="Emergency" then
-					releaseEmergency()
-					local pos=Vector3.new(r.Position.X,math.max(floor+32,r.Position.Y+4),r.Position.Z)
-					local pad=Instance.new("Part")
-					pad.Name="SillyAntiVoidEmergency"
-					pad.Size=Vector3.new(16,1,16)
-					pad.Anchored=true;pad.CanCollide=true;pad.Transparency=1
-					pad.CFrame=CFrame.new(pos-Vector3.new(0,4,0))
-					pad.Parent=Workspace
-					emergencyPad=pad
-					local generation=emergencyGeneration
-					G.delay(2,function()
-						if emergencyGeneration==generation then releaseEmergency() end
-					end)
-					target=CFrame.new(pos)*(r.CFrame-r.Position)
-				end
-				if target then
-					c:PivotTo(target)
-					r.AssemblyLinearVelocity=Vector3.zero
-					r.AssemblyAngularVelocity=Vector3.zero
-					lastRescue=now
-					rescued=true
-					lastVelocity=nil
-					note("pw_void","Resgate local realizado · servidor não confirmado","busy")
-					return
-				else
-					note("pw_void","Sem checkpoint seguro; aguardando recuperação","warn")
-					return
-				end
-			end
-			note("pw_void",safePosition and (selected.." · checkpoint validado") or "Aguardando piso estável",
-				safePosition and "on" or "busy")
-		end)
-		if rescued then return end
-
-		attempt("pw_fall",function()
-			if airMoving or cameraMotion then note("pw_fall","Pausado durante movimento aéreo","busy");return end
-			local selected=mode("pw_fall")
-			local y=nextVelocity.Y
-			if h.FloorMaterial~=Enum.Material.Air or h.Sit or y>=-24 then
-				note("pw_fall",selected.." · monitorando queda")
-				return
-			end
-			if selected=="Predictive" then
-				local params=RaycastParams.new()
-				params.FilterType=Enum.RaycastFilterType.Exclude
-				params.FilterDescendantsInstances={c}
-				local distance=math.clamp(y*y/(2*math.max(1,Workspace.Gravity))+8,8,140)
-				local hit=Workspace:Raycast(r.Position,Vector3.new(0,-distance,0),params)
-				if hit and hit.Instance and hit.Instance.CanCollide and hit.Normal.Y>0.65
-					and hit.Distance/math.max(1,-y)<0.55 then
-					y=math.max(y,-30)
-				elseif y< -75 then
-					y=-75
-				end
-			elseif selected=="Soft" then
-				y=math.max(-45,y+(-30-y)*(1-math.exp(-9*math.clamp(dt,0,0.1))))
-			else
-				y=math.max(-45,y)
-			end
-			if y~=nextVelocity.Y then
-				nextVelocity=Vector3.new(nextVelocity.X,y,nextVelocity.Z)
-				velocityChanged=true
-				note("pw_fall",selected.." · velocidade vertical ajustada")
-			else note("pw_fall",selected.." · monitorando queda") end
-		end)
-
-		attempt("pw_trip",function()
-			if mode("pw_trip")~="Stability" or spinMoving or airMoving or h.Sit then return end
-			if h.FloorMaterial==Enum.Material.Air then return end
-			local inclination=r.CFrame.UpVector:Dot(Vector3.yAxis)
-			if inclination<0.65 and av.Magnitude>4 then
-				nextAngular=av*math.max(0.2,1-5*math.clamp(dt,0,0.1))
-				angularChanged=true
-				note("pw_trip","Stability · rotação amortecida")
-			end
-		end)
-
-		attempt("pw_knock",function()
-			if cameraMotion or airMoving or h.Sit
-				or Active.mv_cfly or Active.mm2_mv_cfly then
-				note("pw_knock","Pausado por outro controlador","busy")
-				return
-			end
-			local selected=mode("pw_knock")
-			local flat=Vector3.new(nextVelocity.X,0,nextVelocity.Z)
-			local desired=math.clamp(finiteNumber(h.WalkSpeed) and h.WalkSpeed or 16,8,80)
-			local limit=math.clamp(desired*1.8,30,95)
-			if selected=="Resistance" or selected=="Adaptive" then
-				if lastVelocity and lastVelocityTime and now-lastVelocityTime<0.2 then
-					local previous=Vector3.new(lastVelocity.X,0,lastVelocity.Z)
-					local acceleration=flat-previous
-					local threshold=math.max(22,desired*0.7)
-					if acceleration.Magnitude>threshold and flat.Magnitude>30 then
-						flat=previous+acceleration*(selected=="Resistance" and 0.4 or 0.55)
-					end
-				end
-			end
-			if selected=="Linear" or selected=="Hybrid" or selected=="Adaptive" then
-				if flat.Magnitude>limit then flat=flat*(limit/flat.Magnitude) end
-			end
-			if flat.X~=nextVelocity.X or flat.Z~=nextVelocity.Z then
-				nextVelocity=Vector3.new(flat.X,nextVelocity.Y,flat.Z)
-				velocityChanged=true
-			end
-			if selected=="Angular" or selected=="Hybrid" or selected=="Adaptive" then
-				if not spinMoving and nextAngular.Magnitude>10 then
-					nextAngular=nextAngular*(10/nextAngular.Magnitude)
-					angularChanged=true
-				end
-			end
-			local corrected=velocityChanged or angularChanged
-			note("pw_knock",selected..(corrected and " · correção local" or " · monitorando"))
-		end)
-		if velocityChanged then r.AssemblyLinearVelocity=nextVelocity end
-		if angularChanged then r.AssemblyAngularVelocity=nextAngular end
-		lastVelocity=nextVelocity
-		lastVelocityTime=now
-	end
-	Ext._instantInteractController = (function()
-	local PromptService=game:GetService("ProximityPromptService")
-	local promptGeneration=0
-	local promptSignals={}
-	local promptWatched={}
-	local promptWatchCount=0
-	local promptSeen=setmetatable({}, {__mode="k"})
-	local promptPrepared=0
-	local promptFailures=0
-
-	local function unwatchPrompt(prompt)
-		local conn=promptWatched[prompt]
-		if conn then
-			promptWatched[prompt]=nil
-			promptWatchCount=math.max(0,promptWatchCount-1)
-			conn:Disconnect()
-		end
 	end
 
-	local applyPrompt
-	local function watchPrompt(prompt)
-		if promptWatched[prompt] then return end
-		if promptWatchCount>=160 then
-			for previous in pairs(promptWatched) do
-				unwatchPrompt(previous)
-				break
-			end
+	--------------------------------------------------------------------- corpo e passo
+	-- A ordem importa: primeiro solta o corpo, depois segura empurrão e queda, por último o resgate.
+	local STEPS = { { "pw_god", GOD }, { "pw_freeze", ICE }, { "pw_ragdoll", RAG }, { "pw_stun", STUN }, { "pw_knock", KNOCK }, { "pw_fall", FALL }, { "pw_void", VOID } }
+	local POWER = { pw_invisibility = HIDE, pw_interact = PROMPT }
+	for _, item in ipairs(STEPS) do POWER[item[1]] = item[2] end
+	local ALWAYS = { pw_god = true, pw_void = true }
+	local connection
+	local function unbind()
+		if not body then return end
+		for id in pairs(enabled) do
+			local power = POWER[id]
+			if power and power.stop and id ~= "pw_interact" and id ~= "pw_invisibility" and id ~= "pw_void" then pcall(power.stop, true) end
 		end
-		local watchGeneration=promptGeneration
-		promptWatched[prompt]=prompt:GetPropertyChangedSignal("HoldDuration"):Connect(function()
-			if promptGeneration==watchGeneration and enabled.pw_interact and not Destroyed then
-				applyPrompt(prompt,false)
-			end
-		end)
-		promptWatchCount+=1
+		HIDE.real = nil
+		VOID.dropPad()
+		for _, conn in ipairs(body.conns) do conn:Disconnect() end
+		body = nil
 	end
-
-	applyPrompt=function(prompt,watch)
-		if Destroyed or not enabled.pw_interact or not prompt
-			or not prompt:IsA("ProximityPrompt") or not prompt:IsDescendantOf(Workspace) then return end
-		local ok,current=pcall(function() return prompt.HoldDuration end)
+	local function bind()
+		local c = LocalPlayer.Character
+		local h = c and c:FindFirstChildOfClass("Humanoid")
+		local r = c and c:FindFirstChild("HumanoidRootPart")
+		if body and (body.c ~= c or body.h ~= h or body.r ~= r or not r.Parent) then unbind() end
+		if body or not (h and r and r:IsA("BasePart") and c:IsDescendantOf(Workspace)) then return body end
+		body = { c = c, h = h, r = r, parts = {}, joints = {}, conns = {} }
+		local function added(o)
+			if o:IsA("BasePart") then
+				if o.Parent == c then body.parts[o] = true end
+				if GOD.touch and GOD.hum == h then touchPart(o) end
+			else noteJoint(o) end
+		end
+		for _, o in ipairs(c:GetDescendants()) do added(o) end
+		body.conns[1] = c.DescendantAdded:Connect(added)
+		body.conns[2] = c.DescendantRemoving:Connect(function(o) body.parts[o] = nil end)
+		return body
+	end
+	local function run(id, power)
+		if not enabled[id] then return end
+		if not body then note(id, "Aguardando personagem", "busy"); return end
+		if special() and not ALWAYS[id] then note(id, "Pausado neste momento", "busy"); return end
+		if special() and id == "pw_void" then return end
+		if id ~= "pw_god" and body.h.Health <= 0 then return end
+		if flying() and (id == "pw_ragdoll" or id == "pw_stun" or id == "pw_knock") then note(id, "Pausado durante o voo", "busy"); return end
+		local ok, why = pcall(power.step)
 		if not ok then
-			promptFailures+=1
-			return
+			local msg = tostring(why):gsub("^.-:%d+: ", "")
+			local old = powerStats[id]
+			if not old or old.text ~= msg then warn("[Silly Hub / Powers / " .. id .. "] " .. msg) end
+			note(id, msg, "warn")
 		end
-		if current>0 then
-			local props=saved.pw_interact and saved.pw_interact[prompt]
-			local record=props and props.HoldDuration
-			if record and record.last==0 then record.original=current end
-			if setProp("pw_interact",prompt,"HoldDuration",0) then
-				if not promptSeen[prompt] then
-					promptSeen[prompt]=true
-					promptPrepared+=1
-				end
-			else
-				promptFailures+=1
-			end
-		end
-		if watch then watchPrompt(prompt) end
 	end
-
-	local function stopInstantInteract()
-		promptGeneration+=1
-		for _,conn in pairs(promptSignals) do conn:Disconnect() end
-		table.clear(promptSignals)
-		for prompt in pairs(promptWatched) do unwatchPrompt(prompt) end
-		promptWatchCount=0
-		promptSeen=setmetatable({}, {__mode="k"})
-		promptPrepared=0
-		promptFailures=0
-	end
-
-	local function startInstantInteract()
-		promptGeneration+=1
-		local sessionId=promptGeneration
-		promptSeen=setmetatable({}, {__mode="k"})
-		promptPrepared=0
-		promptFailures=0
-
-		promptSignals.shown=PromptService.PromptShown:Connect(function(prompt)
-			if promptGeneration==sessionId then applyPrompt(prompt,true) end
-		end)
-		promptSignals.hidden=PromptService.PromptHidden:Connect(function(prompt)
-			if promptGeneration==sessionId then unwatchPrompt(prompt) end
-		end)
-		promptSignals.added=Workspace.DescendantAdded:Connect(function(obj)
-			if promptGeneration==sessionId and obj:IsA("ProximityPrompt") then
-				applyPrompt(obj,true)
-			end
-		end)
-		promptSignals.removing=Workspace.DescendantRemoving:Connect(function(obj)
-			if promptGeneration==sessionId and obj:IsA("ProximityPrompt") then
-				unwatchPrompt(obj)
-				restoreObject("pw_interact",obj)
-			end
-		end)
-
-		G.defer(function()
-			if promptGeneration~=sessionId or not enabled.pw_interact then return end
-			local character=LocalPlayer.Character
-			local root=character and character:FindFirstChild("HumanoidRootPart")
-			if root and root:IsA("BasePart") then
-				local ok,parts=pcall(function()
-					local params=OverlapParams.new()
-					params.FilterType=Enum.RaycastFilterType.Exclude
-					params.FilterDescendantsInstances={character}
-					params.MaxParts=128
-					return Workspace:GetPartBoundsInRadius(root.Position,38,params)
-				end)
-				if ok then
-					for i,part in ipairs(parts) do
-						if promptGeneration~=sessionId then return end
-						for _,child in ipairs(part:GetChildren()) do
-							if child:IsA("ProximityPrompt") then
-								applyPrompt(child,true)
-							elseif child:IsA("Attachment") then
-								for _,item in ipairs(child:GetChildren()) do
-									if item:IsA("ProximityPrompt") then applyPrompt(item,true) end
-								end
-							end
-						end
-						if i%32==0 then task.wait() end
-					end
-				end
-			end
-		end)
-
-		Ext.visualWalk(Workspace,function()
-			return not Destroyed and enabled.pw_interact and promptGeneration==sessionId
-		end,function(obj)
-			if obj:IsA("ProximityPrompt") then applyPrompt(obj,false) end
-		end)
-	end
-
-	return {
-		start=startInstantInteract,
-		stop=stopInstantInteract,
-		status=function()
-			if promptFailures>0 then
-				return string.format("%d ajustados · %d falhas",promptPrepared,promptFailures)
-			end
-			return string.format("%d prompts ajustados",promptPrepared)
-		end
-	}
-	end)()
-
+	local elapsed = 0
 	local function tick(dt)
 		if Destroyed then return end
-		local c,h,r=alive()
-		local ok,err=pcall(characterStep,c,h,r,dt)
-		if not ok and powerStats.lastError~=err then powerStats.lastError=err;warn("[Silly Hub / Powers] "..tostring(err)) end
-		elapsed=elapsed+dt
-		if elapsed>=.25 then
-			elapsed=0
-			local worked,why=pcall(visibilityStep)
-			if not worked and powerStats.visibilityError~=why then powerStats.visibilityError=why;warn("[Silly Hub / Powers / Visibility] "..tostring(why)) end
+		bind()
+		if HIDE.real then HIDE.show() end
+		for _, item in ipairs(STEPS) do run(item[1], item[2]) end
+		elapsed += dt
+		if elapsed >= 0.25 then
+			elapsed = 0
+			if enabled.pw_reveal then
+				local ok, why = pcall(visibilityStep)
+				if not ok and powerStats.visibilityError ~= why then powerStats.visibilityError = why; warn("[Silly Hub / Powers / Visibility] " .. tostring(why)) end
+			end
 		end
+	end
+	function Ext.releasePowerEvents()
+		if connection then connection:Disconnect(); connection = nil end
+		unbind()
 	end
 	local function sync()
-		local needsHeartbeat=false
-		for id in pairs(enabled) do
-			if id~="pw_interact" then needsHeartbeat=true;break end
-		end
-		if needsHeartbeat and not Destroyed then
-			if not connection then connection=RunService.Heartbeat:Connect(tick) end
+		local needed = false
+		for id in pairs(enabled) do if id ~= "pw_interact" then needed = true; break end end
+		if needed and not Destroyed then
+			if not connection then connection = RunService.PreSimulation:Connect(tick) end
+			bind()
 		else Ext.releasePowerEvents() end
 	end
-	local function toggle(id,on)
+	local function toggle(id, on)
+		local power = POWER[id]
 		if on then
 			if enabled[id] then return true end
-			enabled[id]=true
-			powerStats[id]=nil
-			if id=="pw_interact" then
-				local ok,why=pcall(Ext._instantInteractController.start)
+			enabled[id], powerStats[id] = true, nil
+			sync()
+			if power and power.start and id ~= "pw_god" then
+				local ok, why = pcall(power.start)
 				if not ok then
-					Ext._instantInteractController.stop()
-					enabled[id]=nil
-					release(id)
-					warn("[Silly Hub / Instant Interact] "..tostring(why))
+					warn("[Silly Hub / Powers / " .. id .. "] " .. tostring(why))
+					pcall(power.stop)
+					enabled[id] = nil
+					sync()
 					return false
 				end
 			end
-			if id=="pw_void" then
-				safePosition=nil;safeSince=nil;safeSurface=nil;lastRescue=0
-				releaseEmergency()
-			end
-			if id=="pw_reveal" or id=="pw_anti_invis" then
-				local ok,err=pcall(visibilityStep)
-				if not ok then warn("[Silly Hub / Powers / Visibility] "..tostring(err)) end
-			end
-			sync();return true
+			return true
 		end
-		enabled[id]=nil
-		powerStats[id]=nil
-		if id=="pw_god" then releaseGod() end
-		if id=="pw_reveal" or id=="pw_anti_invis" then
-			clearHighlights()
-		end
-		if id=="pw_void" then
-			safePosition=nil;safeSince=nil;safeSurface=nil;lastRescue=0
-			releaseEmergency()
-		end
-		if id=="pw_invisibility" then cleanupInvisibility();invisState.activeMethod=nil end
-		if id=="pw_interact" then Ext._instantInteractController.stop() end
-		release(id)
-		if (id=="pw_reveal" or id=="pw_anti_invis")
-			and (enabled.pw_reveal or enabled.pw_anti_invis) then
-			local ok,err=pcall(visibilityStep)
-			if not ok then warn("[Silly Hub / Powers / Visibility] "..tostring(err)) end
-		end
-		sync();return true
+		if power and power.stop and enabled[id] then pcall(power.stop) end
+		enabled[id], powerStats[id] = nil, nil
+		if id == "pw_reveal" then clearHighlights() end
+		sync()
+		return true
 	end
-	local function power(id,title,desc,icon,cat,status)
-		local opt={id=id,title=title,desc=desc,icon=icon,cat=cat,manualOnly=true,custom={on=function() return toggle(id,true) end,off=function() return toggle(id,false) end},statusText=status}
+	track(UserInputService.InputBegan:Connect(function(input)
+		if enabled.pw_knock and not MOVEKEY[input.KeyCode] and input.UserInputType ~= Enum.UserInputType.Focus then KNOCK.actAt = os.clock() end
+	end))
+
+	local function power(id, title, desc, icon, cat, status)
+		local opt = { id = id, title = title, desc = desc, icon = icon, cat = cat, manualOnly = true, statusText = status or function() return liveStatus(id) end,
+			custom = { on = function() return toggle(id, true) end, off = function() return toggle(id, false) end } }
 		if modes[id] then
-			opt.choices=modes[id]
-			opt.choiceIndex=(id=="pw_god" or id=="pw_ragdoll" or id=="pw_trip" or id=="pw_stun") and 3 or 1
-			if id=="pw_knock" then opt.choiceIndex=1 end
-			if id=="pw_freeze" then opt.choiceIndex=1 end
-			opt.statusText=function() return liveStatus(id) end
-			opt.onChoice=function()
-				if enabled[id] then
-					if id=="pw_god" then releaseGod() else release(id) end
-					powerStats[id]=nil
-					if id=="pw_invisibility" then cleanupInvisibility();invisState.activeMethod=nil end
-					if id=="pw_void" then
-						safePosition=nil;safeSince=nil;safeSurface=nil;lastRescue=0
-						releaseEmergency()
-					end
-				end
+			opt.choices, opt.choiceIndex = modes[id], 1
+			opt.onChoice = function()
+				if not enabled[id] then return end
+				if id == "pw_invisibility" then HIDE.show(); HIDE.lastDown = nil else POWER[id].stop() end
+				powerStats[id] = nil
 			end
 		end
-		G.POWERS_OPTIONS[#G.POWERS_OPTIONS+1]=opt
-		G.MOVEMENT_OPTIONS[#G.MOVEMENT_OPTIONS+1]=opt;register(opt)
+		G.POWERS_OPTIONS[#G.POWERS_OPTIONS + 1] = opt
+		G.MOVEMENT_OPTIONS[#G.MOVEMENT_OPTIONS + 1] = opt
+		register(opt)
 	end
-	local function localStatus() return "Local · servidor não confirmado" end
-	G.POWERS_OPTIONS={}
-	power("pw_god","God Mode","9 modos locais. Hybrid combina ForceField, recuperação, vida elevada, estado Dead, juntas, Touch Guard e proteção física; efeito no servidor não garantido.","power_god","PODERES",localStatus)
-	power("pw_invisibility","Invisibility","Void Proxy, Far Proxy e Seat Weld primeiro; Position/Physics e 5 experimentos de rede depois. O corpo real pode ser deslocado; efeitos remotos dependem do servidor.","power_invisible","PODERES")
-	power("pw_anti_invis","Anti Invisibility","Exibe o corpo oculto em 3D através de paredes, sem alterar as transparências do jogo.","power_anti_invis","PODERES",function() return (powerStats.hidden or 0).." detectado(s)" end)
-	power("pw_reveal","Reveal Invisible","Destaque, contorno e marcador AlwaysOnTop, inclusive através de paredes.","power_reveal","PODERES",function() return (powerStats.hidden or 0).." detectado(s)" end)
-	local clip=G.ById.mv_noclip;clip.cat="PODERES";clip.icon="power_clip";G.POWERS_OPTIONS[#G.POWERS_OPTIONS+1]=clip
-	power("pw_ragdoll","Anti Ragdoll","State, Recover, Hybrid e Structural (juntas capturadas em estado estável; R6/R15).","power_ragdoll","PROTEÇÕES",localStatus)
-	power("pw_fall","Anti Fall","Clamp, Soft e Predictive com raycast; não anula dano calculado no servidor.","power_fall","PROTEÇÕES",localStatus)
-	power("pw_void","Anti Void","Checkpoint validado, resgate preditivo ou plataforma local experimental.","power_void","PROTEÇÕES",function() return liveStatus("pw_void") end)
-	power("pw_knock","Anti Knockback","Linear, Angular, Hybrid, Resistance e Adaptive; pausas para movimento especial.","power_knock","PROTEÇÕES",localStatus)
-	power("pw_stun","Anti Stun","Remove PlatformStand, recupera estado ou mobilidade sem reaplicar stun antigo.","power_stun","PROTEÇÕES",localStatus)
-	power("pw_freeze","Anti Freeze","Root, Character, Mobility e Hybrid; sem reancorar no desligamento.","power_freeze","PROTEÇÕES",localStatus)
-	power("pw_trip","Anti Trip","State, Recover, Hybrid e Stability para quedas e rotação excessiva.","power_trip","PROTEÇÕES",localStatus)
-	power("pw_interact","Instant Interact","Aplica interação imediata aos ProximityPrompts exibidos e novos; o servidor pode exigir a duração original.","power_interact","UTILIDADES",function()
-		return Ext._instantInteractController.status()
-	end)
+	G.POWERS_OPTIONS = {}
+	power("pw_god", "God Mode", "Lava, espinhos e peças de contato não machucam, e scripts do jogo no seu cliente não te matam. Tiro e golpe calculados no servidor ainda valem.", "power_god", "PODERES")
+	power("pw_invisibility", "Invisibility", "Você joga normal e os outros veem seu corpo em outro lugar.", "power_invisible", "PODERES")
+	power("pw_reveal", "Reveal Invisible", "Mostra através das paredes quem deixou o corpo transparente.", "power_reveal", "PODERES", function() return (powerStats.hidden or 0) .. " detectado(s)" end)
+	local clip = G.ById.mv_noclip
+	clip.cat, clip.icon = "PODERES", "power_clip"
+	G.POWERS_OPTIONS[#G.POWERS_OPTIONS + 1] = clip
+	power("pw_ragdoll", "Anti Ragdoll", "Refaz as juntas e levanta você na hora; também evita tropeços.", "power_ragdoll", "PROTEÇÕES")
+	power("pw_stun", "Anti Stun", "Devolve sua velocidade e seu pulo quando o jogo tira.", "power_stun", "PROTEÇÕES")
+	power("pw_freeze", "Anti Freeze", "Solta você quando o jogo prende o corpo no lugar.", "power_freeze", "PROTEÇÕES")
+	power("pw_knock", "Anti Knockback", "Segura empurrões, puxões e giros.", "power_knock", "PROTEÇÕES")
+	power("pw_void", "Anti Void", "O vazio não te mata e você volta para o último chão.", "power_void", "PROTEÇÕES")
+	power("pw_fall", "Anti Fall", "Cair de qualquer altura sem dano de queda.", "power_fall", "PROTEÇÕES")
+	power("pw_interact", "Instant Interact", "Interações de segurar disparam no toque.", "power_interact", "UTILIDADES", function() return PROMPT.count .. " prompts ajustados" end)
 end
 initPowers()
 end
@@ -18373,6 +17674,102 @@ do
 	end
 	local current=key(game.PlaceId)
 	Ext.waypoints=maps[current] or {}
+	-- Ida a um ponto. Sai do banco, segura o corpo no lugar até o mapa carregar e confere se o jogo puxou de volta;
+	-- se puxou, refaz o caminho aos poucos, cada vez mais devagar. Fly, CFly e Invisibility esperam enquanto isso.
+	local trip
+	function Ext.travelStop()
+		if trip then trip=nil; Ext.traveling=nil end
+	end
+	function Ext.travel(goal,report)
+		Ext.travelStop()
+		local mine={}
+		trip,Ext.traveling=mine,true
+		local function going() return trip==mine and not Destroyed end
+		local function finish(what)
+			if trip~=mine then return end
+			trip,Ext.traveling=nil,nil
+			if not Destroyed then report(what) end
+		end
+		G.spawn(function()
+			local char=LocalPlayer.Character
+			local hum=char and char:FindFirstChildOfClass("Humanoid")
+			local root=hum and hum.RootPart or char and (char:FindFirstChild("HumanoidRootPart") or char.PrimaryPart)
+			if not root or (hum and hum.Health<=0) then finish("missing"); return end
+			local function usable() return going() and root.Parent~=nil and not (hum and hum.Health<=0) end
+			local function put(at)
+				if Ext.bodyShow then Ext.bodyShow() end
+				root.CFrame=CFrame.new(at)*root.CFrame.Rotation
+				root.AssemblyLinearVelocity=Vector3.zero
+				root.AssemblyAngularVelocity=Vector3.zero
+			end
+			local function here() return (Ext.bodyAt and Ext.bodyAt(root) or root.CFrame).Position end
+			if hum and hum.SeatPart then
+				hum.Sit=false
+				local since=os.clock()
+				while usable() and hum.SeatPart and os.clock()-since<0.4 do RunService.Heartbeat:Wait() end
+			end
+			if not usable() then finish("missing"); return end
+			local params=RaycastParams.new()
+			params.FilterType=Enum.RaycastFilterType.Exclude
+			params.FilterDescendantsInstances={char}
+			params.RespectCanCollide=true
+			local origin=here()
+			local distance=(goal-origin).Magnitude
+			local function hold()
+				local waiting=Workspace.StreamingEnabled
+				if waiting then
+					G.spawn(function()
+						pcall(function() LocalPlayer:RequestStreamAroundAsync(goal,5) end)
+						waiting=false
+					end)
+				end
+				local since=os.clock()
+				repeat
+					put(goal)
+					RunService.Heartbeat:Wait()
+				until not usable() or os.clock()-since>5 or Workspace:Raycast(goal,Vector3.new(0,-40,0),params) or (not waiting and os.clock()-since>0.25)
+			end
+			-- devolve false quando o corpo reaparece longe de onde o hub deixou
+			local function slowly(speed)
+				local at=here()
+				while usable() do
+					local dt=math.min(RunService.Heartbeat:Wait(),0.1)
+					if hum and hum.MoveDirection.Magnitude>0.1 then return "cancelled" end
+					if (here()-at).Magnitude>12+speed*0.15 then return false end
+					local left=goal-at
+					local step=speed*dt
+					if left.Magnitude<=step then hold(); return true end
+					at+=left.Unit*step
+					put(at)
+				end
+				return "missing"
+			end
+			local function stays(from,time)
+				local since=os.clock()
+				while usable() and os.clock()-since<time do
+					RunService.Heartbeat:Wait()
+					if distance>12 and (here()-from).Magnitude<distance*0.35 then return false end
+				end
+				return true
+			end
+			hold()
+			if not usable() then finish("missing"); return end
+			Ext.traveling=nil
+			report("arrived")
+			if stays(origin,1.5) then finish("done"); return end
+			report("pulled")
+			for _,speed in ipairs({80,40,20}) do
+				if not usable() then break end
+				Ext.traveling=true
+				local result=slowly(speed)
+				Ext.traveling=nil
+				if type(result)=="string" then finish(result); return end
+				if result and stays(origin,1) then finish("slow"); return end
+				task.wait(0.4)
+			end
+			finish(usable() and "blocked" or "missing")
+		end)
+	end
 	function Ext.saveWaypoints()
 		if current then maps[current]=#Ext.waypoints>0 and Ext.waypoints or nil end
 		return {version=2,byPlace=maps}
@@ -21030,20 +20427,32 @@ function Ext.slider(parent, cfg, accent)
 	text({Text=tostring(max),TextSize=11,TextColor3=C.Sub,TextXAlignment=Enum.TextXAlignment.Right,Position=UDim2.new(1,-controlsWidth-48,0,rangeY),Size=UDim2.fromOffset(46,touch and 14 or 12),Parent=holder})
 	end
 
+	-- A barra cheia nunca fica mais estreita que a curva do trilho. O valor minimo mora nessa largura
+	-- e o resto do trilho divide a faixa inteira: a ponta anda desde o primeiro passo, junto com o dedo.
+	local least = full and not cfg.paint and (touch and 26 or 22) or 0
+	local function startWidth()
+		if least == 0 then return 0 end
+		local scale, node = 1, rail
+		while node and node:IsA("GuiObject") do
+			local zoom = node:FindFirstChildOfClass("UIScale")
+			if zoom then scale *= zoom.Scale end
+			node = node.Parent
+		end
+		return math.min(least * scale, rail.AbsoluteSize.X * 0.5)
+	end
 	local function paint()
 		local f = (api.value - min) / (max - min)
-		-- Nunca mais estreito que a curva do trilho: antes disso o canto saia para fora.
-		local least = touch and 26 or 22
-		local room = full and hit.AbsoluteSize.X/math.max(0.01, G.FitScale.Scale) or 0
-		local short = room > 0 and f*room+12*(1-f) < least
-		fill.Size = full and (short and UDim2.new(0, least+2, 1, 2) or UDim2.new(f, 12*(1-f)+2, 1, 2)) or UDim2.fromScale(f, 1)
-		knob.Position = full and UDim2.new(f, 6-13*f, 0.5, 0) or UDim2.fromScale(f, 0.5)
+		-- so em escala: em pixels inteiros a ponta andaria aos trancos
+		local wide = rail.AbsoluteSize.X
+		local first = wide > 0 and startWidth()/wide or 0
+		local reach = first+f*(1-first)
+		fill.Size = full and UDim2.new(reach, 2, 1, 2) or UDim2.fromScale(f, 1)
+		knob.Position = full and UDim2.new(reach, -7, 0.5, 0) or UDim2.fromScale(f, 0.5)
 		if full then
 			local size=(cfg.textSize or touch and 16 or 13)*0.56*math.max(0.01,G.FitScale.Scale)
-			local wide=hit.AbsoluteSize.X
 			local shown=string.format("%." .. decimals .. "f", api.value)..T(cfg.unit or "")
-			local x=f*wide
-			knob.Visible=x<12 or x>(utf8.len(T(cfg.label)) or 8)*size+24 and x<wide-(utf8.len(shown) or 4)*size-20
+			local x=reach*wide
+			knob.Visible=x>(utf8.len(T(cfg.label)) or 8)*size+first*wide*0.9 and x<wide-(utf8.len(shown) or 4)*size-20
 		end
 		if reading then
 			reading.Text = string.format("%." .. decimals .. "f", api.value)..T(cfg.unit or "")
@@ -21149,7 +20558,7 @@ function Ext.slider(parent, cfg, accent)
 				d.fine,d.x,d.v=fine,input.Position.X,d.raw
 				tween(knob,0.15,{BackgroundColor3=fine and accent or C.White})
 			end
-			d.raw=Ext.dragValue(d.v,input.Position.X-d.x,rail.AbsoluteSize.X,min,max,fine)
+d.raw=Ext.dragValue(d.v,input.Position.X-d.x,rail.AbsoluteSize.X-d.start,min,max,fine)
 			api.Set(d.raw)
 		end)
 		ended=UserInputService.InputEnded:Connect(function(input)
@@ -21172,11 +20581,11 @@ function Ext.slider(parent, cfg, accent)
 	local grab=(tight or bare) and not full and touch and make("Frame",{Name="Grab",AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(48,34),BackgroundTransparency=1,ZIndex=3,Parent=knob}) or knob
 	Ext.bindSliderInput(hit, full and hit or grab, function(input, fromTouch)
 		if drag or hold or rail.AbsoluteSize.X <= 0 or not acquireCapture() then return end
-		local raw = api.value
+		local raw, start = api.value, startWidth()
 		if not fromTouch then
-			raw = min + math.clamp((input.Position.X-rail.AbsolutePosition.X)/rail.AbsoluteSize.X,0,1)*(max-min)
+			raw = min + math.clamp((input.Position.X-rail.AbsolutePosition.X-start)/(rail.AbsoluteSize.X-start),0,1)*(max-min)
 		end
-		drag={input=input,x=input.Position.X,y=input.Position.Y,v=raw,raw=raw,fine=false,
+		drag={input=input,x=input.Position.X,y=input.Position.Y,v=raw,raw=raw,fine=false,start=start,
 			wasScrolling=cfg.scroller and cfg.scroller.ScrollingEnabled,pending=full and fromTouch or nil}
 		if cfg.scroller and not drag.pending then cfg.scroller.ScrollingEnabled=false end
 		listen()
@@ -21200,7 +20609,10 @@ function Ext.slider(parent, cfg, accent)
 			end)
 		end)
 	end
-	if minus then bindHold(minus,-1); bindHold(plus,1) end
+	if minus then
+		bindHold(minus,-1); bindHold(plus,1)
+		if Ext.uniTouch then Ext.uniTouch(minus); Ext.uniTouch(plus) end
+	end
 
 	if box then box.FocusLost:Connect(function()
 		local n = tonumber((box.Text:gsub(",", ".")))
@@ -21693,6 +21105,7 @@ G.onFirstVisit("home", function()
 		local dot=box(hit,"Dot",U(.5,0,.5,0),px(touch and 20 or 18,touch and 20 or 18),C.White,"full")
 		dot.AnchorPoint=mid
 		make("UIGradient",{Rotation=45,Color=ColorSequence.new(palette[pair[1]],palette[pair[2]]),Parent=dot})
+		if Ext.uniPress then Ext.uniPress(hit) end
 		if id==Prefs.theme then
 			local ring=box(hit,"Ring",U(.5,0,.5,0),px(touch and 26 or 24,touch and 26 or 24),C.White,"full")
 			ring.AnchorPoint=mid
@@ -30238,6 +29651,7 @@ function Ext.mm2MovementCards(body, A, order, rows, idOf, toggle, sliderCfg)
 		local opt = G.ById[id]
 		local frame, light = mx.card(root, "Movement_" .. key, A, false)
 		local header = make("TextButton", { Name = "Header", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Parent = frame })
+		Ext.uniTouch(header, frame)
 		local tile = make("Frame", { Name = "Icon", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, padX, 0.5, 0), Size = UDim2.fromOffset(tileSize, tileSize), BackgroundColor3 = C.Surface2, BorderSizePixel = 0, Parent = header }, { corner(11) })
 		local tint = mx.icon(tile, icon, tileSize - 12, A)
 		local left, right = padX + tileSize + 11, touch and 74 or 68
@@ -30287,7 +29701,7 @@ function Ext.mm2MovementCards(body, A, order, rows, idOf, toggle, sliderCfg)
 				local listeners = {}
 				opt.stepper = { listeners = listeners, Set = function(index) for _, f in ipairs(listeners) do f(index) end end }
 			end
-			modes = mx.segmented(frame, opt.choices, opt.choiceIndex, A, function(index)
+modes = mx.segmented(frame, opt.choiceNames or opt.choices, opt.choiceIndex, A, function(index)
 				setChoice(opt, opt.choices[index])
 				if scheduleSave then scheduleSave() end
 			end)
@@ -30355,20 +29769,20 @@ function Ext.mm2MovementCards(body, A, order, rows, idOf, toggle, sliderCfg)
 	end
 
 	local speed = group("VELOCIDADE", "perf_gauge")
-	add(speed, "mv_speed", "motionRun", "Corre mais rápido. O normal é 16.", sliderCfg("mv_speed", "Velocidade", "speed", 16, 1000))
+	add(speed, "mv_speed", "motionRun", "Corre mais rápido. O normal é 16.", sliderCfg("mv_speed", "Velocidade", "speed", 16, 300))
 	local flight = group("VOO", "perf_cloud")
-	add(flight, "mv_fly", "plane", touch and "Voa pelo mapa." or "Espaço sobe, Ctrl desce.", sliderCfg("mv_fly", "Velocidade", "flySpeed", 10, 1000))
-	add(flight, "mv_cfly", "move", "Outro jeito de voar, por CFrame.", sliderCfg("mv_cfly", "Velocidade", "cflySpeed", 10, 1000))
+	add(flight, "mv_fly", "plane", touch and "Voa pelo mapa." or "Espaço sobe, Ctrl desce.", sliderCfg("mv_fly", "Velocidade", "flySpeed", 10, 400))
+	add(flight, "mv_cfly", "move", "Outro jeito de voar, por CFrame.", sliderCfg("mv_cfly", "Velocidade", "cflySpeed", 10, 400))
 	local air = group("MOVIMENTO AÉREO", "perf_waves")
 	add(air, "mv_bhop", "motionJump", "Pula de novo ao tocar o chão.")
-	add(air, "mv_airmove", wind, "Velocidade em pulos e quedas.", sliderCfg("mv_airmove", "Velocidade", "airSpeed", 10, 1000))
+	add(air, "mv_airmove", wind, "Velocidade em pulos e quedas.", sliderCfg("mv_airmove", "Velocidade", "airSpeed", 10, 300))
 	local physics = group("FÍSICA", "perf_scales")
-	add(physics, "mv_jumppower", "arrowup", "Muda a força do pulo.", sliderCfg("mv_jumppower", "Força", "jumpPower", 0, 1000))
-	add(physics, "mv_gravity", "motionFall", "Muda a gravidade do mapa.", sliderCfg("mv_gravity", "Gravidade", "gravity", 0, 1000, 0.1))
-	add(physics, "mv_hipheight", "motionIdle", "Altura em relação ao chão.", sliderCfg("mv_hipheight", "Altura", "hipHeight", 0, 1000, 0.1))
+	add(physics, "mv_jumppower", "arrowup", "Muda a força do pulo.", sliderCfg("mv_jumppower", "Força", "jumpPower", 0, 300))
+	add(physics, "mv_gravity", "motionFall", "Muda a gravidade do mapa.", sliderCfg("mv_gravity", "Gravidade", "gravity", 0, 500, 0.1))
+	add(physics, "mv_hipheight", "motionIdle", "Altura em relação ao chão.", sliderCfg("mv_hipheight", "Altura", "hipHeight", 0, 100, 0.1))
 	local others = group("OUTROS", "perf_sparkle")
 	add(others, "mv_jump", "perf_rocket", "Pula no ar quantas vezes quiser.")
-	add(others, "mv_spin", "power_spin", "Gira sem parar. Pausa no voo.", sliderCfg("mv_spin", "Graus por segundo", "spinSpeed", 0, 3600))
+	add(others, "mv_spin", "power_spin", "Gira sem parar. Pausa no voo.", sliderCfg("mv_spin", "Graus por segundo", "spinSpeed", 0, 1800))
 
 	local headH, gap, between = 24, 8, 14
 	bind(function(width, physical)
@@ -30635,45 +30049,224 @@ function Ext.uniSlider(parent, cfg, accent)
 		api.value = slider.value
 		show()
 	end
+	local live
 	function api.SetActive(on)
+		local seconds = live == nil and 0 or 0.18
+		live = on
 		slider.SetActive(on)
-		if tip then tip.Transparency = on and 0 or 1 end
-		caption.TextColor3 = on and C.Text or C.Sub
-		if box then box.TextColor3 = on and C.Text or C.Sub end
+		if tip then tween(tip, seconds, { Transparency = on and 0 or 1 }, EASE.Quad) end
+		tween(caption, seconds, { TextColor3 = on and C.Text or C.Sub }, EASE.Quad)
+		if box then tween(box, seconds, { TextColor3 = on and C.Text or C.Sub }, EASE.Quad) end
 	end
 	api.SetActive(true)
 	show()
 	return api
 end
 
+-- Escolha em pílula. A marca desliza até a opção tocada e a cor do texto acompanha.
 function Ext.uniSeg(parent, labels, accent, pick, strong, size)
 	local tone = Ext.uniTone()
 	local holder = make("Frame", { BackgroundColor3 = tone.well, BorderSizePixel = 0, Parent = parent }, { Ext.uniRound("full") })
 	local buttons, current = {}, nil
 	local api = { frame = holder }
+	local function slotOf(i) return UDim2.new((i - 1) / #labels, 3, 0, 3) end
+	local pill = make("Frame", { Name = "Pick", BackgroundColor3 = strong and C.White or tone.pick, BorderSizePixel = 0, Position = slotOf(1), Size = UDim2.new(1 / #labels, -6, 1, -6), Parent = holder }, { Ext.uniRound("full") })
+	if strong then make("UIGradient", { Color = tone.warm, Parent = pill }) end
 	function api.Set(i)
+		if i == current then return end
+		local seconds = current == nil and 0 or 0.2
 		current = i
+		pill.Visible = buttons[i] ~= nil
+		if buttons[i] then tween(pill, seconds, { Position = slotOf(i) }, EASE.Quint) end
 		for j, b in ipairs(buttons) do
-			local on = i == j
-			b.BackgroundTransparency = on and 0 or 1
-			b.BackgroundColor3 = strong and C.White or tone.pick
-			b.TextColor3 = on and (strong and C.Ink or C.Text) or C.Sub
-			local paint = b:FindFirstChildOfClass("UIGradient")
-			if paint then paint.Enabled = on end
+			tween(b, seconds, { TextColor3 = i == j and (strong and C.Ink or C.Text) or C.Sub }, EASE.Quad)
 		end
 	end
 	function api.Get() return current end
 	size = size or (Env.touch and 13 or 12)
 	for i, name in ipairs(labels) do
 		local b = make("TextButton", { Text = name, Font = F.Bold, TextSize = size, TextScaled = true, AutoButtonColor = false,
-			BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.new((i - 1) / #labels, 3, 0, 3),
+			BackgroundTransparency = 1, BorderSizePixel = 0, Position = slotOf(i), ZIndex = 2,
 			Size = UDim2.new(1 / #labels, -6, 1, -6), Parent = holder },
 			{ Ext.uniRound("full"), pad(4, 1, 4, 1), make("UITextSizeConstraint", { MinTextSize = 8, MaxTextSize = size }) })
 		buttons[i] = b
-		if strong then make("UIGradient", { Color = tone.warm, Enabled = false, Parent = b }) end
 		b.Activated:Connect(function() if pick(i) ~= false then api.Set(i) end end)
+		if not Env.touch then
+			b.MouseEnter:Connect(function() if current ~= i then tween(b, 0.12, { TextColor3 = C.Sub:Lerp(C.Text, 0.7) }) end end)
+			b.MouseLeave:Connect(function() if current ~= i then tween(b, 0.16, { TextColor3 = C.Sub }) end end)
+		end
 	end
 	api.Set(1)
+	return api
+end
+
+-- Afunda um pouco no toque. Para botões sem outra resposta própria.
+function Ext.uniPress(button)
+	local scale = make("UIScale", { Scale = 1, Parent = button })
+	button.InputBegan:Connect(function(input) if isPress(input) and not Prefs.reduceMotion then tween(scale, 0.08, { Scale = 0.94 }) end end)
+	button.InputEnded:Connect(function(input) if isPress(input) then tween(scale, 0.18, { Scale = 1 }, EASE.Back) end end)
+	button.MouseLeave:Connect(function() tween(scale, 0.18, { Scale = 1 }) end)
+	return scale
+end
+
+-- Resposta de toque: um véu claro que acende no dedo ou no mouse e apaga ao soltar. `surface` é a peça que acende.
+function Ext.uniTouch(hit, surface, inset)
+	surface, inset = surface or hit, inset or 0
+	local own = surface:FindFirstChildOfClass("UICorner")
+	local round = make("UICorner", { CornerRadius = own and own.CornerRadius or UDim.new(0, 10) })
+	local veil = make("Frame", { Name = "Touch", BackgroundColor3 = C.White, BackgroundTransparency = 1, BorderSizePixel = 0, Active = false,
+		Position = UDim2.fromOffset(inset, inset), Size = UDim2.new(1, -2 * inset, 1, -2 * inset), Parent = surface }, { round })
+	local over, held = false, false
+	local function show()
+		tween(veil, held and 0.07 or 0.2, { BackgroundTransparency = held and 0.89 or over and 0.955 or 1 }, EASE.Quad)
+	end
+	hit.MouseEnter:Connect(function() if not Env.touch then over = true; show() end end)
+	hit.MouseLeave:Connect(function() over, held = false, false; show() end)
+	hit.InputBegan:Connect(function(input)
+		if not isPress(input) then return end
+		if own then round.CornerRadius = own.CornerRadius end
+		held = true
+		show()
+	end)
+	hit.InputEnded:Connect(function(input) if isPress(input) then held = false; show() end end)
+end
+
+-- Linha de visão que atravessa o que não esconde ninguém: vidro, parede invisível, água e a arma na frente da câmera.
+function Ext.sightLine(from, at, params, reached)
+	local offset = at - from
+	local length = offset.Magnitude
+	if length < 0.1 then return true end
+	local way, walked = offset / length, 0
+	for _ = 1, 8 do
+		local hit = Workspace:Raycast(from + way * walked, way * (length - walked), params)
+		if not hit then return true end
+		local part = hit.Instance
+		if reached(part) then return true end
+		walked += (hit.Position - (from + way * walked)).Magnitude + 0.05
+		if walked >= length then return true end
+		if part:IsA("Terrain") then
+			if hit.Material ~= Enum.Material.Water then return false end
+		else
+			local shown = (1 - part.Transparency) * (1 - part.LocalTransparencyModifier)
+			if shown > 0.6 and not (walked < 6 and not part.CanCollide) then return false end
+		end
+	end
+	return false
+end
+
+-- Botão de tela do celular (AIMBOT, Triggerbot e Shoot Murder), no formato do botão flutuante e só com o ícone.
+-- Apagado, ligado ou verde no alvo. O dono arrasta; quem segura para usar só arrasta depois de passar da folga.
+function Ext.touchButton(parent, cfg)
+	local green = rgb(112, 214, 150)
+	local host = make("TextButton", { Name = cfg.name, Text = "", AutoButtonColor = false, Active = true, BackgroundTransparency = 1, BorderSizePixel = 0,
+		AnchorPoint = cfg.anchor or Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(cfg.size, cfg.size), ZIndex = cfg.z, Parent = parent })
+	local visual = make("Frame", { Name = "Visual", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = cfg.z, Parent = host })
+	local scale = make("UIScale", { Scale = 1, Parent = visual })
+	local shadow = Ext.fabShadow and make("ImageLabel", { Name = "Shadow", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(256 / 144, 256 / 144),
+		BackgroundTransparency = 1, Image = Ext.fabShadow, ImageColor3 = C.Black, ImageTransparency = 0.5, ZIndex = 1, Parent = visual }) or nil
+	local rim = make("UIGradient", { Rotation = 45 })
+	local edge = stroke(C.White, 1.9, 0)
+	rim.Parent = edge
+	local fill = make("UIGradient", { Rotation = 65 })
+	local plate = make("Frame", { Name = "Plate", BackgroundColor3 = C.White, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = visual },
+		{ make("UICorner", { CornerRadius = UDim.new(0.33, 0) }), fill, edge })
+	local images = {}
+	local function symbol(name, share)
+		local image = Ext.icon(plate, name, 10, C.White)
+		if typeof(image) ~= "Instance" or not image:IsA("ImageLabel") then
+			if typeof(image) == "Instance" then image:Destroy() end
+			local holder, parts = Ext.drawIcon(plate, "target", math.floor(cfg.size * share))
+			return { node = holder, paint = function(top) for _, part in ipairs(parts) do part.BackgroundColor3 = top end end }
+		end
+		image.Size, image.ZIndex = UDim2.fromScale(share, share), 3
+		local ramp = make("UIGradient", { Rotation = 90, Parent = image })
+		return { node = image, paint = function(top, bottom) ramp.Color = ColorSequence.new(top, bottom) end }
+	end
+	if cfg.icon == "aim" then images[1], images[2] = symbol("touch_aim", 0.6), symbol("touch_lock", 0.6)
+	elseif cfg.icon == "bolt" then images[1] = symbol("touch_bolt", 0.56)
+	else images[1] = symbol(cfg.icon, 0.7) end
+	local api = { frame = host, dragging = false }
+	local base = C.Bg:Lerp(C.Black, 0.35)
+	function api.Set(mode)
+		if api.mode == mode then return end
+		local first = api.mode == nil
+		api.mode = mode
+		local on, locked = mode == "on", mode == "target"
+		fill.Color = ColorSequence.new(locked and base:Lerp(green, 0.28) or base:Lerp(C.Salmon, on and 0.3 or 0.08), base)
+		plate.BackgroundTransparency = mode == "off" and 0.2 or 0.05
+		rim.Color = locked and ColorSequence.new(green) or on and ColorSequence.new(C.Gold, C.Salmon) or ColorSequence.new(C.Sub)
+		edge.Thickness = mode == "off" and 1.4 or 1.9
+		tween(edge, first and 0 or 0.15, { Transparency = mode == "off" and 0.62 or 0 })
+		if shadow then shadow.ImageColor3 = locked and green or C.Black end
+		local top, bottom = C.Text, C.Text:Lerp(C.Salmon, 0.55)
+		if locked then top, bottom = rgb(214, 255, 226), green
+		elseif not on then top = C.Sub:Lerp(base, 0.22) bottom = top end
+		for i, image in ipairs(images) do
+			image.node.Visible = #images == 1 or (i == 2) == locked
+			image.paint(top, bottom)
+		end
+		-- pulinho curto quando trava ou liga
+		if not first and mode ~= "off" and not api.held and not Prefs.reduceMotion then
+			scale.Scale = locked and 1.1 or 1.06
+			tween(scale, 0.22, { Scale = 1 }, EASE.Back)
+		end
+	end
+	function api.Press(down)
+		api.held = down
+		tween(scale, down and 0.08 or 0.18, { Scale = down and 0.92 or 1 }, down and EASE.Quad or EASE.Back)
+	end
+	function api.Size(px)
+		if host.Size.X.Offset ~= px then host.Size = UDim2.fromOffset(px, px) end
+	end
+	function api.Move(at, room)
+		local half = host.Size.X.Offset / 2 + 8
+		at = Vector2.new(math.clamp(at.X, math.min(half, room.X / 2), math.max(room.X / 2, room.X - half)), math.clamp(at.Y, math.min(half, room.Y / 2), math.max(room.Y / 2, room.Y - half)))
+		host.Position = UDim2.fromOffset(at.X, at.Y)
+		return at
+	end
+	api.Set("off")
+	if not cfg.down then
+		api.Release = function() end
+		host.InputBegan:Connect(function(input) if isPress(input) and (not cfg.ready or cfg.ready()) then api.Press(true) end end)
+		host.InputEnded:Connect(function(input) if isPress(input) and api.held then api.Press(false) end end)
+		return api
+	end
+	local finger, from, start, links = nil, nil, nil, {}
+	local function finish(cancel)
+		if not finger then return end
+		finger = nil
+		for _, link in ipairs(links) do link:Disconnect() end
+		table.clear(links)
+		G.releasePress(api.Release)
+		local moved = api.dragging
+		api.dragging = false
+		api.Press(false)
+		cfg.up(moved or cancel == true)
+		if moved then cfg.moved(Vector2.new(host.Position.X.Offset, host.Position.Y.Offset)) end
+	end
+	function api.Release() finish(true) end
+	host.InputBegan:Connect(function(input)
+		if finger or input.UserInputType ~= Enum.UserInputType.Touch or input.UserInputState ~= Enum.UserInputState.Begin then return end
+		if not cfg.ready() or not G.claimPress(input, host, api.Release) then return end
+		finger, start = input, Vector2.new(input.Position.X, input.Position.Y)
+		from = Vector2.new(host.Position.X.Offset, host.Position.Y.Offset)
+		api.Press(true)
+		cfg.down()
+		links[1] = UserInputService.InputChanged:Connect(function(other)
+			if other ~= finger then return end
+			local delta = Vector2.new(other.Position.X, other.Position.Y) - start
+			if not api.dragging then
+				local slack = cfg.slack()
+				if delta.Magnitude <= slack then return end
+				-- a folga já andada não vira um pulo do botão
+				api.dragging, start = true, start + delta.Unit * slack
+				delta -= delta.Unit * slack
+			end
+			api.Move(from + delta, host.Parent.AbsoluteSize)
+		end)
+		links[2] = UserInputService.InputEnded:Connect(function(other) if other == finger then finish(other.UserInputState == Enum.UserInputState.Cancel) end end)
+	end)
+	host.Destroying:Connect(function() finish(true) end)
 	return api
 end
 
@@ -30761,28 +30354,33 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
 			local iconHost = make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(22, mid), Size = UDim2.fromOffset(20, 20), Parent = row })
 			local image = Ext.icon(iconHost, icon, touch and 18 or 16, A)
 			-- Escolha de modo pequena, ao lado do interruptor.
+			local names = opt.choiceNames or opt.choices
 			local modeW, modeRight = 0, touch and 62 or 58
 			if opt.choices then
 				local longest = 0
-				for _, choice in ipairs(opt.choices) do longest = math.max(longest, #choice) end
-				modeW = longest > 8 and (touch and 150 or 148) or (touch and 122 or 112)
+				for _, choice in ipairs(names) do longest = math.max(longest, #choice) end
+				modeW = #names > 2 and (touch and 168 or 164) or longest > 8 and (touch and 150 or 148) or (touch and 122 or 112)
 			end
 			local name = Ext.fitCaption(text({ Text = opt.title, Font = F.Bold, TextSize = size, Position = UDim2.fromOffset(38, mid - 11),
 				Size = UDim2.new(1, -38 - modeRight - (modeW > 0 and modeW + 6 or 0), 0, 22), TextTruncate = Enum.TextTruncate.AtEnd, Parent = row }), 10)
 			local hit = make("TextButton", { Name = "RowHit", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 1),
 				Size = UDim2.new(1, 0, 0, slider and mid + 13 or h), ZIndex = 3, Parent = row })
+			Ext.uniTouch(hit, hit, 4)
 			local sw = Ext.uniSwitch(row, false)
 			sw.frame.Position = UDim2.new(1, -12, 0, mid)
 			sw.frame.ZIndex = 4
 			local api = { frame = row, accent = A, switch = sw }
 			local value, warning, locked = nil, nil, false
+			local drawn
 			local function paint(on)
-				name.TextColor3 = warning and C.Warn or (locked and C.Sub or (on and C.Text or C.Sub))
-				if typeof(image) == "Instance" and image:IsA("ImageLabel") then image.ImageColor3 = on and A or C.Dim end
+				local seconds = drawn and 0.18 or 0
+				drawn = true
+				tween(name, seconds, { TextColor3 = warning and C.Warn or (locked and C.Sub or (on and C.Text or C.Sub)) }, EASE.Quad)
+				if typeof(image) == "Instance" and image:IsA("ImageLabel") then tween(image, seconds, { ImageColor3 = on and A or C.Dim }, EASE.Quad) end
 				if value then value.SetActive(on) end
 			end
 			if opt.choices then
-				local seg = Ext.uniSeg(row, opt.choices, A, function(i)
+local seg = Ext.uniSeg(row, names, A, function(i)
 					setChoice(opt, opt.choices[i])
 					if scheduleSave then scheduleSave() end
 					return false
@@ -30839,20 +30437,20 @@ function Ext.buildMovement(body, A, nextOrder, tabIndex)
 			return api
 		end
 		local speed = group(en and "Speed" or "Velocidade")
-		add(speed, "mv_speed", "zap", sliderCfg("mv_speed", "Velocidade", "speed", 16, 1000))
+		add(speed, "mv_speed", "zap", sliderCfg("mv_speed", "Velocidade", "speed", 16, 300))
 		local flight = group(en and "Flight" or "Voo")
-		add(flight, "mv_fly", "plane", sliderCfg("mv_fly", "Velocidade", "flySpeed", 10, 1000))
-		add(flight, "mv_cfly", "plane", sliderCfg("mv_cfly", "Velocidade", "cflySpeed", 10, 1000))
+		add(flight, "mv_fly", "plane", sliderCfg("mv_fly", "Velocidade", "flySpeed", 10, 400))
+		add(flight, "mv_cfly", "plane", sliderCfg("mv_cfly", "Velocidade", "cflySpeed", 10, 400))
 		local others = group(en and "Others" or "Outros")
 		add(others, "mv_jump", "arrowup")
-		add(others, "mv_spin", "power_spin", sliderCfg("mv_spin", "Graus por segundo", "spinSpeed", 0, 3600))
+		add(others, "mv_spin", "power_spin", sliderCfg("mv_spin", "Graus por segundo", "spinSpeed", 0, 1800))
 		local air = group(en and "Air movement" or "Movimento aéreo")
 		add(air, "mv_bhop", "arrowup")
-		add(air, "mv_airmove", "move", sliderCfg("mv_airmove", "Velocidade", "airSpeed", 10, 1000))
+		add(air, "mv_airmove", "move", sliderCfg("mv_airmove", "Velocidade", "airSpeed", 10, 300))
 		local physics = group(en and "Physics" or "Física")
-		add(physics, "mv_jumppower", "arrowup", sliderCfg("mv_jumppower", "Força", "jumpPower", 0, 1000))
-		add(physics, "mv_gravity", "layers", sliderCfg("mv_gravity", "Gravidade", "gravity", 0, 1000, 0.1))
-		add(physics, "mv_hipheight", "move", sliderCfg("mv_hipheight", "Altura", "hipHeight", 0, 1000, 0.1))
+		add(physics, "mv_jumppower", "arrowup", sliderCfg("mv_jumppower", "Força", "jumpPower", 0, 300))
+		add(physics, "mv_gravity", "layers", sliderCfg("mv_gravity", "Gravidade", "gravity", 0, 500, 0.1))
+		add(physics, "mv_hipheight", "move", sliderCfg("mv_hipheight", "Altura", "hipHeight", 0, 100, 0.1))
 
 		bind(function(width, physical)
 			local columns = width >= 640 and (touch or physical >= 560) and 2 or 1
@@ -30948,15 +30546,14 @@ function Ext.buildPowers(body,A,nextOrder)
 	end
 	-- Texto curto de cada carta, no lugar do titulo de modos quando nao ha modo.
 	local notes={
-		pw_anti_invis=tr("destaca no mapa","highlights on the map"),
+		mv_noclip=tr("atravessa paredes","walks through walls"),
 		pw_reveal=tr("marca os invisíveis","marks invisible players"),
-		pw_ragdoll=tr("você não desaba no chão","you do not collapse"),
+		pw_ragdoll=tr("levanta e não tropeça","gets up, no tripping"),
 		pw_fall=tr("segura a queda","softens the fall"),
 		pw_void=tr("volta se cair do mapa","saves you from the void"),
 		pw_knock=tr("não é empurrado","no knockback"),
 		pw_stun=tr("não fica atordoado","no stun"),
 		pw_freeze=tr("não fica travado","no freeze"),
-		pw_trip=tr("não tropeça","no tripping"),
 		pw_interact=tr("interações sem segurar","instant prompts"),
 	}
 	local function modeChip(card,opt,api)
@@ -31034,7 +30631,7 @@ function Ext.buildPowers(body,A,nextOrder)
 					iconHolder.AnchorPoint=Vector2.new(.5,.5)
 					iconHolder.Position=UDim2.fromScale(.5,.5)
 					iconHolder.ZIndex=5
-					local name=label(card,opt.title,UDim2.new(),UDim2.fromOffset(80,22),F.Heavy,big and (touch and 12 or 15) or (touch and 12 or 13),white,5)
+					local name=label(card,opt.title,UDim2.new(),UDim2.fromOffset(80,22),F.Heavy,big and (touch and 12 or 15) or (touch and 11 or 13),white,5)
 					Ext.fitCaption(name,9)
 					if big then name.TextXAlignment=Enum.TextXAlignment.Center end
 					local note=label(card,notes[opt.id] or "",UDim2.new(),UDim2.fromOffset(80,18),F.Semi,11,C.Dim,5)
@@ -31048,7 +30645,7 @@ function Ext.buildPowers(body,A,nextOrder)
 					local value=nil
 					local function noteText()
 						if not notes[opt.id] then return "" end
-						if value and (opt.id=="pw_reveal" or opt.id=="pw_anti_invis") and opt.statusText then
+						if value and opt.id=="pw_reveal" and opt.statusText then
 							local n=tonumber(tostring(opt.statusText()):match("%d+")) or 0
 							return tostring(n)..(n==1 and tr(" detectado"," detected") or tr(" detectados"," detected"))
 						end
@@ -31117,15 +30714,15 @@ function Ext.buildPowers(body,A,nextOrder)
 							note.Size=UDim2.fromOffset(w-12,20)
 							note.Visible=opt.choices==nil
 						else
-							local d=touch and 32 or 34
+							local d=touch and 28 or 34
 							halo.Size=UDim2.fromOffset(d,d)
 							halo.Position=UDim2.fromOffset(9,9)
 							local mid=9+d/2
 							sw.frame.Position=UDim2.new(1,-9,0,mid)
-							name.Position=UDim2.fromOffset(d+15,mid-(tag and 18 or 10))
-							name.Size=UDim2.fromOffset(w-d-15-switchW-13,20)
-							if tag then tag.Position=UDim2.fromOffset(d+15,mid+3) end
-							note.Position=UDim2.fromOffset(12,opt.choices and (d+15) or (h-28))
+							name.Position=UDim2.fromOffset(d+(touch and 13 or 15),mid-(tag and 18 or 10))
+							name.Size=UDim2.fromOffset(w-d-switchW-(touch and 23 or 28),20)
+							if tag then tag.Position=UDim2.fromOffset(d+(touch and 13 or 15),mid+3) end
+							note.Position=UDim2.fromOffset(12,(opt.choices or not touch) and (d+15) or (h-28))
 							note.Size=UDim2.fromOffset(w-24,18)
 							note.Visible=not (opt.choices and h<d+14+18+34)
 						end
@@ -31182,7 +30779,7 @@ function Ext.buildPowers(body,A,nextOrder)
 			sec.rule.Position=UDim2.fromOffset(sec.from,y+10)
 			placeCount(sec)
 			y+=touch and 24 or 26
-			local columns=sec.big and (wide and 5 or 3) or (wide and 4 or 2)
+			local columns=sec.big and (wide and #sec.rows or 2) or (wide and 4 or 2)
 			local h=sec.big and (touch and 124 or 164) or (touch and 86 or 114)
 			local w=(inner-gap*(columns-1))/columns
 			for i,api in ipairs(sec.rows) do
@@ -31301,27 +30898,14 @@ function Ext.buildPowers(body,A,nextOrder)
 	local describe
 	do
 		local hints={
-			pw_god={ForceField="Campo de força local", Health="Recupera vida", Hybrid="Combina as proteções",
-				["Infinite Health"]="Eleva a vida máxima", ["HealthChanged Recovery"]="Reage à perda de vida",
-				["Disable Dead State"]="Desativa o estado de morte", ["Joint Protection"]="Preserva articulações",
-				["Physics Protection"]="Limita a velocidade", ["Touch Guard"]="Contato entre peças"},
-			pw_invisibility={["Void Proxy"]="Cópia local e deslocamento", ["Far Proxy"]="Cópia local distante",
-				["Seat Weld"]="Vínculo com assento", Position="Ajuste de posição", Physics="Movimento físico",
-				["Sleep Desync"]="Repouso experimental", ["Sender Rate"]="Taxa de envio experimental",
-				["Bandwidth Limit"]="Limite de banda experimental", ["Origin Lock"]="Origem experimental",
-				["WorldStep Pulse"]="Pulso de simulação"},
-			pw_ragdoll={Structural="Verifica as articulações"},
-			pw_trip={Stability="Amortece a rotação"},
-			pw_fall={Clamp="Limita a queda",Soft="Desacelera aos poucos",Predictive="Estima a distância do chão"},
-			pw_void={Checkpoint="Último piso estável",Predictive="Antecipa a queda",Emergency="Plataforma temporária"},
-			pw_knock={Linear="Movimento horizontal",Angular="Rotação",Hybrid="Movimento e rotação",
-				Resistance="Suaviza impulsos",Adaptive="Combina limites e suavização"},
-			pw_stun={PlatformStand="Libera a postura",State="Recupera o estado",Hybrid="Postura e estado",Mobility="Caminhada e salto"},
-			pw_freeze={Root="Peça central",Character="Partes do personagem",Mobility="Velocidade de caminhada",Hybrid="Corpo e mobilidade"},
-			mv_noclip={Physics="A cada simulação",Events="Quando a colisão muda",Hybrid="Simulação e eventos"}
+			pw_god={Full="Nada te encosta · não pega itens do chão",Smart="Só o que machuca · ainda pega moedas"},
+			pw_invisibility={Underground="Corpo embaixo do chão, perto de você",Sky="Corpo no céu · mais difícil de achar"},
+			pw_fall={Soft="Desce devagar · o mais seguro",Natural="Cai rápido e freia no fim"},
+			pw_void={Checkpoint="Volta para o último chão",Platform="Cria um piso sobre o vazio"},
+			pw_knock={Normal="Segura golpes · seus avanços continuam",Total="Segura tudo, até trampolins"},
+			pw_stun={Normal="Quando o jogo te trava",Total="Travas e também lentidão"},
 		}
-		local shared={State="Bloqueia o estado",Recover="Recupera a postura",Hybrid="Bloqueia e recupera"}
-		describe=function(id,key) return (hints[id] and hints[id][key]) or shared[key] end
+		describe=function(id,key) return hints[id] and hints[id][key] end
 	end
 	openModes=function(opt,api)
 		if Destroyed or api.locked or not api.chip or not opt.choices or #opt.choices==0 then return end
@@ -31470,6 +31054,7 @@ function Ext.buildWaypoints(body,A,nextOrder)
 			Parent=parent},{Ext.uniRound(12)})
 		looks[b]={bg=bg,color=color,paint=make("UIGradient",{Color=K.warm,Enabled=false,Parent=b})}
 		if value~="" then Ext.fitCaption(b,10) end
+		if touch then Ext.uniTouch(b) end
 		if not touch then
 			local function shade(inside)
 				if Destroyed or not b.Parent then return end
@@ -31593,6 +31178,7 @@ function Ext.buildWaypoints(body,A,nextOrder)
 		marker,marked=nil,nil
 	end
 	Ext.clearWaypointMarker=clearMarker
+	local currentRoot
 	local function syncMarker()
 		local v=selected
 		if marked==v and marker and marker.Parent then return end
@@ -31603,28 +31189,42 @@ function Ext.buildWaypoints(body,A,nextOrder)
 		marker.Parent=Workspace.Terrain
 		marker.WorldPosition=Vector3.new(v.x,v.y+2,v.z)
 		local tag=Instance.new("BillboardGui")
-		tag.Name="SillyWaypointLabel";tag.Size=px(160,30)
-		tag.AlwaysOnTop=false;tag.MaxDistance=1000;tag.Adornee=marker;tag.Parent=marker
+		tag.Name="SillyWaypointLabel";tag.Size=px(170,20)
+		tag.AlwaysOnTop=true;tag.LightInfluence=0;tag.Adornee=marker;tag.Parent=marker
 		local caption=Instance.new("TextLabel")
 		caption.BackgroundTransparency=1;caption.Text=v.name;caption.Size=UDim2.fromScale(1,1)
-		caption.TextSize=15;caption.TextColor3=A;caption.TextStrokeTransparency=.25;caption.Parent=tag
+		caption.Font=F.Bold;caption.TextSize=touch and 12 or 13;caption.TextColor3=A;caption.TextStrokeTransparency=.35;caption.Parent=tag
 		marked=v
+		local own=marker
+		local function follow()
+			if Destroyed or marker~=own or not own.Parent then return end
+			local at=currentRoot()
+			local away=at and (at.Position-Vector3.new(v.x,v.y,v.z)).Magnitude
+			tag.Enabled=not away or away>12
+			caption.Text=away and v.name.." · "..math.floor(away+.5) or v.name
+			G.delay(.25,follow)
+		end
+		follow()
 	end
-	local function currentRoot()
+	function currentRoot()
 		local c=LocalPlayer.Character
-		local r=c and c:FindFirstChild("HumanoidRootPart")
+		local hum=c and c:FindFirstChildOfClass("Humanoid")
+		local r=hum and hum.RootPart or c and (c:FindFirstChild("HumanoidRootPart") or c.PrimaryPart)
 		if not r or not r:IsA("BasePart") then return nil end
-		local p=r.Position
-		if math.abs(p.X)<1e7 and math.abs(p.Y)<1e7 and math.abs(p.Z)<1e7 then return r end
+		local at=Ext.bodyAt and Ext.bodyAt(r) or r.CFrame
+		local p=at.Position
+		if math.abs(p.X)<1e7 and math.abs(p.Y)<1e7 and math.abs(p.Z)<1e7 then return at end
 	end
 	local function coords(x,y,z)
 		return string.format("X %.0f   Y %.0f   Z %.0f",x,y,z)
 	end
 	local mapW,mapH=300,240
+	-- O primeiro toque mostra o ponto no mundo; tocar de novo no mesmo ponto tira a marca.
 	local function pick(p)
+		local again=selected==p and marked==p
 		selected=p
 		armed=nil
-		syncMarker()
+		if again then clearMarker() else syncMarker() end
 		render()
 	end
 	local function newPin(index)
@@ -31680,7 +31280,7 @@ function Ext.buildWaypoints(body,A,nextOrder)
 		meHalo.Position=px(cx,cy)
 		if warmth then warmth.Position=px(cx,cy);warmth.Size=px(radius*2.6,radius*2.6) end
 		if r then
-			local look=r.CFrame.LookVector
+			local look=r.LookVector
 			me.Rotation=math.deg(math.atan2(look.X,-look.Z))
 		end
 		local target
@@ -31693,10 +31293,18 @@ function Ext.buildWaypoints(body,A,nextOrder)
 			pin.hit.Visible=true
 			pin.hit.Position=px(x,y)
 			pin.hit.ZIndex=chosen and 4 or 3
-			pin.dot.BackgroundColor3=chosen and A or K.pick
-			pin.number.TextColor3=chosen and C.Ink or C.Text
+			if pin.chosen~=chosen then
+				local seconds=pin.chosen==nil and 0 or .18
+				pin.chosen=chosen
+				tween(pin.dot,seconds,{BackgroundColor3=chosen and A or K.pick},EASE.Quad)
+				tween(pin.number,seconds,{TextColor3=chosen and C.Ink or C.Text},EASE.Quad)
+				tween(pin.name,seconds,{TextColor3=chosen and C.Text or C.Sub},EASE.Quad)
+				if chosen and seconds>0 then
+					pin.dot.Size=px(17,17)
+					tween(pin.dot,.24,{Size=px(24,24)},EASE.Back)
+				end
+			end
 			pin.name.Text=p.name
-			pin.name.TextColor3=chosen and C.Text or C.Sub
 			if chosen then target={x=x,y=y} end
 		end
 		for i=#points+1,#pins do pins[i].hit.Visible=false end
@@ -31725,7 +31333,7 @@ function Ext.buildWaypoints(body,A,nextOrder)
 	local function refreshDistances(force)
 		local r=currentRoot()
 		local pos=r and r.Position
-		local look=r and r.CFrame.LookVector
+		local look=r and r.LookVector
 		if not force and previousReady and previousPosition==pos and previousLook==look then return end
 		previousPosition,previousLook,previousReady=pos,look,true
 		local current=pos and coords(pos.X,pos.Y,pos.Z) or tr("Aguardando personagem","Waiting for character")
@@ -31747,19 +31355,17 @@ function Ext.buildWaypoints(body,A,nextOrder)
 	local visit
 	function visit(p)
 		if not active() or not p then return end
-		local r=currentRoot()
-		if not r or r.Anchored then toast(tr("Personagem indisponível · Espere ele renascer","Character unavailable · Wait for it to respawn"),C.Warn);return end
-		local ok=pcall(function()
-			r.CFrame=CFrame.new(p.x,p.y,p.z)*r.CFrame.Rotation
-			r.AssemblyLinearVelocity=Vector3.zero
+		armed=nil
+		selected=p
+		render()
+		Ext.travel(Vector3.new(p.x,p.y,p.z),function(what)
+			if what=="missing" then toast(tr("Personagem indisponível · Espere ele renascer","Character unavailable · Wait for it to respawn"),C.Warn)
+			elseif what=="arrived" then toast(tr("Teleporte feito · ","Teleported · ")..p.name,A); syncMarker(); refreshDistances(true)
+			elseif what=="pulled" then toast(tr("O jogo puxou você de volta · Indo aos poucos, ande para cancelar","The game pulled you back · Going step by step, walk to cancel"),C.Warn)
+			elseif what=="slow" then toast(tr("Chegou ao ponto · ","Reached the point · ")..p.name,A)
+			elseif what=="cancelled" then toast(tr("Ida ao ponto cancelada · Você andou no caminho","Trip cancelled · You walked on the way"),C.Warn)
+			elseif what=="blocked" then toast(tr("Este jogo não deixa chegar ao ponto · Tente salvar um ponto mais perto","This game blocks the way there · Try saving a closer point"),"error",function() visit(p) end) end
 		end)
-		if ok then
-			armed=nil
-			selected=p
-			syncMarker()
-			render()
-		end
-		if ok then toast(tr("Teleporte feito · O jogo ainda pode puxar você de volta","Teleported · The game may still pull you back"),A) else toast(tr("Teleporte falhou · O personagem não se moveu","Teleport failed · The character did not move"),"error",function() visit(p) end) end
 	end
 	local function newCard(index)
 		local f,edge=Ext.uniPanel(grid,"Waypoint_"..index,14)
@@ -31797,7 +31403,8 @@ function Ext.buildWaypoints(body,A,nextOrder)
 			if not valid() or armed~=card.point then return end
 			armed=nil
 			local removed=table.remove(points,index)
-			if selected==removed then selected=points[math.min(index,#points)];syncMarker() end
+			if marked==removed then clearMarker() end
+			if selected==removed then selected=points[math.min(index,#points)] end
 			scheduleSave()
 			render()
 		end)
@@ -32026,7 +31633,6 @@ function Ext.buildWaypoints(body,A,nextOrder)
 		if timer then G.cancel(timer);timer=nil end
 		if active() then
 			layout()
-			syncMarker()
 			timer=G.delay(.5,tick)
 		else
 			armed=nil
@@ -32382,15 +31988,25 @@ Ext.run(function()
 		local function paintTile(id)
 			local t = tiles[id]
 			local on, chosen = isOn(id), selected == id
-			t.frame.BackgroundColor3 = chosen and K.lit or K.tile
-			t.edge.Enabled = chosen
-			t.name.TextColor3 = on and C.Text or C.Sub
-			t.dot.BackgroundColor3 = on and C.Good or C.Stroke
-			if typeof(t.image) == "Instance" and t.image:IsA("ImageLabel") then t.image.ImageColor3 = on and accent or C.Dim end
+			local seconds = t.drawn and 0.18 or 0
+			t.drawn = true
+			tween(t.frame, seconds, { BackgroundColor3 = chosen and K.lit or K.tile }, EASE.Quad)
+			tween(t.edge, seconds, { Transparency = chosen and 0 or 1 }, EASE.Quad)
+			tween(t.name, seconds, { TextColor3 = on and C.Text or C.Sub }, EASE.Quad)
+			tween(t.dot, seconds, { BackgroundColor3 = on and C.Good or C.Stroke }, EASE.Quad)
+			if typeof(t.image) == "Instance" and t.image:IsA("ImageLabel") then tween(t.image, seconds, { ImageColor3 = on and accent or C.Dim }, EASE.Quad) end
 		end
 		local function choose(id)
+			local moved = selected ~= id
 			selected = id
 			for other, panelApi in pairs(inspectors) do panelApi.frame.Visible = other == id end
+			if moved then
+				-- o ajuste entra com um deslize curto e o ícone escolhido dá um pulinho
+				inspectors[id].frame.Position = UDim2.fromOffset(14, 0)
+				tween(inspectors[id].frame, 0.24, { Position = UDim2.new() }, EASE.Quint)
+				tiles[id].pop.Scale = 0.84
+				tween(tiles[id].pop, 0.24, { Scale = 1 }, EASE.Back)
+			end
 			for _, layer in ipairs(layers) do paintTile(layer[1]) end
 		end
 		local function toggleLayer(id, on)
@@ -32412,8 +32028,10 @@ Ext.run(function()
 				for j, entry in ipairs(list) do
 					local on = j == v
 					local color = colors[j][2]
-					entry.dot.BackgroundColor3 = color
-					entry.edge.Enabled = on
+					local seconds = entry.drawn and 0.18 or 0
+					entry.drawn = true
+					tween(entry.dot, seconds, { BackgroundColor3 = color }, EASE.Quad)
+					tween(entry.edge, seconds, { Transparency = on and 0 or 1 }, EASE.Quad)
 					entry.check.Visible = on
 					if on then entry.tint((0.2126 * color.R + 0.7152 * color.G + 0.0722 * color.B) > 0.53 and C.Ink or C.White) end
 				end
@@ -32428,7 +32046,12 @@ Ext.run(function()
 				make("Frame", { Name = "Chosen", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(size + 6, size + 6), BackgroundTransparency = 1, Parent = hit }, { corner("full"), edge })
 				local check, tint = Ext.uniCheck(dot, C.Ink, 2)
 				list[j] = { dot = dot, edge = edge, check = check, tint = tint }
-				hit.Activated:Connect(function() control.Set(j) end)
+				local pop = make("UIScale", { Scale = 1, Parent = dot })
+				hit.Activated:Connect(function()
+					pop.Scale = 0.8
+					tween(pop, 0.22, { Scale = 1 }, EASE.Back)
+					control.Set(j)
+				end)
 			end
 			control.Set(control.index, true)
 			Ext.hlSteppers[key .. "Color"] = control
@@ -32565,7 +32188,7 @@ Ext.run(function()
 			local id = layer[1]
 			local opt = G.ById[id]
 			local tile, edge = Ext.uniPanel(panel, "VisualCard_" .. id, 12, K.tile)
-			edge.Color, edge.Thickness, edge.Transparency = accent, 1.6, 0
+			edge.Color, edge.Thickness, edge.Transparency = accent, 1.6, 1
 			local hit = make("TextButton", { Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = tile })
 			local iconHost = box(tile, "Icon", nil, nil, 2)
 			local image = Ext.icon(iconHost, layer[3], touch and 21 or 25, accent)
@@ -32573,7 +32196,9 @@ Ext.run(function()
 			local dotHit = make("TextButton", { Name = "Quick", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(28, 26), ZIndex = 4, Parent = tile })
 			local dot = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -11, 0, 11), Size = UDim2.fromOffset(7, 7), BorderSizePixel = 0, ZIndex = 4, Parent = dotHit }, { corner("full") })
 			dot.Position = UDim2.fromOffset(19, 10)
-			tiles[id] = { frame = tile, edge = edge, image = image, name = name, dot = dot, iconHost = iconHost }
+			iconHost.AnchorPoint = Vector2.new(0.5, 0.5)
+			Ext.uniTouch(hit, tile)
+			tiles[id] = { frame = tile, edge = edge, image = image, name = name, dot = dot, iconHost = iconHost, pop = make("UIScale", { Scale = 1, Parent = iconHost }) }
 			buildInspector(layer)
 			local api = { frame = tile, accent = accent, switch = inspectors[id].switch }
 			function api.Set(v)
@@ -32614,6 +32239,7 @@ Ext.run(function()
 			local id = spec[1]
 			local opt = G.ById[id]
 			local pill = make("TextButton", { Name = "VisualCard_" .. id, Text = "", AutoButtonColor = false, BackgroundColor3 = K.tile, BorderSizePixel = 0, Parent = general }, { Ext.uniRound(12) })
+			Ext.uniTouch(pill)
 			local size = touch and 12 or 13
 			local title = text({ Text = opt.title, Font = F.Bold, TextSize = size, Position = UDim2.fromOffset(12, 0), Parent = pill })
 			local nameW = Ext.uniWidth(opt.title, title.TextSize, F.Bold) + 2
@@ -32660,7 +32286,7 @@ Ext.run(function()
 				local t = tiles[layer[1]]
 				local x = math.floor(rx + ((i - 1) % 5) * (cw + between))
 				place(t.frame, x, y + math.floor((i - 1) / 5) * (th + between), math.floor(rx + ((i - 1) % 5) * (cw + between) + cw) - x, th)
-				place(t.iconHost, cw / 2 - 14, th * 0.36 - 14, 28, 28)
+				place(t.iconHost, cw / 2, th * 0.36, 28, 28)
 				place(t.name, 3, th - (touch and 22 or 23), cw - 6, 18)
 			end
 			y += 2 * th + between + (touch and 8 or 9)
@@ -32702,958 +32328,1130 @@ Ext.run(function()
 
 	do
 		local touch,accent=Env.touch,A
+		local tr=Ext.sheet.tr
 		local function validAimBind(name)
 			if type(name)~="string" or #name>40 then return false end
 			if name=="" then return true end
 			if name=="MouseButton1" or name=="MouseButton2" or name=="MouseButton3" then return true end
+			if name=="Unknown" or name=="Escape" or name=="Backspace" or name=="Delete" then return false end
 			local ok,key=pcall(function() return Enum.KeyCode[name] end)
-			return ok and key~=nil and key~=Enum.KeyCode.Unknown and key~=Enum.KeyCode.Escape
-				and key~=Enum.KeyCode.Backspace and key~=Enum.KeyCode.Delete
+			return ok and key~=nil
 		end
-		local defaults={assist=false,smooth=40,fov=120,showFov=false,color=1,opacity=80,thickness=2,activation=1,aimBind="MouseButton2",mobileAimX=0,mobileAimY=0,
-			target=1,lockOn=1,visibleOnly=true,teamCheck=true,prediction=false,predictionAmount=100,maxDistance=0,deadzone=0,trigger=false,delay=100,rangeMode=1,range=100,triggerMode=1,indicator=true}
-		local limits={predictionAmount={0,200},smooth={0,100},fov={30,300},color={1,5},opacity={0,100},thickness={1,6},activation={1,2},mobileAimX={0,10000},mobileAimY={0,10000},
-			target={1,3},lockOn={1,2},delay={0,500},rangeMode={1,2},range={10,500},triggerMode={1,2},maxDistance={0,5000},deadzone={0,50}}
+		local defaults={assist=false,trigger=false,showFov=false,part=1,smooth=40,strength=70,fov=20,activation=2,aimBind="MouseButton2",target=1,
+			visibleOnly=true,teamCheck=true,prediction=false,switch=true,bullet=0,deadzone=0,maxDistance=0,
+			fireMode=1,reaction=80,interval=120,range=0,triggerMode=2,triggerBind="V",triggerTeam=true,indicator=true,
+			thickness=2,opacity=80,color=1,lockColor=3,buttonSize=44,aimX=0,aimY=0,triggerX=0,triggerY=0}
+		local limits={part={1,3},smooth={0,100},strength={10,100},fov={3,100},activation={1,4},target={1,3},bullet={0,5000},deadzone={0,50},maxDistance={0,5000},
+			fireMode={1,2},reaction={0,500},interval={0,1000},range={0,2000},triggerMode={1,3},thickness={1,6},opacity={0,100},color={1,5},lockColor={1,5},
+			buttonSize={36,64},aimX={0,10000},aimY={0,10000},triggerX={0,10000},triggerY={0,10000}}
+		-- Isto vale para todos os perfis: trocar de perfil não liga nada e não tira os botões do lugar.
+		local shared={assist=true,trigger=true,showFov=true,buttonSize=true,aimX=true,aimY=true,triggerX=true,triggerY=true}
 		local function validated(src)
 			local result=table.clone(defaults)
 			if type(src)~="table" then return result end
 			for k,v in pairs(defaults) do
 				local n=src[k]
 				if type(v)=="boolean" and type(n)=="boolean" then result[k]=n
-				elseif k=="aimBind" and validAimBind(n) then result[k]=n
+				elseif type(v)=="string" and validAimBind(n) then result[k]=n
 				elseif type(v)=="number" and type(n)=="number" and n==n and limits[k] then
 					result[k]=math.clamp(math.floor(n+0.5),limits[k][1],limits[k][2])
 				end
 			end
 			return result
 		end
+		-- Ajustes gravados pela aba antiga: FOV em pixels, Manual sem escolha de segurar ou alternar, atraso único do Trigger.
+		local function upgraded(old)
+			if type(old)~="table" then return nil end
+			local new=table.clone(old)
+			local cam=Workspace.CurrentCamera
+			local tall=cam and cam.ViewportSize.Y>200 and cam.ViewportSize.Y or (touch and 390 or 1080)
+			if type(old.fov)=="number" then new.fov=old.fov*200/tall end
+			if type(old.lockOn)=="number" then new.part=old.lockOn end
+			if old.activation==2 then new.activation=touch and 3 or 2 end
+			if old.triggerMode==2 then new.triggerBind="MouseButton2" end
+			if type(old.delay)=="number" then new.reaction,new.interval=old.delay,math.max(80,old.delay) end
+			new.range=old.rangeMode==2 and old.range or 0
+			new.aimX,new.aimY=old.mobileAimX,old.mobileAimY
+			return new
+		end
 		local saved=G.SaveData and G.SaveData.aimPreview
-		local state=validated(type(saved)=="table" and saved.current or nil)
-		local profile=type(saved)=="table" and type(saved.profile)=="table" and validated(saved.profile) or nil
-
-		if not G.IsThemeRestart or type(saved)~="table" or saved.runtime~=true then state.assist=false; state.trigger=false; state.showFov=false end
-		if type(saved)~="table" or saved.runtime~=true then state.showFov=false end
-		Ext.aimPreview={current=state,profile=profile,runtime=true}
-		local rows={}
-		local redraw=function() end
-		local updateTriggerSample=function() end
+		if type(saved)~="table" then saved={} end
+		local slots,slot={},1
+		local state
+		do
+			local current,list=saved.current,type(saved.slots)=="table" and saved.slots or {}
+			if saved.version~=2 then
+				current=upgraded(current)
+				list={current,upgraded(saved.profile)}
+			elseif type(saved.slot)=="number" then slot=math.clamp(math.floor(saved.slot),1,3) end
+			state=validated(current)
+			for i=1,3 do
+				slots[i]=validated(i==slot and state or list[i])
+				for key in pairs(shared) do slots[i][key]=nil end
+			end
+		end
+		if not G.IsThemeRestart or saved.runtime~=true then state.assist=false; state.trigger=false; state.showFov=false end
+		Ext.aimPreview={current=state,slots=slots,slot=slot,runtime=true,version=2}
+		local paints={}
+		local redraw=function() for _,paint in ipairs(paints) do paint() end end
 		local syncAimRuntime=function() end
-		local runtime
+		local palette={accent,C.White,rgb(110,230,165),rgb(105,178,255),rgb(255,105,130)}
+		local runtime={clock=0,scanTime=0,nextFire=0,push=Vector2.zero,activity=0}
 		local function change(key,value)
 			state[key]=value
-			if runtime and (key=="aimBind" or key=="activation" or key=="assist") then
-				runtime.pcAimHeld=false
-			end
+			if not shared[key] then slots[slot][key]=value end
+			if key=="activation" or key=="aimBind" or key=="assist" then runtime.aimHeld,runtime.aimOn=false,false end
+			if key=="triggerMode" or key=="triggerBind" or key=="trigger" then runtime.triggerHeld,runtime.triggerOn=false,false end
 			redraw()
 			syncAimRuntime()
 			if scheduleSave then scheduleSave() end
 		end
-		local function icon(parent,name,fallback,size)
-			if Ext.icon(parent,name,size,accent) then return end
-			if fallback then Ext.icon(parent,fallback,size,accent) end
+		local function pickSlot(index)
+			if index==slot then return end
+			slot=index
+			Ext.aimPreview.slot=index
+			for key,value in pairs(slots[index]) do state[key]=value end
+			runtime.aimHeld,runtime.aimOn,runtime.triggerHeld,runtime.triggerOn=false,false,false,false
+			runtime.target=nil
+			redraw()
+			syncAimRuntime()
+			if scheduleSave then scheduleSave() end
 		end
-		local palette={accent,C.White,rgb(110,230,165),rgb(105,178,255),rgb(255,105,130)}
 
-		runtime={humanoids={},signals={},bound=false,scanTime=0,triggerTime=0,clock=0,mobileAimEnabled=false,pcAimHeld=false,capturingAimBind=false,aimLocked=false}
-		-- A mira trava sempre no centro da tela; nao ha mais referencia por cursor.
-		local function aimPoint(cam)
-			return cam.ViewportSize*0.5
-		end
 		local renderName="SillyHubPlayerAim"
 		local params=RaycastParams.new()
 		params.FilterType=Enum.RaycastFilterType.Exclude
+		local ZERO=Vector3.zero
 
-		local function clearAssistMotion()
-			runtime.aimMotion=nil; runtime.aimOccludedAt=nil
-		end
-		local function disconnectIndex()
-			for _,conn in ipairs(runtime.signals) do conn:Disconnect() end
-			table.clear(runtime.signals); table.clear(runtime.humanoids)
-			runtime.target=nil; runtime.scanTime=0
-			clearAssistMotion(); runtime.aimTargetMode=nil
-		end
-		local function register(inst)
-			if inst:IsA("Humanoid") then runtime.humanoids[inst]=true end
-		end
-		local function syncIndex()
-			if not state.assist then disconnectIndex(); return end
-			if #runtime.signals>0 then return end
-			runtime.signals[1]=Workspace.DescendantAdded:Connect(register)
-			runtime.signals[2]=Workspace.DescendantRemoving:Connect(function(inst)
-				if runtime.humanoids[inst] then
-					runtime.humanoids[inst]=nil
-					if runtime.target==inst then runtime.target=nil; clearAssistMotion() end
-				end
-			end)
-			local generation=runtime.signals[1]
-			Ext.visualWalk(Workspace,function()
-				return not Destroyed and runtime.signals[1]==generation
-			end,function(inst)
-				if runtime.signals[1]==generation then register(inst) end
-			end)
-		end
-
-		local function playerModel(hum)
-			local model=hum and hum.Parent
-			if not hum or hum.Health<=0 or not model then return nil end
-			local owner=Players:GetPlayerFromCharacter(model)
-			if not owner or owner==LocalPlayer then return nil end
-			if state.teamCheck and Ext.sameTeam(owner) then return nil end
-			return model
-		end
-
-		local function resolveTarget(hum)
-			return playerModel(hum)
-		end
-		local function targetPart(hum,model)
-			local part
-			if state.lockOn==1 then part=model:FindFirstChild("Head")
-			else part=model:FindFirstChild("UpperTorso") or model:FindFirstChild("Torso") end
-			if not (part and part:IsA("BasePart")) then part=hum.RootPart or model.PrimaryPart end
-			return part and part:IsA("BasePart") and part:IsDescendantOf(model) and part or nil
-		end
 		local function canPlay()
-			return not Destroyed and G.Boot.ready and not G.Boot.intro and not G.isOpen and not G.ThemeSwitching and not G.SpectateActive and not Ext.shotBusy
-				and Gui.Enabled and not GuiService.MenuIsOpen and not UserInputService:GetFocusedTextBox()
+			return not (Destroyed or not G.Boot.ready or G.Boot.intro or G.isOpen or G.ThemeSwitching or G.SpectateActive or Ext.shotBusy
+				or Active.vis_freecam or not Gui.Enabled or GuiService.MenuIsOpen or UserInputService:GetFocusedTextBox())
 		end
-		local function manualHeld()
-			if not Env.touch then return UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) end
-			local input=runtime.held
-			if input and (input.UserInputState==Enum.UserInputState.End or input.UserInputState==Enum.UserInputState.Cancel) then runtime.held=nil end
-			return runtime.held~=nil
-		end
-		local function matchesAimBind(input)
-			local bind=state.aimBind
-			if bind=="" or not input then return false end
-			if input.UserInputType==Enum.UserInputType.Keyboard then
-				return input.KeyCode~=Enum.KeyCode.Unknown and input.KeyCode.Name==bind
-			end
+
+		-- Teclas, mouse e controle. Uma tecla serve para segurar ou para ligar e desligar, conforme a ativação escolhida.
+		local function matches(input,bind)
+			if bind=="" then return false end
+			if input.KeyCode~=Enum.KeyCode.Unknown then return input.KeyCode.Name==bind end
 			return input.UserInputType.Name==bind
 		end
-		local function finishAimBindCapture()
-			runtime.capturingAimBind=false
-			if runtime.paintAimBind then runtime.paintAimBind() end
+		local function endCapture()
+			if not runtime.capture then return end
+			runtime.capture=nil
+			redraw()
 		end
-		if not touch then
-			track(UserInputService.InputBegan:Connect(function(input)
-				if Destroyed then return end
-				if runtime.capturingAimBind then
-					if not (G.isOpen and Gui.Enabled) then finishAimBindCapture(); return end
-					if UserInputService:GetFocusedTextBox() then return end
-					local bind
-					if input.UserInputType==Enum.UserInputType.Keyboard then
-						local key=input.KeyCode
-						if key==Enum.KeyCode.Escape then finishAimBindCapture(); return end
-						if key==Enum.KeyCode.Backspace or key==Enum.KeyCode.Delete then bind=""
-						elseif key.Name==Prefs.keybind then toast(Ext.sheet.tr("Tecla já usada · Ela abre o menu do hub","Key already used · It opens the hub menu"),C.Warn); return
-						else bind=key.Name end
-					elseif input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.MouseButton2 or input.UserInputType==Enum.UserInputType.MouseButton3 then
-						bind=input.UserInputType.Name
-					end
-					if not validAimBind(bind) then return end
-					finishAimBindCapture()
-					change("aimBind",bind)
-					return
-				end
-				if state.assist and state.activation==2 and matchesAimBind(input) and canPlay()
-					and not (input.UserInputType==Enum.UserInputType.Keyboard and input.KeyCode.Name==Prefs.keybind) then
-					runtime.pcAimHeld=true
-				end
-			end))
-			track(UserInputService.InputEnded:Connect(function(input)
-				if matchesAimBind(input) then runtime.pcAimHeld=false end
-			end))
-			track(UserInputService.WindowFocusReleased:Connect(function()
-				runtime.pcAimHeld=false
-			end))
-		end
-		local function mobileAimDiameter()
-			return (G.FAB_SIZES and G.FAB_SIZES[Prefs.fabSize]) or 56
-		end
-		local function sizeMobileAimButton()
-			local b=runtime.aimButton
-			if not b then return end
-			local diameter=mobileAimDiameter()
-			if b.Size.X.Offset==diameter then return end
-			b.Size=UDim2.fromOffset(diameter,diameter)
-			if runtime.aimButtonCorner then
-				runtime.aimButtonCorner.CornerRadius=UDim.new(0,math.max(14,math.floor(diameter*0.30+0.5)))
+		local FIRE_WORDS={"fire","shoot","shot","attack","atirar","tiro","ataque","atacar","disparar"}
+		local function fireButtonAt(position)
+			local home=LocalPlayer:FindFirstChildOfClass("PlayerGui")
+			if not home then return false end
+			local ok,list=pcall(home.GetGuiObjectsAtPosition,home,position.X,position.Y)
+			if not ok then return false end
+			for _,object in ipairs(list) do
+				local label=string.lower(object.Name..(object:IsA("TextButton") and " "..object.Text or ""))
+				for _,word in ipairs(FIRE_WORDS) do if string.find(label,word,1,true) then return true end end
 			end
-			local icon=runtime.aimButtonIcon
-			if icon then icon.Size=UDim2.fromOffset(math.floor(diameter*0.62+0.5),math.floor(diameter*0.62+0.5)) end
+			return false
 		end
-		local function paintMobileAimButton()
-			local b=runtime.aimButton
-			if not b then return end
-			local enabled=runtime.mobileAimEnabled==true
-			local green=rgb(116,226,153)
-			local iconColor=enabled and accent or rgb(173,173,178)
-			b.BackgroundColor3=(G.FabBtn and G.FabBtn.BackgroundColor3) or (Prefs.theme=="glass" and C.Bg:Lerp(C.Surface,0.55) or C.Surface2)
-			b.BackgroundTransparency=(G.FabBtn and G.FabBtn.BackgroundTransparency) or 0.04
-			local edge=runtime.aimButtonEdge
-			if edge then tween(edge,0.18,{Color=enabled and green or C.Stroke,Transparency=enabled and 0.05 or 0.28},EASE.Sine) end
-			local halo=runtime.aimButtonHalo
-			if halo then tween(halo,0.18,{Color=green,Transparency=enabled and 0.78 or 1},EASE.Sine) end
-			local icon=runtime.aimButtonIcon
-			if icon then
-				if icon:IsA("ImageLabel") then
-					tween(icon,0.18,{ImageColor3=iconColor,ImageTransparency=enabled and 0 or 0.10},EASE.Sine)
-				elseif runtime.aimButtonFallback then
-					for _,part in ipairs(runtime.aimButtonFallback.fg) do part.BackgroundColor3=iconColor end
-					for _,part in ipairs(runtime.aimButtonFallback.holes) do part.BackgroundColor3=b.BackgroundColor3 end
+		track(UserInputService.InputBegan:Connect(function(input)
+			if Destroyed then return end
+			local kind=input.UserInputType
+			if kind==Enum.UserInputType.MouseButton1 then runtime.clickSeen=os.clock() end
+			if runtime.capture then
+				if not (G.isOpen and Gui.Enabled) then endCapture(); return end
+				if UserInputService:GetFocusedTextBox() then return end
+				local bind
+				if input.KeyCode~=Enum.KeyCode.Unknown then
+					local key=input.KeyCode
+					if key==Enum.KeyCode.Escape then endCapture(); return end
+					if key==Enum.KeyCode.Backspace or key==Enum.KeyCode.Delete then bind=""
+					elseif key.Name==Prefs.keybind then toast(tr("Tecla já usada · Ela abre o menu do hub","Key already used · It opens the hub menu"),C.Warn); return
+					else bind=key.Name end
+				elseif kind==Enum.UserInputType.MouseButton1 or kind==Enum.UserInputType.MouseButton2 or kind==Enum.UserInputType.MouseButton3 then
+					bind=kind.Name
+				end
+				if not validAimBind(bind) then return end
+				local key=runtime.capture
+				runtime.capture=nil
+				change(key,bind)
+				return
+			end
+			if not (state.assist or state.trigger) or not canPlay() then return end
+			if kind==Enum.UserInputType.Touch then
+				if state.assist and state.activation==4 and fireButtonAt(input.Position) then runtime.fireTouch=input end
+				return
+			end
+			if input.KeyCode.Name==Prefs.keybind then return end
+			if state.assist and matches(input,state.aimBind) then
+				if state.activation==2 then runtime.aimHeld=true elseif state.activation==3 then runtime.aimOn=not runtime.aimOn end
+			end
+			if state.trigger and matches(input,state.triggerBind) then
+				if state.triggerMode==2 then runtime.triggerHeld=true elseif state.triggerMode==3 then runtime.triggerOn=not runtime.triggerOn end
+			end
+		end))
+		track(UserInputService.InputEnded:Connect(function(input)
+			if input==runtime.fireTouch then runtime.fireTouch=nil end
+			if input.UserInputType==Enum.UserInputType.Touch then return end
+			if matches(input,state.aimBind) then runtime.aimHeld=false end
+			if matches(input,state.triggerBind) then runtime.triggerHeld=false end
+		end))
+		local function letGo()
+			runtime.aimHeld,runtime.triggerHeld,runtime.fireTouch=false,false,nil
+			for _,button in pairs({runtime.aimButton,runtime.triggerButton}) do button.Release() end
+		end
+		track(UserInputService.WindowFocusReleased:Connect(letGo))
+		local function ended(input)
+			return input.UserInputState==Enum.UserInputState.End or input.UserInputState==Enum.UserInputState.Cancel
+		end
+		-- "Ao atirar": botão esquerdo ou gatilho no PC; no celular, o botão de tiro do jogo ou o uso da arma.
+		local function shooting()
+			if runtime.fireTouch then
+				if ended(runtime.fireTouch) then runtime.fireTouch=nil else return true end
+			end
+			if runtime.clock<(runtime.toolUntil or 0) then return true end
+			if touch then return false end
+			if UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then return true end
+			local ok,down=pcall(UserInputService.IsGamepadButtonDown,UserInputService,Enum.UserInputType.Gamepad1,Enum.KeyCode.ButtonR2)
+			return ok and down==true
+		end
+		local function wantsAim()
+			local mode=state.activation
+			return state.assist and (mode==1 and runtime.rooted or mode==2 and runtime.aimHeld==true or mode==3 and runtime.aimOn==true or mode==4 and shooting())
+		end
+		local function wantsTrigger()
+			local mode=state.triggerMode
+			return state.trigger and (mode==1 and runtime.rooted or mode==2 and runtime.triggerHeld==true or mode==3 and runtime.triggerOn==true)
+		end
+
+		-- Onde mirar em cada boneco. Vale para R6, R15 e corpo próprio do jogo, que o ESP já sabe achar.
+		local function alive(it)
+			local root=it.root
+			if not root or not root.Parent then return false end
+			local hum=it.hum
+			if hum and hum.Parent and hum.Health<=0 then return false end
+			return not (it.hpMax and it.hp and it.hp<=0)
+		end
+		local function owns(it,inst)
+			for _,home in ipairs({it.model or false,it.body or false,it.char or false}) do
+				if home and (inst==home or inst:IsDescendantOf(home)) then return true end
+			end
+			return false
+		end
+		local function spotAt(spot) return spot.up==0 and spot.part.Position or spot.part.Position+Vector3.new(0,spot.up,0) end
+		local function fixedSpot(it,mode)
+			local names=it.names or {}
+			local part
+			if mode==1 then part=names.Head else part=names.UpperTorso or names.Torso or names.Chest or names.Body end
+			if part and part.Parent then return {part=part,up=0} end
+			return {part=it.root,up=mode==1 and (it.top or 2)*0.75 or 0}
+		end
+		local function seen(cam,it,spot)
+			if not state.visibleOnly then return true end
+			runtime.sights=(runtime.sights or 0)+1
+			return Ext.sightLine(cam.CFrame.Position,spotAt(spot),params,function(inst) return owns(it,inst) end)
+		end
+		local function onScreen(cam,center,at)
+			local point=cam:WorldToViewportPoint(at)
+			if point.Z<=0 then return nil end
+			return (Vector2.new(point.X,point.Y)-center).Magnitude
+		end
+		-- Melhor ponto deste boneco dentro do raio: a parte escolhida ou, em "Mais próxima", a mais perto da mira que esteja à vista.
+		local function chooseSpot(cam,center,it,radius)
+			if state.part~=3 then
+				local spot=fixedSpot(it,state.part)
+				local pixels=onScreen(cam,center,spotAt(spot))
+				if pixels and pixels<=radius and seen(cam,it,spot) then return spot,pixels end
+				return nil
+			end
+			local list={}
+			for _,part in ipairs(it.solid or {}) do
+				if #list>=24 then break end
+				if part.Parent and part.Name~="HumanoidRootPart" then
+					local pixels=onScreen(cam,center,part.Position)
+					if pixels and pixels<=radius then list[#list+1]={part=part,up=0,pixels=pixels} end
 				end
 			end
-		end
-		local function moveMobileAimTo(x,y)
-			local overlay,b=runtime.overlay,runtime.aimButton
-			if not overlay or not b then return end
-			local size=overlay.AbsoluteSize
-			if size.X<=0 or size.Y<=0 then return end
-			local halfW=math.max(1,b.AbsoluteSize.X,b.Size.X.Offset)/2
-			local halfH=math.max(1,b.AbsoluteSize.Y,b.Size.Y.Offset)/2
-			local minX=math.min(size.X/2,halfW+10)
-			local minY=math.min(size.Y/2,halfH+10)
-			local maxX=math.max(minX,size.X-halfW-10)
-			local maxY=math.max(minY,size.Y-halfH-10)
-			b.Position=UDim2.fromOffset(math.clamp(x,minX,maxX),math.clamp(y,minY,maxY))
-			runtime.aimOverlaySize=size
-		end
-		local function placeMobileAimButton()
-			local overlay,b=runtime.overlay,runtime.aimButton
-			if not overlay or not b or runtime.aimDragTouch then return end
-			local size=overlay.AbsoluteSize
-			if size.X<=0 or size.Y<=0 then return end
-			local custom=state.mobileAimX>0 and state.mobileAimY>0
-			local x=custom and size.X*state.mobileAimX/10000 or size.X-18-math.max(b.AbsoluteSize.X,b.Size.X.Offset)/2
-			local y=custom and size.Y*state.mobileAimY/10000 or size.Y*0.28+math.max(b.AbsoluteSize.Y,b.Size.Y.Offset)/2
-			moveMobileAimTo(x,y)
-		end
-		if touch then
-			track(UserInputService.InputChanged:Connect(function(input)
-				if input~=runtime.aimDragTouch or not runtime.aimButton then return end
-				local delta=Vector2.new(input.Position.X,input.Position.Y)-runtime.aimDragStart
-				if delta.Magnitude>9 then runtime.aimDragMoved=true end
-				if runtime.aimDragMoved then
-					local center=runtime.aimDragCenter+delta
-					moveMobileAimTo(center.X-runtime.overlay.AbsolutePosition.X,center.Y-runtime.overlay.AbsolutePosition.Y)
-				end
-			end))
-			track(UserInputService.InputEnded:Connect(function(input)
-				if input~=runtime.aimDragTouch then return end
-				local moved=runtime.aimDragMoved
-				runtime.aimDragTouch=nil
-				runtime.aimDragMoved=false
-				if moved then
-					local b,overlay=runtime.aimButton,runtime.overlay
-					if b and overlay and overlay.AbsoluteSize.X>0 and overlay.AbsoluteSize.Y>0 then
-						state.mobileAimX=math.clamp(math.floor(10000*b.Position.X.Offset/overlay.AbsoluteSize.X+0.5),1,10000)
-						state.mobileAimY=math.clamp(math.floor(10000*b.Position.Y.Offset/overlay.AbsoluteSize.Y+0.5),1,10000)
-						if scheduleSave then scheduleSave() end
-					end
-				elseif input.UserInputState~=Enum.UserInputState.Cancel and runtime.aimButton and runtime.aimButton.Visible
-					and canPlay() and state.assist and state.activation==2 then
-					runtime.mobileAimEnabled=not runtime.mobileAimEnabled
-					paintMobileAimButton()
-					if not runtime.mobileAimEnabled then runtime.target=nil; runtime.scanTime=0; clearAssistMotion() end
-				end
-			end))
-		end
-		local function clearLegacyAimTextButtons()
-			local roots={}
-			local function addRoot(root)
-				if not root then return end
-				for _,existing in ipairs(roots) do if existing==root then return end end
-				roots[#roots+1]=root
+			if #list==0 then
+				local spot=fixedSpot(it,2)
+				local pixels=onScreen(cam,center,spotAt(spot))
+				if pixels and pixels<=radius and seen(cam,it,spot) then return spot,pixels end
+				return nil
 			end
-			addRoot(Gui.Parent)
-			addRoot(LocalPlayer:FindFirstChildOfClass("PlayerGui"))
-			local ok,core=pcall(game.GetService,game,"CoreGui")
-			if ok then addRoot(core) end
-			for _,root in ipairs(roots) do
-				local read,children=pcall(root.GetChildren,root)
-				if read then
-					for _,screen in ipairs(children) do
-						if screen:IsA("ScreenGui") and screen.Name==Gui.Name then
-							local overlay=screen:FindFirstChild("SillyAimOverlay")
-							local legacy=overlay and overlay:FindFirstChild("ToggleAim")
-							if legacy and legacy:IsA("TextButton") then legacy:Destroy() end
+			table.sort(list,function(a,b) return a.pixels<b.pixels end)
+			for i=1,math.min(#list,6) do if seen(cam,it,list[i]) then return list[i],list[i].pixels end end
+			return nil
+		end
+		local function friend(it,check) return check and Ext.sameTeam(it.plr) end
+		local function radiusOf(cam) return cam.ViewportSize.Y*state.fov/200 end
+		local function away(it,origin) return (it.root.Position-origin).Magnitude end
+		local function inRange(it,origin,limit) return limit<=0 or away(it,origin)<=limit end
+		-- Primeiro a conta barata em todos, depois a linha de visão dos melhores. A procura tem um teto de linhas por vez
+		-- e a próxima continua de onde parou, para uma sala cheia atrás da parede não pesar num quadro só.
+		local SIGHTS=24
+		local function findTarget(cam,center,origin,skip,direction)
+			local radius=radiusOf(cam)
+			local frame=cam.CFrame
+			local mode=direction and 1 or state.target
+			local list={}
+			for _,it in pairs(Ext.aimItems or {}) do
+				if it~=skip and it.root and it.root.Parent then
+					Ext.aimVitals(it)
+					if alive(it) and not friend(it,state.teamCheck) and inRange(it,origin,state.maxDistance) then
+						local eye=frame:PointToObjectSpace(it.root.Position)
+						local rough=eye.Z<0 and onScreen(cam,center,it.root.Position)
+						local body=rough and cam.ViewportSize.Y*6/-eye.Z -- o corpo inteiro cabe em volta da raiz
+						local fits=rough and rough<=radius+body
+						if fits and direction then
+							local side=Vector2.new(eye.X,eye.Y)
+							fits=side.Magnitude>0.01 and side.Unit:Dot(direction)>0.6
+						end
+						if fits then
+							local score=mode==1 and math.max(0,rough-body) or mode==2 and away(it,origin) or it.hp or 100
+							list[#list+1]={it=it,score=score,rough=rough}
 						end
 					end
 				end
 			end
+			table.sort(list,function(a,b)
+				if a.score~=b.score then return a.score<b.score end
+				return a.rough<b.rough
+			end)
+			local best,bestSpot,bestScore,bestSecond=nil,nil,math.huge,math.huge
+			local from=not direction and runtime.scanFrom or 1
+			if from>#list then from=1 end
+			if not direction then runtime.scanFrom=nil end
+			runtime.sights=0
+			for i=from,#list do
+				local entry=list[i]
+				if best and entry.score>bestScore then break end
+				if runtime.sights>=SIGHTS then
+					if not best and not direction then runtime.scanFrom=i end
+					break
+				end
+				local spot,pixels=chooseSpot(cam,center,entry.it,radius)
+				if spot then
+					local score,second=mode==1 and pixels or entry.score,mode==1 and away(entry.it,origin) or pixels
+					if score<bestScore or (score==bestScore and second<bestSecond) then best,bestSpot,bestScore,bestSecond=entry.it,spot,score,second end
+				end
+			end
+			return best,bestSpot
+		end
+
+		local function angleOf(a,b) return math.acos(math.clamp(a:Dot(b),-1,1)) end
+		local function rotated(look,from,to,share)
+			local axis=from:Cross(to)
+			local angle=angleOf(from,to)
+			if axis.Magnitude<1e-7 or angle<1e-7 or share==0 then return look end
+			return (CFrame.fromAxisAngle(axis.Unit,angle*share)*look).Unit
+		end
+		-- Segundos para a mira cobrir 90% do caminho: 10% = 0,07 s, 40% = 0,32 s, 100% = 1,24 s.
+		local function settleTime(smooth)
+			if smooth<=0 then return 0 end
+			return 0.04+1.2*(smooth/100)^1.6
+		end
+		local function settleShare(smooth,elapsed)
+			local time=settleTime(smooth)
+			return time<=0 and 1 or 1-math.exp(-2.3026*elapsed/time)
+		end
+		-- Força: parada, quase não muda; quando o jogador mexe a câmera, ela cede na proporção escolhida.
+		local function gripOf(strength,activity)
+			local s=strength/100
+			return 1-(1-s)*(0.35+0.65*activity)
+		end
+		-- Velocidade real do alvo. Há jogo que move o boneco por CFrame, e aí a velocidade da física fica em zero.
+		local function targetVelocity(it,elapsed)
+			local root,motion=it.root,runtime.motion
+			local at,raw=root.Position,root.AssemblyLinearVelocity
+			if not motion or motion.root~=root then
+				runtime.motion={root=root,at=at,speed=raw}
+				return raw
+			end
+			local moved=elapsed>0 and (at-motion.at)/elapsed or ZERO
+			motion.at=at
+			if moved.Magnitude>400 then moved=motion.speed end
+			local real=raw
+			if raw.Magnitude<1 and moved.Magnitude>2 then real=moved end
+			motion.speed=motion.speed:Lerp(real,1-math.exp(-18*elapsed))
+			return motion.speed
+		end
+		local function leadTime(distance)
+			if not state.prediction then return 0 end
+			local now=os.clock()
+			if not runtime.pingAt or now-runtime.pingAt>=0.5 then
+				local ok,ping=pcall(LocalPlayer.GetNetworkPing,LocalPlayer)
+				runtime.pingAt=now
+				runtime.ping=ok and type(ping)=="number" and ping>=0 and ping<math.huge and ping or 0.06
+			end
+			return math.min(runtime.ping,0.15)+(state.bullet>0 and math.min(distance/state.bullet,1.5) or 0)
+		end
+
+		-- Jogo que escreve a câmera depois do hub no mesmo quadro: a cada escrita dele a pose volta, só até o quadro ser mostrado.
+		local function letPose()
+			runtime.holdLook=nil
+			for _,conn in ipairs(runtime.holdConns or {}) do conn:Disconnect() end
+			runtime.holdConns=nil
+		end
+		local function holdPose(cam,look)
+			runtime.holdLook=look
+			if runtime.holdConns then return end
+			runtime.holdConns={cam:GetPropertyChangedSignal("CFrame"):Connect(function()
+				local held=runtime.holdLook
+				if not held or runtime.holding then return end
+				local pose=cam.CFrame
+				if angleOf(pose.LookVector,held)<1e-4 then return end
+				runtime.holding=true
+				cam.CFrame=CFrame.lookAt(pose.Position,pose.Position+held,math.abs(held.Y)<0.995 and Vector3.yAxis or pose.UpVector)
+				runtime.holding=false
+			end),RunService.Heartbeat:Connect(function() runtime.holdLook=nil end)}
+		end
+		-- Vira a vista. Se o jogo desfaz a virada a cada quadro, passa a usar o mouse ou a segurar a pose por cima da câmera dele.
+		local function steer(cam,from,to,elapsed,center)
+			if runtime.drive=="mouse" then
+				local eye=cam.CFrame:VectorToObjectSpace(to)
+				local yaw,pitch=math.atan2(eye.X,-eye.Z),math.atan2(eye.Y,math.sqrt(eye.X*eye.X+eye.Z*eye.Z))
+				local gain=runtime.gain or 0.0035
+				local x,y=(runtime.restX or 0)+yaw/gain,(runtime.restY or 0)-pitch/gain
+				local limit=cam.ViewportSize.Y*0.25
+				x,y=math.clamp(x,-limit,limit),math.clamp(y,-limit,limit)
+				local px,py=math.round(x),math.round(y)
+				runtime.restX,runtime.restY=x-px,y-py
+				runtime.nudge=math.abs(px)>=4 and {px=px,look=cam.CFrame.LookVector} or nil
+				if px~=0 or py~=0 then pcall(Env.mousemoverel,px,py) end
+				return
+			end
+			local pose=cam.CFrame
+			local up=math.abs(to.Y)<0.995 and Vector3.yAxis or pose.UpVector
+			local turned=CFrame.lookAt(pose.Position,pose.Position+to,up)
+			if Ext.viewTurn and Ext.viewTurn(turned) then
+				runtime.wrote={rig=true,look=turned.LookVector}
+			else
+				cam.CFrame=turned
+				if runtime.drive=="pose" then holdPose(cam,turned.LookVector) end
+				runtime.wrote=runtime.drive==nil and {was=from,look=turned.LookVector,angle=angleOf(from,turned.LookVector)} or nil
+			end
+		end
+		-- O que aconteceu com a vista desde o quadro passado: quanto o jogador girou e se a última virada ficou de pé.
+		local function readView(cam,elapsed)
+			local look=cam.CFrame.LookVector
+			local wrote=runtime.wrote
+			runtime.wrote=nil
+			local last=wrote and wrote.look or runtime.lastLook or look
+			if wrote and not wrote.rig and wrote.angle>0.002 and runtime.drive==nil then
+				if angleOf(look,wrote.was)<0.3*wrote.angle and angleOf(look,wrote.look)>0.7*wrote.angle then
+					runtime.undone=(runtime.undone or 0)+1
+					last=wrote.was
+					if runtime.undone>=5 then
+						runtime.undone=0
+						runtime.drive=not touch and Env.mousemoverel and "mouse" or "pose"
+					end
+				else runtime.undone=0 end
+			end
+			local nudge=runtime.nudge
+			runtime.nudge=nil
+			if nudge then
+				-- quanto a vista gira por pixel neste jogo, com a sensibilidade que o jogador usa
+				local before,after=math.atan2(nudge.look.X,-nudge.look.Z),math.atan2(look.X,-look.Z)
+				local yaw=(after-before+math.pi)%(2*math.pi)-math.pi
+				local gain=yaw/nudge.px
+				if gain>0.0002 and gain<0.05 then runtime.gain=(runtime.gain or gain)*0.6+gain*0.4 end
+			end
+			local eye=cam.CFrame:VectorToObjectSpace(last)
+			local moved=runtime.drive=="mouse" and Vector2.zero or Vector2.new(-eye.X,-eye.Y)
+			runtime.push=runtime.push*math.exp(-elapsed/0.25)+moved
+			local speed=elapsed>0 and moved.Magnitude/elapsed or 0
+			runtime.activity+=(math.clamp(speed/math.rad(60),0,1)-runtime.activity)*(1-math.exp(-elapsed/0.08))
+			return look
+		end
+		local function dropTarget()
+			runtime.target,runtime.spot,runtime.motion,runtime.toward,runtime.hiddenAt=nil,nil,nil,nil,nil
+			runtime.pose=nil
+			runtime.locked=false
+			if runtime.holdConns then letPose() end
+		end
+
+		local function aimStep(cam,char,origin,elapsed)
+			local center=cam.ViewportSize*0.5
+			local look=readView(cam,elapsed)
+			runtime.lastLook=look
+			if not wantsAim() then dropTarget(); runtime.scanTime=0; return end
+			local radius=radiusOf(cam)
+			local it,spot=runtime.target,runtime.spot
+			if it and runtime.clock-(runtime.vitalAt or 0)>=0.1 then runtime.vitalAt=runtime.clock; Ext.aimVitals(it) end
+			if it then
+				local ok=alive(it) and Ext.aimItems[it.plr]==it and spot.part.Parent~=nil and not friend(it,state.teamCheck)
+					and (state.maxDistance<=0 or away(it,origin)<=state.maxDistance*1.05)
+				local pixels=ok and onScreen(cam,center,spotAt(spot))
+				if ok and not (pixels and pixels<=radius*1.25) then ok=false end
+				if ok and not seen(cam,it,spot) then
+					runtime.hiddenAt=runtime.hiddenAt or runtime.clock
+					local other=state.part==3 and chooseSpot(cam,center,it,radius)
+					if other then spot,runtime.spot,runtime.hiddenAt,runtime.toward=other,other,nil,nil
+					elseif runtime.clock-runtime.hiddenAt>=0.15 then ok=false end
+				elseif ok then runtime.hiddenAt=nil end
+				if not ok then dropTarget(); it=nil end
+			end
+			if it and state.switch and runtime.push.Magnitude>math.rad(3) and runtime.clock>=(runtime.nextSwitch or 0) then
+				local other,otherSpot=findTarget(cam,center,origin,it,runtime.push.Unit)
+				runtime.nextSwitch=runtime.clock+(other and 0.35 or 0.1)
+				if other then
+					dropTarget()
+					it,spot,runtime.push=other,otherSpot,Vector2.zero
+					runtime.target,runtime.spot=it,spot
+				end
+			end
+			if not it then
+				runtime.scanTime-=elapsed
+				if runtime.scanTime>0 then return end
+				runtime.scanTime=0.05
+				it,spot=findTarget(cam,center,origin)
+				if not it then return end
+				runtime.target,runtime.spot=it,spot
+			end
+			if runtime.hiddenAt then runtime.toward=nil; return end
+			runtime.locked=true
+			local at=spotAt(spot)
+			local speed=targetVelocity(it,elapsed)
+			local lead=leadTime((at-cam.CFrame.Position).Magnitude)
+			if lead>0 then
+				local drop=math.abs(speed.Y)>2 and 0.5*Workspace.Gravity*lead*lead or 0
+				at+=Vector3.new(speed.X*lead,math.clamp(speed.Y*lead-drop,-10,10),speed.Z*lead)
+			end
+			-- Em terceira pessoa a câmera gira em volta do boneco; a reta certa sai do ponto que ela rodeia.
+			local eye=cam.CFrame.Position
+			if runtime.drive~="mouse" and cam.CameraType==Enum.CameraType.Custom then
+				local focus=cam.Focus.Position-eye
+				if focus.Magnitude>1 and angleOf(focus.Unit,look)<0.05 then eye=cam.Focus.Position end
+			end
+			local offset=at-eye
+			if offset.Magnitude<0.05 then return end
+			local toward=offset.Unit
+			local pixels=onScreen(cam,center,at)
+			local before=runtime.toward
+			runtime.toward=toward
+			local base=runtime.drive=="pose" and runtime.pose or look
+			if state.deadzone>0 and pixels and pixels<=state.deadzone and runtime.drive~="pose" then return end
+			local grip=gripOf(state.strength,runtime.activity)
+			local aimed=base
+			if state.smooth>0 and before and angleOf(before,toward)<0.35 then aimed=rotated(aimed,before,toward,grip) end
+			aimed=rotated(aimed,aimed,toward,state.smooth<=0 and grip>=0.999 and 1 or settleShare(state.smooth,elapsed)*grip)
+			if runtime.drive=="pose" then runtime.pose=aimed end
+			steer(cam,look,aimed,elapsed,center)
+		end
+
+		-- Triggerbot. Um clique por vez, por um caminho só; se o jogo não recebe o clique, tenta o próximo.
+		local vim
+		local function pointer()
+			if vim==nil then
+				local ok,service=pcall(game.GetService,game,"VirtualInputManager")
+				vim=ok and service or false
+			end
+			return vim
+		end
+		local WAYS=touch and {"tool","pointer"} or {"pointer","mouse","tool"}
+		local function pressWay(way,tool,point)
+			if way=="tool" then
+				if not (tool and tool.Enabled) then return nil end
+				if not pcall(tool.Activate,tool) then return nil end
+				return function() pcall(tool.Deactivate,tool) end
+			elseif way=="mouse" then
+				if not (Env.mouse1press and Env.mouse1release) then return nil end
+				if not pcall(Env.mouse1press) then return nil end
+				return function() pcall(Env.mouse1release) end
+			end
+			local service=pointer()
+			if not service then return nil end
+			if not pcall(service.SendMouseButtonEvent,service,point.X,point.Y,0,true,game,0) then return nil end
+			return function() pcall(service.SendMouseButtonEvent,service,point.X,point.Y,0,false,game,0) end
+		end
+		local function release()
+			local up=runtime.release
+			runtime.release=nil
+			if up then up() end
+		end
+		local function press(tool,point)
+			release()
+			for i=runtime.way or 1,#WAYS do
+				local at=os.clock()
+				local up=pressWay(WAYS[i],tool,point)
+				if up then
+					runtime.release=up
+					if WAYS[i]~="tool" and not touch then
+						task.delay(0.25,function()
+							if Destroyed or (runtime.clickSeen or 0)>=at then return end
+							if (runtime.way or 1)==i and i<#WAYS then runtime.way=i+1; release() end
+						end)
+					end
+					return true
+				end
+			end
+			return false
+		end
+		local function resetTrigger()
+			runtime.onTarget,runtime.onSince=nil,nil
+			release()
+			if runtime.indicator then runtime.indicator.Visible=false end
+		end
+		local function triggerStep(cam,char,origin,elapsed)
+			if not wantsTrigger() then resetTrigger(); return end
+			runtime.triggerScan=(runtime.triggerScan or 0)+elapsed
+			if runtime.triggerScan>=1/60 then
+				runtime.triggerScan=0
+				local hit
+				local eye=cam.CFrame
+				Ext.sightLine(eye.Position,eye.Position+eye.LookVector*5000,params,function(inst)
+					for _,it in pairs(Ext.aimItems or {}) do if it.root and owns(it,inst) then hit=it; return true end end
+					return false
+				end)
+				if hit then Ext.aimVitals(hit) end
+				if hit and (not alive(hit) or friend(hit,state.triggerTeam) or not inRange(hit,origin,state.range)) then hit=nil end
+				if hit then
+					if runtime.onTarget~=hit then runtime.onTarget,runtime.onSince=hit,runtime.clock end
+					runtime.lostAt=nil
+				elseif runtime.onTarget then
+					runtime.lostAt=runtime.lostAt or runtime.clock
+					if runtime.clock-runtime.lostAt>=0.05 then resetTrigger() end
+				end
+			end
+			if runtime.indicator then runtime.indicator.Visible=runtime.onTarget~=nil end
+			if not runtime.onTarget or runtime.lostAt or runtime.clock-runtime.onSince<state.reaction/1000 then return end
+			if not touch and not runtime.release and UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then return end -- o dedo do jogador manda
+			local tool=char and char:FindFirstChildOfClass("Tool")
+			local point=cam.ViewportSize*0.5
+			if state.fireMode==2 then
+				if not runtime.release then
+					if runtime.clock<runtime.nextFire then return end
+					runtime.nextFire=runtime.clock+0.1
+					press(tool,point)
+				end
+				return
+			end
+			if runtime.clock<runtime.nextFire or (tool and not tool.Enabled) then return end
+			if press(tool,point) then
+				runtime.nextFire=runtime.clock+math.max(0.07,state.interval/1000)
+				local up=runtime.release
+				task.delay(0.035,function() if runtime.release==up then release() end end)
+			end
+		end
+
+		-- Botões do celular: só com ícone, arrastáveis, e só quando a ativação precisa de um dedo.
+		local function buttonHome(key)
+			local size=runtime.overlay.AbsoluteSize
+			local d=state.buttonSize
+			-- lugar do botão de pular do Roblox, que muda com o tamanho da tela
+			local small=math.min(size.X,size.Y)<=500
+			local jump=small and Vector2.new(size.X-60,size.Y-55) or Vector2.new(size.X-110,size.Y-80)
+			local gap=(small and 35 or 60)+12+d/2
+			local first=Vector2.new(jump.X-gap,jump.Y-6)
+			if key=="aim" then return first end
+			return first+Vector2.new(8,-(d+12))
+		end
+		local function placeButton(key)
+			local button,overlay=runtime[key.."Button"],runtime.overlay
+			if not button or not overlay or button.dragging then return end
+			local size=overlay.AbsoluteSize
+			if size.X<=0 or size.Y<=0 then return end
+			local x,y=state[key.."X"],state[key.."Y"]
+			local at=x>0 and y>0 and Vector2.new(size.X*x/10000,size.Y*y/10000) or buttonHome(key)
+			button.Size(state.buttonSize)
+			button.Move(at,size)
+		end
+		local function buildButton(key,icon,hold,held,on)
+			local button
+			button=Ext.touchButton(runtime.overlay,{name=key=="aim" and "MobileAimControl" or "MobileTriggerControl",icon=icon,size=state.buttonSize,z=4,ready=canPlay,
+				slack=function() return hold() and 26 or 9 end,
+				down=function() if hold() then runtime[held]=true end end,
+				up=function(moved)
+					if hold() then runtime[held]=false
+					elseif not moved then runtime[on]=not runtime[on] end
+				end,
+				moved=function(at)
+					local size=runtime.overlay and runtime.overlay.AbsoluteSize
+					if not size or size.X<=0 or size.Y<=0 then return end
+					state[key.."X"]=math.clamp(math.floor(10000*at.X/size.X+0.5),1,10000)
+					state[key.."Y"]=math.clamp(math.floor(10000*at.Y/size.Y+0.5),1,10000)
+					if scheduleSave then scheduleSave() end
+				end})
+			runtime[key.."Button"]=button
+		end
+		local function dropButton(key)
+			local button=runtime[key.."Button"]
+			if button then button.Release(); button.frame:Destroy(); runtime[key.."Button"]=nil end
+		end
+		local function paintButtons()
+			local aim,trigger=runtime.aimButton,runtime.triggerButton
+			if aim then aim.Set(runtime.locked and "target" or wantsAim() and "on" or "off") end
+			if trigger then trigger.Set(runtime.onTarget and "target" or wantsTrigger() and "on" or "off") end
 		end
 		local function syncOverlay()
-			local aimManual=Env.touch and state.assist and state.activation==2
-			local triggerManual=Env.touch and state.trigger and state.triggerMode==2
-			if not aimManual then runtime.mobileAimEnabled=false end
-			local visible=state.showFov or aimManual or triggerManual or (state.trigger and state.indicator)
-			if not visible or Destroyed then
+			local aimButton=touch and state.assist and (state.activation==2 or state.activation==3)
+			local triggerButton=touch and state.trigger and state.triggerMode~=1
+			local dot=state.trigger and state.indicator
+			if Destroyed or not (state.showFov or aimButton or triggerButton or dot) then
+				dropButton("aim"); dropButton("trigger")
 				if runtime.overlay then runtime.overlay:Destroy() end
-				runtime.overlay=nil; runtime.fov=nil; runtime.edge=nil; runtime.button=nil; runtime.aimButton=nil; runtime.aimButtonEdge=nil; runtime.aimButtonHalo=nil; runtime.aimButtonIcon=nil; runtime.aimButtonCorner=nil; runtime.aimButtonFallback=nil; runtime.indicator=nil; runtime.held=nil
-				runtime.aimDragTouch=nil; runtime.aimDragMoved=false; runtime.aimOverlaySize=nil
+				runtime.overlay,runtime.fov,runtime.edge,runtime.indicator=nil,nil,nil,nil
 				return
 			end
 			if not runtime.overlay then
-
-				local overlay=make("Frame",{Name="SillyAimOverlay",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,Active=false,Selectable=false,ZIndex=1,Parent=Gui})
-				runtime.overlay=overlay
-				runtime.fov=make("Frame",{Name="FOV",AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),BackgroundTransparency=1,BorderSizePixel=0,Active=false,Selectable=false,Parent=overlay},{corner("full")})
-				runtime.edge=stroke(palette[state.color],state.thickness,1-state.opacity/100); runtime.edge.Parent=runtime.fov
+				runtime.overlay=make("Frame",{Name="SillyAimOverlay",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,Active=false,Selectable=false,ZIndex=1,Parent=Gui})
+				runtime.edge=stroke(palette[state.color],state.thickness,1-state.opacity/100)
+				runtime.fov=make("Frame",{Name="FOV",AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),SizeConstraint=Enum.SizeConstraint.RelativeYY,
+					BackgroundTransparency=1,BorderSizePixel=0,Active=false,Selectable=false,Parent=runtime.overlay},{corner("full"),runtime.edge})
 			end
-			local fov=runtime.fov
-			fov.Size=UDim2.fromOffset(state.fov*2,state.fov*2)
-			fov.Visible=state.showFov and state.opacity>0
-			runtime.edge.Color=palette[state.color]; runtime.edge.Transparency=1-state.opacity/100; runtime.edge.Thickness=state.thickness
-			if aimManual and not runtime.aimButton then
-				clearLegacyAimTextButtons()
-				local diameter=mobileAimDiameter()
-				local green=rgb(116,226,153)
-				local halo=stroke(green,5,1)
-				local edge=stroke(C.Stroke,1.7,0.28)
-				local rounded=make("UICorner",{CornerRadius=UDim.new(0,math.max(14,math.floor(diameter*0.30+0.5)))})
-				local b=make("ImageButton",{Name="MobileAimControl",Image="",ImageTransparency=1,BackgroundColor3=C.Surface2,BackgroundTransparency=0.04,AutoButtonColor=false,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.85,0.28),Size=UDim2.fromOffset(diameter,diameter),BorderSizePixel=0,ClipsDescendants=false,ZIndex=4,Parent=runtime.overlay},{rounded,edge})
-				local fabGradient=G.FabBtn and G.FabBtn:FindFirstChildOfClass("UIGradient")
-				if fabGradient then
-					local fill=fabGradient:Clone()
-					fill.Name="AimSurfaceGradient"
-					fill.Parent=b
-				end
-				make("Frame",{Name="AimGlow",BackgroundTransparency=1,BorderSizePixel=0,Active=false,Size=UDim2.fromScale(1,1),ZIndex=5,Parent=b},{make("UICorner",{CornerRadius=UDim.new(0.3,0)}),halo})
-				runtime.aimButton=b; runtime.aimButtonEdge=edge; runtime.aimButtonHalo=halo; runtime.aimButtonCorner=rounded
-				local iconSize=math.floor(diameter*0.62+0.5)
-				local aimIcon=Ext.icon(b,"aim_bullseye",iconSize,C.Dim)
-				if not aimIcon then aimIcon=Ext.icon(b,"aim_reticle",iconSize,C.Dim) end
-				if not aimIcon then aimIcon=Ext.icon(b,"target",iconSize,C.Dim) end
-				if not aimIcon then
-					local holder,fg,holes=Ext.drawIcon(b,"target",iconSize)
-					runtime.aimButtonFallback={fg=fg,holes=holes}
-					for _,part in ipairs(fg) do part.ZIndex=6 end
-					for _,part in ipairs(holes) do part.ZIndex=7 end
-					aimIcon=holder
-				end
-				if aimIcon then aimIcon.Name="AimAssistIcon"; aimIcon.ZIndex=6 end
-				runtime.aimButtonIcon=aimIcon
-				b.InputBegan:Connect(function(input)
-					if input.UserInputType~=Enum.UserInputType.Touch or not canPlay() then return end
-					if runtime.aimDragTouch then return end
-					runtime.aimDragTouch=input
-					runtime.aimDragStart=Vector2.new(input.Position.X,input.Position.Y)
-					runtime.aimDragCenter=b.AbsolutePosition+b.AbsoluteSize/2
-					runtime.aimDragMoved=false
-				end)
-				placeMobileAimButton()
-			elseif not aimManual and runtime.aimButton then
-				runtime.aimButton:Destroy(); runtime.aimButton=nil; runtime.aimButtonEdge=nil
-				runtime.aimButtonHalo=nil; runtime.aimButtonIcon=nil; runtime.aimButtonCorner=nil; runtime.aimButtonFallback=nil
-				runtime.aimDragTouch=nil; runtime.aimDragMoved=false; runtime.aimOverlaySize=nil
+			runtime.fov.Size=UDim2.fromScale(state.fov/100,state.fov/100)
+			runtime.fov.Visible=state.showFov and state.opacity>0
+			runtime.edge.Color=palette[runtime.locked and state.lockColor or state.color]
+			runtime.edge.Transparency=1-state.opacity/100
+			runtime.edge.Thickness=state.thickness
+			if aimButton and not runtime.aimButton then buildButton("aim","aim",function() return state.activation==2 end,"aimHeld","aimOn")
+			elseif not aimButton then dropButton("aim") end
+			if triggerButton and not runtime.triggerButton then buildButton("trigger","bolt",function() return state.triggerMode==2 end,"triggerHeld","triggerOn")
+			elseif not triggerButton then dropButton("trigger") end
+			for _,key in ipairs({"aim","trigger"}) do
+				placeButton(key)
+				if runtime[key.."Button"] then runtime[key.."Button"].frame.Visible=canPlay() end
 			end
-			if runtime.aimButton then
-				placeMobileAimButton()
-				paintMobileAimButton()
-				runtime.aimButton.Visible=canPlay()
-			end
-			if triggerManual and not runtime.button then
-				local b=make("TextButton",{Name="HoldAim",Text=T("Segure para AIM"),Font=F.Bold,TextSize=14,TextColor3=C.Text,BackgroundColor3=C.Surface2,BackgroundTransparency=0.15,AutoButtonColor=false,AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-18,0.28,0),Size=UDim2.fromOffset(126,48),ZIndex=4,Parent=runtime.overlay},{corner(12),stroke(accent,1,0.3)})
-				runtime.button=b
-				b.InputBegan:Connect(function(input) if input.UserInputType==Enum.UserInputType.Touch and canPlay() then runtime.held=input end end)
-				b.InputEnded:Connect(function(input) if runtime.held==input then runtime.held=nil end end)
-			elseif not triggerManual and runtime.button then runtime.button:Destroy(); runtime.button=nil; runtime.held=nil end
-			if runtime.button then
-				runtime.button.Position=UDim2.new(1,-18,0.28,aimManual and 56 or 0)
-				runtime.button.Visible=canPlay()
-			end
-			if state.trigger and state.indicator and not runtime.indicator then
+			runtime.placedFor=runtime.overlay.AbsoluteSize
+			paintButtons()
+			if dot and not runtime.indicator then
 				runtime.indicator=make("Frame",{Name="TriggerIndicator",AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,16),Size=UDim2.fromOffset(7,7),BackgroundColor3=C.Good,BorderSizePixel=0,Visible=false,Parent=runtime.overlay},{corner("full")})
-			elseif not (state.trigger and state.indicator) and runtime.indicator then runtime.indicator:Destroy(); runtime.indicator=nil end
-		end
-		local function inSight(cam,part,model)
-			if not state.visibleOnly then return true end
-			local hit=Workspace:Raycast(cam.CFrame.Position,part.Position-cam.CFrame.Position,params)
-			return not hit or hit.Instance:IsDescendantOf(model)
-		end
-		local function findTarget(cam,localHum)
-			local best,bestScore,bestSecondary,bestId=nil,math.huge,math.huge,math.huge
-			local center=aimPoint(cam)
-			local root=localHum and localHum.RootPart
-			local pos=root and root.Position or cam.CFrame.Position
-			local maxDist=state.maxDistance>0 and state.maxDistance or nil
-			for hum in pairs(runtime.humanoids) do
-				local model=resolveTarget(hum)
-				local part=model and targetPart(hum,model)
-				if part then
-					local point,onScreen=cam:WorldToViewportPoint(part.Position)
-					if onScreen and point.Z>0 then
-						local pixels=(Vector2.new(point.X,point.Y)-center).Magnitude
-						local targetRoot=hum.RootPart
-						local distance=((targetRoot and targetRoot.Position or part.Position)-pos).Magnitude
-						local score,secondary=pixels,distance
-						if state.target==2 then score,secondary=distance,pixels
-						elseif state.target==3 then score,secondary=hum.Health,pixels end
-						local owner=Players:GetPlayerFromCharacter(model)
-						local id=owner and owner.UserId or math.huge
-						local better=score<bestScore or (score==bestScore and (secondary<bestSecondary or (secondary==bestSecondary and id<bestId)))
-						if pixels<=state.fov and (not maxDist or distance<=maxDist) and better and inSight(cam,part,model) then
-							best,bestScore,bestSecondary,bestId=hum,score,secondary,id
-						end
-					end
-				end
-			end
-			return best
+			elseif not dot and runtime.indicator then runtime.indicator:Destroy(); runtime.indicator=nil end
 		end
 
-		local function assistRate(smooth,angle)
-			local base=6+34*(1-smooth/100)
-			return base*(1.75-0.85*math.clamp(angle/math.rad(12),0,1))
+		local function idle()
+			dropTarget()
+			resetTrigger()
+			runtime.scanTime,runtime.lastLook,runtime.wrote,runtime.nudge=0,nil,nil,nil
+			runtime.push,runtime.activity=Vector2.zero,0
 		end
-		local function assistAlpha(smooth,rate,elapsed)
-			if smooth==0 then return 1 end
-			return 1-math.exp(-rate*elapsed)
-		end
-		local function assistLead(latency,amount,smooth,rate)
-			local lag=smooth==0 and 0 or math.min(1/rate,0.06)
-			return math.clamp((latency+lag)*amount/100,0,0.15)
-		end
-		local function assistVelocity(target,part,elapsed)
-			local root=target.RootPart or part
-			local raw=root.AssemblyLinearVelocity
-			local motion=runtime.aimMotion
-			if not motion or motion.target~=target or motion.root~=root then
-				motion={target=target,root=root,velocity=raw}
-				runtime.aimMotion=motion
-			else
-
-				local previous=motion.velocity
-				local xz=Vector3.new(raw.X,0,raw.Z)
-				local oldXZ=Vector3.new(previous.X,0,previous.Z)
-				local horizontal=xz
-				if xz.Magnitude>0.05 and oldXZ.Magnitude<=xz.Magnitude and oldXZ:Dot(xz)>0 then
-					horizontal=oldXZ:Lerp(xz,1-math.exp(-36*elapsed))
-				end
-				motion.velocity=Vector3.new(horizontal.X,raw.Y,horizontal.Z)
-			end
-			return motion.velocity
-		end
-		local function hitPlayer(inst)
-			while inst and inst~=Workspace do
-				if inst:IsA("Model") then
-					local hum=inst:FindFirstChildOfClass("Humanoid")
-					if hum then return resolveTarget(hum) and hum or nil end
-				end
-				inst=inst.Parent
-			end
-			return nil
-		end
-		local function resetTrigger()
-			runtime.triggerTarget=nil; runtime.triggerTime=0; runtime.triggerScan=0
-			if runtime.indicator then runtime.indicator.Visible=false end
-		end
-		local triggerVim,triggerVimTried
-		local function fireTrigger(tool,point)
-
-			if Env.touch then
-				if pcall(tool.Activate,tool) then
-					task.delay(0.04,function() pcall(tool.Deactivate,tool) end)
-				end
-				return
-			end
-			local activated=pcall(tool.Activate,tool)
-			if not triggerVimTried then triggerVimTried=true; local okVim,svc=pcall(game.GetService,game,"VirtualInputManager"); if okVim and svc then triggerVim=svc end end
-			local vim=triggerVim
-			local sent=false
-			if vim then sent=pcall(vim.SendMouseButtonEvent,vim,point.X,point.Y,0,true,game,0) end
-			task.delay(0.04,function()
-				if vim and sent then pcall(vim.SendMouseButtonEvent,vim,point.X,point.Y,0,false,game,0) end
-				if activated or sent then pcall(tool.Deactivate,tool) end
-			end)
+		local function watchTool(char)
+			local tool=char and char:FindFirstChildOfClass("Tool")
+			if runtime.tool==tool then return end
+			if runtime.toolConn then runtime.toolConn:Disconnect(); runtime.toolConn=nil end
+			runtime.tool=tool
+			if tool then runtime.toolConn=tool.Activated:Connect(function() if not runtime.release then runtime.toolUntil=runtime.clock+0.35 end end) end
 		end
 		local function step(dt)
 			local usable=canPlay()
-			if runtime.button and runtime.button.Visible~=usable then runtime.button.Visible=usable end
-			if runtime.aimButton and runtime.aimButton.Visible~=usable then runtime.aimButton.Visible=usable end
-			if runtime.aimButton and runtime.aimButton.Size.X.Offset~=mobileAimDiameter() then
-				sizeMobileAimButton()
-				placeMobileAimButton()
+			for _,button in pairs({runtime.aimButton,runtime.triggerButton}) do
+				if button.frame.Visible~=usable then button.frame.Visible=usable end
+				if not usable then button.Release() end
 			end
-			if runtime.aimButton and runtime.overlay and runtime.aimOverlaySize~=runtime.overlay.AbsoluteSize then placeMobileAimButton() end
+			if runtime.overlay and runtime.placedFor~=runtime.overlay.AbsoluteSize then
+				runtime.placedFor=runtime.overlay.AbsoluteSize
+				placeButton("aim"); placeButton("trigger")
+			end
 			local cam=Workspace.CurrentCamera
-			if cam and runtime.fov and state.showFov then
-
-				local point=aimPoint(cam)
-				local pos=UDim2.fromOffset(point.X,point.Y)
-				if runtime.fov.Position~=pos then runtime.fov.Position=pos end
-				if runtime.indicator then
-					local indicatorPoint=point-runtime.overlay.AbsolutePosition
-					runtime.indicator.Position=UDim2.fromOffset(indicatorPoint.X,indicatorPoint.Y+16)
-				end
-			end
-			-- Feedback: o anel do FOV fica com a cor inversa da escolhida quando ha alvo travado.
-			if runtime.edge then
-				local base=palette[state.color]
-				local col=(state.assist and runtime.aimLocked) and Color3.new(1-base.R,1-base.G,1-base.B) or base
-				if runtime.edge.Color~=col then runtime.edge.Color=col end
-			end
-			if not (state.assist or state.trigger) then runtime.aimLocked=false; return end
 			local char=LocalPlayer.Character
 			local hum=char and char:FindFirstChildOfClass("Humanoid")
-			if not usable or not cam or not hum or hum.Health<=0 or cam.CameraType~=Enum.CameraType.Custom or cam.CameraSubject~=hum then
-				runtime.held=nil; runtime.target=nil; runtime.scanTime=0; clearAssistMotion(); resetTrigger(); return
+			local root=char and (hum and hum.RootPart or char:FindFirstChild("HumanoidRootPart") or char.PrimaryPart)
+			local elapsed=math.clamp(dt,0,0.1)
+			runtime.clock+=elapsed
+			local ready=usable and cam~=nil and not (hum and hum.Health<=0)
+			-- câmera de menu ou de cena do jogo: longe do personagem, a mira não encosta nela
+			if ready and root and (root.Position-cam.CFrame.Position).Magnitude>150 then ready=false end
+			runtime.rooted=root~=nil -- sem personagem, o modo Sempre não mexe na câmera de menu
+			if not ready then idle(); paintButtons()
+			else
+				if runtime.char~=char or runtime.cam~=cam or runtime.camType~=cam.CameraType then
+					runtime.char,runtime.cam,runtime.camType=char,cam,cam.CameraType
+					params.FilterDescendantsInstances={char or cam,cam}
+					runtime.drive,runtime.undone,runtime.gain=nil,0,nil
+					idle()
+				end
+				watchTool(char)
+				local origin=root and root.Position or cam.CFrame.Position
+				aimStep(cam,char,origin,elapsed)
+				triggerStep(cam,char,origin,elapsed)
+				paintButtons()
 			end
-			if runtime.character~=char then runtime.character=char; params.FilterDescendantsInstances={char}; runtime.target=nil; clearAssistMotion(); resetTrigger() end
-			local elapsed=math.clamp(dt,0,0.1); runtime.clock=runtime.clock+elapsed
-			local held=manualHeld()
-			local center=aimPoint(cam)
-			local function validPart(target)
-				local model=resolveTarget(target); local part=model and targetPart(target,model)
-				if not part then return nil end
-				local point,onScreen=cam:WorldToViewportPoint(part.Position)
-				local pixels=(Vector2.new(point.X,point.Y)-center).Magnitude
-				if not onScreen or point.Z<=0 or pixels>state.fov then return nil end
-				if state.maxDistance>0 then
-					local lp=hum.RootPart and hum.RootPart.Position or cam.CFrame.Position
-					local tr=target.RootPart and target.RootPart.Position or part.Position
-					if (tr-lp).Magnitude>state.maxDistance then return nil end
-				end
-				if not inSight(cam,part,model) then return nil,nil,"occluded" end
-				return part,pixels
+			if runtime.edge then
+				local color=palette[runtime.locked and state.lockColor or state.color]
+				if runtime.edge.Color~=color then runtime.edge.Color=color end
 			end
-			if state.assist and (state.activation==1 or (Env.touch and runtime.mobileAimEnabled) or (not Env.touch and runtime.pcAimHeld)) then
-				if runtime.aimTargetMode~=state.target then
-					runtime.target=nil; runtime.scanTime=0; clearAssistMotion()
-					runtime.aimTargetMode=state.target
-				end
-				local part,pixels,reason=validPart(runtime.target)
-				if reason=="occluded" then
-
-					runtime.aimOccludedAt=runtime.aimOccludedAt or runtime.clock
-					runtime.aimMotion=nil
-				end
-				if not part then
-					if reason~="occluded" or runtime.clock-runtime.aimOccludedAt>=0.12 then
-						runtime.target=nil; clearAssistMotion()
-						runtime.scanTime=runtime.scanTime-elapsed
-						if runtime.scanTime<=0 then
-							runtime.target=findTarget(cam,hum); runtime.scanTime=0.10
-							part,pixels=validPart(runtime.target)
-						end
-					end
-				else runtime.scanTime=0; runtime.aimOccludedAt=nil end
-				runtime.aimLocked=part~=nil
-				if part then
-					local p=part.Position
-					local offset=p-cam.CFrame.Position
-					if offset.Magnitude>0.01 then
-						local ray=cam:ViewportPointToRay(center.X,center.Y)
-						local from,to=ray.Direction.Unit,offset.Unit
-						local actualAngle=math.acos(math.clamp(from:Dot(to),-1,1))
-						local rate=assistRate(state.smooth,actualAngle)
-						if state.prediction and state.predictionAmount>0 then
-							local now=os.clock()
-							if not runtime.predictionSampleAt or now-runtime.predictionSampleAt>=0.5 then
-								local ok,ping=pcall(LocalPlayer.GetNetworkPing,LocalPlayer)
-								runtime.predictionSampleAt=now
-								runtime.predictionLatency=ok and type(ping)=="number" and ping>=0 and ping<math.huge and ping or 0.06
-							end
-							local lead=assistLead(runtime.predictionLatency,state.predictionAmount,state.smooth,rate)
-							local movement=assistVelocity(runtime.target,part,elapsed)*lead
-							if movement.Magnitude>12 then movement=movement.Unit*12 end
-							local predicted=p+movement
-							local pp=cam:WorldToViewportPoint(predicted)
-
-							if pp.Z>0 and (predicted-cam.CFrame.Position).Magnitude>0.01 then
-								to=(predicted-cam.CFrame.Position).Unit
-							end
-						else runtime.aimMotion=nil end
-						local axis=from:Cross(to); local angle=math.acos(math.clamp(from:Dot(to),-1,1))
-						-- Deadzone: nao corrigir enquanto o alvo ja estiver a ate 'deadzone' pixels do centro.
-						if axis.Magnitude>0.0000001 and angle>0.0000001 and not (state.deadzone>0 and pixels and pixels<=state.deadzone) then
-							local alpha=assistAlpha(state.smooth,rate,elapsed)
-							local pose=cam.CFrame
-							local turned=CFrame.new(pose.Position)*CFrame.fromAxisAngle(axis.Unit,angle*alpha)*pose.Rotation
-							if not (Ext.viewTurn and Ext.viewTurn(turned)) then cam.CFrame=turned end
-						end
-					end
-				end
-			else runtime.target=nil; runtime.scanTime=0; clearAssistMotion(); runtime.aimLocked=false end
-			if not state.trigger or (state.triggerMode==2 and not held) then resetTrigger(); return end
-			if runtime.indicator and runtime.overlay then local point=center-runtime.overlay.AbsolutePosition; runtime.indicator.Position=UDim2.fromOffset(point.X,point.Y+16) end
-			runtime.triggerScan=(runtime.triggerScan or 0)+elapsed
-			if runtime.triggerScan<1/30 then return end; runtime.triggerScan=0
-			local range=state.rangeMode==2 and state.range or 15000
-			local ray=cam:ViewportPointToRay(center.X,center.Y)
-			local hit=Workspace:Raycast(ray.Origin,ray.Direction*range,params)
-			local target=hit and hitPlayer(hit.Instance)
-			if not target then resetTrigger(); return end
-			if runtime.indicator then runtime.indicator.Visible=true end
-			if runtime.triggerTarget~=target then runtime.triggerTarget=target; runtime.triggerTime=runtime.clock end
-			local delay=math.max(0,state.delay)/1000
-			if runtime.clock-runtime.triggerTime<delay or runtime.clock<(runtime.nextFire or 0) then return end
-			local tool=char:FindFirstChildOfClass("Tool")
-			if tool and tool.Enabled then runtime.nextFire=runtime.clock+math.max(0.08,delay); fireTrigger(tool,center) end
+		end
+		local function guarded(dt)
+			local ok,err=pcall(step,dt)
+			if ok then return end
+			idle()
+			if not runtime.warned then runtime.warned=true; warn("[Silly Hub / AIM] "..tostring(err)) end
 		end
 		local function pauseRuntime()
 			if runtime.bound then RunService:UnbindFromRenderStep(renderName); runtime.bound=false end
-			resetTrigger(); runtime.target=nil; runtime.scanTime=0; runtime.held=nil; runtime.pcAimHeld=false
-			clearAssistMotion(); runtime.aimTargetMode=nil
-			runtime.predictionSampleAt=nil; runtime.predictionLatency=nil
-			if runtime.character then runtime.character=nil; params.FilterDescendantsInstances={} end
-			runtime.nextFire=nil; runtime.clock=0
-		end
-		local function stopRuntime()
-			pauseRuntime(); disconnectIndex()
+			letGo()
+			idle()
+			runtime.char,runtime.cam=nil,nil
+			if runtime.toolConn then runtime.toolConn:Disconnect(); runtime.toolConn=nil end
+			runtime.tool,runtime.toolUntil,runtime.pingAt,runtime.way=nil,nil,nil,nil
 		end
 		local function syncRuntime()
 			syncOverlay()
-			if Destroyed or not (state.assist or state.trigger or state.showFov) then stopRuntime(); return end
-			if not state.assist then disconnectIndex() end
-			if G.isOpen or not G.Boot.ready then pauseRuntime(); disconnectIndex(); if runtime.fov then runtime.fov.Position=UDim2.fromScale(0.5,0.5) end; return end
-			syncIndex()
-			runtime.scanTime=0; resetTrigger()
-			if not (state.assist or state.trigger) then pauseRuntime(); if runtime.fov then runtime.fov.Position=UDim2.fromScale(0.5,0.5) end; return end
+			local wanted=not Destroyed and (state.assist or state.trigger)
+			Ext.aimBodies(wanted)
+			if not wanted or G.isOpen or not G.Boot.ready then pauseRuntime(); return end
 			if not runtime.bound then
-				RunService:BindToRenderStep(renderName,Enum.RenderPriority.Camera.Value+3,step); runtime.bound=true
+				RunService:BindToRenderStep(renderName,Enum.RenderPriority.Camera.Value+3,guarded)
+				runtime.bound=true
 			end
 		end
 		Ext.aimMenuChanged=function()
-			runtime.held=nil; runtime.pcAimHeld=false
-			finishAimBindCapture()
+			endCapture()
 			syncRuntime()
 		end
 		Ext.aimDestroy=function()
-			stopRuntime()
-			if runtime.overlay then runtime.overlay:Destroy(); runtime.overlay=nil end
-			runtime.fov=nil; runtime.edge=nil; runtime.button=nil; runtime.aimButton=nil; runtime.aimButtonEdge=nil; runtime.aimButtonHalo=nil; runtime.aimButtonIcon=nil; runtime.aimButtonCorner=nil; runtime.aimButtonFallback=nil; runtime.mobileAimEnabled=false; runtime.indicator=nil
-			runtime.aimDragTouch=nil; runtime.aimDragMoved=false; runtime.aimOverlaySize=nil
+			pauseRuntime()
+			Ext.aimBodies(false)
+			dropButton("aim"); dropButton("trigger")
+			if runtime.overlay then runtime.overlay:Destroy() end
+			runtime.overlay,runtime.fov,runtime.edge,runtime.indicator=nil,nil,nil,nil
 			Ext.aimMenuChanged=nil; Ext.aimDestroy=nil
 		end
 		syncAimRuntime=syncRuntime
 		syncAimRuntime()
 		collect(3, function()
-			local _,panel,_,bindPanel=Ext.scaledPanel(body,"AimPage",nextOrder())
-			local padding=body:FindFirstChildOfClass("UIPadding")
+			local host,panel,zoom,bindPanel=Ext.scaledPanel(body,"AimPage",nextOrder())
+			local K=Ext.uniTone()
+			local BAR,SEG,TOG,TOP,HEAD=Ext.uniBarH,touch and 31 or 31,touch and 35 or 38,touch and 46 or 62,touch and 28 or 32
+			local GAP,PAD,ROW=touch and 8 or 10,touch and 10 or 12,touch and 9 or 16
+			local relayout=function() end
+			-- a página já tem escala própria no celular; o aumento geral de letra faria os textos se encostarem
+			local grown=text
+			local function text(props)
+				local label=grown(props)
+				label.TextSize=props.TextSize
+				return label
+			end
 			local function place(obj,x,y,w,h)
 				obj.Position=UDim2.fromOffset(math.floor(x),math.floor(y))
 				obj.Size=UDim2.fromOffset(math.max(1,math.floor(w)),math.max(1,math.floor(h)))
 			end
-			local function refresh()
-				for _,fn in pairs(rows) do fn() end
-				redraw()
-				syncAimRuntime()
-				if scheduleSave then scheduleSave() end
-			end
-			local function setState(src)
-				local replacement=validated(src)
-				for k,v in pairs(replacement) do state[k]=v end
-				refresh()
-			end
+			local function paint(fn) paints[#paints+1]=fn; fn() end
 
-			local K=Ext.uniTone()
-			local tr=Ext.sheet.tr
-			-- Luneta: desenho vivo do FOV, da deadzone e do alvo, com os tres interruptores embaixo.
-			local scope=Ext.uniPanel(panel,"AimScope",18)
-			scope.ClipsDescendants=true
-			local warmth=Ext.uniGlow(scope,K.tile2:Lerp(C.Salmon,.4),.45,1)
-			local function disc(id,z)
-				local d=make("Frame",{Name=id,AnchorPoint=Vector2.new(.5,.5),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=z or 1,Parent=scope},{corner("full")})
-				local edge=stroke(C.Stroke,1,.2)
-				edge.Parent=d
-				return d,edge
+			-- Cartões do alto: a chave liga, o resto do cartão abre os ajustes embaixo.
+			local sheets,cards={},{}
+			local current=1
+			local function keyName(name)
+				if name=="" then return tr("sem tecla","no key") end
+				return ({MouseButton1="Mouse 1",MouseButton2="Mouse 2",MouseButton3="Mouse 3",ButtonL2="L2",ButtonR2="R2",ButtonL1="L1",ButtonR1="R1"})[name] or name
 			end
-			local lens=disc("Lens",1)
-			lens.BackgroundColor3,lens.BackgroundTransparency=K.well,0
-			local rings={}
-			for i=1,2 do
-				local ring,edge=disc("Ring"..i,2)
-				edge.Transparency=.45
-				rings[i]=ring
+			local function modeText(mode,bind)
+				if mode==1 then return tr("sempre ativo","always active") end
+				if mode==2 then return tr("segurando ","holding ")..keyName(bind) end
+				if mode==3 then return keyName(bind)..tr(" liga e desliga"," toggles") end
+				return tr("quando você atira","while you shoot")
 			end
-			local dialImage=Ext.iconId("uni_dial")
-			local dial=dialImage and make("ImageLabel",{Name="Dial",AnchorPoint=Vector2.new(.5,.5),BackgroundTransparency=1,Image=dialImage,ImageColor3=C.Dim,ImageTransparency=.1,ZIndex=2,Parent=scope}) or nil
-			local function solid(id,color,radius,z)
-				return make("Frame",{Name=id,AnchorPoint=Vector2.new(.5,.5),BackgroundColor3=color,BorderSizePixel=0,ZIndex=z,Parent=scope},{Ext.uniRound(radius)})
+			local function open(index)
+				if index==current then return end
+				local side=index>current and 1 or -1
+				current=index
+				for i,sheet in ipairs(sheets) do sheet.Visible=i==index end
+				relayout()
+				local at=UDim2.fromOffset(0,TOP+GAP)
+				sheets[index].Position=at+UDim2.fromOffset(18*side,0)
+				tween(sheets[index],.24,{Position=at},EASE.Quint)
+				for _,card in ipairs(cards) do card.paint() end
 			end
-			local bodyTone=K.tile2:Lerp(C.Sub,.16)
-			local torso=solid("Torso",bodyTone,16,2)
-			local head=solid("Head",bodyTone,"full",3)
-			local circle,circleEdge=disc("Fov",4)
-			local dead,deadEdge=disc("Deadzone",5)
-			deadEdge.Color,deadEdge.Transparency,deadEdge.Thickness=C.Gold,0,1.4
-			local lead=solid("Lead",accent,0,5)
-			local mark,markEdge=disc("Target",6)
-			markEdge.Color,markEdge.Transparency,markEdge.Thickness=C.White,0,2
-			local bars={}
-			for i=1,8 do bars[i]=solid(i<=4 and "TargetBar"..i or "CentreBar"..i-4,C.White,0,6) end
-			local chips={}
-			for i,colors in ipairs({{C.Salmon},{C.Gold}}) do
-				chips[i]=Ext.uniChip(scope,"Chip"..i,K.tile:Lerp(colors[1],.22),colors[1],11)
-				chips[i].frame.ZIndex=5
-				chips[i].frame.Visible=not touch
-			end
-			local masters={}
-			for i,entry in ipairs({{"assist","Assist","aim_bullseye"},{"showFov","Ver FOV","aim_fov"},{"trigger","Trigger","aim_bolt"}}) do
+			for i,entry in ipairs({
+				{"assist","AIMBOT","aim_bullseye",function() return modeText(state.activation,state.aimBind) end},
+				{"trigger","Triggerbot","aim_bolt",function() return modeText(state.triggerMode,state.triggerBind) end},
+				{"showFov","FOV","aim_fov",function() return state.fov..tr("% da tela","% of screen") end},
+			}) do
 				local key=entry[1]
-				local edge=stroke(C.Stroke,1.4,0)
-				local b=make("TextButton",{Name="Master_"..key,Text="",AutoButtonColor=false,BackgroundColor3=K.tile,BorderSizePixel=0,ZIndex=5,Parent=scope},{Ext.uniRound(14),edge})
-				local light=Ext.uniLit(b,ColorSequence.new(K.tile:Lerp(C.Salmon,.36),K.tile:Lerp(C.Gold,.24)),35,14)
-				local holder=make("Frame",{Name="Icon",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(.5,0,0,touch and 18 or 24),Size=UDim2.fromOffset(28,28),BackgroundTransparency=1,ZIndex=6,Parent=b})
-				local image=Ext.icon(holder,entry[3],touch and 22 or 25,C.Sub)
-				local name=Ext.fitCaption(text({Text=T(entry[2]),Font=F.Heavy,TextSize=touch and 12 or 14,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(3,touch and 33 or 43),Size=UDim2.new(1,-6,0,18),ZIndex=6,Parent=b}),9)
-				local status=text({Text="",Font=F.Semi,TextSize=11,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(3,60),Size=UDim2.new(1,-6,0,14),ZIndex=6,Visible=not touch,Parent=b})
+				local edge=stroke(C.Stroke,1.2,.3)
+				local card=make("TextButton",{Name="AimCard_"..key,Text="",AutoButtonColor=false,BackgroundColor3=K.panel,BorderSizePixel=0,Parent=panel},{Ext.uniRound(14),edge})
+				local light=Ext.uniLit(card,ColorSequence.new(K.tile:Lerp(C.Salmon,.34),K.tile:Lerp(C.Gold,.36)),0,14)
+				Ext.uniTouch(card)
+				local iconHost=make("Frame",{Name="Icon",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(0,touch and 24 or 32,.5,0),Size=UDim2.fromOffset(28,28),BackgroundTransparency=1,ZIndex=2,Parent=card})
+				local image=Ext.icon(iconHost,entry[3],touch and 24 or 28,C.Sub)
+				local left=touch and 42 or 56
+				local name=Ext.fitCaption(text({Name="Title",Text=entry[2],Font=F.Heavy,TextSize=touch and 14 or 15,Position=UDim2.new(0,left,.5,touch and -10 or -18),Size=UDim2.new(1,-left-(touch and 52 or 58),0,20),ZIndex=2,Parent=card}),9)
+				local status=not touch and Ext.fitCaption(text({Name="Status",Text="",Font=F.Semi,TextSize=12,Position=UDim2.new(0,left,.5,2),Size=UDim2.new(1,-left-58,0,16),ZIndex=2,Parent=card}),9) or nil
+				local sw=Ext.uniSwitch(card,state[key],touch)
+				sw.frame.Position,sw.frame.ZIndex=UDim2.new(1,touch and -10 or -13,.5,0),3
+				local hit=make("TextButton",{Name="AimSwitch_"..key,Text="",AutoButtonColor=false,BackgroundTransparency=1,AnchorPoint=Vector2.new(1,0),Position=UDim2.fromScale(1,0),Size=UDim2.new(0,touch and 54 or 60,1,0),ZIndex=5,Parent=card})
+				sw.onChange=function(v) change(key,v) end
+				hit.Activated:Connect(function() sw.Toggle() end)
+				card.Activated:Connect(function() open(i) end)
 				local shown
-				rows[key]=function()
-					local on=state[key]==true
+				local item={frame=card}
+				function item.paint()
+					local chosen,on=current==i,state[key]
+					local sign=(chosen and "1" or "0")..(on and "1" or "0")
+					if shown~=sign then
+						local seconds=shown==nil and 0 or .2
+						shown=sign
+						light(chosen,seconds)
+						tween(edge,seconds,{Color=chosen and accent or C.Stroke,Transparency=chosen and 0 or .3},EASE.Quad)
+						tween(name,seconds,{TextColor3=(chosen or on) and C.Text or C.Sub},EASE.Quad)
+						if typeof(image)=="Instance" and image:IsA("ImageLabel") then tween(image,seconds,{ImageColor3=(chosen or on) and C.Text or C.Sub},EASE.Quad) end
+					end
+					sw.Set(on,true)
+					if status then
+						status.Text=on and entry[4]() or tr("desligado","off")
+						status.TextColor3=chosen and C.Sub or C.Dim
+					end
+				end
+				cards[i]=item
+				paint(item.paint)
+			end
+			local profile=Ext.uniPanel(panel,"AimProfile",14)
+			text({Text=tr("Perfil","Profile"),Font=F.Heavy,TextSize=touch and 14 or 15,TextColor3=C.Sub,Position=UDim2.new(0,14,.5,touch and -10 or -18),Size=UDim2.fromOffset(60,20),Parent=profile})
+			if not touch then text({Text=tr("salva sozinho","saves by itself"),Font=F.Semi,TextSize=12,TextColor3=C.Dim,Position=UDim2.new(0,14,.5,2),Size=UDim2.fromOffset(90,16),Parent=profile}) end
+			local slotSize=touch and 30 or 32
+			for i=1,3 do
+				local edge=stroke(C.Stroke,1,0)
+				local b=make("TextButton",{Name="Profile"..i,Text=tostring(i),Font=F.Bold,TextSize=14,AutoButtonColor=false,BackgroundColor3=K.tile2,BorderSizePixel=0,AnchorPoint=Vector2.new(1,.5),
+					Position=UDim2.new(1,-10-(3-i)*(slotSize+5),.5,0),Size=UDim2.fromOffset(slotSize,slotSize),Parent=profile},{Ext.uniRound(10),edge})
+				Ext.uniPress(b)
+				b.Activated:Connect(function() pickSlot(i) end)
+				local shown
+				paint(function()
+					local on=slot==i
 					if shown==on then return end
 					local seconds=shown==nil and 0 or .18
 					shown=on
-					light(on,seconds)
-					edge.Color=on and accent or C.Stroke
-					name.TextColor3=on and C.Text or C.Sub
-					if typeof(image)=="Instance" and image:IsA("ImageLabel") then image.ImageColor3=on and C.Text or C.Sub end
-					status.TextColor3=on and accent or C.Dim
-					status.Text=on and tr("ligado","on") or tr("desligado","off")
-				end
-				rows[key]()
-				b.Activated:Connect(function() change(key,not state[key]); rows[key]() end)
-				masters[i]=b
+					tween(b,seconds,{BackgroundColor3=on and K.pick or K.tile2,TextColor3=on and C.Text or C.Sub},EASE.Quad)
+					tween(edge,seconds,{Transparency=on and 1 or 0},EASE.Quad)
+				end)
 			end
 
-			-- Um painel por vez.
-			local sheets,cells={},{}
-			local current=1
-			local sheetHost=Ext.uniPanel(panel,"AimSheet",16)
-			local tabs=Ext.uniSeg(panel,{"Assist","FOV","Triggerbot",T("Perfis")},accent,function(i)
-				current=i
-				for j,sheet in ipairs(sheets) do sheet.Visible=j==i end
-				return true
-			end,true,14)
-			tabs.frame.Name="AimTabs"
-			for i=1,4 do
-				sheets[i]=make("Frame",{Name="AimSheet"..i,BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Visible=i==1,Parent=sheetHost})
-				cells[i]={}
+			-- Painéis: cada um é uma pilha de linhas; uma linha pode ter duas peças lado a lado.
+			local function section(tab,id,title)
+				local frame=Ext.uniPanel(sheets[tab],id,16)
+				text({Name="Title",Text=title,Font=F.Heavy,TextSize=14,TextColor3=C.Gold,Position=UDim2.fromOffset(14,3),Size=UDim2.new(1,-60,0,HEAD-3),Parent=frame})
+				return {frame=frame,rows={}}
 			end
-			-- Cada peca diz quantas colunas ocupa (de 6) e a altura; o arranjo quebra a linha sozinho.
-			local function cell(tab,span,height,obj)
-				obj=obj or make("Frame",{BackgroundTransparency=1,Parent=sheets[tab]})
-				cells[tab][#cells[tab]+1]={frame=obj,span=span,height=height}
-				return obj
+			local function row(box,height,gap,...)
+				box.rows[#box.rows+1]={height=height,gap=gap or ROW,items={...}}
 			end
-			local sliderH=Ext.uniBarH
-			local captionSize=12
-			local function unit(suffix) return function(v) return tostring(math.floor(v+.5))..suffix end end
-			local function slider(tab,key,caption,min,max,step,span,fmt)
-				local api=Ext.uniSlider(sheets[tab],{label=caption,min=min,max=max,step=step,value=state[key],fmt=fmt,scroller=body,visibilityRoot=panel,
-					onChange=function(v) change(key,v) end},accent)
-				rows[key]=function() api.Set(state[key],true) end
-				cell(tab,span or 6,sliderH,api.frame)
+			local function stackHeight(box)
+				local y=box.top or HEAD+2
+				for i,r in ipairs(box.rows) do y+=r.height+(i<#box.rows and r.gap or 0) end
+				return y+PAD
 			end
-			local function fieldLabel(parent,caption)
-				text({Text=caption,Font=F.Semi,TextSize=captionSize,TextColor3=C.Sub,Size=UDim2.new(1,0,0,18),Parent=parent})
+			local function stack(box,w)
+				local y=box.top or HEAD+2
+				for _,r in ipairs(box.rows) do
+					local n=#r.items
+					local each=(w-2*PAD-(n-1)*8)/n
+					for i,item in ipairs(r.items) do
+						local x=PAD+(i-1)*(each+8)
+						if type(item)=="table" then
+							local part=(each-(#item-1)*8)/#item
+							for k,piece in ipairs(item) do place(piece,x+(k-1)*(part+8),y,part,r.height) end
+						else place(item,x,y,each,r.height) end
+					end
+					y+=r.height+r.gap
+				end
 			end
-			local segH=touch and 28 or 30
-			local function choice(tab,key,caption,values,span)
-				local row=cell(tab,span or 6,20+segH)
-				fieldLabel(row,caption)
-				local labels={}
-				for i,v in ipairs(values) do labels[i]=T(v) end
-				local seg=Ext.uniSeg(row,labels,accent,function(i) change(key,i) return true end)
-				seg.frame.Position,seg.frame.Size=UDim2.fromOffset(0,20),UDim2.new(1,0,0,segH)
-				rows[key]=function() seg.Set(state[key]) end
-				rows[key]()
+			local function label(box,caption)
+				row(box,17,touch and 4 or 5,text({Text=caption,Font=F.Semi,TextSize=12,TextColor3=C.Sub,Parent=box.frame}))
 			end
-			local function toggle(tab,key,caption,span,plain)
-				local row=make("TextButton",{Text="",AutoButtonColor=false,BackgroundColor3=K.tile,BackgroundTransparency=plain and 1 or 0,BorderSizePixel=0,Parent=sheets[tab]},{Ext.uniRound(12)})
-				cell(tab,span or 6,plain and 26 or (touch and 36 or 48),row)
-				local side=plain and 0 or 10
-				local sw=Ext.uniSwitch(row,state[key],not plain)
-				sw.frame.Position=UDim2.new(1,-side,.5,0)
-				Ext.fitCaption(text({Text=caption,Font=F.Bold,TextSize=touch and 12 or 13,Position=UDim2.fromOffset(side,0),Size=UDim2.new(1,-2*side-sw.frame.Size.X.Offset-5,1,0),Parent=row}),9)
+			local function slider(box,key,caption,step,fmt,active)
+				local api=Ext.uniSlider(box.frame,{label=caption,min=limits[key][1],max=limits[key][2],step=step,value=state[key],fmt=fmt,scroller=body,visibilityRoot=panel,
+					onChange=function(v) if state[key]~=v then change(key,v) end end},accent)
+				local live=true
+				paint(function()
+					if api.value~=state[key] then api.Set(state[key],true) end
+					local on=not active or active()
+					if on~=live then live=on; api.SetActive(on) end
+				end)
+				return api.frame
+			end
+			local function choice(box,key,labels)
+				local seg=Ext.uniSeg(box.frame,labels,accent,function(i) change(key,i) return true end)
+				paint(function() if seg.Get()~=state[key] then seg.Set(state[key]) end end)
+				return seg.frame
+			end
+			local function toggle(box,key,caption,glyph)
+				local tile=make("TextButton",{Name="AimToggle_"..key,Text="",AutoButtonColor=false,BackgroundColor3=K.tile,BorderSizePixel=0,Parent=box.frame},{Ext.uniRound(12)})
+				local left=11
+				local image
+				if glyph then
+					local holder=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(0,19,.5,0),Size=UDim2.fromOffset(18,18),BackgroundTransparency=1,Parent=tile})
+					image=Ext.icon(holder,glyph,18,C.Gold)
+					left=34
+				end
+				local sw=Ext.uniSwitch(tile,state[key],touch)
+				sw.frame.Position=UDim2.new(1,-10,.5,0)
+				local name=Ext.fitCaption(text({Text=caption,Font=F.Bold,TextSize=13,Position=UDim2.fromOffset(left,0),Size=UDim2.new(1,-left-16-sw.frame.Size.X.Offset,1,0),Parent=tile}),9)
 				sw.onChange=function(v) change(key,v) end
-				row.Activated:Connect(function() sw.Toggle() end)
-				rows[key]=function() sw.Set(state[key],true) end
+				tile.Activated:Connect(function() sw.Toggle() end)
+				Ext.uniTouch(tile)
+				local shown
+				paint(function()
+					local on=state[key]
+					sw.Set(on,true)
+					if shown==on then return end
+					local seconds=shown==nil and 0 or .18
+					shown=on
+					tween(name,seconds,{TextColor3=on and C.Text or C.Sub},EASE.Quad)
+					if typeof(image)=="Instance" and image:IsA("ImageLabel") then tween(image,seconds,{ImageColor3=on and C.Gold or C.Dim},EASE.Quad) end
+				end)
+				return tile
 			end
-
-			slider(1,"smooth","Smooth",0,100,1,3,unit("%"))
-			slider(1,"deadzone","Deadzone",0,50,1,3,unit(" px"))
-			slider(1,"maxDistance",tr("Distância máx","Max distance"),0,5000,10,3,function(v) return v==0 and tr("Sem limite","No limit") or (tostring(v).." studs") end)
-			slider(1,"predictionAmount","Prediction",0,200,5,3,unit("%"))
-			choice(1,"target","Target",{"Crosshair","Distância","Menor vida"},3)
-			choice(1,"lockOn","Lock On",{"Cabeça","Peito"},3)
-			choice(1,"activation",tr("Ativação","Activation"),{"Automática","Manual"},3)
-			local keyRow=cell(1,3,20+segH)
-			fieldLabel(keyRow,tr("Tecla","Key"))
-			if touch then
-				Ext.fitCaption(text({Text=tr("no celular vira um botão na tela","becomes an on-screen button on mobile"),Font=F.Semi,TextSize=12,TextColor3=C.Dim,Position=UDim2.fromOffset(0,20),Size=UDim2.new(1,0,0,segH),Parent=keyRow}),9)
-			else
+			local function keyRow(box,key,active)
+				local line=make("Frame",{BackgroundTransparency=1,Parent=box.frame})
+				local caption=text({Text=tr("Tecla","Key"),Font=F.Semi,TextSize=13,TextColor3=C.Sub,Position=UDim2.fromOffset(2,0),Size=UDim2.new(.5,0,1,0),Parent=line})
 				local border=stroke(C.Stroke,1,0)
-				local bind=make("TextButton",{Name="AimAssistBind",Text="",Font=F.Bold,TextSize=13,TextColor3=C.Text,TextTruncate=Enum.TextTruncate.AtEnd,BackgroundColor3=K.tile2,AutoButtonColor=false,BorderSizePixel=0,Position=UDim2.fromOffset(0,20),Size=UDim2.new(1,0,0,segH),Parent=keyRow},{Ext.uniRound(10),border})
-				local function displayBind()
-					if runtime.capturingAimBind then return "Tecla..." end
-					local name=state.aimBind
-					if name=="" then return "Sem bind" end
-					local mouse={MouseButton1="Mouse 1",MouseButton2="Mouse 2",MouseButton3="Mouse 3"}
-					return mouse[name] or name
-				end
-				local function paintBind()
-					local capturing=runtime.capturingAimBind
-					bind.Text=displayBind()
-					bind.TextColor3=capturing and accent or C.Text
-					bind.BackgroundColor3=capturing and K.tile2:Lerp(accent,0.17) or K.tile2
-					border.Color=capturing and accent or C.Stroke
-				end
-				runtime.paintAimBind=paintBind
+				local bind=make("TextButton",{Name="AimBind_"..key,Text="",Font=F.Bold,TextSize=13,TextColor3=C.Text,TextTruncate=Enum.TextTruncate.AtEnd,BackgroundColor3=K.tile2,AutoButtonColor=false,BorderSizePixel=0,
+					AnchorPoint=Vector2.new(1,0),Position=UDim2.fromScale(1,0),Size=UDim2.new(0,112,1,0),Parent=line},{Ext.uniRound(10),border})
+				Ext.uniPress(bind)
 				bind.Activated:Connect(function()
 					if not G.isOpen then return end
-					runtime.capturingAimBind=not runtime.capturingAimBind
-					paintBind()
+					runtime.capture=runtime.capture~=key and key or nil
+					redraw()
 				end)
-				rows.aimBind=paintBind
-				paintBind()
+				paint(function()
+					local waiting,on=runtime.capture==key,active()
+					bind.Text=waiting and tr("aperte...","press...") or keyName(state[key])
+					bind.TextColor3=waiting and accent or on and C.Text or C.Dim
+					caption.TextColor3=on and C.Sub or C.Dim
+					tween(bind,.15,{BackgroundColor3=waiting and K.tile2:Lerp(accent,.17) or K.tile2})
+					border.Color=waiting and accent or C.Stroke
+				end)
+				return line
 			end
-			toggle(1,"visibleOnly","Visible Only",2)
-			toggle(1,"teamCheck","Team Check",2)
-			toggle(1,"prediction","Prediction",2)
-
-			slider(2,"fov","FOV",30,300,1,6,unit(" px"))
-			slider(2,"thickness",tr("Espessura","Thickness"),1,6,1,6,unit(" px"))
-			slider(2,"opacity",tr("Opacidade","Opacity"),0,100,1,6,unit("%"))
-			local dotSize=touch and 30 or 26
-			local swatchRow=cell(2,6,20+dotSize+14)
-			fieldLabel(swatchRow,tr("Cor","Color"))
-			local colorButtons={}
-			for i,color in ipairs(palette) do
-				local index=i
-				local at=(i-1)/(#palette-1)
-				local hit=make("TextButton",{Name="Color"..i,Text="",AutoButtonColor=false,BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,0),Position=UDim2.new(at,(0.5-at)*(dotSize+8),0,22),Size=UDim2.fromOffset(dotSize+14,dotSize+10),Parent=swatchRow})
-				make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromOffset(dotSize,dotSize),BackgroundColor3=color,BorderSizePixel=0,Parent=hit},{corner("full")})
-				local ring=stroke(C.Text,2,0)
-				make("Frame",{Name="Chosen",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromOffset(dotSize+6,dotSize+6),BackgroundTransparency=1,Parent=hit},{corner("full"),ring})
-				colorButtons[i]=ring; hit.Activated:Connect(function() change("color",index) end)
-			end
-			rows.color=function()
-				for i,ring in ipairs(colorButtons) do ring.Enabled=i==state.color end
-			end
-
-			choice(3,"rangeMode",tr("Alcance","Range"),{"Máximo","Personalizado"})
-			slider(3,"range",tr("Distância","Distance"),10,500,1,6,unit(" studs"))
-			slider(3,"delay",tr("Atraso","Delay"),0,500,1,6,unit(" ms"))
-			choice(3,"triggerMode",tr("Ativação","Activation"),{"Contínua","Manual"})
-			toggle(3,"indicator",T("Indicador visual"),6,true)
-
-			local statusRow=make("Frame",{Name="ProfileInfo",BackgroundColor3=K.tile,BorderSizePixel=0,Parent=sheets[4]},{Ext.uniRound(12)})
-			cell(4,6,46,statusRow)
-			local profileIcon=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(0,22,.5,0),Size=UDim2.fromOffset(22,22),BackgroundTransparency=1,Parent=statusRow})
-			icon(profileIcon,"aim_profile","layers",20)
-			local profileStatus=text({Text="",Font=F.Bold,TextSize=touch and 12 or 13,Position=UDim2.fromOffset(42,6),Size=UDim2.new(1,-52,0,18),Parent=statusRow})
-			text({Text=tr("guarda tudo do AIM","keeps every AIM setting"),Font=F.Semi,TextSize=11,TextColor3=C.Dim,Position=UDim2.fromOffset(42,24),Size=UDim2.new(1,-52,0,16),Parent=statusRow})
-			local function action(caption,callback,main)
-				local b=make("TextButton",{Text="",AutoButtonColor=false,BackgroundColor3=main and C.White or K.tile2,BorderSizePixel=0,Parent=sheets[4]},{corner("full")})
-				if main then make("UIGradient",{Color=K.warm,Parent=b}) end
-				cell(4,6,40,b)
-				Ext.fitCaption(text({Text=T(caption),Font=F.Bold,TextSize=touch and 12 or 13,TextColor3=main and C.Ink or C.Text,TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(12,0),Size=UDim2.new(1,-24,1,0),Parent=b}),10)
-				if not touch then
-					local base=b.BackgroundColor3
-					b.MouseEnter:Connect(function() tween(b,.13,{BackgroundColor3=main and base:Lerp(C.Ink,.08) or base:Lerp(C.White,.06)}) end)
-					b.MouseLeave:Connect(function() tween(b,.13,{BackgroundColor3=base}) end)
+			local function swatches(box,key)
+				local line=make("Frame",{Name="AimColors_"..key,BackgroundTransparency=1,Parent=box.frame})
+				local rings={}
+				for i,color in ipairs(palette) do
+					local at=(i-1)/(#palette-1)
+					local hit=make("TextButton",{Name="Color"..i,Text="",AutoButtonColor=false,BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(at,(.5-at)*38,.5,0),Size=UDim2.fromOffset(44,38),Parent=line})
+					local dot=make("Frame",{Name="Dot",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromOffset(26,26),BackgroundColor3=color,BorderSizePixel=0,Parent=hit},{corner("full")})
+					local ring=stroke(C.Text,2,1)
+					make("Frame",{Name="Chosen",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromOffset(33,33),BackgroundTransparency=1,Parent=hit},{corner("full"),ring})
+					rings[i]=ring
+					hit.Activated:Connect(function()
+						dot.Size=UDim2.fromOffset(21,21)
+						tween(dot,.22,{Size=UDim2.fromOffset(26,26)},EASE.Back)
+						change(key,i)
+					end)
 				end
-				b.Activated:Connect(callback)
+				paint(function() for i,ring in ipairs(rings) do tween(ring,.16,{Transparency=i==state[key] and 0 or 1},EASE.Quad) end end)
+				return line
 			end
-			action("Salvar perfil",function() profile=table.clone(state); Ext.aimPreview.profile=profile; refresh() end,true)
-			action("Carregar perfil",function() if profile then setState(profile) else toast(Ext.sheet.tr("Nenhum perfil salvo · Salve um primeiro","No saved profile · Save one first"),C.Warn) end end)
-			action("Restaurar padrão",function() setState(defaults) end)
+			local function unit(suffix) return function(v) return tostring(math.floor(v+.5))..suffix end end
+			local function studs(v) return v==0 and tr("Sem limite","No limit") or tostring(v).." studs" end
+			for i=1,3 do sheets[i]=make("Frame",{Name="AimSheet"..i,BackgroundTransparency=1,Position=UDim2.fromOffset(0,TOP+GAP),Visible=i==1,Parent=panel}) end
+			local ofScreen=unit(tr("% da tela","% of screen"))
 
-			local geo
-			local function drawScope()
-				if not geo then return end
-				local cx,cy,r=geo.cx,geo.cy,geo.r
-				local function put(obj,x,y,w,h)
-					obj.Position=UDim2.fromOffset(x,y)
-					obj.Size=UDim2.fromOffset(w,h or w)
+			local aim=section(1,"AimBox",tr("Mira","Aim"))
+			if not touch then label(aim,tr("Parte do corpo","Body part")) end
+			row(aim,SEG,nil,choice(aim,"part",{tr("Cabeça","Head"),tr("Peito","Chest"),tr("Mais próxima","Closest")}))
+			row(aim,BAR,nil,slider(aim,"smooth",tr("Suavidade","Smoothness"),1,function(v) return v==0 and tr("Na hora","Instant") or v.."%" end))
+			row(aim,BAR,nil,slider(aim,"strength",tr("Força","Strength"),1,unit("%")))
+			row(aim,BAR,touch and 0 or 8,slider(aim,"fov",tr("Tamanho do FOV","FOV size"),1,ofScreen))
+			if not touch then row(aim,16,0,Ext.fitCaption(text({Text=tr("Força menor deixa você sair do alvo com facilidade.","Lower strength lets you leave the target easily."),Font=F.Semi,TextSize=12,TextColor3=C.Dim,Parent=aim.frame}),9)) end
+			local when=section(1,"AimWhen",tr("Quando mirar","When to aim"))
+			if not touch then label(when,tr("Ativação","Activation")) end
+			row(when,SEG,nil,choice(when,"activation",{tr("Sempre","Always"),tr("Segurar","Hold"),tr("Alternar","Toggle"),tr("Ao atirar","On fire")}))
+			local function aimNeedsKey() return state.activation==2 or state.activation==3 end
+			if touch then row(when,BAR,3,slider(when,"buttonSize",tr("Tamanho do botão","Button size"),1,unit(" px"),aimNeedsKey))
+			else row(when,SEG,nil,keyRow(when,"aimBind",aimNeedsKey)) end
+			label(when,tr("Quem mirar primeiro","Who to aim at first"))
+			row(when,SEG,nil,choice(when,"target",{tr("Perto da mira","Near crosshair"),touch and tr("Mais perto","Nearest") or tr("Mais perto de mim","Nearest to me"),tr("Menos vida","Low health")}))
+			row(when,TOG,0,toggle(when,"visibleOnly",tr("Só visíveis","Visible only"),not touch and "aim_visible" or nil),toggle(when,"teamCheck",tr("Ignorar time","Skip team"),not touch and "aim_team" or nil))
+
+			local fire=section(2,"TriggerBox",tr("Disparo","Firing"))
+			if not touch then label(fire,tr("Tipo de tiro","Shot type")) end
+			row(fire,SEG,nil,choice(fire,"fireMode",{tr("Um por vez","One at a time"),tr("Manter apertado","Hold down")}))
+			row(fire,BAR,nil,slider(fire,"reaction",tr("Tempo de reação","Reaction time"),5,unit(" ms")))
+			row(fire,BAR,nil,slider(fire,"interval",tr("Intervalo entre tiros","Time between shots"),10,unit(" ms"),function() return state.fireMode==1 end))
+			row(fire,BAR,0,slider(fire,"range",tr("Distância","Distance"),10,studs))
+			local shot=section(2,"TriggerWhen",tr("Quando atirar","When to fire"))
+			if not touch then label(shot,tr("Ativação","Activation")) end
+			row(shot,SEG,nil,choice(shot,"triggerMode",{tr("Sempre","Always"),tr("Segurar","Hold"),tr("Alternar","Toggle")}))
+			local function triggerNeedsKey() return state.triggerMode~=1 end
+			if touch then row(shot,BAR,nil,slider(shot,"buttonSize",tr("Tamanho do botão","Button size"),1,unit(" px"),triggerNeedsKey))
+			else row(shot,SEG,nil,keyRow(shot,"triggerBind",triggerNeedsKey)) end
+			row(shot,TOG,nil,toggle(shot,"triggerTeam",tr("Ignorar time","Skip team"),"aim_team"))
+			row(shot,TOG,0,toggle(shot,"indicator",tr("Ponto na mira quando for atirar","Dot on the crosshair when firing"),"aim_indicator"))
+
+			local circle=section(3,"FovBox",tr("Círculo","Circle"))
+			row(circle,BAR,nil,slider(circle,"fov",tr("Tamanho do FOV","FOV size"),1,ofScreen))
+			row(circle,BAR,nil,slider(circle,"thickness",tr("Espessura","Thickness"),1,unit(" px")))
+			row(circle,BAR,0,slider(circle,"opacity",tr("Opacidade","Opacity"),1,unit("%")))
+			local colors=section(3,"FovColors",tr("Cores","Colors"))
+			label(colors,"Normal")
+			row(colors,38,6,swatches(colors,"color"))
+			label(colors,tr("Quando travar em alguém","When locked on someone"))
+			row(colors,38,0,swatches(colors,"lockColor"))
+
+			-- Avançado: aberto no PC, fechado no celular.
+			local expanded=not touch
+			local extra=section(1,"AimExtra",tr("Avançado","Advanced"))
+			extra.frame.ClipsDescendants=true
+			if touch then extra.top=42 end
+			local head=make("TextButton",{Name="AimExtraHead",Text="",AutoButtonColor=false,BackgroundTransparency=1,Size=UDim2.new(1,0,0,touch and 44 or HEAD+4),ZIndex=3,Parent=extra.frame})
+			local summary=Ext.fitCaption(text({Name="Summary",Text=tr("previsão, troca de alvo, zona morta e distância","prediction, target switch, dead zone and distance"),Font=F.Semi,TextSize=12.5,TextColor3=C.Sub,Position=UDim2.fromOffset(90,0),Size=UDim2.new(1,-140,1,0),Parent=head}),9)
+			local arrow=make("Frame",{Name="Arrow",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(1,-26,.5,0),Size=UDim2.fromOffset(16,16),BackgroundTransparency=1,Rotation=expanded and 180 or 0,Parent=head})
+			for _,side in ipairs({-1,1}) do
+				make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(.5,side*3,.5,0),Size=UDim2.fromOffset(9,2),Rotation=-side*45,BackgroundColor3=C.Sub,BorderSizePixel=0,Parent=arrow},{Ext.uniRound("full")})
+			end
+			row(extra,TOG,touch and 7 or 10,toggle(extra,"prediction",tr("Prever movimento","Predict movement"),"aim_prediction"),toggle(extra,"switch",touch and tr("Trocar de alvo","Switch target") or tr("Trocar de alvo ao mirar em outro","Switch when aiming at another"),"aim_target"))
+			local dead=slider(extra,"deadzone",tr("Zona morta","Dead zone"),1,unit(" px"))
+			local far=slider(extra,"maxDistance",tr("Distância","Distance"),10,studs)
+			row(extra,BAR,touch and 7 or 0,slider(extra,"bullet",tr("Velocidade da bala","Bullet speed"),50,function(v) return v==0 and tr("Instantânea","Instant") or v..tr(" studs/s"," studs/s") end,function() return state.prediction end),
+				touch and dead or {dead,far})
+			if touch then row(extra,BAR,0,far) end
+			local titleLabel=extra.frame:FindFirstChild("Title")
+			local function fold(seconds)
+				local w=extra.frame.Size.X.Offset
+				local closed=touch and 44 or HEAD+6
+				local h=expanded and stackHeight(extra) or closed
+				if touch then titleLabel.Position,titleLabel.Size=UDim2.fromOffset(14,0),UDim2.new(1,-60,0,44) end
+				summary.Visible=not expanded
+				for _,r in ipairs(extra.rows) do
+					for _,item in ipairs(r.items) do
+						for _,piece in ipairs(type(item)=="table" and item or {item}) do piece.Visible=expanded end
+					end
 				end
-				if warmth then put(warmth,cx,cy,r*3.2) end
-				put(lens,cx,cy,r*2)
-				put(rings[1],cx,cy,r*1.44)
-				put(rings[2],cx,cy,r*.88)
-				if dial then put(dial,cx,cy,r*2) end
-				local u=r/130
-				local hx,hy=cx+26*u,cy-20*u
-				put(head,hx,hy,34*u)
-				put(torso,hx,hy+51*u,52*u,62*u)
-				torso:FindFirstChildOfClass("UICorner").CornerRadius=UDim.new(0,16*u)
-				local radius=r*(0.42+0.53*(state.fov-30)/270)
-				put(circle,cx,cy,radius*2)
-				circleEdge.Color=state.showFov and palette[state.color] or C.Sub
-				circleEdge.Transparency=state.showFov and 1-state.opacity/100 or 0.55
-				circleEdge.Thickness=state.thickness
-				-- Sem deadzone o anel fica no tamanho minimo, so para marcar o centro.
-				put(dead,cx,cy,2*math.max(r*.11,radius*math.min(1,state.deadzone/math.max(1,state.fov))))
-				local dx,dy=hx-cx,hy-cy
-				put(lead,(cx+hx)/2,(cy+hy)/2,math.sqrt(dx*dx+dy*dy),1.4)
-				lead.Rotation=math.deg(math.atan2(dy,dx))
-				put(mark,hx,hy,26*u)
+				tween(extra.frame,seconds,{Size=UDim2.fromOffset(w,h)},EASE.Quint)
+				tween(arrow,seconds,{Rotation=expanded and 180 or 0},EASE.Quint)
+				return h
+			end
+			Ext.uniTouch(head)
+			head.Activated:Connect(function() expanded=not expanded; relayout(.24) end)
+
+			local pairsOf={{aim,when},{fire,shot},{circle,colors}}
+			local lastWidth
+			local function arrange(width,seconds)
+				lastWidth=width
+				local two=width>=560
+				local columns=two and 4 or 2
+				local w=(width-(columns-1)*GAP)/columns
 				for i=1,4 do
-					local sx,sy=({1,-1,0,0})[i],({0,0,1,-1})[i]
-					local far,long=20.5*u,7*u
-					put(bars[i],hx+sx*far,hy+sy*far,sx~=0 and long or 2,sy~=0 and long or 2)
-					put(bars[i+4],cx+sx*7.5,cy+sy*7.5,sx~=0 and 7 or 2,sy~=0 and 7 or 2)
+					local frame=i<4 and cards[i].frame or profile
+					place(frame,((i-1)%columns)*(w+GAP),math.floor((i-1)/columns)*(TOP+GAP),w,TOP)
 				end
-				chips[1].Set("FOV "..tostring(state.fov).." px")
-				chips[2].Set("Smooth "..tostring(state.smooth).."%")
-				place(chips[1].frame,14,10,chips[1].width,22)
-				place(chips[2].frame,geo.w-14-chips[2].width,10,chips[2].width,22)
-			end
-			redraw=function()
-				updateTriggerSample()
-				for _,key in ipairs({"assist","showFov","trigger"}) do rows[key]() end
-				rows.color()
-				if rows.aimBind then rows.aimBind() end
-				drawScope()
-				profileStatus.Text=profile and T("Perfil salvo") or T("Nenhum perfil salvo")
-			end
-
-			local function arrangeSheet(tab,width)
-				local inner,gap=width-28,16
-				local unitW=(inner+gap)/6
-				local rowGap=touch and 5 or (tab==1 and 22 or 12)
-				local x,y,tall=0,touch and 8 or 14,0
-				for _,entry in ipairs(cells[tab]) do
-					if x+entry.span>6 then x=0; y+=tall+rowGap; tall=0 end
-					local third=entry.span==2
-					local step=third and (inner+8)/3 or unitW*entry.span
-					local left=third and (x/2)*step or x*unitW
-					place(entry.frame,14+left,y,step-(third and 8 or gap),entry.height)
-					x+=entry.span
-					tall=math.max(tall,entry.height)
+				local top=(two and 1 or 2)*(TOP+GAP)
+				local total=0
+				for i,both in ipairs(pairsOf) do
+					local half=two and (width-GAP)/2 or width
+					local h1,h2=stackHeight(both[1]),stackHeight(both[2])
+					if two then h1=math.max(h1,h2); h2=h1 end
+					place(both[1].frame,0,0,half,h1)
+					place(both[2].frame,two and half+GAP or 0,two and 0 or h1+GAP,half,h2)
+					stack(both[1],half); stack(both[2],half)
+					local h=two and h1 or h1+GAP+h2
+					if i==1 then
+						extra.frame.Position=UDim2.fromOffset(0,h+GAP)
+						extra.frame.Size=UDim2.fromOffset(math.floor(width),extra.frame.Size.Y.Offset)
+						stack(extra,width)
+						h+=GAP+fold(seconds or 0)
+					end
+					sheets[i].Position=UDim2.fromOffset(0,top)
+					sheets[i].Size=UDim2.fromOffset(math.floor(width),math.ceil(h))
+					if i==current then total=top+h end
 				end
-				return y+tall+(touch and 10 or 14)
+				return math.ceil(total)+2
 			end
-			bindPanel(function(width,physical)
-				local _,room=Ext.panelMetrics(body,padding)
-				room=room or 0
-				local two=width>=(touch and 560 or 640) and (touch or physical>=560)
-				local gap,inset=10,4
-				local leftW=two and math.floor(math.min(touch and 242 or 380,width*(touch and .34 or .39))) or width-inset
-				local rx=two and inset+leftW+gap or inset
-				local rw=width-rx
-				local ry=two and inset or inset+(touch and 260 or 320)+gap
-				local tabsH=touch and 34 or 40
-				place(tabs.frame,rx,ry,rw,tabsH)
-				local needed=0
-				for i=1,4 do needed=math.max(needed,arrangeSheet(i,rw)) end
-				local sheetY=ry+tabsH+(touch and 7 or 10)
-				local total=math.max(sheetY+needed+inset,two and room or 0)
-				place(sheetHost,rx,sheetY,rw,total-sheetY-inset)
-				-- A luneta acompanha a altura visivel, nunca a pagina inteira rolada.
-				local scopeH=two and math.max(touch and 210 or 300,math.min(total,room>0 and room or total)-2*inset) or (touch and 260 or 320)
-				place(scope,inset,inset,leftW,scopeH)
-				local buttonH=touch and 56 or 80
-				local bw=(leftW-20-12)/3
-				for i,b in ipairs(masters) do place(b,10+(i-1)*(bw+6),scopeH-buttonH-10,bw,buttonH) end
-				local top=touch and 10 or 40
-				local space=scopeH-buttonH-20-top
-				geo={w=leftW,cx=math.floor(leftW/2),cy=math.floor(top+space/2),r=math.max(30,math.floor(math.min(leftW*.42,space/2)))}
-				drawScope()
-				return total
-			end)
-			redraw()
+			relayout=function(seconds)
+				if not lastWidth then return end
+				local height=arrange(lastWidth,seconds)
+				panel.Size=UDim2.fromOffset(lastWidth,height)
+				host.Size=UDim2.fromOffset(math.floor(lastWidth*zoom.Scale),math.ceil(height*zoom.Scale))
+			end
+			bindPanel(function(width) return arrange(width) end)
 		end)
 	end
 
@@ -36993,6 +36791,7 @@ if G.FabHaloAsset then
 		ScaleType = Enum.ScaleType.Stretch, Active = false, Selectable = false, ZIndex = 1, Parent = FabUI.visual,
 	})
 end
+Ext.fabShadow = G.FabHaloAsset
 G.FabHaloAsset = nil
 FabUI.press = make("UIScale", { Scale = 1, Parent = FabUI.visual })
 
@@ -44002,7 +43801,7 @@ G.onFirstVisit("murder", function()
 	-- Auto Vote salvo como ligado: comeca sem precisar abrir a aba MAP, depois da animacao de abertura.
 	G.delay(6,function() if not Destroyed and Ext.mm2Sheriff and (Ext.mm2Sheriff.mapAutoVote or Ext.mm2Sheriff.mapQuick~=false) then G.openMapVote() end end)
 	local sheriffToolName = "Gun"
-	local sheriffButton, sheriffButtonStroke, sheriffButtonGlow, sheriffButtonIcon
+	local sheriffButton, sheriffLook, sheriffWatch, sheriffRay
 	local movementPanels = Ext.buildMovement(body, A, (function()
 		local order = 1
 		return function() order += 1; return order end
@@ -44423,34 +44222,18 @@ G.onFirstVisit("murder", function()
 		end
 		shootMurderSilent(tool,char,newlyEquipped)
 	end
-	local function applySheriffButtonTheme()
-		if not sheriffButton then return end
-		local iconColor, glowColor, surfaceColor, rimColor = fabThemeColors()
-		sheriffButton.BackgroundColor3 = surfaceColor
-		if sheriffButtonStroke then sheriffButtonStroke.Color = rimColor; sheriffButtonStroke.Transparency = 0.08 end
-		if sheriffButtonGlow then sheriffButtonGlow.Color = glowColor; sheriffButtonGlow.Transparency = 0.62 end
-		local grad=sheriffButton:FindFirstChild("SheriffButtonGradient")
-		if grad then
-			grad.Color=ColorSequence.new({
-				CSK(0,surfaceColor:Lerp(glowColor,0.15)),
-				CSK(0.52,C.Surface:Lerp(iconColor,0.08)),
-				CSK(1,surfaceColor:Lerp(rimColor,0.14)),
-			})
-		end
-		if sheriffButtonIcon then
-			if sheriffButtonIcon:IsA("ImageLabel") then
-				sheriffButtonIcon.ImageColor3 = iconColor
-			else
-				for _,part in ipairs(sheriffButtonIcon:GetDescendants()) do
-					if part:IsA("Frame") then part.BackgroundColor3 = iconColor end
-				end
-			end
-		end
-		Ext.avatarFeedbackState(sheriffButton,surfaceColor,rimColor,0.08)
+	local function sheriffButtonSize()
+		local aim=Ext.aimPreview and Ext.aimPreview.current
+		return aim and aim.buttonSize or 44
 	end
+	-- Ao lado do botão de pular; se o botão do AIMBOT já está ali, fica em cima do pular.
 	local function sheriffButtonDefaultPos(size)
 		local vp=viewportSize()
-		return vp.X-size-18, math.clamp(math.floor(vp.Y*0.62),G.TopInset+10,vp.Y-size-16)
+		local small=math.min(vp.X,vp.Y)<=500
+		local jump=small and Vector2.new(vp.X-60,vp.Y-55) or Vector2.new(vp.X-110,vp.Y-80)
+		local gap=(small and 35 or 60)+12+size/2
+		local at=Gui:FindFirstChild("MobileAimControl",true) and jump-Vector2.new(0,gap) or jump-Vector2.new(gap,6)
+		return at.X-size/2,at.Y-size/2
 	end
 	local function clampSheriffButton(store)
 		if not sheriffButton then return end
@@ -44467,41 +44250,44 @@ G.onFirstVisit("murder", function()
 			if scheduleSave then scheduleSave() end
 		end
 	end
+	-- Verde quando dá para acertar: a Gun está com você, há um murder vivo e nada tampa a linha até ele.
+	local function sheriffAim()
+		local char=LocalPlayer.Character
+		local hum=char and char:FindFirstChildOfClass("Humanoid")
+		local head=char and (char:FindFirstChild("Head") or char:FindFirstChild("HumanoidRootPart"))
+		if not (hum and hum.Health>0 and head) then return "off" end
+		local pack=LocalPlayer:FindFirstChildOfClass("Backpack")
+		if not (char:FindFirstChild(sheriffToolName) or pack and pack:FindFirstChild(sheriffToolName)) then return "off" end
+		local root,model=findMurderer()
+		if not (root and root.Parent) then return "on" end
+		sheriffRay=sheriffRay or RaycastParams.new()
+		sheriffRay.FilterType=Enum.RaycastFilterType.Exclude
+		sheriffRay.FilterDescendantsInstances={char,Workspace.CurrentCamera}
+		return Ext.sightLine(head.Position,root.Position,sheriffRay,function(part) return part:IsDescendantOf(model) end) and "target" or "on"
+	end
 	local function ensureSheriffButton()
 		if sheriffButton or not Env.touch then return end
-		local size = G.FAB_SIZES and (G.FAB_SIZES[Prefs.fabSize] or 56) or 56
+		local size=sheriffButtonSize()
 		local x,y
 		if type(sheriffState.buttonPos)=="table" and type(sheriffState.buttonPos.x)=="number" and type(sheriffState.buttonPos.y)=="number" then
 			x,y=sheriffState.buttonPos.x,sheriffState.buttonPos.y
 		else
 			x,y=sheriffButtonDefaultPos(size)
 		end
-		sheriffButton=make("TextButton",{Name="SheriffQuickEquip",Text="",AutoButtonColor=false,Active=true,
-			BackgroundColor3=C.Surface2,BackgroundTransparency=0.04,BorderSizePixel=0,
-			Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(size,size),Visible=false,ZIndex=26,Parent=Gui},{corner("full")})
-		make("UIGradient",{Name="SheriffButtonGradient",Rotation=45,Transparency=NumberSequence.new({NSK(0,0.06),NSK(0.55,0.02),NSK(1,0.12)}),Parent=sheriffButton})
-		sheriffButtonGlow=stroke(C.Peach,4.5,0.62)
-		sheriffButtonGlow.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
-		sheriffButtonGlow.Parent=sheriffButton
-		sheriffButtonStroke=stroke(C.Peach,1.7,0.08)
-		sheriffButtonStroke.Parent=sheriffButton
-		local iconHolder=make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromScale(0.56,0.56),BackgroundTransparency=1,ZIndex=27,Parent=sheriffButton})
-		local icon=Ext.icon(iconHolder,"target",math.floor(size*0.46),select(1,fabThemeColors()))
-		if icon then
-			sheriffButtonIcon=icon
-		else
-			local holder=make("Frame",{Name="SheriffButtonVector",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Parent=iconHolder})
-			local _,fg=Ext.drawIcon(holder,"target",math.floor(size*0.46))
-			for _,part in ipairs(fg) do part.BackgroundColor3=select(1,fabThemeColors()) end
-			sheriffButtonIcon=holder
-		end
-		Ext.avatarFeedback(sheriffButton,select(1,fabThemeColors()),true)
+		sheriffLook=Ext.touchButton(Gui,{name="SheriffQuickEquip",icon="mm2_shoot_murder_approved",size=size,z=26,anchor=Vector2.zero})
+		sheriffButton=sheriffLook.frame
+		sheriffButton.Position=UDim2.fromOffset(x,y)
+		sheriffButton.Visible=false
 		makeDraggable(sheriffButton,sheriffButton,function(wasMoved)
 			if not sheriffButton or not sheriffButton.Parent then return end
 			clampSheriffButton(wasMoved)
 		end,function() return sheriffButton.Visible end)
 		track(Gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-			if sheriffButton and sheriffButton.Parent then G.defer(function() if sheriffButton and sheriffButton.Parent then clampSheriffButton(true) end end) end
+			if sheriffButton and sheriffButton.Parent then G.defer(function()
+				if not (sheriffButton and sheriffButton.Parent) then return end
+				if not sheriffState.buttonPos then sheriffButton.Position=UDim2.fromOffset(sheriffButtonDefaultPos(sheriffButton.Size.X.Offset)) end
+				clampSheriffButton(sheriffState.buttonPos~=nil)
+			end) end
 		end))
 		track(sheriffButton.InputBegan:Connect(function(input)
 			if Destroyed or not sheriffButton.Visible or not Gui.Enabled or sheriffState.shootMurder~=true then return end
@@ -44509,16 +44295,27 @@ G.onFirstVisit("murder", function()
 			if owner and os.clock()-owner.at>0.05 then return end -- outra peca esta sendo arrastada por cima
 			if input.UserInputState==Enum.UserInputState.Begin and isPress(input) then equipSheriffGun() end
 		end))
-		applySheriffButtonTheme()
 		clampSheriffButton(false)
 	end
 	local function syncSheriffButton()
 		if Env.touch then ensureSheriffButton() end
-		if sheriffButton then
-			applySheriffButtonTheme()
-			sheriffButton.Visible = Env.touch and sheriffState.shootMurder == true
-			if sheriffButton.Visible then clampSheriffButton(false) end
-		end
+		if not sheriffButton then return end
+		sheriffButton.Visible=sheriffState.shootMurder==true
+		if not sheriffButton.Visible then sheriffWatch=nil; return end
+		clampSheriffButton(false)
+		if sheriffWatch then return end
+		local watch={}
+		sheriffWatch=watch
+		G.spawn(function()
+			while sheriffWatch==watch and not Destroyed and sheriffButton and sheriffButton.Parent do
+				if Gui.Enabled and not G.isOpen then
+					local ok,mode=pcall(sheriffAim)
+					sheriffLook.Set(ok and mode or "on")
+					sheriffLook.Size(sheriffButtonSize())
+				end
+				task.wait(0.15)
+			end
+		end)
 	end
 	local nav
 	G.murderChipW=touch and 66 or 106
