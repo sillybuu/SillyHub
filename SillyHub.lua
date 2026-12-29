@@ -637,17 +637,12 @@ local function englishDictionary()
 	["jogadores escondidos"] = "players hidden",
 	["ajustes de rede"] = "network tweaks",
 	["Texturas em baixa resolução"] = "Low-res textures",
-	["Força todas as texturas na qualidade mínima"] = "Forces every texture to minimum quality",
 	["Menos detalhe de longe"] = "Less detail at distance",
 	["Objetos distantes usam a versão mais simples"] = "Distant objects use the simplest version",
 	["Sem grama (forçado)"] = "No grass (forced)",
 	["Desliga a grama até em jogos que travam essa opção"] = "Turns grass off even in games that lock it",
-	["Sem sombras (forçado)"] = "No shadows (forced)",
-	["Zera a intensidade de todas as sombras"] = "Sets every shadow's intensity to zero",
 	["Congelar luz de voxel"] = "Freeze voxel lighting",
 	["Para de recalcular a iluminação do mapa"] = "Stops recalculating the map's lighting",
-	["Sem pós-processamento (forçado)"] = "No post-processing (forced)",
-	["Desliga bloom, blur e cor no motor"] = "Turns off bloom, blur and color in the engine",
 	["Atualizar menos as luzes"] = "Update lights less",
 	["Luzes locais atualizam bem menos vezes"] = "Local lights update far less often",
 	["Sem antisserrilhado"] = "No anti-aliasing",
@@ -688,14 +683,25 @@ local function englishDictionary()
 	["Carregando preferências"] = "Loading preferences",
 	["Nível"] = "Level",
 	["ILUMINAÇÃO"] = "LIGHTING",
-	["Pipeline de pré-renderização (teste)"] = "Pre-render pipeline (test)",
-	["Renderização em múltiplas threads (teste)"] = "Multithreaded rendering (test)",
-	["Concorrência de tarefas (teste)"] = "Task concurrency (test)",
-	["Limites de threads (teste)"] = "Thread limits (test)",
 	["Pré-carregar mais recursos (teste)"] = "Preload more assets (test)",
 	["Buffer de quadros (teste)"] = "Frame buffer (test)",
-	["Culling de luz pela GPU (teste)"] = "GPU light culling (test)",
-	["Texturas reduzidas em pouca memória (teste)"] = "Low-memory textures (test)",
+	["O motor carrega as texturas menores"] = "The engine loads smaller textures",
+	["Qualidade mínima do motor (teste)"] = "Minimum engine quality (test)",
+	["Prende o motor gráfico no nível 1, até em jogo que sobe a qualidade"] = "Locks the graphics engine at level 1, even in games that raise it",
+	["Metade do alcance de desenho (teste)"] = "Half draw distance (test)",
+	["O motor desenha o mapa até metade da distância"] = "The engine draws the map up to half the distance",
+	["Céu cinza liso (teste)"] = "Plain gray sky (test)",
+	["Troca o céu por uma cor só"] = "Replaces the sky with a single color",
+	["Partículas fora da tela (teste)"] = "Off-screen particles (test)",
+	["Partículas que você não vê atualizam três vezes menos"] = "Particles you can't see update three times less",
+	["Carrega dez vezes mais itens antes; usa mais memória e não sobe o FPS"] = "Loads ten times more items early; uses more memory and does not raise FPS",
+	["Guarda menos movimento dos outros; eles podem andar aos trancos"] = "Keeps less movement of others; they may move in steps",
+	["Modo desempenho do Roblox"] = "Roblox performance mode",
+	["Muda o modo gráfico do Roblox para Desempenho."] = "Switches the Roblox graphics mode to Performance.",
+	["Sem modelos 3D nas telas"] = "No 3D models on screens",
+	["Esconde os bonecos e itens em 3D dos menus do jogo."] = "Hides 3D characters and items in the game's menus.",
+	["Qualidade mínima (teste)"] = "Minimum quality (test)",
+	["Metade do alcance (teste)"] = "Half distance (test)",
 	["Menos partículas"] = "Fewer particles",
 	["Partículas mais curtas"] = "Shorter particles",
 	["Feixes simples"] = "Simple beams",
@@ -4157,195 +4163,93 @@ function Ext.inCharacter(inst)
 	return model ~= nil and Ext.hasHumanoid(model)
 end
 
+-- Ajustes internos do Roblox (FFlags). DEFAULTS: valores lidos no Studio 0.751.0.7511605 com GetFVariable. Só servem para voltar
+-- ao padrão quando nem o executor nem o Roblox deixam ler o valor da partida.
 Ext.FF = {
-	orig = {}, owners = {}, ok = {},
-	unknownOriginal = {}, lastReport = nil, reports = {},
+	reports = {}, expSessions = {}, expHistory = {}, expHalted = false, baseline = {}, claims = {}, gone = {}, form = {}, asked = {},
+	DEFAULTS = {
+		DFIntTaskSchedulerTargetFps = "0", FIntDebugTextureManagerSkipMips = "0",
+		DFIntCSGLevelOfDetailSwitchingDistance = "250", DFIntCSGLevelOfDetailSwitchingDistanceL12 = "500",
+		DFIntCSGLevelOfDetailSwitchingDistanceL23 = "2000", DFIntCSGLevelOfDetailSwitchingDistanceL34 = "3000",
+		FIntFRMMinGrassDistance = "100", FIntFRMMaxGrassDistance = "290", FIntRenderGrassDensityMax = "200", FIntRenderGrassDensityMin = "70",
+		DFFlagDebugPauseVoxelizer = "false", DFFlagDebugSkipMeshVoxelizer = "false",
+		FIntRenderLocalLightUpdatesMax = "8", FIntRenderLocalLightUpdatesMin = "2", FIntRenderLocalLightFadeInMs = "500",
+		FIntDebugForceMSAASamples = "0", FIntDebugFRMOptionalMSAALevelOverride = "4",
+		DFIntNumAssetsMaxToPreload = "100", DFIntMaxFrameBufferSize = "10",
+		DFIntRakNetLoopMs = "10", DFIntRakNetResendRttMultiple = "3", DFIntConnectionMTUSize = "1200",
+		DFIntDebugFRMQualityLevelOverride = "0", FFlagDebugSkyGray = "false", FIntFRMDrawDistanceScalePercent = "100",
+		DFIntParticlesFramesBetweenNonVisibleUpdates = "4", DFIntParticlesFramesBetweenNonVisibleUpdatesSlow = "8",
+	},
 }
-local function ffRead(name)
-	if not Env.getfflag then
-		return false, nil, "getfflag indisponível"
+local function ffSay(pt, en) return Prefs.lang == "en" and en or pt end
+local function ffBare(name)
+	for _, prefix in ipairs({"DFInt", "DFFlag", "FInt", "FFlag"}) do
+		if name:sub(1, #prefix) == prefix then return name:sub(#prefix + 1) end
 	end
-	local ok, value = pcall(Env.getfflag, name)
-	if not ok or value == nil then
-		return false, nil, tostring(value or "leitura recusada")
-	end
-	return true, tostring(value), nil
+	return name
 end
-local function ffSame(a, b)
-	return tostring(a):lower() == tostring(b):lower()
-end
-function Ext.FF.valid(name)
-	if not Env.setfflag then
-		return false
-	end
-
-	return Ext.FF.ok[name] ~= false
-end
-function Ext.FF.count(flags)
-	local n = 0
-	for name in pairs(flags) do
-		if Ext.FF.valid(name) then n += 1 end
-	end
-	return n
-end
-function Ext.FF.set(owner, flags)
-	if not Env.setfflag then
-		Ext.FF.lastReport = { applied = 0, failed = 0, unverified = 0, message = "Executor sem setfflag" }
-		return false, Ext.FF.lastReport.message
-	end
-	local report = { applied = 0, failed = 0, unverified = 0, unavailable = {}, errors = {} }
-	for name, value in pairs(flags) do
-		if not Ext.FF.valid(name) then
-			report.failed += 1
-			report.unavailable[#report.unavailable + 1] = name
-			continue
-		end
-		if Ext.FF.orig[name] == nil and not Ext.FF.unknownOriginal[name] then
-			local readable, original = ffRead(name)
-			if readable then
-				Ext.FF.orig[name] = original
-			else
-				Ext.FF.unknownOriginal[name] = true
-			end
-		end
-		local okCall, result = pcall(Env.setfflag, name, tostring(value))
-		local accepted = okCall and result ~= false
-		if okCall and result == false then
-			report.errors[#report.errors + 1] = name .. ": setfflag retornou false"
-		end
-		if accepted and Env.getfflag then
-			local readable, current = ffRead(name)
-			if readable then
-				accepted = ffSame(current, value)
-				if not accepted then
-					report.errors[#report.errors + 1] = name .. ": valor não confirmado"
-				end
-			else
-				report.unverified += 1
-			end
-		elseif accepted then
-			report.unverified += 1
-		end
-		if accepted then
-			report.applied += 1
-			Ext.FF.owners[name] = owner
-			Ext.FF.ok[name] = true
-		else
-			report.failed += 1
-			Ext.FF.ok[name] = false
-			if not okCall then
-				report.errors[#report.errors + 1] = name .. ": " .. tostring(result)
-			end
-		end
-	end
-	local total = report.applied + report.failed
-	report.partial = report.applied > 0 and report.failed > 0
-	if report.applied == 0 then
-		report.message = "Nenhuma flag pôde ser ativada"
-	elseif report.partial then
-		report.message = "Aplicação parcial: " .. report.applied .. "/" .. total .. " flags"
-	elseif report.unverified > 0 then
-		report.message = "Aplicadas, mas sem confirmação de leitura"
-	else
-		report.message = "Todas as flags foram aplicadas e verificadas"
-	end
-	Ext.FF.lastReport = report
-	Ext.FF.reports[owner] = report
-	if (report.partial or report.unverified > 0 or report.applied == 0) and Hooks.toast then
-		G.defer(function()
-			if not Destroyed and Hooks.toast then Hooks.toast("Flags · " .. T(report.message), (report.applied == 0 or (report.failed or 0) > 0) and "error" or C.Warn) end
-		end)
-	end
-	return report.applied > 0, report.message
-end
-function Ext.FF.reset(owner, flags)
-	local report = { restored = 0, restart = 0, failed = 0, skipped = 0, errors = {} }
-	if not Env.setfflag then
-		report.failed = 1
-		report.message = "Executor sem setfflag; não foi possível restaurar"
-		Ext.FF.lastReport = report
-		return false, report.message
-	end
-	for name in pairs(flags) do
-		if Ext.FF.owners[name] ~= owner then
-			report.skipped += 1
-			continue
-		end
-		local original = Ext.FF.orig[name]
-		if original == nil then
-
-			report.restart += 1
-			Ext.FF.owners[name] = nil
-			Ext.FF.unknownOriginal[name] = nil
-			continue
-		end
-		local okCall, result = pcall(Env.setfflag, name, original)
-		local restored = okCall and result ~= false
-		if restored and Env.getfflag then
-			local readable, current = ffRead(name)
-			restored = readable and ffSame(current, original)
-		elseif restored then
-
-			report.restart += 1
-		end
-		if restored then
-			report.restored += 1
-			Ext.FF.owners[name] = nil
-			Ext.FF.orig[name] = nil
-			Ext.FF.unknownOriginal[name] = nil
-		else
-			report.failed += 1
-			report.errors[#report.errors + 1] = name .. ": restauração não confirmada"
-		end
-	end
-	if report.restart > 0 or report.failed > 0 then
-		report.message = "Restauração incompleta: " .. report.restored .. " restauradas; " .. report.restart .. " exigem reiniciar o Roblox"
-		if report.failed > 0 then report.message ..= "; " .. report.failed .. " falharam" end
-	else
-		report.message = report.restored > 0 and (report.restored .. " flags restauradas") or "Nenhuma flag precisava ser restaurada"
-	end
-	Ext.FF.lastReport = report
-	Ext.FF.reports[owner] = report
-	if (report.restart > 0 or report.failed > 0) and Hooks.toast then
-		G.defer(function()
-			if not Destroyed and Hooks.toast then Hooks.toast("Flags · " .. T(report.message), (report.applied == 0 or (report.failed or 0) > 0) and "error" or C.Warn) end
-		end)
-	end
-	return report.failed == 0 and report.restart == 0, report.message
-end
-
-Ext.FF.expSessions = {}
-Ext.FF.expHistory = {}
-Ext.FF.expHalted = false
-
-Ext.FF.expQuarantine = {
-	ff_exp_gpu_culling = "Restauração falhou no Vortex; ajuste em quarentena",
-	ff_exp_preload_assets = "Limite de assets sem validação de efeito; ajuste em quarentena",
-}
 function Ext.FF.expValue(name, value)
 	if value == nil then return nil end
 	if name:match("^DFInt") or name:match("^FInt") then
 		local n = tonumber(value)
-		if n and n == n and n ~= math.huge and n ~= -math.huge and n % 1 == 0 then return tostring(math.floor(n)) end
+		if n and n == n and math.abs(n) ~= math.huge and n % 1 == 0 then return string.format("%.0f", n) end
 		return nil
 	end
-	if name:match("^DFFlag") or name:match("^FFlag") then
-		local s = tostring(value):lower()
-		if s == "true" or s == "false" then return s end
-		return nil
-	end
-	return nil
+	local s = tostring(value):lower()
+	return (s == "true" or s == "false") and s or nil
 end
+-- Cada executor aceita um jeito: nome inteiro, nome sem o prefixo ou só a leitura do próprio Roblox.
 function Ext.FF.expRead(name)
-	local ok, raw, why = ffRead(name)
-	if not ok then return nil, why end
-	local normalized = Ext.FF.expValue(name, raw)
-	if normalized == nil then return nil, "valor original inválido: " .. tostring(raw) end
-	return normalized
+	local bare = ffBare(name)
+	local why
+	if Env.getfflag then
+		for _, form in ipairs({name, bare}) do
+			local ok, raw = pcall(Env.getfflag, form)
+			local value = ok and Ext.FF.expValue(name, raw)
+			if value then return value end
+			why = why or tostring(raw)
+		end
+	end
+	local function engine() return settings():GetFVariable(bare) end
+	local ok, raw = pcall(engine)
+	if not ok and Env.elevated and not tostring(raw):find("isn't defined", 1, true) then ok, raw = Env.elevated(engine) end
+	if ok then
+		local value = Ext.FF.expValue(name, raw)
+		if value then return value end
+	elseif tostring(raw):find("isn't defined", 1, true) then
+		Ext.FF.gone[name] = true
+		return nil, ffSay("o Roblox retirou este ajuste", "Roblox removed this tweak")
+	end
+	return nil, why or tostring(raw)
+end
+-- O pedido anterior pode ainda estar na fila do executor: valor igual só conta se também foi o último pedido.
+function Ext.FF.settled(name, value)
+	return (Ext.FF.asked[name] or value) == value and Ext.FF.expRead(name) == value
+end
+function Ext.FF.write(name, value)
+	Ext.FF.asked[name] = value
+local called, why = false, nil
+	local before = Ext.FF.expRead(name)
+	local forms = {name, ffBare(name)}
+	if Ext.FF.form[name] == 2 then forms[1], forms[2] = forms[2], forms[1] end
+	for i, form in ipairs(forms) do
+		local ok, result = pcall(Env.setfflag, form, value)
+		if ok and result ~= false then called = true else why = why or tostring(result) end
+		local actual = Ext.FF.expRead(name)
+if actual == value and before ~= value then
+			Ext.FF.form[name] = form == name and 1 or 2
+			return true, actual
+		end
+	end
+	return called, Ext.FF.expRead(name), why
+end
+-- Nenhum dos valores existe mais nesta versão do Roblox
+function Ext.FF.dead(flags)
+	for name in pairs(flags) do if not Ext.FF.gone[name] then return false end end
+	return true
 end
 function Ext.FF.expReport(owner, report, notify)
 	Ext.FF.reports[owner] = report
-	Ext.FF.lastReport = report
 	if report.phase ~= "probe" then
 		local history = Ext.FF.expHistory
 		history[#history+1] = {owner=owner, report=report}
@@ -4353,32 +4257,23 @@ function Ext.FF.expReport(owner, report, notify)
 	end
 	if notify and Hooks.toast then
 		G.defer(function()
-			if not Destroyed and Hooks.toast then Hooks.toast("Flags · " .. T(report.message), (report.applied == 0 or (report.failed or 0) > 0) and "error" or C.Warn) end
+			if not Destroyed and Hooks.toast then Hooks.toast("Flags · " .. report.message, (report.failed or 0) > 0 and "error" or C.Warn) end
 		end)
 	end
 end
-
-Ext.FF.baseline = {}
-Ext.FF.baselineErrors = {}
-Ext.FF.claims = {}
-Ext.FF.snapshotTaken = false
 function Ext.FF.captureBaseline(options)
 	if Ext.FF.snapshotTaken then return end
-	local names = {}
-	for _, opt in pairs(options) do
-		for name in pairs(opt.ffFlags or {}) do names[name] = true end
-	end
-	names.DFIntTaskSchedulerTargetFps = true
-	names.FFlagTaskSchedulerLimitTargetFpsTo2402 = true
-	for name in pairs(names) do
-		local value, why = Ext.FF.expRead(name)
-		if value ~= nil then Ext.FF.baseline[name] = value
-		else Ext.FF.baselineErrors[name] = why or "leitura indisponível" end
-	end
 	Ext.FF.snapshotTaken = true
+	for id, opt in pairs(options) do
+		if opt.ffFlags then
+			for name in pairs(opt.ffFlags) do Ext.FF.baseline[name] = Ext.FF.baseline[name] or Ext.FF.expRead(name) end
+			opt.locked = not Env.setfflag or Ext.FF.dead(opt.ffFlags)
+			Ext.FF.expReport(id, Ext.FF.expProbe(id, opt.ffFlags), false)
+		end
+	end
 end
 function Ext.FF.expProbe(owner, flags)
-	local r = {phase="probe", errors={}, unavailable={}, total=0, readable=0, cached=0, already=0, changes={}, entries={}}
+	local r = {phase="probe", errors={}, unavailable={}, total=0, readable=0, standard=0, changes={}, entries={}}
 	local names = {}
 	for name in pairs(flags) do names[#names+1] = name end
 	table.sort(names)
@@ -4388,24 +4283,26 @@ function Ext.FF.expProbe(owner, flags)
 		local live, why = Ext.FF.expRead(name)
 		local claim = Ext.FF.claims[name]
 		local original = claim and claim.original or live or Ext.FF.baseline[name]
+		local standard = original == nil and not Ext.FF.gone[name]
+		if standard then original = Ext.FF.DEFAULTS[name] end
 		local conflict = claim and (claim.wanted ~= wanted or (claim.pending and not claim.owners[owner]))
-		if wanted and original and not conflict then
-			r.readable = r.readable + 1
-			if live == nil then r.cached = r.cached + 1 end
+		if wanted and original and not conflict and not Ext.FF.gone[name] then
+			r.readable += 1
+			if standard then r.standard += 1 end
 			r.changes[#r.changes+1] = {name=name, original=original, wanted=wanted}
-			r.entries[#r.entries+1] = name .. ": inicial=" .. tostring(Ext.FF.baseline[name]) .. "; atual=" .. tostring(live) .. "; restauração=" .. original .. "; pedido=" .. wanted
+			r.entries[#r.entries+1] = name .. ": atual=" .. tostring(live) .. "; volta para=" .. original .. (standard and " (padrão da 0.751)" or "") .. "; pedido=" .. wanted
 		else
 			r.unavailable[#r.unavailable+1] = name
-			r.errors[#r.errors+1] = name .. ": " .. (not wanted and "valor solicitado inválido" or (conflict and "conflito com outro ajuste ou restauração pendente" or tostring(why)))
+			r.errors[#r.errors+1] = name .. ": " .. (conflict and "em uso por outro ajuste" or tostring(why))
 		end
 	end
 	r.ready = false
-	if Ext.FF.expQuarantine[owner] then r.message = Ext.FF.expQuarantine[owner]
-	elseif not Env.setfflag then r.message = "API de escrita indisponível"
-	elseif r.readable == 0 then r.message = "Nenhum original válido na memória ou na leitura atual"
+	if not Env.setfflag then r.message = ffSay("Este executor não muda ajustes internos", "This executor cannot change engine settings")
+	elseif Ext.FF.dead(flags) then r.message = ffSay("O Roblox retirou este ajuste", "Roblox removed this tweak")
+	elseif r.readable == 0 then r.message = ffSay("Em uso por outro ajuste", "In use by another tweak")
 	else
 		r.ready = true
-		r.message = "Originais disponíveis: " .. r.readable .. "/" .. r.total .. (r.cached > 0 and (" · " .. r.cached .. " em memória") or "")
+		r.message = r.standard > 0 and ffSay("Pronto · ao desligar volta ao padrão do Roblox", "Ready · turning off returns to the Roblox default") or ffSay("Pronto para usar", "Ready to use")
 	end
 	return r
 end
@@ -4419,124 +4316,125 @@ function Ext.FF.releaseClaim(owner, item)
 			return true, "mantido por outro ajuste"
 		end
 	end
-	local actual = Ext.FF.expRead(item.name)
-	if not claim.dirty or actual == claim.original then
+if Ext.FF.settled(item.name, claim.original) then
 		Ext.FF.claims[item.name] = nil
 		return true, "original preservado"
 	end
-	local ok, result = pcall(Env.setfflag, item.name, claim.original)
-	actual = Ext.FF.expRead(item.name)
-	if actual == claim.original then
+	local called, actual, why = Ext.FF.write(item.name, claim.original)
+	if actual == claim.original or (called and actual == nil) then
 		Ext.FF.claims[item.name] = nil
-		return true, "original confirmado"
+		return true, actual and "original confirmado" or "original pedido de volta, sem leitura para conferir"
 	end
 	claim.pending = true
-	item.pending = true
-	return false, (ok and result ~= false and actual == nil) and "restauração solicitada, sem leitura; reinicie se persistir" or ("restauração não confirmada: " .. tostring(actual or result))
-end
-function Ext.FF.expRestore(owner, entries)
-	local failed, errors, restored, remaining, details = 0, {}, 0, {}, {}
-	for i=#entries,1,-1 do
-		local item = entries[i]
-		local ok, why = Ext.FF.releaseClaim(owner, item)
-		details[#details+1] = item.name .. ": " .. why
-		if ok then restored = restored + 1
-		else failed = failed + 1; errors[#errors+1] = item.name .. ": " .. why; table.insert(remaining,1,item) end
-	end
-	Ext.FF.expSessions[owner] = #remaining > 0 and remaining or nil
-	return restored, failed, errors, details
+	return false, "restauração não confirmada: " .. tostring(actual or why)
 end
 function Ext.FF.expPending()
 	for _, claim in pairs(Ext.FF.claims) do if claim.pending then return true end end
 	return false
 end
 function Ext.FF.expSet(owner, flags)
-	if Ext.FF.expQuarantine[owner] then return false, Ext.FF.expQuarantine[owner] end
-	if Ext.FF.expSessions[owner] then Ext.FF.expReset(owner) end
+	if Ext.FF.expSessions[owner] then Ext.FF.expReset(owner, true) end
 	local r = Ext.FF.expProbe(owner, flags)
 	if not r.ready then
 		r.phase = "failed"; Ext.FF.expReport(owner,r,false); return false,r.message
 	end
 	r.phase = "apply"
-	r.applied, r.failed, r.restart, r.unverified = 0, 0, 0, 0
-	local changed = {}
-	local tracked = {}
-	for _, item in ipairs(Ext.FF.expSessions[owner] or {}) do
-		changed[#changed+1]=item; tracked[item.name]=item
-	end
-	for _, entry in ipairs(r.changes) do
-		local item = tracked[entry.name] or entry
+	r.applied, r.unverified, r.late = 0, 0, {}
+	local held = {}
+	for _, item in ipairs(r.changes) do
 		local claim = Ext.FF.claims[item.name]
-		local live = Ext.FF.expRead(item.name)
-
 		if not claim then
-			claim = {original=live or item.original, wanted=item.wanted, owners={}, dirty=false}
+			claim = {original=item.original, wanted=item.wanted, owners={}}
 			Ext.FF.claims[item.name] = claim
 		end
 		claim.owners[owner] = true
+		claim.pending = nil
 		item.original = claim.original
-		if live == nil and not claim.pending and (function()
-			for other in pairs(claim.owners) do if other~=owner then return true end end
-			return false
-		end)() then
-			r.unverified = r.unverified + 1
-		elseif live == item.wanted then
-			r.already = r.already + 1
-			claim.pending = nil; item.pending = nil
+if Ext.FF.settled(item.name, item.wanted) then r.applied += 1; held[#held+1] = item; continue end
+		local called, actual, why = Ext.FF.write(item.name, item.wanted)
+		if actual == item.wanted then
+			r.applied += 1; held[#held+1] = item
+			r.entries[#r.entries+1] = item.name .. ": confirmada"
+		elseif called then
+			r.unverified += 1; held[#held+1] = item
+			if actual ~= nil then r.late[#r.late+1] = item end
+			r.entries[#r.entries+1] = item.name .. ": aceita pelo executor, leitura=" .. tostring(actual)
 		else
-
-			claim.dirty = true
-			local called, result = pcall(Env.setfflag,item.name,item.wanted)
-			local actual, why = Ext.FF.expRead(item.name)
-			if called and result ~= false and (actual == item.wanted or actual == nil) then
-				if actual == item.wanted then r.applied = r.applied + 1
-				else r.unverified = r.unverified + 1 end
-				claim.pending = nil; item.pending = nil
-				r.entries[#r.entries+1] = item.name .. (actual and ": confirmada" or ": solicitada, leitura indisponível")
+			r.errors[#r.errors+1] = item.name .. ": recusada; " .. tostring(why)
+			claim.owners[owner] = nil
+			if not next(claim.owners) then Ext.FF.claims[item.name] = nil end
+		end
+	end
+	Ext.FF.expSessions[owner] = #held > 0 and held or nil
+	local count = #held
+	r.failed, r.partial = r.total-count, count > 0 and count < r.total
+	if count == 0 then
+		r.phase = "failed"
+		r.message = ffSay("O executor recusou este ajuste", "The executor refused this tweak")
+	elseif r.unverified > 0 then r.message = ffSay("Ligado · sem leitura para confirmar", "On · cannot be read back to confirm")
+	elseif r.partial then r.message = ffSay("Ligado em parte · ", "Partly on · ")..count.."/"..r.total
+	else r.message = ffSay("Ligado · valor confirmado", "On · value confirmed") end
+	Ext.FF.expReport(owner,r,false)
+	-- Há executor que só grava no quadro seguinte. Se nem assim o valor mudou, o ajuste não fica fingindo que está ligado.
+	if #r.late > 0 then
+		G.spawn(function()
+			task.wait(1)
+			if Destroyed or Ext.FF.reports[owner] ~= r then return end
+			local missing = 0
+			for _, item in ipairs(r.late) do if Ext.FF.expRead(item.name) ~= item.wanted then missing += 1 end end
+			if missing == 0 then
+				r.message = ffSay("Ligado · valor confirmado", "On · value confirmed")
+				r.applied, r.unverified = r.applied + r.unverified, 0
+			elseif missing < count then
+				r.partial, r.failed = true, r.failed + missing
+				r.message = ffSay("Ligado em parte · ", "Partly on · ")..(count-missing).."/"..r.total
 			else
-				r.errors[#r.errors+1] = item.name .. ": escrita não confirmada; " .. tostring(actual or why or result)
-				local restored, reason = Ext.FF.releaseClaim(owner,item)
-				if not restored then r.errors[#r.errors+1]=reason; r.restart=r.restart+1 end
+				if G.ById[owner] and Active[owner] and Ext.setOptions then Ext.setOptions({[owner]=false}) else Ext.FF.expReset(owner, true) end
+				r.phase, r.failed = "failed", r.total
+				r.message = ffSay("O Roblox não aceitou a mudança", "Roblox did not accept the change")
+				Ext.FF.expReport(owner, r, G.ById[owner] ~= nil)
 			end
-		end
-		if Ext.FF.claims[item.name] and Ext.FF.claims[item.name].owners[owner] and not tracked[item.name] then
-			changed[#changed+1]=item; tracked[item.name]=item
-		end
+			if Hooks.changed then Hooks.changed() end
+		end)
 	end
-	local retained={}
-	for _, item in ipairs(changed) do
-		local claim=Ext.FF.claims[item.name]
-		if claim and claim.owners[owner] then retained[#retained+1]=item end
-	end
-	Ext.FF.expSessions[owner] = #retained > 0 and retained or nil
-	Ext.FF.expHalted = Ext.FF.expPending()
-	r.restart=0
-	for _, item in ipairs(retained) do if item.pending then r.restart=r.restart+1 end end
-	local count = r.applied+r.already+r.unverified
-	r.failed = r.total-count
-	r.partial = count>0 and r.failed>0
-	if r.restart>0 then r.message="Restauração pendente neste ajuste · reinicie se persistir"
-	elseif r.unverified>0 then r.message="Solicitadas: "..count.."/"..r.total.." · "..r.unverified.." sem confirmação"
-	elseif count>0 then r.message=(r.partial and "Parcial: " or "Confirmadas: ")..count.."/"..r.total.." · efeito não medido"
-	else r.message="Nenhuma flag alterada · consulte o relatório" end
-	if count==0 then r.phase="failed" end
-	Ext.FF.expReport(owner,r,r.restart>0 or r.partial or r.unverified>0)
-	return count>0,r.message
+	return count > 0, r.message
 end
-function Ext.FF.expReset(owner)
+function Ext.FF.expReset(owner, quiet)
 	local entries = Ext.FF.expSessions[owner]
 	if not entries then return true end
-	local restored,failed,errors,details=Ext.FF.expRestore(owner,entries)
-	Ext.FF.expHalted=Ext.FF.expPending()
-	local r={phase="restore",restored=restored,failed=failed,restart=failed,errors=errors,entries=details}
-	r.message=failed>0 and "Restauração pendente · reinicie se persistir" or "Solicitações liberadas · efeito visual não verificado"
-	Ext.FF.expReport(owner,r,true)
-	return failed==0,r.message
+	local r = {phase="restore", restored=0, failed=0, errors={}, entries={}}
+	local remaining = {}
+	for i=#entries,1,-1 do
+		local item = entries[i]
+		local ok, why = Ext.FF.releaseClaim(owner, item)
+		r.entries[#r.entries+1] = item.name .. ": " .. why
+		if ok then r.restored += 1
+		else r.failed += 1; r.errors[#r.errors+1] = item.name .. ": " .. why; table.insert(remaining,1,item) end
+	end
+	Ext.FF.expSessions[owner] = #remaining > 0 and remaining or nil
+	Ext.FF.expHalted = Ext.FF.expPending()
+	r.message = r.failed > 0 and ffSay("Voltando ao original · reinicie o Roblox se persistir", "Returning to the original · restart Roblox if it persists") or ffSay("Desligado", "Off")
+	Ext.FF.expReport(owner,r,false)
+	if r.failed > 0 and not quiet and not Destroyed then
+		-- quem grava no quadro seguinte já terminou daqui a pouco
+		G.spawn(function()
+			task.wait(1)
+			if Destroyed or Ext.FF.reports[owner] ~= r or Active[owner] then return end
+			if Ext.FF.expReset(owner, true) then
+				if G.Stat[owner] then G.Stat[owner].restoreFailed = nil end
+			else Ext.FF.expReport(owner, Ext.FF.reports[owner], true) end
+			if Hooks.changed then Hooks.changed() end
+		end)
+	end
+	return r.failed == 0, r.message
 end
-
 local Fps = { original = nil, unlock = 240, economy=30, background=15 }
 -- Executor que muda o limite mas não deixa ler: guarda o último pedido e parte dos 60 do Roblox.
-if Env.setfpscap and not Env.getfpscap then
+if Env.setfpscap and not (function()
+	if not Env.getfpscap then return false end
+	local ok, value = pcall(Env.getfpscap)
+	return ok and type(value) == "number" and value >= 0 and value < math.huge
+end)() then
 	local write, last = Env.setfpscap, 60
 	Env.getfpscap = function() return last end
 	Env.setfpscap = function(value)
@@ -4552,23 +4450,26 @@ function Fps.readCap()
 	return nil
 end
 
+function Fps.can()
+	return (Env.setfpscap ~= nil and Fps.readCap() ~= nil) or (Env.setfflag ~= nil and not Ext.FF.gone.DFIntTaskSchedulerTargetFps)
+end
 function Fps.apply(state)
 	local economy=state.perf_battery or (state.perf_background_cap and G.performanceBackgroundActive)
 	local enabled=state.fpscap or state.fps_unlock or economy
-	local flagMode=state.fpscap or state.fps_unlock
 	if not enabled and Fps.original==nil and not Ext.FF.expSessions.fps then return true end
 	if enabled and Fps.original==nil then Fps.original=Fps.eco and Fps.SBAR_UNCAP or Fps.readCap() end
 	local target=state.fpscap and G.FpsCap or ((state.perf_background_cap and G.performanceBackgroundActive) and Fps.background or (state.perf_battery and Fps.economy or (state.fps_unlock and Fps.unlock or Fps.original)))
 	if Fps.eco and target~=nil then target=math.min(target,Fps.ECO) end
-	local flags={DFIntTaskSchedulerTargetFps=target,FFlagTaskSchedulerLimitTargetFpsTo2402="false"}
+local flags={DFIntTaskSchedulerTargetFps=target}
 	local okCap = false
 	if Fps.original ~= nil and target ~= nil and Env.setfpscap then
 		local called,result=pcall(Env.setfpscap,target)
 		local actual=Fps.readCap()
-		okCap=called and result~=false and actual~=nil and math.abs(actual-target)<=1
+-- acima de 240 alguns executores respondem 0 (sem limite) ou o próprio teto
+		okCap=called and result~=false and actual~=nil and (math.abs(actual-target)<=1 or (target>=240 and (actual==0 or actual>=240)))
 	end
 	local okFlag=false
-	if flagMode and not okCap then
+if enabled and not okCap then
 		if Env.setfflag then okFlag = Ext.FF.expSet("fps", flags) end
 	elseif Ext.FF.expSessions.fps then
 		okFlag = Ext.FF.expReset("fps")
@@ -4580,12 +4481,8 @@ function Fps.apply(state)
 		if capPending or flagPending then return false,"Restauração de FPS pendente" end
 		return true
 	end
-	if economy and not flagMode then
-		if okCap then return true end
-		return false,"Limite econômico não confirmado"
-	end
-	if okCap or okFlag then return true end
-	return false,"Não foi possível alterar o limite de FPS com restauração segura"
+if okCap or okFlag then return true end
+	return false,ffSay("O executor não deixou mudar o limite de FPS","The executor did not allow changing the FPS limit")
 end
 
 -- Modo eco da barra do farm: 15 FPS ligado, sem limite desligado. Vale so para a partida aberta: ao entrar
@@ -5168,7 +5065,7 @@ Ext.run(function()
 		  custom = { on = accOn, off = accOff } },
 		{ id = "fps_unlock", cat = "DESEMPENHO", title = "FPS desbloqueado",
 		  desc = "Libera mais de 60 FPS",
-		  locked = not ((Env.setfpscap and Fps.readCap() ~= nil) or (Env.setfflag and ffRead("DFIntTaskSchedulerTargetFps"))), noPreset = true,
+		  locked = not Fps.can(), noPreset = true,
 		  choices = { 120, 144, 240, 999 }, choiceIndex = 3,
 		  fmt = function(v)
 			  return v >= 999 and T("Sem limite") or (v .. " FPS")
@@ -5199,8 +5096,8 @@ Ext.run(function()
 		local experimental = id:sub(1,7) == "ff_exp_"
 		return {
 			id = id, cat = experimental and category or "AVANÇADO · EXECUTOR", title = title, exec = true,
-			desc = desc .. " · FFlags independentes dos ajustes normais.", ffFlags = flags, experimental = experimental, noPreset = true, manualOnly = true, restartWarning = "FFlag: use por conta e risco. Reinicie se o efeito persistir.",
-			locked = Ext.FF.expQuarantine[id] ~= nil or not Env.setfflag,
+desc = desc, ffFlags = flags, experimental = experimental, noPreset = true, manualOnly = true, restartWarning = "FFlag: use por conta e risco. Reinicie se o efeito persistir.",
+locked = not Env.setfflag,
 			custom = {
 				on = function()
 					return Ext.FF.expSet(id, flags)
@@ -5230,9 +5127,11 @@ Ext.run(function()
 				for prop, value in pairs(techWanted()) do
 					local ok, current = Ext.FF.readLocal(Lighting, prop)
 					if ok and TECH[prop] == nil then TECH[prop] = current end
-					if ok and Ext.FF.writeLocal(Lighting, prop, value) then done = true end
+-- a prioridade sozinha não alivia nada: só conta quando o tipo de luz ficou no simples
+					if ok and Ext.FF.writeLocal(Lighting, prop, value) and prop ~= "PrioritizeLightingQuality" then done = true end
 				end
-				if done then return true end
+if done then return true end
+				if TECH.PrioritizeLightingQuality ~= nil then Ext.FF.writeLocal(Lighting, "PrioritizeLightingQuality", TECH.PrioritizeLightingQuality) end
 				table.clear(TECH)
 				return false, "O Roblox não deixou mudar a iluminação"
 			end,
@@ -5245,48 +5144,33 @@ Ext.run(function()
 			end,
 		},
 	})
-	table.insert(extra, ffOption("ff_textures", "Texturas em baixa resolução", "Força todas as texturas na qualidade mínima",
-		{ DFFlagTextureQualityOverrideEnabled = "true", DFIntTextureQualityOverride = 0 }))
-	table.insert(extra, ffOption("ff_lod", "Menos detalhe de longe", "Objetos distantes usam a versão mais simples",
-		{ DFIntCSGLevelOfDetailSwitchingDistance = 0, DFIntCSGLevelOfDetailSwitchingDistanceL12 = 0,
-		  DFIntCSGLevelOfDetailSwitchingDistanceL23 = 0, DFIntCSGLevelOfDetailSwitchingDistanceL34 = 0 }))
-	table.insert(extra, ffOption("ff_grass", "Sem grama (forçado)", "Desliga a grama até em jogos que travam essa opção",
-		{ FIntFRMMinGrassDistance = 0, FIntFRMMaxGrassDistance = 0, FIntRenderGrassDetailStrands = 0 }, "FFLAGS EXPERIMENTAIS · FPS E GRÁFICOS"))
-	table.insert(extra, ffOption("ff_shadows", "Sem sombras (forçado)", "Zera a intensidade de todas as sombras",
-		{ FIntRenderShadowIntensity = 0 }, "FFLAGS EXPERIMENTAIS · FPS E GRÁFICOS"))
-	table.insert(extra, ffOption("ff_voxel", "Congelar luz de voxel", "Para de recalcular a iluminação do mapa",
-		{ DFFlagDebugPauseVoxelizer = "true" }))
-	table.insert(extra, ffOption("ff_postfx", "Sem pós-processamento (forçado)", "Desliga bloom, blur e cor no motor",
-		{ FFlagDisablePostFx = "true" }, "FFLAGS EXPERIMENTAIS · FPS E GRÁFICOS"))
-	table.insert(extra, ffOption("ff_lights", "Atualizar menos as luzes", "Luzes locais atualizam bem menos vezes",
-		{ FIntRenderLocalLightUpdatesMax = 1, FIntRenderLocalLightUpdatesMin = 1, FIntRenderLocalLightFadeInMs = 0 }, "FFLAGS EXPERIMENTAIS · FPS E GRÁFICOS"))
-	table.insert(extra, ffOption("ff_msaa", "Sem antisserrilhado", "Bordas um pouco serrilhadas, mais FPS",
-		{ FIntDebugForceMSAASamples = 1 }))
+		table.insert(extra, ffOption("ff_textures", "Texturas em baixa resolução", "O motor carrega as texturas menores",
+			{ FIntDebugTextureManagerSkipMips = 4 }))
+		table.insert(extra, ffOption("ff_lod", "Menos detalhe de longe", "Objetos distantes usam a versão mais simples",
+			{ DFIntCSGLevelOfDetailSwitchingDistance = 0, DFIntCSGLevelOfDetailSwitchingDistanceL12 = 0,
+				DFIntCSGLevelOfDetailSwitchingDistanceL23 = 0, DFIntCSGLevelOfDetailSwitchingDistanceL34 = 0 }))
+		table.insert(extra, ffOption("ff_voxel", "Congelar luz de voxel", "Para de recalcular a iluminação do mapa",
+			{ DFFlagDebugPauseVoxelizer = "true", DFFlagDebugSkipMeshVoxelizer = "true" }))
+		table.insert(extra, ffOption("ff_msaa", "Sem antisserrilhado", "Bordas um pouco serrilhadas, mais FPS",
+			{ FIntDebugForceMSAASamples = 1, FIntDebugFRMOptionalMSAALevelOverride = 0 }))
 
-	table.insert(extra, ffOption("ff_exp_prerender", "Pipeline de pré-renderização (teste)",
-		"Experimental: testa mudanças no agendamento de pré-renderização usadas em listas comunitárias. Pode não ter efeito ou causar instabilidade.",
-		{ FFlagMovePrerender = "true", FFlagMovePrerenderV2 = "true" }, "FFLAGS EXPERIMENTAIS · FPS E GRÁFICOS", true))
-	table.insert(extra, ffOption("ff_exp_render_threads", "Renderização em múltiplas threads (teste)",
-		"Ativa verificações de renderização paralela compartilhadas pela comunidade. Pode não melhorar todos os processadores.",
-		{ FFlagDebugCheckRenderThreading = "true", FFlagRenderDebugCheckThreading2 = "true" }, "FFLAGS EXPERIMENTAIS · FPS E GRÁFICOS", true))
-	table.insert(extra, ffOption("ff_exp_runtime_concurrency", "Concorrência de tarefas (teste)",
-		"Usa um valor comunitário fixo de concorrência. O valor ideal depende do processador; compare ligado e desligado.",
-		{ DFIntRuntimeConcurrency = 4 }, "FFLAGS EXPERIMENTAIS · FPS E GRÁFICOS", true))
-	table.insert(extra, ffOption("ff_exp_thread_limits", "Limites de threads (teste)",
-		"Aplica limites compartilhados em listas comunitárias. Não significa que o Roblox abrirá milhares de threads; pode não produzir ganho.",
-		{ FIntRuntimeMaxNumOfThreads = 2400, FIntTaskSchedulerThreadMin = 3 }, "FFLAGS EXPERIMENTAIS · FPS E GRÁFICOS", true))
-	table.insert(extra, ffOption("ff_exp_preload_assets", "Pré-carregar mais recursos (teste)",
-		"Tenta antecipar o carregamento de mais assets. Pode reduzir esperas em jogos revisitados, mas aumenta uso de memória e não aumenta FPS diretamente.",
-		{ DFIntNumAssetsMaxToPreload = 9999999 }, "FFLAGS EXPERIMENTAIS · FPS E GRÁFICOS", true))
-	table.insert(extra, ffOption("ff_exp_frame_buffer", "Buffer de quadros (teste)",
-		"Testa o valor 4 citado em listas comunitárias. Valores baixos podem deixar o movimento de outros jogadores irregular.",
-		{ DFIntMaxFrameBufferSize = 4 }, "FFLAGS EXPERIMENTAIS · FPS E GRÁFICOS", true))
-	table.insert(extra, ffOption("ff_exp_gpu_culling", "Culling de luz pela GPU (teste)",
-		"Experimental: tenta transferir parte da seleção de luzes para a GPU. Pode causar artefatos ou piorar o desempenho.",
-		{ FFlagFastGPULightCulling3 = "true" }, "FFLAGS EXPERIMENTAIS · FPS E GRÁFICOS", true))
-	table.insert(extra, ffOption("ff_exp_lowmem_mips", "Texturas reduzidas em pouca memória (teste)",
-		"Experimental: tenta evitar mipmaps de alta resolução em dispositivos com pouca memória. O ganho em PC não é garantido.",
-		{ DFFlagSkipHighResolutiontextureMipsOnLowMemoryDevices = "true" }, "FFLAGS EXPERIMENTAIS · FPS E GRÁFICOS", true))
+		local TEST = "FFLAGS EXPERIMENTAIS · FPS E GRÁFICOS"
+		table.insert(extra, ffOption("ff_exp_quality", "Qualidade mínima do motor (teste)", "Prende o motor gráfico no nível 1, até em jogo que sobe a qualidade",
+			{ DFIntDebugFRMQualityLevelOverride = 1 }, TEST))
+		table.insert(extra, ffOption("ff_exp_distance", "Metade do alcance de desenho (teste)", "O motor desenha o mapa até metade da distância",
+			{ FIntFRMDrawDistanceScalePercent = 50 }, TEST))
+		table.insert(extra, ffOption("ff_grass", "Sem grama (forçado)", "Desliga a grama até em jogos que travam essa opção",
+			{ FIntFRMMinGrassDistance = 0, FIntFRMMaxGrassDistance = 0, FIntRenderGrassDensityMax = 0, FIntRenderGrassDensityMin = 0 }, TEST))
+		table.insert(extra, ffOption("ff_exp_sky", "Céu cinza liso (teste)", "Troca o céu por uma cor só",
+			{ FFlagDebugSkyGray = "true" }, TEST))
+		table.insert(extra, ffOption("ff_lights", "Atualizar menos as luzes", "Luzes locais atualizam bem menos vezes",
+			{ FIntRenderLocalLightUpdatesMax = 1, FIntRenderLocalLightUpdatesMin = 1, FIntRenderLocalLightFadeInMs = 0 }, TEST))
+		table.insert(extra, ffOption("ff_exp_particles", "Partículas fora da tela (teste)", "Partículas que você não vê atualizam três vezes menos",
+			{ DFIntParticlesFramesBetweenNonVisibleUpdates = 12, DFIntParticlesFramesBetweenNonVisibleUpdatesSlow = 24 }, TEST))
+		table.insert(extra, ffOption("ff_exp_preload_assets", "Pré-carregar mais recursos (teste)", "Carrega dez vezes mais itens antes; usa mais memória e não sobe o FPS",
+			{ DFIntNumAssetsMaxToPreload = 1000 }, TEST))
+		table.insert(extra, ffOption("ff_exp_frame_buffer", "Buffer de quadros (teste)", "Guarda menos movimento dos outros; eles podem andar aos trancos",
+			{ DFIntMaxFrameBufferSize = 4 }, TEST))
 	for _, opt in ipairs(extra) do
 		table.insert(OPTIONS, opt)
 	end
@@ -5377,7 +5261,28 @@ Ext.run(function()
 	OPTIONS[#OPTIONS+1]={id="perf_adaptive",cat="SISTEMA",title="Performance adaptativa",desc="Ajusta partículas, rastros, feixes e sombras locais conforme FPS. Não modifica outros switches nem a qualidade global.",manualOnly=true,noPreset=true,performanceNew=true,choices={30,60,90,120},choiceIndex=2,fmt=function(v) return v.." FPS" end,
 		onChoice=function(v) G.performanceTargetFPS=v end,statusText=function() return "Ativo · nível "..tostring(G.performanceAdaptiveTier or 0).."/3" end,
 		custom={on=function() return Ext.performanceAdaptiveOn() end,off=function() return Ext.performanceAdaptiveOff() end}}
-	local supported=Env.setfpscap and Fps.readCap()~=nil
+local mode={}
+OPTIONS[#OPTIONS+1]={id="perf_roblox_mode",cat="SISTEMA",title="Modo desempenho do Roblox",desc="Muda o modo gráfico do Roblox para Desempenho.",exec=true,manualOnly=true,noPreset=true,performanceNew=true,
+	statusText=function() return "Ativo" end,
+	custom={on=function()
+		local ok,user=pcall(function() return UserSettings():GetService("UserGameSettings") end)
+		local readable,now=false,nil
+		if ok then readable,now=Ext.FF.readLocal(user,"GraphicsOptimizationMode") end
+		if readable then mode.was=now end
+		if readable and Ext.FF.writeLocal(user,"GraphicsOptimizationMode",Enum.GraphicsOptimizationMode.Performance) then return true end
+		mode.was=nil
+		return false,ffSay("O Roblox não deixou mudar o modo gráfico","Roblox did not allow changing the graphics mode")
+	end,off=function()
+		if mode.was==nil then return true end
+		if not Ext.FF.writeLocal(UserSettings():GetService("UserGameSettings"),"GraphicsOptimizationMode",mode.was) then return false,1 end
+		mode.was=nil
+		return true
+	end}}
+add("perf_viewports","INTERFACES 3D","Sem modelos 3D nas telas","Esconde os bonecos e itens em 3D dos menus do jogo.",{{"ViewportFrame",{Visible=false},skip=function(inst)
+	local gui=inst:FindFirstAncestorOfClass("ScreenGui")
+	return gui~=nil and string.sub(gui.Name,1,5)=="Silly"
+end}},true)
+local supported=Fps.can()
 	local function fpsFmt(v) return v.." FPS" end
 	OPTIONS[#OPTIONS+1]={id="perf_battery",cat="SISTEMA",title="Economia de bateria",desc="Limita FPS sem alterar gráficos. O limite do Farm mantém prioridade.",locked=not supported,manualOnly=true,noPreset=true,performanceNew=true,choices={15,30,45,60},choiceIndex=2,fmt=fpsFmt,
 		onChoice=function(v) Fps.economy=v;if Active.perf_battery then Fps.apply(Active) end end,
@@ -5441,7 +5346,7 @@ Ext.run(function()
 		end)
 	end
 	local function trackSound(s)
-		if not FarmMute.running or not s:IsA("Sound") or s:GetAttribute("SillyFx") then return end
+if not FarmMute.running or not (s:IsA("Sound") or s:IsA("AudioPlayer")) or s:GetAttribute("SillyFx") then return end
 		local rec = FarmMute.recs[s]
 		if not rec then
 			rec = {orig = s.Volume}
@@ -5472,7 +5377,7 @@ Ext.run(function()
 		FarmMute.running = true
 		for _, root in ipairs(roots()) do
 			table.insert(FarmMute.conns, root.DescendantAdded:Connect(function(d)
-				if d:IsA("Sound") then G.defer(function()
+if d:IsA("Sound") or d:IsA("AudioPlayer") then G.defer(function()
 					if FarmMute.running and FarmMute.generation == generation and inRoots(d) then pcall(trackSound, d) end
 				end) end
 			end))
@@ -5486,7 +5391,7 @@ Ext.run(function()
 				if not ok then return end
 				for i, d in ipairs(desc) do
 					if not FarmMute.running or FarmMute.generation ~= generation then return end
-					if d:IsA("Sound") and d:IsDescendantOf(root) then pcall(trackSound, d) end
+if (d:IsA("Sound") or d:IsA("AudioPlayer")) and d:IsDescendantOf(root) then pcall(trackSound, d) end
 					if i % 1000 == 0 then task.wait() end
 				end
 			end)
@@ -5960,15 +5865,44 @@ Ext.run(function()
 		return T("Ativo · vigiando a conexão")
 	end
 
-	local function render3dOn()
-		return (pcall(function()
-			RunService:Set3dRenderingEnabled(false)
-		end))
+-- Sem permissão para desligar o 3D, a câmera olha para o vazio só enquanto o quadro é desenhado e volta antes da física:
+	-- o jogo e os controles nunca veem a câmera fora do lugar.
+	local void={}
+	local function world3d(on) RunService:Set3dRenderingEnabled(on) end
+	local function voidBack()
+		if void.cam then
+			local cam,at=void.cam,void.at
+			void.cam=nil
+			if cam.Parent then cam.CFrame=at end
+		end
 	end
 	local function render3dOff()
-		pcall(function()
-			RunService:Set3dRenderingEnabled(true)
+		voidBack()
+		if void.back then
+			void.back:Disconnect(); void.back=nil
+			RunService:UnbindFromRenderStep("SillyVoid")
+			RunService:UnbindFromRenderStep("SillyVoidBack")
+		end
+		if void.native then
+			void.native=nil
+			if not pcall(world3d,true) and not (Env.elevated and Env.elevated(world3d,true)) then return false end
+		end
+		return true
+	end
+	local function render3dOn()
+		render3dOff()
+		void.native=pcall(world3d,false) or (Env.elevated~=nil and Env.elevated(world3d,false))
+		if void.native then return true end
+		void.native=nil
+		void.back=RunService.PreAnimation:Connect(voidBack)
+		RunService:BindToRenderStep("SillyVoidBack",Enum.RenderPriority.First.Value-1,voidBack)
+		RunService:BindToRenderStep("SillyVoid",Enum.RenderPriority.Last.Value+50,function()
+			local cam=Workspace.CurrentCamera
+			if not cam then return end
+			void.cam,void.at=cam,cam.CFrame
+			cam.CFrame=CFrame.new(0,1e6,0)*CFrame.Angles(math.pi/2,0,0)
 		end)
+		return true
 	end
 
 	local function blackOn()
@@ -6239,7 +6173,7 @@ Ext.run(function()
 		  custom = { on = blackOn, off = blackOff } },
 		{ id = "fpscap", cat = "BATERIA E CALOR", title = "Limitar FPS",
 		  desc = "Menos quadros = menos esforço do aparelho. Requer leitura e ajuste do limite de FPS.",
-		  locked = not Env.setfpscap or Fps.readCap() == nil,
+		  locked = not Fps.can(),
 		  choices = { 10, 15, 20, 30, 45, 60 }, choiceIndex = 4,
 		  fmt = function(v)
 			  return v .. " FPS"
@@ -8509,7 +8443,11 @@ local function fovOn()
 	-- Quem é o boneco de cada jogador. Muitos jogos não usam Player.Character, não têm HumanoidRootPart, mostram
 	-- outro modelo no lugar ou entregam o corpo aos poucos. Por isso a busca se repete em vez de confiar em um evento só.
 	ESP.ROOTS = {"HumanoidRootPart","RootPart","Root","LowerTorso","UpperTorso","Torso","Chest","Body","Head"}
-	ESP.CORE = {Head=true,Torso=true,UpperTorso=true,LowerTorso=true}
+ESP.CORE = {Head=true,Torso=true,UpperTorso=true,LowerTorso=true}
+	ESP.bodyNames = {Head=true,Torso=true,["Left Arm"]=true,["Right Arm"]=true,["Left Leg"]=true,["Right Leg"]=true,UpperTorso=true,LowerTorso=true}
+	for _,side in ipairs({"Left","Right"}) do
+		for _,part in ipairs({"UpperArm","LowerArm","Hand","UpperLeg","LowerLeg","Foot"}) do ESP.bodyNames[side..part]=true end
+	end
 	ESP.OWNER_KEYS = {"player","user","owner","name"}
 ESP.GLOW_CAP = 250 -- o Roblox mostra no máximo 255 contornos e ignora o resto calado
 	function ESP.inWorld(inst)
@@ -8734,6 +8672,38 @@ ESP.GLOW_CAP = 250 -- o Roblox mostra no máximo 255 contornos e ignora o resto 
 			links={{1,2}}
 		end
 		return nodes,links
+	end
+-- Percurso de um traço só por todos os ossos, voltando pelo mesmo osso quando uma ponta acaba. Uma peça de tela por
+	-- boneco pesa menos da metade de catorze.
+	function ESP.walks(nodes,links)
+		local near,used,seen,walks={},{},{},{}
+		for i,pair in ipairs(links) do
+			for side=1,2 do
+				local from=pair[side]
+				near[from]=near[from] or {}
+				table.insert(near[from],{pair[3-side],i})
+			end
+		end
+		for start=1,#nodes do
+			if near[start] and not seen[start] then
+				local walk,last={},1
+				local function go(at)
+					seen[at]=true
+					walk[#walk+1]=at; last=#walk
+					for _,way in ipairs(near[at]) do
+						if not used[way[2]] then
+							used[way[2]]=true
+							if seen[way[1]] then walk[#walk+1]=way[1]; last=#walk else go(way[1]) end
+							walk[#walk+1]=at
+						end
+					end
+				end
+				go(start)
+				for i=#walk,last+1,-1 do walk[i]=nil end
+				walks[#walks+1]=walk
+			end
+		end
+		return walks
 	end
 	function ESP.measure(parts,root)
 		local rp=root.Position
@@ -9103,8 +9073,10 @@ ESP.GLOW_CAP = 250 -- o Roblox mostra no máximo 255 contornos e ignora o resto 
 		if not seg.on then seg.on=true; seg.frame.Visible=true end
 	end
 	function ESP.dropSegments(it,slot)
-		if it[slot] then
-			for _,seg in ipairs(it[slot]) do seg.frame:Destroy() end
+local set=it[slot]
+		if set then
+			for _,seg in ipairs(set) do seg.frame:Destroy() end
+			for _,path in ipairs(set.paths or {}) do path:Destroy() end
 			it[slot]=nil
 		end
 	end
@@ -9116,6 +9088,86 @@ ESP.GLOW_CAP = 250 -- o Roblox mostra no máximo 255 contornos e ignora o resto 
 		end
 		local color,alpha=espCol(key),espTr(key)
 		for _,seg in ipairs(it[slot]) do seg.frame.BackgroundColor3=color; seg.frame.BackgroundTransparency=alpha end
+	end
+-- Path2D não aceita transparência vinda de script: com a cor meio apagada o desenho volta para os traços soltos.
+	function ESP.strokes(it,slot,count,key,thick,closed,pieces)
+		if ESP.noPath or espTr(key)>0.001 then
+			if it[slot] and it[slot].paths then ESP.dropSegments(it,slot) end
+			ESP.segments(it,slot,pieces,key)
+			return
+		end
+		local set=it[slot]
+		if set and (not set.paths or #set.paths~=count) then ESP.dropSegments(it,slot); set=nil end
+		if not set then
+			set={paths={},last={},on=true}
+			for i=1,count do
+				local ok,path=pcall(function() return make("Path2D",{Name=slot,Closed=closed,Parent=ESP.gui}) end)
+				if not ok or not path then
+					ESP.noPath=true
+					for _,made in ipairs(set.paths) do made:Destroy() end
+					ESP.segments(it,slot,pieces,key)
+					return
+				end
+				set.paths[i]=path
+			end
+			it[slot]=set
+		end
+		for _,path in ipairs(set.paths) do path.Color3=espCol(key); path.Thickness=math.max(1,thick) end
+	end
+	function ESP.hideSlot(it,slot)
+		local set=it[slot]
+		if not set then return end
+		if set.paths then
+			if set.on then set.on=false; for _,path in ipairs(set.paths) do path.Visible=false end end
+		else for _,seg in ipairs(set) do ESP.hide(seg) end end
+	end
+	-- flat: x,y,x,y... em pixels
+	function ESP.trace(set,index,flat)
+		local old,moved=set.last[index],0
+		if old and #old==#flat then for i,v in ipairs(flat) do moved+=math.abs(v-old[i]) end else moved=1 end
+		if moved>0.4 then
+			local points=table.create(#flat/2)
+			for i=1,#flat,2 do points[#points+1]=Path2DControlPoint.new(UDim2.fromScale(flat[i]/ESP.w,flat[i+1]/ESP.h)) end
+			set.paths[index]:SetControlPoints(points)
+			set.last[index]=flat
+		end
+	end
+	-- Corpo que o jogo apagou, como quem some atrás da parede. O contorno do Roblox não pega peça invisível, então ele vai numa
+	-- cópia de vidro quase sem cor que segue as peças de verdade. A cópia fica guardada: há jogo que apaga e mostra toda hora.
+	function ESP.ghost(it,parts)
+		local g=it.ghost
+		if not parts then
+			if g and g.model.Parent then g.model.Parent=nil end
+			return nil
+		end
+		local same=g~=nil and #g.from==#parts
+		if same then for i,part in ipairs(parts) do if g.from[i]~=part then same=false; break end end end
+		if not same then
+			if g then g.model:Destroy() end
+			g={model=make("Model",{Name="SillyEspBody"}),from=table.clone(parts),parts={}}
+			g.model:SetAttribute("SillyFx",true)
+			for i,part in ipairs(parts) do
+				local ok,copy=pcall(part.Clone,part)
+				if not ok or not copy then copy=make("Part",{Size=part.Size}) end
+				for _,child in ipairs(copy:GetChildren()) do if not child:IsA("DataModelMesh") then child:Destroy() end end
+				for _,tag in ipairs(copy:GetTags()) do copy:RemoveTag(tag) end
+				for key in pairs(copy:GetAttributes()) do copy:SetAttribute(key,nil) end
+				for key,value in pairs({Name="Piece",Anchored=true,CanCollide=false,CanTouch=false,CanQuery=false,CastShadow=false,
+					Material=Enum.Material.Glass,MaterialVariant="",Reflectance=0,Transparency=0.999,LocalTransparencyModifier=0}) do
+					pcall(function() copy[key]=value end)
+				end
+				copy.CFrame=part.CFrame
+				copy.Parent=g.model
+				g.parts[i]=copy
+			end
+			it.ghost=g
+		end
+		local cam=Workspace.CurrentCamera
+		if g.model.Parent~=cam then g.model.Parent=cam end
+		return g.model
+	end
+	function ESP.dropGhost(it)
+		if it.ghost then it.ghost.model:Destroy(); it.ghost=nil end
 	end
 	-- Volumes por cima das peças: servem ao Hitbox ESP e ao preenchimento próprio.
 	function ESP.volumes(it,slot,parts,key,z)
@@ -9195,7 +9247,7 @@ local covered=s~=nil and body~=char
 		end
 		it.char=char
 		if not s then
-			it.model,it.root,it.hum,it.nodes,it.unseenAt=nil,nil,nil,nil,nil
+it.model,it.root,it.hum,it.nodes,it.unseenAt,it.probe=nil,nil,nil,nil,nil,nil
 			return
 		end
 		local root=ESP.rootOf(s)
@@ -9203,16 +9255,22 @@ it.solid,it.names=s.solid,s.names
 		it.draw=parts or (not s.hidden and s.shown) or s.solid
 		it.body=body
 		local unseen=s.hidden and not covered and s.model==char and holder==nil and not (s.hum and s.hum.Health<=0)
-		it.unseenAt=unseen and (it.unseenAt or now) or nil
+it.unseenAt=unseen and (it.unseenAt or now) or nil
+		it.probe=s.names.UpperTorso or s.names.Torso or s.names.Head
 		if holder then it.body=holder end
 		local sign=s.total..":"..#s.shown
+local fresh=it.sign~=sign or it.model~=s.model or it.root~=root or it.nodes==nil
 		if it.sign~=sign then it.sign=sign; it.renew=true end
 		local top,bottom,half=ESP.measure(it.draw,root)
 		if it.model~=s.model or it.root~=root or not it.top or math.abs(top-it.top)>0.6 or math.abs(bottom-it.bottom)>0.6 then
 			it.top,it.bottom,it.half=top,bottom,half
 		end
 it.model,it.root,it.hum=s.model,root,s.hum or owner
-		it.nodes,it.links=ESP.rig(s,root,it.top,it.bottom)
+for _,node in ipairs(it.nodes or {}) do if node.obj.Parent==nil then fresh=true end end
+		if fresh then
+			it.nodes,it.links=ESP.rig(s,root,it.top,it.bottom)
+			it.walks=ESP.walks(it.nodes,it.links)
+		end
 		if it.watched~=s.model then ESP.watch(it,s.model) end
 	end
 	function ESP.watch(it,model)
@@ -9236,7 +9294,16 @@ it.model,it.root,it.hum=s.model,root,s.hum or owner
 
 		-- No Murder, quem ja tem o contorno da cor do papel nao recebe outro por cima.
 		local glow=on and (Active.vis_outline or Active.vis_highlight) and not (Ext.mm2Highlight and it.char and Ext.mm2Highlight(it.char))
-		local own=glow and ESP.own==true
+local own=glow and ESP.own==true
+		local native=glow and not own
+		local target=it.body
+		if native and it.unseenAt then
+			local pieces={}
+			for _,part in ipairs(it.solid) do
+				if part.Name~="HumanoidRootPart" and #pieces<30 and (it.probe==nil or ESP.bodyNames[part.Name]) then pieces[#pieces+1]=part end
+			end
+			if #pieces>0 then target=ESP.ghost(it,pieces) end
+		else ESP.ghost(it,nil) end
 		if glow and not own and (it.rank or 1)<=ESP.GLOW_CAP then
 			if not (it.hl and it.hl.Parent) then
 				drop(it,"hl")
@@ -9246,10 +9313,10 @@ it.model,it.root,it.hum=s.model,root,s.hum or owner
 				it.hl=h
 				it.renew=true
 			end
-			if it.renew or it.hl.Adornee~=it.body then
+if it.renew or it.hl.Adornee~=target then
 				it.renew=false
 				it.hl.Adornee=nil
-				it.hl.Adornee=it.body
+				it.hl.Adornee=target
 			end
 			hlStyle(it.hl)
 			it.hl.Enabled=true
@@ -9258,7 +9325,7 @@ it.model,it.root,it.hum=s.model,root,s.hum or owner
 if not ok then ESP.glowBroken=true; drop(it,"hl"); ESP.fail("contorno",err) end
 			end
 		else drop(it,"hl") end
-		if own and Active.vis_outline then ESP.segments(it,"hull",ESP.SIDES,"o") else ESP.dropSegments(it,"hull") end
+if own and Active.vis_outline then ESP.strokes(it,"hull",1,"o",2,true,ESP.SIDES) else ESP.dropSegments(it,"hull") end
 		ESP.volumes(it,"fill",own and Active.vis_highlight and it.draw or nil,"f",1)
 
 		if on and (Active.vis_name or Active.vis_distance or Active.vis_health) then
@@ -9285,7 +9352,7 @@ if not ok then ESP.glowBroken=true; drop(it,"hl"); ESP.fail("contorno",err) end
 			drop(it,"tag"); it.label=nil; it.distance=nil; it.health=nil; it.healthFill=nil; it.healthText=nil; it.lift=nil
 		end
 
-		if on and Active.vis_skeleton and it.links then ESP.segments(it,"bones",#it.links,"s") else ESP.dropSegments(it,"bones") end
+if on and Active.vis_skeleton and it.links then ESP.strokes(it,"bones",#it.walks,"s",Ext.espSetting("skeletonThickness"),false,#it.links) else ESP.dropSegments(it,"bones") end
 		ESP.volumes(it,"hitbox",on and Active.vis_hitbox and it.solid or nil,"h",2)
 		if on and Active.vis_lines then ESP.segments(it,"tracer",1,"l") else ESP.dropSegments(it,"tracer") end
 
@@ -9338,17 +9405,12 @@ if not ok then ESP.glowBroken=true; drop(it,"hl"); ESP.fail("contorno",err) end
 			if not ok then ESP.fail("montagem",err) end
 		end
 	end
-	-- Contorno do Roblox ou o do hub: uma escolha só, igual para todos os jogadores. O do Roblox não aparece em corpo
-	-- invisível, e há jogo que esconde quem está atrás da parede: se isso dura 1,5 s com alguém vivo, todos usam o do hub.
-	-- Só volta depois de 20 s sem ninguém escondido, para não ficar trocando durante a partida.
-	function ESP.decide(now)
+	-- O contorno do hub só aparece quando a pessoa escolhe o modo alternativo ou quando o Roblox recusa o contorno dele.
+	-- Vale igual para todos os jogadores.
+	function ESP.decide()
 		local forced=Ext.espSetting("ownMode")==1
 		if forced then ESP.glowBroken=nil end
-		for _,it in pairs(ESP.items) do
-			if it.near and it.unseenAt and now-it.unseenAt>=(ESP.autoAt and 0 or 1.5) then ESP.autoAt=now; break end
-		end
-		if ESP.autoAt and now-ESP.autoAt>=20 then ESP.autoAt=nil end
-		local own=forced or ESP.glowBroken==true or ESP.autoAt~=nil
+		local own=forced or ESP.glowBroken==true
 		local changed=own~=(ESP.own==true)
 		ESP.own=own
 		return changed
@@ -9356,9 +9418,7 @@ if not ok then ESP.glowBroken=true; drop(it,"hl"); ESP.fail("contorno",err) end
 
 	function ESP.blank(it)
 		if it.box and it.box.Visible then it.box.Visible=false end
-		for _,slot in ipairs({"tracer","bones","hull"}) do
-			if it[slot] then for _,seg in ipairs(it[slot]) do ESP.hide(seg) end end
-		end
+for _,slot in ipairs({"tracer","bones","hull"}) do ESP.hideSlot(it,slot) end
 		if it.radarDot and it.radarDot.Visible then it.radarDot.Visible=false end
 	end
 	function ESP.point(node,root)
@@ -9399,9 +9459,7 @@ if not ok then ESP.glowBroken=true; drop(it,"hl"); ESP.fail("contorno",err) end
 		local c=cam:WorldToViewportPoint(mid)
 		if c.Z<=0.1 or math.abs(c.X)>1e4 or math.abs(c.Y)>1e4 or c.X~=c.X then
 			if it.box and it.box.Visible then it.box.Visible=false end
-			for _,slot in ipairs({"tracer","bones","hull"}) do
-				if it[slot] then for _,seg in ipairs(it[slot]) do ESP.hide(seg) end end
-			end
+for _,slot in ipairs({"tracer","bones","hull"}) do ESP.hideSlot(it,slot) end
 			return
 		end
 		local scale=view.focal/c.Z
@@ -9424,15 +9482,27 @@ if not ok then ESP.glowBroken=true; drop(it,"hl"); ESP.fail("contorno",err) end
 		if it.tracer then ESP.place(it.tracer[1],ESP.w*0.5,ESP.h,c.X,c.Y,Ext.espSetting("lineThickness")) end
 		if half<20 and seen and (view.count+it.turn)%2==1 then return end -- longe demais para notar: metade dos quadros
 		if it.bones then
-			local thick=Ext.espSetting("skeletonThickness")
+local thick=Ext.espSetting("skeletonThickness")
 			local px,py=ESP.px,ESP.py
+			local inverse,focal,cx,cy=view.inverse,view.focal,ESP.w*0.5,ESP.h*0.5
 			for i,node in ipairs(it.nodes) do
 				px[i]=nil
 				local at=seen and ESP.point(node,root)
 				if at then
-					local p=cam:WorldToViewportPoint(at)
-					if p.Z>0 then px[i],py[i]=p.X,p.Y end
+					local p=inverse*at
+					if p.Z<-0.1 then px[i],py[i]=cx-p.X*focal/p.Z,cy+p.Y*focal/p.Z end
 				end
+			end
+			local set=it.bones
+			if set.paths then
+				local any=false
+				for w,path in ipairs(set.paths) do
+					local walk,flat=it.walks[w],{}
+					for _,i in ipairs(walk or flat) do if px[i] then flat[#flat+1]=px[i]; flat[#flat+1]=py[i] end end
+					if #flat>=4 then any=true; ESP.trace(set,w,flat) end
+				end
+				if any and not set.on then set.on=true; for _,path in ipairs(set.paths) do path.Visible=true end
+				elseif not any then ESP.hideSlot(it,"bones") end
 			end
 			for i,seg in ipairs(it.bones) do
 				local pair=it.links[i]
@@ -9456,7 +9526,14 @@ if not ok then ESP.glowBroken=true; drop(it,"hl"); ESP.fail("contorno",err) end
 				end
 				shown=ESP.silhouette(boxes,view.focal,ESP.w*0.5,ESP.h*0.5,ESP.hullOut)
 			end
-			local out,sides=ESP.hullOut,ESP.SIDES
+local out,sides=ESP.hullOut,ESP.SIDES
+			local set=it.hull
+			if set.paths then
+				if shown then
+					ESP.trace(set,1,table.clone(out))
+					if not set.on then set.on=true; set.paths[1].Visible=true end
+				else ESP.hideSlot(it,"hull") end
+			end
 			for i,seg in ipairs(it.hull) do
 				if shown then
 					local j=i%sides+1
@@ -9465,7 +9542,7 @@ if not ok then ESP.glowBroken=true; drop(it,"hl"); ESP.fail("contorno",err) end
 			end
 		end
 	end
-	ESP.px,ESP.py,ESP.boxes,ESP.hullOut,ESP.view={},{},{},{},{count=0}
+ESP.px,ESP.py,ESP.boxes,ESP.hullOut,ESP.view,ESP.pieces,ESP.places={},{},{},{},{count=0},{},{}
 
 	-- Conserto contínuo, dez vezes por segundo: jogador que faltou, boneco que mudou, distância, time e vida.
 	function ESP.care(now)
@@ -9487,7 +9564,13 @@ if not ok then ESP.glowBroken=true; drop(it,"hl"); ESP.fail("contorno",err) end
 				it.away=(root.Position-eye).Magnitude
 				list[#list+1]=it
 local near=not ESP.mate(it.plr)
-				local role=Ext.mm2Highlight~=nil and it.char~=nil and Ext.mm2Highlight(it.char)~=nil
+local probe=it.probe
+if probe then
+	-- o jogo apagou ou mostrou o corpo agora: o contorno troca junto, sem esperar a volta de um segundo
+	local gone=probe.Transparency>=0.95 or probe.LocalTransparencyModifier>=0.95
+	if gone~=(it.gone==true) then it.gone=gone; it.due=0 end
+end
+local role=Ext.mm2Highlight~=nil and it.char~=nil and Ext.mm2Highlight(it.char)~=nil
 				if near~=it.near or role~=(it.role==true) then it.role=role; it.due=0 end
 			end
 		end
@@ -9504,7 +9587,7 @@ local near=not ESP.mate(it.plr)
 			if budget<=0 then break end
 			if now>=it.due then budget-=1; ESP.refresh(it,now) end
 		end
-		if ESP.decide(now) then ESP.syncAll() end
+		if ESP.decide() then ESP.syncAll() end
 		ESP.beat=not ESP.beat
 		if ESP.beat then
 			for _,it in ipairs(list) do
@@ -9530,7 +9613,19 @@ local near=not ESP.mate(it.plr)
 			if not ok then ESP.fail("ciclo",err) end
 		end
 		local cam=Workspace.CurrentCamera
-		if not cam or not ESP.gui then return end
+if not cam or not ESP.gui then return end
+		local pieces,places=ESP.pieces,ESP.places
+table.clear(pieces); table.clear(places)
+		local eye,look=cam.CFrame.Position,cam.CFrame.LookVector
+		ESP.odd=not ESP.odd
+		for _,it in pairs(ESP.items) do
+			local g=it.ghost
+			-- quem está atrás da câmera espera, e quem está longe anda um quadro sim, outro não
+			if g and g.model.Parent and it.root and (it.root.Position-eye):Dot(look)>-6 and ((it.away or 0)<90 or (it.turn==1)==ESP.odd) then
+				for i,part in ipairs(g.parts) do pieces[#pieces+1]=part; places[#places+1]=g.from[i].CFrame end
+			end
+		end
+		if #pieces>0 then Workspace:BulkMoveTo(pieces,places,Enum.BulkMoveMode.FireCFrameChanged) end
 		if not (Active.vis_box or Active.vis_lines or Active.vis_skeleton or Active.vis_radar or Active.vis_outline) then return end
 		local frame,size,view=cam.CFrame,cam.ViewportSize,ESP.view
 		if size.X<2 or size.Y<2 then return end
@@ -9557,7 +9652,8 @@ local near=not ESP.mate(it.plr)
 	function ESP.clear(it)
 		for _,slot in ipairs({"hull","bones","tracer"}) do ESP.dropSegments(it,slot) end
 		for _,slot in ipairs({"fill","hitbox"}) do ESP.volumes(it,slot,nil) end
-		for _,k in ipairs({"hl","tag","box","radarDot"}) do drop(it,k) end
+for _,k in ipairs({"hl","tag","box","radarDot"}) do drop(it,k) end
+		ESP.dropGhost(it)
 		it.label=nil; it.distance=nil; it.health=nil; it.healthFill=nil; it.healthText=nil
 		it.boxStroke=nil; it.boxCorners=nil; it.lift=nil; it.bx=nil; it.rx=nil
 	end
@@ -9602,14 +9698,14 @@ local near=not ESP.mate(it.plr)
 		if ESP.folder then ESP.folder:Destroy(); ESP.folder=nil end
 		ESP.radar=nil
 		ESP.ticket+=1; ESP.searching=false; ESP.nextSearch=0
-ESP.own,ESP.autoAt,ESP.glowBroken=nil,nil,nil
+ESP.own,ESP.glowBroken=nil,nil
 		table.clear(ESP.homes)
 	end
 	function ESP.now()
 		local now=os.clock()
 		ESP.teams()
 		for _,it in pairs(ESP.items) do ESP.refresh(it,now) end
-		if ESP.decide(now) then ESP.syncAll() end
+		if ESP.decide() then ESP.syncAll() end
 		ESP.acc=0
 	end
 
@@ -9649,9 +9745,9 @@ ESP.own,ESP.autoAt,ESP.glowBroken=nil,nil,nil
 		Ext.radarAppearance()
 		if not ESP.gui then return end
 		ESP.teams()
-		ESP.decide(os.clock())
+ESP.decide()
 		ESP.syncAll()
-		if ESP.decide(os.clock()) then ESP.syncAll() end -- o Roblox recusou o contorno agora
+		if ESP.decide() then ESP.syncAll() end -- o Roblox recusou o contorno agora
 	end
 	function Ext.espShown(char)
 		for _, it in pairs(ESP.items) do if it.char == char then it.due=0 end end
@@ -11569,7 +11665,7 @@ Ext.run(function()
 		return {
 			id = id, cat = "FFLAGS EXPERIMENTAIS · REDE", tab = "network", title = title, exec = true,
 			desc = desc, ffFlags = flags, experimental = true, noPreset = true, manualOnly = true, restartWarning = "FFlag: use por conta e risco. Reconecte ou reinicie se persistir.",
-			locked = not Env.setfflag or Ext.FF.expQuarantine[id] ~= nil,
+locked = not Env.setfflag,
 			custom = {
 				on = function()
 					return Ext.FF.expSet(id, flags)
@@ -11969,7 +12065,6 @@ Ext.run(function()
 	end
 end)
 
-Ext.FF.captureBaseline(G.ById)
 
 Ext.FF.localRestore = {}
 for _, opt in ipairs(OPTIONS) do
@@ -11977,7 +12072,7 @@ for _, opt in ipairs(OPTIONS) do
 end
 for _,opt in ipairs(Ext.studioSpecs or {}) do if opt.targets then Ext.FF.localRestore[opt.id]=true end end
 Ext.FF.localRestore.antilag=true
-Ext.FF.networkRestoreIds={anim_others=true,far_anim=true,far_chars=true,far_fx=true,perf_battery=true,perf_background_cap=true}
+Ext.FF.networkRestoreIds={perf_roblox_mode=true,render3d=true,anim_others=true,far_anim=true,far_chars=true,far_fx=true,perf_battery=true,perf_background_cap=true}
 for _,spec in ipairs(Ext.performanceDistanceSpecs or {}) do Ext.FF.networkRestoreIds[spec.controlId or spec.id]=true end
 function Ext.FF.readLocal(inst, prop)
 	local ok, value = pcall(getProp, inst, prop)
@@ -11998,6 +12093,8 @@ if Env.setidentity and Env.getidentity then
 	end
 end
 function Ext.FF.writeLocal(inst, prop, value)
+	local known, held = Ext.FF.readLocal(inst, prop)
+	if known and same(held, value) then return true end
 	local ok, err = pcall(setProp, inst, prop, value)
 	if ok then
 		local readable, now = Ext.FF.readLocal(inst, prop)
@@ -12015,6 +12112,7 @@ function Ext.FF.writeLocal(inst, prop, value)
 	local _, now = Ext.FF.readLocal(inst, prop)
 	return false, ok and "não fixou (" .. tostring(now) .. ")" or tostring(err)
 end
+Ext.FF.captureBaseline(G.ById)
 Ext.performanceLedger=setmetatable({}, {__mode="k"})
 Ext.performanceManaged={part_shadows=true,mesh_fidelity=true,perf_particle_rate=true,perf_trail_life=true,perf_beam_segments=true,perf_mesh_texture=true,perf_video=true,perf_light_shadow=true,perf_particle_life=true,lights=true,antilag=true}
 -- "Desligar partículas" divide o Lifetime com "Partículas mais curtas": os dois passam pelo mesmo registro.
@@ -12648,7 +12746,7 @@ function Ext.refreshExperimentalCompatibility()
 		if opt.ffFlags and not Active[id] and not Ext.FF.expSessions[id] then
 			local report = Ext.FF.expProbe(id, opt.ffFlags)
 
-			opt.locked = Ext.FF.expQuarantine[id] ~= nil or not Env.setfflag
+opt.locked = not Env.setfflag or Ext.FF.dead(opt.ffFlags)
 			Ext.FF.expReport(id, report, false)
 			local row = G.OptionRows and G.OptionRows[id]
 			if row and row.SetLocked then row.SetLocked(opt.locked) end
@@ -12804,6 +12902,7 @@ local function setOptions(map)
 	end
 end
 
+Ext.setOptions=setOptions
 function Ext.setExperimentalEnabled(v)
 	v=v==true
 	if Ext.experimentalEnabled~=v then
@@ -13084,7 +13183,7 @@ local function statusOf(id)
 		if r then
 			if r.phase == "failed" then return r.message, "warn" end
 			if r.phase == "restore" then return r.message, (r.failed or 0)>0 and "warn" or "off" end
-			if r.phase == "apply" and Active[id] then return r.message, (r.partial or r.restart > 0 or (r.unverified or 0)>0) and "warn" or "on" end
+			if r.phase == "apply" and Active[id] then return r.message, (r.partial or (r.unverified or 0)>0) and "warn" or "on" end
 			if r.phase == "probe" then return r.message, r.ready and "off" or "warn" end
 		end
 	end
@@ -19382,9 +19481,9 @@ G.onFirstVisit("tweaks", function()
 		{key = "obj", icon = "perf_cube", pt = "Objetos e texturas", en = "Objects and textures", note = {"Peças, malhas e materiais", "Parts, meshes and materials"},
 			ids = {"materials", "textures", "mesh_fidelity", "reflectance", "perf_mesh_texture", "perf_pbr", "perf_material_variant"}},
 		{key = "world", icon = "perf_users", pt = "Cenário e jogadores", en = "Scenery and players", note = {"O que está longe e os outros jogadores", "Far things and other players"},
-			ids = {"render_dist", "accessories", "anim_others", "perf_ui_distance", "perf_surface_resolution", "perf_video", "perf_world_gradient", "perf_sound_distance", "reverb"}},
+			ids = {"render_dist", "accessories", "anim_others", "perf_ui_distance", "perf_surface_resolution", "perf_video", "perf_viewports", "perf_world_gradient", "perf_sound_distance", "reverb"}},
 		{key = "system", icon = "perf_gauge", pt = "FPS e sistema", en = "FPS and system", note = {"Limites de FPS e economia do aparelho", "FPS limits and device savings"},
-			ids = {"quality", "fps_unlock", "perf_adaptive", "perf_battery", "perf_background_cap", "perf_ui_economy", "perf_low_memory", "perf_hub_motion"}},
+ids = {"quality", "perf_roblox_mode", "fps_unlock", "perf_adaptive", "perf_battery", "perf_background_cap", "perf_ui_economy", "perf_low_memory", "perf_hub_motion"}},
 		{key = "forced", icon = "perf_bolt", pt = "Forçados", en = "Forced", note = {"Mexe no motor; se algo não voltar, reinicie", "Changes the engine; restart if something sticks"}, ids = {}},
 		{key = "test", icon = "perf_flask", pt = "Experimentais", en = "Experimental", note = {"Testes por sua conta e risco", "Tests at your own risk"}, ids = {}},
 	}
@@ -19404,13 +19503,16 @@ G.onFirstVisit("tweaks", function()
 		perf_world_gradient = {"Tira degradês das placas do mapa", "Removes gradients from map signs"}, perf_sound_distance = {"Sons do mapa até 150 studs", "Map sounds up to 150 studs"}, reverb = {"O som fica sem eco", "Sound without echo"},
 		quality = {"Nível 1 é o mais leve", "Level 1 is the lightest"}, fps_unlock = {"Passa de 60 FPS", "Goes past 60 FPS"}, perf_adaptive = {"Alivia sozinha quando o FPS cai", "Lightens by itself when FPS drops"}, perf_battery = {"Limita o FPS para economizar", "Caps FPS to save power"},
 		perf_background_cap = {"Limita ao trocar de janela", "Caps in the background"}, perf_ui_economy = {"O painel do Hub atualiza menos", "The Hub panel updates less"}, perf_low_memory = {"Guarda menos miniaturas", "Keeps fewer thumbnails"}, perf_hub_motion = {"Só na interface, não no jogo", "Interface only, not the game"},
-		ff_exp_prerender = {"Muda quando o quadro é preparado", "Changes when frames are prepared"}, ff_exp_render_threads = {"Tenta dividir o desenho entre núcleos", "Tries to split drawing across cores"},
-		ff_exp_runtime_concurrency = {"Fixa quantas tarefas rodam juntas", "Fixes how many tasks run together"}, ff_exp_thread_limits = {"Aumenta o limite de threads", "Raises the thread limit"},
-		ff_exp_preload_assets = {"Carrega antes; usa mais memória", "Loads earlier; uses more memory"}, ff_exp_frame_buffer = {"Guarda menos quadros na fila", "Keeps fewer frames queued"},
-		ff_exp_gpu_culling = {"A placa de vídeo escolhe as luzes", "The GPU picks the lights"}, ff_exp_lowmem_mips = {"Texturas menores com pouca memória", "Smaller textures on low memory"},
+		perf_roblox_mode = {"O próprio Roblox prefere FPS a gráfico", "Roblox itself favors FPS over graphics"}, perf_viewports = {"Esconde itens 3D dos menus do jogo", "Hides 3D items in game menus"},
+		ff_textures = {"Texturas menores em tudo", "Smaller textures everywhere"}, ff_lod = {"O que está longe fica mais simples", "Far things get simpler"},
+		ff_voxel = {"A luz do mapa para de ser refeita", "Map lighting stops updating"}, ff_msaa = {"Bordas serrilhadas, mais FPS", "Jagged edges, more FPS"},
+		ff_exp_quality = {"Prende o gráfico no nível 1", "Locks graphics at level 1"}, ff_exp_distance = {"Desenha até metade da distância", "Draws up to half the distance"},
+		ff_grass = {"Até em jogos que travam a opção", "Even in games that lock the option"}, ff_exp_sky = {"Troca o céu por uma cor só", "Replaces the sky with one color"},
+		ff_lights = {"Lâmpadas atualizam menos vezes", "Lamps update less often"}, ff_exp_particles = {"As que você não vê param mais", "The ones you can't see update less"},
+		ff_exp_preload_assets = {"Carrega antes; usa mais memória", "Loads earlier; uses more memory"}, ff_exp_frame_buffer = {"Os outros podem andar aos trancos", "Others may move in steps"},
 	}
 	-- Títulos que não cabem em duas linhas no cartão do celular
-	local SHORT = {ff_postfx = "Sem pós-efeitos (forçado)", ff_exp_prerender = "Pré-renderização (teste)", ff_exp_render_threads = "Render em threads (teste)"}
+	local SHORT = {ff_exp_quality = "Qualidade mínima (teste)", ff_exp_distance = "Metade do alcance (teste)"}
 	local place, byKey = {}, {}
 	for _, cat in ipairs(CATS) do
 		byKey[cat.key] = cat
@@ -19540,7 +19642,7 @@ G.onFirstVisit("tweaks", function()
 		local edge, rim = Ext.glassEdge(node, .10, .03), Ext.glassEdge(node, .28, .09)
 		local name = wrapped(node, "Title", T(touch and Prefs.lang ~= "en" and SHORT[opt.id] or opt.title), z(15.5, 13.5), F.Bold, C.Text)
 		local short = NOTES[opt.id]
-		local plain = short and tr(short[1], short[2]) or (T(opt.desc):gsub(" · FFlags independentes dos ajustes normais%.", ""))
+		local plain = short and tr(short[1], short[2]) or T(opt.desc)
 		local desc = wrapped(node, "Note", plain, z(13, 11.5), F.Semi, C.Sub)
 		local line = kit.box(node, "Line", px(0, 0), px(1, 1), C.White)
 		line.BackgroundTransparency = .93
@@ -33393,6 +33495,16 @@ Ext.run(function()
 			if point.Z<=0 then return nil end
 			return (Vector2.new(point.X,point.Y)-center).Magnitude
 		end
+-- Distância da mira até um ponto. Quando o hub segura a vista por cima da câmera do jogo, vale a que ele segura.
+		local function offAim(cam,center,at)
+			local look=runtime.drive and runtime.pose
+			if not look then return onScreen(cam,center,at) end
+			local way=at-cam.CFrame.Position
+			if way.Magnitude<0.05 then return 0 end
+			local ahead=way.Unit:Dot(look)
+			if ahead<=0.02 then return nil end
+			return math.sqrt(math.max(0,1/(ahead*ahead)-1))*center.Y/math.tan(math.rad(cam.FieldOfView)/2)
+		end
 		-- Melhor ponto deste boneco dentro do raio: a parte escolhida ou, em "Mais próxima", a mais perto da mira que esteja à vista.
 		local function chooseSpot(cam,center,it,radius)
 			if state.part~=3 then
@@ -33444,8 +33556,9 @@ Ext.run(function()
 							fits=side.Magnitude>0.01 and side.Unit:Dot(direction)>0.6
 						end
 						if fits then
+local last=state.visibleOnly and it.unseenAt and 1e6 or 0 -- corpo que o jogo apagou só serve se não houver outro
 							local score=mode==1 and math.max(0,rough-body) or mode==2 and away(it,origin) or it.hp or 100
-							list[#list+1]={it=it,score=score,rough=rough}
+							list[#list+1]={it=it,score=score+last,rough=rough,last=last}
 						end
 					end
 				end
@@ -33468,7 +33581,7 @@ Ext.run(function()
 				end
 				local spot,pixels=chooseSpot(cam,center,entry.it,radius)
 				if spot then
-					local score,second=mode==1 and pixels or entry.score,mode==1 and away(entry.it,origin) or pixels
+local score,second=mode==1 and pixels+entry.last or entry.score,mode==1 and away(entry.it,origin) or pixels
 					if score<bestScore or (score==bestScore and second<bestSecond) then best,bestSpot,bestScore,bestSecond=entry.it,spot,score,second end
 				end
 			end
@@ -33531,12 +33644,14 @@ Ext.run(function()
 			local miss=at-ahead
 			track.at=ahead+miss*(1-keep*keep)
 			track.speed+=miss*((1-keep)*(1-keep)/elapsed)
-			local steps=(track.at-at)*math.clamp((track.held-0.12)/0.25,0,1)
-			if steps.Magnitude>2.5 then steps=steps.Unit*2.5 end
+local steps=(track.at-at)*math.clamp((track.held-0.12)/0.25,0,1)
 			track.offset=track.offset:Lerp(offset,1-math.exp(-elapsed/0.12))
 			local sway=track.offset-offset
-			if sway.Magnitude>0.35 then track.offset=offset+sway.Unit*0.35 end
-			return at+steps+track.offset
+			if sway.Magnitude>0.35 then sway=sway.Unit*0.35; track.offset=offset+sway end
+			-- as duas correções juntas ficam dentro da cabeça: alvo rápido que muda de lado não leva a mira para o vazio
+			local fix=steps+sway
+			if fix.Magnitude>0.45 then fix=fix.Unit*0.45 end
+			return raw+fix
 		end
 		local function networkDelay()
 			local now=os.clock()
@@ -33550,8 +33665,23 @@ Ext.run(function()
 		-- Quanto a mira vai à frente de quem corre: o ping de quem joga ou os milissegundos escolhidos à mão.
 		local function leadTime()
 			if not state.prediction then return 0 end
-			return state.predictMode==2 and state.lead/1000 or math.min(networkDelay(),0.15)
-		end
+return state.predictMode==2 and state.lead/1000 or math.min(networkDelay(),0.15)
+			end
+-- Quem fica indo e voltando não tem rumo para prever, e aí a frente encolhe. No Automático a mira também não sai da
+			-- parte escolhida: a maioria dos jogos decide o tiro pelo que está na tela de quem atira, e o vazio ao lado erra sempre.
+			local function leadOf(speed,elapsed)
+				local time=leadTime()
+				if time<=0 then return ZERO end
+				local motion=runtime.motion
+				local flat=Vector3.new(speed.X,0,speed.Z)
+				motion.course=(motion.course or flat):Lerp(flat,1-math.exp(-elapsed/0.25))
+				local pace=flat.Magnitude
+				local ahead=pace>1 and flat*time*math.clamp(motion.course:Dot(flat)/(pace*pace),0,1) or ZERO
+				local drop=math.abs(speed.Y)>2 and 0.5*Workspace.Gravity*time*time or 0
+				local rise=speed.Y*time-drop
+				if state.predictMode==2 then return ahead+Vector3.new(0,math.clamp(rise,-10,10),0) end
+return ahead+Vector3.new(0,rise,0)
+			end
 
 		-- Jogo que escreve a câmera depois do hub no mesmo quadro: a cada escrita dele a pose volta, só até o quadro ser mostrado.
 		local function letPose()
@@ -33580,21 +33710,21 @@ Ext.run(function()
 		local function wrapped(angle) return (angle+math.pi)%(2*math.pi)-math.pi end
 		local function anglesOf(look) return math.atan2(-look.X,-look.Z),math.asin(math.clamp(look.Y,-1,1)) end
 		local function lookOf(yaw,pitch) return CFrame.fromOrientation(math.clamp(pitch,-1.55,1.55),yaw,0).LookVector end
-		-- Lê onde a vista do jogo está e devolve onde ela vai parar quando tudo que foi pedido chegar.
+		-- Lê onde a vista do jogo está e calcula onde ela vai parar quando tudo que foi pedido chegar.
 		local function mouseView(look,elapsed)
 			local yaw,pitch=anglesOf(look)
 			local M=runtime.mouse
 			if not M then
-				M={sent={},yaw=yaw,pitch=pitch,lastYaw=yaw,restX=0,restY=0,misses=0,heard=0,push=0,spin=0,both=0,own=0,swing=0,scale=UserInputService.MouseDeltaSensitivity}
+				M={sent={},yaw=yaw,pitch=pitch,lastYaw=yaw,misses=0,heard=0,push=0,spin=0,both=0,own=0,swing=0,scale=UserInputService.MouseDeltaSensitivity}
 				runtime.mouse=M
 				if not runtime.mouseConn then
 					runtime.mouseConn=UserInputService.InputChanged:Connect(function(input)
 						if input.UserInputType==Enum.UserInputType.MouseMovement then runtime.hear(input.Delta.X) end
 					end)
 				end
-				return look
-			end
-			local gain=runtime.gain or 0.0035
+return
+				end
+				local gain=runtime.gain or 0.0035
 			local turned=wrapped(yaw-M.lastYaw)
 			M.lastYaw=yaw
 			local heard=M.heard
@@ -33606,21 +33736,25 @@ Ext.run(function()
 				probe.frames+=1
 				if runtime.clock-probe.at>=MOUSE_WAIT and probe.frames>=3 then
 					-- primeiro movimento: mede quanto a vista gira por pixel, com a sensibilidade de quem joga
-					local seen=probe.turn/probe.x
+-- com o jogo avisando o que ouviu, a mão de quem joga entra dos dois lados da conta e não estraga a medida
+					local told=math.abs(probe.heard)>=4
+-- a proporção medida só vale depois de a vista ir e voltar: antes disso ela pode ser a mão, e não o mouse, falando
+					local unit=told and (runtime.wild and math.clamp(probe.heard/probe.x,1,10) or 1) or 0
+					local seen=told and probe.turn/probe.heard*unit or probe.turn/probe.x
 					M.probe=nil
 					table.clear(M.sent)
 					M.yaw,M.pitch,M.both,M.own=yaw,pitch,0,0
-					if probe.x==1e9 then return look end
+					if probe.x==1e9 then return end
 					if seen>0.0002 and seen<0.05 then
-							-- quantos pixels o jogo ouviu para cada um pedido; zero quando ele não avisa
-							runtime.gain,runtime.unit=seen,math.abs(probe.heard)>=2 and probe.heard/probe.x or 0
+					-- quantos pixels o jogo ouve para cada um pedido; zero quando ele não avisa
+					runtime.gain,runtime.unit=seen,unit
 							M.misses=0
 					else
 						M.misses+=1
 						if M.misses>=3 then runtime.drive,runtime.mouse="pose",nil end -- o mouse não gira a vista neste jogo
 					end
 				end
-				return look
+				return
 			end
 			-- A sensibilidade muda no meio do jogo (mirar com a arma, por exemplo). Compara o que o mouse andou de verdade,
 			-- já com a mão de quem joga, com o que a vista girou; os dois amaciados do mesmo jeito.
@@ -33644,10 +33778,10 @@ Ext.run(function()
 			-- vista indo e voltando com força: a conta está errada, para e mede de novo
 			M.swing*=math.exp(-elapsed/0.4)
 			if M.swing>=3 then
-				M.swing,runtime.gain=0,nil
+M.swing,runtime.gain,runtime.wild=0,nil,true
 				table.clear(M.sent)
-				M.probe={x=1e9,at=runtime.clock,frames=0,turn=0,heard=0}
-				return look
+M.probe={x=1e9,at=runtime.clock,frames=0,turn=0,heard=0}
+				return
 			end
 			local left,right,up,down=0,0,0,0
 			for i=#M.sent,1,-1 do
@@ -33660,55 +33794,43 @@ Ext.run(function()
 				end
 			end
 			M.yaw=yaw+math.clamp(wrapped(M.yaw-yaw),-right,left)
-			M.pitch=pitch+math.clamp(M.pitch-pitch,-down,up)
-			return lookOf(M.yaw,M.pitch)
+M.pitch=pitch+math.clamp(M.pitch-pitch,-down,up)
+			end
+		local function show(cam,look)
+			local pose=cam.CFrame
+			cam.CFrame=CFrame.lookAt(pose.Position,pose.Position+look,math.abs(look.Y)<0.995 and Vector3.yAxis or pose.UpVector)
+			return cam.CFrame.LookVector
 		end
-		local function mouseSteer(cam,look,aimed,toward)
+		-- O que aparece na tela já é a mira no lugar; o mouse traz a vista do jogo para o mesmo ponto por baixo dela.
+		local function mouseSteer(cam,look,aimed)
+			runtime.gameLook,runtime.holdLook=look,nil
+			runtime.shown=show(cam,aimed)
+			holdPose(cam,runtime.shown)
 			local M=runtime.mouse
 			if not M or M.probe then return end
 			local gain=runtime.gain or 0.0035
-			local function pixels(goal)
-				local yaw,pitch=anglesOf(goal)
-				return -wrapped(yaw-M.yaw)/gain,-(pitch-M.pitch)/gain
-			end
-			local wantX,wantY=pixels(toward)
-			local x,y=pixels(aimed)
+			local yaw,pitch=anglesOf(aimed)
 			local limit=runtime.gain and cam.ViewportSize.Y*0.25 or 30
-			local function whole(step,want,rest)
-				if math.abs(want)<0.75 then return 0,0 end -- menos que um pixel de mouse: já está no lugar
-				step=math.clamp(step+rest,-limit,limit)
-				local n=math.round(step)
-				return n,step-n
+			local function whole(want)
+				if math.abs(want)<0.75 then return 0 end -- menos que um pixel de mouse: já está no lugar
+				return math.round(math.clamp(want*0.7,-limit,limit))
 			end
-			local px,py
-			px,M.restX=whole(x,wantX,M.restX)
-			py,M.restY=whole(y,wantY,M.restY)
-			if px~=0 or py~=0 then
-				pcall(Env.mousemoverel,px,py)
-				M.yaw=wrapped(M.yaw-px*gain); M.pitch-=py*gain
-				if math.abs(px)*gain>0.026 then
-					local side=math.sign(px)
-					if M.side and side~=M.side then M.swing+=1 end
-					M.side=side
-				end
-				M.sent[#M.sent+1]={x=px,y=py,at=runtime.clock,frames=0}
-				if not runtime.gain and math.abs(px)>=4 then M.probe={x=px,at=runtime.clock,frames=0,turn=0,heard=0}; return end
+			local px,py=whole(-wrapped(yaw-M.yaw)/gain),whole(-(pitch-M.pitch)/gain)
+			if px==0 and py==0 then return end
+			pcall(Env.mousemoverel,px,py)
+			M.yaw=wrapped(M.yaw-px*gain); M.pitch-=py*gain
+			if math.abs(px)*gain>0.05 then
+				local side=math.sign(px)
+				if M.side and side~=M.side then M.swing+=1 end
+				M.side=side
 			end
-			-- o mouse anda aos pixels; a sobra de até 1 grau sai direto na vista mostrada
-			local gap=angleOf(look,aimed)
-			if gap>1e-5 then
-				local shown=rotated(look,look,aimed,math.min(1,math.rad(1)/gap))
-				local pose=cam.CFrame
-				runtime.gameLook,runtime.holdLook=look,nil
-				cam.CFrame=CFrame.lookAt(pose.Position,pose.Position+shown,math.abs(shown.Y)<0.995 and Vector3.yAxis or pose.UpVector)
-				runtime.shown=cam.CFrame.LookVector
-				holdPose(cam,runtime.shown)
-			end
+			M.sent[#M.sent+1]={x=px,y=py,at=runtime.clock,frames=0}
+			if not runtime.gain and math.abs(px)>=4 then M.probe={x=px,at=runtime.clock,frames=0,turn=0,heard=0} end
 		end
 		-- Vira a vista. Se o jogo desfaz a virada a cada quadro, passa a usar o mouse ou a segurar a pose por cima da câmera dele.
-		local function steer(cam,from,to,elapsed,toward)
+local function steer(cam,from,to)
 			Ext.aimTurn=os.clock() -- a suavizacao da camera sai do caminho enquanto a mira gira a vista
-			if runtime.drive=="mouse" then mouseSteer(cam,from,to,toward) return end
+if runtime.drive=="mouse" then mouseSteer(cam,from,to) return end
 			local pose=cam.CFrame
 			local up=math.abs(to.Y)<0.995 and Vector3.yAxis or pose.UpVector
 			local turned=CFrame.lookAt(pose.Position,pose.Position+to,up)
@@ -33766,7 +33888,7 @@ Ext.run(function()
 			if it then
 				local ok=alive(it) and Ext.aimItems[it.plr]==it and spot.part.Parent~=nil and not friend(it,state.teamCheck)
 					and (state.maxDistance<=0 or away(it,origin)<=state.maxDistance*1.05)
-				local pixels=ok and onScreen(cam,center,spotAt(spot))
+local pixels=ok and offAim(cam,center,spotAt(spot))
 				if ok and not (pixels and pixels<=radius*1.25) then ok=false end
 				if ok and not seen(cam,it,spot) then
 					runtime.hiddenAt=runtime.hiddenAt or runtime.clock
@@ -33796,36 +33918,54 @@ Ext.run(function()
 			runtime.locked=true
 			local at=steadySpot(it,spot,elapsed)
 			local speed=targetVelocity(it,elapsed)
-			local lead=leadTime()
-			if lead>0 then
-				local drop=math.abs(speed.Y)>2 and 0.5*Workspace.Gravity*lead*lead or 0
-				at+=Vector3.new(speed.X*lead,math.clamp(speed.Y*lead-drop,-10,10),speed.Z*lead)
-			end
-			-- Em terceira pessoa a câmera gira em volta do boneco; a reta certa sai do ponto que ela rodeia.
+at+=leadOf(speed,elapsed)
+if state.prediction and state.predictMode==1 then
+	-- a frente e o amaciado somados param na borda da parte escolhida
+	local size=spot.part.Size
+	local away,limit=at-spotAt(spot),math.clamp(math.min(size.X,size.Y,size.Z)*0.45,0.45,1)
+	if away.Magnitude>limit then at=spotAt(spot)+away.Unit*limit end
+end
+			-- Em terceira pessoa a câmera gira em volta do boneco; a reta certa sai do ponto que ela rodeia. Há jogo em primeira
+			-- pessoa que deixa o Focus solto lá na frente: esse não vale, senão quem está antes dele faz a vista girar sem parar.
 			local eye=cam.CFrame.Position
-			if runtime.drive~="mouse" and cam.CameraType==Enum.CameraType.Custom then
-				local focus=cam.Focus.Position-eye
-				if focus.Magnitude>1 and angleOf(focus.Unit,look)<0.05 then eye=cam.Focus.Position end
+			if runtime.drive~="mouse" and cam.CameraType==Enum.CameraType.Custom and (eye-origin).Magnitude>3.5 then
+				local focus=cam.Focus.Position
+				local gap=(focus-eye).Magnitude
+				if gap>1 and (focus-origin).Magnitude<7 and angleOf((focus-eye).Unit,look)<0.05 and (at-eye):Dot(look)>gap+2 then eye=focus end
 			end
 			local shift=Ext.viewShift and Ext.viewShift(cam)
 			if shift then eye=cam.CFrame.Position+shift end
 			local offset=at-eye
 			if offset.Magnitude<0.05 then return end
 			local toward=offset.Unit
-			local pixels=onScreen(cam,center,at)
-			local before=runtime.toward
+local before=runtime.toward
 			runtime.toward=toward
-			local base=runtime.drive=="pose" and runtime.pose or runtime.drive=="mouse" and mouseView(look,math.max(elapsed,1/1000)) or look
-			if state.deadzone>0 and pixels and runtime.drive~="pose" then
-				if pixels<=state.deadzone then return end
-				toward=rotated(look,look,toward,1-state.deadzone/pixels) -- para na borda da zona, sem pular para o centro
+			local base=runtime.drive and runtime.pose or look
+			if runtime.drive=="mouse" then
+				local M=runtime.mouse
+				local yaw,pitch=M and not M.probe and M.yaw,M and M.pitch
+				mouseView(look,math.max(elapsed,1/1000))
+				M=runtime.mouse
+				if yaw and runtime.pose and M and not M.probe then
+					-- a mão de quem joga e o recuo da arma passam para a mira na proporção que a Força deixa
+					local give=1-state.strength/100
+					local poseYaw,posePitch=anglesOf(base)
+					base=lookOf(poseYaw+wrapped(M.yaw-yaw)*give,posePitch+(M.pitch-pitch)*give)
+				end
+			end
+			if state.deadzone>0 then
+				local pixels=offAim(cam,center,at)
+				if pixels and pixels<=state.deadzone then
+					if not runtime.drive then return end
+					toward,before=base,nil
+				elseif pixels then toward=rotated(base,base,toward,1-state.deadzone/pixels) end -- para na borda da zona, sem pular para o centro
 			end
 			local grip=gripOf(state.strength,runtime.activity)
 			local aimed=base
 			if state.smooth>0 and before and angleOf(before,toward)<0.35 then aimed=rotated(aimed,before,toward,grip) end
 			aimed=rotated(aimed,aimed,toward,state.smooth<=0 and grip>=0.999 and 1 or settleShare(state.smooth,elapsed)*grip)
-			if runtime.drive=="pose" then runtime.pose=aimed end
-			steer(cam,look,aimed,elapsed,toward)
+if runtime.drive then runtime.pose=aimed end
+steer(cam,look,aimed)
 		end
 
 		-- Triggerbot. Um clique por vez, por um caminho só; se o jogo não recebe o clique, tenta o próximo.
@@ -34046,7 +34186,7 @@ Ext.run(function()
 				if runtime.char~=char or runtime.cam~=cam or runtime.camType~=cam.CameraType then
 					runtime.char,runtime.cam,runtime.camType=char,cam,cam.CameraType
 					params.FilterDescendantsInstances={char or cam,cam}
-					runtime.drive,runtime.undone,runtime.gain=nil,0,nil
+runtime.drive,runtime.undone,runtime.gain,runtime.wild=nil,0,nil,nil
 					idle()
 				end
 				watchTool(char)
