@@ -8217,7 +8217,7 @@ Ext.run(function()
 	ESP.ROOTS = {"HumanoidRootPart","RootPart","Root","LowerTorso","UpperTorso","Torso","Chest","Body","Head"}
 	ESP.CORE = {Head=true,Torso=true,UpperTorso=true,LowerTorso=true}
 	ESP.OWNER_KEYS = {"player","user","owner","name"}
-	ESP.GLOW_CAP = Env.touch and 60 or 120 -- o Roblox mostra no máximo 255 contornos e ignora o resto calado
+ESP.GLOW_CAP = 250 -- o Roblox mostra no máximo 255 contornos e ignora o resto calado
 	function ESP.inWorld(inst)
 		return typeof(inst)=="Instance" and inst.Parent~=nil and inst:IsDescendantOf(Workspace)
 	end
@@ -8291,6 +8291,10 @@ Ext.run(function()
 			for _,part in ipairs(found) do if not part:IsDescendantOf(model) then model=nil; break end end
 		end
 		if model and (char:IsDescendantOf(model) or model:IsDescendantOf(char)) then model=nil end
+		if not model then
+			model=found[1]
+			for _,part in ipairs(found) do if part.Size.Magnitude>model.Size.Magnitude then model=part end end
+		end
 		return found,model
 	end
 	function ESP.bodyLike(model)
@@ -8808,18 +8812,16 @@ Ext.run(function()
 		end
 		it.char=char
 		if not s then
-			it.model,it.root,it.hum,it.nodes=nil,nil,nil,nil
+			it.model,it.root,it.hum,it.nodes,it.unseenAt=nil,nil,nil,nil,nil
 			return
 		end
 		local root=ESP.rootOf(s)
 		it.solid=s.solid
 		it.draw=parts or (not s.hidden and s.shown) or s.solid
 		it.body=body
-		it.ownOnly=false
-		if s.hidden and not covered and s.model==char then
-			it.body=holder
-			it.ownOnly=holder==nil
-		end
+		local unseen=s.hidden and not covered and s.model==char and holder==nil and not (s.hum and s.hum.Health<=0)
+		it.unseenAt=unseen and (it.unseenAt or now) or nil
+		if holder then it.body=holder end
 		local sign=s.total..":"..#s.shown
 		if it.sign~=sign then it.sign=sign; it.renew=true end
 		local top,bottom,half=ESP.measure(it.draw,root)
@@ -8854,8 +8856,8 @@ Ext.run(function()
 		it.near=on
 
 		local glow=on and (Active.vis_outline or Active.vis_highlight)
-		local own=glow and (it.ownOnly or it.glowFailed or Ext.espSetting("ownMode")==1 or (it.rank or 1)>ESP.GLOW_CAP)
-		if glow and not own then
+		local own=glow and ESP.own==true
+		if glow and not own and (it.rank or 1)<=ESP.GLOW_CAP then
 			if not (it.hl and it.hl.Parent) then
 				drop(it,"hl")
 				local h=Instance.new("Highlight")
@@ -8873,7 +8875,7 @@ Ext.run(function()
 			it.hl.Enabled=true
 			if it.hl.Parent~=ESP.folder then
 				local ok,err=pcall(function() it.hl.Parent=ESP.folder end)
-				if not ok then it.glowFailed=true; own=true; drop(it,"hl"); ESP.fail("contorno",err) end
+if not ok then ESP.glowBroken=true; drop(it,"hl"); ESP.fail("contorno",err) end
 			end
 		else drop(it,"hl") end
 		if own and Active.vis_outline then ESP.segments(it,"hull",ESP.SIDES,"o") else ESP.dropSegments(it,"hull") end
@@ -8949,6 +8951,27 @@ Ext.run(function()
 		if not ok then ESP.fail("busca",err) end
 		ok,err=pcall(espSync,it)
 		if not ok then ESP.fail("montagem",err) end
+	end
+	function ESP.syncAll()
+		for _,it in pairs(ESP.items) do
+			local ok,err=pcall(espSync,it)
+			if not ok then ESP.fail("montagem",err) end
+		end
+	end
+	-- Contorno do Roblox ou o do hub: uma escolha só, igual para todos os jogadores. O do Roblox não aparece em corpo
+	-- invisível, e há jogo que esconde quem está atrás da parede: se isso dura 1,5 s com alguém vivo, todos usam o do hub.
+	-- Só volta depois de 20 s sem ninguém escondido, para não ficar trocando durante a partida.
+	function ESP.decide(now)
+		local forced=Ext.espSetting("ownMode")==1
+		if forced then ESP.glowBroken=nil end
+		for _,it in pairs(ESP.items) do
+			if it.near and it.unseenAt and now-it.unseenAt>=(ESP.autoAt and 0 or 1.5) then ESP.autoAt=now; break end
+		end
+		if ESP.autoAt and now-ESP.autoAt>=20 then ESP.autoAt=nil end
+		local own=forced or ESP.glowBroken==true or ESP.autoAt~=nil
+		local changed=own~=(ESP.own==true)
+		ESP.own=own
+		return changed
 	end
 
 	function ESP.blank(it)
@@ -9101,6 +9124,7 @@ Ext.run(function()
 			if budget<=0 then break end
 			if now>=it.due then budget-=1; ESP.refresh(it,now) end
 		end
+		if ESP.decide(now) then ESP.syncAll() end
 		ESP.beat=not ESP.beat
 		if ESP.beat then
 			for _,it in ipairs(list) do
@@ -9205,12 +9229,14 @@ Ext.run(function()
 		if ESP.folder then ESP.folder:Destroy(); ESP.folder=nil end
 		ESP.radar=nil
 		ESP.ticket+=1; ESP.searching=false; ESP.nextSearch=0
+ESP.own,ESP.autoAt,ESP.glowBroken=nil,nil,nil
 		table.clear(ESP.homes)
 	end
 	function ESP.now()
 		local now=os.clock()
 		ESP.teams()
 		for _,it in pairs(ESP.items) do ESP.refresh(it,now) end
+		if ESP.decide(now) then ESP.syncAll() end
 		ESP.acc=0; ESP.renderAcc=1
 	end
 
@@ -9242,10 +9268,9 @@ Ext.run(function()
 		Ext.radarAppearance()
 		if not ESP.gui then return end
 		ESP.teams()
-		for _, it in pairs(ESP.items) do
-			local ok,err=pcall(espSync,it)
-			if not ok then ESP.fail("montagem",err) end
-		end
+		ESP.decide(os.clock())
+		ESP.syncAll()
+		if ESP.decide(os.clock()) then ESP.syncAll() end -- o Roblox recusou o contorno agora
 		ESP.renderAcc=1
 	end
 	function Ext.espShown(char)
@@ -9263,50 +9288,102 @@ Ext.run(function()
 
 
 	do
-		local XR = { parts = {}, conn = nil, removing = nil, token = 0 }
+		local XR = { parts = {}, list = {}, solid = {}, conn = nil, removing = nil, token = 0, undone = 0 }
 		local XR_ALPHA, XR_MIN_SIZE = 0.6, 6
+		local XR_BODY = { "HumanoidRootPart", "Torso", "UpperTorso", "Head" }
+		-- Só o Humanoid não basta: há mapa com um Humanoid dentro, truque antigo para juntar texturas.
+		local function xrBody(p)
+			local m = p:FindFirstAncestorOfClass("Model")
+			if not (m and m:FindFirstChildOfClass("Humanoid")) then return false end
+			for _, name in ipairs(XR_BODY) do
+				if m:FindFirstChild(name) then return true end
+			end
+			return false
+		end
 		local function xrWall(p)
 			if not p:IsA("BasePart") or p:IsA("Terrain") then
 				return false
 			end
-			if not p.Anchored or p.Transparency >= 0.95 then -- parede visual costuma vir sem colisao, com um bloco invisivel atras
+			if p.Transparency >= 0.95 and not XR.solid[p] then -- parede visual costuma vir sem colisao, com um bloco invisivel atras
 				return false
 			end
 			local sz = p.Size
 			if math.max(sz.X, sz.Y, sz.Z) < XR_MIN_SIZE then
 				return false
 			end
-			local m = p:FindFirstAncestorOfClass("Model")
-			return not (m and m:FindFirstChildOfClass("Humanoid"))
+			return (p.Anchored or p:IsGrounded()) and not xrBody(p)
 		end
 		-- a imagem colada na parede continua opaca se so a parede clarear
 		local function xrTarget(d)
 			if d:IsA("Decal") then return d.Parent~=nil and xrWall(d.Parent) end
 			return xrWall(d)
 		end
+		-- Em jogo que desfaz o LocalTransparencyModifier, a parede clareia pela Transparency desta tela.
+		local function xrSolid(p)
+			local was = p.Transparency
+			local put = 1 - (1 - was) * (1 - XR_ALPHA)
+			p.Transparency = put
+			XR.solid[p] = { was = was, put = put }
+		end
 		local function xrApply(p)
 			if XR.parts[p] ~= nil or p.LocalTransparencyModifier >= XR_ALPHA then
 				return
 			end
-			pcall(function()
-				local orig = p.LocalTransparencyModifier
-				p.LocalTransparencyModifier = XR_ALPHA
-				XR.parts[p] = orig
-			end)
+			local orig = p.LocalTransparencyModifier
+			if XR.force then xrSolid(p) else p.LocalTransparencyModifier = XR_ALPHA end
+			XR.parts[p] = orig
+			XR.list[#XR.list + 1] = p
+		end
+		local function xrVisit(d)
+			if (d:IsA("BasePart") or d:IsA("Decal")) and d:IsDescendantOf(Workspace) and xrTarget(d) then xrApply(d) end
 		end
 		local function xrRestore(p)
 			local original=XR.parts[p]
 			if original==nil then return end
-			XR.parts[p]=nil
-			local ok,err=pcall(function() if math.abs(p.LocalTransparencyModifier-XR_ALPHA)<0.01 then p.LocalTransparencyModifier=original end end)
+			local solid=XR.solid[p]
+			XR.parts[p]=nil; XR.solid[p]=nil
+			local ok,err=pcall(function()
+				if solid and math.abs(p.Transparency-solid.put)<0.01 then p.Transparency=solid.was end
+				if math.abs(p.LocalTransparencyModifier-XR_ALPHA)<0.01 then p.LocalTransparencyModifier=original end
+			end)
 			if not ok and p.Parent then warn("[SillyHub / Xray] Restore: "..tostring(err)) end
+		end
+		local function xrCheck(p)
+			local solid=XR.solid[p]
+			if solid then
+				if math.abs(p.Transparency-solid.put)>0.01 then xrSolid(p) end
+				return
+			end
+			if p.LocalTransparencyModifier>=XR_ALPHA-0.01 then
+				if XR.force and p.LocalTransparencyModifier<=XR_ALPHA+0.01 then p.LocalTransparencyModifier=XR.parts[p]; xrSolid(p) end
+				return
+			end
+			XR.undone+=1
+			if XR.undone>60 then XR.force=true; xrSolid(p) else p.LocalTransparencyModifier=XR_ALPHA end
+		end
+		local function xrKeep(token)
+			local list,at=XR.list,1
+			while XR.token==token and not Destroyed do
+				for _=1,150 do
+					local p=list[at]
+					if not p then break end
+					if XR.parts[p]==nil then
+						list[at]=list[#list]; list[#list]=nil
+					else
+						pcall(xrCheck,p)
+						at+=1
+					end
+				end
+				if not list[at] then at=1; task.wait(0.25) else task.wait() end
+			end
 		end
 		local function xrOff()
 			XR.token += 1
 			if XR.conn then XR.conn:Disconnect(); XR.conn=nil end
 			if XR.removing then XR.removing:Disconnect(); XR.removing=nil end
 			for p in pairs(XR.parts) do xrRestore(p) end
-			table.clear(XR.parts)
+			table.clear(XR.parts); table.clear(XR.solid)
+			XR.list,XR.undone,XR.force={},0,nil
 		end
 		local function xrOn()
 			local probe = Instance.new("Part")
@@ -9314,22 +9391,17 @@ Ext.run(function()
 				probe.LocalTransparencyModifier = XR_ALPHA
 			end)
 			probe:Destroy()
-			if not okProbe then
-				return false, "LocalTransparencyModifier indisponível"
-			end
 			xrOff()
+			XR.force = not okProbe or nil
 			local token = XR.token
 			XR.removing=Workspace.DescendantRemoving:Connect(function(d)
 				if XR.token==token then xrRestore(d) end
 			end)
 			XR.conn = Workspace.DescendantAdded:Connect(function(d)
-				if XR.token == token and (d:IsA("BasePart") or d:IsA("Decal")) and d:IsDescendantOf(Workspace) and xrTarget(d) then
-					xrApply(d)
-				end
+				if XR.token == token then pcall(xrVisit,d) end
 			end)
-			Ext.visualWalk(Workspace,function() return XR.token==token and not Destroyed end,function(d)
-				if XR.token==token and (d:IsA("BasePart") or d:IsA("Decal")) and xrTarget(d) then xrApply(d) end
-			end)
+			Ext.visualWalk(Workspace,function() return XR.token==token and not Destroyed end,function(d) pcall(xrVisit,d) end)
+			G.spawn(xrKeep,token)
 			return true
 		end
 		Ext.xrayCustom = { on = xrOn, off = xrOff }
