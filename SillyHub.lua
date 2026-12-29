@@ -1298,6 +1298,7 @@ local function englishDictionary()
 	["Botão de atirar."] = "Shoot button.",
 	["Atira pela tecla."] = "Shoots with the key.",
 	["A faca acha o alvo."] = "The knife finds the target.",
+	["Botão direito joga no alvo."] = "Right click throws at the target.",
 	["Vai até a Gun caída, pega e volta."] = "Goes to the dropped Gun, grabs it and returns.",
 	["Faz isso sozinho quando ela cair."] = "Does it by itself when it drops.",
 	["Velocidade"] = "Speed",
@@ -1395,7 +1396,7 @@ local Ext = {
 	hidden = {},
 	fov = 90,
 	SHOT_HIDES = { 3, 5, 10 },
-	hl = { palette = 1, oPalette = 0, fPalette = 0, bPalette = 0, nPalette = 0, lPalette = 0, oColor = 1, oAlpha = 10, fColor = 1, fAlpha = 4, bColor = 1, bAlpha = 10, nColor = 5, nAlpha = 10, lColor = 1, lAlpha = 10, dColor = 5, dAlpha = 10, dPalette = 0, sColor = 5, sAlpha = 10, sPalette = 0, nBackground = 0, radarSize = 2, radarOpacity = 3, radarX = 1, radarY = 0.075, boxMode = 0, healthText = 0, boxThickness = 1.5, skeletonThickness = Env.touch and 2.5 or 2, healthThickness = 10, lineThickness = 2, nameSize = Env.touch and 18 or 17, distanceSize = Env.touch and 16 or 15, maxDistance = 0, updateHz = 0, hColor = 5, hAlpha = 6, hPalette = 0 },
+	hl = { palette = 1, oPalette = 0, fPalette = 0, bPalette = 0, nPalette = 0, lPalette = 0, oColor = 1, oAlpha = 10, fColor = 1, fAlpha = 4, bColor = 1, bAlpha = 10, nColor = 5, nAlpha = 10, lColor = 1, lAlpha = 10, dColor = 5, dAlpha = 10, dPalette = 0, sColor = 5, sAlpha = 10, sPalette = 0, nBackground = 0, radarSize = 2, radarOpacity = 3, radarX = 1, radarY = 0.075, boxMode = 0, ownMode = 0, healthText = 0, boxThickness = 1.5, skeletonThickness = Env.touch and 2.5 or 2, healthThickness = 10, lineThickness = 2, nameSize = Env.touch and 18 or 17, distanceSize = Env.touch and 16 or 15, maxDistance = 0, updateHz = 0, hColor = 5, hAlpha = 6, hPalette = 0 },
 	pings = {},
 	gameName = "",
 	sessionStart = os.clock(),
@@ -8189,10 +8190,9 @@ Ext.run(function()
 	function Ext.hlPalette(key)
 		return Ext.hlPaletteIndex(key) == 2 and VIVID_COLORS or HL_COLORS
 	end
-	local ESP = { items = {}, conns = {}, rconn = nil, gui = nil, acc = 0 }
-	local ESP_PARTS = { "hl", "tag", "box", "line", "skeleton", "radarDot", "hitbox" }
+	local ESP = { items = {}, conns = {}, homes = {}, acc = 0, ticket = 0, stepName = "SillyEspStep"..math.random(1,1e9) }
 	local limits = {
-		boxMode={0,1,0}, healthText={0,1,0}, boxThickness={0.5,8,1.5},
+		boxMode={0,1,0}, ownMode={0,1,0}, healthText={0,1,0}, boxThickness={0.5,8,1.5},
 		skeletonThickness={0.5,8,Env.touch and 2.5 or 2}, healthThickness={6,24,10},
 		lineThickness={0.5,8,2}, nameSize={10,32,Env.touch and 18 or 17},
 		distanceSize={10,32,Env.touch and 16 or 15}, maxDistance={0,5000,0}, updateHz={0,120,0},
@@ -8210,16 +8210,345 @@ Ext.run(function()
 	function Ext.validateEspSettings()
 		for key in pairs(limits) do Ext.hl[key]=Ext.espSetting(key) end
 	end
-	function ESP.inRange(root,camPos)
-		local limit=Ext.espSetting("maxDistance")
-		return limit==0 or (root~=nil and camPos~=nil and (root.Position-camPos).Magnitude<=limit)
-	end
-	local BOX_TOP, BOX_BOTTOM = Vector3.new(0, 2.8, 0), Vector3.new(0, -3.2, 0)
 	local HEALTH_LOW, HEALTH_HIGH = rgb(235,73,83), rgb(89,214,139)
 
+	-- Quem é o boneco de cada jogador. Muitos jogos não usam Player.Character, não têm HumanoidRootPart, mostram
+	-- outro modelo no lugar ou entregam o corpo aos poucos. Por isso a busca se repete em vez de confiar em um evento só.
+	ESP.ROOTS = {"HumanoidRootPart","RootPart","Root","LowerTorso","UpperTorso","Torso","Chest","Body","Head"}
+	ESP.CORE = {Head=true,Torso=true,UpperTorso=true,LowerTorso=true}
+	ESP.OWNER_KEYS = {"player","user","owner","name"}
+	ESP.GLOW_CAP = Env.touch and 60 or 120 -- o Roblox mostra no máximo 255 contornos e ignora o resto calado
+	function ESP.inWorld(inst)
+		return typeof(inst)=="Instance" and inst.Parent~=nil and inst:IsDescendantOf(Workspace)
+	end
+	function ESP.fail(where,err)
+		ESP.warned=ESP.warned or {}
+		if ESP.warned[where] then return end
+		ESP.warned[where]=true
+		warn("[Silly Hub / ESP] "..where..": "..tostring(err))
+	end
+	function ESP.survey(model)
+		local s={model=model,solid={},shown={},names={},joints={},bones={},total=0}
+		local core,coreShown,volume=false,false,0
+		local inside={}
+		for _,d in ipairs(model:GetDescendants()) do
+			if d:IsA("BasePart") then
+				s.total+=1
+				local holder=d.Parent
+				local worn=holder~=model and (d:FindFirstAncestorWhichIsA("Accoutrement")~=nil or d:FindFirstAncestorWhichIsA("BackpackItem")~=nil)
+				if not worn and #s.solid<80 then
+					s.solid[#s.solid+1]=d
+					inside[d]=true
+					if holder==model or not s.names[d.Name] then s.names[d.Name]=d end
+					if ESP.CORE[d.Name] then core=true end
+					if d.Name~="HumanoidRootPart" and d.Transparency<0.95 and d.LocalTransparencyModifier<0.95 then
+						s.shown[#s.shown+1]=d
+						local size=d.Size
+						volume+=size.X*size.Y*size.Z
+						if ESP.CORE[d.Name] then coreShown=true end
+					end
+				end
+			elseif d:IsA("JointInstance") then
+				s.joints[#s.joints+1]={d.Part0,d.Part1}
+			elseif d.ClassName=="AnimationConstraint" or d.ClassName=="BallSocketConstraint" then
+				local a,b=d.Attachment0,d.Attachment1
+				if a and b then s.joints[#s.joints+1]={a.Parent,b.Parent} end
+			elseif d:IsA("Bone") then
+				s.bones[#s.bones+1]=d
+			end
+		end
+		for i=#s.joints,1,-1 do
+			local pair=s.joints[i]
+			if not (pair[1] and pair[2] and inside[pair[1]] and inside[pair[2]]) then table.remove(s.joints,i) end
+		end
+		s.hum=model:FindFirstChildWhichIsA("Humanoid",true)
+		-- corpo apagado: só os acessórios ou uma arma aparecem
+		s.hidden=#s.shown==0 or (core and not coreShown and volume<3)
+		return s
+	end
+	function ESP.rootOf(s)
+		local root=s.names.HumanoidRootPart or (s.hum and s.hum.RootPart)
+		if root then return root end
+		local primary=s.model.PrimaryPart
+		if primary and table.find(s.solid,primary) then return primary end
+		for _,name in ipairs(ESP.ROOTS) do if s.names[name] then return s.names[name] end end
+		return s.shown[1] or s.solid[1]
+	end
+	-- Corpo de verdade preso por solda ao personagem apagado, mas guardado fora dele.
+	function ESP.welded(char,root,hum)
+		if not root or (hum and hum.SeatPart) then return nil end
+		local ok,list=pcall(root.GetConnectedParts,root,true)
+		if not ok then return nil end
+		local found={}
+		for _,part in ipairs(list) do
+			if #found>=60 then break end
+			if not part:IsDescendantOf(char) and part.Transparency<0.95 and part.LocalTransparencyModifier<0.95 and not part.Anchored
+				and part.Size.Magnitude<16 and (part.Position-root.Position).Magnitude<10 then found[#found+1]=part end
+		end
+		if #found==0 then return nil end
+		local model=found[1]:FindFirstAncestorOfClass("Model")
+		if model then
+			for _,part in ipairs(found) do if not part:IsDescendantOf(model) then model=nil; break end end
+		end
+		if model and (char:IsDescendantOf(model) or model:IsDescendantOf(char)) then model=nil end
+		return found,model
+	end
+	function ESP.bodyLike(model)
+		if not model:IsA("Model") or not model:FindFirstChildWhichIsA("BasePart",true) then return false end
+		if model:FindFirstChildWhichIsA("Humanoid",true) or model:FindFirstChildWhichIsA("AnimationController",true) then
+			return model:GetExtentsSize().Magnitude<60
+		end
+		if not model:FindFirstChild("Head",true) then return false end
+		for _,name in ipairs({"Torso","UpperTorso","LowerTorso","HumanoidRootPart","Chest"}) do
+			if model:FindFirstChild(name,true) then return model:GetExtentsSize().Magnitude<60 end
+		end
+		return false
+	end
+	function ESP.allowed(it,model)
+		if not ESP.inWorld(model) or model==Workspace then return false end
+		local node=model
+		while node and node~=Workspace do
+			if string.sub(node.Name,1,5)=="Silly" or node:GetAttribute("SillyFx") then return false end
+			node=node.Parent
+		end
+		for _,plr in ipairs(Players:GetPlayers()) do
+			local char=plr.Character
+			if char and plr~=it.plr and (char==model or char:IsDescendantOf(model) or model:IsDescendantOf(char)) then return false end
+		end
+		for _,other in pairs(ESP.items) do if other~=it and (other.alt==model or other.char==model) then return false end end
+		return true
+	end
+	function ESP.offer(it,inst)
+		if it.alt then return end
+		local node=inst
+		for _=1,6 do
+			if not node or node==Workspace then return end
+			if node:IsA("Model") and ESP.bodyLike(node) then
+				if ESP.allowed(it,node) then
+					it.alt=node; it.due=0
+					if node.Parent then ESP.homes[node.Parent]=true end
+				end
+				return
+			end
+			node=node.Parent
+		end
+	end
+	function ESP.nearby(it)
+		local name=it.plr.Name
+		local direct=Workspace:FindFirstChild(name)
+		if direct then ESP.offer(it,direct) end
+		for home in pairs(ESP.homes) do
+			if it.alt then return end
+			local found=ESP.inWorld(home) and home:FindFirstChild(name)
+			if found then ESP.offer(it,found) end
+		end
+	end
+	-- Varre o mapa aos poucos, só quando falta o boneco de alguém: pelo nome, por atributo, por valor ou pela placa com o nome.
+	function ESP.search(now)
+		if ESP.searching or now<(ESP.nextSearch or 0) then return end
+		local wanted,any={},false
+		local function want(key,it)
+			key=string.lower(key)
+			if wanted[key]==nil then wanted[key]=it elseif wanted[key]~=it then wanted[key]=false end
+		end
+		for plr,it in pairs(ESP.items) do
+			if it.lost and not it.alt and now-it.lost>2.5 then
+				any=true
+				want(plr.Name,it)
+				want("#"..tostring(plr.UserId),it)
+				if plr.DisplayName~="" then want(plr.DisplayName,it) end
+			end
+		end
+		if not any then return end
+		local function match(value)
+			if type(value)=="number" then return wanted["#"..string.format("%.0f",value)] end
+			if type(value)~="string" or value=="" or #value>60 then return nil end
+			value=string.lower(string.match(value,"^%s*(.-)%s*$"))
+			return wanted[value] or wanted["#"..value] or (string.sub(value,1,1)=="@" and wanted[string.sub(value,2)])
+		end
+		local function names(key)
+			key=string.lower(key)
+			for _,word in ipairs(ESP.OWNER_KEYS) do if string.find(key,word,1,true) then return true end end
+			return false
+		end
+		ESP.searching=true
+		local ticket=ESP.ticket
+		Ext.visualWalk(Workspace,function() return ESP.ticket==ticket and ESP.folder~=nil end,function(d)
+			local class=d.ClassName
+			if class=="Model" then
+				local it=match(d.Name)
+				if not it then
+					for key,value in pairs(d:GetAttributes()) do if names(key) then it=it or match(value) end end
+				end
+				if it then ESP.offer(it,d) end
+			elseif class=="ObjectValue" then
+				local it=d.Value and ESP.items[d.Value]
+				if it and it.lost then ESP.offer(it,d) end
+			elseif class=="StringValue" or class=="IntValue" or class=="NumberValue" then
+				local it=names(d.Name) and match(d.Value)
+				if it then ESP.offer(it,d) end
+			elseif class=="TextLabel" then
+				local it=match(d.Text)
+				local board=it and d:FindFirstAncestorOfClass("BillboardGui")
+				if board then ESP.offer(it,board.Adornee or board) end
+			end
+		end,function()
+			if ESP.ticket~=ticket then return end
+			ESP.searching=false
+			ESP.wait=math.min((ESP.wait or 3)*2,40)
+			ESP.nextSearch=os.clock()+ESP.wait
+		end)
+	end
+	-- Pontos do esqueleto: R15, R6 ou, em boneco próprio do jogo, as juntas e os ossos que ele tiver.
+	ESP.R15 = {{"Head","UpperTorso"},{"UpperTorso","LowerTorso"},{"UpperTorso","LeftUpperArm"},
+		{"LeftUpperArm","LeftLowerArm"},{"LeftLowerArm","LeftHand"},{"UpperTorso","RightUpperArm"},
+		{"RightUpperArm","RightLowerArm"},{"RightLowerArm","RightHand"},{"LowerTorso","LeftUpperLeg"},
+		{"LeftUpperLeg","LeftLowerLeg"},{"LeftLowerLeg","LeftFoot"},{"LowerTorso","RightUpperLeg"},
+		{"RightUpperLeg","RightLowerLeg"},{"RightLowerLeg","RightFoot"}}
+	ESP.R6 = {{"Head",0,"Torso",0.4},{"Torso",0.4,"Torso",-0.5},
+		{"Torso",0.4,"Left Arm",0.4},{"Left Arm",0.4,"Left Arm",-0.5},{"Torso",0.4,"Right Arm",0.4},{"Right Arm",0.4,"Right Arm",-0.5},
+		{"Torso",-0.5,"Left Leg",0.5},{"Left Leg",0.5,"Left Leg",-0.5},{"Torso",-0.5,"Right Leg",0.5},{"Right Leg",0.5,"Right Leg",-0.5}}
+	function ESP.rig(s,root,top,bottom)
+		local nodes,links,index={},{},{}
+		local function node(obj,lift)
+			local at=index[obj] or {}
+			index[obj]=at
+			if not at[lift] then nodes[#nodes+1]={obj=obj,lift=lift,bone=obj:IsA("Bone")}; at[lift]=#nodes end
+			return at[lift]
+		end
+		local function link(a,la,b,lb) if a and b and #links<48 then links[#links+1]={node(a,la),node(b,lb)} end end
+		local n=s.names
+		if n.UpperTorso then
+			for _,pair in ipairs(ESP.R15) do link(n[pair[1]],0,n[pair[2]],0) end
+		elseif n.Torso then
+			for _,pair in ipairs(ESP.R6) do link(n[pair[1]],pair[2],n[pair[3]],pair[4]) end
+		end
+		if #links<3 and #s.bones>3 then
+			nodes,links,index={},{},{}
+			for _,bone in ipairs(s.bones) do if bone.Parent and bone.Parent:IsA("Bone") then link(bone.Parent,0,bone,0) end end
+		end
+		if #links<3 and #s.joints>2 then
+			nodes,links,index={},{},{}
+			for _,pair in ipairs(s.joints) do if pair[1]~=root and pair[2]~=root then link(pair[1],0,pair[2],0) end end
+		end
+		if #links==0 then
+			nodes={{obj=root,up=top},{obj=root,up=bottom}}
+			links={{1,2}}
+		end
+		return nodes,links
+	end
+	function ESP.measure(parts,root)
+		local rp=root.Position
+		local top,bottom,reach=-math.huge,math.huge,0
+		for _,part in ipairs(parts) do
+			local cf,size,at=part.CFrame,part.Size,part.Position-rp
+			local half=(math.abs(cf.RightVector.Y)*size.X+math.abs(cf.UpVector.Y)*size.Y+math.abs(cf.LookVector.Y)*size.Z)*0.5
+			top=math.max(top,at.Y+half); bottom=math.min(bottom,at.Y-half)
+			reach=math.max(reach,math.sqrt(at.X*at.X+at.Z*at.Z)+math.min(size.X,size.Z)*0.5)
+		end
+		if top<=bottom or top-bottom>80 or math.abs(top)>80 then return 2.8,-3.2,1.65 end
+		top+=0.35; bottom-=0.15
+		local high=top-bottom
+		return top,bottom,math.max(high*0.275,high<3.5 and math.min(reach,3) or 0)
+	end
+
+	-- Mesmo time pelo Team do Roblox e, em jogo que não usa, pelo atributo, valor ou cor de time que ele criar.
+	function ESP.teamKey(plr,way)
+		if way==1 then return not plr.Neutral and plr.Team or nil end
+		if way==2 then
+			for _,name in ipairs({"Team","TeamName","team","TeamId"}) do
+				local value=plr:GetAttribute(name)
+				if value==nil and plr.Character then value=plr.Character:GetAttribute(name) end
+				if value~=nil and value~="" then return tostring(value) end
+			end
+			local box=plr:FindFirstChild("Team")
+			if box and box:IsA("ValueBase") and box.Value~=nil and box.Value~="" then return tostring(box.Value) end
+			return nil
+		end
+		return not plr.Neutral and plr.TeamColor and plr.TeamColor.Name or nil
+	end
+	function ESP.teams()
+		local way=0
+		for try=1,3 do
+			local mine=ESP.teamKey(LocalPlayer,try)
+			if mine~=nil then
+				for plr in pairs(ESP.items) do
+					local other=ESP.teamKey(plr,try)
+					if other~=nil and other~=mine then way=try; break end
+				end
+			end
+			if way>0 then break end
+		end
+		local changed=way~=ESP.teamWay
+		ESP.teamWay=way
+		return changed
+	end
+	-- Com todo mundo no mesmo time não há rival para separar, então ninguém é escondido.
 	function ESP.mate(plr)
-		local mine = LocalPlayer.Team
-		return Active.vis_team == true and mine ~= nil and not LocalPlayer.Neutral and not plr.Neutral and plr.Team == mine
+		if Active.vis_team~=true or (ESP.teamWay or 0)==0 then return false end
+		local mine=ESP.teamKey(LocalPlayer,ESP.teamWay)
+		return mine~=nil and ESP.teamKey(plr,ESP.teamWay)==mine
+	end
+	function ESP.vitals(it)
+		local model,hum,plr=it.model,it.hum,it.plr
+		it.hp,it.hpMax=nil,nil
+		if not model then return end
+		for _,owner in ipairs({model,plr}) do
+			local hp,max=owner:GetAttribute("Health"),owner:GetAttribute("MaxHealth")
+			if type(hp)=="number" and type(max)=="number" and max>0 then it.hp,it.hpMax=hp,max; return end
+		end
+		if hum and hum.Parent and hum.MaxHealth>0 then it.hp,it.hpMax=hum.Health,hum.MaxHealth; return end
+		for _,owner in ipairs({model,plr}) do
+			local hp,max=owner:FindFirstChild("Health"),owner:FindFirstChild("MaxHealth")
+			if hp and hp:IsA("ValueBase") and type(hp.Value)=="number" then
+				local top=max and max:IsA("ValueBase") and type(max.Value)=="number" and max.Value or 100
+				if top>0 then it.hp,it.hpMax=hp.Value,top; return end
+			end
+		end
+	end
+
+	-- Contorno próprio, desenhado pelo hub: a silhueta das peças vira um polígono em volta do boneco.
+	ESP.SIDES = 16
+	ESP.dirs = {}
+	for i=1,ESP.SIDES do
+		local a=(i-1)/ESP.SIDES*math.pi*2
+		ESP.dirs[i]={math.cos(a),math.sin(a)}
+	end
+	ESP.turn = math.sin(math.pi*2/ESP.SIDES)
+	-- boxes: lista de x,y,z e as nove componentes da rotação na câmera, mais meia largura, altura e fundura
+	function ESP.silhouette(boxes,focal,cx,cy,out)
+		local dirs,sides=ESP.dirs,ESP.SIDES
+		local reach=ESP.reach or {}
+		ESP.reach=reach
+		for i=1,sides do reach[i]=-math.huge end
+		local used=0
+		for _,b in ipairs(boxes) do
+			local depth=-b[3]
+			if depth>0.3 then
+				used+=1
+				local k=focal/depth
+				local sx,sy=b[1]*k,-b[2]*k
+				local ax,ay=b[4]*k*b[13],-b[7]*k*b[13]
+				local ux,uy=b[5]*k*b[14],-b[8]*k*b[14]
+				local lx,ly=b[6]*k*b[15],-b[9]*k*b[15]
+				for i=1,sides do
+					local d=dirs[i]
+					local dx,dy=d[1],d[2]
+					local far=sx*dx+sy*dy+math.abs(ax*dx+ay*dy)+math.abs(ux*dx+uy*dy)+math.abs(lx*dx+ly*dy)
+					if far>reach[i] then reach[i]=far end
+				end
+			end
+		end
+		if used==0 then return false end
+		for i=1,sides do
+			local j=i%sides+1
+			local a,b=dirs[i],dirs[j]
+			local ha,hb=reach[i],reach[j]
+			local x,y=(ha*b[2]-hb*a[2])/ESP.turn,(hb*a[1]-ha*b[1])/ESP.turn
+			if x~=x or y~=y or math.abs(x)>2e4 or math.abs(y)>2e4 then return false end
+			out[i*2-1],out[i*2]=cx+x,cy+y
+		end
+		return true
 	end
 
 	local function espCol(k)
@@ -8274,9 +8603,10 @@ Ext.run(function()
 				y+=label.Size.Y.Offset+2
 			end
 		end
-		it.health.Visible=Active.vis_health==true
-		it.healthText.Visible=Active.vis_health==true and Ext.espSetting("healthText")==1
-		if Active.vis_health then
+		local vital=Active.vis_health==true and it.hpMax~=nil
+		it.health.Visible=vital
+		it.healthText.Visible=vital and Ext.espSetting("healthText")==1
+		if vital then
 			local height=Ext.espSetting("healthThickness")
 			it.health.Size=UDim2.fromOffset(92,height)
 			it.health.Position=UDim2.new(0.5,0,0,y+1)
@@ -8320,7 +8650,7 @@ Ext.run(function()
 		local field=make("Frame",{Name="Field",Position=UDim2.fromOffset(8,head),Size=UDim2.new(1,-16,1,-head-8),
 			BackgroundColor3=C.Black,BackgroundTransparency=0.685,BorderSizePixel=0,ClipsDescendants=true,Parent=radar},{corner(8)})
 		for _,scale in ipairs({0.33,0.66,0.96}) do
-			make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromScale(scale,scale),BackgroundTransparency=1,Parent=field},{corner("full"),stroke(C.Sub,1,0.78)})
+			make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromScale(scale,scale),BackgroundTransparency=1,Parent=field},{corner("full"),stroke(C.Sub,1,0.78),make("UIAspectRatioConstraint",{AspectRatio=1})})
 		end
 		make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(7,7),BackgroundColor3=C.White,BorderSizePixel=0,ZIndex=3,Parent=field},{corner("full")})
 		local handle=make("TextButton",{Name="DragHandle",Text="Radar · 150 st",Font=F.Bold,TextSize=Env.touch and 14 or 13,
@@ -8365,57 +8695,69 @@ Ext.run(function()
 		end)
 		Ext.radarAppearance()
 	end
-	ESP.bones = {{"Head","UpperTorso"},{"UpperTorso","LowerTorso"},{"UpperTorso","LeftUpperArm"},
-		{"LeftUpperArm","LeftLowerArm"},{"LeftLowerArm","LeftHand"},{"UpperTorso","RightUpperArm"},
-		{"RightUpperArm","RightLowerArm"},{"RightLowerArm","RightHand"},{"LowerTorso","LeftUpperLeg"},
-		{"LeftUpperLeg","LeftLowerLeg"},{"LeftLowerLeg","LeftFoot"},{"LowerTorso","RightUpperLeg"},
-		{"RightUpperLeg","RightLowerLeg"},{"RightLowerLeg","RightFoot"}}
-	ESP.bonesR6 = {{"Head","Torso"},{"Torso","Left Arm"},{"Torso","Right Arm"},{"Torso","Left Leg"},{"Torso","Right Leg"}}
-	function ESP.skeletonSync(it,root)
-		if not (root and Active.vis_skeleton and ESP.gui) then drop(it,"skeleton"); it.boneLines=nil; return end
-		if not (it.skeleton and it.skeleton.Parent) then
-			drop(it,"skeleton")
-			it.skeleton=make("Frame",{Name="Skeleton",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,Active=false,Parent=ESP.gui})
-			it.boneLines={}
-			for i=1,#ESP.bones do
-				it.boneLines[i]=make("Frame",{AnchorPoint=Vector2.new(0.5,0.5),BorderSizePixel=0,Visible=false,Parent=it.skeleton})
-			end
-		end
-		for _,line in ipairs(it.boneLines) do line.BackgroundColor3=espCol("s"); line.BackgroundTransparency=espTr("s") end
+	-- Traço de tela. Posição e tamanho vão em escala porque o deslocamento em pixels só aceita número inteiro.
+	function ESP.segment(parent,name)
+		return {on=false,frame=make("Frame",{Name=name,AnchorPoint=Vector2.new(0.5,0.5),BorderSizePixel=0,Visible=false,Parent=parent})}
 	end
-	function ESP.dropHitbox(it)
-		if it.hitAdd then it.hitAdd:Disconnect(); it.hitAdd=nil end
-		if it.hitRemove then it.hitRemove:Disconnect(); it.hitRemove=nil end
-		drop(it,"hitbox")
-		it.hitParts=nil; it.hitChar=nil
+	function ESP.hide(seg)
+		if seg and seg.on then seg.on=false; seg.frame.Visible=false end
 	end
-	function ESP.hitboxSync(it,char,root)
-		if not (root and Active.vis_hitbox) then ESP.dropHitbox(it); return end
-		if it.hitChar~=char or not (it.hitbox and it.hitbox.Parent) then
-			ESP.dropHitbox(it)
-			it.hitChar=char
-			it.hitbox=make("Folder",{Name="SillyHitbox",Parent=char})
-			it.hitbox:SetAttribute("SillyFx",true)
-			it.hitParts={}
-			local function add(part)
-				if not part:IsA("BasePart") or it.hitParts[part] then return end
-				local adorn=make("BoxHandleAdornment",{Name="Hitbox",Adornee=part,Size=part.Size,AlwaysOnTop=true,ZIndex=1,Color3=espCol("h"),Transparency=espTr("h"),Visible=false,Parent=it.hitbox})
-				it.hitParts[part]=adorn
-			end
-			it.hitAdd=char.ChildAdded:Connect(add)
-			it.hitRemove=char.ChildRemoved:Connect(function(part)
-				local adorn=it.hitParts[part]
-				if adorn then adorn:Destroy(); it.hitParts[part]=nil end
-			end)
-			for _,part in ipairs(char:GetChildren()) do add(part) end
+	function ESP.place(seg,x1,y1,x2,y2,thick)
+		local dx,dy=x2-x1,y2-y1
+		local long=math.sqrt(dx*dx+dy*dy)
+		if long~=long or long>1e4 then ESP.hide(seg); return end
+		thick=math.max(1,thick)
+		if not seg.x1 or thick~=seg.thick or math.abs(x1-seg.x1)+math.abs(y1-seg.y1)+math.abs(x2-seg.x2)+math.abs(y2-seg.y2)>0.4 then
+			seg.x1,seg.y1,seg.x2,seg.y2,seg.thick=x1,y1,x2,y2,thick
+			local f=seg.frame
+			f.Position=UDim2.fromScale((x1+x2)*0.5/ESP.w,(y1+y2)*0.5/ESP.h)
+			f.Size=UDim2.fromScale((long+thick*0.6)/ESP.w,thick/ESP.h)
+			f.Rotation=math.deg(math.atan2(dy,dx))
 		end
-		local color,alpha=espCol("h"),espTr("h")
-		for _,adorn in pairs(it.hitParts) do adorn.Color3=color; adorn.Transparency=alpha end
+		if not seg.on then seg.on=true; seg.frame.Visible=true end
+	end
+	function ESP.dropSegments(it,slot)
+		if it[slot] then
+			for _,seg in ipairs(it[slot]) do seg.frame:Destroy() end
+			it[slot]=nil
+		end
+	end
+	function ESP.segments(it,slot,count,key)
+		if it[slot] and #it[slot]~=count then ESP.dropSegments(it,slot) end
+		if not it[slot] then
+			it[slot]={}
+			for i=1,count do it[slot][i]=ESP.segment(ESP.gui,slot) end
+		end
+		local color,alpha=espCol(key),espTr(key)
+		for _,seg in ipairs(it[slot]) do seg.frame.BackgroundColor3=color; seg.frame.BackgroundTransparency=alpha end
+	end
+	-- Volumes por cima das peças: servem ao Hitbox ESP e ao preenchimento próprio.
+	function ESP.volumes(it,slot,parts,key,z)
+		local set=it[slot]
+		if not parts then
+			if set then set.host:Destroy(); it[slot]=nil end
+			return
+		end
+		if not set then set={host=make("Folder",{Name=slot,Parent=ESP.folder}),map={}}; it[slot]=set end
+		local color,alpha,keep=espCol(key),espTr(key),{}
+		for i=1,math.min(#parts,40) do
+			local part=parts[i]
+			local adorn=set.map[part]
+			if not adorn then
+				adorn=make("BoxHandleAdornment",{Name="Volume",Adornee=part,Size=part.Size,AlwaysOnTop=true,ZIndex=z,Parent=set.host})
+				set.map[part]=adorn
+			end
+			if adorn.Size~=part.Size then adorn.Size=part.Size end
+			adorn.Color3=color; adorn.Transparency=alpha
+			keep[part]=true
+		end
+		for part,adorn in pairs(set.map) do if not keep[part] then adorn:Destroy(); set.map[part]=nil end end
 	end
 	function ESP.cornerStyle(it)
 		local cornerMode=Ext.espSetting("boxMode")==1
+		local thickness=Ext.espSetting("boxThickness")
 		it.boxStroke.Enabled=not cornerMode
-		it.boxStroke.Thickness=Ext.espSetting("boxThickness")
+		it.boxStroke.Thickness=thickness
 		if cornerMode and not it.boxCorners then
 			it.boxCorners={}
 			for i=1,8 do
@@ -8423,54 +8765,125 @@ Ext.run(function()
 			end
 		end
 		if it.boxCorners then
-			local thickness=Ext.espSetting("boxThickness")
-			for i,line in ipairs(it.boxCorners) do
+			local line=math.max(1,math.floor(thickness+0.5))
+			for i,piece in ipairs(it.boxCorners) do
 				local cornerIndex=math.floor((i-1)/2)
 				local right=cornerIndex%2==1
 				local bottom=cornerIndex>=2
 				local horizontal=i%2==1
-				line.AnchorPoint=Vector2.new(right and 1 or 0,bottom and 1 or 0)
-				line.Position=UDim2.fromScale(right and 1 or 0,bottom and 1 or 0)
-				line.Size=horizontal and UDim2.new(0.25,0,0,thickness) or UDim2.new(0,thickness,0.25,0)
-				line.BackgroundColor3=espCol("b"); line.BackgroundTransparency=espTr("b")
-				line.Visible=cornerMode
+				piece.AnchorPoint=Vector2.new(right and 1 or 0,bottom and 1 or 0)
+				piece.Position=UDim2.fromScale(right and 1 or 0,bottom and 1 or 0)
+				piece.Size=horizontal and UDim2.new(0.25,0,0,line) or UDim2.new(0,line,0.25,0)
+				piece.BackgroundColor3=espCol("b"); piece.BackgroundTransparency=espTr("b")
+				piece.Visible=cornerMode
 			end
 		end
 	end
 
-	local function espSync(it)
-		local char = it.char
-		local mate = ESP.mate(it.plr)
-		local alive = char ~= nil and char.Parent ~= nil and not mate
-		local root = alive and char:FindFirstChild("HumanoidRootPart") or nil
-		local cam=Workspace.CurrentCamera
-		local inRange=ESP.inRange(root,cam and cam.CFrame.Position)
-
-		if alive and (Active.vis_outline or Active.vis_highlight) then
-			if not (it.hl and it.hl.Parent) then
-				drop(it, "hl")
-				local h = Instance.new("Highlight")
-				h.Name = "SillyHighlight"
-				h:SetAttribute("SillyFx", true)
-				h.Adornee = Ext.skinBody(char)
-				h.Parent = char
-				it.hl = h
-			end
-			local shown = Ext.skinBody(char)
-			if it.hl.Adornee ~= shown then it.hl.Adornee = shown end
-			hlStyle(it.hl)
-			it.hl.Enabled=inRange
+	-- Acha o boneco e tira as medidas. Roda de novo a cada segundo e quando o corpo muda.
+	function ESP.look(it,now)
+		local char=it.plr.Character
+		if not ESP.inWorld(char) then char=nil end
+		if it.alt and not ESP.inWorld(it.alt) then it.alt=nil end
+		local s=char and ESP.survey(char)
+		if s and #s.solid==0 then s=nil end
+		local body=char and Ext.skinBody(char)
+		local covered=s~=nil and body~=char
+		local parts,holder
+		if s and s.hidden and not covered then parts,holder=ESP.welded(char,ESP.rootOf(s),s.hum) end
+		if s and (covered or not s.hidden or parts) then
+			it.alt,it.lost=nil,nil
+			if char.Parent~=Workspace then ESP.homes[char.Parent]=true end
 		else
-			drop(it, "hl")
+			if not it.alt then ESP.nearby(it) end
+			local other=it.alt and ESP.survey(it.alt)
+			if other and #other.solid>0 and (not s or not other.hidden) then
+				s,body,it.lost=other,it.alt,nil
+			else
+				if not it.lost then
+					it.lost=now
+					ESP.wait=3; ESP.nextSearch=math.min(ESP.nextSearch or 0,now+6)
+				end
+			end
 		end
+		it.char=char
+		if not s then
+			it.model,it.root,it.hum,it.nodes=nil,nil,nil,nil
+			return
+		end
+		local root=ESP.rootOf(s)
+		it.solid=s.solid
+		it.draw=parts or (not s.hidden and s.shown) or s.solid
+		it.body=body
+		it.ownOnly=false
+		if s.hidden and not covered and s.model==char then
+			it.body=holder
+			it.ownOnly=holder==nil
+		end
+		local sign=s.total..":"..#s.shown
+		if it.sign~=sign then it.sign=sign; it.renew=true end
+		local top,bottom,half=ESP.measure(it.draw,root)
+		if it.model~=s.model or it.root~=root or not it.top or math.abs(top-it.top)>0.6 or math.abs(bottom-it.bottom)>0.6 then
+			it.top,it.bottom,it.half=top,bottom,half
+		end
+		it.model,it.root,it.hum=s.model,root,s.hum
+		it.nodes,it.links=ESP.rig(s,root,it.top,it.bottom)
+		if it.watched~=s.model then ESP.watch(it,s.model) end
+	end
+	function ESP.watch(it,model)
+		for _,conn in ipairs(it.bodyConns) do conn:Disconnect() end
+		table.clear(it.bodyConns)
+		it.watched=model
+		if not model then return end
+		local function soon(d)
+			if d:IsA("BasePart") then it.due=math.min(it.due,os.clock()+0.25) end
+		end
+		it.bodyConns[1]=model.DescendantAdded:Connect(soon)
+		it.bodyConns[2]=model.DescendantRemoving:Connect(soon)
+	end
 
-		if root and (Active.vis_name or Active.vis_distance or Active.vis_health) then
-			if not (it.tag and it.tag.Parent and it.tag.Adornee == root) then
+	local function espSync(it)
+		local cam=Workspace.CurrentCamera
+		local root=it.root
+		local on=root~=nil and root.Parent~=nil and ESP.gui~=nil and not ESP.mate(it.plr)
+		if on then
+			local limit=Ext.espSetting("maxDistance")
+			it.away=cam and (root.Position-cam.CFrame.Position).Magnitude or 0
+			on=limit==0 or it.away<=limit*(it.near and 1.03 or 1)
+		end
+		it.near=on
+
+		local glow=on and (Active.vis_outline or Active.vis_highlight)
+		local own=glow and (it.ownOnly or it.glowFailed or Ext.espSetting("ownMode")==1 or (it.rank or 1)>ESP.GLOW_CAP)
+		if glow and not own then
+			if not (it.hl and it.hl.Parent) then
+				drop(it,"hl")
+				local h=Instance.new("Highlight")
+				h.Name="SillyHighlight"
+				h:SetAttribute("SillyFx",true)
+				it.hl=h
+				it.renew=true
+			end
+			if it.renew or it.hl.Adornee~=it.body then
+				it.renew=false
+				it.hl.Adornee=nil
+				it.hl.Adornee=it.body
+			end
+			hlStyle(it.hl)
+			it.hl.Enabled=true
+			if it.hl.Parent~=ESP.folder then
+				local ok,err=pcall(function() it.hl.Parent=ESP.folder end)
+				if not ok then it.glowFailed=true; own=true; drop(it,"hl"); ESP.fail("contorno",err) end
+			end
+		else drop(it,"hl") end
+		if own and Active.vis_outline then ESP.segments(it,"hull",ESP.SIDES,"o") else ESP.dropSegments(it,"hull") end
+		ESP.volumes(it,"fill",own and Active.vis_highlight and it.draw or nil,"f",1)
+
+		if on and (Active.vis_name or Active.vis_distance or Active.vis_health) then
+			if not (it.tag and it.tag.Parent) then
 				drop(it,"tag")
-				local head=char:FindFirstChild("Head")
-				it.tag=make("BillboardGui",{Name="SillyNametag",Adornee=root,AlwaysOnTop=true,
-					LightInfluence=0,ResetOnSpawn=false,MaxDistance=math.huge,Size=UDim2.fromOffset(320,64),
-					StudsOffsetWorldSpace=Vector3.new(0,head and math.max(3.1,head.Position.Y-root.Position.Y+1.7) or 3.5,0),Parent=char})
+				it.tag=make("BillboardGui",{Name="SillyNametag",AlwaysOnTop=true,LightInfluence=0,ResetOnSpawn=false,MaxDistance=math.huge,
+					Size=UDim2.fromOffset(320,64),Parent=ESP.folder})
 				it.tag:SetAttribute("SillyFx",true)
 				it.label=ESP.textRow(it.tag,"Name",Env.touch and 18 or 17)
 				it.label.Text=it.name
@@ -8480,301 +8893,363 @@ Ext.run(function()
 				it.health=make("Frame",{Name="Health",AnchorPoint=Vector2.new(0.5,0),Size=UDim2.fromOffset(92,10),BackgroundColor3=C.Black,BackgroundTransparency=0.2,BorderSizePixel=0,ClipsDescendants=true,Parent=it.tag},{corner(5)})
 				it.healthFill=make("Frame",{Name="Fill",Position=UDim2.fromOffset(2,2),Size=UDim2.new(1,-4,1,-4),BackgroundColor3=C.Good,BorderSizePixel=0,Parent=it.health},{corner(3)})
 			end
+			if it.tag.Adornee~=root then it.tag.Adornee=root end
+			local lift=math.max(3.1,it.top+0.9)
+			if it.lift~=lift then it.lift=lift; it.tag.StudsOffsetWorldSpace=Vector3.new(0,lift,0) end
+			ESP.vitals(it)
 			ESP.tagStyle(it)
-			it.tag.Enabled=inRange
+			ESP.write(it)
 		else
-			drop(it,"tag"); it.label=nil; it.distance=nil; it.health=nil; it.healthFill=nil; it.healthText=nil
+			drop(it,"tag"); it.label=nil; it.distance=nil; it.health=nil; it.healthFill=nil; it.healthText=nil; it.lift=nil
 		end
-		ESP.skeletonSync(it,root)
-		ESP.hitboxSync(it,char,root)
-		if root and Active.vis_radar and ESP.radar and ESP.radar.Parent then
+
+		if on and Active.vis_skeleton and it.links then ESP.segments(it,"bones",#it.links,"s") else ESP.dropSegments(it,"bones") end
+		ESP.volumes(it,"hitbox",on and Active.vis_hitbox and it.solid or nil,"h",2)
+		if on and Active.vis_lines then ESP.segments(it,"tracer",1,"l") else ESP.dropSegments(it,"tracer") end
+
+		if on and Active.vis_radar and ESP.radar and ESP.radar.Parent then
 			if not (it.radarDot and it.radarDot.Parent) then
+				it.rx=nil
 				it.radarDot=make("Frame",{Name="Marker",AnchorPoint=Vector2.new(0.5,0.5),Size=UDim2.fromOffset(6,6),BackgroundColor3=C.Salmon,BorderSizePixel=0,Visible=false,ZIndex=2,Parent=ESP.radar.Field},{corner("full")})
 			end
 		else drop(it,"radarDot") end
 
-		if Active.vis_box and ESP.gui and not mate then
+		if on and Active.vis_box then
 			if not (it.box and it.box.Parent) then
-				drop(it, "box")
-				it.boxCorners=nil
-				local st = make("UIStroke", { Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-				it.box = make("Frame", { Name = "Box", BackgroundTransparency = 1, BorderSizePixel = 0, Visible = false, Parent = ESP.gui }, { st })
-				it.boxStroke = st
+				drop(it,"box")
+				it.boxCorners=nil; it.bx=nil
+				it.boxStroke=make("UIStroke",{Thickness=1.5,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+				it.box=make("Frame",{Name="Box",BackgroundTransparency=1,BorderSizePixel=0,Visible=false,Parent=ESP.gui},{it.boxStroke})
 			end
-			it.boxStroke.Color = espCol("b")
-			it.boxStroke.Transparency = espTr("b")
+			it.boxStroke.Color=espCol("b")
+			it.boxStroke.Transparency=espTr("b")
 			ESP.cornerStyle(it)
 		else
-			drop(it, "box")
-			it.boxStroke = nil
-			it.boxCorners=nil
-		end
-
-		if Active.vis_lines and ESP.gui and not mate then
-			if not (it.line and it.line.Parent) then
-				drop(it, "line")
-				it.line = make("Frame", { Name = "Line", AnchorPoint = Vector2.new(0.5, 0.5), BorderSizePixel = 0, Visible = false, Parent = ESP.gui })
-			end
-			it.line.BackgroundColor3 = espCol("l")
-			it.line.BackgroundTransparency = espTr("l")
-		else
-			drop(it, "line")
+			drop(it,"box"); it.boxStroke=nil; it.boxCorners=nil
 		end
 	end
+	function ESP.write(it)
+		if not it.tag then return end
+		if Active.vis_distance then
+			local studs=math.floor((it.away or 0)+0.5)
+			if it.studs~=studs or it.distance.Text=="" then it.studs=studs; it.distance.Text=studs.." studs" end
+		end
+		if Active.vis_health and it.hpMax then
+			local endless=it.hpMax==math.huge or it.hp==math.huge
+			local ratio=endless and 1 or math.clamp(it.hp/it.hpMax,0,1)
+			if ratio~=ratio then ratio=0 end
+			if it.healthText.Visible then it.healthText.Text=endless and "∞" or string.format("%.0f / %.0f",it.hp,it.hpMax) end
+			it.healthFill.Size=UDim2.new(ratio,-4*ratio,1,-4)
+			it.healthFill.BackgroundColor3=HEALTH_LOW:Lerp(HEALTH_HIGH,ratio)
+		end
+	end
+	function ESP.refresh(it,now)
+		it.due=now+(it.lost and 0.5 or 1)+math.random()*0.2
+		local ok,err=pcall(ESP.look,it,now)
+		if not ok then ESP.fail("busca",err) end
+		ok,err=pcall(espSync,it)
+		if not ok then ESP.fail("montagem",err) end
+	end
+
+	function ESP.blank(it)
+		if it.box and it.box.Visible then it.box.Visible=false end
+		for _,slot in ipairs({"tracer","bones","hull"}) do
+			if it[slot] then for _,seg in ipairs(it[slot]) do ESP.hide(seg) end end
+		end
+		if it.radarDot and it.radarDot.Visible then it.radarDot.Visible=false end
+	end
+	function ESP.point(node,root)
+		local obj=node.obj
+		if not obj.Parent then return nil end
+		if node.up then return root.Position+Vector3.new(0,node.up,0) end
+		if node.bone then return obj.TransformedWorldCFrame.Position end
+		if node.lift==0 then return obj.Position end
+		return obj.CFrame*Vector3.new(0,obj.Size.Y*node.lift,0)
+	end
+	function ESP.draw(it,view)
+		local root=it.root
+		if not it.near or not root or not root.Parent then
+			if root and not root.Parent then it.due=0 end
+			ESP.blank(it)
+			return
+		end
+		local cam,rp=view.cam,root.Position
+		if it.radarDot then
+			local dot=it.radarDot
+			local relative=view.origin and view.turn:VectorToObjectSpace(rp-view.origin)
+			if relative then
+				local far=math.sqrt(relative.X*relative.X+relative.Z*relative.Z)
+				local inside=far<=150
+				local k=(inside and 1/150 or 1/math.max(far,1))*view.radius
+				local x,y=math.floor(relative.X*k+0.5),math.floor(relative.Z*k+0.5)
+				if it.rx~=x or it.ry~=y or it.rin~=inside then
+					it.rx,it.ry,it.rin=x,y,inside
+					dot.Position=UDim2.new(0.5,x,0.5,y)
+					dot.BackgroundTransparency=inside and 0 or 0.55
+				end
+			end
+			local shown=relative~=nil
+			if dot.Visible~=shown then dot.Visible=shown end
+		end
+		if not (it.box or it.tracer or it.bones or it.hull) then return end
+		local mid=rp+Vector3.new(0,(it.top+it.bottom)*0.5,0)
+		local c=cam:WorldToViewportPoint(mid)
+		if c.Z<=0.1 or math.abs(c.X)>1e4 or math.abs(c.Y)>1e4 or c.X~=c.X then
+			if it.box and it.box.Visible then it.box.Visible=false end
+			for _,slot in ipairs({"tracer","bones","hull"}) do
+				if it[slot] then for _,seg in ipairs(it[slot]) do ESP.hide(seg) end end
+			end
+			return
+		end
+		local scale=view.focal/c.Z
+		local flat=math.abs(view.up)
+		local half=scale*((it.top-it.bottom)*0.5*flat+it.half*math.sqrt(math.max(0,1-flat*flat)))
+		local wide=scale*it.half
+		local seen=c.X+wide>0 and c.X-wide<ESP.w and c.Y+half>0 and c.Y-half<ESP.h
+		if it.box then
+			local shown=seen and half<6000
+			if shown then
+				local x,y,w,h=c.X-wide,c.Y-half,wide*2,half*2
+				if not it.bx or math.abs(x-it.bx)+math.abs(y-it.by)+math.abs(w-it.bw)+math.abs(h-it.bh)>0.4 then
+					it.bx,it.by,it.bw,it.bh=x,y,w,h
+					it.box.Position=UDim2.fromScale(x/ESP.w,y/ESP.h)
+					it.box.Size=UDim2.fromScale(w/ESP.w,h/ESP.h)
+				end
+			end
+			if it.box.Visible~=shown then it.box.Visible=shown end
+		end
+		if it.tracer then ESP.place(it.tracer[1],ESP.w*0.5,ESP.h,c.X,c.Y,Ext.espSetting("lineThickness")) end
+		if half<20 and seen and (view.count+it.turn)%2==1 then return end -- longe demais para notar: metade dos quadros
+		if it.bones then
+			local thick=Ext.espSetting("skeletonThickness")
+			local px,py=ESP.px,ESP.py
+			for i,node in ipairs(it.nodes) do
+				px[i]=nil
+				local at=seen and ESP.point(node,root)
+				if at then
+					local p=cam:WorldToViewportPoint(at)
+					if p.Z>0 then px[i],py[i]=p.X,p.Y end
+				end
+			end
+			for i,seg in ipairs(it.bones) do
+				local pair=it.links[i]
+				local a,b=pair and pair[1],pair and pair[2]
+				if a and px[a] and px[b] then ESP.place(seg,px[a],py[a],px[b],py[b],thick) else ESP.hide(seg) end
+			end
+		end
+		if it.hull then
+			local shown=false
+			if seen then
+				local boxes=ESP.boxes
+				table.clear(boxes)
+				for i,part in ipairs(it.draw) do
+					if i>24 then break end
+					if part.Parent then
+						local size=part.Size
+						local b={(view.inverse*part.CFrame):GetComponents()}
+						b[13],b[14],b[15]=size.X*0.5,size.Y*0.5,size.Z*0.5
+						boxes[#boxes+1]=b
+					end
+				end
+				shown=ESP.silhouette(boxes,view.focal,ESP.w*0.5,ESP.h*0.5,ESP.hullOut)
+			end
+			local out,sides=ESP.hullOut,ESP.SIDES
+			for i,seg in ipairs(it.hull) do
+				if shown then
+					local j=i%sides+1
+					ESP.place(seg,out[i*2-1],out[i*2],out[j*2-1],out[j*2],2)
+				else ESP.hide(seg) end
+			end
+		end
+	end
+	ESP.px,ESP.py,ESP.boxes,ESP.hullOut,ESP.view={},{},{},{},{count=0}
+
+	-- Conserto contínuo, dez vezes por segundo: jogador que faltou, boneco que mudou, distância, time e vida.
+	function ESP.care(now)
+		if not (ESP.gui and ESP.gui.Parent and ESP.folder and ESP.folder.Parent) then ESP.mount() end
+		if now>=(ESP.roll or 0) then
+			ESP.roll=now+2
+			for _,plr in ipairs(Players:GetPlayers()) do if not ESP.items[plr] then ESP.track(plr) end end
+			for plr in pairs(ESP.items) do if plr.Parent==nil then ESP.untrack(plr) end end
+			if ESP.teams() then for _,it in pairs(ESP.items) do it.due=0 end end
+		end
+		local cam=Workspace.CurrentCamera
+		local eye=cam and cam.CFrame.Position
+		local limit=Ext.espSetting("maxDistance")
+		local list,count=ESP.order,0
+		table.clear(list)
+		for _,it in pairs(ESP.items) do
+			count+=1
+			local root=it.root
+			if root and root.Parent and eye then
+				it.away=(root.Position-eye).Magnitude
+				list[#list+1]=it
+				local near=(limit==0 or it.away<=limit*(it.near and 1.03 or 1)) and not ESP.mate(it.plr)
+				if near~=it.near then it.due=0 end
+			end
+		end
+		if #list>ESP.GLOW_CAP then
+			table.sort(list,function(a,b) return a.away<b.away end)
+			for i,it in ipairs(list) do
+				local before=(it.rank or 1)>ESP.GLOW_CAP
+				it.rank=i
+				if (i>ESP.GLOW_CAP)~=before then it.due=0 end
+			end
+		else for _,it in ipairs(list) do it.rank=1 end end
+		local budget=math.max(4,math.ceil(count/6))
+		for _,it in pairs(ESP.items) do
+			if budget<=0 then break end
+			if now>=it.due then budget-=1; ESP.refresh(it,now) end
+		end
+		ESP.beat=not ESP.beat
+		if ESP.beat then
+			for _,it in ipairs(list) do
+				if it.tag then
+					local had=it.hpMax~=nil
+					if Active.vis_health then ESP.vitals(it) end
+					if had~=(it.hpMax~=nil) then ESP.tagStyle(it) end
+					ESP.write(it)
+				end
+			end
+		end
+		ESP.search(now)
+	end
+	ESP.order={}
 
 	local function espStep(dt)
-		local cam = Workspace.CurrentCamera
-		if not cam then return end
-		ESP.acc += dt
+		if Destroyed then ESP.stop(); return end
+		local now=os.clock()
+		ESP.acc+=dt
+		if ESP.acc>=0.1 then
+			ESP.acc=0
+			local ok,err=pcall(ESP.care,now)
+			if not ok then ESP.fail("ciclo",err) end
+		end
+		local cam=Workspace.CurrentCamera
+		if not cam or not ESP.gui then return end
 		local hz=Ext.espSetting("updateHz")
 		if hz>0 then
 			local interval=1/hz
 			ESP.renderAcc=(ESP.renderAcc or 0)+dt
 			if ESP.renderAcc+1e-7<interval then return end
 			ESP.renderAcc=math.max(0,ESP.renderAcc-math.floor((ESP.renderAcc+1e-7)/interval)*interval)
-		else ESP.renderAcc=0 end
-		local vp, cameraFrame = cam.ViewportSize, cam.CFrame
-		local camPos = cameraFrame.Position
-		local doName = ESP.acc >= 0.2
-		if doName then
-			ESP.acc = 0
 		end
-
-		local doRadar = Active.vis_radar
-		if not doName and not (Active.vis_box or Active.vis_lines or Active.vis_skeleton or doRadar or Active.vis_hitbox or Ext.espSetting("maxDistance")>0) then return end
-		local radarOrigin, radarRotation
-		if doRadar then
-			local localChar=LocalPlayer.Character
-			local mine=localChar and localChar:FindFirstChild("HumanoidRootPart")
-			if mine then
-				radarOrigin=mine.Position
-				local _,yaw=cameraFrame:ToOrientation()
-				radarRotation=CFrame.fromOrientation(0,yaw,0)
-			end
+		if not (Active.vis_box or Active.vis_lines or Active.vis_skeleton or Active.vis_radar or Active.vis_outline) then return end
+		local frame,size,view=cam.CFrame,cam.ViewportSize,ESP.view
+		if size.X<2 or size.Y<2 then return end
+		ESP.w,ESP.h=size.X,size.Y
+		view.cam,view.count,view.up=cam,view.count+1,frame.UpVector.Y
+		view.inverse=frame:Inverse()
+		view.focal=math.abs(cam:WorldToViewportPoint(frame*Vector3.new(0,1,-1)).Y-size.Y*0.5)
+		view.origin=nil
+		if Active.vis_radar and ESP.radar and ESP.radar.Parent then
+			local char=LocalPlayer.Character
+			local mine=char and (char:FindFirstChild("HumanoidRootPart") or char.PrimaryPart)
+			local _,yaw=frame:ToOrientation()
+			local field=ESP.radar.Field.AbsoluteSize
+			view.origin=mine and mine.Position or frame.Position
+			view.turn=CFrame.fromOrientation(0,yaw,0)
+			view.radius=math.max(1,math.min(field.X,field.Y)*0.5-5)
 		end
-		for _, it in pairs(ESP.items) do
-			local char = it.char
-			local root = char and char.Parent and char:FindFirstChild("HumanoidRootPart")
-			local rp = root and root.Position
-			local inRange=ESP.inRange(root,camPos)
-			if it.hl and it.hl.Enabled~=inRange then it.hl.Enabled=inRange end
-			if it.tag and it.tag.Enabled~=inRange then it.tag.Enabled=inRange end
-			if it.hitParts then
-				for part,adorn in pairs(it.hitParts) do
-					local visible=inRange and root~=nil and part.Parent==char
-					if adorn.Visible~=visible then adorn.Visible=visible end
-					if visible and adorn.Size~=part.Size then adorn.Size=part.Size end
-				end
-			end
-			local c = inRange and rp and (it.box or it.line or it.boneLines) and cam:WorldToViewportPoint(rp) or nil
-			local show = c ~= nil and c.Z > 0 and math.abs(c.X) < 1e4 and math.abs(c.Y) < 1e4
-			if it.box then
-				if show then
-					local t = cam:WorldToViewportPoint(rp + BOX_TOP).Y
-					local b = cam:WorldToViewportPoint(rp + BOX_BOTTOM).Y
-					local h = math.abs(b - t)
-					local w = h * 0.55
-					it.box.Position = UDim2.fromOffset(c.X - w / 2, math.min(t, b))
-					it.box.Size = UDim2.fromOffset(w, h)
-				end
-				it.box.Visible = show
-			end
-			if it.line then
-				if show then
-					local fx, fy = vp.X / 2, vp.Y
-					local dx, dy = c.X - fx, c.Y - fy
-					it.line.Size = UDim2.fromOffset(math.sqrt(dx * dx + dy * dy), Ext.espSetting("lineThickness"))
-					it.line.Position = UDim2.fromOffset(fx + dx / 2, fy + dy / 2)
-					it.line.Rotation = math.deg(math.atan2(dy, dx))
-				end
-				it.line.Visible = show
-			end
-			if doName and rp then
-				if it.distance and Active.vis_distance then
-					it.distance.Text=math.floor((camPos-rp).Magnitude+0.5).." studs"
-				end
-				if it.healthFill and Active.vis_health then
-					local hum=char:FindFirstChildOfClass("Humanoid")
-					local valid=hum and hum.MaxHealth>0
-					it.health.Visible=valid and true or false
-					it.healthText.Visible=valid and Ext.espSetting("healthText")==1 or false
-					if valid then
-						if it.healthText.Visible then it.healthText.Text=string.format("%.0f / %.0f",hum.Health,hum.MaxHealth) end
-						local ratio=math.clamp(hum.Health/hum.MaxHealth,0,1)
-						it.healthFill.Size=UDim2.new(ratio,-4*ratio,1,-4)
-						it.healthFill.BackgroundColor3=HEALTH_LOW:Lerp(HEALTH_HIGH,ratio)
-					end
-				end
-			end
-			if it.boneLines then
-				local bones=char and char:FindFirstChild("UpperTorso") and ESP.bones or ESP.bonesR6
-				for i,line in ipairs(it.boneLines) do
-					local pair=bones[i]
-					local a=show and pair and char:FindFirstChild(pair[1]); local b=show and pair and char:FindFirstChild(pair[2])
-					if a and b and a:IsA("BasePart") and b:IsA("BasePart") then
-						local pa=cam:WorldToViewportPoint(a.Position); local pb=cam:WorldToViewportPoint(b.Position)
-						local dx,dy=pb.X-pa.X,pb.Y-pa.Y
-						local length=math.sqrt(dx*dx+dy*dy)
-						local valid=pa.Z>0 and pb.Z>0 and length<1e4
-						line.Visible=valid
-						if valid then
-							line.Position=UDim2.fromOffset((pa.X+pb.X)*0.5,(pa.Y+pb.Y)*0.5)
-							line.Size=UDim2.fromOffset(length,Ext.espSetting("skeletonThickness"))
-							line.Rotation=math.deg(math.atan2(dy,dx))
-						end
-					else line.Visible=false end
-				end
-			end
-			if doRadar and it.radarDot then
-				local relative=rp and radarOrigin and radarRotation:VectorToObjectSpace(rp-radarOrigin)
-				local valid=inRange and relative~=nil and relative.X*relative.X+relative.Z*relative.Z<=22500
-				if it.radarDot.Visible~=valid then it.radarDot.Visible=valid end
-				if valid then
-					local position=UDim2.fromScale(0.5+relative.X/320,0.5+relative.Z/320)
-					if it.radarDot.Position~=position then it.radarDot.Position=position end
-				end
-			end
+		for _,it in pairs(ESP.items) do
+			local ok,err=pcall(ESP.draw,it,view)
+			if not ok then it.due=0; ESP.fail("desenho",err) end
 		end
 	end
 
-	local function espChar(plr, char)
-		local it = ESP.items[plr]
-		if not it then
-			return
-		end
-		if it.rootTask then G.cancel(it.rootTask); it.rootTask=nil end
-		ESP.dropHitbox(it)
-		drop(it, "hl")
-		drop(it, "tag")
-		drop(it, "skeleton"); it.boneLines=nil
-		drop(it, "radarDot")
+	function ESP.clear(it)
+		for _,slot in ipairs({"hull","bones","tracer"}) do ESP.dropSegments(it,slot) end
+		for _,slot in ipairs({"fill","hitbox"}) do ESP.volumes(it,slot,nil) end
+		for _,k in ipairs({"hl","tag","box","radarDot"}) do drop(it,k) end
 		it.label=nil; it.distance=nil; it.health=nil; it.healthFill=nil; it.healthText=nil
-		it.char = char
-		espSync(it)
-		if not char:FindFirstChild("HumanoidRootPart") then
-			it.rootTask=G.spawn(function()
-				char:WaitForChild("HumanoidRootPart", 10)
-				if ESP.items[plr] == it and it.char == char then
-					it.rootTask=nil
-					espSync(it)
-				end
-			end)
-		end
+		it.boxStroke=nil; it.boxCorners=nil; it.lift=nil; it.bx=nil; it.rx=nil
 	end
-	local function espTrack(plr)
-		if plr == LocalPlayer or ESP.items[plr] then
-			return
-		end
-		local it = { plr = plr, name = plr.DisplayName ~= "" and plr.DisplayName or plr.Name }
-		ESP.items[plr] = it
-		it.conn = plr.CharacterAdded:Connect(function(ch)
-			espChar(plr, ch)
-		end)
-		it.tconn = plr:GetPropertyChangedSignal("Team"):Connect(function()
-			espSync(it)
-		end)
-		it.nconn = plr:GetPropertyChangedSignal("Neutral"):Connect(function()
-			espSync(it)
-		end)
-		if plr.Character then
-			espChar(plr, plr.Character)
-		end
+	function ESP.track(plr)
+		if plr==LocalPlayer or ESP.items[plr] then return end
+		ESP.serial=(ESP.serial or 0)+1
+		local it={plr=plr,name=plr.DisplayName~="" and plr.DisplayName or plr.Name,due=0,turn=ESP.serial%2,conns={},bodyConns={}}
+		ESP.items[plr]=it
+		local function soon() it.due=0 end
+		it.conns[1]=plr:GetPropertyChangedSignal("Character"):Connect(soon)
+		it.conns[2]=plr.CharacterAdded:Connect(soon)
+		it.conns[3]=plr:GetPropertyChangedSignal("Team"):Connect(function() ESP.roll=0; it.due=0 end)
+		it.conns[4]=plr:GetPropertyChangedSignal("Neutral"):Connect(function() ESP.roll=0; it.due=0 end)
 	end
-	local function espUntrack(plr)
-		local it = ESP.items[plr]
-		if not it then
-			return
-		end
-		ESP.items[plr] = nil
-		if it.rootTask then G.cancel(it.rootTask); it.rootTask=nil end
-		if it.conn then
-			it.conn:Disconnect()
-		end
-		if it.tconn then
-			it.tconn:Disconnect()
-		end
-		if it.nconn then
-			it.nconn:Disconnect()
-		end
-		ESP.dropHitbox(it)
-		for _, k in ipairs(ESP_PARTS) do
-			drop(it, k)
-		end
+	function ESP.untrack(plr)
+		local it=ESP.items[plr]
+		if not it then return end
+		ESP.items[plr]=nil
+		for _,conn in ipairs(it.conns) do conn:Disconnect() end
+		ESP.watch(it,nil)
+		ESP.clear(it)
 	end
-	local function espStop()
-		if ESP.rconn then
-			ESP.rconn:Disconnect()
-			ESP.rconn = nil
-		end
-		for _, c in ipairs(ESP.conns) do
-			c:Disconnect()
-		end
-		table.clear(ESP.conns)
-		for plr in pairs(ESP.items) do
-			espUntrack(plr)
-		end
-		if ESP.gui then
-			ESP.gui:Destroy()
-			ESP.gui = nil
-		end
+	-- Tudo fica fora do personagem: o jogo não apaga junto, não percebe e o respawn não desmonta.
+	function ESP.mount()
+		for _,it in pairs(ESP.items) do ESP.clear(it); it.due=0 end
+		if ESP.gui then ESP.gui:Destroy() end
+		if ESP.folder then ESP.folder:Destroy() end
 		ESP.radar=nil
+		ESP.gui=make("ScreenGui",{Name="SillyEsp",ResetOnSpawn=false,IgnoreGuiInset=true,ZIndexBehavior=Enum.ZIndexBehavior.Sibling,DisplayOrder=900})
+		mount(ESP.gui)
+		ESP.folder=make("Folder",{Name="SillyEspWorld"})
+		mount(ESP.folder)
+		ESP.radarSync()
 	end
-	function ESP.updateLoop()
-		local needLoop=Active.vis_box or Active.vis_lines or Active.vis_distance or Active.vis_health or Active.vis_skeleton or Active.vis_radar or Active.vis_hitbox
-			or (espAny() and Ext.espSetting("maxDistance")>0)
-		if needLoop and not ESP.rconn then
-			ESP.acc=1; ESP.renderAcc=0
-			ESP.rconn=RunService.RenderStepped:Connect(espStep)
-		elseif not needLoop and ESP.rconn then
-			ESP.rconn:Disconnect(); ESP.rconn=nil
-		end
+	function ESP.stop()
+		if ESP.bound then pcall(function() RunService:UnbindFromRenderStep(ESP.stepName) end); ESP.bound=nil end
+		if ESP.rconn then ESP.rconn:Disconnect(); ESP.rconn=nil end
+		for _,conn in ipairs(ESP.conns) do conn:Disconnect() end
+		table.clear(ESP.conns)
+		for plr in pairs(ESP.items) do ESP.untrack(plr) end
+		if ESP.gui then ESP.gui:Destroy(); ESP.gui=nil end
+		if ESP.folder then ESP.folder:Destroy(); ESP.folder=nil end
+		ESP.radar=nil
+		ESP.ticket+=1; ESP.searching=false; ESP.nextSearch=0
+		table.clear(ESP.homes)
+	end
+	function ESP.now()
+		local now=os.clock()
+		ESP.teams()
+		for _,it in pairs(ESP.items) do ESP.refresh(it,now) end
+		ESP.acc=0; ESP.renderAcc=1
 	end
 
 	local function espUse()
-		if not espAny() then
-			espStop()
+		if not espAny() or Destroyed then
+			ESP.stop()
 			return true
 		end
-		if not ESP.gui then
-			ESP.gui = make("ScreenGui", {
-				Name = "SillyEsp",
-				ResetOnSpawn = false,
-				IgnoreGuiInset = true,
-				ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-				DisplayOrder = 900,
-			})
-			mount(ESP.gui)
-		end
+		if not (ESP.gui and ESP.gui.Parent and ESP.folder and ESP.folder.Parent) then ESP.mount() end
 		ESP.radarSync()
-		if #ESP.conns == 0 then
-			for _, plr in ipairs(Players:GetPlayers()) do
-				espTrack(plr)
+		if #ESP.conns==0 then
+			for _,plr in ipairs(Players:GetPlayers()) do ESP.track(plr) end
+			ESP.conns[1]=Players.PlayerAdded:Connect(function(plr) ESP.track(plr) end)
+			ESP.conns[2]=Players.PlayerRemoving:Connect(function(plr) ESP.untrack(plr) end)
+			for i,prop in ipairs({"Team","Neutral"}) do
+				ESP.conns[2+i]=LocalPlayer:GetPropertyChangedSignal(prop):Connect(function() Ext.hlRestyle() end)
 			end
-			table.insert(ESP.conns, Players.PlayerAdded:Connect(espTrack))
-			table.insert(ESP.conns, Players.PlayerRemoving:Connect(espUntrack))
-			table.insert(ESP.conns, LocalPlayer:GetPropertyChangedSignal("Team"):Connect(function()
-				Ext.hlRestyle()
-			end))
-			table.insert(ESP.conns, LocalPlayer:GetPropertyChangedSignal("Neutral"):Connect(function()
-				Ext.hlRestyle()
-			end))
 		end
-		for _, it in pairs(ESP.items) do
-			espSync(it)
+		ESP.now()
+		if not ESP.bound and not ESP.rconn then
+			-- depois da câmera do quadro, para o desenho não tremer atrás do boneco
+			ESP.bound=pcall(function() RunService:BindToRenderStep(ESP.stepName,Enum.RenderPriority.Last.Value+150,espStep) end)
+			if not ESP.bound then ESP.bound=nil; ESP.rconn=RunService.RenderStepped:Connect(espStep) end
 		end
-		ESP.updateLoop()
 		return true
 	end
 	local ESP_CUSTOM = { on = espUse, off = espUse }
 	function Ext.hlRestyle()
 		Ext.radarAppearance()
-		for _, it in pairs(ESP.items) do espSync(it) end
-		ESP.renderAcc=0
-		ESP.acc=1
-		ESP.updateLoop()
+		if not ESP.gui then return end
+		ESP.teams()
+		for _, it in pairs(ESP.items) do
+			local ok,err=pcall(espSync,it)
+			if not ok then ESP.fail("montagem",err) end
+		end
+		ESP.renderAcc=1
 	end
 	function Ext.espShown(char)
-		for _, it in pairs(ESP.items) do if it.char == char then espSync(it) end end
+		for _, it in pairs(ESP.items) do if it.char == char then it.due=0 end end
 	end
 	Ext.teamCustom = {
 		on = function()
@@ -8789,12 +9264,12 @@ Ext.run(function()
 
 	do
 		local XR = { parts = {}, conn = nil, removing = nil, token = 0 }
-		local XR_ALPHA, XR_MIN_SIZE = 0.6, 8
+		local XR_ALPHA, XR_MIN_SIZE = 0.6, 6
 		local function xrWall(p)
 			if not p:IsA("BasePart") or p:IsA("Terrain") then
 				return false
 			end
-			if not (p.Anchored and p.CanCollide) or p.Transparency >= 0.95 then
+			if not p.Anchored or p.Transparency >= 0.95 then -- parede visual costuma vir sem colisao, com um bloco invisivel atras
 				return false
 			end
 			local sz = p.Size
@@ -8804,8 +9279,13 @@ Ext.run(function()
 			local m = p:FindFirstAncestorOfClass("Model")
 			return not (m and m:FindFirstChildOfClass("Humanoid"))
 		end
+		-- a imagem colada na parede continua opaca se so a parede clarear
+		local function xrTarget(d)
+			if d:IsA("Decal") then return d.Parent~=nil and xrWall(d.Parent) end
+			return xrWall(d)
+		end
 		local function xrApply(p)
-			if XR.parts[p] ~= nil then
+			if XR.parts[p] ~= nil or p.LocalTransparencyModifier >= XR_ALPHA then
 				return
 			end
 			pcall(function()
@@ -8818,7 +9298,7 @@ Ext.run(function()
 			local original=XR.parts[p]
 			if original==nil then return end
 			XR.parts[p]=nil
-			local ok,err=pcall(function() p.LocalTransparencyModifier=original end)
+			local ok,err=pcall(function() if math.abs(p.LocalTransparencyModifier-XR_ALPHA)<0.01 then p.LocalTransparencyModifier=original end end)
 			if not ok and p.Parent then warn("[SillyHub / Xray] Restore: "..tostring(err)) end
 		end
 		local function xrOff()
@@ -8843,12 +9323,12 @@ Ext.run(function()
 				if XR.token==token then xrRestore(d) end
 			end)
 			XR.conn = Workspace.DescendantAdded:Connect(function(d)
-				if XR.token == token and d:IsDescendantOf(Workspace) and xrWall(d) then
+				if XR.token == token and (d:IsA("BasePart") or d:IsA("Decal")) and d:IsDescendantOf(Workspace) and xrTarget(d) then
 					xrApply(d)
 				end
 			end)
 			Ext.visualWalk(Workspace,function() return XR.token==token and not Destroyed end,function(d)
-				if XR.token==token and xrWall(d) then xrApply(d) end
+				if XR.token==token and (d:IsA("BasePart") or d:IsA("Decal")) and xrTarget(d) then xrApply(d) end
 			end)
 			return true
 		end
@@ -27064,12 +27544,12 @@ function Ext.humanoidModel(desc,rigType)
 	error(rig,0)
 end
 
-function Ext.tagCloneMotion(rig,animate)
+function Ext.tagCloneMotion(rig,animate,prefix)
 	local any=false
 	for slot,nodes in pairs(Ext.motionNodes(animate)) do
 		for index,node in ipairs(nodes) do
 			local id=Ext.motionId(node)
-			if id and id>0 then rig:SetAttribute("SillyCloneMotion_"..slot.."_"..index,id); any=true end
+			if id and id>0 then rig:SetAttribute((prefix or "SillyCloneMotion_")..slot.."_"..index,id); any=true end
 		end
 	end
 	return any
@@ -27120,7 +27600,10 @@ do
 	function Ext.cloneAvatar(userId,hum,rigType)
 		local rig=Ext.profileRig(userId,rigType)
 		local animate=rig and hum and hum.Parent and hum.Parent:FindFirstChild("Animate")
-		if animate then
+		if animate and hum.RigType~=rigType then
+			-- as que a pessoa usa aqui servem ao corpo do jogo, não ao do perfil: vão à parte, para quem vestir a skin
+			if Ext.tagCloneMotion(rig,animate,"SillyCloneMove_") then rig:SetAttribute("SillyCloneMoveRig",hum.RigType.Name) end
+		elseif animate then
 			local before={}
 			for name,id in pairs(rig:GetAttributes()) do if name:find("^SillyCloneMotion_") then before[name]=id; rig:SetAttribute(name,nil) end end
 			if not Ext.tagCloneMotion(rig,animate) then for name,id in pairs(before) do rig:SetAttribute(name,id) end end
@@ -27146,6 +27629,11 @@ do
 			if attempt<3 then task.wait(attempt) end
 		end
 		return shapes[userId]
+	end
+
+	-- Corpo com que a skin de alguém é copiada: o do perfil, em qualquer jogo. Sem resposta do Roblox, o que a pessoa usa aqui.
+	function Ext.skinShape(userId,hum)
+		return Ext.profileShape(userId) or hum and hum.RigType or nil
 	end
 
 	-- Pessoa pelo @: primeiro quem esta na sala, depois o Roblox. Sem resposta, diz se foi o nome ou a rede.
@@ -27180,11 +27668,6 @@ do
 	local classicParts = {"Torso","Head","Left Arm","Right Arm","Left Leg","Right Leg"}
 	local modernParts = {"LowerTorso","UpperTorso","Head","LeftUpperArm","RightUpperArm","LeftLowerArm","RightLowerArm",
 		"LeftHand","RightHand","LeftUpperLeg","RightUpperLeg","LeftLowerLeg","RightLowerLeg","LeftFoot","RightFoot"}
-	local classicToModern = {Torso="LowerTorso",Head="Head",["Left Arm"]="LeftUpperArm",["Right Arm"]="RightUpperArm",
-		["Left Leg"]="LeftUpperLeg",["Right Leg"]="RightUpperLeg"}
-	local modernToClassic = {}
-	for classic,modern in pairs(classicToModern) do modernToClassic[modern]=classic end
-
 	-- loose: corpo fora do padrão do Roblox. Usa as partes que existirem; a que não tiver junta segue presa à raiz.
 	local function bodyJoints(model,rigType,loose)
 		local root=loose and Ext.bodyRoot(model) or model:FindFirstChild("HumanoidRootPart")
@@ -27222,7 +27705,87 @@ do
 				drop=math.max(drop,part.Size.Y*0.5-frame.Position.Y)
 			end
 		end
-		return {root=root,names=present,links=links,drop=drop>0 and drop or nil}
+return {root=root,names=present,links=links,rest=rest,drop=drop>0 and drop or nil}
+	end
+
+	-- Skin R6 em personagem R15, ou o contrário. Cada peça repete o giro que a peça equivalente fez desde a pose parada e
+	-- fica encaixada na junta do próprio corpo. Braço e perna inteiros apontam para a mão e o pé do outro corpo.
+	local limbs={["Left Arm"]={"LeftUpperArm","LeftHand"},["Right Arm"]={"RightUpperArm","RightHand"},["Left Leg"]={"LeftUpperLeg","LeftFoot"},["Right Leg"]={"RightUpperLeg","RightFoot"}}
+	local whole={LowerTorso="Torso",UpperTorso="Torso",Head="Head"}
+	for _,side in ipairs({"Left","Right"}) do
+		for _,name in ipairs({"UpperArm","LowerArm","Hand"}) do whole[side..name]=side.." Arm" end
+		for _,name in ipairs({"UpperLeg","LowerLeg","Foot"}) do whole[side..name]=side.." Leg" end
+	end
+	local function swing(a,b) -- menor giro que leva a direção a até b
+		local axis=a:Cross(b)
+		local size=axis.Magnitude
+		return size<1e-4 and CFrame.identity or CFrame.fromAxisAngle(axis/size,math.atan2(size,a:Dot(b)))
+	end
+	local function hipOf(body)
+		local link=body.links.Torso or body.links.LowerTorso
+		return link and link.Part1,body.links.Torso and Vector3.new(0,-link.Part1.Size.Y*0.5,0) or Vector3.zero
+	end
+	-- Devolve pose(limp), que dá a posição de cada peça de dst em relação à raiz. limp: vale onde as peças estão, não a animação.
+	local function bridge(dst,src)
+		local classic=dst.links.Torso~=nil
+		local plan,steps={}, {}
+		for _,name in ipairs(src.names) do
+			local link=src.links[name]
+			steps[#steps+1]={name=name,part=link.Part1,base=link.Part0,driver=link.driver,c0=link.C0,out=link.C1:Inverse(),
+				home=src.rest[link.Part1].Rotation:Inverse()}
+		end
+		for _,name in ipairs(dst.names) do
+			local link=dst.links[name]
+			local limb=classic and limbs[name]
+			local entry={part=link.Part1,base=link.Part0,joint=link.C0.Position,pin=CFrame.new(-link.C1.Position),home=dst.rest[link.Part1].Rotation,
+				from=classic and (limb and limb[1] or name=="Torso" and "UpperTorso" or name) or whole[name],
+				knee=not classic and (name:find("LowerLeg",1,true) and 1 or name:find("Foot",1,true) and 0.5) or nil}
+			local upper,tip=limb and src.links[limb[1]],limb and src.links[limb[2]]
+			if upper and tip then
+				local top=upper.C1.Position
+				local reach=src.rest[tip.Part1].Position-src.rest[upper.Part1]*top
+				if reach.Magnitude>0.05 then entry.upper,entry.tip,entry.top,entry.reach=upper.Part1,tip.Part1,top,reach end
+			end
+			plan[#plan+1]=entry
+		end
+		local hip,low=hipOf(dst)
+		local far,lowFar=hipOf(src)
+		local start=far and src.rest[far]*lowFar
+		local scale=dst.drop and src.drop and math.clamp(dst.drop/src.drop,0.3,3) or 1
+		local at,turn,out={}, {}, {}
+		return function(limp)
+			at[src.root]=CFrame.identity
+			local root=src.root.CFrame
+			for _,step in ipairs(steps) do
+				local frame
+				if not step.part.Parent then frame=src.rest[step.part]
+				elseif limp or not step.driver then frame=root:ToObjectSpace(step.part.CFrame)
+				else frame=at[step.base]*step.c0*step.driver.Transform*step.out end
+				at[step.part]=frame
+				turn[step.name]=frame.Rotation*step.home
+			end
+			out[dst.root]=CFrame.identity
+			for _,entry in ipairs(plan) do
+				local spin=turn[entry.from] or CFrame.identity
+				if entry.tip then
+					local now=at[entry.tip].Position-at[entry.upper]*entry.top
+					if now.Magnitude>entry.reach.Magnitude*0.3 then spin=swing((spin*entry.reach).Unit,now.Unit)*spin end
+				elseif entry.knee then
+					local back=(spin*Vector3.new(0,-1,0)).Z -- perna para trás dobra o joelho
+					if back>0 then spin*=CFrame.Angles(-math.rad(50)*back*entry.knee,0,0) end
+				end
+				if entry.part==hip then
+					out[hip]=CFrame.new(dst.rest[hip]*low+(start and (at[far]*lowFar-start)*scale or Vector3.zero))*spin*entry.home*CFrame.new(-low)
+				else out[entry.part]=CFrame.new(out[entry.base]*entry.joint)*spin*entry.home*entry.pin end
+			end
+			return out
+		end
+	end
+	function Ext.crossPose(rig,source)
+		local mine,theirs=rig:FindFirstChildOfClass("Humanoid"),source:FindFirstChildOfClass("Humanoid")
+		if not mine or not theirs or mine.RigType==theirs.RigType then return nil end
+		local dst,src=bodyJoints(rig,mine.RigType,true),bodyJoints(source,theirs.RigType)
+		return dst and src and bridge(dst,src) or nil
 	end
 
 	local function fitAccessory(item,rig,visual)
@@ -27346,7 +27909,10 @@ do
 	end
 
 	local function safeVisual(part)
-		if not part.Anchored then return false end
+		if not part.Anchored then
+			part.Anchored=true -- jogo que solta as peças dos personagens
+			if not part.Anchored then return false end
+		end
 		if part.CanCollide then
 			part.CanCollide=false
 			part.CanQuery=false
@@ -27373,15 +27939,13 @@ do
 		live=live or bodyJoints(char,hum.RigType,true)
 		visual=visual or bodyJoints(rig,sourceHum.RigType,true)
 		if not live or not visual then return false,"Articulação indisponível · HumanoidRootPart" end
-		local mapping
-		if sourceHum.RigType~=hum.RigType then
-			mapping=sourceHum.RigType==Enum.HumanoidRigType.R6 and classicToModern or modernToClassic
-		end
+		local cross=not sameRig and bridge(visual,live) or nil
 		local poses={}
 		for _,name in ipairs(visual.names) do
 			local dest=visual.links[name]
-			local src=live.links[mapping and mapping[name] or name]
-			if direct or sameRig and src and not src.driver then
+			if cross then poses[#poses+1]={part=dest.Part1,base=dest.Part0}; continue end
+			local src=live.links[name]
+if direct or src and not src.driver then
 				poses[#poses+1]={part=dest.Part1,follow=src.Part1}
 				continue
 			end
@@ -27455,9 +28019,10 @@ do
 			frames[1]=live.root.CFrame*offset
 			local n=1
 			local limp=state.limp and hum.Health<=0
+			local pose=cross and cross(limp)
 			for _,p in ipairs(poses) do
 				n+=1
-				frames[n]=p.follow and p.follow.CFrame or limp and p.twin and p.twin.Parent and p.twin.CFrame or frames[p.from]*p.left*(p.src and p.src.Transform or CFrame.identity)*p.right
+frames[n]=pose and frames[1]*pose[p.part] or p.follow and p.follow.CFrame or limp and p.twin and p.twin.Parent and p.twin.CFrame or frames[p.from]*p.left*(p.src and p.src.Transform or CFrame.identity)*p.right
 			end
 			for _,p in ipairs(fittings) do n+=1; frames[n]=frames[p.from]*p.delta end
 			if rig.Parent then
@@ -27773,12 +28338,16 @@ function Ext.previewPuppet(rig)
 		local exact=live~=nil and dt~=nil
 		warm=exact and warm+dt or 0
 		exact=exact and warm>0.15 -- ao ligar, chega na pose da pessoa sem pulo
+		local cross=live and live.pose and live.root.Parent==live.source and live.pose(true)
+		if live and live.pose and not cross then lost=true end
 		for i=2,#nodes do
 			local node=nodes[i]
 			if node.body then
 				local goal=node.home
 				local link=live and live[i]
-				if link then
+				local spot=cross and cross[node.part]
+				if spot then goal=node.c0:Inverse()*(cross[nodes[node.up].part] or CFrame.identity):ToObjectSpace(spot)*node.c1:Inverse()
+				elseif link then
 					if link.a.Parent and link.b.Parent then
 						goal=link.c0*link.a.CFrame:ToObjectSpace(link.b.CFrame)*link.c1
 						-- junta quebrada no jogo: vale só o giro, a peça continua no lugar
@@ -27842,7 +28411,12 @@ function Ext.previewPuppet(rig)
 				end
 			end
 		end
-		if count==0 or count*2<total then return nil end
+		if count==0 or count*2<total then
+			-- a skin tem um tipo de corpo e a pessoa usa outro no jogo
+			local pose=Ext.crossPose(rig,source)
+			if pose then return {pose=pose,source=source,root=base},true end
+			return nil
+		end
 		return live,count==total
 	end
 
@@ -28208,7 +28782,7 @@ function Ext.avatarStage()
 		local body,hum=character()
 		if hum then rigType=hum.RigType end
 		local shape=rigType or Enum.HumanoidRigType.R15
-		if want.kind=="clone" and not want.player.Parent then shape=Ext.profileShape(want.player.UserId) end
+		if want.kind=="clone" then shape=Ext.skinShape(want.player.UserId,hum) end
 		rigType=shape
 		local ready=alive(body,hum) and Ext.bodyPart(body,"Head")~=nil
 		-- morto ou renascendo: fica o boneco que já está na tela e o novo vem com o corpo inteiro
@@ -28265,7 +28839,6 @@ function Ext.avatarStage()
 		end
 		settleAt=settleAt or 0
 		local up=alive(body,hum)
-		if up and request.kind=="clone" and rigType and hum.RigType~=rigType then dirtyAt=dirtyAt or now end
 		if up and settleAt>0 and now>=settleAt then settleAt=0; dirtyAt=dirtyAt or now end
 		if dirtyAt and (up or request.kind=="clone") and now>=dirtyAt and now>=nextBuild and not worker then dirtyAt=nil; reload() end
 		if not puppet then return end
@@ -31454,7 +32027,8 @@ Ext.run(function()
 			vis_skeleton = { "skeletonThickness", tr("Espessura", "Thickness"), 0.5, 8, 0.5 }, vis_lines = { "lineThickness", tr("Espessura", "Thickness"), 0.5, 8, 0.5 },
 			vis_name = { "nameSize", tr("Tamanho do texto", "Text size"), 10, 32, 1 }, vis_distance = { "distanceSize", tr("Tamanho do texto", "Text size"), 10, 32, 1 },
 		}
-		local toggles = { vis_box = { "boxMode", "Corner Box" }, vis_health = { "healthText", "Health Text" }, vis_name = { "nBackground", "Fundo preto" } }
+		local own = { "ownMode", tr("Modo alternativo", "Alternative mode") }
+		local toggles = { vis_outline = own, vis_highlight = own, vis_box = { "boxMode", "Corner Box" }, vis_health = { "healthText", "Health Text" }, vis_name = { "nBackground", "Fundo preto" } }
 
 		local inspectorHost = Ext.uniPanel(panel, "EspInspector", 16)
 		local function buildInspector(layer)
@@ -31535,9 +32109,12 @@ Ext.run(function()
 				text({ Text = T(flag[2]), Font = F.Bold, TextSize = touch and 13 or 14, Size = UDim2.new(1, -60, 1, 0), Parent = row })
 				local fs = Ext.uniSwitch(row, Ext.espSetting(setting) == 1)
 				fs.frame.Position = UDim2.new(1, 0, 0.5, 0)
-				fs.onChange = function(v) valueChanged(setting, v and 1 or 0) end
+				local twin = Ext.hlSteppers[setting]
+				if not (twin and twin.panel == panel) then twin = nil end
+				local shared = { panel = panel, Set = function(v) fs.Set(v == 1, true); if twin then twin.Set(v) else paintPreview() end end }
+				fs.onChange = function(v) valueChanged(setting, v and 1 or 0); Ext.hlSteppers[setting].Set(v and 1 or 0) end
 				row.Activated:Connect(function() fs.Toggle() end)
-				Ext.hlSteppers[setting] = { Set = function(v) fs.Set(v == 1, true); paintPreview() end }
+				Ext.hlSteppers[setting] = shared
 				add(touch and 34 or 30, row, 0, 0.5)
 				y += touch and 34 or 30
 			end
@@ -34549,29 +35126,25 @@ G.onFirstVisit("outfit", function()
 		end
 		return true,reason
 	end
-	local function captureClone(target)
+	-- shape: só para a animação, que precisa servir no meu corpo. A skin vem sempre com o corpo do perfil.
+	local function captureClone(target,shape)
 		if not target or typeof(target)=="Instance" and target.Parent~=Players then return nil end
 		local hum=target.Character and target.Character:FindFirstChildOfClass("Humanoid")
-		local mine=localHum()
-		-- achado pela pesquisa: não tem personagem aqui, então vale o corpo do perfil, não o meu
-		local shape
-		if target.Parent then shape=hum and hum.RigType or mine and mine.RigType or Enum.HumanoidRigType.R15
-		else shape=Ext.profileShape(target.UserId) end
+		shape=shape or Ext.skinShape(target.UserId,hum)
 		return shape and Ext.cloneAvatar(target.UserId,hum,shape)
 	end
 	local function applyCapturedMotion(source,sourceHum,char,hum,state)
+		-- As animações que servem no meu corpo: as da skin, se ela é do mesmo tipo, ou as que a pessoa usa neste jogo.
+		local kind=sourceHum.RigType==hum.RigType and "SillyCloneMotion_" or source:GetAttribute("SillyCloneMoveRig")==hum.RigType.Name and "SillyCloneMove_"
+		if not kind then return 0 end
 		local clips,mine,other={},Ext.currentMotion(char),false
 		for _,key in ipairs({"idle","walk","run","jump","fall","swim","swimidle","climb"}) do
-			clips[key]=source:GetAttribute("SillyCloneMotion_"..key.."_1")
+clips[key]=source:GetAttribute(kind..key.."_1")
 		end
-		clips.idle2,clips.idle3=source:GetAttribute("SillyCloneMotion_idle_2"),source:GetAttribute("SillyCloneMotion_idle_3")
+clips.idle2,clips.idle3=source:GetAttribute(kind.."idle_2"),source:GetAttribute(kind.."idle_3")
 		for key,id in pairs(clips) do if mine[key]~=id then other=true end end
-		-- corpo de outro tipo: ele segue as suas animações, as do perfil não servem nele
-		if not other or sourceHum.RigType~=hum.RigType then return 0 end
-		if G.motionApplied or G.motionWanted then
-			warn("[Silly Hub / Skin Cloner / Animação] Rig ou pacote ativo incompatível.")
-			return 1
-		end
+		-- pacote escolhido na aba Animations continua valendo com a skin nova
+		if not other or G.motionApplied or G.motionWanted then return 0 end
 		local function current() return not Destroyed and hum==localHum() and original==state and not G.motionApplied and not G.motionWanted end
 		local ready=Ext.readyClips(clips,char,current)
 		if not current() then return 1 end
@@ -34591,6 +35164,7 @@ G.onFirstVisit("outfit", function()
 			if original~=state then return end
 			state.failure=reason or "A cópia visual foi interrompida."
 			warn("[Silly Hub / Skin Cloner] "..state.failure)
+			if not Destroyed and not busy and Ext.skinLost and Ext.skinLost(state) then return end
 			if not Destroyed and not busy then toast(Ext.sheet.tr("Skin desfeita","Skin removed").." · "..T(state.failure),"error") end
 			local ok,err=pcall(restoreClone,state)
 			if not ok then warn("[Silly Hub / Skin Cloner] "..tostring(err)) end
@@ -34612,17 +35186,13 @@ G.onFirstVisit("outfit", function()
 		G.outfitVisual=state
 		original=state
 		bindDisplay(state)
-		for _=1,2 do
-			RunService.Heartbeat:Wait()
-			if state.rendered or state.failure or Destroyed or original~=state then break end
-		end
+		-- Com a janela minimizada nada é desenhado; a skin já está montada e aparece quando a janela voltar.
+		local untilAt=os.clock()+1
+		repeat RunService.Heartbeat:Wait()
+		until state.rendered or state.failure or Destroyed or original~=state or os.clock()>=untilAt
 		if original~=state or state.failure or Destroyed or localHum()~=hum then
 			if original==state then restoreClone(state) end
 			return false,state.failure or "O personagem mudou durante a clonagem."
-		end
-		if not state.rendered then
-			restoreClone(state)
-			return false,"O corpo não chegou a ser exibido."
 		end
 		local missed=applyCapturedMotion(source,sourceHum,hum.Parent,hum,state)
 		if original~=state or state.failure or G.outfitVisual~=state or state.body.Parent~=Workspace then
@@ -34632,7 +35202,7 @@ G.onFirstVisit("outfit", function()
 			return true,T("Corpo aplicado parcialmente. Acessórios incompatíveis").." ("..state.missing..")"
 				..(missed>0 and T(" · Animações incompatíveis") or "")
 		end
-		if missed>0 then return true,T("Corpo aplicado. Animações originais mantidas em parte ou por completo.") end
+		if missed>0 then warn("[Silly Hub / Skin Cloner / Animação] "..missed.." animações da pessoa não são liberadas neste jogo; ficaram as suas.") end
 		return true
 	end
 	local function applyClone(source)
@@ -34655,11 +35225,15 @@ G.onFirstVisit("outfit", function()
 		if original and original.hum~=hum then discardOriginal() end
 		local restored,restoreError=pcall(restoreClone)
 		if not restored then return false,tostring(restoreError) end
+		-- a animação clonada entra no lugar do pacote da aba Animations; se não der certo, ele volta
+		local pack=G.motionWanted
+		if pack or G.motionApplied then Ext.restoreMotion() end
 		local state={hum=hum,added={},detached={},colors={},hidden={},visualProperties={}}
 		original=state
 		local missed=applyCapturedMotion(source,sourceHum,char,hum,state)
 		if not state.motion then
 			original=nil
+			if pack then pcall(Ext.applyMotion,char,pack) end
 			if missed>0 then return false,"Animação incompatível (rig, pacote ativo ou permissões)." end
 			return false,"Nenhuma animação personalizada para clonar neste alvo."
 		end
@@ -34697,7 +35271,8 @@ G.onFirstVisit("outfit", function()
 				return success,why
 			end
 			if op=="cloneAnim" then
-				local snapshot=captureClone(selected)
+					local mine=localHum()
+					local snapshot=captureClone(selected,mine and mine.RigType)
 				if not snapshot then return false,"O Roblox não entregou o avatar do perfil. Tente de novo em instantes." end
 				local didApply=false
 				local success,why=changeBase(function()
@@ -34868,6 +35443,21 @@ G.onFirstVisit("outfit", function()
 	track(Gui:GetPropertyChangedSignal("Enabled"):Connect(sync))
 	Ext.cancelMotionPage=function() if motionPage then motionPage.cancel() end end
 
+	-- O jogo apagou ou quebrou a cópia: ela é montada de novo, com intervalo maior se cair sem parar.
+	local falls,fellAt=0,0
+	function Ext.skinLost(state)
+		local char=LocalPlayer.Character
+		if not cloneSource or not char then return false end
+		local now=os.clock()
+		falls=now-fellAt<30 and falls+1 or 1
+		fellAt=now
+		local ok,err=pcall(restoreClone,state)
+		if not ok then warn("[Silly Hub / Skin Cloner] "..tostring(err)) end
+		if original==state then original=nil end
+		if falls==5 then toast(tr("Este jogo apaga a skin copiada. Continuo colocando de volta.","This game deletes the copied skin. I keep putting it back."),C.Warn) end
+		scheduleReapply(char,math.min(10,0.1*3^(falls-1)))
+		return true
+	end
 	scheduleReapply=function(char,delay,attempt)
 		if Destroyed or not cloneSource or not char then return end
 		cancelReapply()
@@ -34888,6 +35478,13 @@ G.onFirstVisit("outfit", function()
 			busy=true
 			local ok,success,why=pcall(function() return changeBase(function() return (cloneAnimOnly and applyCloneAnimation or applyClone)(source) end) end)
 			busy=false; appearanceRevision+=1; idle:Fire()
+			attempt=attempt or 0
+			if not (ok and success) and not Destroyed and cloneSource==source and LocalPlayer.Character==char and attempt<16 then
+				warn("[Silly Hub / Skin respawn] nova tentativa: "..tostring(ok and why or success))
+				paint()
+				scheduleReapply(char,2,math.max(attempt,12)+1)
+				return
+			end
 			if not Destroyed then cloneNotice.Text=(ok and success) and "" or tostring((ok and why or success) or "Clonagem parcial") end
 			if not Destroyed then paint() end
 			if not Destroyed and LocalPlayer.Character==char and (not ok or not success or why) then
@@ -35137,7 +35734,8 @@ do
 			local source
 			if want.id>0 then
 				local here=Players:GetPlayerByUserId(want.id)
-				local shape=here and hum.RigType or not here and Ext.profileShape(want.id)
+local there=here and here.Character and here.Character:FindFirstChildOfClass("Humanoid")
+								local shape=Ext.skinShape(want.id,there)
 				source=shape and Ext.profileRig(want.id,shape)
 			end
 			local gone=Destroyed or worn[player]~=entry or player.Character~=char or hum.Parent~=char or entry.want.id~=want.id
@@ -43331,61 +43929,78 @@ G.onFirstVisit("murder", function()
 		warn("[SillyHub / Shoot Murder] "..message)
 		pcall(toast,"Shoot Murder: "..message,C.Warn)
 	end
-	local function shootMurderSilent(tool,char,newlyEquipped)
-		if shootBusy or Destroyed then return end
-		shootBusy=true
-		G.delay(SHOOT_COOLDOWN,function() shootBusy=false end)
-		G.spawn(function()
-			local function valid()
-				local hum=char:FindFirstChildOfClass("Humanoid")
-				return not Destroyed and sheriffState.shootMurder==true and LocalPlayer.Character==char and hum and hum.Health>0
-			end
-			local t0=os.clock()
-			while valid() and tool.Parent~=char and os.clock()-t0<1.5 do task.wait(0.05) end
-			if not valid() then return end
-			if tool.Parent~=char then shootReport("não foi possível equipar a Gun."); return end
-			if newlyEquipped then task.wait(0.25) end
-			local remote
-			t0=os.clock()
-			repeat
-				if not valid() or tool.Parent~=char then return end
-				remote=getGunRemote(tool)
-				if not remote then task.wait(0.05) end
-			until remote or os.clock()-t0>1
-			if not remote then shootReport("remote de disparo reconhecido não encontrado."); return end
-			local root,mchar=findMurderer()
-			if not root then pcall(refreshShotData); root,mchar=findMurderer() end
-			if not valid() or tool.Parent~=char then return end
-			if not (root and root.Parent) then shootReport("Murder vivo não encontrado."); return end
-			local pos=root.Position
-			if pos.X~=pos.X or pos.Y~=pos.Y or pos.Z~=pos.Z then return end
-			local head=char:FindFirstChild("Head") or char:FindFirstChild("HumanoidRootPart")
-			if not head or (pos-head.Position).Magnitude<0.5 then return end
-			if not tool.Enabled then shootReport("Gun indisponível."); return end
-			if sheriffState.shootPrediction==true then
-				local predicted=shotUtil.predict(root,mchar,char,pos)
-				if (predicted-head.Position).Magnitude>=0.5 then pos=predicted end
-			end
-
-			shotUtil.directShots=shotUtil.directShots or setmetatable({},{__mode="k"})
-			local shotThread=coroutine.running()
-			shotUtil.directShots[shotThread]=true
-			local ok,result=pcall(function()
-				if remote:IsA("RemoteEvent") then
-					local playerRoot=char:FindFirstChild("HumanoidRootPart")
-					if not playerRoot then error("HumanoidRootPart indisponível") end
-					local attachment=playerRoot:FindFirstChild("GunRaycastAttachment")
-					local origin=attachment and attachment:IsA("Attachment") and attachment.WorldCFrame or playerRoot.CFrame
-					remote:FireServer(origin,CFrame.new(pos))
-					return nil
+		-- Arma na mao, tiro na hora. Se ela acabou de ser puxada, o servidor pode receber o primeiro tiro antes de a arma
+		-- contar como equipada; por isso ele se repete ate um valer. Um tiro aceito deixa a arma recarregando, e o resto e ignorado.
+		local SHOT_REPEATS={0,0.05,0.1,0.17,0.26,0.38}
+		local function shootMurderSilent(tool,char,newlyEquipped)
+			if shootBusy or Destroyed then return end
+			shootBusy=true
+			G.delay(SHOOT_COOLDOWN,function() shootBusy=false end)
+			G.spawn(function()
+				local function valid()
+					local hum=char:FindFirstChildOfClass("Humanoid")
+					return not Destroyed and sheriffState.shootMurder==true and LocalPlayer.Character==char and hum and hum.Health>0
 				end
-				return remote:InvokeServer(1,pos,SHOOT_TOKEN)
+				local function waitFor(limit,test)
+					local t0=os.clock()
+					local got=test()
+					while not got and valid() and os.clock()-t0<limit do RunService.Heartbeat:Wait(); got=test() end
+					return got
+				end
+				if not waitFor(1.5,function() return tool.Parent==char end) then
+					if valid() then shootReport("não foi possível equipar a Gun.") end
+					return
+				end
+				local remote=waitFor(1,function() return getGunRemote(tool) end)
+				if not remote then shootReport("remote de disparo reconhecido não encontrado."); return end
+				local root,mchar=findMurderer()
+				if not root then pcall(refreshShotData); root,mchar=findMurderer() end
+				if not valid() or tool.Parent~=char then return end
+				if not (root and root.Parent) then shootReport("Murder vivo não encontrado."); return end
+				local function aim()
+					local pos=root.Position
+					if pos.X~=pos.X or pos.Y~=pos.Y or pos.Z~=pos.Z then return nil end
+					local head=char:FindFirstChild("Head") or char:FindFirstChild("HumanoidRootPart")
+					if not head or (pos-head.Position).Magnitude<0.5 then return nil end
+					if sheriffState.shootPrediction==true then
+						local predicted=shotUtil.predict(root,mchar,char,pos)
+						if (predicted-head.Position).Magnitude>=0.5 then pos=predicted end
+					end
+					return pos
+				end
+				shotUtil.directShots=shotUtil.directShots or setmetatable({},{__mode="k"})
+				local shotThread=coroutine.running()
+				local function fire(pos)
+					if remote:IsA("RemoteEvent") then
+						local playerRoot=char:FindFirstChild("HumanoidRootPart")
+						if not playerRoot then error("HumanoidRootPart indisponível") end
+						local attachment=playerRoot:FindFirstChild("GunRaycastAttachment")
+						local origin=attachment and attachment:IsA("Attachment") and attachment.WorldCFrame or playerRoot.CFrame
+						remote:FireServer(origin,CFrame.new(pos))
+						return nil
+					end
+					return remote:InvokeServer(1,pos,SHOOT_TOKEN)
+				end
+				local began,sent,refused=os.clock(),false,false
+				for _,at in ipairs(newlyEquipped and SHOT_REPEATS or {0}) do
+					while os.clock()-began<at do RunService.Heartbeat:Wait() end
+					local mhum=mchar:FindFirstChildOfClass("Humanoid")
+					if not valid() or tool.Parent~=char or not root.Parent or not mhum or mhum.Health<=0 then break end
+					local pos=tool.Enabled and aim()
+					if pos then
+						shotUtil.directShots[shotThread]=true
+						local ok,result=pcall(fire,pos)
+						shotUtil.directShots[shotThread]=nil
+						sent=true
+						if not ok then shootReport("falha em "..remote.Name..": "..tostring(result)); return end
+						refused=result==false
+						if not refused and remote:IsA("RemoteFunction") then return end
+					end
+				end
+				if not sent and valid() then shootReport("Gun indisponível.")
+				elseif refused then shootReport("servidor recusou o disparo.") end
 			end)
-			shotUtil.directShots[shotThread]=nil
-			if not ok then shootReport("falha em "..remote.Name..": "..tostring(result))
-			elseif result==false then shootReport("servidor recusou o disparo.") end
-		end)
-	end
+		end
 	local function equipSheriffGun()
 		local char=LocalPlayer.Character
 		local hum=char and char:FindFirstChildOfClass("Humanoid")
@@ -44054,6 +44669,8 @@ G.onFirstVisit("murder", function()
 			if silentHook.knifeEnabled and method=="FireServer" and inst==cache.knifeRemote and cache.knifeTool and cache.knifeTool.Parent==cache.char then
 				local args=table.pack(...)
 				if args.n~=2 or typeof(args[1])~="CFrame" or typeof(args[2])~="CFrame" then return nil end
+				-- o botao direito ja jogou: o lancamento do proprio jogo, no fim da animacao dele, nao sai de novo
+				if shotUtil.knifeThrownAt and os.clock()-shotUtil.knifeThrownAt<1.5 then shotUtil.knifeThrownAt=nil; return args,function() end end
 				local pos=livePosition(cache.knifeRoot,cache.knifeHum)
 				if not pos then return nil end
 				local origin=args[1].Position
@@ -44087,7 +44704,6 @@ G.onFirstVisit("murder", function()
 		local desired={}
 		if silentHook.directInput and not Destroyed and cache and cache.char==LocalPlayer.Character then
 			if silentHook.enabled and cache.gunTool and cache.gunRemote and cache.gunRoot then desired[cache.gunTool]=true end
-			if silentHook.knifeEnabled and cache.knifeTool and cache.knifeRemote and cache.knifeRoot then desired[cache.knifeTool]=true end
 		end
 		for tool in pairs(direct.originals) do if not desired[tool] then restoreDirectTool(tool) end end
 		for tool in pairs(desired) do
@@ -44107,23 +44723,18 @@ G.onFirstVisit("murder", function()
 			end
 		end
 	end
-	local function directSilentShot()
-		if not silentHook.directInput or Destroyed or not (silentHook.enabled or silentHook.knifeEnabled) then return end
-		local char=LocalPlayer.Character
-		local hum=char and char:FindFirstChildOfClass("Humanoid")
-		if not (char and hum and hum.Health>0) then return end
-		local gun=char:FindFirstChild(sheriffToolName)
-		local knife=char:FindFirstChild("Knife")
-		local useGun=silentHook.enabled and gun and gun:IsA("Tool") and direct.originals[gun]~=nil
-		local useKnife=silentHook.knifeEnabled and knife and knife:IsA("Tool") and direct.originals[knife]~=nil
-		if not (useGun or useKnife) then return end
-		local now=os.clock()
-		local tool=useGun and gun or knife
-		if not tool.Enabled then return end
-		local root=char:FindFirstChild("HumanoidRootPart")
-		if not root then return end
-		if useGun then
-			if now<direct.nextGun then return end
+		local function ready(name)
+			local char=not Destroyed and LocalPlayer.Character
+			local hum=char and char:FindFirstChildOfClass("Humanoid")
+			local root=char and char:FindFirstChild("HumanoidRootPart")
+			local tool=char and char:FindFirstChild(name)
+			if hum and hum.Health>0 and root and tool and tool:IsA("Tool") and tool.Enabled then return char,root,tool end
+		end
+		local function directSilentShot()
+			if not (silentHook.directInput and silentHook.enabled) then return end
+			local char,root,gun=ready(sheriffToolName)
+			local now=os.clock()
+			if not char or direct.originals[gun]==nil or now<direct.nextGun then return end
 			local remote=getGunRemote(gun)
 			local target,mchar=findMurderer()
 			local mh=mchar and mchar:FindFirstChildOfClass("Humanoid")
@@ -44146,8 +44757,13 @@ G.onFirstVisit("murder", function()
 			end)
 			if not ok then warn("[SillyHub / MM2 Silent / Xeno] Gun: "..tostring(result))
 			elseif result==false then warn("[SillyHub / MM2 Silent / Xeno] O servidor recusou o tiro.") end
-		elseif useKnife then
-			if now<direct.nextKnife then return end
+		end
+		-- Botao direito: joga no alvo na hora, sem esperar a animacao. O esquerdo nao passa por aqui e bate normalmente.
+		local function throwKnife()
+			if not silentHook.knifeEnabled then return end
+			local char,root,knife=ready("Knife")
+			local now=os.clock()
+			if not char or now<direct.nextKnife then return end
 			local events=knife:FindFirstChild("Events")
 			local remote=events and events:FindFirstChild("KnifeThrown")
 			local target=silentHook.getKnifeRoot and silentHook.getKnifeRoot()
@@ -44161,21 +44777,27 @@ G.onFirstVisit("murder", function()
 			end
 			if (pos-root.Position).Magnitude<0.5 then return end
 			direct.nextKnife=now+0.55
+			shotUtil.directShots=shotUtil.directShots or setmetatable({},{__mode="k"})
+			local thread=coroutine.running()
+			shotUtil.directShots[thread]=true
 			local ok,err=pcall(function()
 				remote:FireServer(CFrame.new(root.Position),CFrame.new(pos))
 			end)
-			if not ok then warn("[SillyHub / MM2 Silent / Xeno] Knife: "..tostring(err)) end
+			shotUtil.directShots[thread]=nil
+			if ok then shotUtil.knifeThrownAt=now else warn("[SillyHub / MM2 Silent] Knife: "..tostring(err)) end
 		end
-	end
-	local function enableDirectInput()
-		if touch then return false end
-		if not direct.connection then
+		local function listenMouse()
+			if touch or direct.connection then return end
 			direct.connection=track(UserInputService.InputBegan:Connect(function(input)
-				if input.UserInputType~=Enum.UserInputType.MouseButton1 then return end
+				local left,right=input.UserInputType==Enum.UserInputType.MouseButton1,input.UserInputType==Enum.UserInputType.MouseButton2
+				if not left and not right then return end
 				if G.isOpen or GuiService.MenuIsOpen or UserInputService:GetFocusedTextBox() then return end
-				G.spawn(directSilentShot)
+				G.spawn(right and throwKnife or directSilentShot)
 			end))
 		end
+	local function enableDirectInput()
+		if touch then return false end
+		listenMouse()
 		silentHook.installed=true
 		silentHook.method="direct-input"
 		silentHook.directInput=true
@@ -44184,6 +44806,7 @@ G.onFirstVisit("murder", function()
 	end
 	local function installSilentHook(kind)
 		if kind~="gun" and kind~="knife" then return false end
+		if kind=="knife" then listenMouse() end
 		if silentHook.installed then return true end
 		local hm=asFn(hookmetamethod,"hookmetamethod")
 		local getMethod=asFn(getnamecallmethod,"getnamecallmethod")
@@ -44293,7 +44916,7 @@ G.onFirstVisit("murder", function()
 		end
 
 		sheriffState.silentKnife=false
-		combat.knife=option(sheriffPanel,"MM2SheriffsilentKnife","Silent Aim Knife","A faca acha o alvo.","silentKnife","mm2_silent_knife_approved",function(v)
+		combat.knife=option(sheriffPanel,"MM2SheriffsilentKnife","Silent Aim Knife",touch and "A faca acha o alvo." or "Botão direito joga no alvo.","silentKnife","mm2_silent_knife_approved",function(v)
 			if v and not installSilentHook("knife") then
 				pcall(toast,"Silent Aim Knife: hook indisponível; lançamento nativo preservado.",C.Warn)
 				silentHook.knifeEnabled=false
@@ -46865,9 +47488,9 @@ G.onFirstVisit("murder", function()
 				return v.X==v.X and v.Y==v.Y and v.Z==v.Z and math.abs(v.X)<1e6 and math.abs(v.Y)<1e6 and math.abs(v.Z)<1e6
 			end
 			local function safePosition(v)
-				local floor=Workspace.FallenPartsDestroyHeight
+				local floor=fling.fpdh or Workspace.FallenPartsDestroyHeight
 				if floor~=floor or math.abs(floor)>1e6 then floor=-500 end
-				return finite(v) and v.Y>floor+20
+				return finite(v) and v.Y>floor+45
 			end
 			local function snapshot(root,char)
 				if not safePosition(root.Position) then return nil end
@@ -46893,7 +47516,14 @@ G.onFirstVisit("murder", function()
 				warn("[SillyHub / Fling / "..tostring(fling.active or "idle").."] "..tostring(message))
 				if notify and not Destroyed then pcall(toast,"Fling: "..tostring(message),C.Warn) end
 			end
+			-- Durante o arremesso, a altura que apaga quem cai no vazio nao vale para voce.
 			local function voidGuard(on)
+				if on and fling.fpdh==nil then
+					local height=Workspace.FallenPartsDestroyHeight
+					if height~=height then return end
+					fling.fpdh=height
+					if not pcall(function() Workspace.FallenPartsDestroyHeight=0/0 end) then pcall(function() Workspace.FallenPartsDestroyHeight=-50000 end) end
+				end
 				if not on and fling.fpdh~=nil then
 					pcall(function() Workspace.FallenPartsDestroyHeight=fling.fpdh end)
 					fling.fpdh=nil
@@ -46910,21 +47540,64 @@ G.onFirstVisit("murder", function()
 				end
 			end
 
+			local function hasFloor(at,depth)
+				local ray=RaycastParams.new()
+				ray.FilterType=Enum.RaycastFilterType.Exclude
+				local skip={}
+				for _,plr in ipairs(Players:GetPlayers()) do if plr.Character then skip[#skip+1]=plr.Character end end
+				ray.FilterDescendantsInstances=skip
+				ray.RespectCanCollide=true
+				return Workspace:Raycast(at,Vector3.new(0,-depth,0),ray)~=nil
+			end
+			-- Lugar de volta. Se a partida acabou no meio, o mapa de antes sumiu: a volta e para o lobby.
+			local function homeOf(snap)
+				if hasFloor(snap.cf.Position+Vector3.new(0,2,0),120) then return snap.cf end
+				local ok,lobby=pcall(farm.lobbyCFrame)
+				return ok and lobby or snap.cf
+			end
+			-- O mapa tambem pode sumir logo depois da volta.
+			local function watchHome(snap)
+				local watch=(fling.watch or 0)+1
+				fling.watch=watch
+				G.spawn(function()
+					local untilAt=os.clock()+10
+					while os.clock()<untilAt and not Destroyed and fling.watch==watch and not fling.flinging do
+						task.wait(0.1)
+						if LocalPlayer.Character~=snap.char or not snap.root.Parent or fling.flinging then return end
+						local at=snap.root.Position
+						if snap.root.AssemblyLinearVelocity.Y<-60 and not hasFloor(at,400) then
+							local ok,lobby=pcall(farm.lobbyCFrame)
+							if ok and lobby then
+								snap.root.AssemblyLinearVelocity=Vector3.zero
+								snap.root.CFrame=lobby
+							end
+							return
+						end
+					end
+				end)
+			end
 			local function settle(snap)
 				if not snap or LocalPlayer.Character~=snap.char or not snap.root.Parent then return end
+				local home=homeOf(snap)
 				pcall(function()
-					for i=1,60 do
+					local calm=0
+					for i=1,90 do
 						if not snap.root.Parent or LocalPlayer.Character~=snap.char then break end
 						RunService.Heartbeat:Wait()
+						local kept=(snap.root.Position-home.Position).Magnitude<5 and snap.root.AssemblyLinearVelocity.Magnitude<30
+						calm=kept and calm+1 or 0
 						for _,part in ipairs(snap.char:GetDescendants()) do
 							if part:IsA("BasePart") then part.AssemblyLinearVelocity=Vector3.zero; part.AssemblyAngularVelocity=Vector3.zero end
 						end
-						snap.root.CFrame=snap.cf
-						if snap.hum and snap.hum.Parent==snap.char then snap.hum:ChangeState(Enum.HumanoidStateType.GettingUp) end
-						if i>=6 and (snap.root.Position-snap.cf.Position).Magnitude<5 then break end
+						snap.root.CFrame=home
+						if i==1 and snap.hum and snap.hum.Parent==snap.char then snap.hum:ChangeState(Enum.HumanoidStateType.GettingUp) end
+						-- varios quadros parado: o servidor recebe a velocidade zerada antes de voce voltar a andar
+						if calm>=12 then break end
 					end
 				end)
+				snap.cf=home; snap.linear=Vector3.zero; snap.angular=Vector3.zero
 				restore(snap)
+				return true
 			end
 			local function stopFling()
 				local key,origin=fling.active,fling.origin
@@ -46932,6 +47605,7 @@ G.onFirstVisit("murder", function()
 				if key=="touchFling" then
 					if origin and origin.root and origin.root.Parent then pcall(function() origin.root.AssemblyLinearVelocity=Vector3.zero; origin.root.AssemblyAngularVelocity=Vector3.zero end) end
 				elseif not fling.flinging then
+					if origin then origin.cf=homeOf(origin) end
 					restore(origin)
 				end
 				if not fling.flinging then voidGuard(false); fling.finishMotionGate()
@@ -46984,7 +47658,7 @@ G.onFirstVisit("murder", function()
 				local moved=false
 				fling.flinging=true
 				fling.recovery=origin
-				local oldProps={}
+				local oldProps,oldStates={}, {}
 				local oldPlatform=hum.PlatformStand
 				local cam=Workspace.CurrentCamera
 				local oldSubject=cam and cam.CameraSubject
@@ -46996,20 +47670,27 @@ G.onFirstVisit("murder", function()
 					if fling.cleanup==cleanup then fling.cleanup=nil end
 					if conn then pcall(function() conn:Disconnect() end) end
 					if bav then pcall(function() bav:Destroy() end) end
-					for part,props in pairs(oldProps) do
-						if part.Parent then pcall(function() part.CustomPhysicalProperties=props or nil end) end
+					for part,collides in pairs(oldProps) do
+						if part.Parent then pcall(function() part.CanCollide=collides end) end
 					end
+					for state,on in pairs(oldStates) do pcall(function() hum:SetStateEnabled(state,on) end) end
 					pcall(function() hum.PlatformStand=oldPlatform end)
 					pcall(function() if cam and cam.CameraSubject==thum then cam.CameraSubject=oldSubject or hum end end)
 				end
 				fling.cleanup=cleanup
 				voidGuard(true)
+				-- Nesta tela o seu corpo atravessa tudo, entao a batida nao devolve o arremesso para voce. Na tela do alvo ele
+				-- continua solido, e e la que o alvo e jogado.
 				for _,part in ipairs(char:GetDescendants()) do
-					if part:IsA("BasePart") then
-
-						oldProps[part]=part.CustomPhysicalProperties or false
-						pcall(function() part.CustomPhysicalProperties=PhysicalProperties.new(100,0.3,0.5) end)
-					end
+					if part:IsA("BasePart") then oldProps[part]=part.CanCollide end
+				end
+				local function ghost()
+					for part in pairs(oldProps) do if part.CanCollide then part.CanCollide=false end end
+				end
+				ghost()
+				conn=RunService.Stepped:Connect(ghost)
+				for _,state in ipairs({Enum.HumanoidStateType.Seated,Enum.HumanoidStateType.FallingDown,Enum.HumanoidStateType.Ragdoll}) do
+					pcall(function() oldStates[state]=hum:GetStateEnabled(state); hum:SetStateEnabled(state,false) end)
 				end
 				pcall(function() hum.PlatformStand=true end)
 				pcall(function() if cam and thum then cam.CameraSubject=thum end end)
@@ -47032,16 +47713,18 @@ G.onFirstVisit("murder", function()
 						break
 					end
 					if not safePosition(tr.Position) then moved=true; break end
-					-- fase 1: cola no alvo e aplica o impulso
-					root.CFrame=CFrame.new(tr.Position)
+					-- fase 1: cola no alvo e aplica o impulso. Quem corre e pego onde vai estar quando o golpe chegar la.
+					local run=tr.AssemblyLinearVelocity*Vector3.new(1,0,1)
+					local lead=finite(run) and run.Magnitude<80 and run*(math.clamp(farm.shotPing(),0,0.25)+0.03) or Vector3.zero
+					root.CFrame=CFrame.new(tr.Position+lead)
 					root.AssemblyLinearVelocity=Vector3.new(1,1,1)*2.5e6
 					RunService.RenderStepped:Wait()
+					-- fase 2: zera o SEU impulso (para nao voar), mesmo se o fling acabou de ser desligado, e re-cola no alvo
+					if root.Parent then root.AssemblyLinearVelocity=Vector3.zero end
 					if not current(serial) then break end
-					-- fase 2: zera o SEU impulso (para nao voar) e re-cola no alvo
 					if root.Parent then
-						root.AssemblyLinearVelocity=Vector3.zero
 						local trp=liveRoot(plr)
-						if trp and safePosition(trp.Position) then root.CFrame=CFrame.new(trp.Position) end
+							if trp and safePosition(trp.Position) then root.CFrame=CFrame.new(trp.Position+lead) end
 					end
 					RunService.Stepped:Wait()
 					if not current(serial) then break end
@@ -47057,9 +47740,10 @@ G.onFirstVisit("murder", function()
 					RunService.Heartbeat:Wait()
 				end
 				cleanup()
-				if fling.serial==serial or fling.active==nil then settle(origin) end
+				local back=(fling.serial==serial or fling.active==nil) and settle(origin)
 				fling.recovery=nil
 				fling.flinging=false
+				if back then watchHome(origin) end
 				if fling.active==nil then voidGuard(false); fling.finishMotionGate() end
 				if fling.serial~=serial then return false,"sessão cancelada" end
 				if moved then return true,"alvo arremessado" end
@@ -47069,19 +47753,39 @@ G.onFirstVisit("murder", function()
 				if key=="touchFling" then
 
 					local movel=0.1
+					local passed={}
+					local function clearPassed()
+						fling.cleanup=nil
+						for part in pairs(passed) do if part.Parent then pcall(function() part.CanCollide=true end) end end
+						passed={}
+					end
+					fling.cleanup=clearPassed
+					voidGuard(true)
 					while current(serial) do
 						RunService.Heartbeat:Wait()
 						if not current(serial) then break end
 						local root=fling.origin.root
 						local vel=root.AssemblyLinearVelocity
+						-- batida de quem saiu voando nao pode virar velocidade sua
+						if not finite(vel) or vel.Magnitude>250 then vel=Vector3.zero end
+						-- nesta tela os outros nao empurram voce; o arremesso acontece na tela deles
+						for _,plr in ipairs(Players:GetPlayers()) do
+							local other=plr~=LocalPlayer and plr.Character
+							if other then
+								for _,part in ipairs(other:GetChildren()) do
+									if part:IsA("BasePart") and part.CanCollide then passed[part]=true; part.CanCollide=false end
+								end
+							end
+						end
 						root.AssemblyLinearVelocity=vel*10000+Vector3.new(0,10000,0)
 						RunService.RenderStepped:Wait()
-						if not current(serial) then break end
 						if root.Parent then root.AssemblyLinearVelocity=vel end
+						if not current(serial) then break end
 						RunService.Stepped:Wait()
 						if not current(serial) then break end
 						if root.Parent then root.AssemblyLinearVelocity=vel+Vector3.new(0,movel,0); movel=-movel end
 					end
+					clearPassed()
 				else
 					local roleMode=key=="flingMurder" or key=="flingSheriff" or key=="flingHero"
 					if roleMode then
@@ -51245,7 +51949,7 @@ if G.IsMM2 and not Destroyed then
 				end
 			end
 			local WIRE="182393478"
-			local link={wires={},met={},told={},lines=0,seen={},stops={},signals={},tracks={},mute=0,stopUntil=0,ledAt=0,term=0,kinds={}}
+			local link={wires={},met={},told={},lines=0,seen={},stops={},signals={},tracks={},mute=0,stopUntil=0,ledAt=0,term=0,kinds={},full={},off={},pops={}}
 			npc.link=link
 			-- term cresce a cada escolha e da a volta em 250: quem tem o maior apertou por ultimo, em qualquer tela.
 			local function ahead(term) return (term-link.term+125)%250-125 end
@@ -51258,10 +51962,10 @@ if G.IsMM2 and not Destroyed then
 					local human=char and char:FindFirstChildOfClass("Humanoid")
 					local root=char and char:FindFirstChild("HumanoidRootPart")
 					local code
-					link.signals[player]=nil
+					link.signals[player]=nil; link.pops[player]=nil
 					if clip and mineRoot and human and root and human.Health>0 and (root.Position-mineRoot.Position).Magnitude<120 then
 						local animator=human:FindFirstChildOfClass("Animator")
-						local signal,loose
+						local signal,loose,visible
 						local heard={}
 						for _,track in ipairs(animator and animator:GetPlayingAnimationTracks() or {}) do
 							local name,k=decode(track.Speed)
@@ -51269,6 +51973,7 @@ if G.IsMM2 and not Destroyed then
 							local id=track.Animation and tostring(track.Animation.AnimationId):match("%d+")
 							local ours=id==WIRE or id==clip or id==tostring(NPC.EMOTE_ID) or math.abs(track.Length-NPC.DANCE)<0.06
 							if ours then heard[#heard+1]=("%s %.4f peso %.2f%s"):format(tostring(id),track.Speed,track.WeightCurrent,name and " = "..name.." "..k or "") end
+							if name=="popguest" and ours and id~=WIRE then visible=track end
 							if name and ours then signal=signal or {}; signal[name]=k
 							elseif name then loose=loose or {}; loose[name]=k end
 						end
@@ -51278,6 +51983,7 @@ if G.IsMM2 and not Destroyed then
 							if signal.popguest and not signal.pop and not signal.main then signal.pop=signal.popguest*BAND.pop[2]/BAND.popguest[2]; signal.soft=true end
 						end
 						link.signals[player]=signal; link.others=link.others or signal~=nil
+						link.pops[player]=visible and not signal.guest and {track=visible,start=signal.popguest/BAND.popguest[2]*POPTIME} or nil
 						code=npc.steps and signal and signal.guest
 						if not link.met[player] then
 							link.met[player]=true
@@ -51300,7 +52006,7 @@ if G.IsMM2 and not Destroyed then
 					if m then m.start=code/NPC.MAIN.MARKS*NPC.MAIN.SPAN end
 				end
 				for player,m in pairs(mirrors) do if not player.Parent or not m.root.Parent then mirrors[player]=nil end end
-				for _,list in ipairs({link.signals,link.told,link.met,link.kinds}) do for player in pairs(list) do if not player.Parent then list[player]=nil end end end
+				for _,list in ipairs({link.signals,link.told,link.met,link.kinds,link.full,link.off,link.pops}) do for player in pairs(list) do if not player.Parent then list[player]=nil end end end
 			end
 			-- Quem comanda a danca manda o recado; em quem recebe, o NPC vai para o mesmo ponto e entra no mesmo compasso.
 			local function popAt(at) -- o tempo do Pop so cresce; aqui ele vira o ponto do audio
@@ -51333,7 +52039,7 @@ if G.IsMM2 and not Destroyed then
 					local k=songStart(main)/(main and NPC.MAIN.SPAN or POPTIME)*band[2]
 					local drift=link.k and math.abs(k-link.k) or math.huge
 					if link.for_~=show then say("mandando recado: "..(main and "Groove" or "Pop")) end
-					if link.for_~=show or math.min(drift,band[2]-drift)>1.5 then link.k=math.floor(k+0.5)%band[2]; link.for_=show end
+					if link.for_~=show or math.min(drift,band[2]-drift)>0.7 then link.k=math.floor(k+0.5)%band[2]; link.for_=show end
 					want={song=band[1]+link.k*STEP,term=BAND.term[1]+link.term*STEP}
 					if body then
 						local off=body.pos-npc.home
@@ -51399,9 +52105,11 @@ if G.IsMM2 and not Destroyed then
 					end
 					if not show.frame then return end
 					if show.frame>=(main and 4 or 2) then follow(signal) end -- daqui em diante quem comanda ja firmou os pes
-					if os.clock()-(show.fixed or -9)<3 then return end
-					if apart(signal)>(signal.soft and not main and 0.3 or 0.18) then
-						show.fixed=os.clock()
+					if os.clock()-(show.fixed or -9)<1.5 then return end
+					-- duas leituras seguidas fora do ponto; o recado do emote visivel e menos exato
+					show.far=apart(signal)>(not signal.soft and 0.1 or main and 0.18 or 0.3) and (show.far or 0)+1 or 0
+					if show.far>=2 then
+						show.fixed=os.clock(); show.far=0
 						npc.seek(heardAt(signal))
 					end
 					return
@@ -51439,6 +52147,7 @@ if G.IsMM2 and not Destroyed then
 						local kind=(signal.main and "m" or "p")..(signal.soft and "s" or "")
 						if link.kinds[player]~=kind then link.kinds[player]=kind; link.seen[player]=nil end
 						link.seen[player]=link.seen[player] or now
+						if not signal.soft then link.full[player]=true end
 					end
 					if signal.stop and not link.stops[player] then
 						link.stops[player]=true
@@ -51457,12 +52166,16 @@ if G.IsMM2 and not Destroyed then
 					for player,since in pairs(link.seen) do
 						local later=since-link.ledAt
 						local s=signals[player]
-						local same=false
-						if s.soft and show and show.at and (show.main==true)==(s.main~=nil) then same=apart(s)<0.5 end
+						-- soft e o eco de quem acompanha. So ganha de quem comanda se a diferenca continuar e se o recado completo
+						-- dessa pessoa nunca chegou aqui: quem ja mandou um completo manda de novo quando escolhe.
+						local settled=show and show.at and show.frame and not show.out and not npc.queue
+						local kin=settled and (show.main==true)==(s.main~=nil)
+						if s.soft and settled and not link.full[player] and not (kin and apart(s)<0.5) then link.off[player]=link.off[player] or now
+						else link.off[player]=nil end
+						local waited=link.off[player] and now-link.off[player] or 0
 						if link.lead==me then
 							local newer
-							-- Emote de quem so acompanha nunca ganha de um aperto recente; se a diferenca continua, cede o de maior UserId.
-							if s.soft then newer=not same and (later>2 or now-since>5 and now-link.ledAt>5 and player.UserId<me.UserId)
+							if s.soft then newer=waited>(kin and 6 or 1.5) and (later>2 or player.UserId<me.UserId and waited>5)
 							elseif not s.term then newer=now-since>1 and later>2 -- o numero de ordem ainda nao chegou
 							else local d=ahead(s.term); newer=d>0 or d==0 and player.UserId<me.UserId end
 							if newer then link.gave={to=player,at=now,main=show and show.main==true}; link.lead=player; raise(s) end
@@ -51481,6 +52194,15 @@ if G.IsMM2 and not Destroyed then
 					local s=signals[gave.to]
 					if s and s.soft and (s.main~=nil)==gave.main and (show.main==true)~=gave.main then link.gave=nil; link.lead=me; link.ledAt=now; return end
 				end
+				-- Quem eu acompanho sabe mandar o recado completo e parou, mas continua dancando: ele acha que quem comanda e
+				-- outra pessoa. Sem ninguem no comando as telas se afastam, entao alguem assume, primeiro o de menor UserId.
+				local head=link.lead and link.seen[link.lead] and signals[link.lead]
+				if head and head.soft and link.full[link.lead] and show and show.frame and not show.out and not npc.queue then
+					link.idle=link.idle or now
+					local wait=3
+					for player in pairs(link.seen) do if player.UserId<me.UserId then wait=5 end end
+					if now-link.idle>wait then link.idle=nil; link.gave=nil; link.lead=me; link.ledAt=now; return end
+				else link.idle=nil end
 				if link.lead and link.seen[link.lead] and signals[link.lead].soft then
 					for player in pairs(link.seen) do if not signals[player].soft then link.lead=nil; break end end
 				end
@@ -51519,10 +52241,26 @@ if G.IsMM2 and not Destroyed then
 					if not sent then fine,why=false,whyNot end
 					if not fine and not npc.blind then npc.blind=true; say("a sincronia com outros hubs falhou: "..tostring(why)) end
 				end
+				-- Quem danca a mesma musica aparece no compasso desta tela, junto com o NPC e o som daqui. O ponto que a pessoa
+				-- anuncia so vale quando nada toca aqui.
+				local at=show and show.at and show.frame and not show.out and show.at+now-show.clock or nil
 				for _,m in pairs(mirrors) do
 					if m.root.Parent then
 						m.soft=math.min(1,m.soft+dt*4)
-						drawBody(m,NPC.MAIN.LOOP+(workspace:GetServerTimeNow()-m.start)%NPC.MAIN.SPAN*NPC.MAIN.FPS)
+						drawBody(m,at and show.main and (at-NPC.MAIN.IN)*NPC.MAIN.FPS or NPC.MAIN.LOOP+(workspace:GetServerTimeNow()-m.start)%NPC.MAIN.SPAN*NPC.MAIN.FPS)
+					end
+				end
+				-- O Roblox leva o emote dos outros sem dizer em que ponto ele esta; aqui ele volta para a batida.
+				for _,pop in pairs(link.pops) do
+					local own=at and not show.main
+					local song=own and at or popAt((workspace:GetServerTimeNow()-pop.start)%POPTIME)
+					local length=npc.length or 0
+					if length>0 then
+						local goal=math.max(0,song-NPC.START)*length/NPC.SPAN%length
+						pcall(function()
+							local gap=math.abs(pop.track.TimePosition-goal)
+							if math.min(gap,length-gap)>(own and 0.06 or 0.3) then pop.track.TimePosition=goal end
+						end)
 					end
 				end
 			end
@@ -51963,6 +52701,7 @@ if G.IsMM2 and not Destroyed then
 			-- Leva som e passos para um ponto da musica.
 			function npc.seek(at)
 				show.origin=os.clock()-at; show.at=at; show.clock=os.clock(); show.frame=nil; show.turns=0
+				if duo then duo.piece=nil end -- os pedacos que os outros veem tambem voltam para o ponto
 				if show.sound then show.sound.TimePosition=at end
 			end
 			function npc.dance(main,at)
