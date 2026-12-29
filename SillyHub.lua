@@ -342,6 +342,21 @@ end
 if G.RestartEnvelope and type(G.RestartEnvelope.data) == "table" then
 
 	G.SaveData = G.RestartEnvelope.data
+	G.SessionData = G.SaveData
+end
+-- Depois de uma queda, a reabertura traz o que estava ligado. Vale uma vez e só na mesma experiência.
+do
+	local shared = type(getgenv) == "function" and getgenv() or _G
+	local packed = shared.__SillyHubSession
+	shared.__SillyHubSession = nil
+	if type(packed) == "string" and not G.RestartEnvelope then
+		local ok, data = pcall(HttpService.JSONDecode, HttpService, packed)
+		if ok and type(data) == "table" and type(data.save) == "table" and data.game == game.GameId then
+			G.SaveData = type(G.SaveData) == "table" and G.SaveData or {}
+			for key, value in pairs(data.save) do G.SaveData[key] = value end
+			G.SessionData, G.Resumed, G.RestartHydrate = G.SaveData, data, true
+		end
+	end
 end
 function G.preferenceIndex(value, limit, fallback)
 	if type(value) == "number" and value >= 1 and value <= limit and value % 1 == 0 then return value end
@@ -1388,6 +1403,7 @@ local function englishDictionary()
 	["Gira sem parar. Pausa no voo."] = "Keeps spinning. Pauses while flying.",
 	["Altura"] = "Height",
 	["Graus por segundo"] = "Degrees per second",
+	["Graus/s"] = "Deg/s",
 	["MOVIMENTO AÉREO"] = "AIR MOVEMENT",
 	["ligado"] = "on",
 	["Nenhum perfil salvo"] = "No saved profile",
@@ -5857,7 +5873,7 @@ Ext.run(function()
 			while wanted() do
 				reconn.attempt += 1
 				-- uma vez por queda: a fila do executor continua valendo nas próximas tentativas
-				if reconn.attempt == 1 and Ext.queueHub then Ext.queueHub() end
+				if reconn.attempt == 1 and Ext.queueHub then Ext.queueHub(true) end
 				reconn.failed, reconn.moving = false, false
 				local ok = pcall(function()
 					if home and reconn.attempt <= 2 then
@@ -9173,7 +9189,8 @@ it.model,it.root,it.hum=s.model,root,s.hum or owner
 		if on then it.away=cam and (root.Position-cam.CFrame.Position).Magnitude or 0 end
 		it.near=on
 
-		local glow=on and (Active.vis_outline or Active.vis_highlight)
+		-- No Murder, quem ja tem o contorno da cor do papel nao recebe outro por cima.
+		local glow=on and (Active.vis_outline or Active.vis_highlight) and not (Ext.mm2Highlight and it.char and Ext.mm2Highlight(it.char))
 		local own=glow and ESP.own==true
 		if glow and not own and (it.rank or 1)<=ESP.GLOW_CAP then
 			if not (it.hl and it.hl.Parent) then
@@ -9424,8 +9441,9 @@ if not ok then ESP.glowBroken=true; drop(it,"hl"); ESP.fail("contorno",err) end
 			if root and root.Parent and eye then
 				it.away=(root.Position-eye).Magnitude
 				list[#list+1]=it
-				local near=not ESP.mate(it.plr)
-				if near~=it.near then it.due=0 end
+local near=not ESP.mate(it.plr)
+				local role=Ext.mm2Highlight~=nil and it.char~=nil and Ext.mm2Highlight(it.char)~=nil
+				if near~=it.near or role~=(it.role==true) then it.role=role; it.due=0 end
 			end
 		end
 		if #list>ESP.GLOW_CAP then
@@ -25643,8 +25661,13 @@ Ext.run(function()
 	end
 	restoreHistory()
 
-	-- Deixa o hub na fila para abrir sozinho na próxima sala. Também usado pelo Reconectar.
-	function Ext.queueHub()
+	-- Deixa o hub na fila para abrir sozinho na próxima sala. O Reconectar usa com keep: religa o que estava ligado.
+	function Ext.queueHub(keep)
+		local packed = nil
+		if keep then
+			local ok, value = pcall(G.packSession)
+			if ok then packed = value else warn("[Silly Hub / Reconectar] " .. tostring(value)) end
+		end
 		pcall(function()
 			local synNamespace = type(syn) == "table" and syn or rawget(GENV, "syn")
 			local fluxusNamespace = type(fluxus) == "table" and fluxus or rawget(GENV, "fluxus")
@@ -25656,6 +25679,7 @@ Ext.run(function()
                 local bootstrap = string.format([[
 local url = %q
 local shared = type(getgenv) == "function" and getgenv() or _G
+%s
 if shared.__SillyHubBoot == game then return end
 shared.__SillyHubBoot = game
 local source
@@ -25689,7 +25713,7 @@ if type(source) == "string" and type(loadstring) == "function" then
     local f = loadstring(source)
     if type(f) == "function" then f() end
 end
-]], G.UPDATE_URL)
+]], G.UPDATE_URL, packed and string.format("shared.__SillyHubSession = %q", packed) or "")
 				q(bootstrap)
 			end
 		end)
@@ -30715,7 +30739,7 @@ modes = mx.segmented(frame, opt.choiceNames or opt.choices, opt.choiceIndex, A, 
 	add(physics, "mv_hipheight", "motionIdle", "Altura em relação ao chão.", sliderCfg("mv_hipheight", "Altura", "hipHeight", 0, 100, 0.1))
 	local others = group("OUTROS", "perf_sparkle")
 	add(others, "mv_jump", "perf_rocket", "Pula no ar quantas vezes quiser.")
-	add(others, "mv_spin", "power_spin", "Gira sem parar. Pausa no voo.", sliderCfg("mv_spin", "Graus por segundo", "spinSpeed", 0, 1800))
+	add(others, "mv_spin", "power_spin", "Gira sem parar. Pausa no voo.", sliderCfg("mv_spin", "Graus/s", "spinSpeed", 0, 1800))
 
 	local headH, gap, between = 24, 8, 14
 	bind(function(width, physical)
@@ -32987,7 +33011,7 @@ Ext.run(function()
 				for key in pairs(shared) do slots[i][key]=nil end
 			end
 		end
-		if not G.IsThemeRestart or saved.runtime~=true then state.assist=false; state.trigger=false; state.showFov=false end
+		if not G.SessionData or saved.runtime~=true then state.assist=false; state.trigger=false; state.showFov=false end
 		Ext.aimPreview={current=state,slots=slots,slot=slot,runtime=true,version=2}
 		local paints={}
 		local redraw=function() for _,paint in ipairs(paints) do paint() end end
@@ -37246,6 +37270,17 @@ local function writeSave(forceRuntimeSnapshot, runtimeOnly)
 	return data
 end
 
+-- O que uma queda leva para a próxima abertura: o que está ligado e os valores. As coleções ficam no arquivo salvo.
+function G.packSession()
+	if not G.Boot.ready or G.Loading then return nil end
+	if G.stopBenchmark then G.stopBenchmark(true) end
+	local save = writeSave(true, true)
+	for _, key in ipairs({"games", "profiles", "gallery", "studioFavorites", "homeShortcuts", "powerWaypoints", "mm2OnlyMode"}) do save[key] = nil end
+	local sheriff = Ext.mm2Sheriff
+	if sheriff and save.mm2Sheriff then save.mm2Sheriff.farmStatus = sheriff.farmStatus == true end
+	return HttpService:JSONEncode({game = game.GameId, save = save, touchFling = sheriff ~= nil and sheriff.touchFling == true})
+end
+
 G.flushPreferences=function()
 	if Env.canSave and G.Boot.ready and not G.Loading and not G.benchmarkActive then
 		G.savePending=false
@@ -37332,6 +37367,12 @@ local function loadSave()
 			map[opt.id] = wasActive == true
 		end
 		setOptions(map)
+	end
+	-- As opções de câmera só existem depois que a página delas é montada.
+	if restoreRuntime and type(data.visual)=="table" then
+		for _,id in ipairs(type(data.visual.on)=="table" and data.visual.on or {}) do
+			if not G.ById[id] and (id=="vis_freecam" or id:sub(1,8)=="vis_cam_") then G.mountPage(G.TI.camera); break end
+		end
 	end
 	if restoreRuntime and type(data.visual)=="table" then Ext.applyList(G.VISUAL_OPTIONS,data.visual,true) end	if restoreRuntime and type(data.protect)=="table" then Ext.applyList(G.PROTECT_LIST,data.protect,true) end	if restoreRuntime and type(data.network)=="table" then Ext.applyList(G.NETWORK_OPTIONS,data.network,true) end	G.Loading = false
 	G.RestartHydrate = false
@@ -39708,9 +39749,9 @@ G.onFirstVisit("profiles", function()
 	Ext.OnShow[G.TI.profiles] = refreshProfiles
 end, true)
 
-Ext.mm2Visual = G.IsThemeRestart and G.RestartEnvelope and G.RestartEnvelope.data and G.RestartEnvelope.data.mm2Visual
+Ext.mm2Visual = G.SessionData and G.SessionData.mm2Visual
 	or G.mm2Preferences(G.SaveData and G.SaveData.mm2Visual)
-Ext.mm2Sheriff = G.IsThemeRestart and G.RestartEnvelope and G.RestartEnvelope.data and G.RestartEnvelope.data.mm2Sheriff
+Ext.mm2Sheriff = G.SessionData and G.SessionData.mm2Sheriff
 	or G.mm2SheriffPreferences(G.SaveData and G.SaveData.mm2Sheriff)
 
 do
@@ -44496,8 +44537,8 @@ G.onFirstVisit("murder", function()
 			if plr~=LocalPlayer then
 				local hum=plr.Character and plr.Character:FindFirstChildOfClass("Humanoid")
 				local info=fresh and shotUtil.data[plr.Name] or nil
-				local dead=hum and hum.Health<=0 or info and (info.Dead==true or info.Killed==true)
-				if not dead and (hasToolNamed(plr,"Knife") or info and info.Role=="Murderer") then shotUtil.murdererAt=now; return true end
+local flagged=info and (info.Dead==true or info.Killed==true)
+				if not (hum and hum.Health<=0) and (hasToolNamed(plr,"Knife") or info and info.Role=="Murderer" and not flagged) then shotUtil.murdererAt=now; return true end
 			end
 		end
 		return now-(shotUtil.murdererAt or -math.huge)<0.5
@@ -44532,32 +44573,27 @@ G.onFirstVisit("murder", function()
 	G.spawn(function()
 		while not Destroyed do
 			local espOn=(state.murder and state.murder.enabled) or (state.sheriff and state.sheriff.enabled) or (state.survivors and state.survivors.enabled) or (state.hero and state.hero.enabled)
-			if sheriffState.shootMurder==true or sheriffState.silentAim==true or sheriffState.silentKnife==true or sheriffState.flingMurder==true or sheriffState.flingSheriff==true or sheriffState.flingHero==true or sheriffState.farmAvoidMurder==true or (sheriffState.autoFarm==true and sheriffState.farmShootFull==true) or espOn then pcall(refreshShotData) end
+			if sheriffState.shootMurder==true or sheriffState.silentAim==true or sheriffState.silentKnife==true or sheriffState.flingMurder==true or sheriffState.flingSheriff==true or sheriffState.flingHero==true or sheriffState.autoFarm==true or sheriffState.autoGetGun==true or flingPanel.Visible and G.isOpen and G.CurrentTab==G.TI.murder or espOn then pcall(refreshShotData)
+			elseif next(shotUtil.data) and os.clock()-(shotUtil.at or 0)>3 then shotUtil.data={}; shotUtil.sig=nil end
 			task.wait(0.75)
 		end
 	end)
-	local function validRole(r) return r=="Murderer" or r=="Sheriff" or r=="Hero" or r=="Innocent" end
-	local function roundActive()
-		for _,info in pairs(shotUtil.data) do if validRole(info.Role) then return true end end
-		for _,plr in ipairs(Players:GetPlayers()) do
-			if hasToolNamed(plr,"Knife") or hasToolNamed(plr,"Gun") then return true end
-		end
-		return false
-	end
 	local function findMurderer()
-		if not roundActive() then return nil end
+		-- A Knife em quem esta vivo vale mais que o papel guardado: a marca de morte pode ser da partida anterior.
+		local byRole,byRoleChar
 		for _,plr in ipairs(Players:GetPlayers()) do
 			if plr~=LocalPlayer then
 				local c=plr.Character
 				local h=c and c:FindFirstChildOfClass("Humanoid")
 				local root=c and c:FindFirstChild("HumanoidRootPart")
-				local info=shotUtil.data[plr.Name]
-				local flaggedDead=info and (info.Dead==true or info.Killed==true)
-				if h and h.Health>0 and root and not flaggedDead then
-					if hasToolNamed(plr,"Knife") or (info and info.Role=="Murderer") then return root,c end
+				if h and h.Health>0 and root then
+					if hasToolNamed(plr,"Knife") then return root,c end
+					local info=shotUtil.data[plr.Name]
+					if not byRole and info and info.Role=="Murderer" and info.Dead~=true and info.Killed~=true then byRole,byRoleChar=root,c end
 				end
 			end
 		end
+		return byRole,byRoleChar
 	end
 	do
 		local P={clock=0,nextTarget=0,nextPing=0,connection=nil}
@@ -45464,7 +45500,7 @@ G.onFirstVisit("murder", function()
 					cache.knifeRemote=remote; cache.knifeTool=knife
 
 					if not touch then cache.knifeFire=remote.FireServer end
-					local root=silentHook.getKnifeRoot and silentHook.getKnifeRoot()
+					local root=silentHook.getKnifeRoot and silentHook.getKnifeRoot(true)
 					cache.knifeRoot=root; cache.knifeHum=root and root.Parent and root.Parent:FindFirstChildOfClass("Humanoid")
 				else shotUtil.stopKnifePrediction() end
 			else shotUtil.stopKnifePrediction() end
@@ -45746,30 +45782,45 @@ G.onFirstVisit("murder", function()
 			return api
 		end
 
-		silentHook.getKnifeRoot=function()
+		-- Alvo da faca: o mais perto sem parede na frente; so depois o mais perto atras dela. recent aceita a escolha de ate 0,1 s atras.
+		local knifeRay=RaycastParams.new()
+		knifeRay.FilterType=Enum.RaycastFilterType.Exclude
+		silentHook.getKnifeRoot=function(recent)
 			if Destroyed then return nil end
 			local myChar=LocalPlayer.Character
 			local myRoot=myChar and myChar:FindFirstChild("HumanoidRootPart")
 			local myHum=myChar and myChar:FindFirstChildOfClass("Humanoid")
 			if not (myRoot and myHum and myHum.Health>0) then return nil end
-			local best,bestDist
+			local now=os.clock()
+			local last=shotUtil.knifePick
+			if recent and last and now-last.at<0.1 and last.char==myChar and last.root.Parent and last.hum.Health>0 then return last.root end
+			local list,skip={},{myChar}
 			for _,plr in ipairs(Players:GetPlayers()) do
 				if plr~=LocalPlayer then
 					local c=plr.Character
+					skip[#skip+1]=c
 					local h=c and c:FindFirstChildOfClass("Humanoid")
 					local root=c and c:FindFirstChild("HumanoidRootPart")
 					local info=shotUtil.data[plr.Name]
 					local excluded=info and (info.Dead==true or info.Killed==true or info.Role=="Murderer")
 					if h and h.Health>0 and root and not excluded and not hasToolNamed(plr,"Knife") then
 						local dist=(root.Position-myRoot.Position).Magnitude
-						if dist>=0.5 and dist<math.huge and (not bestDist or dist<bestDist) then best,bestDist=root,dist end
+						if dist>=0.5 and dist<math.huge then list[#list+1]={root=root,hum=h,dist=dist} end
 					end
 				end
 			end
-			return best
+			table.sort(list,function(a,b) return a.dist<b.dist end)
+			local best=list[1]
+			knifeRay.FilterDescendantsInstances=skip
+			for index=1,math.min(#list,6) do
+				if Ext.sightLine(myRoot.Position,list[index].root.Position,knifeRay,function() return false end) then best=list[index]; break end
+			end
+			if best then best.at,best.char=now,myChar end
+			shotUtil.knifePick=best
+			return best and best.root
 		end
 
-		sheriffState.silentKnife=false
+		sheriffState.silentKnife=G.Resumed~=nil and sheriffState.silentKnife==true
 		combat.knife=option(sheriffPanel,"MM2SheriffsilentKnife","Silent Aim Knife",touch and "A faca acha o alvo." or "Botão direito joga no alvo.","silentKnife","mm2_silent_knife_approved",function(v)
 			if v and not installSilentHook("knife") then
 				pcall(toast,"Silent Aim Knife: hook indisponível; lançamento nativo preservado.",C.Warn)
@@ -46002,8 +46053,9 @@ G.onFirstVisit("murder", function()
 				return farm.gunAvailable(farm.gunDrop,now)
 			end
 			farm.lastGunScan=now
-			local drop=Workspace:FindFirstChild("GunDrop",true)
-			if not farm.gunPart(drop) then drop=Workspace:FindFirstChild("Gun",true) end
+local drop=Workspace:FindFirstChild("GunDrop",true)
+			-- Solta no mapa a Gun fica direto no Workspace; procurar em tudo achava a que esta na mao de alguem.
+			if not farm.gunPart(drop) then drop=Workspace:FindFirstChild("Gun") end
 			farm.gunDrop=farm.gunPart(drop) and drop or nil
 			return farm.gunAvailable(farm.gunDrop,now)
 		end
@@ -46146,16 +46198,27 @@ G.onFirstVisit("murder", function()
 		farm.underMaxDrop=4 -- o piso de uma moeda nunca e procurado alem disso: evita o andar de baixo
 		farm.rivalSpeed=20 -- studs/s supostos para outro jogador ao disputar uma moeda
 		-- Raio que so enxerga o mapa: ignora jogadores e moedas.
+		function farm.rayParams(strict)
+			local now,container=os.clock(),farm.container or farm.lastContainer
+			local rays=farm.rays
+			-- A procura de um ponto de tiro faz centenas de raios no mesmo quadro: a lista vale por um instante.
+			if not rays or now-rays.at>0.1 or rays.container~=container then
+				local skip={}
+				for _,plr in ipairs(Players:GetPlayers()) do if plr.Character then skip[#skip+1]=plr.Character end end
+				if container then skip[#skip+1]=container end
+				rays=rays or {solid=RaycastParams.new(),all=RaycastParams.new()}
+				for _,params in pairs({rays.solid,rays.all}) do
+					params.FilterType=Enum.RaycastFilterType.Exclude
+					params.FilterDescendantsInstances=skip
+				end
+				rays.solid.RespectCanCollide=true
+				rays.at,rays.container=now,container
+				farm.rays=rays
+			end
+			return strict and rays.all or rays.solid
+		end
 		function farm.mapRay(origin,delta)
-			local skip={}
-			for _,plr in ipairs(Players:GetPlayers()) do if plr.Character then skip[#skip+1]=plr.Character end end
-			local container=farm.container or farm.lastContainer
-			if container then skip[#skip+1]=container end
-			local params=RaycastParams.new()
-			params.FilterType=Enum.RaycastFilterType.Exclude
-			params.FilterDescendantsInstances=skip
-			params.RespectCanCollide=true
-			return Workspace:Raycast(origin,delta,params)
+			return Workspace:Raycast(origin,delta,farm.rayParams())
 		end
 		function farm.floorBelow(origin,length)
 			local hit=farm.mapRay(origin,Vector3.new(0,-length,0))
@@ -46777,8 +46840,8 @@ G.onFirstVisit("murder", function()
 					local char=plr.Character
 					local hum=char and char:FindFirstChildOfClass("Humanoid")
 					local root=char and char:FindFirstChild("HumanoidRootPart")
-					local dead=info and (info.Dead==true or info.Killed==true)
-					if ((info and info.Role=="Murderer") or hasToolNamed(plr,"Knife")) and not dead and hum and hum.Health>0
+local flagged=info and (info.Dead==true or info.Killed==true)
+					if (hasToolNamed(plr,"Knife") or info and info.Role=="Murderer" and not flagged) and hum and hum.Health>0
 						and root and root:IsA("BasePart") and root:IsDescendantOf(Workspace) then
 						threats[#threats+1]=root
 					end
@@ -46916,7 +46979,10 @@ G.onFirstVisit("murder", function()
 		function farm.lobbyCFrame()
 			local candidate=farm.lobbySpawn
 			if not (candidate and candidate:IsDescendantOf(Workspace)) then
-				farm.lobbySpawn=nil
+farm.lobbySpawn=nil; candidate=nil
+				-- Sem Lobby no mapa, procurar em tudo a cada passo pesava.
+				if os.clock()-(farm.lobbyMissAt or -math.huge)<3 then return nil end
+				farm.lobbyMissAt=os.clock()
 				local lobby=Workspace:FindFirstChild("Lobby",true)
 				if not lobby then return nil end
 				for _,node in ipairs(lobby:GetDescendants()) do
@@ -47154,15 +47220,7 @@ G.onFirstVisit("murder", function()
 		-- strict: tambem conta o que nao colide (vidro, folha, enfeite). O raio do servidor pode bater nessas pecas,
 		-- entao um ponto sem nada na linha e sempre preferido; sem nenhum, vale so o que colide.
 		function farm.shotRay(origin,delta,strict)
-			if not strict then return farm.mapRay(origin,delta) end
-			local skip={}
-			for _,plr in ipairs(Players:GetPlayers()) do if plr.Character then skip[#skip+1]=plr.Character end end
-			local container=farm.container or farm.lastContainer
-			if container then skip[#skip+1]=container end
-			local params=RaycastParams.new()
-			params.FilterType=Enum.RaycastFilterType.Exclude
-			params.FilterDescendantsInstances=skip
-			return Workspace:Raycast(origin,delta,params)
+			return Workspace:Raycast(origin,delta,farm.rayParams(strict))
 		end
 		function farm.shotClear(from,to,mchar,strict)
 			if farm.shotRay(from,to-from,strict) then return false end
@@ -47241,7 +47299,7 @@ G.onFirstVisit("murder", function()
 					local h=c and c:FindFirstChildOfClass("Humanoid")
 					local r=c and c:FindFirstChild("HumanoidRootPart")
 					local info=shotUtil.data[plr.Name]
-					if h and h.Health>0 and r and hasToolNamed(plr,"Knife") and not (info and (info.Dead==true or info.Killed==true)) then return r,c end
+if h and h.Health>0 and r and hasToolNamed(plr,"Knife") then return r,c end
 				end
 				return findMurderer()
 			end
@@ -47825,7 +47883,7 @@ G.onFirstVisit("murder", function()
 			-- Ao ligar no meio de uma partida estando morto/no lobby: esperar a proxima.
 			if farm.entryCheck then
 				farm.entryCheck=nil
-				local info=shotUtil.data[LocalPlayer.Name]
+local info=os.clock()-(shotUtil.at or -math.huge)<3 and shotUtil.data[LocalPlayer.Name]
 				if farm.inLobby(root) or (info and (info.Dead==true or info.Killed==true)) then
 					farm.pauseUntilNextRound(nil); return
 				end
@@ -47888,7 +47946,7 @@ G.onFirstVisit("murder", function()
 			end
 			local dropped=farm.findGun(now)
 			local gunPart=dropped and farm.gunPart(dropped)
-			if gunPart and farm.grabGun(char,hum,root,gunPart,dropped,now) then return end
+if gunPart and farm.murderNearest(gunPart.Position,now)>=farm.murder.reach and farm.grabGun(char,hum,root,gunPart,dropped,now) then return end
 			local point,coin=farm.chooseTarget(root,container,now)
 			if point and farm.beginMotion(char,hum,root,point,coin,coin and "coin" or "escape",now) then
 				farm.idleSince=nil
@@ -47937,7 +47995,8 @@ G.onFirstVisit("murder", function()
 			farm.roundKnown=nil; farm.roundPollAt=nil
 			farm.threatCache=nil; farm.threatScanAt=nil
 			if farm.purseSource~="remote" then farm.purse={} end
-			farm.roundSince=os.clock(); farm.entryCheck=true; farm.onSince=os.clock()
+farm.roundSince=os.clock(); farm.entryCheck=true; farm.onSince=os.clock()
+			G.spawn(function() pcall(refreshShotData) end)
 			farm.lastPos=nil; farm.charReadyAt=os.clock()+0.6
 			farm.resetBag()
 			farm.lastContainer=nil; farm.container=nil
@@ -48475,8 +48534,8 @@ G.onFirstVisit("murder", function()
 			end
 			local function roleOfPlayer(plr)
 				local info=shotUtil.data[plr.Name]
+if hasToolNamed(plr,"Knife") then return "Murderer" end
 				if info and (info.Dead==true or info.Killed==true) then return "Dead" end
-				if hasToolNamed(plr,"Knife") then return "Murderer" end
 				local r=info and info.Role
 				if r=="Murderer" or r=="Sheriff" or r=="Hero" or r=="Innocent" then return r end
 				if hasToolNamed(plr,"Gun") then return "Sheriff" end
@@ -48586,7 +48645,8 @@ G.onFirstVisit("murder", function()
 					if trm then
 						local d=(trm.Position-startPos).Magnitude
 						local vel=trm.AssemblyLinearVelocity
-						if (os.clock()-started>0.3) and (d>90 or (finite(vel) and vel.Magnitude>400)) then moved=true; done=true end
+-- so correr nao conta: a distancia precisa passar do que ele andaria nesse tempo
+						if (os.clock()-started>0.3) and (d>80+30*(os.clock()-started) or (finite(vel) and vel.Magnitude>400)) then moved=true; done=true end
 					elseif os.clock()-started>0.5 then
 						moved=true; done=true
 					end
@@ -48624,8 +48684,9 @@ G.onFirstVisit("murder", function()
 						if not finite(vel) or vel.Magnitude>250 then vel=Vector3.zero end
 						-- nesta tela os outros nao empurram voce; o arremesso acontece na tela deles
 						for _,plr in ipairs(Players:GetPlayers()) do
-							local other=plr~=LocalPlayer and plr.Character
-							if other then
+local other=plr~=LocalPlayer and plr.Character
+							local near=other and other:FindFirstChild("HumanoidRootPart")
+							if near and (near.Position-root.Position).Magnitude<40 then
 								for _,part in ipairs(other:GetChildren()) do
 									if part:IsA("BasePart") and part.CanCollide then passed[part]=true; part.CanCollide=false end
 								end
@@ -49123,6 +49184,14 @@ G.onFirstVisit("murder", function()
 				fling.flinging=false; stopFling(); voidGuard(false); fling.finishMotionGate(); Ext.mm2FlingDestroy=nil
 			end
 			repaint()
+			if G.Resumed and G.Resumed.touchFling then
+				G.spawn(function()
+					local limit=os.clock()+60
+					while not Destroyed and not liveRoot(LocalPlayer) and os.clock()<limit do task.wait(0.5) end
+					task.wait(1)
+					if not Destroyed and not fling.active then request("touchFling",true) end
+				end)
+			end
 			end
 			buildFlingUI()
 		end
@@ -49206,6 +49275,11 @@ G.onFirstVisit("murder", function()
 				if physicalBusy() then
 					if manual then toast(Ext.sheet.tr("Gun bloqueada · Desligue o Auto Farm e o Fling antes","Gun blocked · Turn off Auto Farm and Fling first"),C.Warn) elseif pickup.active then scheduleAuto(2) end
 					return
+				end
+if not manual then
+					-- Morto ou no lobby: espera a proxima partida.
+					local mine=os.clock()-(shotUtil.at or -math.huge)<3 and shotUtil.data[LocalPlayer.Name]
+					if mine and (mine.Dead==true or mine.Killed==true) or farm.inLobby(root) then scheduleAuto(2); return end
 				end
 				if not manual and not Ext.mm2GunWanted() then
 					if next(pickup.drops) then scheduleAuto(1) end
@@ -49428,7 +49502,7 @@ G.onFirstVisit("murder", function()
 		local cfg=state[ROLE_KEY[roleOf(e)]]
 		if not (char and char:IsDescendantOf(Workspace) and hum and hum.Health>0 and cfg and cfg.enabled and cfg.opacity>0 and e.player) then clearHighlight(e); return end
 		if not (e.highlight and e.highlight.Parent) then
-			clearHighlight(e); local hl=Instance.new("Highlight"); hl.Name=char.Name; hl.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop; hl.Adornee=Ext.skinBody(char); style(hl,cfg); hl.Parent=espFolder; e.highlight=hl; Ext.refreshUniversalHighlight(char)
+			clearHighlight(e); local hl=Instance.new("Highlight"); hl.Name=char.Name; hl.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop; hl.Adornee=Ext.skinBody(char); style(hl,cfg); hl.Parent=espFolder; e.highlight=hl
 		else e.highlight.Adornee=Ext.skinBody(char); style(e.highlight,cfg) end
 	end
 	local function queue(e)
@@ -49554,7 +49628,7 @@ G.onFirstVisit("murder", function()
 		local label = Instance.new("TextLabel")
 		label.Size = UDim2.fromScale(1, 1)
 		label.BackgroundTransparency = 1
-		label.Text = "ARMA"
+		label.Text = Ext.sheet.tr("ARMA", "GUN")
 		label.Font = Enum.Font.GothamBold
 		label.TextSize = 18
 		label.TextColor3 = palette[cfg.color]
@@ -49613,10 +49687,11 @@ G.onFirstVisit("murder", function()
 		local e = coinEntries[part]
 		if not e then return end
 		coinEntries[part] = nil
-		clear(e.conns)
+clear(e.conns)
+		if e.visualConn then e.visualConn:Disconnect() end
 		if e.highlight then e.highlight:Destroy() end
-	end
-	local function coinVisual(part)
+		end
+		local function coinVisual(part)
 		if part.Transparency < 1 and (part:IsA("MeshPart") or part:FindFirstChildWhichIsA("DataModelMesh")) then return part end
 		local fallback
 		for _, d in ipairs(part:GetDescendants()) do
@@ -49643,14 +49718,24 @@ G.onFirstVisit("murder", function()
 		local e = {part = part, conns = {}}
 		coinEntries[part] = e
 		styleCoin(e, state.coin)
+local watchVisual
 		local function refreshVisual()
 			if e.pending or not running then return end
 			e.pending=true
 			G.defer(function()
 				e.pending=false
-				if running and coinEntries[part] == e then styleCoin(e, state.coin) end
+				if running and coinEntries[part] == e then watchVisual(); styleCoin(e, state.coin) end
 			end)
 		end
+		-- Moeda pega: o jogo pode so apagar o CoinVisual e deixar a peca no mapa.
+		function watchVisual()
+			local visual=part:FindFirstChild("CoinVisual")
+			if visual==e.visual then return end
+			if e.visualConn then e.visualConn:Disconnect(); e.visualConn=nil end
+			e.visual=visual
+			if visual and visual:IsA("BasePart") then e.visualConn=visual:GetPropertyChangedSignal("Transparency"):Connect(refreshVisual) end
+		end
+		watchVisual()
 		table.insert(e.conns, part.DescendantAdded:Connect(refreshVisual))
 		table.insert(e.conns, part.DescendantRemoving:Connect(refreshVisual))
 		table.insert(e.conns, part:GetPropertyChangedSignal("Transparency"):Connect(refreshVisual))
@@ -50449,10 +50534,10 @@ end)
 
 if not Destroyed then
 	G.Boot.ready = true
-	-- Trocar de tema reinicia o hub na mesma partida: o modo eco continua. Em qualquer outra abertura ele comeca
+	-- Trocar de tema ou voltar de uma queda continua a mesma sessao: o modo eco continua. Em qualquer outra abertura ele comeca
 	-- desligado e solta os 15 FPS que ficaram da ultima vez (sbarFps e o limite salvo pelas versoes antigas).
 	if Prefs.sbarEco == true or (tonumber(Prefs.sbarFps) or 0) > 0 then
-		local keep = G.IsThemeRestart and Prefs.sbarEco == true
+		local keep = G.SessionData ~= nil and Prefs.sbarEco == true
 		Prefs.sbarEco, Prefs.sbarFps = keep, 0
 		pcall(Fps.setEco, keep, Active)
 		if scheduleSave then scheduleSave() end
@@ -53947,6 +54032,7 @@ session.bootThread = nil
 G.markInteractive()
 G.SaveData=G.SaveData and {aimPreview=G.SaveData.aimPreview} or nil
 G.RestartUiState, G.RestartEnvelope = nil, nil
+G.SessionData = G.SessionData and {}
 end
 
 local BUILD_ID = "2026-12-18-UI1"
