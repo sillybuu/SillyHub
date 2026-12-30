@@ -8554,20 +8554,50 @@ ESP.GLOW_CAP = 250 -- o Roblox mostra no máximo 255 contornos e ignora o resto 
 		for _,other in pairs(ESP.items) do if other~=it and (other.alt==model or other.char==model) then return false end end
 		return true
 	end
-	function ESP.offer(it,inst)
-		if it.alt then return end
+	-- Corpo sem vida. Em jogo com boneco próprio ele costuma ficar no mapa e não pode segurar o lugar do novo.
+	function ESP.fallen(model)
+		local hp=model:GetAttribute("Health")
+		if type(hp)=="number" and hp<=0 then return true end
+		local hum=model:FindFirstChildWhichIsA("Humanoid",true)
+		return hum~=nil and hum.MaxHealth>0 and hum.Health<=0
+	end
+	function ESP.offer(it,inst,newer)
+		if it.alt and not newer then return end
 		local node=inst
 		for _=1,6 do
 			if not node or node==Workspace then return end
 			if node:IsA("Model") and ESP.bodyLike(node) then
-				if ESP.allowed(it,node) then
-					it.alt=node; it.due=0
+				if ESP.allowed(it,node) and not ESP.fallen(node) then
+					local kin=it.kin or {}
+					it.kin=kin
+					for _,one in ipairs(kin) do if one.model==node then return end end
+					local piece=node:FindFirstChildWhichIsA("BasePart",true)
+					kin[#kin+1]={model=node,at=piece.Position,moved=os.clock()}
+					if #kin>6 then table.remove(kin,1) end
+					it.alt=it.alt or node; it.due=0
 					if node.Parent then ESP.homes[node.Parent]=true end
 				end
 				return
 			end
 			node=node.Parent
 		end
+	end
+	-- Entre os corpos já vistos desta pessoa vale o vivo que se mexe; se todos estão parados, o que se mexeu por último.
+	function ESP.choose(it,now)
+		local kin,best=it.kin or {},nil
+		for i=#kin,1,-1 do
+			local one=kin[i]
+			local piece=ESP.allowed(it,one.model) and one.model:FindFirstChildWhichIsA("BasePart",true)
+			if not piece then table.remove(kin,i)
+			else
+				if (piece.Position-one.at).Magnitude>0.3 then one.at,one.moved=piece.Position,now end
+				if not ESP.fallen(one.model) then
+					local rank=one.model==it.alt and now-one.moved<1.5 and math.huge or one.moved
+					if not best or rank>best.rank then one.rank=rank; best=one end
+				end
+			end
+		end
+		it.alt=best and best.model or nil
 	end
 	function ESP.nearby(it)
 		local name=it.plr.Name
@@ -8579,23 +8609,22 @@ ESP.GLOW_CAP = 250 -- o Roblox mostra no máximo 255 contornos e ignora o resto 
 			if found then ESP.offer(it,found) end
 		end
 	end
-	-- Varre o mapa aos poucos, só quando falta o boneco de alguém: pelo nome, por atributo, por valor ou pela placa com o nome.
-	function ESP.search(now)
-		if ESP.searching or now<(ESP.nextSearch or 0) then return end
+	-- Quem é o dono de um objeto do mapa: pelo nome, por atributo, por valor ou pela placa com o nome.
+	function ESP.matcher(pick,newer)
 		local wanted,any={},false
 		local function want(key,it)
 			key=string.lower(key)
 			if wanted[key]==nil then wanted[key]=it elseif wanted[key]~=it then wanted[key]=false end
 		end
 		for plr,it in pairs(ESP.items) do
-			if it.lost and not it.alt and now-it.lost>2.5 then
+			if pick(it) then
 				any=true
 				want(plr.Name,it)
 				want("#"..tostring(plr.UserId),it)
 				if plr.DisplayName~="" then want(plr.DisplayName,it) end
 			end
 		end
-		if not any then return end
+		if not any then return nil end
 		local function match(value)
 			if type(value)=="number" then return wanted["#"..string.format("%.0f",value)] end
 			if type(value)~="string" or value=="" or #value>60 then return nil end
@@ -8607,33 +8636,77 @@ ESP.GLOW_CAP = 250 -- o Roblox mostra no máximo 255 contornos e ignora o resto 
 			for _,word in ipairs(ESP.OWNER_KEYS) do if string.find(key,word,1,true) then return true end end
 			return false
 		end
-		ESP.searching=true
-		local ticket=ESP.ticket
-		Ext.visualWalk(Workspace,function() return ESP.ticket==ticket and ESP.folder~=nil end,function(d)
+		return function(d)
 			local class=d.ClassName
 			if class=="Model" then
 				local it=match(d.Name)
 				if not it then
 					for key,value in pairs(d:GetAttributes()) do if names(key) then it=it or match(value) end end
 				end
-				if it then ESP.offer(it,d) end
+				if it then ESP.offer(it,d,newer) end
 			elseif class=="ObjectValue" then
 				local it=d.Value and ESP.items[d.Value]
-				if it and it.lost then ESP.offer(it,d) end
+				if it and pick(it) then ESP.offer(it,d,newer) end
 			elseif class=="StringValue" or class=="IntValue" or class=="NumberValue" then
 				local it=names(d.Name) and match(d.Value)
-				if it then ESP.offer(it,d) end
+				if it then ESP.offer(it,d,newer) end
 			elseif class=="TextLabel" then
 				local it=match(d.Text)
 				local board=it and d:FindFirstAncestorOfClass("BillboardGui")
-				if board then ESP.offer(it,board.Adornee or board) end
+				if board then ESP.offer(it,board.Adornee or board,newer) end
 			end
-		end,function()
+		end
+	end
+	-- Varre o mapa aos poucos, só quando falta o boneco de alguém.
+	function ESP.search(now)
+		if ESP.searching or now<(ESP.nextSearch or 0) then return end
+		local visit=ESP.matcher(function(it) return it.lost~=nil and not it.alt and now-it.lost>2.5 end)
+		if not visit then return end
+		ESP.searching=true
+		local ticket=ESP.ticket
+		Ext.visualWalk(Workspace,function() return ESP.ticket==ticket and ESP.folder~=nil end,visit,function()
 			if ESP.ticket~=ticket then return end
 			ESP.searching=false
 			ESP.wait=math.min((ESP.wait or 3)*2,40)
 			ESP.nextSearch=os.clock()+ESP.wait
 		end)
+	end
+	-- Enquanto alguém está sem boneco, ou usa um corpo próprio do jogo, todo modelo que chega ao mapa é conferido na hora.
+	-- Assim quem renasce volta em menos de meio segundo, sem esperar a próxima varredura.
+	ESP.arrivals={}
+	function ESP.follows(it) return it.lost~=nil or it.alt~=nil end
+	function ESP.listen(now)
+		local need=false
+		for _,it in pairs(ESP.items) do if ESP.follows(it) then need=true; break end end
+		if not need then
+			if ESP.arriving then ESP.arriving:Disconnect(); ESP.arriving=nil end
+			table.clear(ESP.arrivals)
+			return
+		end
+		local list=ESP.arrivals
+		if not ESP.arriving then
+			ESP.arriving=Workspace.DescendantAdded:Connect(function(d)
+				if d.ClassName=="Model" and #list<200 then list[#list+1]={d,os.clock()+0.25} end
+			end)
+		end
+		local visit
+		for _=1,8 do
+			local first=list[1]
+			if not first or first[2]>now then break end
+			table.remove(list,1)
+			local model=first[1]
+			if ESP.inWorld(model) then
+				if ESP.bodyLike(model) then
+					visit=visit or ESP.matcher(ESP.follows,true)
+					if not visit then break end
+					visit(model)
+					for i,d in ipairs(model:GetDescendants()) do
+						if i>300 then break end
+						if d:IsA("ValueBase") or d.ClassName=="TextLabel" then visit(d) end
+					end
+				elseif not first[3] then list[#list+1]={model,now+1,true} end
+			end
+		end
 	end
 	-- Pontos do esqueleto: R15, R6 ou, em boneco próprio do jogo, as juntas e os ossos que ele tiver.
 	ESP.R15 = {{"Head","UpperTorso"},{"UpperTorso","LowerTorso"},{"UpperTorso","LeftUpperArm"},
@@ -8768,7 +8841,7 @@ ESP.GLOW_CAP = 250 -- o Roblox mostra no máximo 255 contornos e ignora o resto 
 			return value,value
 		elseif way==3 then
 			if plr.Neutral or not plr.TeamColor then return nil end
-			return plr.TeamColor.Name,""
+return plr.TeamColor.Name,plr.Team and plr.Team.Name or ""
 		end
 		local home=plr.Character and plr.Character.Parent
 		if not home or home==Workspace then return nil end
@@ -8845,7 +8918,12 @@ ESP.GLOW_CAP = 250 -- o Roblox mostra no máximo 255 contornos e ignora o resto 
 		if not model then return end
 		for _,owner in ipairs({model,plr}) do
 			local hp,max=owner:GetAttribute("Health"),owner:GetAttribute("MaxHealth")
-			if type(hp)=="number" and type(max)=="number" and max>0 then it.hp,it.hpMax=hp,max; return end
+if type(hp)=="number" and type(max)=="number" and max>0 then
+				if owner==plr and hp>0 then it.vivid=model end
+				-- zero que ficou da vida passada: este corpo ainda não teve vida por aqui e o Humanoid dele está vivo
+				local old=owner==plr and hp<=0 and it.vivid~=model and hum~=nil and hum.Parent~=nil and hum.Health>0
+				if not old then it.hp,it.hpMax=hp,max; return end
+			end
 		end
 		if hum and hum.Parent and hum.MaxHealth>0 then it.hp,it.hpMax=hum.Health,hum.MaxHealth; return end
 		for _,owner in ipairs({model,plr}) do
@@ -9166,8 +9244,76 @@ local set=it[slot]
 		if g.model.Parent~=cam then g.model.Parent=cam end
 		return g.model
 	end
-	function ESP.dropGhost(it)
+function ESP.dropGhost(it)
 		if it.ghost then it.ghost.model:Destroy(); it.ghost=nil end
+	end
+	-- Contornos do próprio jogo. O Roblox desenha um por boneco, o que foi preso por último, mesmo desligado ou invisível:
+	-- quando o jogo mexe no dele, o do hub é preso de novo. O limite de 255 conta todos, ligados ou não.
+	ESP.rivals,ESP.rivalCount={},0
+	function ESP.clash(spot)
+		if typeof(spot)~="Instance" then return end
+		for _,it in pairs(ESP.items) do
+			local body=it.body
+			if body and body.Parent and (spot==body or body:IsDescendantOf(spot) or spot:IsDescendantOf(body)) then it.raise=true end
+		end
+	end
+	function ESP.rivalAdd(d)
+		if d.ClassName~="Highlight" or ESP.rivals[d] or d:GetAttribute("SillyFx") or string.sub(d.Name,1,5)=="Silly" then return end
+		local one={spot=d.Adornee or d.Parent}
+		ESP.rivals[d]=one
+		ESP.rivalCount+=1
+		one.conn=d:GetPropertyChangedSignal("Adornee"):Connect(function()
+			local before=one.spot
+			one.spot=d.Adornee or d.Parent
+			ESP.clash(before)
+			if one.spot~=before then ESP.clash(one.spot) end
+		end)
+		ESP.clash(one.spot)
+	end
+	function ESP.rivalDrop(d)
+		local one=d.ClassName=="Highlight" and ESP.rivals[d]
+		if not one then return end
+		ESP.rivals[d]=nil
+		ESP.rivalCount-=1
+		one.conn:Disconnect()
+		ESP.clash(one.spot)
+	end
+	function ESP.rivalWatch(on)
+		if on==(ESP.rivalConns~=nil) then return end
+		if not on then
+			for _,conn in ipairs(ESP.rivalConns) do conn:Disconnect() end
+			for _,one in pairs(ESP.rivals) do one.conn:Disconnect() end
+			ESP.rivalConns=nil
+			table.clear(ESP.rivals); ESP.rivalCount=0
+			return
+		end
+		local conns={}
+		ESP.rivalConns=conns
+		for _,home in ipairs({Workspace,LocalPlayer:FindFirstChildOfClass("PlayerGui")}) do
+			conns[#conns+1]=home.DescendantAdded:Connect(ESP.rivalAdd)
+			conns[#conns+1]=home.DescendantRemoving:Connect(ESP.rivalDrop)
+			Ext.visualWalk(home,function() return ESP.rivalConns==conns end,ESP.rivalAdd)
+		end
+	end
+	-- Dez vezes por segundo: prende de novo o que o jogo cobriu. Contorno do jogo em uma peça só do boneco, ou jogo que
+	-- insiste no dele, fica com a peça; aí o do hub vai na cópia de vidro, que o jogo não alcança.
+	function ESP.contest(it,now)
+		if not it.raise then return end
+		it.raise=nil
+		local nested=false
+		for _,one in pairs(ESP.rivals) do
+			if typeof(one.spot)=="Instance" and it.body and one.spot~=it.body and one.spot:IsDescendantOf(it.body) then nested=true; break end
+		end
+		if now-(it.raisedAt or 0)>3 then it.raises,it.raisedAt=0,now end
+		it.raises+=1
+		if it.raises>12 then it.stubborn=now+20 end
+		local apart=nested or (it.stubborn or 0)>now
+		if apart~=(it.apart==true) then it.apart=apart; it.due=0
+		elseif it.hl and not apart then
+			local spot=it.hl.Adornee
+			it.hl.Adornee=nil
+			it.hl.Adornee=spot
+		end
 	end
 	-- Volumes por cima das peças: servem ao Hitbox ESP e ao preenchimento próprio.
 	function ESP.volumes(it,slot,parts,key,z)
@@ -9222,7 +9368,7 @@ local set=it[slot]
 	function ESP.look(it,now)
 		local char=it.plr.Character
 		if not ESP.inWorld(char) then char=nil end
-		if it.alt and not ESP.inWorld(it.alt) then it.alt=nil end
+if it.kin then ESP.choose(it,now) end
 		local s=char and ESP.survey(char)
 		if s and #s.solid==0 then s=nil end
 		local body=char and Ext.skinBody(char)
@@ -9231,7 +9377,7 @@ local covered=s~=nil and body~=char
 		local parts,holder
 		if s and s.hidden and not covered then parts,holder=ESP.welded(char,ESP.rootOf(s),s.hum) end
 		if s and (covered or not s.hidden or parts) then
-			it.alt,it.lost=nil,nil
+it.alt,it.lost,it.kin=nil,nil,nil
 			if char.Parent~=Workspace then ESP.homes[char.Parent]=true end
 		else
 			if not it.alt then ESP.nearby(it) end
@@ -9271,7 +9417,8 @@ for _,node in ipairs(it.nodes or {}) do if node.obj.Parent==nil then fresh=true 
 			it.nodes,it.links=ESP.rig(s,root,it.top,it.bottom)
 			it.walks=ESP.walks(it.nodes,it.links)
 		end
-		if it.watched~=s.model then ESP.watch(it,s.model) end
+if it.watched~=s.model then ESP.watch(it,s.model) end
+		ESP.vitals(it)
 	end
 	function ESP.watch(it,model)
 		for _,conn in ipairs(it.bodyConns) do conn:Disconnect() end
@@ -9297,7 +9444,14 @@ for _,node in ipairs(it.nodes or {}) do if node.obj.Parent==nil then fresh=true 
 local own=glow and ESP.own==true
 		local native=glow and not own
 		local target=it.body
-		if native and it.unseenAt then
+		if native and it.apart and not it.unseenAt and it.body==it.model then
+			local pieces={}
+			for _,d in ipairs(it.body:GetDescendants()) do
+				if #pieces<40 and d:IsA("BasePart") and d.Name~="HumanoidRootPart" and d.Transparency<0.95
+					and (ESP.bodyNames[d.Name] or d:FindFirstAncestorWhichIsA("Accoutrement")) then pieces[#pieces+1]=d end
+			end
+			if #pieces>0 then target=ESP.ghost(it,pieces) else ESP.ghost(it,nil) end
+		elseif native and it.unseenAt then
 			local pieces={}
 			for _,part in ipairs(it.solid) do
 				if part.Name~="HumanoidRootPart" and #pieces<30 and (it.probe==nil or ESP.bodyNames[part.Name]) then pieces[#pieces+1]=part end
@@ -9410,7 +9564,13 @@ if on and Active.vis_skeleton and it.links then ESP.strokes(it,"bones",#it.walks
 	function ESP.decide()
 		local forced=Ext.espSetting("ownMode")==1
 		if forced then ESP.glowBroken=nil end
-		local own=forced or ESP.glowBroken==true
+		local glow=Active.vis_outline or Active.vis_highlight
+		ESP.rivalWatch((glow and not forced)==true)
+		-- limite tomado pelos contornos do jogo: o do Roblox não apareceria em ninguém
+		local count=0
+		for _,it in pairs(ESP.items) do if it.near then count+=1 end end
+		if ESP.rivalCount+count>250 then ESP.crowded=true elseif ESP.rivalCount+count<230 then ESP.crowded=nil end
+		local own=forced or ESP.glowBroken==true or ESP.crowded==true
 		local changed=own~=(ESP.own==true)
 		ESP.own=own
 		return changed
@@ -9588,6 +9748,10 @@ local role=Ext.mm2Highlight~=nil and it.char~=nil and Ext.mm2Highlight(it.char)~
 			if now>=it.due then budget-=1; ESP.refresh(it,now) end
 		end
 		if ESP.decide() then ESP.syncAll() end
+		for _,it in ipairs(list) do
+			if it.stubborn and it.stubborn<=now then it.stubborn=nil; it.raise=true end
+			ESP.contest(it,now)
+		end
 		ESP.beat=not ESP.beat
 		if ESP.beat then
 			for _,it in ipairs(list) do
@@ -9599,6 +9763,7 @@ local role=Ext.mm2Highlight~=nil and it.char~=nil and Ext.mm2Highlight(it.char)~
 				end
 			end
 		end
+		ESP.listen(now)
 		ESP.search(now)
 	end
 	ESP.order={}
@@ -9697,8 +9862,11 @@ for _,k in ipairs({"hl","tag","box","radarDot"}) do drop(it,k) end
 		if ESP.gui then ESP.gui:Destroy(); ESP.gui=nil end
 		if ESP.folder then ESP.folder:Destroy(); ESP.folder=nil end
 		ESP.radar=nil
-		ESP.ticket+=1; ESP.searching=false; ESP.nextSearch=0
-ESP.own,ESP.glowBroken=nil,nil
+ESP.ticket+=1; ESP.searching=false; ESP.nextSearch=0
+		if ESP.arriving then ESP.arriving:Disconnect(); ESP.arriving=nil end
+		table.clear(ESP.arrivals)
+ESP.rivalWatch(false)
+ESP.own,ESP.glowBroken,ESP.crowded=nil,nil,nil
 		table.clear(ESP.homes)
 	end
 	function ESP.now()
@@ -28479,6 +28647,86 @@ function Ext.bodyExtras(model,parts)
 	return keep
 end
 
+-- Procura o que é da skin padrão e o jogo guarda sem ser acessório: cabelo refeito em outro modelo, chapéu solto no
+-- mapa e soldado na cabeça. Reconhece pela malha dos acessórios da pessoa, ou por ficar preso à cabeça.
+-- found recebe cada peça; own diz o que o próprio hub vestiu. Devolve a função que para a procura.
+function Ext.watchStrays(char,isBody,own,found)
+	local known,since,done={},{},{}
+	local conns,active={},true
+	local function face(part)
+		if part:IsA("MeshPart") then return part.MeshId~="" and part.MeshId.."|"..part.TextureID or nil end
+		local mesh=part:FindFirstChildOfClass("SpecialMesh")
+		return mesh and mesh.MeshId~="" and mesh.MeshId.."|"..mesh.TextureId or nil
+	end
+	local function foreign(part)
+		local node=part
+		while node and node~=char and node~=Workspace do
+			if own(node) or node:IsA("BackpackItem") or string.sub(node.Name,1,5)=="Silly" then return true end
+			if node:IsA("Model") and node:FindFirstChildOfClass("Humanoid") then return true end
+			node=node.Parent
+		end
+		return false
+	end
+	local function learn(inst)
+		if inst:IsA("BasePart") and inst:FindFirstAncestorWhichIsA("Accoutrement") and not foreign(inst) then
+			local key=face(inst)
+			if key then known[key]=true end
+			return true
+		end
+		return false
+	end
+	local function take(part) if not done[part] then done[part]=true; found(part) end end
+	local function judge(part)
+		if done[part] or isBody(part) or part.Name=="HumanoidRootPart" or part.Size.Magnitude>16 or learn(part) or foreign(part) then return false end
+		local key=face(part)
+		if key and known[key] then take(part); return false end
+		return true
+	end
+	for _,d in ipairs(char:GetDescendants()) do learn(d) end
+	conns[1]=char.DescendantAdded:Connect(function(d)
+		if d:IsA("BasePart") then task.defer(function() if active and d:IsDescendantOf(char) then judge(d) end end) end
+	end)
+	local function sweep(now)
+		local root=char:FindFirstChild("HumanoidRootPart")
+		if not root then return end
+		local fresh={}
+		for _,part in ipairs(root:GetConnectedParts(true)) do
+			if judge(part) then
+				local held=false
+				for _,joint in ipairs(part:GetJoints()) do
+					local a,b
+					if joint:IsA("JointInstance") or joint:IsA("WeldConstraint") then a,b=joint.Part0,joint.Part1
+					elseif joint:IsA("RigidConstraint") then a,b=joint.Attachment0 and joint.Attachment0.Parent,joint.Attachment1 and joint.Attachment1.Parent end
+					local other=a==part and b or a
+					if other and (done[other] or other.Name=="Head" and isBody(other)) then held=true; break end
+				end
+				if held then
+					fresh[part]=since[part] or now
+					-- efeito de golpe passa rápido; peça de aparência fica
+					if now-fresh[part]>=1.4 then take(part) end
+				end
+			end
+		end
+		since=fresh
+	end
+	G.spawn(function()
+		while active and not Destroyed and char.Parent do
+			pcall(sweep,os.clock())
+			task.wait(0.75)
+		end
+	end)
+	return function() active=false; for _,conn in ipairs(conns) do conn:Disconnect() end end
+end
+-- Luz, fogo e partícula de uma peça escondida continuariam acesos no ar.
+function Ext.hushEffects(inst,saved)
+	for _,d in ipairs(inst:GetDescendants()) do
+		if (d:IsA("ParticleEmitter") or d:IsA("Trail") or d:IsA("Beam") or d:IsA("Light") or d:IsA("Fire") or d:IsA("Smoke") or d:IsA("Sparkles")) and d.Enabled then
+			saved[#saved+1]=d
+			d.Enabled=false
+		end
+	end
+end
+
 -- O nome novo da função não existe em todo cliente; o antigo faz o mesmo.
 function Ext.humanoidModel(desc,rigType)
 	local ok,rig=pcall(function() return Players:CreateHumanoidModelFromDescriptionAsync(desc,rigType) end)
@@ -28918,7 +29166,22 @@ return {root=root,names=present,links=links,rest=rest,drop=drop>0 and drop or ni
 				end
 			end
 		end
-		local function look(inst) return clothing(inst) or inst:IsA("Accoutrement") end
+		-- Acessório sem peça nenhuma não é aparência: é marca que o jogo põe no personagem e lê de volta. Fica onde está.
+		local function look(inst) return clothing(inst) or inst:IsA("Accoutrement") and inst:FindFirstChildWhichIsA("BasePart",true)~=nil end
+		local hushed={}
+		local bodySet={}
+		for _,name in ipairs(mine.names) do bodySet[mine.links[name].Part1]=true end
+		local function veil(part)
+			if own[part] or part.Transparency==1 then return end
+			set(part,"Transparency",1)
+			for _,d in ipairs(part:GetChildren()) do if d:IsA("Decal") then set(d,"Transparency",1) end end
+			Ext.hushEffects(part,hushed)
+		end
+		local stray=Ext.watchStrays(char,function(part) return bodySet[part]==true end,function(inst) return own[inst]==true end,veil)
+		for extra in pairs(Ext.bodyExtras(char,bodySet)) do
+			if extra:IsA("BasePart") then veil(extra) end
+			for _,d in ipairs(extra:GetDescendants()) do if d:IsA("BasePart") then veil(d) end end
+		end
 		for _,inst in ipairs(char:GetChildren()) do if look(inst) then away(inst) end end
 		for _,inst in ipairs(source:GetChildren()) do
 			if clothing(inst) then put(inst:Clone(),char)
@@ -28931,14 +29194,39 @@ return {root=root,names=present,links=links,rest=rest,drop=drop>0 and drop or ni
 			end
 		end
 		local active=true
+		local function repaint()
+			for _,name in ipairs(mine.names) do
+				local part,look=mine.links[name].Part1,theirs.links[name].Part1
+				if part.Parent and look.Parent and part.Color~=look.Color then part.Color=look.Color end
+			end
+		end
+		-- o jogo vestiu o personagem de novo
 		local added=char.ChildAdded:Connect(function(inst)
-			if own[inst] or not look(inst) or inst:GetAttribute("SillyCatalogAsset") then return end
-			task.defer(function() if active and inst.Parent==char then away(inst) end end) -- o jogo vestiu o personagem de novo
+			if own[inst] or not (clothing(inst) or inst:IsA("Accoutrement")) or inst:GetAttribute("SillyCatalogAsset") then return end
+			task.defer(function()
+				if not active or inst.Parent~=char or not look(inst) then return end
+				away(inst)
+				if clothing(inst) then repaint() end
+			end)
 		end)
+		local faces={}
+		for part in pairs(bodySet) do
+			faces[#faces+1]=part.ChildAdded:Connect(function(inst)
+				if own[inst] or not skinned(inst) or inst:GetAttribute("SillyCatalogAsset") then return end
+				local replaced=false
+				for mineToo in pairs(own) do if mineToo.Parent==part and mineToo.ClassName==inst.ClassName then replaced=true; break end end
+				if replaced then task.defer(function() if active and inst.Parent==part then away(inst) end end) end
+			end)
+		end
 		local removed=char.ChildRemoved:Connect(function(inst)
 			if active and (own[inst] or mine.links[inst.Name] and mine.links[inst.Name].Part1==inst) and state.onLost then state.onLost("O jogo tirou a skin do personagem.") end
 		end)
-		state.disconnectBody=function() active=false; added:Disconnect(); removed:Disconnect() end
+		state.disconnectBody=function()
+			active=false
+			added:Disconnect(); removed:Disconnect(); stray()
+			for _,conn in ipairs(faces) do conn:Disconnect() end
+			for _,d in ipairs(hushed) do if d.Parent then d.Enabled=true end end
+		end
 		state.owner,state.direct,state.rendered=char,true,true
 		return true
 	end
@@ -29113,6 +29401,7 @@ return {root=root,names=present,links=links,rest=rest,drop=drop>0 and drop or ni
 		if not up or not render() then return false,why end
 		local mine=Ext.bodyExtras(char,bodySet(live))
 		local hidden={}
+		local strays,hushed={},{}
 		-- jogo que devolve a transparência do corpo original: esconde de novo antes de desenhar
 		local function keepHidden()
 			if not exposed then return end
@@ -29123,17 +29412,37 @@ return {root=root,names=present,links=links,rest=rest,drop=drop>0 and drop or ni
 		end
 		local function hide(inst)
 			if hidden[inst] or not (inst:IsA("BasePart") or inst:IsA("Decal") or inst:IsA("Texture")) then return end
-			local owner=inst
-			while owner and owner.Parent~=char do owner=owner.Parent end
-			if not owner or owner==rig or not (owner:IsA("Accoutrement") or mine[owner] or (owner:IsA("BasePart") and live.links[owner.Name])) then return end
-			local saved={inst=inst,transparency=inst.Transparency}
+			if not strays[inst] and not strays[inst.Parent] then
+				local owner=inst
+				while owner and owner.Parent~=char do owner=owner.Parent end
+				if not owner or owner==rig or not (owner:IsA("Accoutrement") or mine[owner] or (owner:IsA("BasePart") and live.links[owner.Name])) then return end
+				if inst:IsA("BasePart") and not live.links[owner.Name] then Ext.hushEffects(inst,hushed) end
+			end
+			local saved={inst=inst,transparency=inst.Transparency,again=0,at=0}
 			hidden[inst]=saved
 			state.hidden[#state.hidden+1]=saved
 			inst.Transparency=1
-			saved.conn=inst:GetPropertyChangedSignal("Transparency"):Connect(function() exposed=true end)
+			saved.conn=inst:GetPropertyChangedSignal("Transparency"):Connect(function()
+				if inst.Transparency==1 or not active then return end
+				exposed=true
+				-- jogo que mostra o corpo logo antes de desenhar: esconde na hora, com um teto por quadro para não disputar sem fim
+				local now=os.clock()
+				if now-saved.at>0.008 then saved.at,saved.again=now,0 end
+				if saved.again<2 then saved.again+=1; saved.transparency=inst.Transparency; inst.Transparency=1 end
+			end)
 		end
+		local function hideStray(part)
+			if part:IsDescendantOf(rig) then return end
+			strays[part]=true
+			hide(part)
+			for _,d in ipairs(part:GetChildren()) do hide(d) end
+			Ext.hushEffects(part,hushed)
+		end
+		local stray
 		state.disconnectBody=function()
 			active=false
+			if stray then stray() end
+			for _,d in ipairs(hushed) do if d.Parent then d.Enabled=true end end
 			for _,conn in ipairs(rigLinks) do conn:Disconnect() end
 			for _,conn in ipairs(connections) do conn:Disconnect() end
 			table.clear(connections)
@@ -29185,6 +29494,7 @@ return {root=root,names=present,links=links,rest=rest,drop=drop>0 and drop or ni
 			if inst.Transparency==1 then inst.Transparency=saved.transparency end
 		end)
 		for _,inst in ipairs(char:GetDescendants()) do hide(inst) end
+		stray=Ext.watchStrays(char,function(part) return part.Parent==char and live.links[part.Name]~=nil end,function(inst) return inst==rig end,hideStray)
 		return true
 	end
 
@@ -31417,7 +31727,7 @@ function Ext.sightLine(from, at, params, reached)
 	local length = offset.Magnitude
 	if length < 0.1 then return true end
 	local way, walked = offset / length, 0
-	for _ = 1, 8 do
+	for _ = 1, 32 do
 		local hit = Workspace:Raycast(from + way * walked, way * (length - walked), params)
 		if not hit then return true end
 		local part = hit.Instance
@@ -33396,7 +33706,10 @@ Ext.run(function()
 		track(UserInputService.InputBegan:Connect(function(input)
 			if Destroyed or Ext.virtualInput(input) then return end
 			local kind=input.UserInputType
-			if kind==Enum.UserInputType.MouseButton1 then runtime.clickSeen=os.clock() end
+if kind==Enum.UserInputType.MouseButton1 then
+				runtime.clickSeen=os.clock()
+				runtime.ownClick=runtime.release~=nil or runtime.clickSeen-(runtime.sentAt or -1)<0.1
+			end
 			if runtime.capture then
 				if not (G.isOpen and Gui.Enabled) then endCapture(); return end
 				if UserInputService:GetFocusedTextBox() then return end
@@ -34000,15 +34313,19 @@ steer(cam,look,aimed)
 		end
 		local function press(tool,point)
 			release()
-			for i=runtime.way or 1,#WAYS do
+			for step=0,#WAYS-1 do
+				local i=((runtime.way or 1)-1+step)%#WAYS+1
 				local at=os.clock()
 				local up=pressWay(WAYS[i],tool,point)
 				if up then
-					runtime.release=up
+					runtime.release,runtime.lastUp,runtime.sentAt,runtime.way=up,up,at,i
 					if WAYS[i]~="tool" and not touch then
 						task.delay(0.25,function()
-							if Destroyed or (runtime.clickSeen or 0)>=at then return end
-							if (runtime.way or 1)==i and i<#WAYS then runtime.way=i+1; release() end
+if Destroyed then return end
+														if (runtime.clickSeen or 0)>=at then runtime.mute=0; return end
+														-- um clique perdido num engasgo não condena o caminho; dois seguidos sim, e a volta recomeça do primeiro
+														runtime.mute=(runtime.mute or 0)+1
+														if runtime.mute>=2 and runtime.way==i then runtime.mute=0; runtime.way=i%#WAYS+1; release() end
 						end)
 					end
 					return true
@@ -34021,6 +34338,33 @@ steer(cam,look,aimed)
 			release()
 			if runtime.indicator then runtime.indicator.Visible=false end
 		end
+		-- Boneco que o raio do Roblox não acerta (peças fora da consulta ou em outro grupo de colisão): a conta é feita aqui.
+		local function underAim(eye)
+			local from,look=eye.Position,eye.LookVector
+			local best,near=nil,math.huge
+			for _,it in pairs(Ext.aimItems or {}) do
+				local rel=it.root and it.root.Parent and it.root.Position-from
+				if rel and rel:Dot(look)>0 and (rel-look*rel:Dot(look)).Magnitude<12 then
+					for _,part in ipairs(it.solid or {}) do
+						if part.Parent then
+							local at,way,half=part.CFrame:PointToObjectSpace(from),part.CFrame:VectorToObjectSpace(look),part.Size/2
+							local enter,leave=0,math.huge
+							for _,axis in ipairs({"X","Y","Z"}) do
+								if math.abs(way[axis])<1e-6 then
+									if math.abs(at[axis])>half[axis] then leave=-1 end
+								else
+									local a,b=(-half[axis]-at[axis])/way[axis],(half[axis]-at[axis])/way[axis]
+									enter,leave=math.max(enter,math.min(a,b)),math.min(leave,math.max(a,b))
+								end
+							end
+							if enter<=leave and enter>0 and enter<near then best,near=it,enter end
+						end
+					end
+				end
+			end
+			if best and Ext.sightLine(from,from+look*near,params,function(inst) return owns(best,inst) end) then return best end
+			return nil
+		end
 		local function triggerStep(cam,char,origin,elapsed)
 			if not wantsTrigger() then resetTrigger(); return end
 			runtime.triggerScan=(runtime.triggerScan or 0)+elapsed
@@ -34032,6 +34376,7 @@ steer(cam,look,aimed)
 					for _,it in pairs(Ext.aimItems or {}) do if it.root and owns(it,inst) then hit=it; return true end end
 					return false
 				end)
+hit=hit or underAim(eye)
 				if hit then Ext.aimVitals(hit) end
 				if hit and (not alive(hit) or friend(hit,state.triggerTeam) or not inRange(hit,origin,state.range)) then hit=nil end
 				if hit then
@@ -34044,7 +34389,14 @@ steer(cam,look,aimed)
 			end
 			if runtime.indicator then runtime.indicator.Visible=runtime.onTarget~=nil end
 			if not runtime.onTarget or runtime.lostAt or runtime.clock-runtime.onSince<state.reaction/1000 then return end
-			if not touch and not runtime.release and UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then return end -- o dedo do jogador manda
+if not touch and not runtime.release and UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
+				if not runtime.ownClick then return end -- o dedo do jogador manda
+				if os.clock()-(runtime.sentAt or 0)<0.2 then return end
+				-- a soltura do clique do próprio trigger se perdeu: solta de novo, senão ele espera para sempre
+				runtime.ownClick=false
+				if runtime.lastUp then runtime.lastUp() end
+				return
+			end
 			local tool=char and char:FindFirstChildOfClass("Tool")
 			local point=cam.ViewportSize*0.5
 			if state.fireMode==2 then
@@ -34177,10 +34529,16 @@ steer(cam,look,aimed)
 			local root=char and (hum and hum.RootPart or char:FindFirstChild("HumanoidRootPart") or char.PrimaryPart)
 			local elapsed=math.clamp(dt,0,0.1)
 			runtime.clock+=elapsed
-			local ready=usable and cam~=nil and not (hum and hum.Health<=0)
-			-- câmera de menu ou de cena do jogo: longe do personagem, a mira não encosta nela
-			if ready and root and (root.Position-cam.CFrame.Position).Magnitude>150 then ready=false end
-			runtime.rooted=root~=nil -- sem personagem, o modo Sempre não mexe na câmera de menu
+local ready=usable and cam~=nil
+						-- câmera de menu ou de cena do jogo: longe do personagem, a mira não encosta nela. Com o mouse preso no centro é
+						-- partida valendo num jogo que usa outro corpo e deixa o personagem do Roblox morto ou parado longe.
+						local gap=cam and root and (root.Position-cam.CFrame.Position).Magnitude or 0
+						local down=hum~=nil and hum.Health<=0
+						if ready and (down or gap>150) then
+							ready=UserInputService.MouseBehavior==Enum.MouseBehavior.LockCenter and (root==nil or gap>12)
+							root=nil
+						end
+runtime.rooted=root~=nil or ready and (down or gap>150) -- sem personagem, o modo Sempre não mexe na câmera de menu
 			if not ready then idle(); paintButtons()
 			else
 				if runtime.char~=char or runtime.cam~=cam or runtime.camType~=cam.CameraType then
