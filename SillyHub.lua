@@ -9027,7 +9027,7 @@ if type(hp)=="number" and type(max)=="number" and max>0 then
 	end
 	local function drop(it, k)
 		if it[k] then
-			it[k]:Destroy()
+			if k == "hl" then Ext.glowGive(it[k]) else it[k]:Destroy() end
 			it[k] = nil
 		end
 	end
@@ -9237,6 +9237,75 @@ local set=it[slot]
 function ESP.dropGhost(it)
 		if it.ghost then it.ghost.model:Destroy(); it.ghost=nil end
 	end
+	-- O Roblox desenha 255 contornos e a vaga é de quem entrou primeiro no jogo, mesmo desligado, sem alvo ou guardado no ReplicatedStorage.
+	-- Quem chega com tudo cheio nunca aparece, nem sendo preso de novo. Quando falta vaga, os guardados do jogo, que ninguém vê, saem e voltam
+	-- no mesmo instante e os do hub entram no meio. A vaga só se perde ao sair do jogo: por isso os do hub são reaproveitados, não destruídos.
+	ESP.STORES={"ReplicatedStorage","ReplicatedFirst","Lighting","StarterGui","StarterPlayer","StarterPack","SoundService"}
+	ESP.spare,ESP.lit={},0
+	function ESP.outlinesIn(home)
+		local ok,found=pcall(function() return home:QueryDescendants("Highlight") end)
+		if ok and type(found)=="table" then return found end
+		found={}
+		for _,d in ipairs(home:GetDescendants()) do if d.ClassName=="Highlight" then found[#found+1]=d end end
+		return found
+	end
+	function ESP.reserve()
+		local count=math.max(8,#Players:GetPlayers())
+		local total,stored,lent=count+ESP.lit+#ESP.outlinesIn(Workspace)+#ESP.outlinesIn(Players),{},{}
+		for _,name in ipairs(ESP.STORES) do
+			local ok,home=pcall(game.GetService,game,name)
+			if ok and typeof(home)=="Instance" then for _,d in ipairs(ESP.outlinesIn(home)) do stored[#stored+1]=d end end
+		end
+		local watching=ESP.rivalConns~=nil
+		if total+#stored>250 then
+			ESP.rivalWatch(false)
+			for _,d in ipairs(stored) do
+				local home=d.Parent
+				if pcall(function() d.Parent=nil end) then lent[#lent+1]={d,home} end
+			end
+		end
+		local ok,err=pcall(function()
+			for _=1,count do
+				local h=Instance.new("Highlight")
+				h.Name="SillyHighlight"
+				h.Enabled=false
+				h:SetAttribute("SillyFx",true)
+				h.Parent=ESP.glowBox
+				ESP.spare[#ESP.spare+1]=h
+			end
+		end)
+		for _,one in ipairs(lent) do pcall(function() one[1].Parent=one[2] end) end
+		ESP.rivalWatch(watching)
+		if not ok and #ESP.spare==0 then error(err,0) end
+	end
+	function Ext.glowTake()
+		if not (ESP.glowBox and ESP.glowBox.Parent) then
+			ESP.glowBox=make("Folder",{Name="SillyGlow"})
+			mount(ESP.glowBox)
+			table.clear(ESP.spare)
+		end
+		local h
+		repeat
+			if #ESP.spare==0 then ESP.reserve() end
+			h=table.remove(ESP.spare)
+		until h.Parent==ESP.glowBox
+		ESP.lit+=1
+		return h
+	end
+	function Ext.glowGive(h)
+		ESP.lit-=1
+		if h.Parent and h.Parent==ESP.glowBox then
+			h.Enabled=false
+			h.Adornee=nil
+			ESP.spare[#ESP.spare+1]=h
+		else h:Destroy() end
+	end
+	-- Sem ninguém marcado e com as opções desligadas, devolve as vagas ao jogo.
+	function Ext.glowRest()
+		if ESP.lit>0 or not ESP.glowBox then return end
+		ESP.glowBox:Destroy(); ESP.glowBox=nil
+		table.clear(ESP.spare)
+	end
 	-- Contornos do próprio jogo. O Roblox desenha um por boneco, o que foi preso por último, mesmo desligado ou invisível:
 	-- quando o jogo mexe no dele, o do hub é preso de novo. O limite de 255 conta todos, ligados ou não.
 	-- O do jogo também cobre quando está guardado fora do mapa e só aponta para o boneco.
@@ -9248,7 +9317,7 @@ function ESP.dropGhost(it)
 			if body and body.Parent and (spot==body or body:IsDescendantOf(spot) or spot:IsDescendantOf(body)) then it.raise=true end
 		end
 	end
-	-- Só entra na conta do limite o que está preso em algo do mapa: modelo guardado não ocupa vaga.
+	-- Só entra na conta do limite o que está preso em algo do mapa: a vaga dos guardados o hub pega em ESP.reserve.
 	function ESP.rivalPlace(d,one)
 		one.spot=d.Adornee or d.Parent
 		local live=ESP.inWorld(one.spot)
@@ -9657,22 +9726,17 @@ local own=glow and ESP.own==true
 		if glow and not own and (it.rank or 1)<=ESP.GLOW_CAP then
 			if not (it.hl and it.hl.Parent) then
 				drop(it,"hl")
-				local h=Instance.new("Highlight")
-				h.Name="SillyHighlight"
-				h:SetAttribute("SillyFx",true)
-				it.hl=h
-				it.renew=true
+				local ok,h=pcall(Ext.glowTake)
+				if ok then it.hl=h; it.renew=true else ESP.glowBroken=true; ESP.fail("contorno",h) end
 			end
-if it.renew or it.hl.Adornee~=target then
-				it.renew=false
-				it.hl.Adornee=nil
-				it.hl.Adornee=target
-			end
-			hlStyle(it.hl)
-			it.hl.Enabled=true
-			if it.hl.Parent~=ESP.folder then
-				local ok,err=pcall(function() it.hl.Parent=ESP.folder end)
-if not ok then ESP.glowBroken=true; drop(it,"hl"); ESP.fail("contorno",err) end
+			if it.hl then
+				if it.renew or it.hl.Adornee~=target then
+					it.renew=false
+					it.hl.Adornee=nil
+					it.hl.Adornee=target
+				end
+				hlStyle(it.hl)
+				it.hl.Enabled=true
 			end
 		else drop(it,"hl") end
 if own and Active.vis_outline then ESP.strokes(it,"hull",1,"o",2,true,ESP.SIDES) else ESP.dropSegments(it,"hull") end
@@ -10044,6 +10108,7 @@ ESP.ticket+=1; ESP.searching=false; ESP.nextSearch=0
 		if ESP.arriving then ESP.arriving:Disconnect(); ESP.arriving=nil end
 		table.clear(ESP.arrivals)
 ESP.rivalWatch(false)
+Ext.glowRest()
 ESP.own,ESP.glowBroken,ESP.crowded=nil,nil,nil
 		table.clear(ESP.homes)
 	end
@@ -18165,18 +18230,19 @@ if G.IsTSB then Ext.run(function()
 		local item = sight.items[plr]
 		if not item then return end
 		sight.items[plr] = nil
-		if item.glow then item.glow:Destroy() end
+		if item.glow then Ext.glowGive(item.glow) end
 		if item.tag then item.tag:Destroy() end
 	end
 	-- O Roblox mostra um contorno só por boneco: este substitui o da opção Outline em quem está marcado.
 	local function glow(item, char, now)
 		if not item.mark then
-			if item.glow then item.glow:Destroy(); item.glow = nil end
+			if item.glow then Ext.glowGive(item.glow); item.glow = nil end
 			return
 		end
-		if not item.glow then
-			item.glow = make("Highlight", { Name = "SillyHighlight", DepthMode = Enum.HighlightDepthMode.AlwaysOnTop, FillTransparency = 1, OutlineTransparency = 0, Parent = sight.layer })
-			item.glow:SetAttribute("SillyFx", true)
+		if not (item.glow and item.glow.Parent) then
+			if item.glow then Ext.glowGive(item.glow); item.glow = nil end
+			item.glow = Ext.glowTake()
+			item.glow.DepthMode, item.glow.OutlineTransparency, item.glow.Enabled = Enum.HighlightDepthMode.AlwaysOnTop, 0, true
 		end
 		if item.glow.Adornee ~= char or now >= (item.pinned or 0) then
 			item.pinned = now + 0.5
@@ -18320,6 +18386,7 @@ if G.IsTSB then Ext.run(function()
 		if sight.conn then sight.conn:Disconnect(); sight.conn = nil end
 		for plr in pairs(table.clone(sight.items)) do unsee(plr) end
 		if sight.layer then sight.layer:Destroy(); sight.layer = nil end
+		Ext.glowRest()
 	end
 	local seen = { on = sightSync, off = sightSync }
 	local seenFriends = { on = function()
