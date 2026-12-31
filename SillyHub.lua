@@ -23,7 +23,7 @@ end
 local requestThemeReload
 
 local VERSION = "1.1"
-local ACCESS_KEY = "shinobunii"
+-- trava de key agora e 100% no servidor (sem key local)
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -327,8 +327,9 @@ local Prefs = {
 }
 
 G.SAVE_FILE = "SillyOptimizer.json"
--- De onde vem o script publicado: é o que a troca de servidor executa de novo e o que o aviso de versão consulta.
-G.UPDATE_URL = "https://raw.githubusercontent.com/sillybuu/SillyHub/refs/heads/main/SillyHub.lua"
+G.KEY_API = "https://sillyhub-key.otakumelliodas.workers.dev"
+-- De onde vem o script publicado: agora passa pelo Worker (repo privado). /version é só o cabeçalho pro aviso de versão; /script entrega o hub só com key válida.
+G.UPDATE_URL = G.KEY_API .. "/version"
 
 if Env.canSave and not (G.RestartEnvelope and type(G.RestartEnvelope.data) == "table") then
 	local okF, exists = pcall(Env.isfile, G.SAVE_FILE)
@@ -1530,8 +1531,8 @@ G.Boot = { budget = Env.touch and 0.0045 or 0.007, active = false, ready = false
 function Ext.bootSlice()
 	local pre = G.Prebuild
 	if pre and pre.thread == coroutine.running() then
-		-- Pré-montagem em segundo plano: no máximo ~2-3 ms por quadro.
-		if pre.rush or Destroyed or os.clock() - pre.last < pre.budget then return end
+		-- Pré-montagem em segundo plano: no máximo ~2-3 ms por quadro, e 1 ms com o hub fechado.
+		if pre.rush or Destroyed or os.clock() - pre.last < (G.isOpen and pre.budget or .001) then return end
 		task.wait()
 		pre.last = os.clock()
 		return
@@ -1539,7 +1540,7 @@ function Ext.bootSlice()
 	local boot = G.Boot
 	local job = Ext.imageJob
 	if job and job.thread == coroutine.running() then
-		if Destroyed or os.clock() - job.last < job.budget then return end
+		if Destroyed or os.clock() - job.last < (G.isOpen and job.budget or .001) then return end
 		task.wait()
 		job.last = os.clock()
 		return
@@ -2121,13 +2122,20 @@ ICON_DATA.fx_bolt3 = {21233,21233,false,"QPFn@+NZj#!!:Zb;&.7)!!!!.!G#J*-$!!!!w@0
 						end
 						if not have then break end -- o executor nao grava: as imagens seguem sendo lidas do script
 					end
-					task.wait()
+					-- uma gravação por vez, com folga: gravar em todos os quadros seguidos aparece como travada no jogo
+					task.wait(G.isOpen and .05 or .25)
 					job.last=os.clock()
 				end
 			end
 		end
 		job.thread=nil
 	end
+end
+
+-- Só os objetos de uma classe, filtrados pelo motor: sem trazer o mapa inteiro para o script.
+function Ext.byClass(root,class)
+	local ok,found=pcall(function() return root:QueryDescendants(class) end)
+	return ok and type(found)=="table" and found or root:GetDescendants()
 end
 
 function Ext.run(f)
@@ -3386,8 +3394,9 @@ Ext.run(function()
 		local root = kit.box(body, name, px(18, 4), U(1, -36, 1, -18))
 		local zoom = make("UIScale", {Parent = root})
 		local page = {root = root, scale = 1}
-		local laid
+		local laid, ready
 		function page.fit()
+			ready = true
 			local side = G.Side
 			local w = G.WIN_W - (side.mode and side.compact or side.expanded) - 36
 			local h = G.WIN_H - 2 - body.Position.Y.Offset - 4 - (touch and 12 or 14)
@@ -3400,11 +3409,13 @@ Ext.run(function()
 			layout(math.floor(w / scale), math.floor(h / scale))
 		end
 		pages[#pages + 1] = page
-		track(body:GetPropertyChangedSignal("AbsoluteSize"):Connect(page.fit))
+		-- Janela ou lateral mudando no meio da montagem: a página ainda não tem layout. O construtor chama fit no fim.
+		function page.refit() if ready then page.fit() end end
+		track(body:GetPropertyChangedSignal("AbsoluteSize"):Connect(page.refit))
 		return page
 	end
 	function Ext.fitSheets()
-		for _, page in ipairs(pages) do page.fit() end
+		for _, page in ipairs(pages) do page.refit() end
 	end
 end)
 
@@ -3719,7 +3730,7 @@ function Splash.step(label, progress)
 	local cardCorner = card:FindFirstChildOfClass("UICorner")
 	-- Se a chave ainda nao foi validada, a intro precisa terminar no nome visivel,
 	-- nao no quadro de dissolucao que se destinava ao painel principal.
-	local accessWillFollow = Prefs.keyOk ~= ACCESS_KEY
+	local accessWillFollow = (not Prefs.keyOk or Prefs.keyOk == "")
 	local startedAt = 0
 	local started = false
 	local connection
@@ -4313,6 +4324,7 @@ if Ext.FF.settled(item.name, claim.original) then
 	claim.pending = true
 	return false, "restauração não confirmada: " .. tostring(actual or why)
 end
+local Active = {}
 function Ext.FF.expPending()
 	for _, claim in pairs(Ext.FF.claims) do if claim.pending then return true end end
 	return false
@@ -4506,7 +4518,6 @@ local function same(a, b)
 	return a == b
 end
 
-local Active = {}
 G.Saved, G.Stat, G.Scanning, G.Watchers = {}, {}, {}, {}
 G.ById, G.ClassOptions, G.FarmIds = {}, {}, {}
 
@@ -9775,7 +9786,7 @@ table.clear(pieces); table.clear(places)
 				for i,part in ipairs(g.parts) do pieces[#pieces+1]=part; places[#places+1]=g.from[i].CFrame end
 			end
 		end
-		if #pieces>0 then Workspace:BulkMoveTo(pieces,places,Enum.BulkMoveMode.FireCFrameChanged) end
+		if #pieces>0 and Ext.moveParts then Ext.moveParts(Workspace,pieces,places) end
 		if not (Active.vis_box or Active.vis_lines or Active.vis_skeleton or Active.vis_radar or Active.vis_outline) then return end
 		local frame,size,view=cam.CFrame,cam.ViewportSize,ESP.view
 		if size.X<2 or size.Y<2 then return end
@@ -14390,8 +14401,8 @@ local TABS = {
 	  title = "Universal", sub = "Opções para qualquer jogo" },
 	{ id = "murder", name = "MM2", kicker = "MM2", accent = C.Peach,
 	  title = "Murder Mystery 2", sub = "" },
-	{ id = "tsb", name = "TSB", kicker = "TSB", accent = C.Peach, nav = { { id = "movement", name = "Movement", glyph = "move", pic = "move" } },
-		columns = { { 0, 0.2 } }, caption = "The Strongest Battlegrounds", title = "The Strongest Battlegrounds", sub = "" },
+	{ id = "tsb", name = "TSB", kicker = "TSB", accent = C.Peach, nav = { { id = "movement", name = "Movement", glyph = "move", pic = "move" }, { id = "esp", name = "ESP", glyph = "eye", pic = "eye" } },
+		columns = { { 0, 0.2 }, { 0.2, 0.2 } }, caption = "The Strongest Battlegrounds", title = "The Strongest Battlegrounds", sub = "" },
 }
 G.settingsIds = {"config", "profiles", "system"}
 G.settingsIndex = {}
@@ -17948,8 +17959,135 @@ if G.IsTSB then Ext.run(function()
 	end
 
 	local tr = Ext.sheet.tr
+
+	-- ESP. Medido no próprio jogo em 2026-12-31, versão 17783, só no meu personagem: o jogador guarda a carga em Ultimate, de 0 a 100, e
+	-- ela volta a 0 ao ativar; o personagem fica com Ulted enquanto a ultimate dura. HoldingDeathCounter continua ligado depois que o
+	-- death counter acaba: quem some na hora certa é o acessório Counter, uns 10 segundos depois.
+	local SIGNS = { charge = "Ultimate", full = 100, active = "Ulted", death = "HoldingDeathCounter", deathMark = "Counter" }
+	local TINT = { friend = rgb(232, 150, 0), death = rgb(255, 45, 45), charging = rgb(96, 170, 255), ready = rgb(255, 208, 64), active = rgb(255, 92, 60) }
+	local ESP_IDS = { "tsb_esp_ult", "tsb_esp_death", "tsb_esp_friends" }
+	local sight = { items = {}, friends = {}, retry = {}, asking = false, due = 0 }
+
+	local function unsee(plr)
+		local item = sight.items[plr]
+		if not item then return end
+		sight.items[plr] = nil
+		if item.glow then item.glow:Destroy() end
+		if item.tag then item.tag:Destroy() end
+	end
+	local function glow(item, char, color)
+		if not color then
+			if item.glow then item.glow:Destroy(); item.glow = nil end
+			return
+		end
+		if not item.glow then
+			item.glow = make("Highlight", { Name = "SillyHighlight", DepthMode = Enum.HighlightDepthMode.AlwaysOnTop, FillTransparency = 1, OutlineTransparency = 0, Parent = sight.layer })
+			item.glow:SetAttribute("SillyFx", true)
+		end
+		if item.glow.Adornee ~= char then item.glow.Adornee = char end
+		if item.glow.OutlineColor ~= color then item.glow.OutlineColor = color end
+	end
+	local function buildTag(item)
+		local function label(name, size, parent)
+			return make("TextLabel", { Name = name, BackgroundTransparency = 1, Font = F.Heavy, TextSize = size, TextColor3 = C.White, TextStrokeTransparency = 0.2, Text = "", ZIndex = 3, Parent = parent })
+		end
+		item.tag = make("BillboardGui", { Name = "SillyTsbTag", AlwaysOnTop = true, LightInfluence = 0, ResetOnSpawn = false, MaxDistance = math.huge, Size = UDim2.fromOffset(150, 40), StudsOffsetWorldSpace = Vector3.new(0, 4.4, 0), Parent = sight.layer })
+		item.tag:SetAttribute("SillyFx", true)
+		item.death = label("Death", 16, item.tag)
+		item.death.Size, item.death.TextColor3, item.death.Text = UDim2.new(1, 0, 0, 20), TINT.death, "DEATH COUNTER"
+		item.bar = make("Frame", { Name = "Bar", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.fromOffset(104, 16), BackgroundColor3 = C.Black, BackgroundTransparency = 0.25, BorderSizePixel = 0, Parent = item.tag }, { corner(4) })
+		item.fill = make("Frame", { Name = "Fill", Position = UDim2.fromOffset(2, 2), Size = UDim2.new(0, 0, 1, -4), BorderSizePixel = 0, ZIndex = 2, Parent = item.bar }, { corner(2) })
+		item.amount = label("Amount", 12, item.bar)
+		item.amount.Size = UDim2.fromScale(1, 1)
+	end
+	-- Sem o valor, a barra mostra "?": não dá para confundir com ultimate vazia.
+	local function ultState(plr, char)
+		if char:GetAttribute(SIGNS.active) == true then return 1, tr("ULT ATIVA", "ULT ACTIVE"), TINT.active end
+		local charge = plr:GetAttribute(SIGNS.charge)
+		if type(charge) ~= "number" or charge ~= charge then return 0, "ULT ?", TINT.charging end
+		local ratio = math.clamp(charge / SIGNS.full, 0, 1)
+		if ratio >= 1 then return 1, tr("ULT PRONTA", "ULT READY"), TINT.ready end
+		return ratio, "ULT " .. math.floor(ratio * 100) .. "%", TINT.charging
+	end
+	local function see(plr)
+		local char = plr.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if not (root and hum and hum.Health > 0) then unsee(plr); return end
+		local item = sight.items[plr]
+		if not item then item = {}; sight.items[plr] = item end
+		local death = Active.tsb_esp_death and char:GetAttribute(SIGNS.death) == true and char:FindFirstChild(SIGNS.deathMark) ~= nil
+		local friend = Active.tsb_esp_friends and sight.friends[plr.UserId] == true
+		glow(item, char, death and TINT.death or friend and TINT.friend or nil)
+		if not (death or Active.tsb_esp_ult) then
+			if item.tag then item.tag:Destroy(); item.tag = nil end
+			return
+		end
+		if not item.tag then buildTag(item) end
+		if item.tag.Adornee ~= root then item.tag.Adornee = root end
+		item.death.Visible, item.bar.Visible = death, Active.tsb_esp_ult == true
+		if Active.tsb_esp_ult then
+			local ratio, words, color = ultState(plr, char)
+			if item.ratio ~= ratio or item.words ~= words or item.shown ~= item.tag then
+				item.ratio, item.words, item.shown = ratio, words, item.tag
+				item.fill.Size = UDim2.new(ratio, -4 * ratio, 1, -4)
+				item.fill.BackgroundColor3, item.amount.Text = color, words
+			end
+		end
+	end
+	-- Pergunta ao Roblox um jogador por vez; se falhar, tenta aquele de novo depois.
+	local function askFriend(now)
+		if sight.asking then return end
+		for _, plr in ipairs(Players:GetPlayers()) do
+			local id = plr.UserId
+			if plr ~= LocalPlayer and sight.friends[id] == nil and now >= (sight.retry[id] or 0) then
+				sight.asking = true
+				G.spawn(function()
+					local ok, result = pcall(function() return LocalPlayer:IsFriendsWithAsync(id) end)
+					sight.asking = false
+					if ok then sight.friends[id] = result == true else sight.retry[id] = os.clock() + 15 end
+				end)
+				return
+			end
+		end
+	end
+	local function look()
+		local now = os.clock()
+		if now < sight.due then return end
+		sight.due = now + 0.1
+		if not sight.layer.Parent then
+			for plr in pairs(table.clone(sight.items)) do unsee(plr) end
+			sight.layer = make("Folder", { Name = "SillyTsbEsp" })
+			mount(sight.layer)
+		end
+		if Active.tsb_esp_friends then askFriend(now) end
+		for plr in pairs(table.clone(sight.items)) do if plr.Parent ~= Players then unsee(plr) end end
+		for _, plr in ipairs(Players:GetPlayers()) do if plr ~= LocalPlayer then see(plr) end end
+	end
+	local function sightSync()
+		if not Destroyed and anyOf(ESP_IDS) then
+			if sight.conn then sight.due = 0; return end
+			sight.layer = make("Folder", { Name = "SillyTsbEsp" })
+			mount(sight.layer)
+			sight.conn = RunService.Heartbeat:Connect(look)
+			return
+		end
+		if sight.conn then sight.conn:Disconnect(); sight.conn = nil end
+		for plr in pairs(table.clone(sight.items)) do unsee(plr) end
+		if sight.layer then sight.layer:Destroy(); sight.layer = nil end
+	end
+	local seen = { on = sightSync, off = sightSync }
+	local seenFriends = { on = function()
+		table.clear(sight.friends) -- religar confere amizades novas
+		table.clear(sight.retry)
+		sightSync()
+	end, off = sightSync }
+
 	local function times(key) return function() return Ext.tsbTimes(Ext.tsb[key]) end end
 	G.TSB_OPTIONS = {
+		{ id = "tsb_esp_ult", title = "ESP Ultimate", desc = tr("Mostra a carga da ultimate de cada jogador", "Shows each player's ultimate charge"), custom = seen },
+		{ id = "tsb_esp_death", title = "ESP Death Counter", desc = tr("Avisa quem está com o death counter ativo", "Warns who has the death counter active"), custom = seen },
+		{ id = "tsb_esp_friends", title = "ESP Friends", desc = tr("Contorno amarelo queimado nos seus amigos", "Burnt yellow outline on your friends"), custom = seenFriends },
 		{ id = "tsb_combo", title = "Anti Combo", desc = tr("Anda livre enquanto apanha", "Move freely while being hit"), custom = watched },
 		{ id = "tsb_ragdoll", title = "Anti Ragdoll", desc = tr("Continua andando no ragdoll", "Keep walking while ragdolled"), custom = watched },
 		{ id = "tsb_m1", title = "No Slow M1", desc = tr("Corre e pula enquanto bate", "Run and jump while punching"), custom = watched },
@@ -23417,10 +23555,7 @@ function Ext.playerVoice(onUpdate)
 	-- Jogos com voz própria guardam o microfone fora do jogador (rádio, megafone, pasta de áudio).
 	local function sweep(state)
 		for _,name in ipairs({"SoundService","ReplicatedStorage","Workspace"}) do
-			local root=game:GetService(name)
-			local ok,found=pcall(function() return root:QueryDescendants("AudioDeviceInput") end)
-			if not ok or type(found)~="table" then found=root:GetDescendants() end
-			for _,device in ipairs(found) do
+			for _,device in ipairs(Ext.byClass(game:GetService(name),"AudioDeviceInput")) do
 				if device:IsA("AudioDeviceInput") then
 					local read,owner=pcall(function() return device.Player end)
 					if read and owner==state.player then attach(state,device) end
@@ -23498,20 +23633,27 @@ function Ext.playerVoice(onUpdate)
 	end
 	local function retry()
 		if disposed or Destroyed then return end
-		if selected then
+		-- Fora da aba Players só interessa quem teve a voz mudada. Procurar o microfone varre o jogo inteiro:
+		-- cada busca sem resultado espera o dobro da anterior.
+		local shown=G.isOpen and G.CurrentTab==G.TI.players
+		local function due(state) return shown or state.muted or state.percent~=100 end
+		if selected and due(selected) then
 			local state=selected
 			for _,record in pairs(state.devices) do
 				if not record.ready then record.sync() end
 			end
-			if not ready(state) and os.clock()-(state.sweptAt or 0)>=8 then
-				state.sweptAt=os.clock()
+			local gap=state.sweepGap or 8
+			if not ready(state) and os.clock()-(state.sweptAt or 0)>=gap then
+				state.sweptAt,state.sweepGap=os.clock(),math.min(gap*2,64)
 				sweep(state)
 			end
 		end
 		-- Quem sai e volta para a conversa perde o ajuste: confere todos os alterados, não só o aberto.
 		for _,state in pairs(states) do
-			probeOld(state)
-			notify(state)
+			if due(state) then
+				probeOld(state)
+				notify(state)
+			end
 		end
 		G.delay(1.5,retry)
 	end
@@ -23749,7 +23891,7 @@ function Ext.spectator(onState)
 		local center = own and own.Position or Workspace.CurrentCamera and Workspace.CurrentCamera.CFrame.Position or Vector3.zero
 		if wide then
 			s.spawns = {}
-			for _, node in ipairs(Workspace:GetDescendants()) do
+			for _, node in ipairs(Ext.byClass(Workspace, "SpawnLocation")) do
 				if node:IsA("SpawnLocation") then table.insert(s.spawns, node.Position) end
 			end
 		end
@@ -26292,44 +26434,46 @@ Ext.run(function()
 				or (type(synNamespace) == "table" and (asFn(synNamespace.queue_on_teleport) or asFn(synNamespace.queueonteleport)))
 				or (type(fluxusNamespace) == "table" and asFn(fluxusNamespace.queue_on_teleport))
 			if q then
-                local bootstrap = string.format([[
-local url = %q
+				-- Vai so o passe lacrado: a key nao aparece no codigo da fila nem em link.
+				local bootstrap = string.format([[
+local api, seal = %q, %q
 local shared = type(getgenv) == "function" and getgenv() or _G
 %s
 if shared.__SillyHubBoot == game then return end
 shared.__SillyHubBoot = game
-local source
-local ok, result = pcall(function() return game:HttpGet(url) end)
-if ok and type(result) == "string" and result ~= "" then source = result end
-if not source then
-    local env = {}
-    if type(getgenv) == "function" then
-        local envOk, value = pcall(getgenv)
-        if envOk and type(value) == "table" then env = value end
-    end
-    local r = request or http_request or env.request or env.http_request
-    local synNamespace = type(syn) == "table" and syn or env.syn
-    local httpNamespace = type(http) == "table" and http or env.http
-    if type(r) ~= "function" and type(synNamespace) == "table" then r = synNamespace.request end
-    if type(r) ~= "function" and type(httpNamespace) == "table" then r = httpNamespace.request end
+local env = type(shared) == "table" and shared or {}
+local synNamespace = type(syn) == "table" and syn or env.syn
+local httpNamespace = type(http) == "table" and http or env.http
+local r = request or http_request or env.request or env.http_request
+if type(r) ~= "function" and type(synNamespace) == "table" then r = synNamespace.request end
+if type(r) ~= "function" and type(httpNamespace) == "table" then r = httpNamespace.request end
+local web, device = game:GetService("HttpService"), ""
+pcall(function() device = tostring(game:GetService("RbxAnalyticsService"):GetClientId()) end)
+local function ask(route, data)
+    data.h = device
     if type(r) == "function" then
-        local good, response = pcall(r, {Url = url, Method = "GET"})
-        if good then
-            if type(response) == "string" then source = response end
-            if type(response) == "table" then
-                local status = tonumber(response.StatusCode or response.status_code)
-                if not status or (status >= 200 and status < 300) then
-                    source = response.Body or response.body
-                end
-            end
+        local good, res = pcall(r, {Url = api .. route, Method = "POST", Headers = {["Content-Type"] = "application/json"}, Body = web:JSONEncode(data)})
+        return good and type(res) == "table" and (res.Body or res.body) or nil
+    end
+    local parts = {}
+    for name, value in pairs(data) do parts[#parts + 1] = name .. "=" .. web:UrlEncode(value) end
+    local good, body = pcall(function() return game:HttpGet(api .. route .. "?" .. table.concat(parts, "&")) end)
+    return good and body or nil
+end
+for _ = 1, 3 do
+    local good, pass = pcall(function() return web:JSONDecode(ask("/auth", {s = seal})) end)
+    if good and type(pass) == "table" then
+        if pass.ok ~= true then return end
+        local source = ask("/script", {t = pass.t})
+        if type(source) == "string" and #source > 5000 and type(loadstring) == "function" then
+            local f = loadstring(source)
+            if type(f) == "function" then shared.__SILLY_KEY = seal; f() end
+            return
         end
     end
+    task.wait(2)
 end
-if type(source) == "string" and type(loadstring) == "function" then
-    local f = loadstring(source)
-    if type(f) == "function" then f() end
-end
-]], G.UPDATE_URL, packed and string.format("shared.__SillyHubSession = %q", packed) or "")
+]], G.KEY_API, tostring(Prefs.keyOk or ""), packed and string.format("shared.__SillyHubSession = %q", packed) or "")
 				q(bootstrap)
 			end
 		end)
@@ -32167,10 +32311,10 @@ function Ext.touchButton(parent, cfg)
 	return api
 end
 
--- Movement do TSB: uma linha por opção, em duas colunas, com o ajuste sempre à mostra.
-function Ext.tsbMovement(body, A, order, rows, toggle, sliderCfg)
+-- Páginas do TSB: uma linha por opção, em duas colunas, com o ajuste sempre à mostra.
+function Ext.tsbPage(body, A, order, name, rows, toggle, fill)
 	local touch, tone, tr = Env.touch, Ext.uniTone(), Ext.sheet.tr
-	local host, root, _, bind = Ext.scaledPanel(body, "MovementGrid", order)
+	local host, root, _, bind = Ext.scaledPanel(body, name, order)
 	local rowH, barH, tail, gap, round = touch and 34 or 40, touch and 30 or 28, touch and 7 or 8, touch and 5 or 7, touch and 11 or 12
 	local headH, between, side = touch and 25 or 31, touch and 8 or 14, touch and 10 or 12
 	local columns = { {}, {} }
@@ -32293,44 +32437,59 @@ function Ext.tsbMovement(body, A, order, rows, toggle, sliderCfg)
 		api.SetLocked(opt.locked == true)
 		api.Set(Active[id] == true)
 	end
-	local function times(key, label, max)
-		return { label = label, min = 1, max = max, step = 0.1, value = Ext.tsb[key], fmt = Ext.tsbTimes,
-			currentValue = function() return Ext.tsb[key] end,
-			onChange = function(v)
-				if Ext.tsb[key] == v then return end
-				Ext.tsb[key] = v
-				if scheduleSave then scheduleSave() end
-			end }
-	end
-
-	local fight = group(1, tr("Combate", "Combat"))
-	add(fight, "tsb_combo", "tsb_combo")
-	add(fight, "tsb_ragdoll", "tsb_ragdoll")
-	add(fight, "tsb_m1", "tsb_m1")
-	add(fight, "tsb_skill", "tsb_skill")
-	add(fight, "tsb_fatigue", "tsb_fatigue")
-	local dash = group(2, "Dash")
-	add(dash, "tsb_cancel", "tsb_cancel")
-	add(dash, "tsb_cooldown", "tsb_cooldown")
-	local far = tr("Distância", "Distance")
-	add(dash, "tsb_front", "tsb_front", times("front", far, 10))
-	add(dash, "tsb_side", "tsb_side", times("side", far, 10))
-	add(dash, "tsb_sidespeed", "tsb_sidespeed", times("speed", tr("Velocidade", "Speed"), 5))
-	add(dash, "tsb_back", "tsb_back", times("back", far, 10))
-	local run = group(1, tr("Velocidade e voo", "Speed and flight"))
-	add(run, "mv_speed", "tsb_run", sliderCfg("mv_speed", "Velocidade", "speed", 16, 300))
-	add(run, "mv_fly", "tsb_fly", sliderCfg("mv_fly", "Velocidade", "flySpeed", 10, 400))
-	add(run, "mv_cfly", "tsb_rocket", sliderCfg("mv_cfly", "Velocidade", "cflySpeed", 10, 400))
-	add(run, "mv_airmove", "tsb_wind", sliderCfg("mv_airmove", "Velocidade", "airSpeed", 10, 300))
-	add(run, "mv_spin", "tsb_spin", sliderCfg("mv_spin", "Graus por segundo", "spinSpeed", 0, 1800))
-	add(run, "mv_jump", "tsb_loop")
-	local air = group(2, tr("Pulo e física", "Jump and physics"))
-	add(air, "mv_bhop", "tsb_bunny")
-	add(air, "mv_jumppower", "tsb_jump", sliderCfg("mv_jumppower", "Força", "jumpPower", 0, 300))
-	add(air, "mv_gravity", "tsb_gravity", sliderCfg("mv_gravity", "Gravidade", "gravity", 0, 500, 0.1))
-	add(air, "mv_hipheight", "tsb_height", sliderCfg("mv_hipheight", "Altura", "hipHeight", 0, 100, 0.1))
+	fill(group, add)
 	bind(arrange)
 	return { host }
+end
+function Ext.tsbMovement(body, A, order, rows, toggle, sliderCfg)
+	local tr = Ext.sheet.tr
+	return Ext.tsbPage(body, A, order, "MovementGrid", rows, toggle, function(group, add)
+		local function times(key, label, max)
+			return { label = label, min = 1, max = max, step = 0.1, value = Ext.tsb[key], fmt = Ext.tsbTimes,
+				currentValue = function() return Ext.tsb[key] end,
+				onChange = function(v)
+					if Ext.tsb[key] == v then return end
+					Ext.tsb[key] = v
+					if scheduleSave then scheduleSave() end
+				end }
+		end
+
+		local fight = group(1, tr("Combate", "Combat"))
+		add(fight, "tsb_combo", "tsb_combo")
+		add(fight, "tsb_ragdoll", "tsb_ragdoll")
+		add(fight, "tsb_m1", "tsb_m1")
+		add(fight, "tsb_skill", "tsb_skill")
+		add(fight, "tsb_fatigue", "tsb_fatigue")
+		local dash = group(2, "Dash")
+		add(dash, "tsb_cancel", "tsb_cancel")
+		add(dash, "tsb_cooldown", "tsb_cooldown")
+		local far = tr("Distância", "Distance")
+		add(dash, "tsb_front", "tsb_front", times("front", far, 10))
+		add(dash, "tsb_side", "tsb_side", times("side", far, 10))
+		add(dash, "tsb_sidespeed", "tsb_sidespeed", times("speed", tr("Velocidade", "Speed"), 5))
+		add(dash, "tsb_back", "tsb_back", times("back", far, 10))
+		local run = group(1, tr("Velocidade e voo", "Speed and flight"))
+		add(run, "mv_speed", "tsb_run", sliderCfg("mv_speed", "Velocidade", "speed", 16, 300))
+		add(run, "mv_fly", "tsb_fly", sliderCfg("mv_fly", "Velocidade", "flySpeed", 10, 400))
+		add(run, "mv_cfly", "tsb_rocket", sliderCfg("mv_cfly", "Velocidade", "cflySpeed", 10, 400))
+		add(run, "mv_airmove", "tsb_wind", sliderCfg("mv_airmove", "Velocidade", "airSpeed", 10, 300))
+		add(run, "mv_spin", "tsb_spin", sliderCfg("mv_spin", "Graus por segundo", "spinSpeed", 0, 1800))
+		add(run, "mv_jump", "tsb_loop")
+		local air = group(2, tr("Pulo e física", "Jump and physics"))
+		add(air, "mv_bhop", "tsb_bunny")
+		add(air, "mv_jumppower", "tsb_jump", sliderCfg("mv_jumppower", "Força", "jumpPower", 0, 300))
+		add(air, "mv_gravity", "tsb_gravity", sliderCfg("mv_gravity", "Gravidade", "gravity", 0, 500, 0.1))
+		add(air, "mv_hipheight", "tsb_height", sliderCfg("mv_hipheight", "Altura", "hipHeight", 0, 100, 0.1))
+	end)
+end
+function Ext.tsbEsp(body, A, order)
+	return Ext.tsbPage(body, A, order, "EspGrid", {}, function(id, v) setOptions({ [id] = v }) end, function(group, add)
+		local ult = group(1, "Ultimate")
+		add(ult, "tsb_esp_ult", "zap")
+		add(ult, "tsb_esp_death", "target")
+		local people = group(2, Ext.sheet.tr("Jogadores", "Players"))
+		add(people, "tsb_esp_friends", "users")
+	end)
 end
 
 function Ext.buildMovement(body, A, nextOrder, tabIndex)
@@ -35473,11 +35632,23 @@ end)
 if G.IsTSB then
 	G.onFirstVisit("tsb", function()
 		local index, order = G.TI.tsb, 0
-		local body = G.Bodies[index]
-		G.buildUI(index, body, function()
-			Ext.buildMovement(body, TABS[index].accent, function() order += 1 return order end, index)
+		local body, accent, frames = G.Bodies[index], TABS[index].accent, {}
+		local function nextOrder() order += 1 return order end
+		local builders = {
+			movement = function() return Ext.buildMovement(body, accent, nextOrder, index) end,
+			esp = function() return Ext.tsbEsp(body, accent, nextOrder()) end,
+		}
+		Ext.bindPageNav(index, function(_, id)
+			if not frames[id] then
+				frames[id] = {}
+				G.buildUI(index, body, function() frames[id] = builders[id]() end)
+			end
+			for owner, list in pairs(frames) do
+				for _, frame in ipairs(list) do frame.Visible = owner == id end
+			end
+			body.CanvasPosition = Vector2.zero
+			if G.syncRows then G.syncRows() end
 		end)
-		Ext.bindPageNav(index, function() body.CanvasPosition = Vector2.zero end)
 	end)
 end
 
@@ -36809,6 +36980,7 @@ G.onFirstVisit("outfit", function()
 	local catalogApply,catalogReset,cloneApply,cloneReset,cloneAnim
 	local skinAccent=Prefs.theme=="classic" and C.Coral or C.Pink
 	local paint, roster, run, paintTag, cloneTag
+	local busy = false
 	local stage, motionPage
 	local function ensureStage()
 		if not stage then
@@ -36840,7 +37012,7 @@ G.onFirstVisit("outfit", function()
 		cloneAnimOnly=false
 	end
 	local appearanceRevision=0
-	local busy,idle=false,make("BindableEvent",{Parent=Gui})
+	local idle=make("BindableEvent",{Parent=Gui})
 	local cloneNotice
 	local kit = Ext.sheet
 	local U, px, tr, label, touch = UDim2.new, UDim2.fromOffset, kit.tr, kit.label, Env.touch
@@ -38097,8 +38269,14 @@ do
 		Wire.say("skin",(id>0 or mask>0) and id or nil,mask)
 		Wire.push()
 		for player,entry in pairs(worn) do if not player.Parent then undress(entry); worn[player]=nil end end
-		for _,player in ipairs(Players:GetPlayers()) do
-			if player==LocalPlayer then continue end
+		for i,player in ipairs(Players:GetPlayers()) do
+			-- servidor cheio: quatro jogadores por quadro, para a leitura não cair toda num quadro só
+			if i%4==0 then
+				task.wait()
+				if Destroyed then return end
+				now=os.clock()
+			end
+			if player==LocalPlayer or not player.Parent then continue end
 			local msg=Wire.hear(player)
 			Wire.heard[player]=msg
 			local entry,char=worn[player],player.Character
@@ -42876,7 +43054,7 @@ local function createSkinLoader(S,catalog,templates,UI,source,render)
 				indexIds(); S.loaded=true
 				source.Text=L("Geometria conhecida: ","Known geometry: ")..models.."/"..total..(parsed and " · "..sourceKind or L(" · fonte offline"," · source offline"))
 				if S.visible() then render() end
-			end,debug.traceback)
+			end,function(why) return tostring(why).."\n"..tostring(debug.traceback()) end)
 			S.loading=false
 			if not S.closed and not Destroyed and not S.visible() then source.Text=previous end
 			if not ok and not S.closed and not Destroyed then
@@ -44396,7 +44574,7 @@ function Ext.buildMM2MapVote(mapPanel,A,hasTool)
 			local part=surface and partOf(surface)
 			if part and part:IsDescendantOf(Workspace) then found[#found+1]={label=inst,surface=surface,part=part} end
 		end
-		for i,inst in ipairs(Workspace:GetDescendants()) do
+		for i,inst in ipairs(Ext.byClass(Workspace,"TextLabel")) do
 			visit(inst)
 			if i%1500==0 then task.wait() end
 		end
@@ -51506,9 +51684,48 @@ end
 table.clear(Splash)
 
 Ext.run(function()
-	local KEY = ACCESS_KEY
-	if Destroyed or Prefs.keyOk == KEY then
-		G.keyGranted = Prefs.keyOk == KEY
+	-- Pergunta ao servidor no corpo do pedido e devolve o passe lacrado: e ele que fica salvo, nunca a key.
+	local function serverCheck(secret)
+		secret = tostring(secret or ""):gsub("%s+", "")
+		if secret == "" then return false end
+		local hs = game:GetService("HttpService")
+		local data = {h = ""}
+		data[secret:sub(1, 6):upper() == "SILLY-" and "k" or "s"] = secret
+		pcall(function() data.h = tostring(game:GetService("RbxAnalyticsService"):GetClientId()) end)
+		local synNamespace = type(syn) == "table" and syn or rawget(GENV, "syn")
+		local httpNamespace = type(http) == "table" and http or rawget(GENV, "http")
+		local req = asFn(request, "request") or asFn(http_request, "http_request")
+			or type(synNamespace) == "table" and asFn(synNamespace.request)
+			or type(httpNamespace) == "table" and asFn(httpNamespace.request)
+		local body
+		if req then
+			local ok, res = pcall(req, {Url = G.KEY_API .. "/auth", Method = "POST", Headers = {["Content-Type"] = "application/json"}, Body = hs:JSONEncode(data)})
+			if ok and type(res) == "table" then body = res.Body or res.body end
+		else
+			local parts = {}
+			for name, value in pairs(data) do parts[#parts + 1] = name .. "=" .. hs:UrlEncode(value) end
+			local ok, res = pcall(function() return game:HttpGet(G.KEY_API .. "/auth?" .. table.concat(parts, "&")) end)
+			if ok then body = res end
+		end
+		local ok, pass = pcall(function() return hs:JSONDecode(body) end)
+		if not ok or type(pass) ~= "table" or pass.ok ~= true or type(pass.s) ~= "string" then return false end
+		return true, pass.s
+	end
+
+	local keyToCheck = Prefs.keyOk
+	pcall(function()
+		local shared = getgenv()
+		local g = shared.__SILLY_KEY
+		shared.__SILLY_KEY = nil
+		if type(g) == "string" and g ~= "" then keyToCheck = g end
+	end)
+	local granted, pass = serverCheck(keyToCheck)
+	if granted and pass ~= Prefs.keyOk then
+		Prefs.keyOk = pass
+		if scheduleSave then scheduleSave() end
+	end
+	if Destroyed or granted then
+		G.keyGranted = granted
 		return
 	end
 
@@ -51832,11 +52049,11 @@ Ext.run(function()
 		end
 	end
 
-	local function accept()
+	local function accept(sealed)
 		spin(false)
 		phase = "success"
 		entry:ReleaseFocus(); entry.TextEditable = false
-		Prefs.keyOk = KEY; scheduleSave()
+		Prefs.keyOk = sealed; scheduleSave()
 		G.keyGranted = true
 		local still = Prefs.reduceMotion
 		stopMotion(); drawMark(1)
@@ -51885,7 +52102,7 @@ Ext.run(function()
 			reject(true)
 			return
 		end
-		local match = entry.Text == KEY
+		local match, sealed = serverCheck(entry.Text)
 		phase = "pending"
 		entry.TextEditable = false; entry:ReleaseFocus()
 		setCompact(false)
@@ -51901,7 +52118,7 @@ Ext.run(function()
 		end
 		G.delay(.68, function()
 			if Destroyed or revision ~= current or phase ~= "pending" then return end
-			if match then accept() else reject(false) end
+			if match then accept(sealed) else reject(false) end
 		end)
 	end
 
@@ -53955,7 +54172,13 @@ if G.IsMM2 and not Destroyed then
 					close.node.Modal=free and mode=="skin"; options[1].b.node.Modal=free and mode=="menu"
 					bind(mode=="menu" and not touch)
 					if pad then pcall(function()
-						GuiService.SelectedObject=mode=="menu" and options[1].b.node or mode=="skin" and original.node or (mode==nil and nil or GuiService.SelectedObject)
+						if mode==nil then -- solta so o que era desta conversa; a selecao do jogo fica
+							local at=GuiService.SelectedObject
+							local ours=at~=nil and at:IsDescendantOf(card)
+							for _,option in ipairs(options) do ours=ours or at==option.b.node end
+							if ours then GuiService.SelectedObject=nil end
+						elseif mode=="menu" then GuiService.SelectedObject=options[1].b.node
+						elseif mode=="skin" then GuiService.SelectedObject=original.node end
 					end) end
 					if bubble.goal+ask.goal+cardSpring.goal+replies.goal>0 then loop=loop or connect(RunService.RenderStepped,motion) end
 				end
