@@ -15524,7 +15524,7 @@ for gi, grp in ipairs(GROUPS) do
 	b.Activated:Connect(function()
 		selectTab(grp.id == "home" and G.TI.home or G.groupSub[gi], false)
 	end)
-	G.MainUI[gi] = { btn = b, tile = tile, tileScale = tileScale, img = img, fg = fg, holes = holes, label = label, badge = badge, badgeText = badgeText }
+	G.MainUI[gi] = { btn = b, tile = tile, tileScale = tileScale, img = img, photo = photo or nil, fg = fg, holes = holes, label = label, badge = badge, badgeText = badgeText }
 end
 
 function G.Side.rowText(ui)
@@ -16816,7 +16816,7 @@ selectTab = function(i, instant)
 	if not sameGroup or instant then
 		Ext.navPill(G.Indicator,G.sideMotion,UDim2.fromOffset(2,(g-1)*(G.TAB_H+G.TAB_GAP)+1),nil,d,
 			pg and math.sign(g-pg) or 0,nil,true)
-		if d>0 and pg and pg~=g and G.MainUI[g] then Ext.navIconPop(G.MainUI[g].img or G.MainUI[g].tile,true) end
+		if d>0 and pg and pg~=g and G.MainUI[g] then Ext.navIconPop(G.MainUI[g].img or G.MainUI[g].photo or G.MainUI[g].tile,true) end
 	end
 	for gi, ui in ipairs(G.MainUI) do
 		local sel = gi == g
